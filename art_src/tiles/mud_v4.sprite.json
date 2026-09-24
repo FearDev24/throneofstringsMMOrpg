@@ -1,0 +1,35 @@
+{
+  "id": "mud_v4",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "palette": {
+    ".": "transparent",
+    "h": "db_tan",
+    "m": "db_brown",
+    "d": "db_umber",
+    "p": "db_darkolive",
+    "q": "db_moss"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmqmmmmmm",
+      "mmmmmmmqqqqqmmmm",
+      "mmmmmmpppppppmmm",
+      "mmmmmmmpppppmmmm",
+      "mmmmmmmmmpmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmdmmm",
+      "mmhmmmmmmmmmdmmm",
+      "mmhdmmmmmmmdddmm",
+      "mmmmmmmmmmmdddmm",
+      "mmmmmmmhmmmdddmm",
+      "mmmmmmhdmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

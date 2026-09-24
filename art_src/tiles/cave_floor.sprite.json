@@ -3,32 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Cave floor: packed grey-brown earth (stone) with charcoal specks, warm umber grit, small slate pebbles.",
+  "notes": "Cave floor: packed stone earth, charcoal hollows, slate rises, lit pebbles. (tools/art/ground_art.py)",
   "palette": {
+    ".": "transparent",
     "b": "db_stone",
     "d": "db_charcoal",
-    "u": "db_umber",
     "h": "db_slate",
     "l": "db_mauve"
   },
   "frames": [
     [
-      "dbbbbbbbbbbbbbdb",
-      "bbbbbbbbbbhlbbbb",
-      "bbbbbbbbbbddbbbb",
-      "bbbbbbbbbbhbbbbb",
-      "bbdbbbbbhlbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbblbbbbbb",
+      "bbbbbbbbdhdbbbbb",
+      "bbbbdddbbbbbbbbb",
+      "bbldddbbbbbbhbbb",
+      "bbhdbbbbbbbbbbbb",
+      "bbbbbbbbdbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbddbdlb",
+      "bbbbbbbbdbbbbhdb",
       "bbbbbbbbddbbbbbb",
-      "bbbdbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbub",
-      "bbbdbbbdbbbbbbbb",
-      "ubbbbbbbbhbbbbbb",
+      "blbbbbbddbbbbbbb",
+      "bhdbbbdddbbbbbbb",
+      "bbbbbbbddbbbbbbb",
       "bbbbbbbbbbbbbbbb",
-      "bbbbbbbubbbbbbbb",
-      "bbbbbbdbbbbbbdbb",
-      "dbbhbbhbbbbbbbbb",
-      "bbbbbbbbbbbbbbbb",
-      "dbbbbbbubbbbhbdb"
+      "bbbbbbbbbbbbbbbb"
     ]
   ]
 }

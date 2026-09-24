@@ -1,0 +1,34 @@
+{
+  "id": "cave_floor_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cave floor: packed stone earth, charcoal hollows, slate rises, lit pebbles. Variant 2. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "b": "db_stone",
+    "d": "db_charcoal",
+    "h": "db_slate",
+    "l": "db_mauve"
+  },
+  "frames": [
+    [
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbblbbbbbbbbbbb",
+      "bbbhdbbbhbbbbbbb",
+      "bbbbbbbhhhbbbbbb",
+      "bbbbbbbbhbbbbbbb",
+      "bbbbbbbbbblbbbbb",
+      "bbbbbbbbbhdbbbbb",
+      "bbbbddbbbbbbbbbb",
+      "bbbddbbbbbbbbbbb",
+      "bbdddbbbbbbbbbbb",
+      "bbbdddbbbbbbbbbb",
+      "blhbddbbbbdbbbbb",
+      "bhdbbbbbbbdbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  ]
+}

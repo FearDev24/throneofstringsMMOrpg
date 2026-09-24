@@ -6,29 +6,29 @@
   "notes": "Biome kit ground tile (tools/art/biome_art.py).",
   "palette": {
     ".": "transparent",
-    "w": "db_white",
+    "w": "db_cyan",
     "h": "db_white",
     "m": "db_ice",
     "l": "db_steel"
   },
   "frames": [
     [
-      "llmmmmmmmmmwmmml",
-      "llmmhmmmmmmmmmml",
-      "lmmmhhmmmmmmmmml",
-      "mmmhhhmmmmmmmmmm",
-      "mmhhhhhmmmmmhmmm",
-      "mhhhhhhmmmmmhhhm",
-      "mwhhhhmmmmmmhhhh",
-      "mmmmhmmmmmmmmhhm",
-      "mmmmmmmllmmmmhmm",
-      "mlmmmmmlllmmmmmm",
-      "mmmmmmmlmmmmmhmm",
-      "mmmmmmmmmmmmhhmm",
-      "mmmmmmmmmmhhhhhm",
-      "mmmmhhmmmhhhhhhm",
-      "mmmmhhhhhmhwhhhw",
-      "mmmmhhmmmmmhhmmm"
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmhhhmmmmmmmhm",
+      "mmhhhhhhhhhhhhhh",
+      "mhhhhhhwhhhhhhhh",
+      "mmhhhhhhhhhhhhhh",
+      "mmmhhhhhhhhhlhhm",
+      "mmhhhhhhhhhlmmlm",
+      "mhhhhhhhlllmmmmm",
+      "mmhhhhhhmmmmmmmm",
+      "mmmhhhllmmmmmmmm",
+      "mmhhhhmmmmmmmmmm",
+      "mhhhhhmmmmmmmmmm",
+      "mhhhhhmmmmmmmmmm",
+      "mhhhhhmmmmmmmmmm",
+      "mmhhhmmmmmmmmmmm"
     ]
   ]
 }

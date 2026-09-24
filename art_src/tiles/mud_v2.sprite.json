@@ -8,28 +8,26 @@
     ".": "transparent",
     "h": "db_tan",
     "m": "db_brown",
-    "d": "db_umber",
-    "p": "db_darkolive",
-    "q": "db_moss"
+    "d": "db_umber"
   },
   "frames": [
     [
-      "mmmmmddmmdhmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmhmmmhmmmmdm",
-      "mmmmmdmmmmqmmdmm",
-      "mmhmmmdmqqqqqmmm",
-      "mmmmmmmpppppppmm",
-      "dmmmmmmmpppppmdm",
-      "mmmhmmdmmmpdmdmm",
-      "mmmmmmmmhmmmmmmd",
       "mmmmmmmmmmmmmmmm",
-      "dmmmmmmmmmdmmmmm",
-      "mmmmdmmmmmmmmmmd",
-      "mhmhmmmhdmmmdmmm",
+      "mmmhhmmmmmmmmmmm",
+      "mmmmdmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mhmmmmmmmmmmmmmh",
-      "mmhdhhmmmmmdmmmm"
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmhhmmmmm",
+      "mmmmdmmmmmdmmmmm",
+      "mmmdddmmmmmmmmmm",
+      "mmmdddmmmmmmmmmm",
+      "mmddddmmmmmmmmmm",
+      "mmmdddmmmmmmmmmm",
+      "mmhdddmmmmddmmmm",
+      "mhdmdddmmmdmmmmm",
+      "mmmmmmdmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
     ]
   ]
 }

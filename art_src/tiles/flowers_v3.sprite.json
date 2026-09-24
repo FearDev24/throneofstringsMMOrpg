@@ -1,0 +1,37 @@
+{
+  "id": "flowers_v3",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Flower meadow: grass with small lit flowers (rose, white, pink, yellow). Variant 3. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "o": "db_olive",
+    "m": "db_moss",
+    "T": "db_green",
+    "B": "db_moss",
+    "R": "db_darkolive",
+    "P": "db_rose",
+    "y": "db_yellow"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "ooooomTooooooooo",
+      "ooooooBTooooToTo",
+      "oomoooRBRoooBoBo",
+      "oooooooooooooRoo",
+      "ooooooyooooooooo",
+      "ooomoyoyoooooooo",
+      "ooooooBooooooooo",
+      "oooooooooPoooooo",
+      "ooooooooPyPooooo",
+      "oooooooooBoooooo",
+      "ooooooToooooyooo",
+      "ooooooBToooyoyoo",
+      "ooooooRBRoooBooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

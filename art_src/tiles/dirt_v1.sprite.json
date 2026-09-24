@@ -3,30 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Dirt road: muted olive-brown (bronze) so red/pink characters stay readable; dark-olive specks, tan pebbles lit top-left.",
+  "notes": "Dirt road: bronze earth, damp brown patches, lit clods (tan) with dark grit. Variant 1. (tools/art/ground_art.py)",
   "palette": {
+    ".": "transparent",
     "b": "db_bronze",
-    "u": "db_darkolive",
     "t": "db_tan",
-    "p": "db_peach"
+    "p": "db_peach",
+    "u": "db_darkolive"
   },
   "frames": [
     [
       "bbbbbbbbbbbbbbbb",
-      "bbbubbbbbbbbubbb",
-      "bbbbbbbbbbubbbbb",
       "bbbbbbbbbbbbbbbb",
-      "bbubbptbbbbbbbbb",
-      "ubbbbuuubbbbbbub",
-      "bbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbubb",
-      "bbbbubbbbbbbbbbb",
-      "bbbbbbubbbbbbbbb",
       "bbbbbbbbbbbbbbub",
       "bbbbbbbbbbbbbbbb",
+      "bbbbbbbtbbbbbbbb",
+      "bbbbbbbbbbbbbbbu",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbub",
       "bbbubbbbbbbbbbbb",
-      "bbptbubbbbbbbbbb",
-      "bbuubbbbbbbubbbb",
+      "bbbbbbtbbbbbbbbb",
+      "ubbbbtubbbbbbbbb",
+      "bbbbbbbbbbbptubb",
+      "bbbbbbbbbbbtubbb",
+      "bbbbbbbbbbbbbbub",
       "bbbbbbbbbbbbbbbb"
     ]
   ]

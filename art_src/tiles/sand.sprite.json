@@ -3,31 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Sand: tan with peach wind ripples and bronze grains.",
+  "notes": "Sand: tan with bleached drifts and short wind ripples (lit crest, warm lee). (tools/art/ground_art.py)",
   "palette": {
+    ".": "transparent",
     "t": "db_tan",
     "p": "db_peach",
-    "b": "db_bronze",
-    "s": "db_mauve"
+    "b": "db_bronze"
   },
   "frames": [
     [
-      "ttttttttttttpttt",
-      "ttttpppttttttttt",
-      "ttpttttttttttttt",
-      "ttttttttptttpttt",
-      "tttttttttttttttt",
-      "tttttttttttttttt",
-      "pttttbtttttttttt",
-      "tttttbtttptptttb",
-      "ttbttpttbttttttt",
-      "tptttttttbtttttt",
-      "ttttppptttttbttt",
       "ttbttttttttttttt",
       "tttttttttttttttt",
       "tttttttttttttttt",
-      "ttttttttpppttttt",
-      "ttttpttttttttttt"
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttppppttttt",
+      "ttttttpttttptttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "ttttttttttbttttt",
+      "tttttttttttttttt",
+      "ttttbttttttttttt",
+      "tttttttttttttttt",
+      "ttttttttttttttbt"
     ]
   ]
 }

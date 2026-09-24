@@ -14,22 +14,22 @@
   },
   "frames": [
     [
-      "mmmmmmmlllmmmmmm",
-      "mmmmwmmmmmmwmhmm",
-      "mmmwmmmmmmwmhhhm",
-      "mmwmmmmmmwmhhhhm",
-      "mmmmmmmmmmmhhhmm",
-      "mlmmmmmmmmmmwmmm",
-      "lllmmmmmmmmwmmmm",
-      "lllmmmmmmmwmmmml",
-      "llmmmmmmmmmmmmml",
-      "mmmmmhmmmmmmmmmm",
-      "mmmmhhhmmmmmmmmm",
-      "mmmhhhhmdmmmmmmm",
-      "mmmhhhmmmddmmmmm",
-      "mmmmmmmmmlmddmmm",
-      "mmmmmmmmllldmmmm",
-      "mmmmmmmllllmmmmm"
+      "mmmmmmmmmmmmmmmm",
+      "mmmmwmmmmmmwmmmm",
+      "mmmwmmmmhhwmmmmm",
+      "mmwmmmhhhwmmmmmm",
+      "mmhhhmhhhhmmmmmm",
+      "mmmmmmmhhhmmwmmm",
+      "mmmmmmmmhmmwmmmm",
+      "mmmmlmmmmmwmmmmm",
+      "mmmlllmmmmmmmmmm",
+      "mmmlllmmmmmmmmmm",
+      "mmllllmmmmmmmmmm",
+      "mmmlllmmdmmmmmmm",
+      "mmmlllmmmddlmlmm",
+      "mmmmmllmmmlddmmm",
+      "mmmmmmlmmmmdmmmm",
+      "mmmmmmmmmmmmmmmm"
     ]
   ]
 }

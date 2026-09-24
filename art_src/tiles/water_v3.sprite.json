@@ -1,0 +1,32 @@
+{
+  "id": "water_v3",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Shallow water: navy with indigo depths, blue shallows, a lit crest (moving crests: effects/water_anim). Variant 3. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "n": "db_navy",
+    "i": "db_indigo"
+  },
+  "frames": [
+    [
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnniiiinnniiin",
+      "nnnnnnnnnnniinnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnniiiinnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnniiiiinnnn",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

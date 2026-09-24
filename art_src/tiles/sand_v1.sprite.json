@@ -3,30 +3,30 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Sand variant with a small stone.",
+  "notes": "Sand: tan with bleached drifts and short wind ripples (lit crest, warm lee). Variant 1. (tools/art/ground_art.py)",
   "palette": {
+    ".": "transparent",
     "t": "db_tan",
     "p": "db_peach",
-    "b": "db_bronze",
-    "s": "db_mauve"
+    "b": "db_bronze"
   },
   "frames": [
     [
-      "btttttptttttttpt",
-      "ttttpppttttttttt",
       "tttttttttttttttt",
-      "tttttttptttttttt",
-      "ttttbtttttttttbt",
-      "ttbptbttttttpttt",
-      "ttttttbttttttttt",
-      "tptpppttttttpttt",
-      "tttttttttttptttt",
-      "ttttttssttbttttt",
-      "ttttttbbtttttttt",
-      "tttttttttttttttp",
-      "ttpppttttttttttt",
-      "ttttttttpttttttt",
       "tttttttttttttttt",
+      "ttttttttttttttbt",
+      "tttttttttttttttt",
+      "tttttppptttttttt",
+      "ttttptttpttttttb",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "ttttttttttttttbt",
+      "tttbtttttttttttt",
+      "tttttttttttttttt",
+      "bttttttttttttttt",
+      "tttttttttttttbtt",
+      "tttttttttttttttt",
+      "ttttttttttttttbt",
       "tttttttttttttttt"
     ]
   ]
