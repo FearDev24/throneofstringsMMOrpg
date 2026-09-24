@@ -9,6 +9,7 @@ then becomes a labelled frame strip and a real-time GIF through tools/anim_strip
   python3 tools/anim_proof.py [scenario ...]    # default: all
   GODOT=/path/to/godot OUT=docs/art_screens/animations python3 tools/anim_proof.py
 
+Set REBUILD=1 to only rebuild strips/GIFs from the last run's screenshots.
 Linux only (xvfb-run). Screenshots are 1280x720; the player stands at the window centre.
 """
 import os
@@ -94,7 +95,7 @@ SCENARIOS["archer"] = {
         ("/spawn wolf 1", 6.0), ("!target", 6.6),
         ("ist sanc", 9.0), ("/spawn rat 4", 10.6), ("tempes sanc min", 11.2),
         ("ist sag dur", 13.4), ("velo sanc", 15.6),
-        ("!key down Down", 17.6), ("!key up Down", 18.9)], "quit": 21.0,
+        ("!key down Right", 17.6), ("!key up Right", 18.9)], "quit": 21.0,
     "clips": [burst("shots", 6.6, 8.6, dt=0.06, every=3), burst("holy_bolt", 8.95, 9.6),
               burst("holy_nova", 11.15, 12.1), burst("piercing_spirit", 13.35, 14.0), burst("fleet_foot", 15.55, 16.3),
               burst("walk", 17.6, 19.0, dt=0.05, every=2), burst("idle_blink", 19.0, 20.9, dt=0.1, every=2)],
@@ -132,6 +133,8 @@ SCENARIOS["scenery"] = {
 
 def run(name, sc):
     tmp = os.path.join(TMP, name)
+    if os.environ.get("REBUILD"):
+        return make_outputs(name, sc, tmp)
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp)
     data = os.path.join(tmp, "srv")
@@ -155,6 +158,10 @@ def run(name, sc):
     finally:
         srv.terminate()
         srv.wait()
+    make_outputs(name, sc, tmp)
+
+
+def make_outputs(name, sc, tmp):
     os.makedirs(OUT, exist_ok=True)
     for c in sc["clips"]:
         frames = anim_strip.load_frames("%s/%s_*.png" % (tmp, c["name"]), c["box"], c["scale"])
@@ -163,7 +170,8 @@ def run(name, sc):
             continue
         base = os.path.join(OUT, "%s_%s" % (name, c["name"]))
         anim_strip.make_strip(frames[::c["every"]], c["cols"]).save(base + "_strip.png", optimize=True)
-        anim_strip.make_gif(frames, base + ".gif")
+        # GIF at window resolution (the game already draws the art at 2x): small files
+        anim_strip.make_gif(anim_strip.load_frames("%s/%s_*.png" % (tmp, c["name"]), c["box"], 1), base + ".gif")
         print("  %s -> %s_strip.png / .gif (%d frames)" % (c["name"], os.path.relpath(base, ROOT), len(frames)))
 
 

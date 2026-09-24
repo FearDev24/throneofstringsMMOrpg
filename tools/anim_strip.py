@@ -61,7 +61,8 @@ def make_strip(frames, cols, label=True):
 
 
 def make_gif(frames, path):
-    ims = [im.convert("P", palette=Image.ADAPTIVE, colors=255) for _, im in frames]
+    # no dithering: flat pixel art stays flat and the GIF stays small (light gradients band)
+    ims = [im.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for _, im in frames]
     durs = []
     for i in range(len(frames)):
         nxt = frames[i + 1][0] if i + 1 < len(frames) else frames[i][0] + 0.6

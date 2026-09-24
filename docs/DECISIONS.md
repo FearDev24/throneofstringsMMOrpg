@@ -195,3 +195,19 @@ The world art stays simple. The items a player carries carry the visual charm in
   - hovering shows an item card with the 2x icon, the name in the rarity colour, the stats, the requirements and the value;
   - the equipment window sits on a lit display case.
 - Rarity and fx are client-side looks only. The server ignores them.
+
+## D-038 — Animations are data-driven, light and pixel-true
+Richer motion without changing the game's visual language (full spec: docs/ANIMATION.md).
+- **Characters:** the vocation sheets grow from 3 to 8 frames: blink, attack and cast poses.
+  - Timing lives in `sprites.json`. Old 3-frame sheets keep working.
+  - The walk follows the pixels walked (`stride_px`).
+  - No bob or floating: `idle_bob_ms` and `walk_bob_px` stay 0.
+  - The mage's original frames 0-2 never change (a test checks their hash).
+- **Spells:** a spell's look is derived from its data: type, element, and the roots and power words of its incantation (`min` / `dur` / `mor`). So every spell and rune looks distinct, and new spells need no code. A test checks every sheet exists and no two different incantations look the same.
+- **Area spells** light their classic SQM tiles in sequence, outward from the caster or from the rune's tile.
+- **Colours:** every effect and damage colour is a DawnBringer-32 palette colour (checked by a test).
+- **Scenery:** grass, water, chimney smoke, torch embers, leaves and fireflies.
+  - Fixed pools, drawn only near the camera, no nodes per particle.
+  - Built for mobile.
+- **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
+- **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.
