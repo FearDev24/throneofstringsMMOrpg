@@ -195,3 +195,11 @@ The world art stays simple. The items a player carries carry the visual charm in
   - hovering shows an item card with the 2x icon, the name in the rarity colour, the stats, the requirements and the value;
   - the equipment window sits on a lit display case.
 - Rarity and fx are client-side looks only. The server ignores them.
+
+## D-038 — Map editor (PC dev tool)
+The owner builds and edits maps himself in `editor/map_editor.tscn`. The editor is also reachable from the login screen (PC only). Guide: docs/MAP_EDITOR.md.
+- **Same look as the game:** it renders with `WorldView` and `EntityView` themselves, not a copy. Borders, variants, wall faces, decor, roofs, torches and the ambient tint match the game by construction.
+- **Same format, no new fields:** it writes exactly what `tools/build_maps.gd` writes (same key order, integers stay integers, no trailing newline). Every existing map re-saves byte for byte (`test_map_editor.gd`). The server and client loaders are unchanged.
+  - Per-cell PZ and hand-placed lights would have needed new fields. Instead, the PZ brush swaps tiles for their PZ twins found from tiles.json, and lighting stays driven by the area type and the optional `ambient`.
+- **Safety:** it only writes `resources/maps/<id>.json`, with ids limited to `[a-z0-9_]+`. Saving is refused while validation has errors, because the server refuses broken maps at start. Validation covers what the server relies on: spawn point, portal targets and destinations, global spawn ids, monsters, NPCs and bounds.
+- **Test in game** runs a separate dev server (port 7979, own data dir) and an auto-logged admin client that `/tp`s to the map. It never touches the normal server data.

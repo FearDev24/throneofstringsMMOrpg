@@ -33,6 +33,11 @@ class LoginScreen extends PanelContainer:
 		password.secret = true
 		password.text_submitted.connect(func(_t): _go(false))
 		v.add_child(UiKit.hbox([UiKit.button("Login", func(): _go(false), 110, 20), UiKit.button("Register", func(): _go(true), 110, 20)]))
+		# PC only: the map editor dev tool (editor/map_editor.tscn, docs/MAP_EDITOR.md)
+		if not OS.has_feature("mobile"):
+			var ed := UiKit.button("Map Editor", func(): gc.open_map_editor(), 223, 18)
+			ed.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			v.add_child(ed)
 		status = UiKit.label("", 8, UiKit.C_BAD)
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status.custom_minimum_size.x = 230

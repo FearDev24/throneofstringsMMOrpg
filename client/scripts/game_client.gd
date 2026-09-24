@@ -640,6 +640,12 @@ func _place(c: Control) -> void:
 	ui_root.add_child(center)
 	c.tree_exiting.connect(func(): if is_instance_valid(center): center.queue_free())
 
+## PC dev tool: the map editor replaces the client scene; its Exit button comes back here.
+func open_map_editor() -> void:
+	net.close()
+	Engine.set_meta("map_editor_from_game", true)
+	get_tree().change_scene_to_file("res://editor/map_editor.tscn")
+
 func show_login(status := "") -> void:
 	_place(Screens.LoginScreen.new(self))
 	if status != "":
