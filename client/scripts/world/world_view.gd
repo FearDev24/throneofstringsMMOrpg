@@ -880,7 +880,11 @@ func show_fx(msg: Dictionary) -> void:
 			if src:
 				_ring(src.position + Vector2(0, -3), 0, ecol)    # the caster's glyph
 			var tl: Array = msg.get("tiles", [])
-			if not tl.is_empty():
+			var ult: bool = sd != null and sd.type == "circle" and sd.radius >= 2 and AssetRegistry.has_final("effects", "fx_ult_" + el)
+			if ult and not tl.is_empty():
+				_ultimate(tl, el, src.tile if src else Vector2i.ZERO, center)
+				_fx_light(_tiles_center(tl), ecol, sd.radius + 3.0, 1.2, 0.8)
+			elif not tl.is_empty():
 				_tiles(tl, ecol, el, src.tile if src else Vector2i.ZERO)
 				_fx_light(_tiles_center(tl), ecol, 2.5 + sqrt(tl.size() / 2.0) * 0.5, 1.0, 0.45)
 			elif r > 0:
@@ -928,7 +932,7 @@ func _anim(pos: Vector2, fx_id: String, dur := 0.4, delay := 0.0, sc := 1.0) -> 
 	var sp := Sprite2D.new()
 	sp.texture = tex
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sp.hframes = maxi(1, tex.get_width() / TS)
+	sp.hframes = maxi(1, tex.get_width() / tex.get_height())    # square frames (16 or 32 px)
 	sp.position = pos
 	sp.scale = Vector2(sc, sc)
 	sp.visible = delay <= 0.0
@@ -978,6 +982,23 @@ func _fx_light(pos: Vector2, col: Color, radius_tiles: float, energy: float, dur
 	var tw := l.create_tween()
 	tw.tween_property(l, "energy", 0.0, dur).set_ease(Tween.EASE_IN)
 	tw.tween_callback(l.queue_free)
+
+## Ultimate (big elemental area spell): 32 px bursts scattered over the area, out of step
+## and slightly off-grid, rippling out from the caster, plus a shockwave ring. The bursts
+## overlap into one storm instead of a grid of tiles.
+func _ultimate(flat: Array, el: String, origin: Vector2i, center: Vector2) -> void:
+	var fx := "fx_ult_" + el
+	var far := 0
+	for i in range(0, flat.size() - 1, 2):
+		var c := Vector2i(int(flat[i]), int(flat[i + 1]))
+		var d := GridUtil.dist(c, origin)
+		far = maxi(far, d)
+		if (c.x + c.y) % 2 != 0 and randf() > 0.3:
+			continue
+		var p := Vector2(c.x * TS + TS / 2 + randf_range(-4, 4), c.y * TS + randf_range(-3, 3))
+		_anim(p, fx, 0.5, d * 0.05 + randf() * 0.12)
+	var ring_col: Color = ELEMENT_COLORS.get(el, Color.WHITE)
+	_ring(center, far, ring_col)
 
 static func _tiles_center(flat: Array) -> Vector2:
 	var sum := Vector2.ZERO
