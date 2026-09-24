@@ -1,0 +1,36 @@
+{
+  "id": "grass_v4",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Grass: olive field, tufts lit on the left (green tips, moss blades, dark roots). Variant 4. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "o": "db_olive",
+    "d": "db_darkolive",
+    "m": "db_moss",
+    "T": "db_green",
+    "B": "db_moss",
+    "R": "db_darkolive"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "oooooooooooToooo",
+      "oooooooooooBTooo",
+      "ooomoooooooRBRoo",
+      "oooomooooooooooo",
+      "ooooooooomoooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "ooooTooooooooooo",
+      "oooTBoTooooooooo",
+      "oooBRoBooooooooo",
+      "ooooRRoooooooodo",
+      "oooooooooooooodo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

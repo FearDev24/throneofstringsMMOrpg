@@ -3,34 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Darker grass patches (',' in maps): same base, more dark specks, no light tips -> no blocky patches.",
+  "notes": "Dark grass: same field, denser shade, fewer tufts. (tools/art/ground_art.py)",
   "palette": {
+    ".": "transparent",
     "o": "db_olive",
-    "m": "db_moss",
-    "g": "db_green",
-    "d": "db_darkolive",
-    "r": "db_rose",
-    "y": "db_yellow",
-    "w": "db_white",
-    "p": "db_pink"
+    "T": "db_green",
+    "B": "db_moss",
+    "R": "db_darkolive"
   },
   "frames": [
     [
-      "ooodoooodooooooo",
-      "oooooooooooooood",
+      "oooooooooooooooo",
+      "ooooooTooooooooo",
+      "oooooTBoTooooooo",
+      "oooooBRoBooooooo",
+      "ooooooRRoooooooo",
       "oooooooooooooooo",
       "oooooooooooooooo",
       "oooooooooooooooo",
-      "ooooooooooodoooo",
       "oooooooooooooooo",
-      "oomoododoooooooo",
-      "ooomoooooooodooo",
-      "ooomdoooooodoooo",
       "oooooooooooooooo",
-      "oooooooooooodooo",
       "oooooooooooooooo",
-      "oomoooooooooomoo",
-      "oomooodooodoomdo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
       "oooooooooooooooo"
     ]
   ]

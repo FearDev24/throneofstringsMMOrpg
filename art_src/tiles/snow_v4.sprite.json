@@ -1,0 +1,33 @@
+{
+  "id": "snow_v4",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Snow: ice-blue field, sunlit swells and wind drifts (white crest, steel lee). Variant 4. (tools/art/biome_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_white",
+    "m": "db_ice",
+    "l": "db_steel"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmhhhhhmmmmmm",
+      "mmmmhhhhhhlmmmmm",
+      "mmmmmmmlllmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmlm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmhhhmmmmmmmmmm",
+      "mmhhhhhlmmmmmmmm",
+      "mmmmlllhhhmmmmmm",
+      "mmmmhhhhhhlmmmmm",
+      "mmmmmmmlllmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

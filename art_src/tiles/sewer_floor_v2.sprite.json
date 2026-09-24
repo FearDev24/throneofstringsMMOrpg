@@ -1,0 +1,36 @@
+{
+  "id": "sewer_floor_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sewer walkway: damp stone slabs, mauve lit rims, charcoal shade, moss in the joints. Variant 2. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_stone",
+    "h": "db_mauve",
+    "d": "db_charcoal",
+    "j": "db_night",
+    "s": "db_slate",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "mhhmmhhhhhhhmhmj",
+      "smsmmmsmmmmmmmmj",
+      "mmmmmmmmmmmmmmmj",
+      "smmmmmsmmmmmmmmj",
+      "mmmmmmmmmmmmmmmj",
+      "mmmmmsmmsmmmmmmj",
+      "dddddddddddddddj",
+      "jjgggggjjjjjggjj",
+      "hhhhmhmjhhhhhhmj",
+      "mmsmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmsmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

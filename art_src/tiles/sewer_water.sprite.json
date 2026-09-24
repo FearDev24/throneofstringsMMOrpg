@@ -3,31 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Murky sewer channel water.",
+  "notes": "Sewer channel water: charcoal murk, night depths, olive sheen (bubbles: effects/murk_anim). (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_teal",
     "m": "db_charcoal",
-    "l": "db_night"
+    "l": "db_night",
+    "h": "db_olive"
   },
   "frames": [
     [
-      "lmmmlmmmmlmmhllm",
-      "lmmmlmmmhmmmmmmm",
-      "mmmmmmmlmmmmlmmm",
-      "mmmmllmllmmlmlmm",
-      "mmllmmllmlmmmlmm",
-      "hhlhlmmmhhhhmmlh",
-      "mmmmmmmmmmmmlmmm",
-      "llllmlmlmmmlmmml",
-      "mmmmlmmmmlmllmmm",
-      "lmhmmmmmmmhmmmll",
-      "llmhmmmhmmmmmmmm",
-      "mmhhhhmlmhmlhhhh",
-      "lmhmmlmmmmhmmhmm",
-      "llmmmmmmmmmmllmm",
-      "lmmmmlmmmmlhmmmm",
-      "mmlmmlmhmmmhmmmm"
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmlllmmmm",
+      "mmmmmmmllllmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmhhmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
     ]
   ]
 }

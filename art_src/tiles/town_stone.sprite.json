@@ -3,34 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Cobblestone street (PZ): rounded low-contrast stones (mauve/slate) in stone mortar; single highlight pixel per stone.",
+  "notes": "Cobblestone street (PZ): rounded mauve cobbles lit top-left, stone mortar. (tools/art/ground_art.py)",
   "palette": {
-    "m": "db_stone",
-    "s": "db_mauve",
-    "t": "db_slate",
+    ".": "transparent",
+    "m": "db_mauve",
     "h": "db_steel",
     "d": "db_slate",
-    "g": "db_olive",
-    "k": "db_charcoal"
+    "k": "db_stone"
   },
   "frames": [
     [
-      "mhmmmhmmmhssmmmh",
-      "sssmsssmsssssmss",
-      "msmmmsmmmssdmmms",
-      "mmmmmmmmmmmmmmmm",
-      "mmmhsmmmhmmmhsmm",
-      "tmssssmsssmssssm",
-      "mmmsdmmmsmmmsdmm",
-      "mmmmmmmmmmmmmmmm",
-      "hssmmmhmmmhmmmhs",
-      "ssssmsssmtttmsss",
-      "ssdmmmsmmmtmmmss",
-      "mmmmmmmmmmmmmmmm",
-      "mmhmmmhssmmmhmmm",
-      "msssmsssssmtttms",
-      "mmsmmmssdmmmtmmm",
-      "mmmmmmmmmmmmmmmm"
+      "mmkmmmmkmmmmdkmm",
+      "mmkmmmdkmmmmdkmm",
+      "mmkmddkkkkkkkmmm",
+      "mdkkkkkkhddddkmm",
+      "kkkhhmmkdddddkkk",
+      "mmkkmmmkkddddkhm",
+      "mmkkkmmkdkkdkhmm",
+      "mmkkkkkdddkkkhmm",
+      "mdkkmmkkkddkkmmm",
+      "dkkkkkmmkkkkkkkm",
+      "mkmmmkmmdkkkkkkh",
+      "mmkmmkkdddkkhmmm",
+      "mmkmdkkddkkkkmmm",
+      "mmkkhmkkkhmmkmmm",
+      "dkkmmmmkhmmmmkkm",
+      "mkhmmmmkmmmmmkkh"
     ]
   ]
 }

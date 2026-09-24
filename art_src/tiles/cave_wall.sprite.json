@@ -3,32 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Cave wall: clumped rock facets lit top-left (slate -> stone -> plum shade) on charcoal cracks.",
+  "notes": "Cave wall seen from above: clumped rock facets lit top-left. Front: cave_wall_face. (tools/art/ground_art.py)",
   "palette": {
-    "d": "db_charcoal",
-    "m": "db_stone",
-    "h": "db_slate",
-    "s": "db_plum",
-    "n": "db_night"
+    ".": "transparent",
+    "h": "db_stone",
+    "m": "db_charcoal",
+    "d": "db_night",
+    "k": "db_night"
   },
   "frames": [
     [
-      "dddhdddddhhhmmdd",
-      "dhhhmmdddhhmmmdd",
-      "dhhnmmddhhmmmnsd",
-      "hhmmmmsddmmmmsdd",
-      "dmmmmsdhdmmmssdd",
-      "dmmmshhhmmdsdddd",
-      "dndshhhmmmmddddd",
-      "ddddhhmmmmmddddd",
-      "dddhhmmmmmssdhdd",
-      "ddhdmmmmmsshhhmm",
-      "hhhmnmmmssshhmmm",
-      "hnmmmmmssshhmmmm",
-      "hnmmmsdsdhdmmmms",
-      "mmmmsdddhmmmmmss",
-      "mmmssddhmmmsdsdd",
-      "ddsdddddmmsddddd"
+      "mmmmkmmmmmmmkmmm",
+      "mmmmkmmmmmmmkmmm",
+      "mmmmkddmmmmdkmmm",
+      "mmmdkkkkkkkkkdmm",
+      "kkkkhhhmmmddkkkk",
+      "mmmkhhmmmmmmkhhh",
+      "mmmdkmmmmmmmkhhm",
+      "mmmdkkdmmmmdkhmm",
+      "mmmkhkkkdmmdkhmm",
+      "mmdkmmmdkkkkhmmm",
+      "mmkmmmmmdkkkdmmm",
+      "mdkmmmmmmdkkddmm",
+      "kkkmmmmmdkkkkkkk",
+      "mmkkmmkkkdddkhhh",
+      "mmmkkkkhmmmmkhhm",
+      "mmmmkhhmmmmmkhmm"
     ]
   ]
 }

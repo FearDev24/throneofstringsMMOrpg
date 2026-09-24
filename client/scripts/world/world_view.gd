@@ -196,8 +196,11 @@ func _look_at(t: Defs.TileDefinition, x: int, y: int) -> Defs.TileDefinition:
 			best = n
 	return best if best else data.tiles_by_id.get("dirt", t)
 
-## Walkable animated floor effect (portal vortex): transparent frames drawn at floor level.
-func _add_floor_anim(fx_id: String, x: int, y: int) -> void:
+## Animated floor effect (portal vortex, water crests): transparent frames drawn at floor
+## level. Each cell starts at its own frame so a lake never shows the same crest in every
+## tile at once; effects on non-walkable liquids sit under the terrain borders (the shore
+## spills over them).
+func _add_floor_anim(fx_id: String, x: int, y: int, under_borders := false) -> void:
 	if not AssetRegistry.has_final("effects", fx_id):
 		return
 	var tex := AssetRegistry.texture("effects", fx_id)
@@ -206,6 +209,9 @@ func _add_floor_anim(fx_id: String, x: int, y: int) -> void:
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sp.hframes = maxi(1, tex.get_width() / tex.get_height())
 	sp.position = Vector2(x * TS + TS / 2, y * TS + TS / 2)
+	sp.set_meta("phase", _cell_hash(x, y) % sp.hframes)
+	if under_borders:
+		sp.z_index = -2          # floor_fx (-8) - 2 = the tilemap's z, drawn right after it
 	floor_fx.add_child(sp)
 	_floor_anims.append(sp)
 
@@ -309,11 +315,12 @@ func _build_borders() -> void:
 			var terrains := over.keys()
 			terrains.sort_custom(func(a, b): return a.border < b.border)
 			var v := _cell_hash(x, y) % 2
+			var shore := _is_liquid(t)
 			for nt in terrains:
 				var m: int = over[nt]
 				var pos := Vector2(x * TS, y * TS)
 				for piece in _pieces_for(m):
-					draws.append([_border_piece(nt, piece, v), pos])
+					draws.append([_border_piece(nt, piece, v, _foam_of(t) if shore and not _is_liquid(nt) else ""), pos])
 	border_layer.draws = draws
 	border_layer.queue_redraw()
 
@@ -339,8 +346,22 @@ static func _depth(i: int, seed: int) -> int:
 		w = 4.0
 	return clampi(int(round(w)), 2, 7)
 
-static func _border_piece(t: Defs.TileDefinition, piece: String, v: int) -> Texture2D:
-	var key := "%s|%s|%d" % [t.id, piece, v]
+## Liquids (water, deep water, swamp and sewer water): solid terrain that spills onto them
+## gets a foam line instead of a cast shadow.
+static func _is_liquid(t: Defs.TileDefinition) -> bool:
+	return not t.walkable and t.border > 0
+
+const _FOAM := "cbdbfc"      # db_ice: default surf line (open water)
+const _SPRAY := Color("#ffffff")    # db_white
+
+## Shore line colour of a liquid: its `foam` hex (swamp scum, sewer grime) or the white surf.
+static func _foam_of(liquid: Defs.TileDefinition) -> String:
+	return liquid.foam if liquid.foam != "" else _FOAM
+
+## `foam`: "" = no shore line (a cast shadow), else the line colour (hex). Only the default
+## surf gets the broken white spray; murky liquids keep a single calm scum line.
+static func _border_piece(t: Defs.TileDefinition, piece: String, v: int, foam := "") -> Texture2D:
+	var key := "%s|%s|%d|%s" % [t.id, piece, v, foam]
 	if _border_tex.has(key):
 		return _border_tex[key]
 	var src := AssetRegistry.texture("tiles", _art_id(t)).get_image()
@@ -355,29 +376,52 @@ static func _border_piece(t: Defs.TileDefinition, piece: String, v: int) -> Text
 		for x in TS:
 			row.append(_inside(piece, x, y, v + t.index * 3))
 		mask.append(row)
+	var liquid := _is_liquid(t)
 	var img := Image.create_empty(TS, TS, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	for y in TS:
 		for x in TS:
 			if mask[y][x]:
 				var c := src.get_pixel(x, y)
-				# rim: pixels next to the uncovered side are darkened (crisp pixel-art edge)
-				var rim := false
-				for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var q: Vector2i = Vector2i(x, y) + o
-					if q.x >= 0 and q.y >= 0 and q.x < TS and q.y < TS and not mask[q.y][q.x]:
-						rim = true
-				img.set_pixel(x, y, c.darkened(0.3) if rim else c)
+				# Depth (D-038): the edge of the higher terrain is a lip lit from the top-left.
+				# Rim pixels whose open side faces down/right show the lip's thickness (dark);
+				# those facing up/left catch less shade. Liquids keep a soft rim.
+				var lo := _open(mask, x, y + 1) or _open(mask, x + 1, y)
+				var hi := _open(mask, x, y - 1) or _open(mask, x - 1, y)
+				if liquid:
+					c = c.darkened(0.12) if (lo or hi) else c
+				elif lo:
+					c = c.darkened(0.42)
+				elif hi:
+					c = c.darkened(0.12)
+				elif _open(mask, x, y + 2):
+					c = c.darkened(0.14)              # second row of the south lip
+				img.set_pixel(x, y, c)
 			else:
-				# soft contact shadow cast by the overlapping terrain
-				for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var q: Vector2i = Vector2i(x, y) + o
-					if q.x >= 0 and q.y >= 0 and q.x < TS and q.y < TS and mask[q.y][q.x]:
-						img.set_pixel(x, y, Color(0, 0, 0, 0.22))
-						break
+				# outside the edge: a cast shadow toward the bottom-right, or foam on water
+				var from_tl := _in(mask, x, y - 1) or _in(mask, x - 1, y)
+				var from_br := _in(mask, x, y + 1) or _in(mask, x + 1, y)
+				var surf := foam == _FOAM
+				if foam != "" and (from_tl or from_br):
+					img.set_pixel(x, y, Color(Color(foam), 0.85 if surf else 0.7))
+				elif surf and (_in(mask, x, y - 2) or _in(mask, x - 2, y) or _in(mask, x, y + 2) or _in(mask, x + 2, y)):
+					if (x * 7 + y * 3 + v) % 3 == 0:
+						img.set_pixel(x, y, Color(_SPRAY, 0.35))   # broken outer spray line
+				elif foam == "" and not liquid and from_tl:
+					img.set_pixel(x, y, Color(0, 0, 0, 0.28))
+				elif foam == "" and (from_br or from_tl):
+					img.set_pixel(x, y, Color(0, 0, 0, 0.12))
 	var tex := ImageTexture.create_from_image(img)
 	_border_tex[key] = tex
 	return tex
+
+static func _in(mask: Array, x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < TS and y < TS and mask[y][x]
+
+## An uncovered pixel inside the piece (outside the tile does not count, so pieces get no
+## rim along the tile edges where the terrain continues into the next cell).
+static func _open(mask: Array, x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < TS and y < TS and not mask[y][x]
 
 static func _inside(piece: String, x: int, y: int, seed: int) -> bool:
 	match piece:
@@ -435,7 +479,7 @@ func load_map(map_id: String) -> void:
 			if not t.decor.is_empty():
 				_add_decor(str(t.decor[_cell_hash(x, y) % t.decor.size()]), x, y)
 			if t.floor_anim != "":
-				_add_floor_anim(t.floor_anim, x, y)
+				_add_floor_anim(t.floor_anim, x, y, not t.walkable)
 			t = _look_at(t, x, y)
 			var cols: Array = _variant_cols.get(t.index, [t.index])
 			if t.autoface and y + 1 < map_def.height and _face_cols.has(t.index):
@@ -667,7 +711,7 @@ func _place_torches() -> void:
 
 ## Water sparkle: tiny glints that blink on the water tiles near the camera (lakes, sewer
 ## and swamp water) and on the fountain basin. Nothing moves; they only fade in and out.
-const WATER_TILES := ["water", "sewer_water", "swamp_water"]
+const WATER_TILES := ["water", "water_deep", "sewer_water", "swamp_water"]
 var glints: WaterGlints
 
 func _setup_glints() -> void:
@@ -864,7 +908,7 @@ func _process(delta: float) -> void:
 		_update_npcs()
 	var fi := int(_anim_t * 9.0)
 	for sp in _floor_anims:
-		sp.frame = fi % sp.hframes
+		sp.frame = (fi + int(sp.get_meta("phase", 0))) % sp.hframes
 	var sv := self_view()
 	if sv:
 		camera.position = (sv.position + Vector2(0, -8)).round()

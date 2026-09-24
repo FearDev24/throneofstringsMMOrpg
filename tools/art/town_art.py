@@ -83,6 +83,27 @@ emit("tiles", "stone_wall", [stone_top(1)], STONE, "Stone wall seen from above (
 emit("tiles", "stone_wall_face", [stone_face(0)], STONE, "Stone wall front (south-facing): coping, brick courses, base shadow.")
 emit("tiles", "stone_wall_face_v1", [stone_face(3)], STONE, "Stone wall front variant (shifted joints).")
 
+
+def stone_face_moss(seed):
+    """Weathered front (D-038): moss creeping up the joints of the lowest course and a
+    cracked brick (dark groove with a lit lower lip)."""
+    g = stone_face(seed)
+    for y in range(9, 15):
+        for x in range(16):
+            if g[y][x] == "K" and h01(x, y, seed + 21) < (0.75 if y >= 13 else 0.35):
+                g[y][x] = "G"
+            elif g[y][x] in "MD" and y >= 13 and h01(x, y, seed + 22) < 0.3:
+                g[y][x] = "g"
+    for (x, y) in ((5, 8), (6, 8), (6, 9), (7, 9)):
+        g[y][x] = "K"
+        if g[y + 1][x] in "MD":
+            g[y + 1][x] = "H"
+    return g
+
+
+emit("tiles", "stone_wall_face_v2", [stone_face_moss(5)], {**STONE, "G": "db_olive", "g": "db_moss"},
+     "Stone wall front variant: moss in the lower joints, one cracked brick.")
+
 # ---------------------------------------------------------------- wood wall (top + front)
 def wood_top():
     g = grid(16, 16, "w")
@@ -92,8 +113,8 @@ def wood_top():
                 g[y][x] = "h"
             elif y in (7, 15):
                 g[y][x] = "u"
-            elif h01(x, y, 7) < 0.18:
-                g[y][x] = "d"
+            elif y % 8 == 3 and h01(x // 3, y, 7) < 0.4:
+                g[y][x] = "u"                                 # grain line along the beam
             if x in (5, 12) and y % 8 not in (0, 7):
                 g[y][x] = "u"
     return g
@@ -107,9 +128,18 @@ def wood_face(seed):
     for y in range(3, 13):
         for x in range(16):
             p = (x + seed) % 4
-            g[y][x] = "h" if p == 0 else "u" if p == 3 else ("d" if h01(x, y, seed) < 0.08 else "w")
+            g[y][x] = "h" if p == 0 else "u" if p == 3 else "w"
+    for k in range(4):                                        # grain streaks, one per plank group
+        px = ((4 * k + 1 - seed) % 16 + (1 if h01(k, 1, seed) < 0.5 else 0)) % 16
+        y0 = 4 + int(h01(k, 2, seed) * 5)
+        for y in range(y0, y0 + 3):
+            if g[y][px] == "w":
+                g[y][px] = "u"
     for (x, y) in ((1 + seed % 3, 5), (9, 9), (13, 4)):
-        g[y][x] = "u"                                         # knots
+        if g[y][x] == "w":
+            g[y][x] = "d"                                     # knot (dark core)
+            if g[y - 1][x] == "w":
+                g[y - 1][x] = "u"
     return g
 
 
@@ -117,6 +147,20 @@ WOOD = {"t": "db_tan", "h": "db_brown", "w": "db_umber", "u": "db_plum", "d": "d
 emit("tiles", "wood_wall", [wood_top()], WOOD, "Timber wall seen from above (beams). Front: wood_wall_face.")
 emit("tiles", "wood_wall_face", [wood_face(0)], WOOD, "Timber wall front: vertical planks between top and sill beams.")
 emit("tiles", "wood_wall_face_v1", [wood_face(2)], WOOD, "Timber wall front variant.")
+
+
+def wood_face_braced(seed):
+    """Front variant (D-038): a darker mid rail held by two iron nails."""
+    g = wood_face(seed)
+    for x in range(16):
+        g[7][x] = "h"; g[8][x] = "u"
+    for x in (3, 11):
+        g[7][x] = "s"                                          # lit nail head
+    return g
+
+
+emit("tiles", "wood_wall_face_v2", [wood_face_braced(1)], {**WOOD, "s": "db_steel"},
+     "Timber wall front variant: mid rail with iron nails.")
 
 
 # ---------------------------------------------------------------- house door (frame + sill)
@@ -361,41 +405,10 @@ emit("objects", "fountain", fountain(),
      "Town fountain, 80x64 (5x4 tiles), drawn by the map decor layer over 'o' collision tiles.", size=0)
 
 # ---------------------------------------------------------------- sewers
-def sewer_floor(seed):
-    g = grid(16, 16, "m")
-    for y in range(16):
-        for x in range(16):
-            bx, by = (x + (4 if (y // 5) % 2 else 0)) % 8, y % 5
-            if by == 4 or bx == 7:
-                g[y][x] = "k"
-            elif by == 0:
-                g[y][x] = "h"
-            elif h01(x, y, seed) < 0.14:
-                g[y][x] = "g"                      # moss
-            elif h01(x, y, seed + 1) < 0.08:
-                g[y][x] = "d"
-    return g
+# sewer_floor (+ variants) now comes from tools/art/ground_art.py (flagstones, D-039)
 
 
-SEW = {"h": "db_mauve", "m": "db_stone", "d": "db_charcoal", "k": "db_night", "g": "db_olive"}
-emit("tiles", "sewer_floor", [sewer_floor(4)], SEW, "Sewer walkway: damp slabs with moss.")
-emit("tiles", "sewer_floor_v1", [sewer_floor(11)], SEW, "Sewer walkway variant.")
-
-
-def sewer_water(seed):
-    g = grid(16, 16, "m")
-    for y in range(16):
-        for x in range(16):
-            r = h01(x, y, seed)
-            g[y][x] = "h" if r < 0.06 else ("l" if r < 0.3 else "m")
-            if (y + seed) % 6 == 0 and 3 <= (x + y) % 10 <= 6:
-                g[y][x] = "h"
-    return g
-
-
-WAT = {"h": "db_teal", "m": "db_charcoal", "l": "db_night"}
-emit("tiles", "sewer_water", [sewer_water(1)], WAT, "Murky sewer channel water.")
-emit("tiles", "sewer_water_v1", [sewer_water(3)], WAT, "Sewer water variant.")
+# sewer_water (+ variant) now comes from tools/art/biome_art.py (murky water, D-039)
 
 
 def grate():

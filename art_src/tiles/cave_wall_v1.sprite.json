@@ -1,0 +1,34 @@
+{
+  "id": "cave_wall_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cave wall seen from above: clumped rock facets lit top-left. Front: cave_wall_face. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_stone",
+    "m": "db_charcoal",
+    "d": "db_night",
+    "k": "db_night"
+  },
+  "frames": [
+    [
+      "mmmmkhmmmmddkhmm",
+      "mmmmkkkddkkkkmmm",
+      "mmmmkkkkkkkkkdmm",
+      "mmmdkkmmmmmddkmm",
+      "kkkkhdmmmmmmmkkk",
+      "mmmdkmmmmmmmkkhh",
+      "mmmmkkdmmmmdkhhm",
+      "mmmdkhkkdmmkhhmm",
+      "mmmkkhmdkkkkhhmm",
+      "mmdkhmmmmdkhhmmm",
+      "mmkhmmmmmmkkmmmm",
+      "mkkmmmmmmkkkddmm",
+      "kkdmmmmmkkkdkkkk",
+      "mdkmmmdkkdmdkhhh",
+      "mmdkdkkmmmmmkhhm",
+      "mmmdkkmmmmmmkhmm"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "grass_dark_v5",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dark grass: same field, denser shade, fewer tufts. Variant 5. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "o": "db_olive",
+    "T": "db_green",
+    "B": "db_moss",
+    "R": "db_darkolive"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooToooo",
+      "ooooooooooTBoooo",
+      "ooooooooooBRoooo",
+      "ooooooooTooooooo",
+      "oooooooTBoTooooo",
+      "oooooooBRoBooooo",
+      "ooooooooRRoooooo",
+      "oooooooooooToToo",
+      "oooooooooooBoBoo",
+      "ooooooooooooRooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "water_deep",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Deep water: indigo with night depths and faint navy swells. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "n": "db_navy",
+    "i": "db_indigo",
+    "k": "db_night"
+  },
+  "frames": [
+    [
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiinnni",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiikkkkii",
+      "iikkkkiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiikkkkkiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii",
+      "iiiiiiiiiiiiiiii"
+    ]
+  ]
+}

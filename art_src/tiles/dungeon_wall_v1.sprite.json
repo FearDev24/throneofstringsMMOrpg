@@ -1,0 +1,35 @@
+{
+  "id": "dungeon_wall_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dungeon wall seen from above: dark capstones, lit top-left edges. Front: dungeon_wall_face. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_purple",
+    "b": "db_indigo",
+    "p": "db_plum",
+    "n": "db_night",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "hhhhhhhnhhhhhhhn",
+      "hbbbbbpnhbbbbbpn",
+      "hbbbbbpnhbbbbbpn",
+      "hbbbbbpnhbbbbbpn",
+      "hbbbbbpnhbbbbbpn",
+      "hbbbbbpnhbbbbbpn",
+      "hppppppnhppppppn",
+      "nnngggnnnnnnnggn",
+      "hhhghhhhhhhnhhhh",
+      "bbpghbbbbbpnhbbb",
+      "bbpghbbbbbpnhbbb",
+      "bbpghbbbbbpnhbbb",
+      "bbpghbbbbbpnhbbb",
+      "bbpghbbbbbpnhbbb",
+      "pppnhppppppnhppp",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

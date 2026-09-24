@@ -151,6 +151,19 @@ m["teleports"] = tps
 for (dx, dy) in ((17, 16), (30, 15), (42, 15), (42, 31)):
     put(dx, dy, "Q")
 
+# ---- street props (terrain kit v2, D-038), placed in mirrored pairs on paved cells only:
+#   I = lamppost, z = barrel, a = crate, G = well, h = woodpile
+PROPS = [((27, 18), "I"), ((33, 18), "I"), ((27, 31), "I"), ((33, 31), "I"),   # plaza corners
+         ((53, 19), "I"), ((53, 23), "I"),                                      # east gate
+         ((29, 36), "I"), ((33, 36), "I"),                                      # south gate
+         ((26, 16), "z"), ((34, 16), "z"),                                      # Brom's shop
+         ((38, 16), "a"), ((46, 16), "a"),                                      # Hilda's forge
+         ((37, 16), "h"), ((47, 16), "h"),                                      # firewood for the forge (D-039)
+         ((17, 23), "G")]                                                       # well on the temple axis
+for (x, y), ch in PROPS:
+    if g[y][x] == "_" and (x, y) not in keep:
+        g[y][x] = ch
+
 m["rows"] = ["".join(r) for r in g]
 json.dump(m, open(TOWN, "w", encoding="utf-8"), indent=2)
 

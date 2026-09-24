@@ -1,0 +1,37 @@
+{
+  "id": "cave_wall_face_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cave wall front: lit rocky lip, strata, fissures, shaded base. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_slate",
+    "m": "db_stone",
+    "d": "db_plum",
+    "k": "db_charcoal",
+    "n": "db_night",
+    "g": "db_olive",
+    "G": "db_teal"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhh",
+      "hmmmmhhhhhmmhhhm",
+      "dkddkddkkkkkdddk",
+      "mmkhddmmmdddkhmd",
+      "mmmmmmmmmmmhkhmh",
+      "mmmkhmmmmmmmkhmm",
+      "dddmkhdddmmmkhdm",
+      "hmmdkhmgGdddkggd",
+      "mmmhmkGgGgGGkgGm",
+      "mmmmmkmgggmgkgGm",
+      "dddmmmkmdmmmkmdd",
+      "mhddddkhmdddkmdd",
+      "mmdmmmkmdmhmkmmh",
+      "mmddddkmdmmmkmdd",
+      "kkkkkkkkkkkkkkkk",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

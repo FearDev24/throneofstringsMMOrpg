@@ -1,0 +1,34 @@
+{
+  "id": "ice_v5",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ice: calm cyan sheet, sky-blue depths, frost and a rare glint. Variant 5. (tools/art/biome_art.py)",
+  "palette": {
+    ".": "transparent",
+    "w": "db_white",
+    "h": "db_ice",
+    "m": "db_cyan",
+    "l": "db_sky"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmhhmmmmmmm",
+      "mmmmmmmhhmhhhmmm",
+      "mmmmmmmmmmmhhhmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmlllmmmmmmmmm",
+      "mmllllmmmmmwmmmm",
+      "mmmmmmmmmmwmmmmm",
+      "mmmmhhmmmhmmmmmm",
+      "mmmmhhmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

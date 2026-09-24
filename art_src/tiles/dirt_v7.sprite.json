@@ -1,0 +1,37 @@
+{
+  "id": "dirt_v7",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dirt road: bronze earth, damp brown patches, lit clods (tan) with dark grit. Variant 7. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "b": "db_bronze",
+    "t": "db_tan",
+    "p": "db_peach",
+    "u": "db_darkolive",
+    "T": "db_green",
+    "B": "db_moss",
+    "R": "db_darkolive"
+  },
+  "frames": [
+    [
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bptbbbbbbbbbbbbb",
+      "btubbubbbbubbbbb",
+      "bbbbbbuTbbbbbbbb",
+      "bbbbbbbBTbbbbbbb",
+      "bbbbbbbRBRbptubb",
+      "bbbbbbbbbbbtubbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbubbbbbbbbbbbu",
+      "bbbbbbTbbbbbbbbb",
+      "bbbbbbBTbbbbubbb",
+      "bbbbbbRBRbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbubbbbbbbbbbb"
+    ]
+  ]
+}

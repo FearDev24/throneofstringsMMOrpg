@@ -1,0 +1,35 @@
+{
+  "id": "dungeon_floor_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dungeon flagstones: mauve slabs with lit top-left rims, shaded bottom-right, stone joints. Variant 2. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_mauve",
+    "h": "db_steel",
+    "d": "db_slate",
+    "j": "db_stone",
+    "s": "db_slate"
+  },
+  "frames": [
+    [
+      "hhhhhmmjhmhhmhmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmsmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmsmmjmmmmmsmj",
+      "mmmmmmmjdddddddj",
+      "mmmmmmmjjjjjjjjj",
+      "mmssmmmjhmmhhmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "msmmsmmjmmmmmssj",
+      "msmmmmmjmmmmsmmj",
+      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

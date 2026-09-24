@@ -1,0 +1,37 @@
+{
+  "id": "leaf_litter_v3",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Leaf litter: olive forest floor, darker hollows, fallen leaves lit top-left. Variant 3. (tools/art/biome_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_olive",
+    "d": "db_darkolive",
+    "o": "db_orange",
+    "r": "db_brown",
+    "y": "db_moss",
+    "t": "db_tan",
+    "b": "db_bronze"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmddmmmmmm",
+      "mmmmmtmdddddmmmm",
+      "mmmmormmdddmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmymmmmtbm",
+      "mmmmmmmmmmmmmbrm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmym",
+      "mmmtoddmmmmmmmmm",
+      "mmmoordmmmmmmmmm",
+      "mmmdddmmmtmmmmmm",
+      "mmmmmmmmmyrmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

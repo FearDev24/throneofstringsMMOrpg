@@ -3,33 +3,34 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "notes": "Swamp water: still charcoal murk, night depths, faint teal sheen (bubbles: effects/murk_anim). Variant 2. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_teal",
     "m": "db_charcoal",
     "l": "db_night",
+    "h": "db_teal",
+    "G": "db_green",
     "g": "db_olive",
-    "G": "db_green"
+    "d": "db_darkolive"
   },
   "frames": [
     [
-      "mllllmlllllmmmmm",
-      "mlllmmmmllmmmmmm",
-      "mmlmmmmmmmmmmmmm",
-      "mmhhmmmmhmmmmhhm",
-      "mllGGGmmmmmmmmmm",
-      "lllgggmmmmmmmmmm",
-      "llllmmmmmmmmmmml",
-      "hhllmmhmmllhhmll",
-      "lllmmmmmmllllmll",
-      "llmmmmmmmlllmmmm",
-      "mmmGGGmmmmlmmmmm",
-      "mmmgggmmmhhmmmmh",
-      "mmmmmmmmmllmmmmm",
-      "mmmmmmmmlllmmmmm",
-      "mmmmmmmlllllmmmm",
-      "mlhlmmlhhlllmhmm"
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmhhmmmmmmmmmm",
+      "mmmmmmmlllGGmmmm",
+      "mmmmmllllmGgdmmm",
+      "mmmmmmmmmmmdmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmllllmm",
+      "mmmmmmmmmllllmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
     ]
   ]
 }

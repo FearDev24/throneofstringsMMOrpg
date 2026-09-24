@@ -1,0 +1,37 @@
+{
+  "id": "boss_floor_v6",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Boss lair flagstones: umber slabs, brown lit rims, plum shade, night joints; rare glowing fissures and bones. Variant 6. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_umber",
+    "h": "db_brown",
+    "d": "db_plum",
+    "j": "db_night",
+    "s": "db_umber",
+    "k": "db_night",
+    "r": "db_crimson"
+  },
+  "frames": [
+    [
+      "hhhhhmmjhmhmhmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmsmmjmmmmmmmj",
+      "mmmkmmsjmmmmmmmj",
+      "mmmrkmmjmmmmmmmj",
+      "mmmmrkmjmmmmmmmj",
+      "mmmmmrkjdddddddj",
+      "mmmmmmrjjjjjjjjj",
+      "smmmsmmjmhmhmhmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmsmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

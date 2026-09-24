@@ -16,7 +16,8 @@ class TileDefinition:
 	var ground := ""               # tile id drawn underneath (tiles whose look is a decor sprite, e.g. trees)
 	var decor := []                # objects sprite ids; one is chosen per cell and drawn y-sorted (e.g. big trees)
 	var art := ""                  # texture id override (reuse another tile's art, e.g. PZ garden grass = grass)
-	var floor_anim := ""           # walkable animated floor effect (assets/effects/<id>.png frames), e.g. portals
+	var floor_anim := ""           # animated floor effect (assets/effects/<id>.png frames): portals, water crests, murk bubbles
+	var foam := ""                 # liquids: shore line colour (hex) where ground spills onto them; "" = white surf
 	var height_px := 0             # front-row walls rise this many px above their tile, y-sorted with creatures (depth)
 	var index := 0
 	static func from_dict(d: Dictionary) -> TileDefinition:

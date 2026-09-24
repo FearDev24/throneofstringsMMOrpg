@@ -1,0 +1,35 @@
+{
+  "id": "dungeon_wall_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dungeon wall front: purple coping, indigo brick courses, night mortar. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "l": "db_mauve",
+    "h": "db_purple",
+    "b": "db_indigo",
+    "p": "db_plum",
+    "n": "db_night"
+  },
+  "frames": [
+    [
+      "llllllllllllllll",
+      "hhhhhhhhhhhhhhhh",
+      "nnnnnnnnnnnnnnnn",
+      "hhhhhbbnhhhhhbbn",
+      "bbbbbbpnbbbbbbpn",
+      "nnnnnnnnnnnnnnnn",
+      "bnhhhhhbbnhhhhhb",
+      "pnbbbbbbpnbbbbbb",
+      "nnnnnnnnnnnnnnnn",
+      "hhhbbnhhhhhbbnhh",
+      "pbbppnbpbbbbpnbb",
+      "nnnnnnnnnnnnnnnn",
+      "bnhhhhhbbnhhhhhb",
+      "pnbbbbbbpnbbbbbb",
+      "pppppppppppppppp",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

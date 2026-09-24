@@ -1,0 +1,33 @@
+{
+  "id": "sand_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sand: tan with bleached drifts and short wind ripples (lit crest, warm lee). Variant 2. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "p": "db_peach",
+    "b": "db_bronze"
+  },
+  "frames": [
+    [
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "ttttttttpppppttt",
+      "tttttttptttttptt",
+      "tttttttttttttttt",
+      "ttttttttttttttbt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "ttttttpppppttttt",
+      "tttttptttttptttt",
+      "ttttbttttttttttt",
+      "tttttttttttttttt"
+    ]
+  ]
+}

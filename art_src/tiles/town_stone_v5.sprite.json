@@ -1,0 +1,35 @@
+{
+  "id": "town_stone_v5",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cobblestone street (PZ): rounded mauve cobbles lit top-left, stone mortar. Variant 5. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_mauve",
+    "h": "db_steel",
+    "d": "db_slate",
+    "k": "db_stone",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "mmkmmmmkmmmmdkmm",
+      "mmkmmmdkmmmdkkmm",
+      "mmkmmdkkkkkkmkmm",
+      "mdkkdkkhhkmmmmkm",
+      "kkkkkkkhmmkmmmkk",
+      "mmmmkkkkkkkmmdkm",
+      "mmmdkkkkkmkkdkhm",
+      "mmmdhhmmgkdkkhmm",
+      "mmmkkmmmmgkkkmmm",
+      "dkkkkkkgggmmmkkm",
+      "mkkkhhmmgmmmdkkh",
+      "mmmkhmmmmkmmdkmm",
+      "mmdkkmmmdkddkhmm",
+      "mmkhhkkddkkkkmmm",
+      "dkkmmmkkkhmmmkkm",
+      "mkhmmmmkmmmmmkkh"
+    ]
+  ]
+}

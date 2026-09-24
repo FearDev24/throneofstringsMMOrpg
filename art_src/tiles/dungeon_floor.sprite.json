@@ -3,29 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Dungeon flagstones: flat mauve slabs, stone joints, a few slate scuffs (low contrast).",
+  "notes": "Dungeon flagstones: mauve slabs with lit top-left rims, shaded bottom-right, stone joints. (tools/art/ground_art.py)",
   "palette": {
+    ".": "transparent",
     "m": "db_mauve",
+    "h": "db_steel",
+    "d": "db_slate",
     "j": "db_stone",
     "s": "db_slate"
   },
   "frames": [
     [
+      "hhhhhhmjhhmhhhmj",
+      "mmmmmmmjmmmsmmmj",
+      "mmmmmmmjmmmmmmsj",
       "mmmmmmmjmmmmmmmj",
-      "mssmmmmjmmmmmmmj",
+      "mmmmmsmjmmmsmmmj",
       "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmssj",
-      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
       "jjjjjjjjjjjjjjjj",
-      "mmssmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmssj",
+      "hhhhhmmjmhhhhmmj",
       "mmmmmmmjmmmmmmmj",
       "mmmmmmmjmmmmmmmj",
+      "mmmmmmsjmmmmmmmj",
       "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
+      "smmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
       "jjjjjjjjjjjjjjjj"
     ]
   ]
