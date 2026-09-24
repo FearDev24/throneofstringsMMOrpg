@@ -180,3 +180,16 @@ func _draw_marker(top: float) -> void:
 	var col := Color("fbf236") if marker == "!" else Color("cbdbfc")
 	draw_string_outline(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, 3, Color("1d1d1c"))
 	draw_string(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, col)
+
+
+## Attack feedback: a quick 2-px lunge toward the target and back (no new art needed).
+var _lunge_tw: Tween = null
+func lunge(toward: Vector2, px := 2.0) -> void:
+	if sprite == null or toward.length() < 0.1:
+		return
+	if _lunge_tw and _lunge_tw.is_valid():
+		_lunge_tw.kill()
+	var d := (toward.normalized() * px).round()
+	_lunge_tw = create_tween()
+	_lunge_tw.tween_property(sprite, "position", d, 0.06)
+	_lunge_tw.tween_property(sprite, "position", Vector2.ZERO, 0.1)

@@ -613,6 +613,9 @@ func show_fx(msg: Dictionary) -> void:
 	var dst: EntityView = views.get(int(msg.get("dst", 0)))
 	var el := str(msg.get("el", "physical"))
 	var ecol: Color = ELEMENT_COLORS.get(el, Color.WHITE)
+	if t in ["hit", "miss", "block"] and src and dst and src != dst and src.kind in ["p", "m"]:
+		if GridUtil.dist(src.tile, dst.tile) <= 1:
+			src.lunge(dst.position - src.position)
 	match t:
 		"hit":
 			if dst:
@@ -640,7 +643,9 @@ func show_fx(msg: Dictionary) -> void:
 		"mana":
 			if dst and int(msg.get("amount", 0)) > 0: _float(dst.visual_center(), "+%d" % int(msg["amount"]), Color(0.45, 0.6, 1))
 		"shot":
-			if src and dst: _shot(src.visual_center(), dst.visual_center(), ecol, el)
+			if src and dst:
+				_shot(src.visual_center(), dst.visual_center(), ecol, el)
+				src.lunge(src.position - dst.position, 1.0)       # small recoil when shooting
 		"spell", "aoe":
 			var center := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0)))) + Vector2(0, -8)
 			var r := int(msg.get("r", 0))
