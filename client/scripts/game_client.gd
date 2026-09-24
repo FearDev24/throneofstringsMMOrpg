@@ -232,8 +232,18 @@ func _dev_mouse(at: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void
 	Input.parse_input_event(mb)
 
 ## Dev: "!key F5" presses and releases a key through the input pipeline.
+## "!key X" taps a key; "!keydown X" / "!keyup X" hold it (walking tests need a held key).
 func _dev_key(name: String) -> void:
+	var only := ""
+	if name.begins_with("down "):
+		only = "down"
+		name = name.substr(5)
+	elif name.begins_with("up "):
+		only = "up"
+		name = name.substr(3)
 	for down in [true, false]:
+		if (only == "down" and not down) or (only == "up" and down):
+			continue
 		var k := InputEventKey.new()
 		k.keycode = OS.find_keycode_from_string(name)
 		k.physical_keycode = k.keycode
