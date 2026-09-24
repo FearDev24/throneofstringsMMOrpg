@@ -1,0 +1,41 @@
+{
+  "id": "corpse_ashen_ghoul",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead ashen ghoul crumbling into grey ash.",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "w": "db_mauve",
+    "a": "db_slate",
+    "A": "db_stone",
+    "K": "db_charcoal",
+    "e": "db_cyan",
+    "t": "db_umber",
+    "T": "db_plum",
+    "B": "bone",
+    "r": "db_stone",
+    "R": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......WWw.......",
+      "..BwwwwKewtT....",
+      ".BBaawwKKaaTt...",
+      "..AArRAAAAaRr...",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

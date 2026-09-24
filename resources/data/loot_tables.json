@@ -40,6 +40,72 @@
       {"item": "ember_wand", "chance": 0.15, "min": 1, "max": 1},
       {"item": "sacred_rod", "chance": 0.15, "min": 1, "max": 1},
       {"item": "strong_health_potion", "chance": 0.5, "min": 1, "max": 3}
+    ]},
+    {"id": "gloomwing", "gold": [0, 3], "gold_chance": 0.6, "entries": [
+      {"item": "bat_wing", "chance": 0.35, "min": 1, "max": 1}
+    ]},
+    {"id": "mire_toad", "gold": [0, 0], "gold_chance": 0.0, "entries": [
+      {"item": "bog_slime", "chance": 0.3, "min": 1, "max": 1}
+    ]},
+    {"id": "thornling", "gold": [0, 5], "gold_chance": 0.5, "entries": [
+      {"item": "thorn_bundle", "chance": 0.4, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.03, "min": 1, "max": 1}
+    ]},
+    {"id": "shellback_beetle", "gold": [2, 10], "gold_chance": 0.7, "entries": [
+      {"item": "beetle_shell", "chance": 0.4, "min": 1, "max": 1},
+      {"item": "leather_legs", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "leather_helmet", "chance": 0.05, "min": 1, "max": 1}
+    ]},
+    {"id": "rimewisp", "gold": [2, 8], "gold_chance": 0.6, "entries": [
+      {"item": "frost_essence", "chance": 0.3, "min": 1, "max": 1},
+      {"item": "mana_potion", "chance": 0.06, "min": 1, "max": 1}
+    ]},
+    {"id": "bog_lurker", "gold": [8, 25], "gold_chance": 0.9, "entries": [
+      {"item": "bog_slime", "chance": 0.5, "min": 1, "max": 2},
+      {"item": "leather_armor", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.08, "min": 1, "max": 1}
+    ]},
+    {"id": "stonejaw", "gold": [5, 20], "gold_chance": 0.9, "entries": [
+      {"item": "crawler_fang", "chance": 0.4, "min": 1, "max": 1},
+      {"item": "iron_helmet", "chance": 0.03, "min": 1, "max": 1},
+      {"item": "copper_ring", "chance": 0.02, "min": 1, "max": 1}
+    ]},
+    {"id": "ashen_ghoul", "gold": [8, 28], "gold_chance": 0.9, "entries": [
+      {"item": "grave_dust", "chance": 0.45, "min": 1, "max": 1},
+      {"item": "bone_shard", "chance": 0.3, "min": 1, "max": 2},
+      {"item": "mace", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "mana_potion", "chance": 0.06, "min": 1, "max": 1}
+    ]},
+    {"id": "glacier_brute", "gold": [20, 60], "gold_chance": 0.95, "entries": [
+      {"item": "frost_essence", "chance": 0.6, "min": 1, "max": 2},
+      {"item": "battle_axe", "chance": 0.03, "min": 1, "max": 1},
+      {"item": "iron_shield", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "strong_health_potion", "chance": 0.08, "min": 1, "max": 1}
+    ]},
+    {"id": "hollow_wraith", "gold": [20, 55], "gold_chance": 0.95, "entries": [
+      {"item": "grave_dust", "chance": 0.6, "min": 1, "max": 2},
+      {"item": "silver_ring", "chance": 0.03, "min": 1, "max": 1},
+      {"item": "sacred_rod", "chance": 0.01, "min": 1, "max": 1},
+      {"item": "strong_mana_potion", "chance": 0.08, "min": 1, "max": 1}
+    ]},
+    {"id": "mire_matriarch", "gold": [150, 400], "gold_chance": 1.0, "entries": [
+      {"item": "mire_pearl", "chance": 1.0, "min": 1, "max": 1},
+      {"item": "bog_slime", "chance": 1.0, "min": 3, "max": 6},
+      {"item": "garnet_amulet", "chance": 0.25, "min": 1, "max": 1},
+      {"item": "long_bow", "chance": 0.15, "min": 1, "max": 1},
+      {"item": "sacred_rod", "chance": 0.12, "min": 1, "max": 1},
+      {"item": "strong_health_potion", "chance": 0.5, "min": 1, "max": 3},
+      {"item": "strong_mana_potion", "chance": 0.4, "min": 1, "max": 2}
+    ]},
+    {"id": "hoarfrost_wyrm", "gold": [250, 600], "gold_chance": 1.0, "entries": [
+      {"item": "wyrm_scale", "chance": 1.0, "min": 1, "max": 3},
+      {"item": "frost_essence", "chance": 1.0, "min": 2, "max": 4},
+      {"item": "broadsword", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "war_hammer", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "ember_wand", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "silver_ring", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "strong_health_potion", "chance": 0.5, "min": 1, "max": 3},
+      {"item": "strong_mana_potion", "chance": 0.4, "min": 1, "max": 2}
     ]}
   ]
 }

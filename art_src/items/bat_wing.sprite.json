@@ -1,0 +1,34 @@
+{
+  "id": "bat_wing",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'wing' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_purple",
+    "M": "db_indigo",
+    "N": "db_night",
+    "K": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "..........LL....",
+      ".........LMML...",
+      "........LMMMN...",
+      ".......LMMMMN...",
+      "......LMMMNMN...",
+      ".....LMMMNMMN...",
+      "....LMMNMMMN....",
+      "...LMMNMMMN.....",
+      "...LMNMMNN......",
+      "...LNNNN........",
+      "...KK...........",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

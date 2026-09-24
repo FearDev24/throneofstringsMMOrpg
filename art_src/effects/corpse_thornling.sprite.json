@@ -1,0 +1,40 @@
+{
+  "id": "corpse_thornling",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead thornling: a flattened heap of bramble with dim eyes, twig arm snapped off.",
+  "palette": {
+    ".": "transparent",
+    "l": "db_lime",
+    "g": "db_green",
+    "G": "db_olive",
+    "D": "db_darkolive",
+    "K": "db_charcoal",
+    "t": "db_tan",
+    "T": "db_brown",
+    "U": "db_umber",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....t....t......",
+      "..lggGgglgt.....",
+      ".tgGGrGGGGGt....",
+      "..GDKKKDDGDTT...",
+      "..rRRDDRRRUUt...",
+      "...rRRRRRr......",
+      "................"
+    ]
+  ]
+}

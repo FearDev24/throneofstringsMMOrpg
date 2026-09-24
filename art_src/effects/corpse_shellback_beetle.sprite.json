@@ -1,0 +1,41 @@
+{
+  "id": "corpse_shellback_beetle",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead shellback beetle on its back, legs curled in the air.",
+  "palette": {
+    ".": "transparent",
+    "c": "db_cyan",
+    "t": "db_teal",
+    "n": "db_navy",
+    "N": "db_night",
+    "s": "db_slate",
+    "S": "db_stone",
+    "K": "db_charcoal",
+    "e": "db_orange",
+    "B": "db_tan",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....K..K..K.....",
+      "...SSSSSSSSs....",
+      "..SctttttnnSsK..",
+      "..nttnnnnNNSeB..",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

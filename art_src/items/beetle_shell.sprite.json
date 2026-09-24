@@ -1,0 +1,34 @@
+{
+  "id": "beetle_shell",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'shell' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "G": "db_cyan",
+    "H": "db_teal",
+    "K": "db_navy",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".....GGGGG......",
+      "....GSGGGHH.....",
+      "...GSGGGHHHH....",
+      "..GGGGGHHHKHH...",
+      "..GGGGHHHKHHH...",
+      "..GGGHHHKHHHK...",
+      "..HGHHHKHHHKK...",
+      "...HHHKHHHKK....",
+      "....KKKKKKK.....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

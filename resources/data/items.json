@@ -67,6 +67,15 @@
     {"id": "bone_shard",   "name": "Bone Shard",   "type": "loot",  "stackable": true, "value": 18},
     {"id": "orc_tusk",     "name": "Orc Tusk", "rarity": "uncommon",     "type": "loot",  "stackable": true, "value": 35},
     {"id": "war_totem",    "name": "War Totem", "rarity": "epic", "fx": "embers",    "type": "loot",  "value": 600},
-    {"id": "chief_signet", "name": "Chief's Signet", "rarity": "legendary", "type": "quest", "value": 0, "description": "Proof that the Orc Chief has fallen."}
+    {"id": "chief_signet", "name": "Chief's Signet", "rarity": "legendary", "type": "quest", "value": 0, "description": "Proof that the Orc Chief has fallen."},
+    {"id": "bat_wing", "name": "Bat Wing", "type": "loot", "stackable": true, "value": 6},
+    {"id": "bog_slime", "name": "Bog Slime", "type": "loot", "stackable": true, "value": 8},
+    {"id": "thorn_bundle", "name": "Thorn Bundle", "type": "loot", "stackable": true, "value": 11},
+    {"id": "beetle_shell", "name": "Beetle Shell", "type": "loot", "stackable": true, "value": 16},
+    {"id": "crawler_fang", "name": "Crawler Fang", "type": "loot", "stackable": true, "value": 24},
+    {"id": "frost_essence", "name": "Frost Essence", "rarity": "uncommon", "fx": "frost", "type": "loot", "stackable": true, "value": 28},
+    {"id": "grave_dust", "name": "Grave Dust", "rarity": "uncommon", "type": "loot", "stackable": true, "value": 32},
+    {"id": "wyrm_scale", "name": "Wyrm Scale", "rarity": "rare", "fx": "frost", "type": "loot", "stackable": true, "value": 260},
+    {"id": "mire_pearl", "name": "Mire Pearl", "rarity": "epic", "fx": "arcane", "type": "loot", "value": 700}
   ]
 }

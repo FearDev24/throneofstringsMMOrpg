@@ -1,0 +1,40 @@
+{
+  "id": "corpse_glacier_brute",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead glacier brute face down, shoulder crystals cracked, meltwater pool.",
+  "palette": {
+    ".": "transparent",
+    "w": "db_white",
+    "i": "db_ice",
+    "s": "db_steel",
+    "S": "db_mauve",
+    "n": "db_indigo",
+    "c": "db_cyan",
+    "C": "db_sky",
+    "y": "db_yellow",
+    "r": "db_navy",
+    "R": "db_sky"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......c...C.....",
+      "..iwwwwwiiiC....",
+      ".wwiiisSnyiiS...",
+      ".SiiisSSSSSnSS..",
+      ".nrRiSSSSSSRRn..",
+      "..rRRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

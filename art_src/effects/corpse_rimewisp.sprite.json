@@ -1,0 +1,39 @@
+{
+  "id": "corpse_rimewisp",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead rimewisp: a heap of broken ice shards melting into a pool.",
+  "palette": {
+    ".": "transparent",
+    "w": "db_white",
+    "i": "db_ice",
+    "c": "db_cyan",
+    "s": "db_sky",
+    "b": "db_blue",
+    "n": "db_navy",
+    "r": "db_navy",
+    "R": "db_sky",
+    "C": "db_sky"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....w.....i.....",
+      "...icci.wic.....",
+      "..sCcsbnbcs.i...",
+      ".rRcsscsccRr....",
+      "..rRRRRRRRr.....",
+      "................"
+    ]
+  ]
+}

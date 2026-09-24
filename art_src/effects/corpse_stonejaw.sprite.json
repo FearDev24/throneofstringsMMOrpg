@@ -1,0 +1,38 @@
+{
+  "id": "corpse_stonejaw",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead stonejaw: a row of cracked rock plates, mandibles open.",
+  "palette": {
+    ".": "transparent",
+    "H": "grey_hi",
+    "h": "db_slate",
+    "s": "db_stone",
+    "K": "db_charcoal",
+    "B": "db_tan",
+    "k": "outline",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..........BB....",
+      "..HhHhHHhhHhB...",
+      ".hssshsssshhKk..",
+      "..K.K.K.K.K.Kr..",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "thorn_bundle",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'bundle' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber",
+    "Y": "db_lime",
+    "Z": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "..........W.....",
+      "...W.....WE.....",
+      "....W...WE...W..",
+      ".....W.WE...WE..",
+      "......WEF..WE...",
+      "..W...YZZYWE....",
+      "...W..ZYZZE.....",
+      "....WWEYZZ......",
+      ".....WEFZ.......",
+      "....WE..EF......",
+      "...WE....EF.....",
+      "..WE......F.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

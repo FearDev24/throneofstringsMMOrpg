@@ -1,0 +1,34 @@
+{
+  "id": "bog_slime",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'slime' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "P": "db_lime",
+    "Q": "db_green",
+    "R": "db_olive",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".......PP.......",
+      "......PSPQ......",
+      ".....PPPQQ......",
+      "....PSPPQQQ.....",
+      "....PPPQQQQR....",
+      "...PPPQQQQQR....",
+      "..PPPQQQQQRRR...",
+      "..QQQQQRRRRR.R..",
+      "...RRRR..RRR....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}
