@@ -1,8 +1,12 @@
 {
-  "_notes": "Client-side animation timing per sprite id. Frame indices refer to the 48x16 sheet [IDLE=0][WALK_A=1][WALK_B=2]. Sprites not listed use 'default'.",
-  "_bob": "idle_bob_ms: period of the 1-px breathing bob while standing (0 = off). walk_bob_px: body lift on alternate walk frames.",
-  "default": {"frame_ms": 150, "idle_frames": [0], "walk_frames": [1, 2], "idle_bob_ms": 0, "walk_bob_px": 0},
+  "_notes": "Client-side animation timing per sprite id. Frame indices refer to the sheet [IDLE=0][WALK_A=1][WALK_B=2] (+ optional [BLINK=3][ATTACK_A=4][ATTACK_B=5][CAST_A=6][CAST_B=7], docs/ANIMATION.md). Sprites not listed use 'default'. A pose whose frames the sheet does not have is ignored, so old 3-frame sheets keep working.",
+  "_bob": "idle_bob_ms: period of the 1-px breathing bob while standing (0 = off). walk_bob_px: body lift on alternate walk frames. Both stay 0: no floating/bob (user rule).",
+  "_stride": "stride_px: walk frames advance every N pixels walked instead of every frame_ms, so the feet follow the ground at any speed (0 = timed by frame_ms). blink_frame/blink_ms: idle blink (eyes only) every blink_ms. attack_frames/cast_frames: poses played once, pose_ms each.",
+  "default": {"frame_ms": 150, "idle_frames": [0], "walk_frames": [1, 2], "idle_bob_ms": 0, "walk_bob_px": 0, "stride_px": 8},
   "sprites": {
-    "mage": {"frame_ms": 100, "idle_frames": [0], "walk_frames": [1, 2], "idle_bob_ms": 0, "walk_bob_px": 0}
+    "mage": {"frame_ms": 100, "idle_frames": [0], "walk_frames": [1, 0, 2, 0], "idle_bob_ms": 0, "walk_bob_px": 0, "stride_px": 4, "attack_frames": [6, 7], "cast_frames": [6, 7, 6, 7], "pose_ms": 80},
+    "warrior": {"frame_ms": 150, "idle_frames": [0], "walk_frames": [1, 0, 2, 0], "stride_px": 4, "blink_frame": 3, "blink_ms": 3400, "attack_frames": [4, 5], "cast_frames": [6, 7, 6, 7], "pose_ms": 80},
+    "archer": {"frame_ms": 150, "idle_frames": [0], "walk_frames": [1, 0, 2, 0], "stride_px": 4, "blink_frame": 3, "blink_ms": 3700, "attack_frames": [4, 4, 5], "cast_frames": [6, 7, 6, 7], "pose_ms": 80},
+    "cleric": {"frame_ms": 150, "idle_frames": [0], "walk_frames": [1, 0, 2, 0], "stride_px": 4, "blink_frame": 3, "blink_ms": 3100, "attack_frames": [4, 5], "cast_frames": [6, 7, 6, 7], "pose_ms": 80}
   }
 }

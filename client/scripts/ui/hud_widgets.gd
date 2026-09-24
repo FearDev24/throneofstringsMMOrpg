@@ -292,8 +292,9 @@ class NameOverlay extends Control:
 			var q: Vector2 = xf * n.global_position * z
 			var at2 := Vector2(roundf(q.x) - 80, roundf(q.y))
 			var a: float = n.modulate.a
-			draw_string_outline(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, tsz, 4, Color(0, 0, 0, 0.9 * a))
-			draw_string(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, tsz, Color(n.color, n.color.a * a))
+			var nsz: int = tsz + (4 if n.big == 2 else (1 if n.big == 1 else 0))    # heavy hits pop
+			draw_string_outline(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, 4, Color(0, 0, 0, 0.9 * a))
+			draw_string(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, Color(n.color, n.color.a * a))
 
 
 ## HP/MP "just lost" trail: after a drop, the old value lingers a moment as a pale segment
