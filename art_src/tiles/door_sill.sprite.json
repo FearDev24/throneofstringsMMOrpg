@@ -1,0 +1,40 @@
+{
+  "id": "door_sill",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Doorway floor: dark interior, planks, stone step.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "h": "db_brown",
+    "w": "db_umber",
+    "u": "db_plum",
+    "d": "db_night",
+    "k": "db_black",
+    "g": "db_steel",
+    "y": "db_yellow",
+    "s": "db_stone",
+    "l": "db_ice"
+  },
+  "frames": [
+    [
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      "ddkddkddkddkddkd",
+      "dkddkddkddkddkdd",
+      "kddkddkddkddkddk",
+      "wwwdwdwwwwwdwwdw",
+      "uuuuuuuuuuuuuuuu",
+      "dwdwwwwdwwwwwdww",
+      "wwdwwwwwwwdwwdww",
+      "uuuuuuuuuuuuuuuu",
+      "llllllllllllllll",
+      "sssslsssssslsssl",
+      "ssssssssssssssls",
+      "gggggggggggggggg"
+    ]
+  ]
+}

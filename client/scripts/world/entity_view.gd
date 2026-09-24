@@ -26,6 +26,9 @@ var followed := false
 var friendly := false
 var is_self := false
 var show_name := false
+## PC layout: the map is zoomed (maybe by a fraction), so names are drawn by the HUD at
+## screen resolution with an outline instead of here (they would be scaled and blurry).
+static var names_in_ui := false
 var _from := Vector2.ZERO
 var _to := Vector2.ZERO
 var _t := 1.0
@@ -159,13 +162,20 @@ func _draw() -> void:
 			draw_rect(Rect2(-bw / 2, y, bw * hp / 100.0, 2), col)
 	if marker != "":
 		_draw_marker(top)
-	if show_name:
+	if show_name and not names_in_ui:
 		var f := ThemeDB.fallback_font
-		var col2 := Color(1, 1, 1, 0.9)
-		if kind == "n": col2 = Color(0.6, 0.85, 1.0)
-		if bool(data.get("boss", false)): col2 = Color(1.0, 0.5, 0.3)
-		if is_self: col2 = Color(0.55, 1.0, 0.55)
-		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, col2)
+		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
+		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
+
+func name_color() -> Color:
+	if is_self: return Color(0.55, 1.0, 0.55)
+	if bool(data.get("boss", false)): return Color(1.0, 0.55, 0.35)
+	if kind == "n": return Color(0.62, 0.86, 1.0)
+	return Color(1, 1, 1)
+
+## Top of the sprite (world pixels, relative to the entity origin), for labels above it.
+func label_top() -> float:
+	return -float(_sprite_h) - _lift
 
 
 ## Marker above an NPC's name: gold "!" (quest available), silver-gold "?" (quest ready to

@@ -5,20 +5,105 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, 230), "menu")
+		super(p_gc, "Menu", Vector2(170, 252 if UiKit.text_boost == 0 else 340), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
 		var h = gc.hud
-		for e in [["Inventory", func(): h.open_window("inventory")], ["Character & Skills", func(): h.open_window("character")],
+		for e in [["Inventory", func(): h.open_inventory()], ["Character & Skills", func(): h.open_window("character")],
 				["Spellbook", func(): h.open_window("spellbook")],
 				["Quests", func(): h.open_window("quests")], ["Hunt Analyzer", func(): h.open_window("analyzer")],
 				["Party", func(): h.open_window("party")], ["Chat log", func(): h.chat.toggle_expand(); close()],
+				["HUD: %s  (switch)" % ("PC" if gc.pc_layout else "Mobile"),
+					func(): close(); gc.set_hud_pref("mobile" if gc.pc_layout else "pc")],
+				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			body.add_child(b)
 		if state().is_admin:
 			text("Admin: type /help in chat.", 7, UiKit.C_MUTED)
+
+# ------------------------------------------------------------------------------ HUD choice
+## Opening suggestion when the detected device differs from the chosen HUD.
+class HudChoiceWindow extends GameWindow:
+	var device := "pc"
+	func _init(p_gc: Node, p_device: String) -> void:
+		device = p_device
+		super(p_gc, "HUD", Vector2(230, 96), "hud_choice")
+		refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var where := "a PC" if device == "pc" else "a phone"
+		text("You seem to be playing on %s. Switch to the %s HUD?" % [where, "PC" if device == "pc" else "Mobile"], 8)
+		text("You can change it any time in Menu > HUD.", 7, UiKit.C_MUTED)
+		row([UiKit.button("Switch", func(): close(); gc.set_hud_pref(device), 60, 16),
+			UiKit.button("Keep", close, 50, 16),
+			UiKit.button("Don't ask again", func(): close(); gc.set_hud_pref("pc" if gc.pc_layout else "mobile", true), 96, 16)])
+
+# ------------------------------------------------------------------------------ hotkey
+## Settings of one hotkey bar slot: what it does (spell, item, action) and its key.
+class HotkeyWindow extends GameWindow:
+	var slot := 0
+	var tab := "spells"
+	func _init(p_gc: Node, p_slot: int) -> void:
+		slot = p_slot
+		super(p_gc, "Hotkey slot %d" % (p_slot + 1), Vector2(270, 300), "hotkey")
+		var cur: Dictionary = gc.hud.slots[slot] if slot < gc.hud.slots.size() else {}
+		if str(cur.get("t", "")) == "item": tab = "items"
+		elif str(cur.get("t", "")) == "action": tab = "actions"
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["inv", "self"]: refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var h = gc.hud
+		text("Now: " + h.slot_desc(slot), 8, UiKit.C_ACCENT)
+		var krow: Array = [UiKit.label("Key: %s" % h.slot_key_name(slot), 8)]
+		if h.capture_slot == slot:
+			krow.append(UiKit.label("Press a key... (Esc cancels)", 8, UiKit.C_ACCENT))
+		else:
+			krow.append(UiKit.button("Change key", func(): h.capture_slot = slot; refresh(), 70, 14))
+		krow.append(UiKit.button("Clear slot", func(): h.set_slot(slot, {"t": "", "id": ""}), 64, 14))
+		row(krow)
+		var tabs: Array = []
+		for e in [["spells", "Spells"], ["items", "Items"], ["actions", "Actions"]]:
+			var id: String = e[0]
+			var b := UiKit.button(e[1], func(): tab = id; refresh(), 64, 14)
+			b.toggle_mode = true
+			b.set_pressed_no_signal(tab == id)
+			tabs.append(b)
+		row(tabs)
+		var gd := GameData.get_instance()
+		match tab:
+			"spells":
+				var voc: Defs.VocationDefinition = gd.vocations.get(str(state().me.get("voc", "")))
+				if voc == null:
+					return
+				var lvl := int(state().me.get("level", 1))
+				for sid in voc.spells:
+					var s: Defs.SpellDefinition = gd.spells[sid]
+					_entry(AssetRegistry.texture("skills", s.id), "%s  (lv %d)" % [s.name, s.level_req], lvl >= s.level_req, {"t": "spell", "id": s.id})
+			"items":
+				for d in gd.items.values():
+					if d.type != "potion":
+						continue
+					var n: int = state().item_count(d.id)
+					_entry(AssetRegistry.texture("items", d.icon if d.icon != "" else d.id), "%s  (x%d)" % [d.name, n], true, {"t": "item", "id": d.id})
+			"actions":
+				for id in GameHud.ACTIONS:
+					_entry(AssetRegistry.texture("ui", GameHud.ACTIONS[id][1]), GameHud.ACTIONS[id][0], true, {"t": "action", "id": id})
+	func _entry(tex: Texture2D, label: String, ok: bool, value: Dictionary) -> void:
+		var ic := TextureRect.new()
+		ic.texture = tex
+		ic.custom_minimum_size = Vector2(14, 14)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ic.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
+		var nl := UiKit.label(label, 8, UiKit.C_TEXT if ok else UiKit.C_MUTED)
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b := UiKit.button("SET", func(): gc.hud.set_slot(slot, value), 30, 14)
+		b.disabled = not ok
+		row([ic, nl, b])
 
 # ------------------------------------------------------------------------------ spellbook
 class SpellbookWindow extends GameWindow:
@@ -32,7 +117,7 @@ class SpellbookWindow extends GameWindow:
 		if voc == null:
 			return
 		var lvl := int(state().me.get("level", 1))
-		text("SET places a spell on the bar (tap a slot next). You can also type the words in chat.", 7, UiKit.C_MUTED)
+		text("SET places a spell on the bar (tap a slot next). Right-click a bar slot (or Menu > Hotkeys) to put a spell, item or action on it and change its key.", 7, UiKit.C_MUTED)
 		row([UiKit.button("Reset bar", func(): gc.hud.reset_bar(), 70, 14)])
 		for sid in voc.spells:
 			var s: Defs.SpellDefinition = gd.spells[sid]
@@ -81,11 +166,20 @@ class InventoryWindow extends GameWindow:
 	const DOLL := [["neck", 0, 1], ["head", 1, 0], ["backpack", 2, 1],
 		["weapon", 0, 2], ["body", 1, 1], ["shield", 2, 2],
 		["ring", 0, 3], ["legs", 1, 2], ["ammo", 2, 3], ["feet", 1, 3]]
+	## "both": paper doll + backpack in one window (mobile). PC splits them: "eq" is the
+	## Inventory window (equipment, armor, gold) and "bag" the Backpack window.
+	var mode := "both"
 	var sel_src := ""
 	var sel_index := -1
 	var sel_slot := ""
-	func _init(p_gc: Node) -> void:
-		super(p_gc, "Inventory", Vector2(290, 216), "inventory")
+	func _init(p_gc: Node, p_mode := "both") -> void:
+		mode = p_mode
+		if mode == "bag":
+			super(p_gc, "Backpack", Vector2(200, 215), "backpack")
+		elif mode == "eq":
+			super(p_gc, "Inventory", Vector2(200, 214), "inventory")
+		else:
+			super(p_gc, "Inventory", Vector2(290, 216), "inventory")
 		dock = "left"
 		refresh()
 	func on_state_changed(w: String) -> void:
@@ -110,21 +204,37 @@ class InventoryWindow extends GameWindow:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 8)
 		body.add_child(hb)
-		# ---- paper doll
 		var left := VBoxContainer.new()
+		if mode != "bag":
+			_build_doll(hb, left, inv, eq, cap)
+		if mode != "eq":
+			_build_bag(hb, items, cap)
+		# ---- details / actions for the selection (of this window)
+		_details()
+
+	func _build_doll(hb: HBoxContainer, left: VBoxContainer, inv: Dictionary, eq: Dictionary, cap: int) -> void:
+		# ---- paper doll
 		hb.add_child(left)
+		# the equipment-only window (PC) has big slots: 38 px cells show icons at exactly 2x
+		var big := mode == "eq"
+		var cs := 38 if big else ItemSlot.SIZE
+		var dx := 42 if big else 26
+		var dy := 40 if big else 25
+		var half := 20 if big else 12
+		if big:
+			hb.alignment = BoxContainer.ALIGNMENT_CENTER
 		var doll := Control.new()
-		doll.custom_minimum_size = Vector2(3 * 26, 4 * 25 + 12)
+		doll.custom_minimum_size = Vector2(2 * dx + cs, 3 * dy + cs + half)
 		left.add_child(doll)
-		var armor := 0
-		var defense := 0
 		for e in DOLL:
 			var sname: String = e[0]
 			var st: Dictionary = {}
 			if eq.get(sname) is Dictionary: st = eq[sname]
 			var cell := ItemSlot.new(st, "eq" if sname != "backpack" else "", -1, sname)
 			cell.silhouette = sname
-			cell.position = Vector2(e[1] * 26, e[2] * 25 + (0 if e[1] == 1 else 12))
+			cell.custom_minimum_size = Vector2(cs, cs)
+			cell.size = cell.custom_minimum_size
+			cell.position = Vector2(e[1] * dx, e[2] * dy + (0 if e[1] == 1 else half))
 			if sname == "backpack":
 				cell.tooltip_text = "Backpack (%d slots)" % cap
 			else:
@@ -133,16 +243,32 @@ class InventoryWindow extends GameWindow:
 				cell.tapped.connect(func(_c): _select("eq", -1, sname))
 			cell.selected = sel_src == "eq" and sel_slot == sname
 			doll.add_child(cell)
-			var d := GameData.get_instance().item(str(st.get("id", "")))
+		if mode == "both":
+			var ad := _armor_def(eq)
+			left.add_child(UiKit.label("Armor %d   Def %d" % [ad.x, ad.y], 7, UiKit.C_MUTED))
+			left.add_child(UiKit.label("Gold %s" % UiKit.fmt_num(int(inv.get("gold", 0))), 7, UiKit.C_ACCENT))
+
+	## Total armor and shield defense of the equipped items.
+	static func _armor_def(eq: Dictionary) -> Vector2i:
+		var out := Vector2i.ZERO
+		for sname in eq:
+			if not (eq[sname] is Dictionary):
+				continue
+			var d := GameData.get_instance().item(str(eq[sname].get("id", "")))
 			if d and d.armor:
-				armor += d.armor.armor
-				defense += d.armor.defense
-		left.add_child(UiKit.label("Armor %d   Def %d" % [armor, defense], 7, UiKit.C_MUTED))
-		left.add_child(UiKit.label("Gold %s" % UiKit.fmt_num(int(inv.get("gold", 0))), 7, UiKit.C_ACCENT))
+				out += Vector2i(d.armor.armor, d.armor.defense)
+		return out
+
+	func _build_bag(hb: HBoxContainer, items: Array, cap: int) -> void:
 		# ---- backpack
 		var right := VBoxContainer.new()
 		hb.add_child(right)
 		right.add_child(UiKit.label("Backpack  %d/%d" % [items.size(), cap], 8, UiKit.C_ACCENT))
+		if mode == "bag":
+			# PC: the character's numbers live here (the Inventory window is only the doll)
+			var inv := state().inv
+			var ad := _armor_def(inv.get("eq", {}))
+			right.add_child(UiKit.label("Gold %s    Armor %d   Def %d" % [UiKit.fmt_num(int(inv.get("gold", 0))), ad.x, ad.y], 7, UiKit.C_MUTED))
 		var grid := GridContainer.new()
 		grid.columns = 7
 		grid.add_theme_constant_override("h_separation", 1)
@@ -158,11 +284,15 @@ class InventoryWindow extends GameWindow:
 				c.tapped.connect(func(_c): _select("inv", i, ""))
 			c.selected = sel_src == "inv" and sel_index == i
 			grid.add_child(c)
-		# ---- details / actions for the selection
+
+	func _details() -> void:
 		var st3 := _sel_stack()
 		if st3.is_empty():
 			sel_src = ""
-			text("Tap an item for details. Drag items to equip, reorder, or drop them on a depot.", 7, UiKit.C_MUTED)
+			var hint := "Tap an item for details. Drag items to equip, reorder, or drop them on a depot."
+			if mode == "eq":
+				return                    # the doll speaks for itself
+			text(hint, 7, UiKit.C_MUTED)
 			return
 		var d3 := GameData.get_instance().item(str(st3["id"]))
 		text(describe_item(d3, st3), 8)
@@ -236,7 +366,7 @@ class CharacterWindow extends GameWindow:
 		text("XP %s / next %s   HP %d/%d   MP %d/%d" % [UiKit.fmt_num(int(m.get("xp", 0))), UiKit.fmt_num(int(m.get("xp_next", 0))), int(m.get("hp", 0)), int(m.get("max_hp", 0)), int(m.get("mana", 0)), int(m.get("max_mana", 0))], 7)
 		var st := int(m.get("stamina", 0))
 		text("Stamina %d:%02d   Gold %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)
-		row([UiKit.button("Equipment & backpack", func(): gc.hud.open_window("inventory"), 120, 15)])
+		row([UiKit.button("Equipment & backpack", func(): gc.hud.open_inventory(), 120, 15)])
 		text("Skills", 8, UiKit.C_MUTED)
 		var sk: Dictionary = m.get("skills", {})
 		for sid in Fe4rConst.SKILL_IDS:

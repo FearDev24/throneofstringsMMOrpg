@@ -48,13 +48,13 @@ class Vitals extends Control:
 		var br := Rect2(pr.end.x - bw + 3, pr.end.y - 8, bw, 10)
 		draw_rect(br, Color(0.12, 0.08, 0.04))
 		draw_rect(br, UiKit.C_FRAME_GOLD, false, 1.0)
-		draw_string_outline(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 7, 2, Color(0, 0, 0))
-		draw_string(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 7, UiKit.C_ACCENT)
+		draw_string_outline(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz(7), 2, Color(0, 0, 0))
+		draw_string(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz(7), UiKit.C_ACCENT)
 		# name + bars
 		var x0 := 44.0
 		var bw2 := size.x - x0 - 5
-		draw_string_outline(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, 7, 2, Color(0, 0, 0, 0.9))
-		draw_string(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, 7, UiKit.C_TEXT)
+		draw_string_outline(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz(7), 2, Color(0, 0, 0, 0.9))
+		draw_string(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz(7), UiKit.C_TEXT)
 		var hp := float(m.get("hp", 0)); var mhp := maxf(1, float(m.get("max_hp", 1)))
 		var mp := float(m.get("mana", 0)); var mmp := maxf(1, float(m.get("max_mana", 1)))
 		UiKit.draw_bar(self, Rect2(x0, 12, bw2, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp])
@@ -62,7 +62,7 @@ class Vitals extends Control:
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
 		var xf := (float(m.get("xp", 0)) - xc) / maxf(1, xn - xc)
 		UiKit.draw_bar(self, Rect2(x0, 32, bw2 - 22, 4), xf, UiKit.C_XP)
-		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, 6, UiKit.C_XP)
+		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, UiKit.tsz(6), UiKit.C_XP)
 		var st := int(m.get("stamina", 0))
 		var scol := UiKit.C_ST if st > 2340 else (Color(0.9, 0.85, 0.3) if st >= 840 else UiKit.C_BAD)
 		UiKit.draw_bar(self, Rect2(x0, 37, bw2 - 22, 3), st / 2520.0, scol)
@@ -80,8 +80,8 @@ class Vitals extends Control:
 			draw_texture_rect(AssetRegistry.texture(ic[0], ic[1]), r.grow(-1), false)
 			draw_rect(r, UiKit.C_FRAME_GOLD_DK, false, 1.0)
 			if ic[2] != "":
-				draw_string_outline(f, Vector2(r.position.x, r.end.y), ic[2], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 6, 2, Color(0, 0, 0))
-				draw_string(f, Vector2(r.position.x, r.end.y), ic[2], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 6, Color(1, 1, 0.85))
+				draw_string_outline(f, Vector2(r.position.x, r.end.y), ic[2], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UiKit.tsz(6), 2, Color(0, 0, 0))
+				draw_string(f, Vector2(r.position.x, r.end.y), ic[2], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UiKit.tsz(6), Color(1, 1, 0.85))
 			x += 15
 
 ## Top-center: current target portrait, name and HP.
@@ -103,8 +103,8 @@ class TargetFrame extends Control:
 		var tex := AssetRegistry.texture(cat, str(e.get("s", "")))
 		draw_texture_rect_region(tex, Rect2(3, 3, 16, 16), UiKit.first_frame(tex))
 		var f := ThemeDB.fallback_font
-		draw_string_outline(f, Vector2(22, 9), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 26, 7, 2, Color(0, 0, 0))
-		draw_string(f, Vector2(22, 9), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 26, 7, Color(1, 0.85, 0.8))
+		draw_string_outline(f, Vector2(22, 9), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 26, UiKit.tsz(7), 2, Color(0, 0, 0))
+		draw_string(f, Vector2(22, 9), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 26, UiKit.tsz(7), Color(1, 0.85, 0.8))
 		var hp := int(e.get("hp", 0))
 		UiKit.draw_bar(self, Rect2(22, 12, size.x - 26, 7), hp / 100.0, UiKit.C_HP if hp > 30 else Color(1, 0.35, 0.1), "%d%%" % hp, 6)
 
@@ -114,6 +114,7 @@ class Minimap extends Control:
 	var tex: ImageTexture = null
 	var map_id := ""
 	var _acc := 0.0
+	var zoom := 1.0          # screen pixels per map tile (PC: 2, bigger box)
 	func _init(s: ClientState) -> void:
 		state = s
 		custom_minimum_size = Vector2(72, 54)
@@ -148,8 +149,9 @@ class Minimap extends Control:
 		if tex == null:
 			return
 		var me := state.my_tile()
-		var origin := Vector2(me) - size * 0.5
-		draw_texture_rect_region(tex, Rect2(Vector2.ZERO, size), Rect2(origin, size))
+		var view := size / zoom
+		var origin := Vector2(me) - view * 0.5
+		draw_texture_rect_region(tex, Rect2(Vector2.ZERO, size), Rect2(origin, view))
 		for e in state.entities.values():
 			var k := str(e.get("k", ""))
 			var col := Color(0, 0, 0, 0)
@@ -159,15 +161,15 @@ class Minimap extends Control:
 				"n": col = Color(0.4, 0.8, 1)
 				"o": col = Color(0.9, 0.8, 0.4)
 			if col.a == 0: continue
-			var p := Vector2(int(e["x"]), int(e["y"])) - origin
+			var p := (Vector2(int(e["x"]), int(e["y"])) - origin + Vector2(0.5, 0.5)) * zoom
 			if Rect2(Vector2.ZERO, size).has_point(p):
-				draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), col)
+				draw_rect(Rect2((p - Vector2(1, 1)).floor(), Vector2(2, 2)), col)
 		draw_rect(Rect2(size * 0.5 - Vector2(1, 1), Vector2(3, 3)), Color(0.3, 1, 0.3))
 		draw_rect(Rect2(Vector2.ZERO, size), UiKit.C_FRAME_OUT, false, 1.0)
 		draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), UiKit.C_FRAME_GOLD, false, 1.0)
 		var md: Defs.MapDefinition = GameData.get_instance().maps.get(map_id)
 		if md:
-			draw_string(ThemeDB.fallback_font, Vector2(2, size.y - 2), md.name, HORIZONTAL_ALIGNMENT_LEFT, size.x - 4, 6, Color(1, 1, 1, 0.85))
+			draw_string(ThemeDB.fallback_font, Vector2(2, size.y - 2), md.name, HORIZONTAL_ALIGNMENT_LEFT, size.x - 4, UiKit.tsz(6), Color(1, 1, 1, 0.85))
 
 ## Low-HP warning: pulsing red screen edges (never covers the center).
 class DangerVignette extends Control:
@@ -211,6 +213,69 @@ class TrainingBar extends Control:
 			return
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.05, 0.1, 0.75))
 		var f := ThemeDB.fallback_font
-		draw_string(f, Vector2(3, 8), "TRAINING %s  lvl %d  (%d charges)" % [str(t.get("skill", "")).to_upper(), int(t.get("level", 0)), int(t.get("charges", 0))], HORIZONTAL_ALIGNMENT_LEFT, size.x - 6, 7, Color(0.9, 0.95, 1))
+		draw_string(f, Vector2(3, 8), "TRAINING %s  lvl %d  (%d charges)" % [str(t.get("skill", "")).to_upper(), int(t.get("level", 0)), int(t.get("charges", 0))], HORIZONTAL_ALIGNMENT_LEFT, size.x - 6, UiKit.tsz(7), Color(0.9, 0.95, 1))
 		draw_rect(Rect2(3, 12, size.x - 6, 4), Color(0, 0, 0, 0.8))
 		draw_rect(Rect2(3, 12, (size.x - 6) * int(t.get("pct", 0)) / 100.0, 4), Color(0.5, 0.8, 1))
+
+
+## PC layout: full-width HP (left) and mana (right) bars along the top of the screen, with
+## the experience bar under them.
+class TopBars extends Control:
+	var state: ClientState
+	func _init(s: ClientState) -> void:
+		state = s
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		state.changed.connect(func(w): if w == "self": queue_redraw())
+	func _draw() -> void:
+		var m := state.me
+		if m.is_empty():
+			return
+		UiKit.draw_frame(self, Rect2(Vector2.ZERO, size))
+		var half := floorf((size.x - 14) / 2)
+		var hp := float(m.get("hp", 0)); var mhp := maxf(1, float(m.get("max_hp", 1)))
+		var mp := float(m.get("mana", 0)); var mmp := maxf(1, float(m.get("max_mana", 1)))
+		UiKit.draw_bar(self, Rect2(5, 3, half, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp])
+		UiKit.draw_bar(self, Rect2(9 + half, 3, half, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp])
+		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
+		UiKit.draw_bar(self, Rect2(5, 13, size.x - 10, 3), (float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), UiKit.C_XP)
+
+
+## PC layout: names of players / NPCs / bosses over the map, drawn at screen resolution with
+## a dark outline (the map itself is zoomed, which would blur small text).
+class NameOverlay extends Control:
+	var gc: Node
+	func _init(p_gc: Node) -> void:
+		gc = p_gc
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+	func _process(_d: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		var w = gc.world
+		if w == null or not is_instance_valid(w):
+			return
+		var xf: Transform2D = w.get_viewport().get_canvas_transform()
+		var z: float = gc.map_zoom
+		var f := ThemeDB.fallback_font
+		var fsz := UiKit.tsz(7)
+		for v in w.views.values():
+			# PC shows every creature's name (monsters too, like the classic desktop clients)
+			if not (v.show_name or v.kind == "m") or not v.visible or w.roof_covers(v.tile):
+				continue
+			var p: Vector2 = (xf * v.global_position + Vector2(0, v.label_top() - 3)) * z
+			if p.x < -80 or p.x > size.x + 80 or p.y < -10 or p.y > size.y + 20:
+				continue
+			var t := str(v.data.get("n", ""))
+			var at := Vector2(roundf(p.x) - 80, roundf(p.y))
+			draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, 4, Color(0, 0, 0, 0.9))
+			draw_string(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, v.name_color() if v.show_name else Color(0.93, 0.86, 0.8))
+		# floating combat text (damage, heals, "QUEST!"), animated in the world
+		var tsz := UiKit.tsz(8)
+		for n in w.fx_layer.get_children():
+			if not (n is WorldView.FxText):
+				continue
+			var q: Vector2 = xf * n.global_position * z
+			var at2 := Vector2(roundf(q.x) - 80, roundf(q.y))
+			var a: float = n.modulate.a
+			draw_string_outline(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, tsz, 4, Color(0, 0, 0, 0.9 * a))
+			draw_string(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, tsz, Color(n.color, n.color.a * a))

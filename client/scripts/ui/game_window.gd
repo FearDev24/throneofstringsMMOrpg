@@ -10,6 +10,9 @@ var window_id := ""
 var dock := "center"           # center | left | right (initial placement)
 var user_moved := false        # dragged by its title bar: keep the player's position
 var _drag_from := Vector2.INF
+var _bar: HBoxContainer
+var _min_btn: Button = null
+var docked := false            # PC: lives in a side column; dragging picks a column slot
 
 func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "") -> void:
 	gc = p_gc
@@ -19,6 +22,7 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 	var root := VBoxContainer.new()
 	add_child(root)
 	var bar := HBoxContainer.new()
+	_bar = bar
 	root.add_child(bar)
 	title_label = UiKit.label(title, 9, UiKit.C_ACCENT)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -38,12 +42,44 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 
 ## Drag the window by its title bar (kept inside the screen).
 func _on_title_input(event: InputEvent) -> void:
+	if docked:
+		# docked windows never float over the map or each other: the drag only chooses
+		# a column and a place in it (a gold line shows where it will go)
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_drag_from = event.global_position
+			elif _drag_from != Vector2.INF:
+				_drag_from = Vector2.INF
+				gc.hud.dock_drop(self, event.global_position)
+		elif event is InputEventMouseMotion and _drag_from != Vector2.INF:
+			gc.hud.dock_drag_preview(self, event.global_position)
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_drag_from = event.global_position - global_position if event.pressed else Vector2.INF
 	elif event is InputEventMouseMotion and _drag_from != Vector2.INF:
 		var vs := get_viewport_rect().size
 		position = (event.global_position - _drag_from).clamp(Vector2.ZERO, (vs - size).max(Vector2.ZERO)).round()
 		user_moved = true
+
+## PC layout: docked in the side column. Adds a "–" button that collapses the window to
+## its title bar (the column keeps its panel, nothing becomes black).
+func set_docked() -> void:
+	docked = true
+	if _min_btn:
+		return
+	var full_h := custom_minimum_size.y
+	_min_btn = UiKit.button("–", func():
+		scroll.visible = not scroll.visible
+		_min_btn.text = "–" if scroll.visible else "+"
+		custom_minimum_size.y = full_h if scroll.visible else 0.0
+		reset_size(), 16, 14)
+	_bar.add_child(_min_btn)
+	_bar.move_child(_min_btn, _bar.get_child_count() - 2)
+	# move to the other side column (only meaningful when both columns exist)
+	var swap := UiKit.button("<>", func(): gc.hud.swap_column(self), 18, 14)
+	swap.tooltip_text = "Move to the other side"
+	_bar.add_child(swap)
+	_bar.move_child(swap, _bar.get_child_count() - 3)
 
 func state() -> ClientState:
 	return gc.state
@@ -84,7 +120,7 @@ static func item_button(st: Dictionary, cb: Callable, sz := 24) -> Button:
 	b.icon = AssetRegistry.texture("items", GameData.get_instance().item(str(st["id"])).icon if GameData.get_instance().item(str(st["id"])) else str(st["id"]))
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.add_theme_font_size_override("font_size", 6)
+	b.add_theme_font_size_override("font_size", UiKit.tsz(6))
 	var c := int(st.get("count", 1))
 	b.text = str(c) if c > 1 else ""
 	if st.has("charges"):

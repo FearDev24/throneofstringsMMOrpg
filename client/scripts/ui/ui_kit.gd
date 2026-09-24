@@ -6,7 +6,7 @@ const C_BG := Color(0.07, 0.06, 0.09, 0.92)
 const C_BG_LIGHT := Color(0.14, 0.12, 0.17, 0.95)
 const C_BORDER := Color(0.55, 0.42, 0.28)
 const C_TEXT := Color(0.93, 0.9, 0.84)
-const C_MUTED := Color(0.65, 0.62, 0.58)
+const C_MUTED := Color(0.76, 0.73, 0.67)
 const C_ACCENT := Color(0.95, 0.72, 0.3)
 const C_HP := Color(0.85, 0.18, 0.18)
 const C_MP := Color(0.22, 0.42, 0.95)
@@ -63,8 +63,8 @@ static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := 
 	if text != "":
 		var font := ThemeDB.fallback_font
 		var y := r.position.y + r.size.y * 0.5 + fs * 0.36
-		ci.draw_string_outline(font, Vector2(r.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 2, Color(0, 0, 0, 0.9))
-		ci.draw_string(font, Vector2(r.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Color(1, 1, 1))
+		ci.draw_string_outline(font, Vector2(r.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), 3, Color(0, 0, 0, 0.9))
+		ci.draw_string(font, Vector2(r.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), Color(1, 1, 1))
 
 ## Frame 0 of a creature sheet (16 px frames; bosses 32 px).
 static func first_frame(tex: Texture2D) -> Rect2:
@@ -88,11 +88,21 @@ static func box(bg: Color, border := C_BORDER, bw := 1, radius := 2, pad := 3) -
 	s.content_margin_bottom = pad
 	return s
 
+## PC layout: the interface runs at 1x on a 1080p screen, so every text size gets a boost
+## (and a floor) to stay readable. 0 on mobile, where the whole screen is scaled up.
+static var text_boost := 0
+static var _theme_boost := -1
+
+## Font size to use for a design size `n` (all UI text goes through this).
+static func tsz(n: int) -> int:
+	return n if text_boost == 0 else maxi(10, n + text_boost)
+
 static func theme() -> Theme:
-	if _theme:
+	if _theme and _theme_boost == text_boost:
 		return _theme
+	_theme_boost = text_boost
 	var t := Theme.new()
-	t.default_font_size = FONT_SIZE
+	t.default_font_size = tsz(FONT_SIZE)
 	var panel := BronzeStyleBox.new()
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_stylebox("panel", "Panel", panel)
@@ -112,7 +122,7 @@ static func theme() -> Theme:
 	t.set_constant("separation", "HBoxContainer", 3)
 	t.set_stylebox("background", "ProgressBar", box(Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.8), 1, 1, 0))
 	t.set_stylebox("fill", "ProgressBar", box(C_ACCENT, C_ACCENT, 0, 1, 0))
-	t.set_font_size("font_size", "ProgressBar", FONT_SMALL)
+	t.set_font_size("font_size", "ProgressBar", tsz(FONT_SMALL))
 	t.set_stylebox("panel", "TabContainer", box(C_BG))
 	t.set_stylebox("tab_selected", "TabContainer", box(C_BG_LIGHT, C_ACCENT, 1, 2, 2))
 	t.set_stylebox("tab_unselected", "TabContainer", box(C_BG, C_BORDER.darkened(0.3), 1, 2, 2))
@@ -127,7 +137,7 @@ static func theme() -> Theme:
 static func label(text: String, size := FONT_SIZE, color := C_TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", tsz(size))
 	l.add_theme_color_override("font_color", color)
 	return l
 

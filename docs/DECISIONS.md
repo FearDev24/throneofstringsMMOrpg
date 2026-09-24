@@ -139,3 +139,28 @@ Each entry: context → decision → consequence. Newest at the bottom.
 - The server (`NpcService.tick`) moves NPCs: every 3-7 s they take a step around their spawn tile, within `wander_radius` from npcs.json (traders 1, others 2). They never step onto teleports or out of their protection zone, and never through walls or objects. Their step is 400 ms, calmer than players.
 - With a player within 2 tiles they stop and face that player (server-side facing, so everyone sees it), so a conversation or a purchase never walks away. Talk range is still 3.
 - The client shows markers above NPC names: a gold "!" (a quest the player can take), a "?" (a quest ready to turn in) and a coin bag (traders). Tests: `tests/unit/test_npc_life.gd`.
+
+## D-032 Two HUD layouts: mobile overlay and PC panels (player's choice)
+- **Mobile**: the HUD overlays the full-screen map (joystick, round action cluster, floating windows).
+- **PC**:
+  - The map renders into its own 640x360 SubViewport frame with nothing drawn over it except transient feedback.
+  - The virtual screen is the window divided by an integer factor (2 on 1080p), so it stays pixel-perfect.
+  - A right sidebar holds vitals, minimap, menu, target, battle list and a column where windows dock and stack (inventory, analyzer, quests, character, party, spellbook).
+  - A bottom strip holds the chat and a square hotbar labelled with its keys.
+  - The joystick is hidden.
+- **Manual only (user feedback):**
+  - An automatic mode that switched on window size was removed: after maximizing, clicks went wrong.
+  - The player switches in Menu > "HUD: … (switch)". The choice is saved in `user://ui_prefs.cfg`.
+  - Resizing or maximizing never changes the HUD; the PC layout only recomputes its scale.
+- **Opening suggestion:** on entering the game, if the detected device (PC / mobile) differs from the chosen HUD, a dialog offers Switch / Keep / Don't ask again (once per session).
+- **Click-through fix:** a switch applies the new scale, waits one frame, rebuilds the HUD, and then swallows clicks for 0.35 s. Before this, the click that triggered the switch landed on whatever control appeared under the pointer; tests showed a spell slot opening the spellbook.
+
+## D-033 — PC HUD fills the screen; the map never stretches
+The PC layout scales the UI by a whole number (window / f) and draws the 640x360 map in a SubViewport at a whole-number zoom (`map_zoom`, the largest that still leaves one 310 px window column and the chat). Every other pixel belongs to filled panels, Tibia-style: HP/mana bars on top, a right column (portrait, minimap, menu buttons, target, battle list, docked windows), a left window column when two columns fit, and the hotbar and chat under the map (the chat takes the leftover height). Docked windows can be minimized to their title bar. The window size is polled every frame, because fullscreen transitions report the final size late.
+Stretch: the project uses `scale_mode="fractional"`, and the client applies a whole-number scale itself (`content_scale_size` = window, `content_scale_factor` = f) on every window size change. Godot's `integer` mode worked out the on-screen area at the moment of resizing and kept black margins: a maximized 1920x1009 window showed a 1370x720 picture. This was tested with real screen captures after a Windows maximize, and reproduced in an empty project.
+Update: the PC interface keeps its 1x scale up to about 1280x700 per scale step (1x on 1080p, 2x on 1440p and up). The map sits in the center between two window columns. The player sets the map size with the Map -/+ buttons (under the map) or Ctrl + mouse wheel, in 0.25 steps from 1x up to the largest size that still leaves a window column and the chat. The choice is saved in `ui_prefs.cfg` (`map_zoom`, 0 = automatic: the largest whole zoom). When the map is too wide for two columns, the left-column windows move to the right column.
+
+## D-034 — Light pass for dark areas
+Maps with `area_type` cave, dungeon or boss use a darker ambient (a `CanvasModulate` of about 0.45 to 0.55). The player carries a warm `PointLight2D`. Its texture is a radial gradient with constant interpolation, so the light falls off in a few pixel-art bands rather than a smooth blur.
+
+Wall torches are hung automatically, with no map data. A torch goes on a flat stretch of wall front (wall on both sides, floor in front, solid behind), at least 6 tiles apart, filtered by a cell hash. Each torch is a y-sorted 3-frame sprite with its own flickering light. Only lights within about 22x14 tiles of the player are enabled. A map can still set its own `ambient` (the sewers use 0.5/0.52/0.47).

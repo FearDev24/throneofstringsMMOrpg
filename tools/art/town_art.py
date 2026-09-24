@@ -118,6 +118,59 @@ emit("tiles", "wood_wall", [wood_top()], WOOD, "Timber wall seen from above (bea
 emit("tiles", "wood_wall_face", [wood_face(0)], WOOD, "Timber wall front: vertical planks between top and sill beams.")
 emit("tiles", "wood_wall_face_v1", [wood_face(2)], WOOD, "Timber wall front variant.")
 
+
+# ---------------------------------------------------------------- house door (frame + sill)
+def door_frame():
+    """16x24 doorway for timber walls: lintel on top (level with the wall's top beam), two
+    posts, a dark opening above head height and the open door leaf against the left post.
+    The middle of the tile stays transparent, so a player in the doorway is drawn over the
+    sill and behind the posts and leaf (depth)."""
+    g = grid(16, 24)
+    for x in range(16):
+        g[0][x] = "t"; g[1][x] = "h"; g[2][x] = "u"           # lintel, like the wall top beam
+    g[1][3] = "g"; g[1][12] = "g"                              # iron pegs
+    for y in range(3, 8):                                      # dark opening above the head
+        for x in range(2, 14):
+            g[y][x] = "k" if y < 5 else ("d" if (x + y) % 5 else "u")
+    for y in range(3, 24):                                     # posts (lit left, shaded right)
+        g[y][0] = "h"; g[y][1] = "w"; g[y][14] = "u"; g[y][15] = "d"
+    for y in range(3, 22):                                     # open leaf against the left post
+        g[y][2] = "t" if y > 3 else "h"; g[y][3] = "w"; g[y][4] = "u"
+    for y in (6, 17):
+        g[y][3] = "g"; g[y][4] = "g"                           # hinges
+    g[12][4] = "y"                                             # ring handle
+    for x in (0, 1, 14, 15):
+        g[23][x] = "d"                                         # post feet in shadow
+    return g
+
+
+def door_sill():
+    """Ground under the doorway: the dark inside of the house fading onto floor planks and
+    a stone step (the frame decor stands on this tile)."""
+    g = grid(16, 16, "k")
+    for y in range(16):
+        for x in range(16):
+            if y < 4:
+                g[y][x] = "k"
+            elif y < 7:
+                g[y][x] = "d" if (x + y) % 3 else "k"
+            elif y < 12:
+                g[y][x] = "u" if y in (8, 11) else ("w" if h01(x, y, 3) < 0.7 else "d")
+            elif y == 12:
+                g[y][x] = "l"
+            elif y < 15:
+                g[y][x] = "s" if h01(x, y, 5) < 0.85 else "l"
+            else:
+                g[y][x] = "g"
+    return g
+
+
+DOOR = dict(WOOD, k="db_black", g="db_steel", y="db_yellow", s="db_stone", l="db_ice")
+OUT.append({"id": "door_frame_wood", "category": "objects", "size": 0, "outline": "none",
+            "notes": "Timber doorway (16x24): lintel, posts, open leaf; stands on door_sill (depth decor).",
+            "palette": {".": "transparent", **DOOR}, "frames": [rows(door_frame())]})
+emit("tiles", "door_sill", [door_sill()], DOOR, "Doorway floor: dark interior, planks, stone step.")
+
 # ---------------------------------------------------------------- ramparts
 def rampart(seed):
     """Walkway on top of the city wall: large lighter flagstones."""

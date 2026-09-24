@@ -154,3 +154,17 @@ func test_default_spell_bar_fits_level() -> void:
 		assert_true(gd.spells[sid].level_req <= 30, "%s castable at 30" % sid)
 	assert_true(bar.has("supreme_healing"), "newest heal on the bar")
 	assert_true(bar.has("great_arc_beam"), "newest attack on the bar")
+
+
+func test_hotkey_slots_convert_old_spell_bars() -> void:
+	# old saves were plain spell ids; new slots are {t, id} (spell / item / action)
+	assert_eq(GameHud._norm_slot("patch_up"), {"t": "spell", "id": "patch_up"})
+	assert_eq(GameHud._norm_slot(""), {"t": "", "id": ""})
+	assert_eq(GameHud._norm_slot({"t": "item", "id": "mana_potion"}), {"t": "item", "id": "mana_potion"})
+	# PC defaults keep the old fixed buttons on their old keys
+	assert_eq(GameHud.PC_SLOTS, GameHud.DEFAULT_KEYS.size(), "one default key per slot")
+	assert_eq(GameHud.SPELL_SLOTS + GameHud.PC_DEFAULT_ACTIONS.size(), GameHud.PC_SLOTS)
+	for a in GameHud.PC_DEFAULT_ACTIONS:
+		assert_true(GameHud.ACTIONS.has(a), "default action %s exists" % a)
+	for k in GameHud.DEFAULT_KEYS:
+		assert_false(k in GameHud.RESERVED_KEYS, "default key %s is bindable" % OS.get_keycode_string(k))

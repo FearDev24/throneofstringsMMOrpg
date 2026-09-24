@@ -1,0 +1,50 @@
+{
+  "id": "door_frame_wood",
+  "category": "objects",
+  "size": 16,
+  "outline": "none",
+  "notes": "Timber doorway (16x24): lintel, posts, open leaf; stands on door_sill (depth decor).",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "h": "db_brown",
+    "w": "db_umber",
+    "u": "db_plum",
+    "d": "db_night",
+    "k": "db_black",
+    "g": "db_steel",
+    "y": "db_yellow",
+    "s": "db_stone",
+    "l": "db_ice"
+  },
+  "frames": [
+    [
+      "tttttttttttttttt",
+      "hhhghhhhhhhhghhh",
+      "uuuuuuuuuuuuuuuu",
+      "hwhwukkkkkkkkkud",
+      "hwtwukkkkkkkkkud",
+      "hwtwuuddddudddud",
+      "hwtggdddduddddud",
+      "hwtwudddudddduud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwy.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtgg.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hwtwu.........ud",
+      "hw............ud",
+      "dd............dd"
+    ]
+  ],
+  "width": 16,
+  "height": 24
+}

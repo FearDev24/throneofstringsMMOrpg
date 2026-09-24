@@ -14,8 +14,13 @@ class LoginScreen extends PanelContainer:
 		custom_minimum_size = Vector2(240, 0)
 		var v := VBoxContainer.new()
 		add_child(v)
-		var title := UiKit.label(Fe4rConst.GAME_NAME, 24, Color(0.9, 0.2, 0.2))
+		var title := UiKit.label(Fe4rConst.GAME_NAME, 24, Color(0.99, 0.82, 0.36))
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.03))
+		title.add_theme_constant_override("outline_size", 5)
+		title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+		title.add_theme_constant_override("shadow_offset_x", 1)
+		title.add_theme_constant_override("shadow_offset_y", 2)
 		v.add_child(title)
 		var sub := UiKit.label("top-down MMORPG", 8, UiKit.C_MUTED)
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -40,7 +45,7 @@ class LoginScreen extends PanelContainer:
 		var e := LineEdit.new()
 		e.text = value
 		e.custom_minimum_size = Vector2(170, 16)
-		e.add_theme_font_size_override("font_size", 9)
+		e.add_theme_font_size_override("font_size", UiKit.tsz(9))
 		h.add_child(e)
 		parent.add_child(h)
 		return e
@@ -99,7 +104,7 @@ class CharacterScreen extends PanelContainer:
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			b.text = str(v["name"])
-			b.add_theme_font_size_override("font_size", 7)
+			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
 			b.pressed.connect(func(): _pick(vid))
 			vb.add_child(b)
 			voc_btns[vid] = b

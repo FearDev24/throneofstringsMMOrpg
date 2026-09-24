@@ -24,13 +24,54 @@ var btn_use: TouchButton
 var btn_menu: TouchButton
 var btn_bl: TouchButton
 var spell_btns: Array = []
-var spell_ids: Array = []          # spell id per bar slot ("" = empty slot)
+var spell_ids: Array = []          # spell id per bar slot ("" = not a spell)
+## Hotkey bar: every slot is configured by the player (right-click a slot, or Menu > Hotkeys)
+## and holds a spell, an item or an action. PC: 12 slots with rebindable keys; mobile: 6.
+var slots: Array = []              # per slot: {"t": "spell" | "item" | "action" | "", "id": String}
+var slot_keys: Array = []          # keycode per slot (0 = no key)
+var capture_slot := -1             # the Hotkey window is waiting for a key for this slot
+var edit_bar := false              # Menu > Hotkeys: the next slot tap opens its settings
+const PC_SLOTS := 12
+const ACTIONS := {
+	"attack": ["Attack next monster", "icon_attack", Color(1, 0.35, 0.3)],
+	"stop": ["Stop (clear target)", "icon_stop", Color(0.8, 0.3, 0.3)],
+	"potion_hp": ["Best health potion", "icon_potion_hp", Color(0.86, 0.26, 0.26)],
+	"potion_mp": ["Best mana potion", "icon_potion_mp", Color(0.32, 0.5, 0.95)],
+	"loot": ["Quick loot", "icon_loot", Color(0.5, 1, 0.5)],
+	"use": ["Use / talk / open", "icon_use", Color(0.6, 0.85, 1)],
+	"mode": ["Chase / stand", "icon_chase", Color(0.95, 0.72, 0.3)],
+}
+const PC_DEFAULT_ACTIONS := ["potion_hp", "potion_mp", "loot", "use", "mode", "attack"]
+const DEFAULT_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_F1, KEY_F2, KEY_F, KEY_R, KEY_X, KEY_SPACE]
+## Keys that can't be bound (movement, chat, closing windows)
+const RESERVED_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_Z, KEY_C, KEY_UP, KEY_DOWN,
+	KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_TAB, KEY_KP_1, KEY_KP_2, KEY_KP_3,
+	KEY_KP_4, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9]
 var _bar_sig := ""                 # name|voc|level the bar was built for
 var _assign_spell := ""            # spell waiting for a slot tap (from the Spellbook)
 const SPELL_SLOTS := 6
 const SPELLBAR_CFG := "user://spellbar.cfg"
 var windows := {}
 var world_drop: WorldDrop        # catches items dragged out of a window onto the map
+## PC layout: the map sits in a clean frame; panels live around it (right sidebar with
+## vitals, minimap, battle list and docked windows; bottom strip with chat and hotbar).
+var pc := false
+var side_bg: Panel
+var bottom_bg: Panel
+var dock_scroll: ScrollContainer
+var dock: VBoxContainer
+## second column on the left of the map when the screen is wide enough (two columns fit)
+var side_bg_left: Panel
+var dock_left_scroll: ScrollContainer
+var dock_left: VBoxContainer
+const DOCK_LEFT := ["analyzer", "quests", "party", "character"]
+const COL_MIN := 300.0
+var top_bars: HudWidgets.TopBars
+var menu_grid: GridContainer
+var zoom_box: HBoxContainer
+var drop_marker: ColorRect          # PC: where a dragged docked window will land
+var name_overlay: HudWidgets.NameOverlay
+const DOCKABLE := ["inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
 var window_layer: Control
 var debug_label: Label
 var vignette: HudWidgets.DangerVignette
@@ -49,6 +90,9 @@ func setup(p_gc: Node) -> void:
 	state = gc.state
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if pc:
+		side_bg = Panel.new(); side_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(side_bg)
+		bottom_bg = Panel.new(); bottom_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bottom_bg)
 	vignette = HudWidgets.DangerVignette.new(state); add_child(vignette)
 	vitals = HudWidgets.Vitals.new(state); add_child(vitals)
 	party_list = HudPanels.PartyList.new(state); add_child(party_list)
@@ -89,9 +133,11 @@ func setup(p_gc: Node) -> void:
 	btn_use = _tb("USE", 26, true, _use_context)
 	btn_use.tint = Color(0.6, 0.85, 1)
 	btn_use.icon = AssetRegistry.texture("ui", "icon_use")
-	for i in SPELL_SLOTS:
+	_load_keys()
+	for i in slot_count():
 		var b := _tb("", 30, true, _cast.bind(i))
 		b.tint = Color(0.75, 0.6, 1)
+		b.alt_pressed.connect(open_hotkey.bind(i))
 		spell_btns.append(b)
 	world_drop = WorldDrop.new()
 	world_drop.hud = self
@@ -122,6 +168,79 @@ func setup(p_gc: Node) -> void:
 	state.party_invite.connect(func(_id, n): notify("%s invited you to a party (Menu > Party)." % n); open_window("party"))
 	state.died.connect(func(m): _show_message("You are dead", ["Killed by %s." % m.get("killer", "?"), "Experience lost: %d" % int(m.get("xp_lost", 0)), "You wake up in the temple."]))
 	state.offline_report.connect(_on_offline_report)
+	if pc:
+		joystick.visible = false
+		top_bars = HudWidgets.TopBars.new(state)
+		add_child(top_bars)
+		menu_grid = GridContainer.new()
+		menu_grid.columns = 5
+		menu_grid.add_theme_constant_override("h_separation", 2)
+		menu_grid.add_theme_constant_override("v_separation", 2)
+		add_child(menu_grid)
+		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
+				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Keys", "!keys"], ["Menu", "menu"]]:
+			var id: String = e[1]
+			var b := UiKit.button(e[0], func():
+				if id == "!battle":
+					battle_list.visible = not battle_list.visible
+				elif id == "!keys":
+					begin_edit_bar()
+				else:
+					toggle_window(id), 0, 15)
+			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			menu_grid.add_child(b)
+		btn_menu.visible = false
+		btn_bl.visible = false
+		zoom_box = HBoxContainer.new()
+		zoom_box.add_theme_constant_override("separation", 2)
+		var zl := UiKit.label("Map", 7, UiKit.C_MUTED)
+		zoom_box.add_child(zl)
+		zoom_box.add_child(UiKit.button("-", func(): gc.zoom_map(-0.25), 16, 16))
+		zoom_box.add_child(UiKit.button("+", func(): gc.zoom_map(0.25), 16, 16))
+		add_child(zoom_box)
+		side_bg_left = Panel.new(); side_bg_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(side_bg_left); move_child(side_bg_left, 0)
+		dock_scroll = ScrollContainer.new()
+		dock_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		add_child(dock_scroll)
+		dock = VBoxContainer.new()
+		dock.add_theme_constant_override("separation", 3)
+		dock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dock_scroll.add_child(dock)
+		dock_left_scroll = ScrollContainer.new()
+		dock_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		add_child(dock_left_scroll)
+		dock_left = VBoxContainer.new()
+		dock_left.add_theme_constant_override("separation", 3)
+		dock_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dock_left_scroll.add_child(dock_left)
+		# hotbar: square buttons with their keyboard key written on them
+		# hotbar: 12 square slots with their key written on them; the fixed round action
+		# buttons of the mobile layout are replaced by configurable slots
+		for b in spell_btns:
+			b.is_round = false
+			b.custom_minimum_size = Vector2(34, 34)
+			b.size = b.custom_minimum_size
+		for b in [btn_hp, btn_mp, btn_attack, btn_stop, btn_mode, btn_loot, btn_use]:
+			b.visible = false
+		move_child(world_drop, 0)
+		chat.enable_tabs()
+		drop_marker = ColorRect.new()
+		drop_marker.color = UiKit.C_ACCENT
+		drop_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		drop_marker.visible = false
+		drop_marker.z_index = 50
+		add_child(drop_marker)
+		name_overlay = HudWidgets.NameOverlay.new(gc)
+		add_child(name_overlay)
+		move_child(name_overlay, 1)
+		# the battle list lives in the side column like any docked window
+		remove_child(battle_list)
+		dock.add_child(battle_list)
+		call_deferred("open_window", "analyzer")
+		call_deferred("open_window", "backpack")
+		call_deferred("open_window", "inventory")
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
 	_refresh_spells()
@@ -134,7 +253,208 @@ func _tb(label: String, sz: int, is_round: bool, cb: Callable) -> TouchButton:
 	add_child(b)
 	return b
 
+## PC geometry (virtual pixels): the map keeps a whole-number zoom and never stretches; the
+## rest of the screen is split into window columns - one on the right, plus one on the left
+## of the map when both fit - and the hotbar/chat strip under the map, which takes the
+## leftover height.
+func _geom() -> Dictionary:
+	var vs := get_viewport_rect().size
+	var k: float = gc.map_zoom if gc else 1.0
+	var ms := (Vector2(640, 360) * k).floor()
+	var free := vs.x - ms.x - 16
+	var left := floorf(free / 2) if free >= COL_MIN * 2 else 0.0
+	var mx := floorf(3 + (left + 5 if left > 0 else 1.0))
+	var rx := mx + ms.x + 5
+	return {"map": Rect2(Vector2(mx, 22), ms), "left": left, "rx": rx, "rw": vs.x - rx - 3}
+
+## The map's frame in the PC layout (virtual pixels); the full screen on mobile.
+func world_rect() -> Rect2:
+	if pc:
+		return _geom()["map"]
+	return get_viewport_rect()
+
+## Which column a window docks in: the player's choice (saved), else the default sides.
+func _dock_for(id: String) -> VBoxContainer:
+	if float(_geom()["left"]) <= 0:
+		return dock
+	var side := str(_dock_side().get(id, "left" if id in DOCK_LEFT else "right"))
+	return dock_left if side == "left" else dock
+
+var _sides := {}
+func _dock_side() -> Dictionary:
+	if _sides.is_empty():
+		var uc := ConfigFile.new()
+		if uc.load(gc.UI_PREFS) == OK:
+			_sides = uc.get_value("ui", "dock_sides", {})
+		if _sides.is_empty():
+			_sides = {"_": true}
+	return _sides
+
+## Docked-window drag (PC): the column under the pointer (left/right of the map's middle)
+## and the place among its windows; the battle list stays first in the right column.
+func _dock_target(w: GameWindow, p: Vector2) -> Dictionary:
+	var g := _geom()
+	var d: VBoxContainer = dock
+	if float(g["left"]) > 0 and p.x < (g["map"] as Rect2).get_center().x:
+		d = dock_left
+	var idx := d.get_child_count()
+	for i in d.get_child_count():
+		var c: Control = d.get_child(i)
+		if c == w:
+			continue
+		if p.y < c.global_position.y + c.size.y * 0.5:
+			idx = i
+			break
+	if d == dock and battle_list.get_parent() == dock and idx <= battle_list.get_index():
+		idx = battle_list.get_index() + 1
+	return {"dock": d, "index": idx}
+
+func dock_drag_preview(w: GameWindow, p: Vector2) -> void:
+	var t := _dock_target(w, p)
+	var d: VBoxContainer = t["dock"]
+	var sc: ScrollContainer = d.get_parent()
+	var y: float
+	var idx: int = t["index"]
+	var others: Array = d.get_children().filter(func(c): return c != w)
+	var at: int = mini(idx if d != w.get_parent() or idx <= w.get_index() else idx - 1, others.size())
+	if at < others.size():
+		y = (others[at] as Control).global_position.y - 2
+	elif not others.is_empty():
+		var last: Control = others[others.size() - 1]
+		y = last.global_position.y + last.size.y + 1
+	else:
+		y = sc.global_position.y
+	drop_marker.position = Vector2(sc.global_position.x, clampf(y, sc.global_position.y, sc.global_position.y + sc.size.y - 3))
+	drop_marker.size = Vector2(sc.size.x - 10, 3)
+	drop_marker.visible = true
+
+func dock_drop(w: GameWindow, p: Vector2) -> void:
+	drop_marker.visible = false
+	var t := _dock_target(w, p)
+	var d: VBoxContainer = t["dock"]
+	var idx: int = t["index"]
+	var from := w.get_parent()
+	if from == d and w.get_index() < idx:
+		idx -= 1
+	from.remove_child(w)
+	d.add_child(w)
+	d.move_child(w, mini(idx, d.get_child_count() - 1))
+	if float(_geom()["left"]) > 0 and from != d:
+		_dock_side()[w.window_id] = "left" if d == dock_left else "right"
+		var uc := ConfigFile.new()
+		uc.load(gc.UI_PREFS)
+		uc.set_value("ui", "dock_sides", _sides)
+		uc.save(gc.UI_PREFS)
+	_layout()
+
+## Title-bar "<>" of a docked window: move it to the other column and remember it.
+func swap_column(w: GameWindow) -> void:
+	if not pc or w.get_parent() not in [dock, dock_left] or float(_geom()["left"]) <= 0:
+		return
+	var to_left := w.get_parent() == dock
+	_dock_side()[w.window_id] = "left" if to_left else "right"
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	uc.set_value("ui", "dock_sides", _sides)
+	uc.save(gc.UI_PREFS)
+	w.get_parent().remove_child(w)
+	var d := dock_left if to_left else dock
+	d.add_child(w)
+	d.move_child(w, 1 if d == dock else 0)
+	_layout()
+
+## Width of a window docked in a PC side column (virtual pixels).
+func _dock_width(d: VBoxContainer = null) -> float:
+	var g := _geom()
+	return (float(g["left"]) if d == dock_left else float(g["rw"]) - 2) - 14
+
+func _fit_dock(d: VBoxContainer, width: float) -> void:
+	# shrink the windows first, or the scroll container stays clamped to their old width
+	for w in d.get_children():
+		if w.custom_minimum_size.x != width:
+			w.custom_minimum_size.x = width
+			if w.has_method("refresh") and w != battle_list:
+				w.refresh()   # text wraps to the window width at build time
+	d.custom_minimum_size.x = 0
+	d.reset_size()
+
+func _layout_pc() -> void:
+	# Tibia-like: HP/mana bars on top, the map (whole-number zoom, never stretched), window
+	# columns at its sides, the hotbar and chat under it. Every area is a filled panel.
+	var vs := get_viewport_rect().size
+	var W := vs.x
+	var H := vs.y
+	var g := _geom()
+	var wr: Rect2 = g["map"]
+	var left: float = g["left"]
+	top_bars.position = Vector2(2, 1)
+	top_bars.size = Vector2(W - 4, 19)
+	# windows move between columns when the left one appears / disappears
+	for w in dock.get_children() + dock_left.get_children():
+		if w is GameWindow and w.get_parent() != _dock_for(w.window_id):
+			w.get_parent().remove_child(w)
+			_dock_for(w.window_id).add_child(w)
+	side_bg_left.visible = left > 0
+	dock_left_scroll.visible = left > 0
+	if left > 0:
+		side_bg_left.position = Vector2(1, 21); side_bg_left.size = Vector2(left + 6, H - 22)
+		_fit_dock(dock_left, left - 14)
+		dock_left_scroll.position = Vector2(4, 25)
+		dock_left_scroll.size = Vector2(left, H - 29)
+	var sx: float = float(g["rx"]) + 2
+	var sw: float = float(g["rw"]) - 2
+	side_bg.position = Vector2(sx - 3, 21); side_bg.size = Vector2(sw + 6, H - 22)
+	var by := wr.end.y + 4
+	bottom_bg.position = Vector2(wr.position.x - 3, by - 1); bottom_bg.size = Vector2(wr.size.x + 6, H - by)
+	# right column
+	vitals.position = Vector2(sx + 1, 25)
+	minimap.zoom = 2.0
+	minimap.custom_minimum_size = Vector2(maxf(60.0, sw - 160), 100)
+	minimap.size = minimap.custom_minimum_size
+	minimap.position = Vector2(sx + sw - minimap.size.x - 1, 25)
+	var gy := minimap.position.y + minimap.size.y + 5
+	menu_grid.position = Vector2(sx + 1, gy)
+	menu_grid.size = Vector2(sw - 2, 32)
+	menu_grid.custom_minimum_size.x = sw - 2
+	# the target sits under the vitals, beside the minimap
+	target_frame.position = Vector2(sx + 1, vitals.position.y + maxf(vitals.size.y, 56.0) + 3)
+	var dy := gy + maxf(32.0, menu_grid.get_combined_minimum_size().y) + 4.0
+	_fit_dock(dock, sw - 14)
+	dock_scroll.position = Vector2(sx + 1, dy)
+	dock_scroll.size = Vector2(sw - 2, maxf(40.0, H - dy - 4))
+	# over the map: only transient feedback
+	party_list.position = wr.position + Vector2(4, 4)
+	training_bar.position = Vector2(wr.get_center().x - 70, wr.position.y + 4)
+	toast.position = Vector2(wr.get_center().x - 150, wr.position.y + 28)
+	toast.size = Vector2(300, 12)
+	vignette.position = wr.position
+	vignette.size = wr.size
+	debug_label.position = wr.position + Vector2(wr.size.x / 2 - 60, 50)
+	world_drop.position = wr.position
+	world_drop.size = wr.size
+	name_overlay.position = wr.position
+	name_overlay.size = wr.size
+	# under the map: the hotbar row (keys written on the buttons), then the chat, which
+	# takes whatever height is left
+	var slot := 37.0
+	var row := spell_btns
+	for i in row.size():
+		row[i].position = Vector2(wr.position.x + 2 + i * slot, by + 3)
+	zoom_box.reset_size()
+	zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 2, by + 8)
+	var cy := by + 3 + slot + 3
+	chat.log_label.custom_minimum_size = Vector2(wr.size.x - 6, maxf(24.0, H - cy - 42))
+	chat.input.custom_minimum_size.x = wr.size.x - 76
+	chat.reset_size()
+	chat.position = Vector2(wr.position.x + 1, cy)
+	for w in windows.values():
+		if not (w.get_parent() in [dock, dock_left]):
+			_center(w)
+
 func _layout() -> void:
+	if pc:
+		_layout_pc()
+		return
 	var vs := get_viewport_rect().size
 	var W := vs.x
 	var H := vs.y
@@ -173,6 +493,11 @@ func _layout() -> void:
 func _center(w: Control) -> void:
 	w.reset_size()
 	var vs := get_viewport_rect().size
+	if pc:
+		var wr := world_rect()
+		w.position = (wr.position + (wr.size - w.size) / 2).round()
+		w.position.y = maxf(wr.position.y, w.position.y)
+		return
 	if w is GameWindow and w.user_moved:
 		w.position = w.position.clamp(Vector2.ZERO, (vs - w.size).max(Vector2.ZERO))
 		return
@@ -184,6 +509,20 @@ func _center(w: Control) -> void:
 	w.position.y = maxf(2.0, w.position.y)
 
 # ---- windows ---------------------------------------------------------------------
+## Equipment + backpack (PC: two docked windows; mobile: the combined window). The I key
+## toggles both.
+func open_inventory() -> void:
+	open_window("inventory")
+	if pc:
+		open_window("backpack")
+
+func toggle_inventory() -> void:
+	if windows.has("inventory") or windows.has("backpack"):
+		for id in ["inventory", "backpack"]:
+			if windows.has(id): close_window(windows[id])
+	else:
+		open_inventory()
+
 func open_window(id: String, arg = null) -> void:
 	if windows.has(id):
 		windows[id].refresh()
@@ -191,7 +530,8 @@ func open_window(id: String, arg = null) -> void:
 	var w: GameWindow
 	match id:
 		"menu": w = Windows.MenuWindow.new(gc)
-		"inventory": w = Windows.InventoryWindow.new(gc)
+		"inventory": w = Windows.InventoryWindow.new(gc, "eq" if pc else "both")
+		"backpack": w = Windows.InventoryWindow.new(gc, "bag")
 		"character": w = Windows.CharacterWindow.new(gc)
 		"quests": w = Windows.QuestWindow.new(gc)
 		"analyzer": w = Windows.AnalyzerWindow.new(gc)
@@ -203,10 +543,23 @@ func open_window(id: String, arg = null) -> void:
 		"offline": w = Windows.OfflineTrainingWindow.new(gc, int(arg))
 		"player_actions": w = Windows.PlayerActionsWindow.new(gc, arg)
 		"spellbook": w = Windows.SpellbookWindow.new(gc)
+		"hud_choice": w = Windows.HudChoiceWindow.new(gc, str(arg))
+		"hotkey": w = Windows.HotkeyWindow.new(gc, int(arg))
 		_: return
 	if id != "menu" and windows.has("menu"):
 		close_window(windows["menu"])
 	windows[id] = w
+	if pc and id in DOCKABLE:
+		# PC: docked into the sidebar column (like the classic client's side panels)
+		var d := _dock_for(id)
+		w.custom_minimum_size.x = _dock_width(d)
+		w.refresh()
+		d.add_child(w)
+		d.move_child(w, 1 if d == dock else 0)   # newest on top (right: under the battle list)
+		dock_scroll.scroll_vertical = 0
+		dock_left_scroll.scroll_vertical = 0
+		w.set_docked()
+		return
 	window_layer.add_child(w)
 	_center(w)
 	call_deferred("_center", w)
@@ -299,41 +652,113 @@ func _on_state_changed(what: String) -> void:
 		w.on_state_changed(what)
 
 # ---- spell bar ----------------------------------------------------------------------
-## The bar is a client preference saved per character. Without a saved layout it shows
-## the best spells for the current level (updated on level up).
+## The bar is a client preference saved per character (12 entries; mobile shows the first
+## 6). Without a saved layout: the best spells for the level, then potions and actions.
+func slot_count() -> int:
+	return PC_SLOTS if pc else SPELL_SLOTS
+
 func _refresh_spells(force := false) -> void:
 	var voc: Defs.VocationDefinition = GameData.get_instance().vocations.get(str(state.me.get("voc", "")))
 	var sig := "%s|%s|%d" % [_bar_key(), state.me.get("voc", ""), int(state.me.get("level", 1))]
 	if sig == _bar_sig and not force:
 		return
 	_bar_sig = sig
-	var ids: Array = []
-	if voc:
-		var saved := _load_bar()
-		if saved.is_empty():
-			ids = default_bar(voc, int(state.me.get("level", 1)))
-		else:
-			for sid in saved:
-				ids.append(sid if voc.spells.has(sid) else "")
-	ids.resize(SPELL_SLOTS)
-	for i in SPELL_SLOTS:
-		if ids[i] == null: ids[i] = ""
-	spell_ids = ids
-	for i in SPELL_SLOTS:
+	var full := _full_bar(voc)
+	slots = full.slice(0, slot_count())
+	spell_ids = []
+	for sl in slots:
+		spell_ids.append(sl["id"] if sl["t"] == "spell" else "")
+	_draw_slots(voc != null)
+
+## All 12 entries: the saved layout (old spell-only bars are converted) or the defaults.
+func _full_bar(voc: Defs.VocationDefinition) -> Array:
+	var out: Array = []
+	var saved := _load_bar()
+	if saved.is_empty():
+		var sp: Array = default_bar(voc, int(state.me.get("level", 1))) if voc else []
+		for i in SPELL_SLOTS:
+			out.append({"t": "spell", "id": sp[i]} if i < sp.size() and str(sp[i]) != "" else {"t": "", "id": ""})
+		for a2 in PC_DEFAULT_ACTIONS:
+			out.append({"t": "action", "id": a2})
+	else:
+		for v in saved:
+			out.append(_norm_slot(v))
+		if saved[0] is String:              # old spell-only bar: keep the default actions
+			while out.size() < SPELL_SLOTS: out.append({"t": "", "id": ""})
+			for a2 in PC_DEFAULT_ACTIONS: out.append({"t": "action", "id": a2})
+	while out.size() < PC_SLOTS:
+		out.append({"t": "", "id": ""})
+	for i in out.size():
+		var e: Dictionary = out[i]
+		var bad: bool = (e["t"] == "spell" and (voc == null or not voc.spells.has(e["id"]))) \
+			or (e["t"] == "item" and GameData.get_instance().item(e["id"]) == null) \
+			or (e["t"] == "action" and not ACTIONS.has(e["id"]))
+		if bad:
+			out[i] = {"t": "", "id": ""}
+	return out.slice(0, PC_SLOTS)
+
+static func _norm_slot(v) -> Dictionary:
+	if v is Dictionary:
+		return {"t": str(v.get("t", "")), "id": str(v.get("id", ""))}
+	var sid := str(v) if v != null else ""
+	return {"t": "spell" if sid != "" else "", "id": sid}
+
+func _draw_slots(show := true) -> void:
+	for i in slots.size():
 		var b: TouchButton = spell_btns[i]
-		b.visible = voc != null
-		if ids[i] != "":
-			var sd: Defs.SpellDefinition = GameData.get_instance().spells[ids[i]]
-			b.text = ""                     # the icon alone identifies the spell
-			b.icon = AssetRegistry.texture("skills", sd.id)
-			b.tint = Color(0.75, 0.6, 1)
-			b.empty = false
-		else:
-			b.text = "+"
-			b.icon = null
-			b.tint = Color(0.45, 0.45, 0.5)
-			b.empty = true
+		var sl: Dictionary = slots[i]
+		b.visible = show
+		b.empty = false
+		b.badge = ""
+		b.active = false
+		b.text = ""
+		match sl["t"]:
+			"spell":
+				b.icon = AssetRegistry.texture("skills", sl["id"])
+				b.tint = Color(0.75, 0.6, 1)
+			"item":
+				var d := GameData.get_instance().item(sl["id"])
+				b.icon = AssetRegistry.texture("items", d.icon if d and d.icon != "" else sl["id"])
+				b.tint = Color(0.9, 0.8, 0.5)
+			"action":
+				var ad: Array = ACTIONS[sl["id"]]
+				b.icon = AssetRegistry.texture("ui", ad[1])
+				b.tint = ad[2]
+			_:
+				b.icon = null
+				b.tint = Color(0.45, 0.45, 0.5)
+				b.empty = true
+				b.text = "+"
+		if pc:
+			b.text = slot_key_name(i) if slot_keys[i] != 0 else ("+" if b.empty else "")
 		b.queue_redraw()
+
+## "Spell: Spark", "Item: Health Potion", "Action: Quick loot" or "Empty".
+func slot_desc(i: int) -> String:
+	if i >= slots.size():
+		return "Empty"
+	var sl: Dictionary = slots[i]
+	match sl["t"]:
+		"spell":
+			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sl["id"])
+			return "Spell: %s" % (sd.name if sd else sl["id"])
+		"item":
+			var d := GameData.get_instance().item(sl["id"])
+			return "Item: %s" % (d.name if d else sl["id"])
+		"action":
+			return "Action: %s" % ACTIONS[sl["id"]][0]
+	return "Empty"
+
+## Put `v` in slot `i` (if the same entry is on another slot, the two swap) and save.
+func set_slot(i: int, v: Dictionary) -> void:
+	var voc: Defs.VocationDefinition = GameData.get_instance().vocations.get(str(state.me.get("voc", "")))
+	var full := _full_bar(voc)
+	if v["t"] != "":
+		for j in full.size():
+			if j != i and full[j]["t"] == v["t"] and full[j]["id"] == v["id"]:
+				full[j] = full[i]
+	full[i] = v
+	_save_bar(full)
 
 ## Best kit for a level: newest attacks, newest heals, newest support.
 static func default_bar(voc: Defs.VocationDefinition, level: int) -> Array:
@@ -362,20 +787,26 @@ func _bar_key() -> String:
 
 func _load_bar() -> Array:
 	var cf := ConfigFile.new()
-	if cf.load(SPELLBAR_CFG) != OK or not cf.has_section_key("bars", _bar_key()):
+	if cf.load(SPELLBAR_CFG) != OK:
 		return []
-	var v = cf.get_value("bars", _bar_key(), [])
-	return v if v is Array else []
+	for sec in ["hotbar", "bars"]:
+		if cf.has_section_key(sec, _bar_key()):
+			var v = cf.get_value(sec, _bar_key(), [])
+			if v is Array and not v.is_empty():
+				return v
+	return []
 
-func _save_bar(ids) -> void:
+func _save_bar(full) -> void:
 	var cf := ConfigFile.new()
 	cf.load(SPELLBAR_CFG)
-	if ids == null:
-		if cf.has_section_key("bars", _bar_key()): cf.erase_section_key("bars", _bar_key())
-	else:
-		cf.set_value("bars", _bar_key(), ids)
+	for sec in ["hotbar", "bars"]:
+		if cf.has_section_key(sec, _bar_key()): cf.erase_section_key(sec, _bar_key())
+	if full != null:
+		cf.set_value("hotbar", _bar_key(), full)
 	cf.save(SPELLBAR_CFG)
 	_refresh_spells(true)
+	if windows.has("hotkey"):
+		windows["hotkey"].refresh()
 
 ## Spellbook "SET": the next tap on a bar slot receives this spell.
 func begin_assign(spell_id: String) -> void:
@@ -385,24 +816,67 @@ func begin_assign(spell_id: String) -> void:
 
 func reset_bar() -> void:
 	_save_bar(null)
-	notify("Spell bar reset to the recommended spells.")
+	notify("Hotkey bar reset to the recommended layout.")
 
-# ---- actions ------------------------------------------------------------------------
+# ---- hotkey keys (global, saved in the UI prefs) ---------------------------------------
+func _load_keys() -> void:
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	var k = uc.get_value("ui", "hotkeys", [])
+	slot_keys = []
+	for i in PC_SLOTS:
+		slot_keys.append(int(k[i]) if k is Array and i < k.size() else int(DEFAULT_KEYS[i]))
+
+func set_slot_key(i: int, key: int) -> void:
+	for j in slot_keys.size():
+		if slot_keys[j] == key:
+			slot_keys[j] = 0                # a key belongs to one slot only
+	slot_keys[i] = key
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	uc.set_value("ui", "hotkeys", slot_keys)
+	uc.save(gc.UI_PREFS)
+	_draw_slots()
+	if windows.has("hotkey"):
+		windows["hotkey"].refresh()
+
+func slot_key_name(i: int) -> String:
+	return OS.get_keycode_string(slot_keys[i]) if i < slot_keys.size() and slot_keys[i] != 0 else "none"
+
+func open_hotkey(i: int) -> void:
+	if windows.has("hotkey"):
+		close_window(windows["hotkey"])
+	capture_slot = -1
+	open_window("hotkey", i)
+
+## Menu > Hotkeys: the next slot tap opens its settings (mobile has no right click).
+func begin_edit_bar() -> void:
+	edit_bar = true
+	notify("Tap a hotkey slot to set it up.")
+
+# ---- using a slot ----------------------------------------------------------------------
 func _cast(i: int) -> void:
-	if i >= spell_ids.size():
+	if i >= slots.size():
+		return
+	if edit_bar:
+		edit_bar = false
+		open_hotkey(i)
 		return
 	if _assign_spell != "":
-		var ids := spell_ids.duplicate()
-		var had := ids.find(_assign_spell)
-		if had >= 0: ids[had] = ids[i]   # swap when the spell was already on the bar
-		ids[i] = _assign_spell
+		set_slot(i, {"t": "spell", "id": _assign_spell})
 		_assign_spell = ""
-		_save_bar(ids)
 		return
-	if spell_ids[i] == "":
-		open_window("spellbook")
+	var sl: Dictionary = slots[i]
+	match sl["t"]:
+		"spell": _cast_spell(sl["id"])
+		"item": _use_item(sl["id"])
+		"action": _action(sl["id"])
+		_: open_hotkey(i)
+
+func _cast_spell(spell_id: String) -> void:
+	var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(spell_id)
+	if sd == null:
 		return
-	var sd: Defs.SpellDefinition = GameData.get_instance().spells[spell_ids[i]]
 	var target := 0
 	if sd.needs_enemy_target():
 		target = state.target_id
@@ -412,6 +886,25 @@ func _cast(i: int) -> void:
 	elif sd.type == "target_heal":
 		target = state.friendly_target_id
 	gc.send({"t": Proto.C_CAST, "spell": sd.id, "target": target})
+
+func _use_item(id: String) -> void:
+	var d := GameData.get_instance().item(id)
+	if state.item_count(id) <= 0:
+		notify("No %s left." % (d.name if d else id), "error")
+		return
+	gc.send({"t": Proto.C_USE_ITEM, "item": id})
+
+func _action(id: String) -> void:
+	match id:
+		"attack": target_next()
+		"stop":
+			gc.send({"t": Proto.C_TARGET, "id": 0})
+			gc.send({"t": Proto.C_FOLLOW, "id": 0})
+		"potion_hp": _potion("hp")
+		"potion_mp": _potion("mp")
+		"loot": gc.send({"t": Proto.C_QUICK_LOOT})
+		"use": _use_context()
+		"mode": _toggle_mode()
 
 func _potion(kind: String) -> void:
 	var lvl := int(state.me.get("level", 1))
@@ -548,6 +1041,11 @@ func _use_context() -> void:
 
 # ---- per-frame ------------------------------------------------------------------------
 var _acc := 0.0
+func _badge(b: TouchButton, t: String) -> void:
+	if b.badge != t:
+		b.badge = t
+		b.queue_redraw()
+
 func _process(delta: float) -> void:
 	_acc += delta
 	# The map only accepts drops while an item is being dragged (never steals taps).
@@ -557,15 +1055,42 @@ func _process(delta: float) -> void:
 		_toast_left -= delta
 		toast.modulate.a = clampf(_toast_left, 0.0, 1.0)
 	var now := Time.get_ticks_msec()
-	for i in spell_ids.size():
-		if spell_ids[i] == "":
-			spell_btns[i].set_cooldown(0.0)
-			spell_btns[i].disabled = false
-			continue
-		var sd: Defs.SpellDefinition = GameData.get_instance().spells[spell_ids[i]]
-		var left := maxi(int(_cd_end.get(sd.id, 0)) - now, int(_cd_end.get("g:" + sd.group, 0)) - now)
-		spell_btns[i].set_cooldown(float(maxi(0, left)) / maxf(1.0, float(sd.cooldown_ms)))
-		spell_btns[i].disabled = int(state.me.get("mana", 0)) < sd.mana or int(state.me.get("level", 1)) < sd.level_req
+	var pot_cd := float(maxi(0, int(_cd_end.get("potion", 0)) - now)) / 1000.0
+	for i in slots.size():
+		var b: TouchButton = spell_btns[i]
+		var sl: Dictionary = slots[i]
+		match sl["t"]:
+			"spell":
+				var sd: Defs.SpellDefinition = GameData.get_instance().spells[sl["id"]]
+				var left := maxi(int(_cd_end.get(sd.id, 0)) - now, int(_cd_end.get("g:" + sd.group, 0)) - now)
+				b.set_cooldown(float(maxi(0, left)) / maxf(1.0, float(sd.cooldown_ms)))
+				b.disabled = int(state.me.get("mana", 0)) < sd.mana or int(state.me.get("level", 1)) < sd.level_req
+			"item":
+				var n := state.item_count(sl["id"])
+				_badge(b, str(n))
+				b.disabled = n <= 0
+				b.set_cooldown(pot_cd)
+			"action":
+				match sl["id"]:
+					"potion_hp":
+						b.set_cooldown(pot_cd)
+						_badge(b, str(state.item_count("health_potion") + state.item_count("strong_health_potion")))
+					"potion_mp":
+						b.set_cooldown(pot_cd)
+						_badge(b, str(state.item_count("mana_potion") + state.item_count("strong_mana_potion")))
+					"mode":
+						var chase := str(state.me.get("fight_mode", "chase")) == "chase"
+						if b.active != chase:
+							b.active = chase
+							if not pc: b.text = "CHASE" if chase else "STAND"
+							b.queue_redraw()
+					"use":
+						if b.disabled != _ctx.is_empty():
+							b.disabled = _ctx.is_empty()
+							b.queue_redraw()
+			_:
+				b.set_cooldown(0.0)
+				b.disabled = false
 	btn_hp.set_cooldown(float(maxi(0, int(_cd_end.get("potion", 0)) - now)) / 1000.0)
 	btn_mp.set_cooldown(float(maxi(0, int(_cd_end.get("potion", 0)) - now)) / 1000.0)
 	if _acc >= 0.2:
@@ -601,6 +1126,21 @@ func _push_dir() -> void:
 		gc.send({"t": Proto.C_MOVE, "d": d})
 
 func handle_key(event: InputEventKey) -> bool:
+	# the Hotkey window's "Change key": the next key press is the new binding
+	if capture_slot >= 0 and not windows.has("hotkey"):
+		capture_slot = -1
+	if capture_slot >= 0 and event.pressed and not event.echo:
+		var k := event.keycode
+		if k == KEY_ESCAPE:
+			capture_slot = -1
+			windows["hotkey"].refresh()
+		elif k in RESERVED_KEYS:
+			notify("%s is used for movement, chat or closing windows." % OS.get_keycode_string(k), "error")
+		else:
+			var slot := capture_slot
+			capture_slot = -1
+			set_slot_key(slot, k)
+		return true
 	if chat.input.has_focus():
 		if event.pressed and event.keycode == KEY_ESCAPE:
 			chat.input.release_focus()
@@ -622,24 +1162,25 @@ func handle_key(event: InputEventKey) -> bool:
 		return true
 	if not event.pressed or event.echo:
 		return false
+	var si := slot_keys.find(event.keycode)
+	if si >= 0 and si < slots.size():
+		_cast(si)
+		return true
+	# PC: these keys only work through the (rebindable) hotkey slots
+	if pc and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_F1, KEY_F2, KEY_F, KEY_R, KEY_X, KEY_SPACE]:
+		return false
 	match event.keycode:
 		KEY_SPACE, KEY_TAB: target_next()
 		KEY_ESCAPE:
 			if not windows.is_empty(): close_all_windows()
 			else: gc.send({"t": Proto.C_TARGET, "id": 0})
-		KEY_1: _cast(0)
-		KEY_2: _cast(1)
-		KEY_3: _cast(2)
-		KEY_4: _cast(3)
-		KEY_5: _cast(4)
-		KEY_6: _cast(5)
 		KEY_B: toggle_window("spellbook")
 		KEY_F1: _potion("hp")
 		KEY_F2: _potion("mp")
 		KEY_F: gc.send({"t": Proto.C_QUICK_LOOT})
 		KEY_R: _use_context()
 		KEY_X: _toggle_mode()
-		KEY_I: toggle_window("inventory")
+		KEY_I: toggle_inventory()
 		KEY_K: toggle_window("character")
 		KEY_J: toggle_window("quests")
 		KEY_H: toggle_window("analyzer")
@@ -658,7 +1199,7 @@ class WorldDrop extends Control:
 	func _depot_at(screen_pos: Vector2) -> Dictionary:
 		if hud.gc.world == null:
 			return {}
-		var t: Vector2i = hud.gc.world.screen_to_tile(screen_pos)
+		var t: Vector2i = hud.gc.world_tile_at(screen_pos)
 		for e in hud.state.entities.values():
 			if str(e.get("k", "")) == "o" and str(e.get("obj", "")) == "depot":
 				var et := Vector2i(int(e["x"]), int(e["y"]))

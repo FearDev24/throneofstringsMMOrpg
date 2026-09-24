@@ -22,8 +22,17 @@ var border_layer: BorderLayer       # organic terrain transitions drawn over the
 var _decor_nodes: Array = []
 
 ## Default world tint per area type (a map can override with "ambient": [r, g, b]).
-const AREA_AMBIENT := {"town": Color(1, 1, 1), "hunt": Color(1, 1, 1), "cave": Color(0.8, 0.78, 0.86),
-	"dungeon": Color(0.74, 0.72, 0.84), "boss": Color(0.9, 0.74, 0.74)}
+const AREA_AMBIENT := {"town": Color(1, 1, 1), "hunt": Color(1, 1, 1), "cave": Color(0.5, 0.49, 0.56),
+	"dungeon": Color(0.44, 0.42, 0.54), "boss": Color(0.56, 0.42, 0.44)}
+
+## Light pass for dark areas: a darker ambient, a warm light carried by the player and wall
+## torches hung automatically on wall fronts (every few tiles), each with a flickering light.
+const DARK_AREAS := ["cave", "dungeon", "boss"]
+const TORCH_SPACING := 6
+static var _light_tex: Texture2D
+var player_light: PointLight2D
+var _torches: Array = []            # [Sprite2D torch, PointLight2D, phase]
+var _light_t := 0.0
 
 static var _tileset: TileSet = null
 static var _variant_cols := {}      # tile index -> Array[int] atlas columns (base + <id>_v1.._v7)
@@ -61,6 +70,9 @@ func setup(p_state: ClientState) -> void:
 	add_child(fx_layer)
 	ambient = CanvasModulate.new()
 	add_child(ambient)
+	player_light = _make_light(Color(1.0, 0.88, 0.7), 0.55, 5.0)
+	player_light.enabled = false
+	add_child(player_light)
 	camera = Camera2D.new()
 	add_child(camera)
 	camera.make_current()
@@ -399,6 +411,10 @@ func load_map(map_id: String) -> void:
 	for r in roof_layer.get_children():
 		r.queue_free()
 	_roofs.clear()
+	for tr in _torches:
+		tr[0].queue_free()
+		tr[1].queue_free()
+	_torches.clear()
 	if map_def == null:
 		return
 	tilemap.tile_set = tileset()
@@ -406,6 +422,10 @@ func load_map(map_id: String) -> void:
 	if map_def.ambient.size() >= 3:
 		target_col = Color(float(map_def.ambient[0]), float(map_def.ambient[1]), float(map_def.ambient[2]))
 	ambient.color = target_col
+	var dark: bool = map_def.area_type in DARK_AREAS
+	player_light.enabled = dark
+	if dark:
+		_place_torches()
 	var data := GameData.get_instance()
 	for y in map_def.height:
 		var row: String = map_def.rows[y]
@@ -542,7 +562,86 @@ func _update_npcs() -> void:
 			v.marker = mk
 			v.queue_redraw()
 
+## Soft round light in a few pixel-art bands (constant steps, not a smooth blur).
+static func _light_texture() -> Texture2D:
+	if _light_tex:
+		return _light_tex
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.offsets = PackedFloat32Array([0.0, 0.34, 0.58, 0.78, 0.93])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.72), Color(1, 1, 1, 0.46), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 128
+	t.height = 128
+	_light_tex = t
+	return t
+
+func _make_light(col: Color, energy: float, radius_tiles: float) -> PointLight2D:
+	var l := PointLight2D.new()
+	l.texture = _light_texture()
+	l.texture_scale = radius_tiles * TS / 64.0
+	l.color = col
+	l.energy = energy
+	return l
+
+## Torches on the front of wall masses facing walkable floor, spaced along each row.
+func _place_torches() -> void:
+	var data := GameData.get_instance()
+	var tex := AssetRegistry.texture("objects", "wall_torch")
+	for y in range(1, map_def.height - 1):
+		var last := -99
+		var row: String = map_def.rows[y]
+		for x in range(1, map_def.width - 1):
+			var t := data.tile_for_symbol(row[x])
+			if not t.autoface:
+				continue
+			var below := data.tile_for_symbol(str(map_def.rows[y + 1])[x])
+			var above := data.tile_for_symbol(str(map_def.rows[y - 1])[x])
+			var left := data.tile_for_symbol(row[x - 1])
+			var right := data.tile_for_symbol(row[x + 1])
+			# a flat stretch of wall front (not a corner) with floor in front of it
+			if not below.walkable or above.walkable or not left.autoface or not right.autoface:
+				continue
+			if x - last < TORCH_SPACING or _cell_hash(x, y) % 3 == 0:
+				continue
+			last = x
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.hframes = 3
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp.centered = false
+			# y-sorted on the wall's base line, after the wall sprite (drawn on its face)
+			sp.position = Vector2(x * TS, (y + 1) * TS)
+			sp.offset = Vector2(0, -TS - 5)
+			entity_layer.add_child(sp)
+			var l := _make_light(Color(1.0, 0.66, 0.34), 0.7, 3.4)
+			l.position = Vector2(x * TS + TS / 2, y * TS + 1)
+			add_child(l)
+			_torches.append([sp, l, float(_cell_hash(x, y) % 100) / 16.0])
+
+func _update_lights(delta: float) -> void:
+	if not player_light.enabled:
+		return
+	_light_t += delta
+	var me_v = views.get(state.player_id)
+	if me_v:
+		player_light.global_position = me_v.global_position + Vector2(0, -6)
+	var me := state.my_tile()
+	for tr in _torches:
+		var l: PointLight2D = tr[1]
+		var ph: float = tr[2]
+		var near: bool = absf(l.position.x / TS - me.x) < 22 and absf(l.position.y / TS - me.y) < 14
+		l.enabled = near
+		if near:
+			l.energy = 0.7 + 0.07 * sin(_light_t * 7.0 + ph) + 0.05 * sin(_light_t * 17.3 + ph * 2.0)
+			(tr[0] as Sprite2D).frame = int(_light_t * 8.0 + ph) % 3
+
 func _process(delta: float) -> void:
+	_update_lights(delta)
 	_anim_t += delta
 	_npc_acc += delta
 	if _npc_acc > 0.25:
@@ -575,6 +674,14 @@ func _process(delta: float) -> void:
 		var behind: bool = me.x >= r.position.x and me.x < r.end.x and me.y >= r.position.y - rn.lift and me.y < r.position.y
 		var want := 0.0 if inside else (0.72 if behind else 1.0)   # see-through while it hides you
 		rn.modulate.a = move_toward(rn.modulate.a, want, delta * 5.0)
+
+## True when `t` is under a roof that is currently shown (the player is outside), so
+## labels of whoever stands there (e.g. a shopkeeper) stay hidden like the sprite.
+func roof_covers(t: Vector2i) -> bool:
+	for rn: Roof in _roofs:
+		if rn.modulate.a > 0.5 and rn.rect.has_point(t):
+			return true
+	return false
 
 func screen_to_tile(screen_pos: Vector2) -> Vector2i:
 	var wp := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
@@ -775,6 +882,8 @@ class FxText extends Node2D:
 	var text := ""
 	var color := Color.WHITE
 	func _draw() -> void:
+		if EntityView.names_in_ui:
+			return          # PC layout: the HUD draws it at screen resolution
 		var f := ThemeDB.fallback_font
 		draw_string_outline(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 7, 2, Color(0, 0, 0, 0.8))
 		draw_string(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 7, color)

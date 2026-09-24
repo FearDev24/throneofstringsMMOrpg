@@ -147,6 +147,11 @@ m["roofs"] = [
 tps = [t for t in m["teleports"] if t["to_map"] != "hollowmere_sewers"]
 tps.append({"pos": [20, 34], "to_map": "hollowmere_sewers", "to_pos": [5, 4]})
 m["teleports"] = tps
+# ---- house doors: timber doorway frames in the front walls (temple, shop, forge, depot)
+for (dx, dy) in ((17, 16), (30, 15), (42, 15), (42, 31)):
+    put(dx, dy, "Q")
+
+m["rows"] = ["".join(r) for r in g]
 json.dump(m, open(TOWN, "w", encoding="utf-8"), indent=2)
 
 # ------------------------------------------------------------------ sewers
@@ -176,7 +181,7 @@ for (x, y) in ((4, 12), (39, 12), (21, 12)):
 s[3][3] = "L"                                              # ladder back up (teleport)
 json.dump({
     "id": "hollowmere_sewers", "name": "Hollowmere Sewers", "area_type": "cave",
-    "width": SW, "height": SH, "spawn_point": [5, 4], "ambient": [0.7, 0.72, 0.66],
+    "width": SW, "height": SH, "spawn_point": [5, 4], "ambient": [0.5, 0.52, 0.47],
     "npcs": [], "objects": [],
     "teleports": [{"pos": [3, 3], "to_map": "town", "to_pos": [21, 34]}],
     "spawns": [

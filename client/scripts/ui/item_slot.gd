@@ -56,8 +56,8 @@ func _draw() -> void:
 		if label != "":
 			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x
 			var p := Vector2(size.x - w - 1.5, size.y - 2)
-			draw_string_outline(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, 2, Color(0, 0, 0, 0.9))
-			draw_string(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1, 1, 1))
+			draw_string_outline(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz(7), 2, Color(0, 0, 0, 0.9))
+			draw_string(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz(7), Color(1, 1, 1))
 	if selected:
 		draw_rect(r.grow(-0.5), UiKit.C_ACCENT, false, 1.0)
 

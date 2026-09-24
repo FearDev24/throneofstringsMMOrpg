@@ -27,6 +27,26 @@ var _auto_session := false        # dev --auto sessions never overwrite the play
 var _connect_deadline := 0
 
 const PREFS := "user://client_prefs.cfg"
+const UI_PREFS := "user://ui_prefs.cfg"
+
+## HUD layout, chosen by the player (Menu > HUD). Never switched automatically: on entering
+## the game, if the detected device (PC / mobile) differs from the saved choice, the player
+## is asked once per session whether to switch ("don't ask again" is remembered).
+var hud_pref := ""                # mobile | pc ("" = not chosen yet -> mobile)
+var hud_never_ask := false
+var _hud_asked := false
+var pc_layout := false
+var world_box: SubViewportContainer = null   # PC layout: the map in its own clean frame
+var world_vp: SubViewport = null
+var _applied_ws := Vector2i.ZERO
+## PC layout: whole-number zoom of the map inside its frame. The map is never stretched by a
+## fraction; extra screen space goes to the window columns, like the classic desktop clients.
+## Map size on screen, in real screen pixels per world pixel (1.0, 1.25, ... ). The player
+## picks it with the zoom buttons / Ctrl + mouse wheel; 0 = automatic (largest whole zoom).
+var map_zoom_pref := 0.0
+var map_zoom_max := 1.0           # largest zoom that still leaves room for a window column
+var map_zoom := 1.0               # the same zoom in UI (virtual) pixels, used for layout   # window size the PC scale was computed for
+const WORLD_VIEW := Vector2i(640, 360)
 
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -48,6 +68,14 @@ func _ready() -> void:
 	state.login_ok.connect(_on_login_ok)
 	state.characters_changed.connect(_on_characters_changed)
 	state.logged_out.connect(_on_logged_out)
+	var uc := ConfigFile.new()
+	if uc.load(UI_PREFS) == OK:
+		hud_pref = str(uc.get_value("ui", "hud", ""))
+		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
+		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
+	if hud_pref not in ["mobile", "pc"]:
+		hud_pref = ""
+	get_window().size_changed.connect(_on_window_resized)
 	show_login()
 	_parse_cli()
 
@@ -124,8 +152,29 @@ func _schedule_says(spec: String) -> void:
 				return
 			if line == "!target":
 				hud.target_next()
+			elif line == "!dumpdock":
+				print("DOCK scroll=", hud.dock_scroll.position, hud.dock_scroll.size, " dock=", hud.dock.size, " vs=", hud.get_viewport_rect().size)
+				for c in hud.dock.get_children(): print("  ", c.name, " min=", c.get_combined_minimum_size(), " size=", c.size)
+			elif line == "!dumpwin":
+				var wn := get_window()
+				print("WIN size=", wn.size, " mode=", wn.mode, " css=", wn.content_scale_size, " csf=", wn.content_scale_factor, " stretch=", wn.content_scale_stretch, " aspect=", wn.content_scale_aspect, " vis=", get_viewport().get_visible_rect(), " final=", wn.get_final_transform(), " screen_scale=", DisplayServer.screen_get_scale(), " dpi=", DisplayServer.screen_get_dpi(), " ws_ds=", DisplayServer.window_get_size())
+			elif line.begins_with("!zoom "):
+				zoom_map(float(line.substr(6)))
+			elif line == "!fullscreen":
+				get_window().mode = Window.MODE_FULLSCREEN
+			elif line == "!maximize":
+				get_window().mode = Window.MODE_MAXIMIZED
+			elif line.begins_with("!size "):
+				var wh := line.substr(6).split("x")
+				get_window().size = Vector2i(int(wh[0]), int(wh[1]))
 			elif line.begins_with("!drag "):
 				_dev_drag(line.substr(6))
+			elif line.begins_with("!rtap "):
+				var q2 := line.substr(6).split(",")
+				_dev_mouse(Vector2(float(q2[0]), float(q2[1])), true, MOUSE_BUTTON_RIGHT)
+				_dev_mouse(Vector2(float(q2[0]), float(q2[1])), false, MOUSE_BUTTON_RIGHT)
+			elif line.begins_with("!key "):
+				_dev_key(line.substr(5))
 			elif line.begins_with("!tap "):
 				var q := line.substr(5).split(",")
 				_dev_mouse(Vector2(float(q[0]), float(q[1])), true)
@@ -156,15 +205,187 @@ func _dev_drag(spec: String) -> void:
 	await get_tree().process_frame
 	_dev_mouse(b, false)
 
-func _dev_mouse(at: Vector2, pressed: bool) -> void:
+func _dev_mouse(at: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void:
 	Input.warp_mouse(at)
 	var mb := InputEventMouseButton.new()
 	mb.position = at
 	mb.global_position = at
-	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.button_index = button
 	mb.pressed = pressed
-	mb.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	mb.button_mask = (1 << (button - 1)) if pressed else 0
 	Input.parse_input_event(mb)
+
+## Dev: "!key F5" presses and releases a key through the input pipeline.
+func _dev_key(name: String) -> void:
+	for down in [true, false]:
+		var k := InputEventKey.new()
+		k.keycode = OS.find_keycode_from_string(name)
+		k.physical_keycode = k.keycode
+		k.pressed = down
+		Input.parse_input_event(k)
+
+# ---- HUD layout (mobile overlay / PC with panels around a clean map) --------------------
+func _want_pc() -> bool:
+	return hud_pref == "pc"
+
+## The device the game is running on, for the opening suggestion only.
+func detected_device() -> String:
+	return "mobile" if OS.has_feature("mobile") else "pc"
+
+func _maybe_ask_hud() -> void:
+	if _hud_asked or hud_never_ask or hud == null:
+		return
+	_hud_asked = true
+	var current := "pc" if pc_layout else "mobile"
+	if detected_device() != current:
+		hud.open_window("hud_choice", detected_device())
+
+## Whole-number pixel scale, done by hand. The project uses the "fractional" stretch mode
+## (Godot's "integer" mode computes the on-screen area when the window is resized and leaves
+## black margins, e.g. a maximized 1920x1009 window showed a 1370x720 picture). Here the
+## virtual screen is always the whole window divided by an integer factor f:
+##   mobile: f = biggest that keeps at least 640x360 visible (the classic view);
+##   PC:     f = biggest that keeps at least 900x480 (map + panels), so 2 on 1080p.
+func _apply_scale() -> void:
+	var root := get_tree().root
+	var ws := get_window().size
+	if ws.x <= 0 or ws.y <= 0:
+		return      # minimized
+	var base := Vector2i(1280, 700) if pc_layout else WORLD_VIEW
+	var f := maxi(1, mini(ws.x / base.x, ws.y / base.y))
+	root.content_scale_size = ws
+	root.content_scale_factor = f
+	_applied_ws = ws
+	var v := Vector2i(ws.x / f, ws.y / f)
+	# PC: biggest whole map zoom that still leaves room for one window column and the chat
+	map_zoom = 1.0
+	if pc_layout:
+		# largest zoom (0.25 steps, real pixels) that leaves one window column and the chat
+		var r := 1.0
+		while WORLD_VIEW.x * (r + 0.25) / f + 310 <= v.x and WORLD_VIEW.y * (r + 0.25) / f + 150 <= v.y:
+			r += 0.25
+		map_zoom_max = r
+		var real := floorf(r) if map_zoom_pref <= 0 else clampf(map_zoom_pref, 1.0, r)
+		map_zoom = real / f
+
+func _build_hud() -> void:
+	if hud:
+		hud.queue_free()
+	# PC: bigger text (the UI is 1x there) and names drawn by the HUD at screen resolution
+	UiKit.text_boost = 3 if pc_layout else 0
+	ui_root.theme = UiKit.theme()
+	EntityView.names_in_ui = pc_layout
+	if world:
+		for v in world.views.values():
+			v.queue_redraw()
+	hud = GameHud.new()
+	hud.pc = pc_layout
+	ui_root.add_child(hud)
+	hud.setup(self)
+	_place_world()
+
+## Mobile: the world renders straight into the window. PC: into a SubViewport shown in a
+## frame at the left of the screen, with nothing drawn over the map.
+func _place_world() -> void:
+	if world == null:
+		return
+	if pc_layout:
+		if world_box == null:
+			world_box = SubViewportContainer.new()
+			world_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			world_box.mouse_filter = Control.MOUSE_FILTER_STOP
+			world_vp = SubViewport.new()
+			world_vp.size = WORLD_VIEW
+			world_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+			world_vp.snap_2d_transforms_to_pixel = true
+			world_vp.snap_2d_vertices_to_pixel = true
+			world_vp.handle_input_locally = true
+			world_box.add_child(world_vp)
+			ui_root.add_child(world_box)
+			ui_root.move_child(world_box, 0)
+		if world.get_parent() != world_vp:
+			world.get_parent().remove_child(world)
+			world_vp.add_child(world)
+		# the 640x360 view is scaled as a whole (whole or 0.25-step zoom picked by the player)
+		world_box.stretch = false
+		world_box.size = Vector2(WORLD_VIEW)
+		world_box.scale = Vector2(map_zoom, map_zoom)
+		world_box.position = hud.world_rect().position
+	else:
+		if world.get_parent() != self:
+			world.get_parent().remove_child(world)
+			add_child(world)
+		if world_box:
+			world_box.queue_free()
+			world_box = null
+			world_vp = null
+	world.camera.make_current()
+
+## Resizing or maximizing never changes the HUD; the PC layout only re-computes its scale.
+func _on_window_resized() -> void:
+	if world == null or not pc_layout:
+		return
+	_apply_scale()
+	if hud:
+		hud.call_deferred("_layout")
+	call_deferred("_place_world")
+
+## PC: change the map size by `step` real pixels per world pixel (saved in the UI prefs).
+func zoom_map(step: float) -> void:
+	if not pc_layout or world == null:
+		return
+	var cur := map_zoom * float(get_tree().root.content_scale_factor)
+	map_zoom_pref = clampf(snappedf(cur + step, 0.25), 1.0, map_zoom_max)
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("ui", "map_zoom", map_zoom_pref)
+	uc.save(UI_PREFS)
+	_apply_scale()
+	if hud:
+		hud._layout()
+	_place_world()
+
+func _input(event: InputEvent) -> void:
+	# Ctrl + mouse wheel resizes the map (PC layout)
+	if pc_layout and event is InputEventMouseButton and event.pressed and event.ctrl_pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			zoom_map(0.25); get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_map(-0.25); get_viewport().set_input_as_handled()
+
+func set_hud_pref(p: String, never_ask := false) -> void:
+	hud_pref = p
+	if never_ask:
+		hud_never_ask = true
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("ui", "hud", p)
+	uc.set_value("ui", "never_ask", hud_never_ask)
+	uc.save(UI_PREFS)
+	if world and _want_pc() != pc_layout:
+		_switch_layout()
+
+## Switch in two steps: apply the new screen scale, wait one frame so the window's
+## stretch/input transform is up to date, then rebuild the HUD and the map frame.
+func _switch_layout() -> void:
+	pc_layout = _want_pc()
+	_apply_scale()
+	await get_tree().process_frame
+	if world:
+		_build_hud()
+		# swallow the rest of the click that triggered the switch (and any click already in
+		# flight) so it cannot land on whatever control now sits under the pointer
+		var guard := Control.new()
+		guard.set_anchors_preset(Control.PRESET_FULL_RECT)
+		guard.mouse_filter = Control.MOUSE_FILTER_STOP
+		ui_root.add_child(guard)
+		get_tree().create_timer(0.35).timeout.connect(guard.queue_free)
+
+## Map tile under a point of the UI (root) viewport, in either layout.
+func world_tile_at(root_pos: Vector2) -> Vector2i:
+	if pc_layout and world_box:
+		return world.screen_to_tile((root_pos - world_box.position) / float(map_zoom))
+	return world.screen_to_tile(root_pos)
 
 ## Login screen defaults: command line > saved prefs > built-in defaults.
 func default_login() -> Dictionary:
@@ -194,6 +415,15 @@ func _save_prefs() -> void:
 
 func _process(delta: float) -> void:
 	net.poll()
+	# PC layout: follow the real window size every frame (fullscreen / maximize transitions
+	# report their final size late), so the layout always fills the window unstretched.
+	var ws := get_window().size
+	if ws != _applied_ws and ws.x > 0 and ws.y > 0:
+		_apply_scale()
+		if hud:
+			hud.call_deferred("_layout")
+		if pc_layout and world:
+			call_deferred("_place_world")
 	if _connect_deadline > 0 and Time.get_ticks_msec() > _connect_deadline and not net.is_connected_to_server() and not _reconnecting:
 		_connect_deadline = 0
 		net.close()
@@ -297,13 +527,15 @@ func _on_enter_ok() -> void:
 	_hide_overlay()
 	if hud == null:
 		_clear_screen()
+		_show_backdrop(false)
 		world = WorldView.new()
 		add_child(world)
 		world.setup(state)
 		world.tile_tapped.connect(func(t): if hud: hud.on_tile_tapped(t))
-		hud = GameHud.new()
-		ui_root.add_child(hud)
-		hud.setup(self)
+		pc_layout = _want_pc()
+		_apply_scale()
+		_build_hud()
+		call_deferred("_maybe_ask_hud")
 	get_window().title = "%s — %s" % [Fe4rConst.GAME_NAME, str(state.me.get("name", ""))]
 
 func _on_logged_out(msg: Dictionary) -> void:
@@ -339,8 +571,32 @@ func _clear_screen() -> void:
 		screen.queue_free()
 		screen = null
 
+## Pre-game backdrop: a render of Hollowmere (tools/render_backdrop.gd), dimmed.
+var _backdrop: TextureRect = null
+const BACKDROP := "res://assets/ui/login_bg.png"
+
+func _show_backdrop(on: bool) -> void:
+	if not on:
+		if _backdrop:
+			_backdrop.queue_free()
+			_backdrop = null
+		return
+	if _backdrop or not ResourceLoader.exists(BACKDROP):
+		return
+	_backdrop = TextureRect.new()
+	_backdrop.texture = load(BACKDROP)
+	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop.modulate = Color(0.5, 0.5, 0.58)
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(_backdrop)
+	ui_root.move_child(_backdrop, 0)
+
 func _place(c: Control) -> void:
 	_clear_screen()
+	_show_backdrop(world == null)
 	screen = c
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -368,7 +624,16 @@ func _teardown_game() -> void:
 	if world:
 		world.queue_free()
 		world = null
+	if world_box:
+		world_box.queue_free()
+		world_box = null
+		world_vp = null
+	pc_layout = false
+	_apply_scale()
 	state.in_game = false
+	UiKit.text_boost = 0
+	ui_root.theme = UiKit.theme()
+	EntityView.names_in_ui = false
 
 func _show_overlay(t: String) -> void:
 	if _overlay.get_parent() == null:

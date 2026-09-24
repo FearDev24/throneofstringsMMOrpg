@@ -4,6 +4,7 @@ extends Control
 ## label, a cooldown sweep and an optional count badge.
 
 signal pressed
+signal alt_pressed           # right mouse button (hotbar: configure the slot)
 
 var text := ""
 var icon: Texture2D = null
@@ -23,6 +24,11 @@ func _init(p_text := "", p_size := 28, p_round := true) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			alt_pressed.emit()
+		accept_event()
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_down = true
@@ -66,13 +72,13 @@ func _draw() -> void:
 		var fs := (8 if text.length() <= 4 else 7) if icon == null else 6
 		var ty := c.y + fs * 0.35 if icon == null else size.y - 3
 		var col := Color(1, 1, 1, 0.95 * a) if not disabled else Color(0.6, 0.6, 0.6)
-		draw_string_outline(f, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, 2, Color(0, 0, 0, 0.85 * a))
-		draw_string(f, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, col)
+		draw_string_outline(f, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz(fs), 2, Color(0, 0, 0, 0.85 * a))
+		draw_string(f, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz(fs), col)
 	if cooldown_frac > 0.0:
 		if is_round:
 			draw_arc(c, rad * 0.5, -PI / 2, -PI / 2 + TAU * cooldown_frac, 24, Color(0, 0, 0, 0.6), rad)
 		else:
 			draw_rect(Rect2(0, size.y * (1.0 - cooldown_frac), size.x, size.y * cooldown_frac), Color(0, 0, 0, 0.6))
 	if badge != "":
-		draw_string_outline(f, Vector2(0, 8), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, 7, 2, Color(0, 0, 0))
-		draw_string(f, Vector2(0, 8), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, 7, Color(1, 1, 0.8))
+		draw_string_outline(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), 2, Color(0, 0, 0))
+		draw_string(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), Color(1, 1, 0.8))

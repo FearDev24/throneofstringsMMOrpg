@@ -264,6 +264,12 @@ func run() -> void:
 	await wait_s(0.2)
 	var near0 := A.find_entity("m", "Rat")
 	var cd0 := GridUtil.dist(Vector2i(int(near0.get("x", 0)), int(near0.get("y", 0))), A.pos())
+	if near0.is_empty() or cd0 > 4:
+		# wandering rats can all be outside the 5-tile aggro radius: put one in range
+		await admin(A, "/spawn rat 1")
+		await wait_s(0.3)
+		near0 = A.find_entity("m", "Rat")
+		cd0 = GridUtil.dist(Vector2i(int(near0.get("x", 0)), int(near0.get("y", 0))), A.pos())
 	await wait_s(2.5)
 	var near1: Dictionary = A.state.entities.get(int(near0.get("id", 0)), {})
 	var cd1 := GridUtil.dist(Vector2i(int(near1.get("x", 0)), int(near1.get("y", 0))), A.pos()) if not near1.is_empty() else 99

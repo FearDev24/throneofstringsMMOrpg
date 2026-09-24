@@ -27,12 +27,12 @@ class BattleList extends PanelContainer:
 		v.add_child(fb)
 		for f in [["m", "Mon"], ["p", "Ply"], ["n", "NPC"], ["pt", "Pty"]]:
 			var b := UiKit.button(f[1], _set_filter.bind(f[0]), 0, 12)
-			b.add_theme_font_size_override("font_size", 7)
+			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			fb.add_child(b)
 			_filter_btns[f[0]] = b
 		sort_btn = UiKit.button("Sort: dist", _cycle_sort, 0, 11)
-		sort_btn.add_theme_font_size_override("font_size", 7)
+		sort_btn.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		v.add_child(sort_btn)
 		rows = VBoxContainer.new()
 		rows.add_theme_constant_override("separation", 1)
@@ -128,8 +128,8 @@ class BattleRow extends Control:
 		var tex := AssetRegistry.texture(cat, str(e.get("s", "")))
 		draw_texture_rect_region(tex, Rect2(1, 1, 13, 13), UiKit.first_frame(tex))
 		var f := ThemeDB.fallback_font
-		draw_string(f, Vector2(16, 8), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 30, 7, Color(1, 1, 1))
-		draw_string(f, Vector2(size.x - 14, 8), str(dist), HORIZONTAL_ALIGNMENT_RIGHT, 12, 6, UiKit.C_MUTED)
+		draw_string(f, Vector2(16, 8), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 30, UiKit.tsz(7), Color(1, 1, 1))
+		draw_string(f, Vector2(size.x - 14, 8), str(dist), HORIZONTAL_ALIGNMENT_RIGHT, 12, UiKit.tsz(6), UiKit.C_MUTED)
 		var hp := int(e.get("hp", 100))
 		UiKit.draw_bar(self, Rect2(16, 10, size.x - 18, 4), hp / 100.0, Color(0.25, 0.8, 0.25) if hp > 50 else (Color(0.95, 0.7, 0.2) if hp > 25 else UiKit.C_HP))
 
@@ -178,7 +178,7 @@ class MemberRow extends Control:
 		var voc := str(m.get("voc", "")).substr(0, 3).to_upper()
 		var dist := int(m.get("dist", -1))
 		var dtxt := ("%dt" % dist) if dist >= 0 else "--"
-		draw_string(f, Vector2(2, 7), "%s%s %s L%d %s" % ["★" if m.get("leader", false) else "", str(m.get("name", "")), voc, int(m.get("level", 0)), dtxt], HORIZONTAL_ALIGNMENT_LEFT, size.x - 10, 6, name_col)
+		draw_string(f, Vector2(2, 7), "%s%s %s L%d %s" % ["★" if m.get("leader", false) else "", str(m.get("name", "")), voc, int(m.get("level", 0)), dtxt], HORIZONTAL_ALIGNMENT_LEFT, size.x - 10, UiKit.tsz(6), name_col)
 		draw_rect(Rect2(2, 10, 90, 2), Color(0, 0, 0, 0.8))
 		draw_rect(Rect2(2, 10, 90 * int(m.get("hp", 0)) / 100.0, 2), UiKit.C_HP)
 		draw_rect(Rect2(2, 13, 90, 2), Color(0, 0, 0, 0.8))
@@ -195,6 +195,13 @@ class ChatBox extends VBoxContainer:
 	var ch_btn: Button
 	var channel := "local"
 	var expanded := false
+	## PC layout: tabs over a tall log - "Chat" (players, spells) and "Server Log" (system
+	## notices, loot), like the classic desktop clients. Mobile keeps the single short log.
+	var tabs := false
+	var tab := "chat"
+	var tab_btns := {}
+	var _seen := {"chat": 0, "log": 0}
+	const LOG_CHANNELS := ["system", "loot"]
 	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "loot": "#a0ffa0", "spell": "#ffcc66"}
 
 	func _init(s: ClientState) -> void:
@@ -207,27 +214,52 @@ class ChatBox extends VBoxContainer:
 		log_label.fit_content = false
 		log_label.custom_minimum_size = Vector2(230, 34)
 		log_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		log_label.add_theme_font_size_override("normal_font_size", 7)
+		log_label.add_theme_font_size_override("normal_font_size", UiKit.tsz(7))
 		log_label.add_theme_stylebox_override("normal", UiKit.box(Color(0.03, 0.02, 0.05, 0.55), UiKit.C_FRAME_GOLD_DK, 1, 2, 3))
 		add_child(log_label)
 		var h := HBoxContainer.new()
 		add_child(h)
 		ch_btn = UiKit.button("Local", _toggle_channel, 34, 13)
-		ch_btn.add_theme_font_size_override("font_size", 7)
+		ch_btn.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		h.add_child(ch_btn)
 		input = LineEdit.new()
 		input.placeholder_text = "say..."
 		input.custom_minimum_size = Vector2(120, 13)
-		input.add_theme_font_size_override("font_size", 7)
+		input.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		input.text_submitted.connect(_submit)
 		input.max_length = 120
 		h.add_child(input)
 		var b := UiKit.button("Send", func(): _submit(input.text), 30, 13)
-		b.add_theme_font_size_override("font_size", 7)
+		b.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		h.add_child(b)
 		state.chat.connect(func(_l): _render())
 		_render()
+
+	func enable_tabs() -> void:
+		if tabs:
+			return
+		tabs = true
+		var bar := HBoxContainer.new()
+		bar.add_theme_constant_override("separation", 2)
+		add_child(bar)
+		move_child(bar, 0)
+		for e in [["chat", "Chat"], ["log", "Server Log"]]:
+			var id: String = e[0]
+			var b := UiKit.button(e[1], func(): _set_tab(id), 84, 14)
+			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
+			b.toggle_mode = true
+			bar.add_child(b)
+			tab_btns[id] = b
+		_set_tab("chat")
+
+	func _set_tab(id: String) -> void:
+		tab = id
+		_render()
+
+	func _in_tab(l: Dictionary, id: String) -> bool:
+		var is_log: bool = str(l["ch"]) in LOG_CHANNELS
+		return is_log if id == "log" else not is_log
 
 	func _toggle_channel() -> void:
 		channel = "party" if channel == "local" else "local"
@@ -254,9 +286,24 @@ class ChatBox extends VBoxContainer:
 
 	func _render() -> void:
 		var lines: PackedStringArray = []
-		var start := maxi(0, state.chat_log.size() - (30 if expanded else 8))
-		for i in range(start, state.chat_log.size()):
-			var l: Dictionary = state.chat_log[i]
+		var shown: Array = state.chat_log
+		if tabs:
+			shown = state.chat_log.filter(func(l): return _in_tab(l, tab))
+			# unread marker on the other tab, current tab marked as the pressed one
+			for id in tab_btns:
+				var n := state.chat_log.filter(func(l): return _in_tab(l, id)).size()
+				if id == tab:
+					_seen[id] = n
+				var b: Button = tab_btns[id]
+				var label := "Chat" if id == "chat" else "Server Log"
+				b.text = label + (" *" if n > int(_seen[id]) else "")
+				b.set_pressed_no_signal(id == tab)
+				b.add_theme_color_override("font_pressed_color", UiKit.C_ACCENT)
+				b.add_theme_color_override("font_color", UiKit.C_MUTED)
+		var keep := 60 if tabs else (30 if expanded else 8)
+		var start := maxi(0, shown.size() - keep)
+		for i in range(start, shown.size()):
+			var l: Dictionary = shown[i]
 			var col: String = COLORS.get(str(l["ch"]), "#ffffff")
 			var who := ("%s: " % l["from"]) if str(l["from"]) != "" else ""
 			var tag := "[P] " if l["ch"] == "party" else ""

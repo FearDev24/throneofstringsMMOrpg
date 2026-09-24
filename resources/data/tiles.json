@@ -9,6 +9,8 @@
     {"id": "temple_floor", "symbol": "+", "walkable": true, "pz": true, "blocks_projectile": false, "color": "c9c2a6"},
     {"id": "wood_floor", "symbol": "=", "walkable": true, "pz": true, "blocks_projectile": false, "color": "8f6436"},
     {"id": "stone_wall", "symbol": "#", "walkable": false, "pz": false, "blocks_projectile": true, "color": "54504a", "autoface": true, "height_px": 8},
+    {"id": "door_sill", "symbol": "q", "walkable": true, "pz": true, "blocks_projectile": false, "color": "2a1f1a"},
+    {"id": "wood_door", "symbol": "Q", "walkable": true, "pz": true, "blocks_projectile": false, "color": "5c3b1e", "ground": "door_sill", "decor": ["door_frame_wood"]},
     {"id": "wood_wall", "symbol": "W", "walkable": false, "pz": false, "blocks_projectile": true, "color": "5c3b1e", "autoface": true, "height_px": 8},
     {"id": "tree", "symbol": "T", "walkable": false, "pz": false, "blocks_projectile": true, "color": "1f4a1c", "ground": "grass", "decor": ["tree_oak_1", "tree_oak_2", "tree_oak_3", "tree_oak_1", "tree_pine"]},
     {"id": "water", "symbol": "~", "walkable": false, "pz": false, "blocks_projectile": false, "color": "2f5f9e", "border": 1},
