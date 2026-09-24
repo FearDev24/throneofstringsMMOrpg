@@ -15,12 +15,7 @@ own variants out of 8.
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ground_art import fbm, lattice, scatter, h01, grid, N
-
-
-def soft(x, y, seed, eseed):
-    """Single-octave edge-pinned noise: round, calm masses for hollows and patches."""
-    return lattice(x, y, seed, eseed, 4)
+from ground_art import scatter, h01, grid, N
 
 
 # organic patches (hollows, depths, frost): scattered shapes read calmer than noise masks at 16 px
@@ -50,11 +45,9 @@ DRIFTS = [
 
 
 def snow(seed, detail=None):
-    E = 111
     g = grid("m")
     for y in range(N):
         for x in range(N):
-            n = soft(x, y, seed, E)
             r = h01(x, y, seed + 5)
             if r > 0.992:
                 g[y][x] = "l"                              # a rare blue grain
@@ -78,11 +71,7 @@ SNOW_PAL = {"h": "db_white", "m": "db_ice", "l": "db_steel", "b": "db_brown", "u
 def ice(seed, detail=None, glints=1):
     """Frozen lake: calm cyan, deeper sky-blue patches, frosted ice-white streaks and a
     rare diagonal glint (low-left to up-right, like light on a flat sheet)."""
-    E = 121
     g = grid("m")
-    for y in range(N):
-        for x in range(N):
-            pass
     blobs(g, seed + 1, "l", 1 + int(h01(seed, 5, 1) * 2), "m", LENSES)   # deeper, clearer ice
     blobs(g, seed + 2, "h", int(h01(seed, 6, 1) * 2), "m", LENSES[1:])   # frost
     for k in range(glints):
@@ -106,7 +95,6 @@ CLODS = [["h.", "md"], [".h", "hd"], ["hh", "md"]]
 def mud(seed, detail=None):
     """Swamp mud: brown, wet umber hollows (a dark upper wall, damp olive sheen inside) and a
     few lit clods."""
-    E = 131
     g = grid("m")
     for y in range(N):
         for x in range(N):
@@ -141,7 +129,6 @@ LEAVES = [["to", "or"], [".t", "or"], ["to.", "oor"], ["t.", "yr"], ["ty", "yr"]
 
 def leaf_litter(seed, detail=None):
     """Forest floor: olive earth with darker hollows and a few fallen leaves lit top-left."""
-    E = 141
     g = grid("m")
     for y in range(N):
         for x in range(N):
@@ -170,11 +157,7 @@ LEAF_PAL = {"m": "db_olive", "d": "db_darkolive", "o": "db_orange", "r": "db_bro
 def murk(seed, detail=None):
     """Still, murky water: charcoal with soft night-dark depths and a faint teal sheen
     (lit side up-left). Moving rings and bubbles: effects/murk_anim."""
-    E = 151
     g = grid("m")
-    for y in range(N):
-        for x in range(N):
-            pass
     blobs(g, seed + 1, "l", 1 + int(h01(seed, 5, 1) * 2), "m", LENSES)   # depths
     scatter(g, seed + 3, [["hh."], ["hhh"], [".hh"]], 1 + int(h01(seed, 3, 5) * 2), over="m")
     if detail == "lily":                                   # pads: lit rim top-left, shaded bottom-right
