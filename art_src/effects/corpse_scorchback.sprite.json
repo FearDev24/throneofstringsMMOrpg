@@ -1,0 +1,41 @@
+{
+  "id": "corpse_scorchback",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead scorchback on its back, legs up, its spine plates gone dark.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "T": "db_brown",
+    "U": "db_umber",
+    "P": "db_plum",
+    "y": "db_yellow",
+    "Y": "db_tan",
+    "c": "db_crimson",
+    "K": "db_charcoal",
+    "B": "db_bronze",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "...U..U.........",
+      "..UUK.UUK.......",
+      "..YYYYYYYYtTT...",
+      ".TBBTTTTTTTyKU..",
+      ".TTUUcUcUcUUUP..",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

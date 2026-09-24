@@ -1,0 +1,34 @@
+{
+  "id": "wyrm_scale",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'scale' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "G": "db_ice",
+    "H": "db_sky",
+    "K": "db_indigo",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "......GGG.......",
+      ".....GSGGH......",
+      "....GSGGGHH.....",
+      "....GGGGGHH.....",
+      "...GGGGGHHHK....",
+      "...GGGGHHHHK....",
+      "...GGGHHHHKK....",
+      "....GHHHHHK.....",
+      "....HHHHHKK.....",
+      ".....HHHKK......",
+      "......HKK.......",
+      ".......K........",
+      "................",
+      "................"
+    ]
+  ]
+}

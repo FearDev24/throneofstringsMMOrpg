@@ -555,6 +555,8 @@ class BestiaryWindow extends GameWindow:
 			text("  Kill %d to start its entry." % (int(stages[0]) - kills), 7, UiKit.C_MUTED)
 			return
 		var speed := "fast" if md.step_ms < 320 else ("normal" if md.step_ms < 400 else "slow")
+		if md.description != "":
+			text("  " + md.description, 7, UiKit.C_MUTED)
 		text("  Health %d   XP %d   Speed %s" % [md.hp, md.xp, speed], 7)
 		if stage < 2:
 			text("  Kill %d more to learn its weaknesses." % (int(stages[1]) - kills), 7, UiKit.C_MUTED)

@@ -1,0 +1,188 @@
+{
+  "id": "frostfen_reach",
+  "name": "Frostfen Reach",
+  "area_type": "hunt",
+  "width": 72,
+  "height": 48,
+  "spawn_point": [
+    4,
+    23
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        2,
+        23
+      ],
+      "to_map": "bramble_hills",
+      "to_pos": [
+        5,
+        30
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "ff_rimewisps_a",
+      "monster": "rimewisp",
+      "center": [
+        30,
+        6
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "ff_rimewisps_b",
+      "monster": "rimewisp",
+      "center": [
+        42,
+        15
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "ff_brutes_a",
+      "monster": "glacier_brute",
+      "center": [
+        27,
+        16
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "ff_brutes_b",
+      "monster": "glacier_brute",
+      "center": [
+        46,
+        6
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "ff_wyrm",
+      "monster": "hoarfrost_wyrm",
+      "center": [
+        63,
+        6
+      ],
+      "radius": 1,
+      "count": 1,
+      "respawn_seconds": 600
+    },
+    {
+      "id": "ff_toads_a",
+      "monster": "mire_toad",
+      "center": [
+        8,
+        30
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "ff_toads_b",
+      "monster": "mire_toad",
+      "center": [
+        26,
+        29
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "ff_lurkers_a",
+      "monster": "bog_lurker",
+      "center": [
+        24,
+        42
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "ff_lurkers_b",
+      "monster": "bog_lurker",
+      "center": [
+        48,
+        38
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "ff_matriarch",
+      "monster": "mire_matriarch",
+      "center": [
+        63,
+        32
+      ],
+      "radius": 1,
+      "count": 1,
+      "respawn_seconds": 600
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnONnnnnnnnnnnONnnNNnnnnnnNnnnnnnnnnnNnnnnNnnnnnnnnnnnnnnOnnnnNN",
+    "NNnnnnnnnnnnnnnNnnnnnnnnnnnNnnnnnnnnNnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnniiiiiiinnnnnnnnnnnnnnnnnnnnnnnnnnnnnOnnnnnnnnnOnnnnnnnnnnNN",
+    "NNnnnnNnnnniiiiiiiiiiinnnnnOnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnniiiiiiiiiiiiinnnnnnnnnnNnnnnNNnnnnnnnnnnnnnnnnnnnnnnnnnnnOnnNN",
+    "NNnnnnnnnniiiiiiiiiiiiinnnnNnnnnNnnNnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnNN",
+    "NNnNnnnnniiiiiiiiiiiiiiinnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnNniiiiiiiiiiiiinnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnNN",
+    "NNnnnnnOnniiiiiiiiiiiiinnnnnnnnnnnnnNnnnnnnnnNnnNnnnnnninnnnnnnNnnnnnnNN",
+    "NNnnnnNnnNniiiiiiiiiiinnNnnnnnnnnnnnnnnnnnnnNnnnnnnniiiiiiinnnnnnnnnnnNN",
+    "NNnnnnnnnnnnniiiiiiinnNOnnnnnnnnnnnnNnNnNnnnnnnnnnniiiiiiiiinnnnnnnnNnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnNNnniiiiiiiiiiinnnnnnnnnNN",
+    "NNnnnnnnnOnnnNnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnONnnnniiiiiiiiinnnnnnnnNnNN",
+    "NNnnnOnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnniiiiiiinnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnninnnnnnnnnnnnnnNN",
+    "NNnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnNnnNnNnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnnnnnOnnnNnNnnnnnnnnnnnnnnnnnnNnNnnnOnNnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnn.,....,,,,..nnnnnnnnnnnnnnnnnnn...,,.,.....,nnnnnnnnNN",
+    "NNnnnnnnnnnnnnn,,,,,.,....,,,.....nnnnnnnnnnnn,,,...,.,......,.,.nnnnnNN",
+    "NN.,.,,,....,.....,.,,,,..,,,,,...,,,..,,,,,,,...,.,,,.,,,......,,,,.,NN",
+    "TT>:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::TT",
+    "TT::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::TT",
+    "TT,..,,,,...,,,.,.,,,..,....,.,..,...,,.,,,,..,.,,..,.,.,,.,,,.,...,,.TT",
+    "TTmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmTT",
+    "TTmm,mmmmmmmmmmmRmmmmmmmmmmmmmXmmmmmmmmmXmmmmmm,,m,Xmmmm,mm,mmmRmmmmmmTT",
+    "TTmmmmmXmmmMmmmXmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmXmmmmmmmmmmmmmmmmmTT",
+    "TTmm,mmmmmmmmmmMmmmmmmmmmmmmmmmXmmmmmmmm,mmm,RmwwwRRmmmmmmmmmmmmmmmmmmTT",
+    "TTmmmmmmmmmmXmRmmmmmmmmmRmmmmRmmmmRmmmmmmmmRmwwwwwwwmRmmmmmmmmmmmmmmmmTT",
+    "TTmmXmmmmmRRmmwRRmmmXmmmmmmmmmmmMmmmmmmmmmmmwwwwwwwwwmmmmmmmmmmmmmmmmmTT",
+    "TTmmmmmmRmmwwwwwwwmRmmmmmXmmmmmmmmmmmmmmmmmRmwwwwwwwXmm,mmmmmmmmmm,mmmTT",
+    "TTmmmm,mRRwwwwwwwwwXR,Rmmmmmmmmmmmmmmmmmmmmmm,RwwwRmmmmmmmmmmmmmmmmmmmTT",
+    "TTmmmmmmmwwwwwwwwwwwR,,mmmmm,mXmmmXmmmm,,mmmmmmmmmmmmmmmmRXmRmmmmmmmmmTT",
+    "TTmmmmmmmRwwwwwwwwwmRmmmmmmmmmmmmmmmmmmmmmmmmmm,mmmmmmmmm,mmmmmmmmmmmmTT",
+    "TTmm,mmmmmmwwwwwwwRmmRMmmmm,Xmmmmmmmmmmmmmmmmmmm,mmmmmmmmmmRmRmmmmmmmmTT",
+    "TTmmmmmmXmmmmRwRRm,m,mmmm,mm,mmmm,RRRRmmmmmmmmmmmmmmmmmmRRRXwRRmmm,mmmTT",
+    "TTmmmmmmmmmmmmmmmmmmmmmmmmmmRmRwwwwwwwmRmmmmmmmmmmmmmmmmmRwwwwwmmmmmMmTT",
+    "TTmmmmmmmXXmmmmmmmmmmmmmmMmMXwwwwwwwwwwwRRmmmmmmmmmmmmmmmwwwwwwwmRmmmmTT",
+    "TTmmmmmmmmmmmmmMmmmm,mmmmMXmwwwwwwwwwwwwwmRXmmmmmmmmmmmRwwwwwwwwwRm,mmTT",
+    "TTmmmmXmmmMmmmmmXmmmmXmmmmmmmwwwwwwwwwwwmmmmmmmmmmmmmmmRmwwwwwwwRmmmmmTT",
+    "TTmmmmmmmmmmmmmmm,mRmmmmmm,XmmRwwwwwwwRmRXmmmmmmmmmmmmmmmRwwwwwMmmmmmmTT",
+    "TTmmmmmmmmmmmmRmmmXmm,mmmmmmmmRRRmRRmmmmmmmmmmmmmmmmm,mmmmmRwmRRmmmmmmTT",
+    "TTmmmmmmmmmmmmmmmmmmmmXmmmmmmmmmmmmmmmmmmmmmmmm,mmmmmmmmmmmmRmmmmmmmMmTT",
+    "TTmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+}

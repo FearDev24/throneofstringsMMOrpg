@@ -1,0 +1,38 @@
+{
+  "id": "corpse_sandcoil",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead sandcoil: the serpent stretched out limp, head on the sand, tongue hanging out.",
+  "palette": {
+    ".": "transparent",
+    "p": "db_peach",
+    "t": "db_tan",
+    "T": "db_brown",
+    "U": "db_umber",
+    "y": "db_yellow",
+    "r": "red_lo",
+    "K": "db_charcoal",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..........ttT...",
+      "...pptttttUyKT..",
+      "..pttUtttUtTTUK.",
+      ".ttUttttUttTU.r.",
+      "..TTTTrRRRTTU...",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

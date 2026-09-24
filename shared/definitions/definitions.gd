@@ -158,6 +158,7 @@ class MonsterDefinition:
 	var abilities := []            # [{type:"aoe", radius, damage:[a,b], interval_ms, element}]
 	var is_boss := false
 	var aggressive := true
+	var description := ""        # bestiary text (shown from stage 1)
 	static func from_dict(d: Dictionary) -> MonsterDefinition:
 		var o := MonsterDefinition.new(); DefUtil.fill(o, d); return o
 	func resistance(element: String) -> float:

@@ -1,0 +1,39 @@
+{
+  "id": "corpse_hollow_wraith",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead hollow wraith: an empty cloak lying flat, its soul lantern gone dark beside it.",
+  "palette": {
+    ".": "transparent",
+    "p": "db_purple",
+    "P": "db_plum",
+    "N": "db_night",
+    "V": "db_black",
+    "h": "db_mauve",
+    "o": "db_pink",
+    "O": "db_rose",
+    "r": "db_stone",
+    "R": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".......h........",
+      ".....hpppP......",
+      "...PpPVVpPPN.oO.",
+      "..NPPPPPPPPNN.P.",
+      "..rRRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "corpse_gloomwing",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead gloomwing lying with its wings spread flat, eyes dull.",
+  "palette": {
+    ".": "transparent",
+    "f": "db_mauve",
+    "F": "db_purple",
+    "D": "db_plum",
+    "w": "db_indigo",
+    "W": "db_night",
+    "b": "db_purple",
+    "e": "db_rose",
+    "p": "db_pink",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....fp..fp.....",
+      "..bwwFffffFwwb..",
+      ".bwWwFeDeFDwWwb.",
+      "..W.WDDDDDW.W...",
+      "...rRRRRRRr.....",
+      "................"
+    ]
+  ]
+}

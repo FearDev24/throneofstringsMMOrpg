@@ -1,0 +1,35 @@
+{
+  "id": "mire_pearl",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'pearl' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_ice",
+    "H": "db_cyan",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......GGGG......",
+      ".....GSSGGH.....",
+      "....GSSGGGHH....",
+      "....GSGGGGHH....",
+      "....GGGGGHHH....",
+      "....GGGGHHHH....",
+      ".....GHHHHH.....",
+      "....ZZHHHHZZ....",
+      "...ZYYZZZZYYZ...",
+      "....ZZZZZZZZ....",
+      "................",
+      "................"
+    ]
+  ]
+}

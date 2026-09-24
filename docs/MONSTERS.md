@@ -1,0 +1,107 @@
+# Throne of Strings — Monster roster
+
+20 creatures (6 original + 14 new), all original designs drawn with `tools/art/monster_art.py`
+in the DawnBringer-32 palette (`art_src/palette.json`), matching the anchor mage: 1-px auto
+outline, light from the top-left, darker bottom-right, darkest tone on the feet. No ground
+shadows, no floating. 16x16 creatures, 32x32 bosses. Decision: D-038.
+
+## Sheets and animation
+Sheet order (facing right): `[IDLE][WALK_A][WALK_B][IDLE_B][PASS_1][PASS_2][ATTACK]`
+(112x16, bosses 224x32). Frames 0-2 keep the classic 3-frame layout, so older code still works.
+- **Idle:** IDLE, then IDLE_B (a 1-px breathing change: a sagging mound, pulsing plates, a tongue flick).
+- **Walk:** 4 steps, WALK_A, PASS_1, WALK_B, PASS_2. Only the legs, coils or tail move.
+- **Attack:** the ATTACK pose shows during the 2-px attack lunge (`attack_frames` in `resources/data/sprites.json`).
+
+The client reads the frame count from the sheet (`entity_view.gd`: square frames).
+
+## Corpses
+Every monster leaves its own corpse, `assets/effects/corpse_<name>.png`, lying in its own
+palette over a pool:
+- blood for beasts;
+- bog water for swamp things;
+- meltwater for ice creatures;
+- ash for undead.
+
+## Roster
+Max hit is the upper bound of `attack`. `rN` means ranged, N tiles. Weak and strong are the
+`resistances` modifiers: negative means more damage taken, 1.0 means immune. Every creature
+has all 7 elements.
+
+| Creature | Class | Size | HP / XP | Max hit | Weak to | Strong vs | Ability (aoe) | Hunting grounds |
+|---|---|---|---|---|---|---|---|---|
+| Rat | harmless | 16 | 20 / 5 | 6 physical | fire -10% | - | - | Greenwood, Hollowmere Sewers, Mossy Cave |
+| Wolf | easy | 16 | 45 / 20 | 9 physical | fire -10%, death -5% | - | - | Bramble Hills, Greenwood |
+| Goblin | easy | 16 | 60 / 28 | 9 physical r3 | ice -10%, energy -10% | - | - | Bramble Hills, Mossy Cave |
+| Skeleton | medium | 16 | 90 / 45 | 16 physical | fire -10%, holy -50% | ice +30%, immune death | - | Ashen Dungeon, Mossy Cave |
+| Orc | medium | 16 | 150 / 75 | 25 physical | energy -10%, death -10% | - | - | Ashen Dungeon, Orc Chief's Lair |
+| Orc Chief | boss | 32 | 1400 / 1000 | 55 physical | ice -10%, energy -10% | - | War Stomp (physical r2) | Orc Chief's Lair |
+| Gloomwing | harmless | 16 | 18 / 6 | 5 physical | fire -10%, energy -10% | - | - | Hollowmere Sewers, Mossy Cave |
+| Mire Toad | harmless | 16 | 28 / 8 | 6 physical | ice -15%, energy -20% | earth +30% | - | Frostfen Reach (fen) |
+| Thornling | easy | 16 | 50 / 22 | 9 earth | fire -30% | earth +50% | - | Bramble Hills, Greenwood |
+| Shellback Beetle | easy | 16 | 70 / 30 | 10 physical | ice -20%, energy -15% | - | - | Bramble Hills, Sunscar Wastes |
+| Rimewisp | easy | 16 | 55 / 32 | 11 ice r3 | fire -30%, holy -10% | immune ice | - | Frostfen Reach (snow) |
+| Bog Lurker | medium | 16 | 130 / 62 | 20 physical | ice -15%, energy -25% | earth +40% | Mud Spray (earth r1) | Frostfen Reach (fen) |
+| Stonejaw | medium | 16 | 110 / 55 | 18 physical | fire -10%, ice -10%, energy -15% | earth +30% | - | Mossy Cave |
+| Ashen Ghoul | medium | 16 | 140 / 70 | 18 death | fire -20%, holy -40% | immune death | - | Ashen Dungeon |
+| Sandcoil | medium | 16 | 120 / 58 | 18 earth | ice -20%, energy -5% | fire +30%, earth +40% | - | Sunscar Wastes |
+| Glacier Brute | hard | 16 | 320 / 190 | 38 physical | fire -25% | ice +60% | Frost Slam (ice r1) | Frostfen Reach (snow) |
+| Hollow Wraith | hard | 16 | 260 / 165 | 28 death r3 | energy -10%, holy -50% | physical +30%, ice +30%, earth +50%, immune death | - | Ashen Dungeon |
+| Scorchback | hard | 16 | 300 / 180 | 34 fire | ice -30% | fire +80% | Cinder Breath (fire r1) | Sunscar Wastes |
+| Mire Matriarch | boss | 32 | 1800 / 1300 | 50 physical | ice -20%, energy -30% | earth +80% | Bog Belch (earth r2) | Frostfen Reach (fen) |
+| Hoarfrost Wyrm | boss | 32 | 2400 / 1800 | 60 physical | fire -30% | immune ice | Frost Breath (ice r2) | Frostfen Reach (snow) |
+
+`walks_on_fields` is set where it fits the creature:
+- skeleton, bog lurker, ashen ghoul, mire toad, thornling, sandcoil and mire matriarch cross earth fields;
+- scorchback and the Orc Chief cross fire fields;
+- the hollow wraith crosses fire and earth fields;
+- the Hoarfrost Wyrm crosses energy fields.
+
+## Biomes and maps
+| Biome | Map | Creatures |
+|---|---|---|
+| Forest | Greenwood | rat, wolf, thornling |
+| Hills | Bramble Hills | goblin, wolf, thornling, shellback beetle |
+| Sewers | Hollowmere Sewers | rat, gloomwing |
+| Cave | Mossy Cave | rat, goblin, skeleton, gloomwing, stonejaw |
+| Dungeon | Ashen Dungeon | skeleton, orc, ashen ghoul, hollow wraith |
+| Boss lair | Orc Chief's Lair | orc, Orc Chief |
+| Snow | Frostfen Reach, heights (portal on Bramble Hills' west edge) | rimewisp, glacier brute, Hoarfrost Wyrm |
+| Swamp | Frostfen Reach, fen | mire toad, bog lurker, Mire Matriarch |
+| Desert | Sunscar Wastes (portal on Bramble Hills' east edge) | shellback beetle, sandcoil, scorchback |
+
+## Creature products (loot)
+Item icons come from `tools/art/item_art.py`. Brom buys all of them.
+| Item | Rarity | From |
+|---|---|---|
+| bat_wing | common | gloomwing |
+| bog_slime | common | mire toad, bog lurker, Mire Matriarch |
+| thorn_bundle | common | thornling |
+| beetle_shell | common | shellback beetle |
+| crawler_fang | common | stonejaw |
+| frost_essence | uncommon | rimewisp, glacier brute, Hoarfrost Wyrm |
+| grave_dust | uncommon | ashen ghoul, hollow wraith |
+| coil_venom | uncommon | sandcoil |
+| ember_scale | rare | scorchback |
+| wyrm_scale | rare | Hoarfrost Wyrm |
+| mire_pearl | epic | Mire Matriarch |
+
+## Adding a creature
+1. Draw it in `tools/art/monster_art.py` (a function per pose, `sprite(...)`, plus `corpse(...)`).
+   Preview it with `python tools/art/monster_art.py <id> corpse_<id> --preview out.png`.
+   Write it with `python tools/art/monster_art.py`.
+2. Export it: `godot --headless --path . --script res://tools/sprite_forge.gd -- all`.
+3. Add data: an entry in `monsters.json` (full 7-element `resistances`, `attack_element`,
+   `bestiary_class`, `description`), a loot table, timing in `sprites.json`, and a spawn in a map.
+4. `tests/unit/test_monsters.gd` checks the result:
+   - art, frames and corpse;
+   - the elemental table, bestiary class, loot items and icons;
+   - at least one spawn;
+   - XP/HP and max hit on the curve;
+   - a real fight on the server.
+
+## Screenshots
+Real client against a local server, under `xvfb-run`, level 40 mage, AI frozen with `/freeze`
+so the creatures pose next to the player. Files are in `docs/art_screens/monsters/`:
+- `01_greenwood.png` … `08_sunscar_wastes.png`: one per hunting area;
+- `hunting_areas_contact.png`: close-ups of all areas;
+- `roster_16px.png`, `roster_bosses_32px.png`: every frame of every creature.

@@ -18,6 +18,8 @@ var frames := 1
 var frame_ms := 150
 var idle_frames: Array = [0]
 var walk_frames: Array = [1, 2]
+var attack_frames: Array = []     # optional pose shown during the attack lunge (sprites.json)
+var _attack_until_ms := 0
 var idle_bob_ms := 520            # 1-px breathing while standing (data: sprites.json)
 var walk_bob_px := 1
 var _phase_ms := 0.0              # desync creatures so they do not breathe in unison
@@ -52,6 +54,7 @@ static func anim_for(sprite_id: String) -> Dictionary:
 		"frame_ms": int(s.get("frame_ms", def.get("frame_ms", 150))),
 		"idle": s.get("idle_frames", def.get("idle_frames", [0])),
 		"walk": s.get("walk_frames", def.get("walk_frames", [1, 2])),
+		"attack": s.get("attack_frames", def.get("attack_frames", [])),
 		"idle_bob_ms": int(s.get("idle_bob_ms", def.get("idle_bob_ms", 0))),
 		"walk_bob_px": int(s.get("walk_bob_px", def.get("walk_bob_px", 0))),
 	}
@@ -83,6 +86,10 @@ func setup(e: Dictionary) -> void:
 	var tex := AssetRegistry.texture(cat, sid)
 	sprite.texture = tex
 	frames = 3 if tex.get_width() >= tex.get_height() * 3 else 1
+	if kind == "m" and frames == 3 and tex.get_width() % tex.get_height() == 0:
+		# monster sheets may carry more square frames after [IDLE][WALK_A][WALK_B]
+		# (breathing, passing poses, attack: tools/art/monster_art.py)
+		frames = tex.get_width() / tex.get_height()
 	sprite.hframes = frames
 	var fw := tex.get_width() / frames
 	_sprite_h = tex.get_height()
@@ -92,6 +99,7 @@ func setup(e: Dictionary) -> void:
 	frame_ms = maxi(30, int(a["frame_ms"]))
 	idle_frames = a["idle"]
 	walk_frames = a["walk"]
+	attack_frames = a["attack"]
 	if kind == "f" and frames >= 3:
 		idle_frames = [0, 1, 2]          # rune fields flicker
 		frame_ms = 150
@@ -140,9 +148,11 @@ func _process(delta: float) -> void:
 	var bob := 0
 	if frames >= 3:
 		var list: Array = walk_frames if walking else idle_frames
+		if Time.get_ticks_msec() < _attack_until_ms:
+			list = attack_frames
 		if list.is_empty():
 			list = [0]
-		var idx := int(_anim_ms / frame_ms) % list.size()
+		var idx := int((_anim_ms + (0.0 if walking else _phase_ms)) / frame_ms) % list.size()
 		var f := int(list[idx])
 		if f < frames and sprite.frame != f:
 			sprite.frame = f
@@ -237,6 +247,8 @@ func lunge(toward: Vector2, px := 2.0) -> void:
 		return
 	if _lunge_tw and _lunge_tw.is_valid():
 		_lunge_tw.kill()
+	if not attack_frames.is_empty():
+		_attack_until_ms = Time.get_ticks_msec() + 260
 	var d := (toward.normalized() * px).round()
 	_lunge_tw = create_tween()
 	_lunge_tw.tween_property(sprite, "position", d, 0.06)

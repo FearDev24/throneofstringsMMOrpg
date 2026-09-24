@@ -13,6 +13,7 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 
 | File | Covers |
 |---|---|
+| test_monsters | every monster: sheet of square frames + editable source, animation frames in the sheet, its own corpse, 7-element table, attack element, bestiary class, description, valid fields/abilities, boss flag and size, loot items with icons, at least one spawn, XP/damage curve, every biome map has its creatures, each new creature fights, dies into a named corpse and counts in the bestiary on the real server |
 | test_data | data cross-references, content minimums, XP curve, BFS map connectivity (spawns, NPCs, objects, teleports reachable) |
 | test_smoke | server boot, initial spawns, player enters |
 | test_combat | target validation, PZ, auto-attack rounds by interval, Stand does not chase, Chase reaches, manual input overrides chase, server range + ammo consumption, kill → corpse/XP/skill/loot, loot owner window, monster chase, monsters stay out of PZ, respawn blocked near player and resumes, respawn timer, potions + supply tracking, analyzer math, player death, spells (damage/cooldown/mana/magic level/vocation), AoE, heal counts as party contribution |

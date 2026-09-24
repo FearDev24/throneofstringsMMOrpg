@@ -227,3 +227,22 @@ The owner builds and edits maps himself in `editor/map_editor.tscn`. The editor 
 - **New decor with depth** (32x32 on a 1-tile base, `test_depth_rules` passes): `A` snow_rock (ground snow; replaces grass-grounded boulders on snowfields), `E` fern, `K` stalagmite and `h` woodpile. They are placed as planned pairs: stalagmites against the Mossy Cave chamber walls (a flood fill proves every walkable cell stays reachable and no spawn centre, teleport or spawn point is covered), ferns at the foot of Greenwood tree clumps, woodpiles by the Greenwood stumps, at the Hollowmere forge and on both sides of the showcase camp well.
 - **Ownership:** `town_art.py` no longer writes `sewer_floor`/`sewer_water` (`ground_art.py` and `biome_art.py` do), so rerunning a generator never overwrites another one's art. `docs/.gdignore` stops Godot from importing (and exporting) the review screenshots.
 - No ids, symbols or protocol changed; all unit tests pass. Screenshots, zoom crops, before/after and contact sheets are in `docs/art_screens/terrain_v3/`.
+
+## D-038 — Monster roster: 7-frame sheets, biomes and a curve for the numbers
+- **Roster:** the 6 original monsters were redrawn, and 14 original creatures were added across every tier and biome (docs/MONSTERS.md):
+  - forest, swamp, cave, snow, desert and dungeon;
+  - two new 32x32 bosses: the Mire Matriarch and the Hoarfrost Wyrm.
+  All are drawn in `tools/art/monster_art.py` on a small canvas toolkit (lit ellipses and polygons shaded from the top-left) and exported through the usual `art_src` → `sprite_forge.gd` → `assets` pipeline.
+- **Sheets:** `[IDLE][WALK_A][WALK_B][IDLE_B][PASS_1][PASS_2][ATTACK]`. The first three frames are the old layout, so anything that knows only 3 frames still works. The client takes the frame count from the square frames of a monster sheet and shows `attack_frames` during the attack lunge. No bob and no ground shadow: motion lives in the pixels.
+- **Corpses:** every creature leaves its own corpse; swamp things, ice creatures and undead leave bog water, meltwater and ash instead of blood.
+- **Data:** every monster has an explicit `attack_element`, the full 7-element table with thematic weaknesses (fire kills plants and ice, ice slows the desert, holy breaks the undead), a `bestiary_class`, a description, and `walks_on_fields` where it fits. Abilities use only the existing `aoe` type.
+- **New hunting maps:**
+  - Frostfen Reach: snow heights above a thawing fen, reached through a portal on Bramble Hills' west edge;
+  - Sunscar Wastes: a desert with an oasis and a sun-baked rocky shelf, reached through a portal on Bramble Hills' east edge.
+- **Loot:** creature products get their own icons and rarity (common skins up to the epic Mire Pearl). Brom buys them.
+- **Balance rule** (enforced by `test_monsters.gd`):
+  - XP/HP stays at 0.25–0.65 for creatures and 0.6–0.85 for bosses;
+  - max hit stays between 0.8·√HP and 2.4·√HP;
+  - each tier's weakest creature gives more XP than the tier below.
+  This is the curve the original six already followed.
+

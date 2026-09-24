@@ -1,0 +1,162 @@
+{
+  "id": "sunscar_wastes",
+  "name": "Sunscar Wastes",
+  "area_type": "hunt",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    5,
+    22
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        2,
+        22
+      ],
+      "to_map": "bramble_hills",
+      "to_pos": [
+        90,
+        12
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "sw_beetles_a",
+      "monster": "shellback_beetle",
+      "center": [
+        10,
+        9
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "sw_beetles_b",
+      "monster": "shellback_beetle",
+      "center": [
+        10,
+        35
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "sw_coils_a",
+      "monster": "sandcoil",
+      "center": [
+        26,
+        9
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "sw_coils_b",
+      "monster": "sandcoil",
+      "center": [
+        26,
+        35
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "sw_coils_c",
+      "monster": "sandcoil",
+      "center": [
+        38,
+        16
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "sw_scorch_a",
+      "monster": "scorchback",
+      "center": [
+        51,
+        9
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sw_scorch_b",
+      "monster": "scorchback",
+      "center": [
+        51,
+        35
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sw_scorch_c",
+      "monster": "scorchback",
+      "center": [
+        57,
+        22
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    }
+  ],
+  "rows": [
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrsrrsrrsssrrsssrssrsrssrssrrsrsrsrrrssrrsssrsssrssrrsssrrrrr",
+    "rrrsssssssssssrrrrrrsssssssssZsssssssssssssss:::s::::::s:s:::rrr",
+    "rrrssXssssssssrssrrrsssssssssssssrrsssssssss::sss::s:::::::::srr",
+    "rrrsssssssssssssrrrsssssssssssssrrrrrrssssssss:::::::::s:::::rrr",
+    "rrssssssssssssssrrrsssssssssssssrrrrrsssssss:Z:ss::::::::::::rrr",
+    "rrrssssssssssssssrsssssssssssssssrrssssrrZss::ss:::::::::::::srr",
+    "rrsssssssssssssssssssssssssssssssssssssrrXrr::ss:::::s:::::::srr",
+    "rrrsssssssssssssXssssssssssssssssssssssrrsrr::::::::::s::::::srr",
+    "rrsssssssssssssssssssssssssssssssssssssrrrrr:::ss::::::::s:::rrr",
+    "rrrsssssssssssssssZsXsssssssssssssssssssrrrsX::ss::s:::::::::rrr",
+    "rrssssssssssssssssssssssssssssssssssssssssssss::s:::::::s::::rrr",
+    "rrrssXsssssssssssssssssssssssssssssssssssssss:s::::s:::::::::srr",
+    "rrrssssssrrrsssXsssssZrrrsssssssssssssssssZs:::::s::::ss:::::rrr",
+    "rrrssZsssrrsssssssssssrrrrssssZsssssssssssZs::s::ss::::ss::::rrr",
+    "rrsZsZssrrrssXsZssssssssrssssssssssssssssssXsss:s::::::s:::::rrr",
+    "rrssssssrrsssssssssZssssssssssssssssssssssss::s:s:::::rr:::::rrr",
+    "rrsssssssssssssssZssssZsXZss:::P:::sssssssss::s::::::rr:::X::rrr",
+    "rrrsssssZsssZsssssssssZssss:::::::::ssssssss:ss::sssrrs::::::srr",
+    "rrrsZssssssssssssssssssss:P::~~~~~::P:sssssss:Xs:X:rrs:s:::::rrr",
+    "rrsssssssssssssssssssssZs:::~~~~~~~:::sssssZ::s::s:rrr:::::::rrr",
+    "rr>ssssssssssssssssssssssP:~~~~~~~~~::ssssss:::s:s::rr:::::::rrr",
+    "rrsssssssssssssssssssssss:::~~~~~~~::Psssssss:::s:s::r::s::::srr",
+    "rrrssssssssssssssssssssss::::~~~~~::::sssssssssss::s:r:::::::srr",
+    "rrrsZssssssssZsssssssssssssP:::::::Pssssssss:::ss:::rr:::::::rrr",
+    "rrssssssssssssssssssssssssss::P::::ssssssssss:s:::::rrr::::::rrr",
+    "rrssZssssssssssZssssssssssssssssssssssssZsss::s:::ssrrrs:::::rrr",
+    "rrrssssssrrsssssZssssssssssssZsssZssssZsssss:::::::::rrr::::Xsrr",
+    "rrrsssssZrrrsssssssssssssrrZsssZsssssssssZsss:::sX:s::r::::::srr",
+    "rrrssssssrrrssssssssssssrrrrrssssssssssssssss:::s:s::::::::::srr",
+    "rrsssssssssssssssZsssssssssssssssssssssXsssss:::::s::::::::::srr",
+    "rrrssZssssssssssssssssssssssssssZssssssssssssX:s:::::::::::::rrr",
+    "rrsssssssssssssssssssZsssssssssssZssssssZsssZs:::s::s:s::::::rrr",
+    "rrssssssssssssssssssssssssssssssZssssssssXZs::::::s::::s:::::rrr",
+    "rrrssssssssssssssssssssssssssssssssssssXssss:ssss:::::s::::::srr",
+    "rrssssssssssssssssrrrssssssssssssssssssssrrrrs::s::::::::::::rrr",
+    "rrrsssssssssssssssrrZssssssssssZZssssssssrrrrrs::s::s::::::::srr",
+    "rrrssssssssssssZssrrrrsssssssssssssssZsXsrrrr::ss::::s:X:::::rrr",
+    "rrsssssssssssssssrrrrsssssssssssssrrsssssssssZ:::::s:::::::::srr",
+    "rrrssssssssssssssrrrssssssssssssXrrrrsssssZs:s:ss::::s:::::::rrr",
+    "rrrsrsrrrssrrrrrrsrrrrssrssssrsssrrrsrsrrsssssrrrsrrssrrrrsrsrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "corpse_mire_toad",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead mire toad belly-up, legs splayed, in a puddle of bog water.",
+  "palette": {
+    ".": "transparent",
+    "g": "db_moss",
+    "G": "db_olive",
+    "D": "db_darkolive",
+    "K": "db_charcoal",
+    "y": "db_peach",
+    "Y": "db_tan",
+    "k": "outline",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......gggg......",
+      "...ggGGGGGGgk...",
+      "..DyyYYyyYYGDD..",
+      ".K.DD.rRR..DD.K.",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

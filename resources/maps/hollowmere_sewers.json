@@ -72,6 +72,17 @@
       "radius": 4,
       "count": 3,
       "respawn_seconds": 25
+    },
+    {
+      "id": "sw_gloomwings",
+      "monster": "gloomwing",
+      "center": [
+        10,
+        12
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 30
     }
   ],
   "rows": [
