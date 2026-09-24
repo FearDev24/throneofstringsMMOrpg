@@ -1074,7 +1074,7 @@ func show_fx(msg: Dictionary) -> void:
 					"conjure":
 						# the conjured rune's element colours the swirl (fire orange, ice cyan...)
 						_anim(src.visual_center(), "fx_conjure", 0.6, 0.0, 1.0, ecol.lerp(Color.WHITE, 0.35))
-						_item_flash(src.visual_center(), str(sd.conjure.get("item", "")), 0.3)
+						_item_flash(src.visual_center() + Vector2(13 * (-1 if src.sprite.flip_h else 1), -3), str(sd.conjure.get("item", "")), 0.3)
 					"heal_over_time":
 						_anim(src.visual_center(), "fx_bless", 0.7, 0.0, 1.0, ecol.lerp(Color.WHITE, 0.5))
 					"self_heal", "target_heal", "party_heal":
@@ -1250,7 +1250,7 @@ func _heal_fx(src: EntityView, sd: Defs.SpellDefinition, col: Color) -> void:
 		tw.tween_callback(n.queue_free)
 	_fx_light(c, col, 1.5 + size * 0.5, 0.6, 0.5)
 
-## Conjure: the made item's own icon appears in the swirl (in place, no motion), holds a
+## Conjure: the made item's own icon appears beside the caster's hand (in place, no motion), holds a
 ## moment and fades, so each conjure shows which rune or ammo it made.
 func _item_flash(pos: Vector2, item_id: String, delay: float) -> void:
 	if item_id == "" or not AssetRegistry.has_final("items", item_id):

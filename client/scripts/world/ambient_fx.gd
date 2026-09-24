@@ -24,6 +24,7 @@ const C_STONE := Color("595652")
 const C_STONE_HI := Color("989b9a")
 const C_STONE_MID := Color("696a6a")
 const C_SMOKE := Color("c3c4c6")
+const C_SMOKE_HI := Color("ffffff")
 const C_EMBER := Color("fbf236")
 const C_EMBER_LO := Color("df7126")
 const C_FLY := Color("99e550")
@@ -250,7 +251,9 @@ func _draw_air() -> void:
 		var u: float = p[1] / p[2]
 		var pos: Vector2 = (p[0] as Vector2) + Vector2(floorf(u * 5.0), -floorf(p[1] * 9.0) - 2)
 		var sz := 2.0 if u < 0.45 else 3.0
-		draw_rect(Rect2(pos, Vector2(sz, sz)), Color(C_SMOKE, 0.55 * (1.0 - u)))
+		draw_rect(Rect2(pos, Vector2(sz, sz)), Color(C_SMOKE, 0.8 * (1.0 - u)))
+		if u < 0.3:                  # a fresh puff has a pale core so it reads over grey stone
+			draw_rect(Rect2(pos, Vector2.ONE), Color(C_SMOKE_HI, 0.7 * (1.0 - u)))
 	for e in embers:
 		var u2: float = e[1] / e[2]
 		var ep: Vector2 = (e[0] as Vector2) + Vector2(roundf(sin(e[1] * 9.0)), -floorf(e[1] * 14.0))
