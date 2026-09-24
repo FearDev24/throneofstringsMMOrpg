@@ -1,0 +1,37 @@
+{
+  "id": "short_sword",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'sword' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "C": "db_mauve",
+    "E": "db_brown",
+    "F": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "............AA..",
+      "...........ABA..",
+      "..........ABC...",
+      ".........ABC....",
+      "........ABC.....",
+      ".......ABC......",
+      "......ABC.......",
+      "..Z..ABC........",
+      "...ZZBC.........",
+      "...ZYZ..........",
+      "..F.ZZ..........",
+      ".FE..Z..........",
+      ".YF.............",
+      "................",
+      "................"
+    ]
+  ]
+}

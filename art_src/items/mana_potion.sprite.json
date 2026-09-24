@@ -1,0 +1,37 @@
+{
+  "id": "mana_potion",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'potion' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "E": "db_brown",
+    "F": "db_umber",
+    "P": "db_sky",
+    "Q": "db_blue",
+    "R": "db_indigo"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "......FEEF......",
+      "......BAAB......",
+      ".......AB.......",
+      "......APPB......",
+      ".....APPPQB.....",
+      "....APPPPQQB....",
+      "....APAPPQQB....",
+      "....APPPPQRB....",
+      "....BQQQQRRB....",
+      ".....BRRRRB.....",
+      "......BBBB......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "icon_stop",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "R": "db_crimson",
+    "Q": "db_rose",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...QR......QR...",
+      "...RQR....QRR...",
+      "....RQR..QRR....",
+      ".....RQRQRR.....",
+      "......RQRR......",
+      "......QRRR......",
+      ".....QRRRRR.....",
+      "....QRR..RRR....",
+      "...QRR....RRR...",
+      "...RR......RR...",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

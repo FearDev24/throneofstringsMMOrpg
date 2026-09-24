@@ -1,0 +1,18 @@
+{
+  "server_name": "Throne of Strings Dev Server",
+  "port": 7878,
+  "max_clients": 64,
+  "tick_ms": 50,
+  "data_dir": "user://server_data",
+  "dev_mode": true,
+  "admin_accounts": ["admin", "dev"],
+  "password_iterations": 20000,
+  "autosave_interval_ms": 60000,
+  "max_msgs_per_second": 40,
+  "kick_msgs_per_second": 150,
+  "max_login_failures": 5,
+  "backup_on_start": true,
+  "backups_to_keep": 5,
+  "motd": "Welcome to Throne of Strings. Hunt well.",
+  "log_file": "user://logs/server.log"
+}

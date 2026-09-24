@@ -1,0 +1,36 @@
+{
+  "id": "hand_axe",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'axe' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "C": "db_mauve",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      ".........BAA....",
+      "........BAAAA...",
+      ".......BAABBAA..",
+      ".......CBBW.BA..",
+      "........CCWE.B..",
+      ".........WEF.C..",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WEF..........",
+      "...EF...........",
+      "................",
+      "................"
+    ]
+  ]
+}

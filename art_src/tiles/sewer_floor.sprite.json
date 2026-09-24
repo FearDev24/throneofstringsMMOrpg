@@ -1,0 +1,35 @@
+{
+  "id": "sewer_floor",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sewer walkway: damp slabs with moss.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_mauve",
+    "m": "db_stone",
+    "d": "db_charcoal",
+    "k": "db_night",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "hhhhhhhkhhhhhhhk",
+      "mmmmmmmkmmmdmgmk",
+      "mmmmmmmkggmmmgdk",
+      "mmmmmmmkmmmggmmk",
+      "kkkkkkkkkkkkkkkk",
+      "hhhkhhhhhhhkhhhh",
+      "gmmkddmmmmmkmmdm",
+      "mmmkmmgmmmmkmmmm",
+      "mmmkmmgmmdmkmmgd",
+      "kkkkkkkkkkkkkkkk",
+      "hhhhhhhkhhhhhhhk",
+      "mgmmmmdkmmmggmmk",
+      "mgmmmmgkmmgmdmmk",
+      "dmmmmgmkgmmmgmgk",
+      "kkkkkkkkkkkkkkkk",
+      "hhhkhhhhhhhkhhhh"
+    ]
+  ]
+}

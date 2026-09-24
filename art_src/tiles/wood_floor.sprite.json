@@ -1,0 +1,32 @@
+{
+  "id": "wood_floor",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Wooden planks: brown boards, umber seams, tan top edge, staggered joints, knots.",
+  "palette": {
+    "b": "db_brown",
+    "u": "db_umber",
+    "t": "db_tan"
+  },
+  "frames": [
+    [
+      "bttttuttttbttttb",
+      "bbbbbubbubbbbbbb",
+      "bbbbbubbbbbbbbbb",
+      "uuuuuuuuuuuuuuuu",
+      "tbttttbttttbuttt",
+      "bbbubbbbbbbbubbb",
+      "bbbbbbbbbbbbubbb",
+      "uuuuuuuuuuuuuuuu",
+      "ttuttttbttttbttt",
+      "bbubbbbbbbbbbbub",
+      "bbubbbbbbbbbbbbb",
+      "uuuuuuuuuuuuuuuu",
+      "tttbttttbutttbtt",
+      "bbbbbbubbubbbbbb",
+      "bbbbbbbbbubbbbbb",
+      "uuuuuuuuuuuuuuuu"
+    ]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name_min": 3,
+  "name_max": 16,
+  "name_regex": "^[A-Za-z][A-Za-z ]*[A-Za-z]$",
+  "max_characters_per_account": 5,
+  "start_map": "town",
+  "start_gold": 150,
+  "home_map": "town"
+}

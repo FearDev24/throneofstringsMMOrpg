@@ -1,0 +1,35 @@
+{
+  "id": "rock_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Seamless rock cliff front (tools/art/terrain_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "db_steel",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "HHHHHHHHHHHHHHHH",
+      "HHHHHHHMMMHHHMHM",
+      "DDDDDDDDDDDDDDDD",
+      "MMMHDDDKDKDDDDDD",
+      "MMMMHMMHKKMMMHMK",
+      "MMMMMMMMKKMMMMMK",
+      "DDDDMMMMKMMMMMMK",
+      "MMMMDDDDDDDDDDDK",
+      "MMMMMMHKKMHHMHMK",
+      "MMMMMMMMKMMMMMKM",
+      "DDDDMMMKMMMMMMKM",
+      "HMMMDDDDDKDDDDDK",
+      "MMMMHMHHHHMHHMMK",
+      "MMMMMMMMKMMMMMMK",
+      "KKKKKKKKKKKKKKKK",
+      "SSSSSSSSSSSSSSSS"
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "icon_menu",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "b": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "...tttttttttt...",
+      "...bbbbbbbbbb...",
+      "................",
+      "................",
+      "...tttttttttt...",
+      "...bbbbbbbbbb...",
+      "................",
+      "................",
+      "...tttttttttt...",
+      "...bbbbbbbbbb...",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

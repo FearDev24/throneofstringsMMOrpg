@@ -1,0 +1,53 @@
+{
+  "id": "tree_pine",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Nature decor, 32x32; the base sits on the bottom-center of its tile (tools/art/nature_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "db_green",
+    "M": "db_olive",
+    "L": "db_darkolive",
+    "D": "db_charcoal",
+    "t": "db_tan",
+    "b": "db_brown",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "...............HL...............",
+      "..............HMMD..............",
+      "..............HMMD..............",
+      ".............HHMLLD.............",
+      ".............HHMMLD.............",
+      "............HHHHLLLD............",
+      "............HHHLMDLD............",
+      "...........HHHMLMLDDD...........",
+      "...........HHHHMLLDDD...........",
+      "..........DDHHHMMLLDDD..........",
+      "...........HHMMMMLLDD...........",
+      "...........HMMMHLLLDD...........",
+      "..........HHHMHMLDLLDD..........",
+      ".........HHHMMHMMLDLLDD.........",
+      ".........MHHHHHMMLLDLDD.........",
+      "........MHHHHHHMLLLDLLDD........",
+      ".......DDDDHMMMMLLLDDDDDD.......",
+      "..........MHHHMMLMLLDD..........",
+      ".........MMHHHMMLMLLLDD.........",
+      "........HHHHMMMMMMLLLLDD........",
+      "........MMHHHMMMMLLLLLDD........",
+      ".......HMHHHHMMMLMMLLLDDD.......",
+      "......HHHMMHMMMMMMLLLLLDDD......",
+      ".....HHHHMHMMMLMLMLLLLLLDDD.....",
+      "....DDDDDDDDDDDDDDDDDDDDDDDD....",
+      "...............tu...............",
+      "...............tu...............",
+      "...............tu...............",
+      "...............tu...............",
+      "..............btuu..............",
+      "................................"
+    ]
+  ]
+}

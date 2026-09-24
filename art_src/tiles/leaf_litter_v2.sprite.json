@@ -1,0 +1,35 @@
+{
+  "id": "leaf_litter_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "palette": {
+    ".": "transparent",
+    "m": "db_olive",
+    "d": "db_darkolive",
+    "o": "db_orange",
+    "r": "db_brown",
+    "y": "db_moss"
+  },
+  "frames": [
+    [
+      "ymmmmddmmdoymmmm",
+      "mmmmrmmmmmommmmm",
+      "mrmmmommmommmmdy",
+      "myyymdmmmmommdmm",
+      "mmommddmmmmommmm",
+      "mmmmmmmmmmymmmro",
+      "dmmmmmmmmdmmdmdd",
+      "mmmoymdrmmddmdmr",
+      "mmmmmmmrommrommd",
+      "mmmmmmmmmmmmmmmm",
+      "dmmmmmmmmmdmmmmm",
+      "mmmmdmmrmmmmmmmd",
+      "romommmodmmmdmmm",
+      "mmmmmmmyrrmmrmrm",
+      "mommmmmmommmymoo",
+      "mmodoommmmmdmmmm"
+    ]
+  ]
+}

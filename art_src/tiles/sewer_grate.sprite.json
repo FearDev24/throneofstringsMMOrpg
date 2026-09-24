@@ -1,0 +1,36 @@
+{
+  "id": "sewer_grate",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Iron sewer grate set in the street (leads down to the sewers).",
+  "palette": {
+    ".": "transparent",
+    "m": "db_stone",
+    "s": "db_slate",
+    "k": "db_black",
+    "h": "db_steel",
+    "d": "db_charcoal",
+    "i": "db_mauve"
+  },
+  "frames": [
+    [
+      "msssmmmmmmmmsmms",
+      "smsmmmmmmmmsmmss",
+      "mshhhhhhhhhhhdmm",
+      "mmhkidkidkidkdsm",
+      "mmhkidkidkidkdmm",
+      "sshiiiiiiiiiidmm",
+      "mmhkidkidkidkdmm",
+      "mmhkidkidkidkdmm",
+      "mmhkidkidkidkdmm",
+      "mmhkidkidkidkdmm",
+      "mmhiiiiiiiiiidmm",
+      "smhkidkidkidkdmm",
+      "mmhkidkidkidkdmm",
+      "mmhdddddddddddmm",
+      "mmmmmmmsmmmmmmmm",
+      "mssmmssmmmmmmmmm"
+    ]
+  ]
+}

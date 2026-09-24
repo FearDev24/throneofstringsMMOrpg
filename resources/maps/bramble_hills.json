@@ -1,0 +1,160 @@
+{
+  "id": "bramble_hills",
+  "name": "Bramble Hills",
+  "area_type": "hunt",
+  "width": 96,
+  "height": 64,
+  "spawn_point": [
+    48,
+    4
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        48,
+        2
+      ],
+      "to_map": "town",
+      "to_pos": [
+        31,
+        39
+      ]
+    },
+    {
+      "pos": [
+        80,
+        54
+      ],
+      "to_map": "ashen_dungeon",
+      "to_pos": [
+        6,
+        5
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "bh_goblins_a",
+      "monster": "goblin",
+      "center": [
+        24,
+        18
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "bh_goblins_b",
+      "monster": "goblin",
+      "center": [
+        70,
+        16
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "bh_goblins_c",
+      "monster": "goblin",
+      "center": [
+        26,
+        46
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "bh_goblins_d",
+      "monster": "goblin",
+      "center": [
+        60,
+        44
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "bh_wolves",
+      "monster": "wolf",
+      "center": [
+        40,
+        54
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 45
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT....T,..s...s.r..s.ss....T..r.....ssssss....s.>....s.......,....ss..srs.s.s.sT.T..r..,..s.T.TT",
+    "TTrs.s..s.,Ts.s....rr.,.,......s..s.sss,s...s...:.s,.ssss.,.T.....sT.,....s.T.....,.s..sssT...TT",
+    "TTs.T.sT...s....s.....s...s,s..ss.,s.ss..rT.s..s:....r.s.s..s..s....T..r...sr..r..sr,..r..s..sTT",
+    "TT.r..s..s..,,sT..ss.,,.ss.sss.....sr....s..,..r:..,s,s...........s..ssr.,...Ts.T...r.rs...ss.TT",
+    "TTs...,...,...sT..sr,.,s,...ss.ss.s...ssr....,.,:.......s.s..ssss..s.s,......srs.......ss..Ts.TT",
+    "TT,......,,rss.,sr..,.......s,sss.T.s......ssr,.:s.s..s..ss..,.......ssr.,..s,s.ss.s......s...TT",
+    "TT..r...sT...rs.s..Tr.....s,..ss,....s...T..,.,.:s....s.,s.s..sr.....,..ss.ss.......rs......s.TT",
+    "TT.T........r..s..r...r.r.s.sss.......,...rT.s..:.s...rs.,.....rs.s..sT..s,..sTs..Tsr.....,...TT",
+    "TTs..,..s..s..sT,..s............r,rss..s.....s.s:..r,..,s.,..s....,ssrs..s....r...s...,...s...TT",
+    "TT..,...r..,s,,.ss.........s....,s..,.,..ss.rs..:.s.s,.....,...,...sssssss....s....T.r....,,ssTT",
+    "TT,..s.s.,.,.s.....,....s.,r,...s,s.s.ss..sr.s..:..s..s....r..,s..sssssssss,s....,......s....,TT",
+    "TT...r,....Ts..r.....sssssss,.s,ssr.....s....s..:.s,....s...,s...sssssssssss....T..,s,s.,,s.r.TT",
+    "TT.....rs.r...s,,..ssssssssss..,.s....r,.,....s,:.s..,.,.,s,..Ts.sssssssssss.Tss....s.....s..sTT",
+    "TT..,......s.s.....sssssssssss.ss..,r..sT...r...:,...r.s,...s.s..sssssssssss.r.ss.......T...r.TT",
+    "TTT..sr......r....ssssssssssss.r.T,..s.,..s.....:...s..s.,.r.s.rssssssssssssss..r,...........TTT",
+    "TT.,,....srTs.srsssssssssssssss...r....,s.......:,....s.s.,.r..T.ssssssssssss.ss,...,.,...s,..TT",
+    "TTs....s..s...,..sssssssssssssss..s.r..ss,.s.T.r:...ss..T...s..s.ssssssssssss........r.ss...s.TT",
+    "TT......ss..s..Ts..ssssssssssss.....,r.s....rs..:s....T.,s..,ss.ssssssssssss.ss..rs..s.,s,....TT",
+    "TT.......,...r....ssssssssssss..s.s.Ts......s..,:...rs..T..,...r..sssssssss.,.....s..s.,...,..TT",
+    "TTsrsr.....s.s.....sssssssssss..s.ss.....s.,s...:s.rs...s.r.,s.,..Tsssssssrss..,r,..s..s....ssTT",
+    "TTs......s.s..s....ssssssssss..ss...TTT,....srs.:ss.ss.,.s.,........r.s......s..s...s..ssssT.,TT",
+    "TTs.s.......s..s..s..sssssss.......s..,....T...s:...,.....,s,,......s.ss......s....s.....ss...TT",
+    "TT........s..s...s..ss,.ss,.s...,.s..ss...,r..,.:..Tss.s.s..s..ss..r,.s,.....s.T.rssss.,rsr...TT",
+    "TT.s,.s...T.,....r.s,s..ssT.s.,..,s.......s.T..r:s.Tr...r.,Tr.,s.....ss...s.sss.....,Tsr.r....TT",
+    "TT.sss.,.r..s...rT..s..ss.,s.r..,rs.....,.,,.s.,:,.s..ss..r.s.......T.ss.s...........,..s.s...TT",
+    "TT,.Ts.,r.s.T,.s......,.ssT.....s.s..,.s.s,s....:..........,s..r......s.,.,s...,.s..T..ss.....TT",
+    "TT.s.,s..........ss.ss..s.,s........s.,ss..Tr,,s:.....rs.rs.....ss,,..s.s...ss..rs....Tsss...sTT",
+    "TT..s..,ssTsss..s,......s..s,s..T..s.s.,.s...,..:...,.s...,.s.s......Ts.s.....r.s,..ss.ss...s.TT",
+    "TT.,r.s....sTsssTs.,:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::s..,r.s...ss.TT",
+    "TT.T.....s..s.......r.,.s.s...s..,..s..ss.,s,.....ss,rs..s..sr..sr..s......,,rs.:.s...s,,r.sT.TT",
+    "TT..sr.ss,s.,...rr...s...ss.,sss..s...s.s.s.srSSS,...,..s...s.,sss.,s.TT..s.,,s.:,.,...s...,,sTT",
+    "TTs...,...srr.s....,..,...s...Ts,..ss.,.ss,T..SSSss,r.,T....ss,...,.s..,ss......:...,,..r....sTT",
+    "TTs..s.,....s.s,s,s,.s.sT.s....s.s......s...TsSSS..s,......ssrT,......s.....s..s:.....,,..,.,.TT",
+    "TTr.....s.s,..ss.s.......,s..s...s..s,s.s..s.ss...s..s,r.ssss......s.....,..s.,.:.s.s...T,rrrTTT",
+    "TT,,T...s.,.s.ss..,s..r.s.ss......s.,..ss...r.,.,...,s...T.ss,..ss.......,.,.s..:....,.....sT.TT",
+    "TTsr..,..s.s......Ts.ss...s.r,...,......s.ss.,,,....Ts.,s.s.ss..s.s.r........,..:..s.s..Tss...TT",
+    "TT..,rTs.s.s....s..ssr.T.ss.......s.Ts.ss.,.s..ss,s..s.r...rs....s.......ss.sr..:..s.r.s.....rTT",
+    "TTsss.....,.......,s.Ts...s.s.r...r,ss..s.....r,,.s.sT.,..s.s,s.s....,..,...,...:.s.s..s....s.TT",
+    "TTs..s...sT...........s...s....s...sT.,.s,...s..rT.s...sssssssss.....ss.s...,...:...r.sss.s...TT",
+    "TT..r,.ss..s....s.srTr.sssssss..s.s.....s.r.,s..s..rTs.ssssssssss...sss...ss,.s.:sss..,....,s.TT",
+    "TT.s..,..,..s.,.rs...,sssssssss.....s.r.s..s,..sr,....,ssssssssss..s..s.s.ss...r:..r..s..,.T..TT",
+    "TT..s.sss.s..,sss.r.ssssssssssssrs,,.ssTs...r..s..s..s.,sssssssss.s......,,,s..s:.r.s........sTT",
+    "TTs....r.......,,.,..sssssssssss..T..r..s.,s...r.....sTsssssssssss..T..,......ss:.,.,..,.,....TT",
+    "TT..r...........s....sssssssssss.s.s.r,.s..rs...sss.,.r.sssssssss....sr..srs.s.,:sT..s.s.s....TT",
+    "TT.s.....rss.s.ss.,.sssssssssssss.r,r..ss.....s.ss...s..ssssssssss.r...rsTs.,s..:r....s.s.,.r.TT",
+    "TT...s...s.......Ts..sssssssssss.T.,.,,.ss.....r...sss..sssssssss..s.s..ss.s.,..:T,Tss.,rs,,.rTT",
+    "TT....,,T..sr........sssssssssss.Ts.s..rs..s.,.s....s....sssssss.,s..ss,...r.ss.:.s.,s...rr,..TT",
+    "TT.ss.T.s..s...s..Ts.sssssssssss..ss....s,s....rss..s....,,.s..rsr..r.ss....s..r:ss.r.....,...TT",
+    "TT.T..T..r.s....s.s.,.sssssssss.s,...ssssssss.ss.,......sss..s....s.s.ss.....s..:.r........,..TT",
+    "TTs..ss...ss.r.........sssssss......sssssssss.,.....,.s.s,s..,.,T..,..ss.,,..T,.:.........s...TT",
+    "TT......,....,,..s,..,..sTs......T..sssssssss....,.....rs..,Tssr..r...,.s.s.....:..s....s..s,.TT",
+    "TT.....Ts..s,T....,...,...s.s...,..rsssssssss.T.,s......rsTr...ss..,...,....,rr.:srT.,.....ss.TT",
+    "TTsTssss.,ss..s..,s.ss.s.r.s....ss.sssssssssss.s.....s....sr..,s.s.....ss.s..sr.>sr.r.........TT",
+    "TT.s..sss.s.T..s.s.......s....,,....ssssssssssr....,T..s.s......s.s.,.........r,s.r...s..s..,.TT",
+    "TTr...s......s....sT...r.....srs.ss.sssssssss.,.r,..ss..s......ssssss..,..sr.rrrrrrr.ss...s...TT",
+    "TT..Ts.rT..,,.,ss...s.s....sr...sss.sssssssss.....,r,.,ss.s........s....,.,..rrrrrrr.....,....TT",
+    "TT..,s....s,s..s,,,s....s..,.sss.r.s.sssssss........s,r..s.T.,..sr.,...,...s.rrrrrrr.s.s....T.TT",
+    "TTT.rr...,srTsT...s...s...s,...,sss...s.s.........r..,s....r,.s.r.r.....r,............s.s.s.ssTT",
+    "TT,.s.s..s.s..s,..........s..s........ss...sr.....ss......s..T....T.r..sr.ss..ssT..ss.r,....,TTT",
+    "TT..s.,.s.,..s..s....s.s..sss...r.r.s..T,rs.s.s...r.sT..,...s.rss..,s....s...,sr,rs.s...s...s.TT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+}

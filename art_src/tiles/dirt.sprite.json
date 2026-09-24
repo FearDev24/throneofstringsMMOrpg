@@ -1,0 +1,33 @@
+{
+  "id": "dirt",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dirt road: muted olive-brown (bronze) so red/pink characters stay readable; dark-olive specks, tan pebbles lit top-left.",
+  "palette": {
+    "b": "db_bronze",
+    "u": "db_darkolive",
+    "t": "db_tan",
+    "p": "db_peach"
+  },
+  "frames": [
+    [
+      "ubbbbbubbbbbbbub",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbptbubbbbbbpt",
+      "bbbbuubbbbbbbbuu",
+      "bbuubbbbbbbbubbb",
+      "bbbbbbbbbbbbbbbb",
+      "bubbbbbbbbbbubbb",
+      "bbbbbbbbbbbubbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbu",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbptbbubbbbbbb",
+      "bbbbuubbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  ]
+}

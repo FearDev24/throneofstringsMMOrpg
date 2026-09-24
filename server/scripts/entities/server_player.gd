@@ -1,0 +1,172 @@
+class_name ServerPlayer
+extends Creature
+## Authoritative player state. Persistent fields are mapped in to_record()/from_record().
+
+# ---- persistent ---------------------------------------------------------------
+var account := ""
+var vocation_id := ""
+var voc: Defs.VocationDefinition
+var level := 1
+var xp := 0
+var skills := {}                    # skill id -> {"level": int, "tries": float}
+var inventory: Array = []           # [{id, count, charges?}]
+var equipment := {}                 # slot -> {id, count, charges?}
+var gold := 0
+var storage: Array = []
+var quests := {}                    # quest id -> {"state": "active"|"done", "progress": {}}
+var stamina_minutes := 2520.0
+var offline_training := {"skill": "", "started_at": 0, "minutes_available": 720.0, "counter_updated_at": 0}
+var last_logout_at := 0
+var created_at := 0
+var deaths := 0
+var fight_mode := "chase"
+var dev_offline_bonus_minutes := 0  # admin-only: simulates extra offline time on next login
+
+# ---- runtime (never persisted) -----------------------------------------------
+var is_admin := false
+var session_id := -1
+var move_dir := 0
+var target_id := 0
+var friendly_target_id := 0
+var follow_id := 0
+var follow_fail_since := 0
+var next_attack_at := 0
+var battle_lock_until := 0
+var cooldowns := {}                 # key -> ready_at ms
+var buffs := {}                     # stat -> {"amount", "until"}
+var party_id := 0
+var last_party_contribution_at := -10000000
+var training := {}                  # {"item_id", "skill", "obj_id", "next_tick_at", "interval"}
+var hunt: HuntStats = HuntStats.new()
+var manual_until := 0
+var look_dir := Vector2i(1, 0)      # straight direction the character faces (waves/beams)
+var hots: Array = []                # heal-over-time effects [{per_tick_min, per_tick_max, next_at, until, interval}]
+var walk_goal := Vector2i(-1, -1)
+var walk_range := 0
+var walk_fail_since := 0
+var linger_until := 0
+var dirty_self := true
+var dirty_inv := true
+var next_regen_at := 0
+var stamina_acc_ms := 0
+var open_corpse_id := 0
+var storage_obj_id := 0
+var online_since_ms := 0
+var last_saved_at := 0
+
+func _init() -> void:
+	kind = Kind.PLAYER
+
+func has_session() -> bool:
+	return session_id >= 0
+
+func is_battle_locked(now_ms: int) -> bool:
+	return now_ms < battle_lock_until
+
+func skill_level(id: String) -> int:
+	return int(skills.get(id, {}).get("level", 0))
+
+func buff_amount(stat: String, now_ms: int) -> float:
+	var b = buffs.get(stat)
+	if b == null or now_ms >= int(b["until"]):
+		return 0.0
+	return float(b["amount"])
+
+func equipped_def(slot: String, data: GameData) -> Defs.ItemDefinition:
+	var st = equipment.get(slot)
+	if st == null:
+		return null
+	return data.item(str(st["id"]))
+
+func net_state() -> Dictionary:
+	var s := super.net_state()
+	s["lvl"] = level
+	s["voc"] = vocation_id
+	s["pt"] = party_id
+	return s
+
+## Private state sent only to the owning client.
+func self_state(data: GameData, now_ms: int) -> Dictionary:
+	var sk := {}
+	for sid in skills:
+		sk[sid] = {"level": int(skills[sid]["level"]), "pct": 0}
+	return {
+		"id": id, "name": name, "voc": vocation_id, "level": level, "xp": xp,
+		"xp_cur": data.xp_for_level(level), "xp_next": data.xp_for_level(level + 1),
+		"hp": hp, "max_hp": max_hp, "mana": mana, "max_mana": max_mana,
+		"stamina": int(stamina_minutes), "gold": gold, "fight_mode": fight_mode,
+		"battle": is_battle_locked(now_ms), "party_id": party_id,
+		"offline_min": int(offline_training.get("minutes_available", 0)),
+		"map": map_id, "x": pos.x, "y": pos.y, "admin": is_admin,
+	}
+
+func to_record() -> Dictionary:
+	return {
+		"name": name, "account": account, "vocation": vocation_id, "level": level, "xp": xp,
+		"hp": hp, "mana": mana, "skills": skills.duplicate(true),
+		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
+		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
+		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
+		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
+		"created_at": created_at, "deaths": deaths, "fight_mode": fight_mode,
+		"dev_offline_bonus_minutes": dev_offline_bonus_minutes, "facing_left": facing_left,
+		"version": 1,
+	}
+
+static func from_record(r: Dictionary) -> ServerPlayer:
+	var p := ServerPlayer.new()
+	p.name = str(r.get("name", ""))
+	p.account = str(r.get("account", ""))
+	p.vocation_id = str(r.get("vocation", "warrior"))
+	p.level = int(r.get("level", 1))
+	p.xp = int(r.get("xp", 0))
+	p.hp = int(r.get("hp", 1))
+	p.mana = int(r.get("mana", 0))
+	p.skills = _int_skills(r.get("skills", {}))
+	p.inventory = _int_stacks(r.get("inventory", []))
+	p.equipment = {}
+	var eq = r.get("equipment", {})
+	if eq is Dictionary:
+		for slot in eq:
+			if eq[slot] is Dictionary:
+				p.equipment[str(slot)] = _int_stack(eq[slot])
+	p.gold = int(r.get("gold", 0))
+	p.storage = _int_stacks(r.get("storage", []))
+	p.quests = r.get("quests", {}) if r.get("quests") is Dictionary else {}
+	p.map_id = str(r.get("map", "town"))
+	p.pos = Vector2i(int(r.get("x", 0)), int(r.get("y", 0)))
+	p.stamina_minutes = float(r.get("stamina_minutes", 2520.0))
+	var ot = r.get("offline_training", {})
+	if ot is Dictionary:
+		p.offline_training = {"skill": str(ot.get("skill", "")), "started_at": int(ot.get("started_at", 0)),
+			"minutes_available": float(ot.get("minutes_available", 720.0)), "counter_updated_at": int(ot.get("counter_updated_at", 0))}
+	p.last_logout_at = int(r.get("last_logout_at", 0))
+	p.created_at = int(r.get("created_at", 0))
+	p.deaths = int(r.get("deaths", 0))
+	p.fight_mode = str(r.get("fight_mode", "chase"))
+	p.dev_offline_bonus_minutes = int(r.get("dev_offline_bonus_minutes", 0))
+	p.facing_left = bool(r.get("facing_left", false))
+	return p
+
+static func _int_stack(s: Dictionary) -> Dictionary:
+	var o := {"id": str(s.get("id", "")), "count": int(s.get("count", 1))}
+	if s.has("charges"):
+		o["charges"] = int(s["charges"])
+	return o
+
+static func _int_stacks(a) -> Array:
+	var out: Array = []
+	if a is Array:
+		for s in a:
+			if s is Dictionary and str(s.get("id", "")) != "":
+				out.append(_int_stack(s))
+	return out
+
+static func _int_skills(d) -> Dictionary:
+	var out := {}
+	if d is Dictionary:
+		for k in d:
+			var v = d[k]
+			if v is Dictionary:
+				out[str(k)] = {"level": int(v.get("level", 0)), "tries": float(v.get("tries", 0.0))}
+	return out

@@ -1,0 +1,24 @@
+{
+  "quests": [
+    {"id": "rat_problem", "name": "The Rat Problem", "giver": "warden",
+     "description": "Rats from the Greenwood are raiding Hollowmere's granary. Slay 8 of them.",
+     "level_req": 0,
+     "objectives": [{"type": "kill", "monster": "rat", "count": 8}],
+     "rewards": {"xp": 150, "gold": 60, "items": [{"id": "health_potion", "count": 5}]}},
+    {"id": "wolf_pelts", "name": "Pelts for Winter", "giver": "merchant",
+     "description": "Brom needs 3 wolf pelts before the frost comes.",
+     "level_req": 2,
+     "objectives": [{"type": "collect", "item": "wolf_pelt", "count": 3}],
+     "rewards": {"xp": 350, "gold": 150, "items": []}},
+    {"id": "into_the_dark", "name": "Into the Dark", "giver": "warden",
+     "description": "Scout the Mossy Cave beyond the Greenwood and report back.",
+     "level_req": 3,
+     "objectives": [{"type": "reach", "map": "mossy_cave"}],
+     "rewards": {"xp": 250, "gold": 100, "items": [{"id": "mana_potion", "count": 3}]}},
+    {"id": "orc_chief", "name": "Crown of Ash", "giver": "warden",
+     "description": "The Orc Chief rules the Ashen Dungeon. Bring back his signet.",
+     "level_req": 8,
+     "objectives": [{"type": "collect", "item": "chief_signet", "count": 1}],
+     "rewards": {"xp": 3000, "gold": 1000, "items": [{"id": "chain_armor", "count": 1}]}}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "battlement_vert",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Battlement running north-south (west/east walls).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "H": "db_mauve",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "SSKWWWWWWWWWWKSS",
+      "SSKHHHHHHHHHHKSS",
+      "SSKHHHHHHHHHHKSS",
+      "SSKHHHHHHHHHHKSS",
+      "SSKMMMMMMMMMMKSS",
+      "SSKMMMMMMMMMMKSS",
+      "SSKKKKKKKKKKKKSS",
+      "SSKKDDDDDDDDKKSS",
+      "SSKWWWWWWWWWWKSS",
+      "SSKHHHHHHHHHHKSS",
+      "SSKHHHHHHHHHHKSS",
+      "SSKHHHHHHHHHHKSS",
+      "SSKMMMMMMMMMMKSS",
+      "SSKMMMMMMMMMMKSS",
+      "SSKKKKKKKKKKKKSS",
+      "SSKKDDDDDDDDKKSS"
+    ]
+  ]
+}

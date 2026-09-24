@@ -1,0 +1,35 @@
+{
+  "id": "hunting_bow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'bow' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_tan",
+    "E": "db_brown",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "K": "db_ice"
+  },
+  "frames": [
+    [
+      "................",
+      ".......WWE......",
+      "......W.K.E.....",
+      ".....W..K..E....",
+      ".....W...K.E....",
+      "....WE...K..E...",
+      "....ZZ....K.E...",
+      "....ZY....K.E...",
+      "....WE...K..E...",
+      ".....W...K.E....",
+      ".....W..K..E....",
+      "......W.K.E.....",
+      ".......WWE......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "mace",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'mace' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "C": "db_mauve",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "..........A.A...",
+      ".........ABABA..",
+      "........BAABBAB.",
+      ".........BBBCB..",
+      "........ABCCCA..",
+      ".........CWC.A..",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...ZZF..........",
+      "...ZY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

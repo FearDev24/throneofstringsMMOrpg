@@ -1,0 +1,38 @@
+{
+  "id": "training_club",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'mace' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_peach",
+    "B": "db_tan",
+    "C": "db_brown",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_tan",
+    "Z": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "..........A.A...",
+      ".........ABABA..",
+      "........BAABBAB.",
+      ".........BBBCB..",
+      "........ABCCCA..",
+      ".........CWC.A..",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...ZZF..........",
+      "...ZY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

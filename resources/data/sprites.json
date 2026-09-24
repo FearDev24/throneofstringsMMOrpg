@@ -1,0 +1,8 @@
+{
+  "_notes": "Client-side animation timing per sprite id. Frame indices refer to the 48x16 sheet [IDLE=0][WALK_A=1][WALK_B=2]. Sprites not listed use 'default'.",
+  "_bob": "idle_bob_ms: period of the 1-px breathing bob while standing (0 = off). walk_bob_px: body lift on alternate walk frames.",
+  "default": {"frame_ms": 150, "idle_frames": [0], "walk_frames": [1, 2], "idle_bob_ms": 0, "walk_bob_px": 0},
+  "sprites": {
+    "mage": {"frame_ms": 100, "idle_frames": [0], "walk_frames": [1, 2], "idle_bob_ms": 0, "walk_bob_px": 0}
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "stairs",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Stone stairs going up (north) onto the ramparts.",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "H": "db_mauve",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "KWWWWWWWWWWWWWWK",
+      "KHHHHHHHHHHHHHHK",
+      "KMMMMMMMMDMMMMMK",
+      "KKKKKKKKKKKKKKKK",
+      "KWWWWWWWWWWWWWWK",
+      "KHHHHHHHHHHHHHHK",
+      "KMMMMDMMDMMDMMMK",
+      "KKKKKKKKKKKKKKKK",
+      "KHHHHHHHHHHHHHHK",
+      "KHHHHHHHHHHHHHHK",
+      "KDMDDMMMMDMMMMMK",
+      "KKKKKKKKKKKKKKKK",
+      "KHHHHHHHHHHHHHHK",
+      "KHHHHHHHHHHHHHHK",
+      "KMMMMMMMMMMMDMMK",
+      "KKKKKKKKKKKKKKKK"
+    ]
+  ]
+}

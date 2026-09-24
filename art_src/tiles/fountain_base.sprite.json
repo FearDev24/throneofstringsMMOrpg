@@ -1,0 +1,36 @@
+{
+  "id": "fountain_base",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Collision tile under the fountain decor (looks like town stone).",
+  "palette": {
+    "m": "db_stone",
+    "s": "db_mauve",
+    "t": "db_slate",
+    "h": "db_steel",
+    "d": "db_slate",
+    "g": "db_olive",
+    "k": "db_charcoal"
+  },
+  "frames": [
+    [
+      "mhmmmhmmmhssmmmh",
+      "sssmsssmsssssmss",
+      "msmmmsmmmssdmmms",
+      "mmmmmmmmmmmmmmmm",
+      "mmmhsmmmhmmmhsmm",
+      "tmssssmsssmssssm",
+      "mmmsdmmmsmmmsdmm",
+      "mmmmmmmmmmmmmmmm",
+      "hssmmmhmmmhmmmhs",
+      "ssssmsssmtttmsss",
+      "ssdmmmsmmmtmmmss",
+      "mmmmmmmmmmmmmmmm",
+      "mmhmmmhssmmmhmmm",
+      "msssmsssssmtttms",
+      "mmsmmmssdmmmtmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

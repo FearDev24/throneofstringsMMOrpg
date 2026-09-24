@@ -1,0 +1,13 @@
+{
+  "max_stamina_minutes": 2520,
+  "rested_threshold_minutes": 2340,
+  "low_threshold_minutes": 840,
+  "rested_xp_multiplier": 1.5,
+  "normal_xp_multiplier": 1.0,
+  "low_xp_multiplier": 0.5,
+  "zero_xp_multiplier": 0.0,
+  "regen_start_after_offline_minutes": 10,
+  "regen_offline_minutes_per_point_normal": 3.0,
+  "regen_offline_minutes_per_point_rested": 6.0,
+  "drain_per_minute_hunting": 1.0
+}

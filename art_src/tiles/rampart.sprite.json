@@ -1,0 +1,34 @@
+{
+  "id": "rampart",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Rampart walkway (top of the city wall): pale flagstones.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "s": "db_slate",
+    "k": "db_stone"
+  },
+  "frames": [
+    [
+      "hhhhhhhkhhhhhhhk",
+      "hmmmmmmkhmmsmmsk",
+      "hsmmmmmkhmmmsmmk",
+      "hmmmmmmkhmmmmmsk",
+      "hmsmmmmkhmmmmmmk",
+      "hsmsmmmkhmmmmsmk",
+      "hmmmmmmkhmmmmmmk",
+      "kkkkkkkkkkkkkkkk",
+      "hhhhhhhkhhhhhhhk",
+      "hmmmsmmkhmmmmmmk",
+      "hmmmmmmkhmmmmmmk",
+      "hmmmmmmkhmsmsmmk",
+      "hmmmmmmkhmmsmmmk",
+      "hmmsmmmkhmmmmmmk",
+      "hmmmmmmkhmmmmmmk",
+      "kkkkkkkkkkkkkkkk"
+    ]
+  ]
+}

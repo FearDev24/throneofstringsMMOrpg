@@ -1,0 +1,36 @@
+{
+  "id": "stone_wall",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Stone wall seen from above (capstones). Front: stone_wall_face.",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "H": "db_mauve",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "HHHHHHHHHHHHHHHH",
+      "KHMMMMMMKHMMMMMM",
+      "KHMMMMMDKHMMDMMM",
+      "KHMMDMMMKHMDMMMM",
+      "KHMMMMMMKHMMMMMM",
+      "KHMDMMMMKHMMMMMD",
+      "KHMMMMMMKHMMMMMM",
+      "KKKKKKKKKKKKKKKK",
+      "HHHHHHHHHHHHHHHH",
+      "MMDKHMMMMMDKHMMD",
+      "DMMKHMMDMMMKHMMM",
+      "MMMKHMMMMDMKHMMM",
+      "MMDKHMMMMMDKHDMM",
+      "MDMKHMMMMMMKHMMM",
+      "MMMKHDMMMMMKHMMM",
+      "KKKKKKKKKKKKKKKK"
+    ]
+  ]
+}

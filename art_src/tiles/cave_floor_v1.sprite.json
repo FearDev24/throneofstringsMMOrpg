@@ -1,0 +1,34 @@
+{
+  "id": "cave_floor_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cave floor variant.",
+  "palette": {
+    "b": "db_stone",
+    "d": "db_charcoal",
+    "u": "db_umber",
+    "h": "db_slate",
+    "l": "db_mauve"
+  },
+  "frames": [
+    [
+      "bbbbbdbbbbbdbbbb",
+      "bbdbbdbbbbbbbbbb",
+      "bbbbbbbbbbbdbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbubbbb",
+      "bbbbbdbbbdbbbbub",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbdbbbbbbbh",
+      "bdbbbbdbbbbbbbbh",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbubbbbbbbbbb",
+      "bbbbbbbbbbbubbhb",
+      "bbbbbbbbbhllbdhb",
+      "bbbbbbbbbddddbbb",
+      "bbbbbhbbbbdhbbbb",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  ]
+}

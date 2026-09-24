@@ -1,0 +1,37 @@
+{
+  "id": "battle_axe",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'battle_axe' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "......BAA..AAB..",
+      ".....BAAAAAAAAB.",
+      ".....BAABWEBAAB.",
+      ".....CBB.WE.BBC.",
+      "......CC.WE..CC.",
+      ".........WE.....",
+      "........WEF.....",
+      "........WE......",
+      ".......WEF......",
+      ".......WE.......",
+      "......WEF.......",
+      "......WE........",
+      ".....WEF........",
+      ".....ZZ.........",
+      "................"
+    ]
+  ]
+}

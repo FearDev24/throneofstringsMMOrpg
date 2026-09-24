@@ -1,0 +1,36 @@
+{
+  "id": "roof_thatch_ridge",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "House roof ridge row (thatch).",
+  "palette": {
+    ".": "transparent",
+    "w": "db_peach",
+    "h": "db_tan",
+    "m": "db_bronze",
+    "l": "db_brown",
+    "d": "db_umber",
+    "k": "db_plum"
+  },
+  "frames": [
+    [
+      "wwwwwwwwwwwwwwww",
+      "hhhhhhhhhhhhhhhh",
+      "mmmmmmmmmmmmmmmm",
+      "dddddddddddddddd",
+      "dddddddddddddddd",
+      "mmlmmmmmhhmmhmmm",
+      "lmlmmllmhhmmhmmm",
+      "lmmlmllmmmmmmmmm",
+      "mmmmmmmmmmmmlmmm",
+      "dddddddddddddddd",
+      "mmmmhmmhmhmmlmmh",
+      "mmmmhlmhmhmlmmmh",
+      "mmlmmmmmmmlmmmmm",
+      "mmllmmlmmmmmmmmm",
+      "dddddddddddddddd",
+      "mmmhmhlmmmmhhllm"
+    ]
+  ]
+}

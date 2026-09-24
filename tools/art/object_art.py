@@ -1,0 +1,124 @@
+"""Interactive objects with depth (art_src/objects/*.sprite.json, 32x32, auto outline).
+DEPTH RULE (docs/ART_STANDARD.md): the object stands on ONE tile (base on the bottom-center
+of the canvas) and its art rises above that tile, so characters behind it are hidden.
+
+    PYTHONUTF8=1 python tools/art/object_art.py [--preview out.png]
+"""
+import json, sys
+
+
+def blank():
+    return [["."] * 32 for _ in range(32)]
+
+
+def rect(g, x0, y0, x1, y1, k):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if 0 <= x < 32 and 0 <= y < 32:
+                g[y][x] = k
+
+
+def shaded(g, x0, y0, x1, y1, hi, mid, lo):
+    """Box lit from the top-left: light left/top edge, dark right/bottom edge."""
+    rect(g, x0, y0, x1, y1, mid)
+    rect(g, x0, y0, x0, y1, hi); rect(g, x0, y0, x1, y0, hi)
+    rect(g, x1, y0, x1, y1, lo); rect(g, x0, y1, x1, y1, lo)
+
+
+def dummy():
+    g = blank()
+    shaded(g, 15, 9, 16, 30, "W", "w", "u")          # post
+    rect(g, 13, 30, 18, 30, "u"); rect(g, 12, 31, 19, 31, "u")      # post foot
+    shaded(g, 8, 13, 23, 14, "W", "w", "u")          # crossbar arms
+    shaded(g, 11, 11, 20, 24, "a", "A", "q")         # straw body
+    for y in (13, 17, 21):                           # rope bindings
+        rect(g, 11, y, 20, y, "q")
+    rect(g, 14, 15, 17, 18, "R"); rect(g, 15, 16, 16, 17, "r")       # target
+    shaded(g, 12, 4, 19, 10, "a", "A", "q")          # sack head
+    rect(g, 13, 6, 13, 6, "u"); rect(g, 18, 6, 18, 6, "u")          # button eyes
+    for x in (9, 22):                                # straw tufts at the arms
+        rect(g, x, 12, x, 15, "A")
+    return g
+
+
+def statue():
+    g = blank()
+    shaded(g, 9, 25, 22, 31, "A", "B", "C")          # plinth
+    rect(g, 9, 27, 22, 27, "C")
+    shaded(g, 12, 13, 19, 24, "A", "B", "C")         # armoured body
+    rect(g, 14, 20, 17, 24, "C")                     # legs gap
+    rect(g, 15, 21, 16, 24, "B")
+    shaded(g, 13, 6, 18, 12, "A", "B", "C")          # helmet
+    rect(g, 14, 9, 17, 9, "K")                       # visor
+    rect(g, 15, 3, 16, 5, "B")                       # crest
+    shaded(g, 7, 13, 11, 21, "A", "B", "C")          # shield (left)
+    rect(g, 9, 15, 9, 19, "A")
+    shaded(g, 21, 2, 22, 18, "A", "B", "C")          # raised sword (right)
+    rect(g, 19, 15, 24, 15, "C")                     # crossguard
+    rect(g, 21, 16, 22, 19, "C")
+    rect(g, 10, 29, 21, 29, "M")                     # moss on the plinth
+    rect(g, 12, 30, 14, 30, "M")
+    return g
+
+
+def depot():
+    g = blank()
+    shaded(g, 8, 11, 23, 30, "t", "w", "u")          # locker body
+    rect(g, 8, 31, 23, 31, "u")
+    shaded(g, 7, 8, 24, 11, "t", "W", "u")           # lid
+    for x in (11, 20):                               # iron bands
+        rect(g, x, 8, x + 1, 30, "C")
+        rect(g, x, 8, x, 30, "B")
+    rect(g, 8, 20, 23, 20, "u")                      # drawer seam
+    rect(g, 14, 13, 17, 17, "Y"); rect(g, 15, 14, 16, 16, "Z")      # lock plate
+    rect(g, 14, 23, 17, 24, "Y")                     # drawer handle
+    rect(g, 12, 6, 19, 7, "W"); rect(g, 13, 5, 18, 5, "t")          # crest board on top
+    rect(g, 15, 5, 16, 6, "Y")
+    return g
+
+
+PAL = {
+    "training_dummy": {"a": "db_peach", "A": "db_tan", "q": "db_bronze", "W": "db_brown", "w": "db_umber",
+                       "u": "db_plum", "r": "db_rose", "R": "db_crimson"},
+    "training_statue": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "M": "db_olive"},
+    "depot": {"t": "db_tan", "W": "db_brown", "w": "db_umber", "u": "db_plum", "B": "db_steel",
+              "C": "db_slate", "Y": "db_yellow", "Z": "db_bronze"},
+}
+BUILD = {"training_dummy": dummy, "training_statue": statue, "depot": depot}
+
+
+def build():
+    out = []
+    for sid, fn in BUILD.items():
+        rows = ["".join(r) for r in fn()]
+        rows = rows[1:] + ["." * 32]        # keep the bottom row free for the outline (base line)
+        used = set("".join(rows)) - {"."}
+        out.append({"id": sid, "category": "objects", "size": 32, "outline": "auto",
+                    "notes": "Object with depth: 1-tile base at the bottom-center, art rises above (tools/art/object_art.py).",
+                    "palette": {".": "transparent", **{k: v for k, v in PAL[sid].items() if k in used}},
+                    "frames": [rows]})
+    return out
+
+
+if __name__ == "__main__":
+    items = build()
+    if "--preview" in sys.argv:
+        from PIL import Image
+        cols = json.load(open("art_src/palette.json", encoding="utf-8"))["colors"]
+        sc = 5
+        img = Image.new("RGB", (len(items) * (32 * sc + 8), 32 * sc + 8), (120, 118, 110))
+        for i, d in enumerate(items):
+            for y, r in enumerate(d["frames"][0]):
+                for x, ch in enumerate(r):
+                    if ch == ".": continue
+                    v = cols[d["palette"][ch]]
+                    c = tuple(int(v[j:j + 2], 16) for j in (1, 3, 5))
+                    for a in range(sc):
+                        for b in range(sc):
+                            img.putpixel((i * (32 * sc + 8) + x * sc + a, 4 + y * sc + b), c)
+        img.save(sys.argv[sys.argv.index("--preview") + 1])
+        print("preview written")
+    else:
+        for d in items:
+            json.dump(d, open("art_src/objects/%s.sprite.json" % d["id"], "w", encoding="utf-8"), indent=2)
+        print("wrote %d objects" % len(items))

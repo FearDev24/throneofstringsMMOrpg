@@ -1,0 +1,135 @@
+class_name AuthService
+extends RefCounted
+## Account registration/login and character creation.
+
+var gs: GameServer
+var _account_re := RegEx.new()
+var _name_re := RegEx.new()
+
+func _init(p_gs: GameServer) -> void:
+	gs = p_gs
+	_account_re.compile("^[a-z0-9_]{3,20}$")
+	_name_re.compile(gs.data.character.name_regex)
+
+func _err(s: GameServer.Session, code: String, text: String) -> void:
+	gs.send_session(s.id, {"t": Proto.S_ERROR, "code": code, "text": text})
+
+func handle_register(s: GameServer.Session, m: Dictionary) -> void:
+	if not s.greeted:
+		_err(s, "hello_required", "Handshake required."); return
+	var acc := Proto.get_str(m, "account", 32).strip_edges().to_lower()
+	var pw := Proto.get_str(m, "password", 128)
+	if _account_re.search(acc) == null:
+		_err(s, "bad_account", "Account: 3-20 characters, letters, digits or _."); return
+	if pw.length() < 6 or pw.length() > 64:
+		_err(s, "bad_password", "Password must have 6 to 64 characters."); return
+	if gs.persistence.account_exists(acc):
+		_err(s, "account_taken", "Account already exists."); return
+	var doc := {"name": acc, "password": PasswordHasher.hash_password(pw, gs.cfg.password_iterations),
+		"created_at": gs.unix_time(), "characters": []}
+	if not gs.persistence.save_account(acc, doc):
+		_err(s, "server", "Could not create account."); return
+	gs.log.info("auth", "account registered: %s" % acc)
+	gs.send_session(s.id, {"t": Proto.S_REGISTER_OK, "account": acc})
+
+func handle_login(s: GameServer.Session, m: Dictionary) -> void:
+	if not s.greeted:
+		_err(s, "hello_required", "Handshake required."); return
+	if s.player != null:
+		_err(s, "bad_state", "Already in game."); return
+	var acc := Proto.get_str(m, "account", 32).strip_edges().to_lower()
+	var pw := Proto.get_str(m, "password", 128)
+	var doc = gs.persistence.load_account(acc)
+	if doc == null or not PasswordHasher.verify(pw, doc.get("password", {})):
+		s.login_failures += 1
+		gs.log.warn("auth", "failed login account=%s session=%d (%d)" % [acc, s.id, s.login_failures])
+		_err(s, "bad_login", "Invalid account or password.")
+		if s.login_failures >= gs.cfg.max_login_failures:
+			gs.kick(s.id, "too many failed logins")
+		return
+	# Single session per account: drop any other connection using it.
+	for other in gs.sessions.values():
+		if other != s and other.account == acc:
+			gs.kick(other.id, "logged in from another connection")
+			break
+	s.account = acc
+	s.account_doc = doc
+	s.login_failures = 0
+	gs.log.info("auth", "login account=%s session=%d" % [acc, s.id])
+	gs.send_session(s.id, {"t": Proto.S_LOGIN_OK, "account": acc, "characters": character_list(doc),
+		"vocations": _vocation_list(), "admin": is_admin_account(acc)})
+
+func is_admin_account(acc: String) -> bool:
+	return gs.cfg.dev_mode and gs.cfg.admin_accounts.has(acc)
+
+func character_list(doc: Dictionary) -> Array:
+	var out: Array = []
+	for n in doc.get("characters", []):
+		var r = gs.persistence.load_character(str(n))
+		if r is Dictionary:
+			out.append({"name": r.get("name", n), "vocation": r.get("vocation", ""), "level": int(r.get("level", 1)), "map": r.get("map", "")})
+	return out
+
+func _vocation_list() -> Array:
+	var out: Array = []
+	for vid in gs.data.vocation_order:
+		var v: Defs.VocationDefinition = gs.data.vocations[vid]
+		out.append({"id": v.id, "name": v.name, "description": v.description})
+	return out
+
+func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
+	var cdef := gs.data.character
+	var name := Proto.get_str(m, "name", 32).strip_edges()
+	var voc_id := Proto.get_str(m, "vocation", 16)
+	while name.contains("  "):
+		name = name.replace("  ", " ")
+	if name.length() < cdef.name_min or name.length() > cdef.name_max or _name_re.search(name) == null:
+		_err(s, "bad_name", "Name: %d-%d letters (spaces allowed)." % [cdef.name_min, cdef.name_max]); return
+	name = name.capitalize()
+	if not gs.data.vocations.has(voc_id):
+		_err(s, "bad_vocation", "Unknown vocation."); return
+	var chars: Array = s.account_doc.get("characters", [])
+	if chars.size() >= cdef.max_characters_per_account:
+		_err(s, "too_many", "Character limit reached."); return
+	if gs.persistence.character_exists(name):
+		_err(s, "name_taken", "That name is taken."); return
+	var rec := new_character_record(name, s.account, voc_id)
+	if not gs.persistence.save_character(name, rec):
+		_err(s, "server", "Could not create character."); return
+	chars.append(name)
+	s.account_doc["characters"] = chars
+	gs.persistence.save_account(s.account, s.account_doc)
+	gs.log.info("auth", "character created %s (%s) account=%s" % [name, voc_id, s.account])
+	gs.send_session(s.id, {"t": Proto.S_CHAR_LIST, "characters": character_list(s.account_doc), "created": name})
+
+func new_character_record(name: String, account: String, voc_id: String) -> Dictionary:
+	var data := gs.data
+	var voc: Defs.VocationDefinition = data.vocations[voc_id]
+	var skills := {}
+	for sid in data.skills:
+		skills[sid] = {"level": data.skills[sid].start_level, "tries": 0.0}
+	var equipment := {}
+	for slot in voc.start_equipment:
+		var iid := str(voc.start_equipment[slot])
+		var st := {"id": iid, "count": 1}
+		if slot == "ammo":
+			st["count"] = 50
+		equipment[slot] = st
+	var inv: Array = []
+	for it in voc.start_items:
+		var iid2 := str(it.get("id", ""))
+		var cnt := int(it.get("count", 1))
+		if equipment.get("ammo", {}).get("id", "") == iid2:
+			continue
+		inv.append({"id": iid2, "count": cnt})
+	var start_map: Defs.MapDefinition = data.maps[data.character.start_map]
+	var now_u := gs.unix_time()
+	return {
+		"name": name, "account": account, "vocation": voc_id, "level": 1, "xp": 0,
+		"hp": voc.base_hp, "mana": voc.base_mana, "skills": skills, "inventory": inv, "equipment": equipment,
+		"gold": data.character.start_gold, "storage": [], "quests": {},
+		"map": start_map.id, "x": start_map.spawn_point.x, "y": start_map.spawn_point.y,
+		"stamina_minutes": float(data.stamina.max_stamina_minutes),
+		"offline_training": {"skill": "", "started_at": 0, "minutes_available": float(data.training.offline_max_minutes), "counter_updated_at": now_u},
+		"last_logout_at": now_u, "created_at": now_u, "deaths": 0, "fight_mode": "chase", "version": 1,
+	}

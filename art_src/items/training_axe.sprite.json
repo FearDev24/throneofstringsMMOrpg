@@ -1,0 +1,36 @@
+{
+  "id": "training_axe",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'axe' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_peach",
+    "B": "db_tan",
+    "C": "db_brown",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      ".........BAA....",
+      "........BAAAA...",
+      ".......BAABBAA..",
+      ".......CBBW.BA..",
+      "........CCWE.B..",
+      ".........WEF.C..",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WEF..........",
+      "...EF...........",
+      "................",
+      "................"
+    ]
+  ]
+}

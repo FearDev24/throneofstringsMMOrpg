@@ -1,0 +1,45 @@
+{
+  "loot_tables": [
+    {"id": "rat", "gold": [0, 4], "gold_chance": 0.8, "entries": [
+      {"item": "rat_tail", "chance": 0.4, "min": 1, "max": 1}
+    ]},
+    {"id": "wolf", "gold": [0, 0], "gold_chance": 0.0, "entries": [
+      {"item": "wolf_pelt", "chance": 0.5, "min": 1, "max": 1},
+      {"item": "leather_boots", "chance": 0.05, "min": 1, "max": 1}
+    ]},
+    {"id": "goblin", "gold": [3, 12], "gold_chance": 0.9, "entries": [
+      {"item": "goblin_ear", "chance": 0.35, "min": 1, "max": 1},
+      {"item": "short_sword", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "hand_axe", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "leather_helmet", "chance": 0.08, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.05, "min": 1, "max": 1}
+    ]},
+    {"id": "skeleton", "gold": [5, 20], "gold_chance": 0.9, "entries": [
+      {"item": "bone_shard", "chance": 0.45, "min": 1, "max": 2},
+      {"item": "mace", "chance": 0.05, "min": 1, "max": 1},
+      {"item": "iron_helmet", "chance": 0.03, "min": 1, "max": 1},
+      {"item": "copper_ring", "chance": 0.02, "min": 1, "max": 1},
+      {"item": "mana_potion", "chance": 0.06, "min": 1, "max": 1}
+    ]},
+    {"id": "orc", "gold": [10, 35], "gold_chance": 0.95, "entries": [
+      {"item": "orc_tusk", "chance": 0.4, "min": 1, "max": 1},
+      {"item": "chain_armor", "chance": 0.03, "min": 1, "max": 1},
+      {"item": "battle_axe", "chance": 0.02, "min": 1, "max": 1},
+      {"item": "iron_shield", "chance": 0.03, "min": 1, "max": 1},
+      {"item": "iron_legs", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.1, "min": 1, "max": 2}
+    ]},
+    {"id": "orc_chief", "gold": [150, 400], "gold_chance": 1.0, "entries": [
+      {"item": "chief_signet", "chance": 1.0, "min": 1, "max": 1},
+      {"item": "war_totem", "chance": 0.5, "min": 1, "max": 1},
+      {"item": "orc_tusk", "chance": 1.0, "min": 2, "max": 4},
+      {"item": "broadsword", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "garnet_amulet", "chance": 0.25, "min": 1, "max": 1},
+      {"item": "war_hammer", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "long_bow", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "ember_wand", "chance": 0.15, "min": 1, "max": 1},
+      {"item": "sacred_rod", "chance": 0.15, "min": 1, "max": 1},
+      {"item": "strong_health_potion", "chance": 0.5, "min": 1, "max": 3}
+    ]}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "tree",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Round canopy lit from top-left (lime -> green -> teal), outlined, wooden trunk, soft ground shadow on grass.",
+  "palette": {
+    "o": "db_olive",
+    "d": "db_darkolive",
+    "L": "db_lime",
+    "G": "db_green",
+    "T": "db_teal",
+    "k": "outline",
+    "w": "db_brown",
+    "W": "db_umber"
+  },
+  "frames": [
+    [
+      "ooookkLLLLkkoooo",
+      "oookLLLLLLGGkooo",
+      "ookLLLLLGLGGGkoo",
+      "okLLLLLGGGGGGGko",
+      "okLLLLGGGGGGLTko",
+      "okLLGGGGGGGGTTko",
+      "okLGGGLGGGGTTTko",
+      "okGGGGGGGTTTTTko",
+      "okGLGGGGTTTTTTko",
+      "ookGGGTTGTTTTkoo",
+      "ookkGTTTTTTTkkoo",
+      "oookkTTTTTTkkooo",
+      "oooookWwWkoooooo",
+      "oooddkWwWkdddooo",
+      "oooodkWwWkdooooo",
+      "oooookWwWkoooooo"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "icon_attack",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "C": "db_mauve",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "E": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "............AA..",
+      "...........ABA..",
+      "..........ABC...",
+      ".........ABC....",
+      "........ABC.....",
+      ".......ABC......",
+      "..Y...ABC.......",
+      "...YZABC........",
+      "....ZYC.........",
+      "....EZY.........",
+      "...E..ZY........",
+      "..E.............",
+      ".Y..............",
+      "................",
+      "................"
+    ]
+  ]
+}

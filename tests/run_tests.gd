@@ -1,0 +1,43 @@
+extends SceneTree
+## Unit test runner:  godot --headless --path . --script res://tests/run_tests.gd [-- filter]
+## Runs every tests/unit/test_*.gd; exit code 0 = all green.
+
+func _initialize() -> void:
+	var filter := ""
+	var ua := OS.get_cmdline_user_args()
+	if ua.size() > 0:
+		filter = ua[0]
+	var files := Array(DirAccess.get_files_at("res://tests/unit"))
+	files.sort()
+	var total := 0
+	var failed := 0
+	var checks := 0
+	var t0 := Time.get_ticks_msec()
+	for f in files:
+		if not (f.begins_with("test_") and f.ends_with(".gd")):
+			continue
+		var script = load("res://tests/unit/" + f)
+		if script == null:
+			print("LOAD ERROR ", f)
+			failed += 1
+			continue
+		for m in script.get_script_method_list():
+			var name: String = m["name"]
+			if not name.begins_with("test_"):
+				continue
+			if filter != "" and not (f.contains(filter) or name.contains(filter)):
+				continue
+			var inst: TestCase = script.new()
+			inst.current = "%s::%s" % [f.get_basename(), name]
+			inst.before_each()
+			inst.call(name)
+			total += 1
+			checks += inst.checks
+			if inst.failures.is_empty():
+				print("  ok   ", inst.current)
+			else:
+				failed += 1
+				for e in inst.failures:
+					print("  FAIL ", e)
+	print("\n%d tests, %d checks, %d failed (%d ms)" % [total, checks, failed, Time.get_ticks_msec() - t0])
+	quit(1 if failed > 0 else 0)

@@ -1,0 +1,35 @@
+{
+  "id": "sewer_floor_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sewer walkway variant.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_mauve",
+    "m": "db_stone",
+    "d": "db_charcoal",
+    "k": "db_night",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "hhhhhhhkhhhhhhhk",
+      "mmmmmmmkmmmmmmgk",
+      "mmmmgmmkgmmmmmmk",
+      "mdmmmgmkmmmmgmmk",
+      "kkkkkkkkkkkkkkkk",
+      "hhhkhhhhhhhkhhhh",
+      "dmmkmmmmgmgkgmgm",
+      "mmgkdmmgmmdkmmmm",
+      "mmmkdmmmmmmkmmmm",
+      "kkkkkkkkkkkkkkkk",
+      "hhhhhhhkhhhhhhhk",
+      "mmmgmmmkmgdmmmmk",
+      "mmmmmmmkggmmmmmk",
+      "dmmmmmmkgmmmmmmk",
+      "kkkkkkkkkkkkkkkk",
+      "hhhkhhhhhhhkhhhh"
+    ]
+  ]
+}

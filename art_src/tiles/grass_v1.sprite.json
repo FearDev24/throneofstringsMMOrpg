@@ -1,0 +1,37 @@
+{
+  "id": "grass_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Grass variant: more tufts.",
+  "palette": {
+    "o": "db_olive",
+    "m": "db_moss",
+    "g": "db_green",
+    "d": "db_darkolive",
+    "r": "db_rose",
+    "y": "db_yellow",
+    "w": "db_white",
+    "p": "db_pink"
+  },
+  "frames": [
+    [
+      "ooooooooodoooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooodooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oodgoooooooooooo",
+      "ooommooooooooooo",
+      "ogomddoooooooooo",
+      "oomgooooooomoooo",
+      "oomdmoooooomdooo",
+      "dooomdoooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "leather_armor",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'armor' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_tan",
+    "M": "db_brown",
+    "N": "db_umber",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "...LLL....LLL...",
+      "..LMMMLLLLMMMN..",
+      "..LMMMMMMMMMMN..",
+      "..LMMMMZZMMMMN..",
+      "..LMMMMMMMMMMN..",
+      "...NLMMMMMMNN...",
+      "....LMMMMMMN....",
+      "....LMMNNMMN....",
+      "....LMMMMMMN....",
+      "....LMMMMMMN....",
+      "....NNNNNNNN....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

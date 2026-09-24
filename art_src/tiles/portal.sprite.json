@@ -1,0 +1,35 @@
+{
+  "id": "portal",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Portal: night background with a purple/pink swirl and a bright cyan core.",
+  "palette": {
+    "n": "db_night",
+    "p": "db_purple",
+    "P": "db_pink",
+    "i": "db_indigo",
+    "c": "db_cyan",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnpppppPnnnnn",
+      "nnniiiiiippPPnnn",
+      "nniPPPPPPiipPinn",
+      "nnPPpppppPipPPnn",
+      "nPPpiiiippPipPin",
+      "nPpiiPccccPipPin",
+      "nppiPpcwwcPipPin",
+      "nPpiPPcwwcipPiin",
+      "nPpiPpccccpPPipn",
+      "nPpiPppiPPPPippn",
+      "nnppiPpiiiiippnn",
+      "nnPpiPPppppppPnn",
+      "nnnPpiiPPPPPPnnn",
+      "nnnnnpiiiiinnnnn",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "iron_shield",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'shield_kite' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "Y": "db_yellow",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "...BBBBBBBBBB...",
+      "...BAAAAAAAAC...",
+      "...BAABBYBBAC...",
+      "...BABBYZYBBC...",
+      "...BABBBYBBBC...",
+      "...BABBBBBBBC...",
+      "....BABBBBBC....",
+      "....BABBBBBC....",
+      ".....BABBBC.....",
+      "......BABC......",
+      ".......BC.......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

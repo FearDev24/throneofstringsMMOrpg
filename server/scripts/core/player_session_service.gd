@@ -1,0 +1,155 @@
+class_name PlayerSessionService
+extends RefCounted
+## Handshake, entering/leaving the world, battle-lock logout rules, basic reconnection
+## (re-attaching to a character still lingering in the world) and autosave.
+
+var gs: GameServer
+var _next_autosave := 0
+
+func _init(p_gs: GameServer) -> void:
+	gs = p_gs
+
+func handle_hello(s: GameServer.Session, m: Dictionary) -> void:
+	var v := Proto.get_int(m, "v", -1)
+	if v != Proto.VERSION:
+		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "version", "text": "Client version mismatch (server %d, client %d)." % [Proto.VERSION, v]})
+		return
+	s.greeted = true
+	gs.send_session(s.id, {"t": Proto.S_HELLO_OK, "server": gs.cfg.server_name, "motd": gs.cfg.motd, "v": Proto.VERSION, "dev": gs.cfg.dev_mode})
+
+func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
+	var name := Proto.get_str(m, "name", 32).strip_edges()
+	var owned := false
+	for n in s.account_doc.get("characters", []):
+		if str(n).to_lower() == name.to_lower():
+			owned = true
+			name = str(n)
+	if not owned:
+		gs.anticheat(s, "enter_world with character not owned: %s" % name)
+		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "bad_character", "text": "Character not found."})
+		return
+	# Reconnection: character still in the world (battle-lock linger) -> re-attach.
+	var existing := gs.world.find_player_by_name(name)
+	if existing:
+		if existing.has_session() and existing.session_id != s.id:
+			gs.kick(existing.session_id, "character entered from another connection")
+		existing.session_id = s.id
+		existing.linger_until = 0
+		s.player = existing
+		gs.log.info("auth", "%s re-attached (reconnect) session=%d" % [name, s.id])
+		_send_enter(existing, {})
+		gs.party.on_player_online(existing)
+		return
+	var rec = gs.persistence.load_character(name)
+	if not (rec is Dictionary):
+		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "server", "text": "Character data unavailable."})
+		gs.log.error("persist", "cannot load character %s" % name)
+		return
+	var p := ServerPlayer.from_record(rec)
+	p.voc = gs.data.vocations.get(p.vocation_id)
+	if p.voc == null:
+		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "server", "text": "Invalid vocation."})
+		return
+	p.sprite = p.voc.sprite if p.voc.sprite != "" else p.vocation_id
+	p.id = gs.world.new_id()
+	p.session_id = s.id
+	p.is_admin = gs.auth.is_admin_account(s.account)
+	p.online_since_ms = gs.now_ms
+	p.last_saved_at = gs.now_ms
+	gs.skills.ensure_skills(p)
+	gs.experience.recalc_vitals(p)
+	p.hp = clampi(p.hp, 1, p.max_hp)
+	p.mana = clampi(p.mana, 0, p.max_mana)
+	p.hunt.reset(gs.now_ms)
+	# Offline progress is computed mathematically from elapsed wall-clock time.
+	var now_u := gs.unix_time()
+	var offline_min := maxi(0, (now_u - p.last_logout_at) / 60) + p.dev_offline_bonus_minutes
+	var stamina_report := gs.stamina.apply_offline(p, offline_min)
+	var training_report := gs.offline_training.apply_on_login(p)
+	s.player = p
+	gs.world.add_player(p)
+	gs.log.info("auth", "%s entered world (%s %s) session=%d" % [p.name, p.map_id, p.pos, s.id])
+	var report := {}
+	if not training_report.is_empty(): report["training"] = training_report
+	if stamina_report > 0.0: report["stamina_gained"] = int(stamina_report)
+	_send_enter(p, report)
+	gs.party.on_player_online(p)
+	gs.quests.on_map_enter(p, p.map_id)
+	save_player(p)
+
+func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
+	gs.send(p, {"t": Proto.S_ENTER_OK, "player_id": p.id, "map": p.map_id, "x": p.pos.x, "y": p.pos.y,
+		"self": gs.self_payload(p), "entities": gs.world.snapshot(p.map_id)})
+	gs.send(p, gs.inv_payload(p))
+	gs.quests.send_log(p)
+	gs.party.send_party_state_to(p)
+	gs.system_msg(p, gs.cfg.motd)
+	if not report.is_empty():
+		gs.send(p, {"t": Proto.S_OFFLINE_REPORT, "report": report})
+	if not p.training.is_empty():
+		gs.training.send_state(p)
+
+func request_logout(p: ServerPlayer) -> void:
+	if p.is_battle_locked(gs.now_ms):
+		gs.notice(p, "You may not logout during or immediately after a fight.", "error")
+		return
+	logout(p, "logout")
+
+## Removes the character from the world, saves it and returns the session to the
+## character list.
+func logout(p: ServerPlayer, reason: String) -> void:
+	var sid := p.session_id
+	_leave_world(p, reason)
+	var s: GameServer.Session = gs.sessions.get(sid)
+	if s:
+		s.player = null
+		gs.send_session(sid, {"t": Proto.S_LOGGED_OUT, "reason": reason, "characters": gs.auth.character_list(s.account_doc)})
+
+func _leave_world(p: ServerPlayer, reason: String) -> void:
+	gs.training.cancel(p, "logout")
+	gs.world.set_follow(p, 0)
+	p.target_id = 0
+	gs.offline_training.on_logout(p)
+	p.last_logout_at = gs.unix_time()
+	gs.party.on_player_offline(p)
+	save_player(p)
+	gs.world.remove_player(p)
+	p.session_id = -1
+	gs.log.info("auth", "%s left world (%s)" % [p.name, reason])
+
+## Connection dropped. Characters in battle stay in the world until the battle lock
+## expires (cannot escape a fight by disconnecting); otherwise they leave immediately.
+func on_connection_lost(p: ServerPlayer) -> void:
+	p.session_id = -1
+	p.move_dir = 0
+	if p.is_battle_locked(gs.now_ms):
+		p.linger_until = p.battle_lock_until
+		gs.log.info("auth", "%s disconnected while in battle; lingering" % p.name)
+		gs.party.on_player_offline(p)
+	else:
+		_leave_world(p, "connection lost")
+
+func tick() -> void:
+	for p in gs.world.players.values():
+		if not p.has_session() and p.linger_until > 0 and gs.now_ms >= maxi(p.linger_until, p.battle_lock_until):
+			_leave_world(p, "linger expired")
+	if gs.now_ms >= _next_autosave:
+		if _next_autosave > 0:
+			save_all(false)
+		_next_autosave = gs.now_ms + gs.cfg.autosave_interval_ms
+
+func save_player(p: ServerPlayer) -> bool:
+	var ok := gs.persistence.save_character(p.name, p.to_record())
+	p.last_saved_at = gs.now_ms
+	return ok
+
+func save_all(final: bool) -> void:
+	var n := 0
+	for p in gs.world.players.values():
+		if final:
+			gs.offline_training.on_logout(p)
+			p.last_logout_at = gs.unix_time()
+		if save_player(p):
+			n += 1
+	if n > 0:
+		gs.log.info("persist", "saved %d characters%s" % [n, " (shutdown)" if final else ""])

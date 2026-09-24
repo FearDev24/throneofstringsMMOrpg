@@ -1,0 +1,94 @@
+class_name NpcService
+extends RefCounted
+## NPC dialog (keyword topics) and shops. Prices come from item data; gold and
+## inventory changes are validated here.
+
+var gs: GameServer
+
+func _init(p_gs: GameServer) -> void:
+	gs = p_gs
+
+func _npc_near(p: ServerPlayer, npc_id: int) -> WorldEntities.ServerNpc:
+	var n = gs.world.get_creature(npc_id)
+	if not (n is WorldEntities.ServerNpc) or n.map_id != p.map_id:
+		return null
+	if GridUtil.dist(n.pos, p.pos) > n.def.talk_range:
+		return null
+	return n
+
+func talk(p: ServerPlayer, npc_id: int, topic: String) -> void:
+	var n := _npc_near(p, npc_id)
+	if n == null:
+		gs.notice(p, "You are too far away to talk.", "error")
+		return
+	var d := n.def
+	var text := d.greeting
+	var t := topic.strip_edges().to_lower()
+	if t == "bye":
+		gs.send(p, {"t": Proto.S_NPC, "npc": npc_id, "close": true})
+		return
+	if d.topics.has(t):
+		text = str(d.topics[t])
+	elif t == "trade" and (not d.sells.is_empty() or not d.buys.is_empty()):
+		text = "Take a look at my offers."
+	elif t == "quest":
+		text = "Here is what I need." if not d.quests.is_empty() else "I have no tasks for you."
+	var msg := {"t": Proto.S_NPC, "npc": npc_id, "name": d.name, "text": text, "topics": d.topics.keys(),
+		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d)}
+	if t == "trade":
+		msg["shop"] = shop_dict(p, d)
+	gs.send(p, msg)
+
+func shop_dict(p: ServerPlayer, d: Defs.NpcDefinition) -> Dictionary:
+	var sells: Array = []
+	for iid in d.sells:
+		var it := gs.data.item(str(iid))
+		sells.append({"id": it.id, "name": it.name, "price": it.price, "level": it.level_req})
+	var buys: Array = []
+	for iid in d.buys:
+		var it2 := gs.data.item(str(iid))
+		buys.append({"id": it2.id, "name": it2.name, "value": it2.value, "have": gs.inventory.count_item(p, it2.id)})
+	return {"sells": sells, "buys": buys, "gold": p.gold}
+
+func buy(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
+	var n := _npc_near(p, npc_id)
+	if n == null:
+		gs.notice(p, "You are too far away.", "error"); return
+	if not n.def.sells.has(item_id):
+		gs.anticheat(p, "buy item not sold by npc: %s" % item_id)
+		gs.notice(p, "That is not for sale here.", "error"); return
+	var it := gs.data.item(item_id)
+	count = clampi(count, 1, 100)
+	var total := it.price * count
+	if p.gold < total:
+		gs.notice(p, "You do not have enough gold.", "error"); return
+	if not gs.inventory.can_fit(p, item_id, count):
+		gs.notice(p, "You do not have enough room.", "error"); return
+	p.gold -= total
+	gs.inventory.add_item(p, item_id, count)
+	p.dirty_inv = true
+	p.dirty_self = true
+	gs.log.info("trade", "%s bought %dx %s for %d gold" % [p.name, count, item_id, total])
+	gs.notice(p, "Bought %dx %s for %d gold." % [count, it.name, total], "trade")
+	talk(p, npc_id, "trade")
+
+func sell(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
+	var n := _npc_near(p, npc_id)
+	if n == null:
+		gs.notice(p, "You are too far away.", "error"); return
+	if not n.def.buys.has(item_id):
+		gs.anticheat(p, "sell item not bought by npc: %s" % item_id)
+		gs.notice(p, "I do not buy that.", "error"); return
+	var it := gs.data.item(item_id)
+	var have := gs.inventory.count_item(p, item_id)
+	count = clampi(count, 1, have) if count > 0 else have
+	if have <= 0 or count <= 0:
+		gs.notice(p, "You do not have that item.", "error"); return
+	gs.inventory.remove_item(p, item_id, count)
+	var total := it.value * count
+	p.gold += total
+	p.dirty_inv = true
+	p.dirty_self = true
+	gs.log.info("trade", "%s sold %dx %s for %d gold" % [p.name, count, item_id, total])
+	gs.notice(p, "Sold %dx %s for %d gold." % [count, it.name, total], "trade")
+	talk(p, npc_id, "trade")

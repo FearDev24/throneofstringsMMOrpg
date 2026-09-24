@@ -1,0 +1,261 @@
+"""Nature decor (art_src/objects/*.sprite.json, 32x32, auto outline): big trees that
+overhang neighbouring tiles like in classic mobile tile MMOs, bushes, rocks. The trunk
+base sits on the bottom-center of the tile the tree stands on.
+
+    PYTHONUTF8=1 python tools/art/nature_art.py [--preview out.png]
+"""
+import json, math, os, sys
+
+def h01(x, y, s=0):
+    v = (x * 374761393 + y * 668265263 + s * 2246822519) & 0xFFFFFFFF
+    v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((v ^ (v >> 16)) & 0xFFFF) / 65536.0
+
+
+def blank(n):
+    return [["."] * n for _ in range(n)]
+
+
+def canopy(g, blobs, seed, keys="HMLD"):
+    """Union of leaf clusters; each cluster is shaded from the top-left."""
+    hi, mid, lo, dk = keys
+    N = len(g)
+    for y in range(N):
+        for x in range(N):
+            best = None
+            for (cx, cy, r) in blobs:
+                d = math.hypot(x - cx, y - cy)
+                if d <= r:
+                    s = (-(x - cx) - (y - cy)) / (r * 1.414)
+                    v = 1.0 - d / r * 0.5 + s * 0.5
+                    if best is None or v > best:
+                        best = v
+            if best is None:
+                continue
+            n = h01(x, y, seed)
+            v = best + (n - 0.5) * 0.14
+            g[y][x] = hi if v > 1.04 else mid if v > 0.74 else lo if v > 0.5 else dk
+    # leaf speckles
+    for y in range(N):
+        for x in range(N):
+            if g[y][x] in (mid, lo) and h01(x, y, seed + 7) < 0.05:
+                g[y][x] = hi if g[y][x] == mid else mid
+
+
+def trunk(g, x0, y0, y1, w=3):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x0 + w):
+            g[y][x] = "t" if x == x0 else ("b" if x < x0 + w - 1 else "u")
+    g[y1][x0 - 1] = "b"; g[y1][x0 + w] = "u"     # root flare
+
+
+def oak(seed, blobs):
+    g = blank(32)
+    trunk(g, 14, 20, 30)
+    canopy(g, blobs, seed)
+    return g
+
+
+def pine(seed):
+    g = blank(32)
+    trunk(g, 15, 24, 30, 2)
+    for tier, (top, bot, half) in enumerate(((1, 10, 5), (6, 17, 8), (12, 25, 11))):
+        for y in range(top, bot + 1):
+            w = int(half * (y - top + 1) / (bot - top + 1)) + 1
+            for x in range(16 - w, 16 + w):
+                side = (x - 15.5) / max(1, w)
+                n = h01(x, y, seed + tier)
+                if y == bot:
+                    k = "D"                                   # tier shadow line
+                elif side < -0.35:
+                    k = "H" if n > 0.25 else "M"
+                elif side < 0.3:
+                    k = "M" if n > 0.15 else "L"
+                else:
+                    k = "L" if side < 0.7 else "D"
+                g[y][x] = k
+    return g
+
+
+def bush(seed):
+    g = blank(32)
+    canopy(g, [(12, 24, 6), (19, 23, 6), (16, 20, 6)], seed)
+    for (x, y) in ((11, 21), (18, 19), (20, 25)):
+        g[y][x] = "R"          # berries
+    return g
+
+
+def rock(seed):
+    g = blank(32)
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot((x - 16) / 9.5, (y - 23) / 6.5)
+            if d <= 1.0:
+                s = (-(x - 16) - (y - 23) * 1.6) / 12
+                n = h01(x, y, seed)
+                v = 1.0 - d * 0.45 + s * 0.45 + (n - 0.5) * 0.2
+                g[y][x] = "A" if v > 1.0 else "B" if v > 0.7 else "C" if v > 0.45 else "K"
+    return g
+
+
+def palm(seed):
+    g = blank(32)
+    for i, y in enumerate(range(12, 31)):                        # curved segmented trunk
+        x = 15 + int(round(math.sin(i * 0.18) * 2))
+        g[y][x] = "t" if i % 3 else "u"; g[y][x + 1] = "b"
+
+    def leaf(deg, length, droop):
+        """Tapered frond from the crown: 3 px wide near the base, lit upper edge."""
+        a = math.radians(deg)
+        for k in range(length):
+            fx = 16 + math.cos(a) * k
+            fy = 10 + math.sin(a) * k + droop * (k / length) ** 2 * length
+            w = 1 if k > length * 0.7 else 2
+            for o in range(-1, w):
+                xi, yi = int(round(fx)), int(round(fy)) + o
+                if 0 <= xi < 32 and 0 <= yi < 32:
+                    g[yi][xi] = "H" if o < 0 else ("M" if o == 0 else "L")
+    for deg, ln, dr in ((180, 12, 0.7), (-150, 10, 0.55), (-115, 8, 0.4), (-65, 8, 0.4),
+                        (-30, 10, 0.55), (0, 12, 0.7), (160, 9, 0.9), (20, 9, 0.9)):
+        leaf(deg, ln, dr)
+    for (x, y) in ((15, 12), (17, 12), (16, 13)):               # coconuts
+        g[y][x] = "u"
+    return g
+
+
+def dead_tree(seed):
+    g = blank(32)
+    trunk(g, 14, 12, 30)
+    for (x0, y0, dx, dy, n) in ((15, 12, -1, -1, 7), (16, 12, 1, -1, 6), (14, 16, -1, -1, 5), (17, 17, 1, -1, 5), (15, 8, 1, -1, 4)):
+        x, y = x0, y0
+        for k in range(n):
+            if 0 <= x < 32 and 0 <= y < 32:
+                g[y][x] = "t" if k % 2 else "b"
+            x += dx if k % 3 != 2 else 0
+            y += dy
+    return g
+
+
+def snow_pine(seed):
+    g = pine(seed)
+    for y in range(1, 32):
+        for x in range(1, 31):
+            if g[y][x] in "HMLD" and (g[y - 1][x] == "." or g[y - 1][x - 1] == "." or g[y - 1][x + 1] == "."):
+                g[y][x] = "S"                                   # snow on every tier's top slopes
+                if y + 1 < 32 and g[y + 1][x] in "HML" and h01(x, y, seed) < 0.5:
+                    g[y + 1][x] = "S"                           # thicker drifts here and there
+    return g
+
+
+def reeds(seed):
+    g = blank(32)
+    for i in range(6):
+        x = 9 + i * 3
+        top = 11 + int(h01(i, 1, seed) * 8)
+        for y in range(top, 31):
+            g[y][x] = "H" if y < top + 4 else "M"
+            g[y][x + 1] = "M" if y < top + 4 else "L"
+        if h01(i, 3, seed) < 0.7:
+            for y in range(top - 3, top):
+                g[y][x] = "b"; g[y][x + 1] = "u"               # cattail head
+    return g
+
+
+def cactus(seed):
+    g = blank(32)
+    for y in range(9, 31):
+        for x in range(13, 19):
+            g[y][x] = "H" if x == 13 else ("D" if x == 18 else "M")
+    for (x0, y0, y1) in ((8, 14, 21), (19, 11, 18)):              # arms
+        for y in range(y0, y1):
+            for x in range(x0, x0 + 4):
+                g[y][x] = "H" if x == x0 else ("D" if x == x0 + 3 else "M")
+    for x in range(12, 14): g[20][x] = "M"
+    for x in range(19, 21): g[17][x] = "M"
+    for y in range(10, 30, 3):                                   # spines
+        g[y][15] = "L"
+    g[8][15] = "R"; g[8][16] = "R"                               # flower
+    return g
+
+
+def mushrooms(seed):
+    g = blank(32)
+    for (cx, cy, r) in ((11, 25, 4), (19, 23, 5), (15, 28, 3)):
+        for y in range(cy + 1, min(31, cy + 5)):
+            g[y][cx] = "t"; g[y][cx + 1] = "b"                   # stems
+        for y in range(cy - r, cy + 1):
+            for x in range(cx - r, cx + r + 2):
+                if ((x - cx - 0.5) / (r + 0.5)) ** 2 + ((y - cy) / r) ** 2 <= 1.0 and 0 <= y < 32:
+                    g[y][x] = "R" if y < cy else "D"
+        for (dx, dy) in ((-2, -2), (1, -3), (2, -1)):             # white spots
+            if 0 <= cy + dy < 32:
+                g[cy + dy][cx + dx] = "w"
+    return g
+
+
+LEAF = {"H": "db_lime", "M": "db_green", "L": "db_olive", "D": "db_darkolive",
+        "t": "db_tan", "b": "db_brown", "u": "db_umber", "R": "db_crimson"}
+AUTUMN = {"H": "db_yellow", "M": "db_orange", "L": "db_brown", "D": "db_umber",
+          "t": "db_tan", "b": "db_brown", "u": "db_umber", "R": "db_crimson"}
+PINE = {"H": "db_green", "M": "db_olive", "L": "db_darkolive", "D": "db_charcoal",
+        "t": "db_tan", "b": "db_brown", "u": "db_umber"}
+STONE = {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_stone"}
+PALM = {"H": "db_lime", "M": "db_green", "L": "db_olive", "t": "db_tan", "b": "db_brown", "u": "db_umber"}
+DEAD = {"t": "db_mauve", "b": "db_slate", "u": "db_stone"}
+SNOWPINE = {"S": "db_white", "H": "db_green", "M": "db_olive", "L": "db_darkolive", "D": "db_charcoal",
+            "t": "db_tan", "b": "db_brown", "u": "db_umber"}
+REED = {"H": "db_moss", "M": "db_olive", "L": "db_darkolive", "b": "db_brown", "u": "db_umber"}
+CACTUS = {"H": "db_lime", "M": "db_green", "D": "db_olive", "L": "db_teal", "R": "db_rose"}
+SHROOM = {"R": "db_crimson", "D": "db_umber", "w": "db_white", "t": "db_peach", "b": "db_tan"}
+
+SPRITES = {
+    "tree_oak_1": (oak(3, [(16, 10, 9), (9, 15, 7), (23, 15, 7), (16, 17, 7)]), LEAF),
+    "tree_oak_2": (oak(8, [(15, 9, 8), (21, 12, 8), (10, 15, 7), (18, 18, 6)]), LEAF),
+    "tree_oak_3": (oak(12, [(17, 11, 10), (10, 17, 6), (24, 17, 6)]), LEAF),
+    "tree_autumn": (oak(5, [(16, 10, 9), (9, 15, 7), (23, 15, 7), (16, 17, 7)]), AUTUMN),
+    "tree_pine": (pine(4), PINE),
+    "bush": (bush(9), LEAF),
+    "boulder": (rock(2), STONE),
+    "palm": (palm(1), PALM),
+    "dead_tree": (dead_tree(2), DEAD),
+    "snow_pine": (snow_pine(4), SNOWPINE),
+    "reeds": (reeds(6), REED),
+    "cactus": (cactus(3), CACTUS),
+    "mushrooms": (mushrooms(5), SHROOM),
+}
+
+
+def build():
+    out = []
+    for sid, (g, pal) in SPRITES.items():
+        rows = ["".join(r) for r in g]
+        used = set("".join(rows)) - {"."}
+        out.append({"id": sid, "category": "objects", "size": 32, "outline": "auto",
+                    "notes": "Nature decor, 32x32; the base sits on the bottom-center of its tile (tools/art/nature_art.py).",
+                    "palette": {".": "transparent", **{k: v for k, v in pal.items() if k in used}},
+                    "frames": [rows]})
+    return out
+
+
+if __name__ == "__main__":
+    items = build()
+    if "--preview" in sys.argv:
+        from PIL import Image
+        cols = json.load(open("art_src/palette.json", encoding="utf-8"))["colors"]
+        sc = 4
+        img = Image.new("RGB", (len(items) * (32 * sc + 8), 32 * sc + 8), (62, 110, 56))
+        for i, d in enumerate(items):
+            for y, r in enumerate(d["frames"][0]):
+                for x, ch in enumerate(r):
+                    if ch == ".": continue
+                    v = cols[d["palette"][ch]]
+                    c = tuple(int(v[j:j + 2], 16) for j in (1, 3, 5))
+                    for a in range(sc):
+                        for b in range(sc):
+                            img.putpixel((i * (32 * sc + 8) + x * sc + a, 4 + y * sc + b), c)
+        img.save(sys.argv[sys.argv.index("--preview") + 1])
+        print("preview written")
+    else:
+        for d in items:
+            json.dump(d, open("art_src/objects/%s.sprite.json" % d["id"], "w", encoding="utf-8"), indent=2)
+        print("wrote %d decor sprites" % len(items))

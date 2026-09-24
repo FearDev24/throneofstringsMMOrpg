@@ -1,0 +1,119 @@
+class_name Proto
+extends RefCounted
+## Wire protocol: message names + codec + defensive field readers.
+## Every message is a Dictionary with key "t" (type). Clients send INTENTS only.
+## See docs/NETWORK_PROTOCOL.md.
+
+const VERSION := 1
+const MAX_PACKET_BYTES := 8192
+
+# ---- client -> server --------------------------------------------------------
+const C_HELLO := "hello"
+const C_REGISTER := "register"
+const C_LOGIN := "login"
+const C_CREATE_CHAR := "create_character"
+const C_ENTER := "enter_world"
+const C_LOGOUT := "logout"
+const C_PING := "ping"
+const C_MOVE := "move"                 # {d: Dir 0..8} (5..8 = diagonals, slower)
+const C_WALK_TO := "walk_to"           # {x, y, r}: server pathfinds (tap-to-walk); r = stop range 0..3
+const C_TARGET := "target"             # {id}  (0 = clear)
+const C_FIGHT_MODE := "fight_mode"     # {mode: "stand"|"chase"}
+const C_CAST := "cast"                 # {spell, target}
+const C_USE_ITEM := "use_item"         # {inv} or {item}
+const C_EQUIP := "equip"               # {inv}
+const C_UNEQUIP := "unequip"           # {slot}
+const C_INV_MOVE := "inv_move"         # {from, to} reorder backpack slots (drag & drop)
+const C_CORPSE_OPEN := "corpse_open"   # {id}
+const C_CORPSE_TAKE := "corpse_take"   # {id, index}  (index -1 = everything)
+const C_QUICK_LOOT := "quick_loot"
+const C_NPC_TALK := "npc_talk"         # {npc, topic}
+const C_SHOP_BUY := "shop_buy"         # {npc, item, count}
+const C_SHOP_SELL := "shop_sell"       # {npc, item, count}
+const C_QUEST_ACCEPT := "quest_accept" # {npc, quest}
+const C_QUEST_TURN_IN := "quest_turn_in"
+const C_QUEST_LOG := "quest_log"
+const C_STORAGE_OPEN := "storage_open"         # {obj}
+const C_STORAGE_DEPOSIT := "storage_deposit"   # {inv, count}
+const C_STORAGE_WITHDRAW := "storage_withdraw" # {index, count}
+const C_TRAIN_START := "train_start"   # {obj, inv}
+const C_TRAIN_STOP := "train_stop"
+const C_OFFLINE_TRAIN := "offline_train" # {obj, skill}
+const C_PARTY_INVITE := "party_invite"   # {id}
+const C_PARTY_ACCEPT := "party_accept"   # {id: inviter id}
+const C_PARTY_DECLINE := "party_decline" # {id}
+const C_PARTY_LEAVE := "party_leave"
+const C_PARTY_KICK := "party_kick"       # {id}
+const C_PARTY_PASS := "party_pass"       # {id}
+const C_PARTY_DISBAND := "party_disband"
+const C_PARTY_SHARED := "party_shared"   # {on: bool}
+const C_FOLLOW := "follow"               # {id} (0 = stop)
+const C_FRIENDLY_TARGET := "friendly_target" # {id}
+const C_CHAT := "chat"                   # {ch, text}
+const C_ANALYZER_GET := "analyzer_get"   # {party: bool}
+const C_ANALYZER_RESET := "analyzer_reset"
+
+# ---- server -> client --------------------------------------------------------
+const S_HELLO_OK := "hello_ok"
+const S_ERROR := "error"
+const S_REGISTER_OK := "register_ok"
+const S_LOGIN_OK := "login_ok"
+const S_CHAR_LIST := "char_list"
+const S_ENTER_OK := "enter_ok"
+const S_MAP_ENTER := "map_enter"
+const S_ENT_ADD := "ent_add"
+const S_ENT_UPD := "ent_upd"
+const S_ENT_RM := "ent_rm"
+const S_SELF := "self"
+const S_INV := "inv"
+const S_FX := "fx"
+const S_MSG := "msg"
+const S_NOTICE := "notice"
+const S_TARGET := "target"
+const S_FOLLOW := "follow"
+const S_CORPSE := "corpse"
+const S_NPC := "npc"
+const S_QUESTS := "quests"
+const S_STORAGE := "storage"
+const S_TRAINING := "training"
+const S_PARTY := "party"
+const S_PARTY_LIST := "party_list"
+const S_PARTY_INVITE := "party_invite"
+const S_ANALYZER := "analyzer"
+const S_OFFLINE_REPORT := "offline_report"
+const S_LOGGED_OUT := "logged_out"
+const S_PONG := "pong"
+const S_DEATH := "death"
+
+static func encode(msg: Dictionary) -> PackedByteArray:
+	return var_to_bytes(msg)
+
+## Returns a Dictionary or null. Never decodes Objects (bytes_to_var refuses them).
+static func decode(bytes: PackedByteArray):
+	if bytes.is_empty() or bytes.size() > MAX_PACKET_BYTES * 16:
+		return null
+	var v = bytes_to_var(bytes)
+	if v is Dictionary and v.has("t") and v["t"] is String:
+		return v
+	return null
+
+# ---- defensive readers (server never trusts types sent by clients) -----------
+static func get_str(msg: Dictionary, key: String, max_len := 64) -> String:
+	var v = msg.get(key, "")
+	if not (v is String):
+		return ""
+	return v.substr(0, max_len)
+
+static func get_int(msg: Dictionary, key: String, default := 0) -> int:
+	var v = msg.get(key, default)
+	if v is int:
+		return v
+	if v is float and is_finite(v):
+		return int(v)
+	return default
+
+static func get_bool(msg: Dictionary, key: String, default := false) -> bool:
+	var v = msg.get(key, default)
+	if v is bool:
+		return v
+	return default

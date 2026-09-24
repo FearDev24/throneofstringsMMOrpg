@@ -1,0 +1,33 @@
+{
+  "id": "sand_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sand variant with a small stone.",
+  "palette": {
+    "t": "db_tan",
+    "p": "db_peach",
+    "b": "db_bronze",
+    "s": "db_mauve"
+  },
+  "frames": [
+    [
+      "btttttptttttttpt",
+      "ttttpppttttttttt",
+      "tttttttttttttttt",
+      "tttttttptttttttt",
+      "ttttbtttttttttbt",
+      "ttbptbttttttpttt",
+      "ttttttbttttttttt",
+      "tptpppttttttpttt",
+      "tttttttttttptttt",
+      "ttttttssttbttttt",
+      "ttttttbbtttttttt",
+      "tttttttttttttttp",
+      "ttpppttttttttttt",
+      "ttttttttpttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt"
+    ]
+  ]
+}

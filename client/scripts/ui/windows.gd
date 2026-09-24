@@ -1,0 +1,577 @@
+class_name Windows
+extends RefCounted
+## All game windows. Every action sends an INTENT; the server answers with state.
+
+# ------------------------------------------------------------------------------ menu
+class MenuWindow extends GameWindow:
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Menu", Vector2(170, 230), "menu")
+		refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var h = gc.hud
+		for e in [["Inventory", func(): h.open_window("inventory")], ["Character & Skills", func(): h.open_window("character")],
+				["Spellbook", func(): h.open_window("spellbook")],
+				["Quests", func(): h.open_window("quests")], ["Hunt Analyzer", func(): h.open_window("analyzer")],
+				["Party", func(): h.open_window("party")], ["Chat log", func(): h.chat.toggle_expand(); close()],
+				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
+			var b := UiKit.button(e[0], e[1], 150, 18)
+			body.add_child(b)
+		if state().is_admin:
+			text("Admin: type /help in chat.", 7, UiKit.C_MUTED)
+
+# ------------------------------------------------------------------------------ spellbook
+class SpellbookWindow extends GameWindow:
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Spellbook", Vector2(300, 230), "spellbook")
+		refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var gd := GameData.get_instance()
+		var voc: Defs.VocationDefinition = gd.vocations.get(str(state().me.get("voc", "")))
+		if voc == null:
+			return
+		var lvl := int(state().me.get("level", 1))
+		text("SET places a spell on the bar (tap a slot next). You can also type the words in chat.", 7, UiKit.C_MUTED)
+		row([UiKit.button("Reset bar", func(): gc.hud.reset_bar(), 70, 14)])
+		for sid in voc.spells:
+			var s: Defs.SpellDefinition = gd.spells[sid]
+			var ok := lvl >= s.level_req
+			var ic := TextureRect.new()
+			ic.texture = AssetRegistry.texture("skills", s.id)
+			ic.custom_minimum_size = Vector2(14, 14)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ic.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
+			var nl := UiKit.label("%s   \"%s\"" % [s.name, s.words], 8, UiKit.C_ACCENT if ok else UiKit.C_MUTED)
+			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var b := UiKit.button("SET", func(): gc.hud.begin_assign(sid); close(), 30, 14)
+			b.disabled = not ok
+			row([ic, nl, b])
+			text("      Lv %d · %d mana · %s · cooldown %ss" % [s.level_req, s.mana, describe(s), _secs(s.cooldown_ms)], 7, UiKit.C_TEXT if ok else UiKit.C_MUTED)
+
+	static func _secs(ms: int) -> String:
+		return str(ms / 1000) if ms % 1000 == 0 else "%.1f" % (ms / 1000.0)
+
+	static func describe(s: Defs.SpellDefinition) -> String:
+		var el := "" if s.element == "physical" else " (%s)" % s.element
+		match s.type:
+			"target_damage": return "target, range %d%s" % [s.range_tiles, el]
+			"wave": return "wave %d deep%s" % [s.widths.size(), el]
+			"front": return "strike in front%s" % el
+			"beam": return "beam %d tiles%s" % [s.length, el]
+			"circle": return "area radius %d%s" % [s.radius, el]
+			"self_heal": return "heals you"
+			"target_heal": return "heals an ally (range %d)" % s.range_tiles
+			"party_heal": return "heals party (radius %d)" % s.radius
+			"heal_over_time": return "heals over %ss" % _secs(s.duration_ms)
+			"taunt": return "pulls monsters (radius %d)" % s.radius
+			"conjure": return "creates %d %s" % [int(s.conjure.get("count", 1)), str(s.conjure.get("item", "")).replace("_", " ")]
+			"buff", "party_buff":
+				var st := str(s.buff.get("stat", "")).replace("_", " ")
+				var who := "party " if s.type == "party_buff" else ""
+				return "%sbuff: %s for %ss" % [who, st, _secs(int(s.buff.get("duration_ms", 0)))]
+		return s.type
+
+# ------------------------------------------------------------------------------ inventory
+class InventoryWindow extends GameWindow:
+	## Paper doll (every equipment slot) + backpack grid with all its cells. Drag an item
+	## onto a slot to equip it, from a slot into the backpack to unequip, inside the
+	## backpack to reorder, or onto a depot in the world (or the depot window) to store it.
+	const DOLL := [["neck", 0, 1], ["head", 1, 0], ["backpack", 2, 1],
+		["weapon", 0, 2], ["body", 1, 1], ["shield", 2, 2],
+		["ring", 0, 3], ["legs", 1, 2], ["ammo", 2, 3], ["feet", 1, 3]]
+	var sel_src := ""
+	var sel_index := -1
+	var sel_slot := ""
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Inventory", Vector2(290, 216), "inventory")
+		dock = "left"
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["inv", "storage", "training", "self"]: refresh()
+
+	func _sel_stack() -> Dictionary:
+		var inv := state().inv
+		if sel_src == "inv":
+			var items: Array = inv.get("items", [])
+			return items[sel_index] if sel_index >= 0 and sel_index < items.size() else {}
+		if sel_src == "eq":
+			var v = inv.get("eq", {}).get(sel_slot)
+			return v if v is Dictionary else {}
+		return {}
+
+	func refresh() -> void:
+		UiKit.clear(body)
+		var inv := state().inv
+		var items: Array = inv.get("items", [])
+		var eq: Dictionary = inv.get("eq", {})
+		var cap := int(inv.get("slots", 30))
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 8)
+		body.add_child(hb)
+		# ---- paper doll
+		var left := VBoxContainer.new()
+		hb.add_child(left)
+		var doll := Control.new()
+		doll.custom_minimum_size = Vector2(3 * 26, 4 * 25 + 12)
+		left.add_child(doll)
+		var armor := 0
+		var defense := 0
+		for e in DOLL:
+			var sname: String = e[0]
+			var st: Dictionary = {}
+			if eq.get(sname) is Dictionary: st = eq[sname]
+			var cell := ItemSlot.new(st, "eq" if sname != "backpack" else "", -1, sname)
+			cell.silhouette = sname
+			cell.position = Vector2(e[1] * 26, e[2] * 25 + (0 if e[1] == 1 else 12))
+			if sname == "backpack":
+				cell.tooltip_text = "Backpack (%d slots)" % cap
+			else:
+				cell.accepts = func(d): return d["src"] == "inv" and _slot_of(str(d["id"])) == sname
+				cell.dropped = func(d): send({"t": Proto.C_EQUIP, "inv": int(d["index"])})
+				cell.tapped.connect(func(_c): _select("eq", -1, sname))
+			cell.selected = sel_src == "eq" and sel_slot == sname
+			doll.add_child(cell)
+			var d := GameData.get_instance().item(str(st.get("id", "")))
+			if d and d.armor:
+				armor += d.armor.armor
+				defense += d.armor.defense
+		left.add_child(UiKit.label("Armor %d   Def %d" % [armor, defense], 7, UiKit.C_MUTED))
+		left.add_child(UiKit.label("Gold %s" % UiKit.fmt_num(int(inv.get("gold", 0))), 7, UiKit.C_ACCENT))
+		# ---- backpack
+		var right := VBoxContainer.new()
+		hb.add_child(right)
+		right.add_child(UiKit.label("Backpack  %d/%d" % [items.size(), cap], 8, UiKit.C_ACCENT))
+		var grid := GridContainer.new()
+		grid.columns = 7
+		grid.add_theme_constant_override("h_separation", 1)
+		grid.add_theme_constant_override("v_separation", 1)
+		right.add_child(grid)
+		for i in cap:
+			var st2: Dictionary = items[i] if i < items.size() else {}
+			var c := ItemSlot.new(st2, "inv", i)
+			var to := mini(i, items.size())
+			c.accepts = func(d): return d["src"] in ["inv", "eq", "store"]
+			c.dropped = func(d): _drop_into_backpack(d, to)
+			if not st2.is_empty():
+				c.tapped.connect(func(_c): _select("inv", i, ""))
+			c.selected = sel_src == "inv" and sel_index == i
+			grid.add_child(c)
+		# ---- details / actions for the selection
+		var st3 := _sel_stack()
+		if st3.is_empty():
+			sel_src = ""
+			text("Tap an item for details. Drag items to equip, reorder, or drop them on a depot.", 7, UiKit.C_MUTED)
+			return
+		var d3 := GameData.get_instance().item(str(st3["id"]))
+		text(describe_item(d3, st3), 8)
+		var acts: Array = []
+		if sel_src == "eq":
+			acts.append(UiKit.button("Unequip", func(): send({"t": Proto.C_UNEQUIP, "slot": sel_slot}); sel_src = "", 56, 16))
+		elif d3:
+			if d3.type == "potion":
+				acts.append(UiKit.button("Use", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}), 50, 16))
+			elif d3.equip_slot() != "":
+				acts.append(UiKit.button("Equip", func(): send({"t": Proto.C_EQUIP, "inv": sel_index}); sel_src = "", 50, 16))
+			if not state().storage.is_empty():
+				acts.append(UiKit.button("Deposit", func(): send({"t": Proto.C_STORAGE_DEPOSIT, "inv": sel_index, "count": 0}); sel_src = "", 56, 16))
+			if d3.training:
+				acts.append(UiKit.button("Train (tap dummy)", func(): gc.hud.notify("Tap a Training Dummy next to you."), 90, 16))
+		row(acts)
+
+	func _select(src: String, idx: int, sname: String) -> void:
+		if sel_src == src and sel_index == idx and sel_slot == sname:
+			sel_src = ""
+		else:
+			sel_src = src; sel_index = idx; sel_slot = sname
+		refresh()
+
+	func _drop_into_backpack(d: Dictionary, to: int) -> void:
+		match str(d["src"]):
+			"eq": send({"t": Proto.C_UNEQUIP, "slot": str(d["slot"])})
+			"inv": send({"t": Proto.C_INV_MOVE, "from": int(d["index"]), "to": to})
+			"store": send({"t": Proto.C_STORAGE_WITHDRAW, "index": int(d["index"]), "count": 0})
+		sel_src = ""
+
+	static func _slot_of(id: String) -> String:
+		var d := GameData.get_instance().item(id)
+		return d.equip_slot() if d else ""
+
+	static func describe_item(d: Defs.ItemDefinition, st: Dictionary) -> String:
+		if d == null:
+			return str(st.get("id", ""))
+		var t := d.name
+		if int(st.get("count", 1)) > 1: t = "%d %s" % [int(st["count"]), t]
+		if d.weapon:
+			if d.weapon.category == "wand":
+				t += "  (%s %d-%d, %d mana)" % [d.weapon.element, int(d.weapon.damage[0]), int(d.weapon.damage[1]), d.weapon.mana_cost]
+			else:
+				t += "  (atk %d%s, range %d)" % [d.weapon.attack, (", def %d" % d.weapon.defense) if d.weapon.defense > 0 else "", d.weapon.range_tiles]
+			if d.weapon.two_handed: t += " two-handed"
+		if d.armor: t += "  (%s)" % (("def %d" % d.armor.defense) if d.armor.slot == "shield" else ("armor %d" % d.armor.armor))
+		if not d.ammo.is_empty(): t += "  (atk +%d)" % int(d.ammo.get("attack", 0))
+		if not d.consumable.is_empty():
+			if d.consumable.has("heal_hp"): t += "  heals %d-%d HP" % [int(d.consumable["heal_hp"][0]), int(d.consumable["heal_hp"][1])]
+			if d.consumable.has("heal_mana"): t += "  restores %d-%d mana" % [int(d.consumable["heal_mana"][0]), int(d.consumable["heal_mana"][1])]
+		if d.level_req > 0: t += "  · level %d" % d.level_req
+		if not d.vocations.is_empty(): t += "  · " + ", ".join(d.vocations)
+		if st.has("charges"): t += "  · %d charges" % int(st["charges"])
+		if d.value > 0: t += "  · sells for %d g" % d.value
+		return t
+
+# ------------------------------------------------------------------------------ character
+class CharacterWindow extends GameWindow:
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Character", Vector2(250, 240), "character")
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["self", "inv"]: refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var m := state().me
+		var voc := str(m.get("voc", ""))
+		var vd: Defs.VocationDefinition = GameData.get_instance().vocations.get(voc)
+		text("%s — %s, level %d" % [m.get("name", ""), vd.name if vd else voc, int(m.get("level", 1))], 9, UiKit.C_ACCENT)
+		text("XP %s / next %s   HP %d/%d   MP %d/%d" % [UiKit.fmt_num(int(m.get("xp", 0))), UiKit.fmt_num(int(m.get("xp_next", 0))), int(m.get("hp", 0)), int(m.get("max_hp", 0)), int(m.get("mana", 0)), int(m.get("max_mana", 0))], 7)
+		var st := int(m.get("stamina", 0))
+		text("Stamina %d:%02d   Gold %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)
+		row([UiKit.button("Equipment & backpack", func(): gc.hud.open_window("inventory"), 120, 15)])
+		text("Skills", 8, UiKit.C_MUTED)
+		var sk: Dictionary = m.get("skills", {})
+		for sid in Fe4rConst.SKILL_IDS:
+			if not sk.has(sid): continue
+			var sd: Defs.SkillDefinition = GameData.get_instance().skills.get(sid)
+			var b := UiKit.bar(UiKit.C_ACCENT, 90, 4)
+			b.value = int(sk[sid]["pct"])
+			var lbl := UiKit.label("%s %d" % [sd.name if sd else sid, int(sk[sid]["level"])], 8)
+			lbl.custom_minimum_size.x = 110
+			row([lbl, b, UiKit.label("%d%%" % int(sk[sid]["pct"]), 7, UiKit.C_MUTED)])
+		var fm := str(m.get("fight_mode", "chase"))
+		row([UiKit.label("Fight mode: ", 8), UiKit.button("Stand" + (" ✓" if fm == "stand" else ""), func(): send({"t": Proto.C_FIGHT_MODE, "mode": "stand"}), 50, 15),
+			UiKit.button("Chase" + (" ✓" if fm == "chase" else ""), func(): send({"t": Proto.C_FIGHT_MODE, "mode": "chase"}), 50, 15)])
+
+# ------------------------------------------------------------------------------ quests
+class QuestWindow extends GameWindow:
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Quests", Vector2(250, 200), "quests")
+		send({"t": Proto.C_QUEST_LOG})
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["quests", "inv"]: refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		if state().quests.is_empty():
+			text("No quests yet. Talk to Warden Elsa or Brom in Hollowmere.", 8, UiKit.C_MUTED)
+		for q in state().quests:
+			var st := str(q.get("state", ""))
+			var col := UiKit.C_GOOD if st == "done" else (UiKit.C_ACCENT if q.get("complete", false) else UiKit.C_TEXT)
+			var tag := "DONE" if st == "done" else ("COMPLETE — return to %s" % q.get("giver", "") if q.get("complete", false) else "active")
+			text("%s  [%s]" % [q.get("name", ""), tag], 8, col)
+			if st != "done":
+				text(str(q.get("description", "")), 7, UiKit.C_MUTED)
+				for o in q.get("objectives", []):
+					text("   • %s: %d/%d" % [o["text"], int(o["cur"]), int(o["need"])], 7)
+
+# ------------------------------------------------------------------------------ analyzer
+class AnalyzerWindow extends GameWindow:
+	var party_mode := false
+	var _acc := 0.0
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Hunt Analyzer", Vector2(260, 230), "analyzer")
+		_request()
+		refresh()
+	func _request() -> void:
+		send({"t": Proto.C_ANALYZER_GET, "party": party_mode})
+	func _process(delta: float) -> void:
+		_acc += delta
+		if _acc > 2.0:
+			_acc = 0.0
+			_request()
+	func on_state_changed(w: String) -> void:
+		if w == "analyzer": refresh()
+	func _stats(s: Dictionary, header: String) -> void:
+		text(header, 8, UiKit.C_ACCENT)
+		text("Session %s    XP %s  (%s/h)" % [UiKit.fmt_ms(int(s.get("elapsed_ms", 0))), UiKit.fmt_num(int(s.get("xp", 0))), UiKit.fmt_num(int(s.get("xp_h", 0)))], 7)
+		text("Kills %d    Loot %s + %s gold    Supplies %s" % [int(s.get("kill_count", 0)), UiKit.fmt_num(int(s.get("loot_value", 0))), UiKit.fmt_num(int(s.get("gold", 0))), UiKit.fmt_num(int(s.get("supply_cost", 0)))], 7)
+		var bal := int(s.get("balance", 0))
+		text("Balance %s  (%s/h)" % [UiKit.fmt_num(bal), UiKit.fmt_num(int(s.get("balance_h", 0)))], 8, UiKit.C_GOOD if bal >= 0 else UiKit.C_BAD)
+		text("Damage dealt %s   taken %s   healing %s   deaths %d" % [UiKit.fmt_num(int(s.get("damage_dealt", 0))), UiKit.fmt_num(int(s.get("damage_taken", 0))), UiKit.fmt_num(int(s.get("healing", 0))), int(s.get("deaths", 0))], 7)
+		var kills: Dictionary = s.get("kills", {})
+		if not kills.is_empty():
+			var parts: PackedStringArray = []
+			for k in kills: parts.append("%s x%d" % [k, int(kills[k])])
+			text("Creatures: " + ", ".join(parts), 7, UiKit.C_MUTED)
+		var sup: Dictionary = s.get("supplies", {})
+		if not sup.is_empty():
+			var parts2: PackedStringArray = []
+			for k in sup: parts2.append("%s x%d" % [GameWindow.item_name(k), int(sup[k])])
+			text("Used: " + ", ".join(parts2), 7, UiKit.C_MUTED)
+		var loot: Dictionary = s.get("loot", {})
+		if not loot.is_empty():
+			var parts3: PackedStringArray = []
+			for k in loot: parts3.append("%s x%d" % [GameWindow.item_name(k), int(loot[k])])
+			text("Looted: " + ", ".join(parts3), 7, UiKit.C_MUTED)
+	func refresh() -> void:
+		UiKit.clear(body)
+		row([UiKit.button("Personal", func(): party_mode = false; _request(), 60, 15), UiKit.button("Party", func(): party_mode = true; _request(), 60, 15),
+			UiKit.button("Reset", func(): send({"t": Proto.C_ANALYZER_RESET, "party": party_mode}), 50, 15)])
+		var a := state().analyzer
+		if party_mode:
+			if not a.has("party"):
+				text("You are not in a party.", 8, UiKit.C_MUTED)
+				return
+			_stats(a["party"]["total"], "PARTY TOTAL")
+			for m in a["party"]["members"]:
+				_stats(m["stats"], str(m["name"]))
+		elif a.has("personal"):
+			_stats(a["personal"], "PERSONAL")
+
+# ------------------------------------------------------------------------------ NPC / shop / quests
+class NpcWindow extends GameWindow:
+	var tab := "talk"
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "NPC", Vector2(280, 230), "npc")
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w == "npc":
+			if state().npc.is_empty():
+				close()
+			else:
+				refresh()
+		elif w == "inv" and tab == "trade":
+			refresh()
+	func _npc_id() -> int:
+		return int(state().npc.get("npc", 0))
+	func refresh() -> void:
+		UiKit.clear(body)
+		var n := state().npc
+		if n.is_empty():
+			return
+		title_label.text = str(n.get("name", "NPC"))
+		text(str(n.get("text", "")), 8)
+		var topics: Array = []
+		for t in n.get("topics", []):
+			topics.append(UiKit.button(str(t).capitalize(), func(): tab = "talk"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": str(t)}), 0, 15))
+		if n.get("has_shop", false):
+			topics.append(UiKit.button("Trade", func(): tab = "trade"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "trade"}), 0, 15))
+		if not n.get("quests", []).is_empty():
+			topics.append(UiKit.button("Quests", func(): tab = "quest"; refresh(), 0, 15))
+		topics.append(UiKit.button("Bye", func(): send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "bye"}), 0, 15))
+		row(topics)
+		if tab == "trade" and n.has("shop"):
+			var shop: Dictionary = n["shop"]
+			text("Your gold: %s" % UiKit.fmt_num(int(state().inv.get("gold", 0))), 8, UiKit.C_ACCENT)
+			if not shop.get("sells", []).is_empty():
+				text("Buy", 8, UiKit.C_MUTED)
+				for it in shop["sells"]:
+					var iid := str(it["id"])
+					row([UiKit.icon(AssetRegistry.texture("items", iid), 14), _fixed(UiKit.label("%s %s" % [it["name"], ("(lv%d)" % int(it["level"])) if int(it.get("level", 0)) > 0 else ""], 7), 120),
+						_fixed(UiKit.label("%d g" % int(it["price"]), 7, UiKit.C_ACCENT), 36),
+						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 1}), 24, 13),
+						UiKit.button("x10", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 10}), 26, 13)])
+			if not shop.get("buys", []).is_empty():
+				text("Sell", 8, UiKit.C_MUTED)
+				for it in shop["buys"]:
+					var iid2 := str(it["id"])
+					var have := state().item_count(iid2)
+					if have <= 0: continue
+					row([UiKit.icon(AssetRegistry.texture("items", iid2), 14), _fixed(UiKit.label("%s (%d)" % [it["name"], have], 7), 120),
+						_fixed(UiKit.label("%d g" % int(it["value"]), 7, UiKit.C_ACCENT), 36),
+						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_SELL, "npc": _npc_id(), "item": iid2, "count": 1}), 24, 13),
+						UiKit.button("All", func(): send({"t": Proto.C_SHOP_SELL, "npc": _npc_id(), "item": iid2, "count": 0}), 26, 13)])
+		elif tab == "quest":
+			for q in n.get("quests", []):
+				var qid := str(q["id"])
+				var st := str(q["state"])
+				text("%s  [%s]" % [q["name"], st], 8, UiKit.C_ACCENT)
+				text(str(q.get("description", "")), 7, UiKit.C_MUTED)
+				if q.get("can_accept", false):
+					row([UiKit.button("Accept", func(): send({"t": Proto.C_QUEST_ACCEPT, "npc": _npc_id(), "quest": qid}), 60, 15)])
+				elif q.get("can_turn_in", false):
+					row([UiKit.button("Turn in", func(): send({"t": Proto.C_QUEST_TURN_IN, "npc": _npc_id(), "quest": qid}), 60, 15)])
+				elif st == "none":
+					text("Requires level %d." % int(q.get("level_req", 0)), 7, UiKit.C_BAD)
+	func _fixed(c: Control, w: int) -> Control:
+		c.custom_minimum_size.x = w
+		return c
+
+# ------------------------------------------------------------------------------ corpse
+class CorpseWindow extends GameWindow:
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Corpse", Vector2(200, 120), "corpse")
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w == "corpse":
+			if state().corpse.is_empty(): close()
+			else: refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var c := state().corpse
+		if c.is_empty(): return
+		title_label.text = str(c.get("name", "Corpse"))
+		var cid := int(c["id"])
+		if int(c.get("gold", 0)) > 0:
+			row([UiKit.label("%d gold" % int(c["gold"]), 8, UiKit.C_ACCENT), UiKit.button("Take", func(): send({"t": Proto.C_CORPSE_TAKE, "id": cid, "index": -2}), 40, 14)])
+		var grid := GridContainer.new()
+		grid.columns = 6
+		body.add_child(grid)
+		var items: Array = c.get("items", [])
+		for i in items.size():
+			grid.add_child(GameWindow.item_button(items[i], func(): send({"t": Proto.C_CORPSE_TAKE, "id": cid, "index": i})))
+		if items.is_empty() and int(c.get("gold", 0)) == 0:
+			text("Empty.", 8, UiKit.C_MUTED)
+		else:
+			row([UiKit.button("Take all", func(): send({"t": Proto.C_CORPSE_TAKE, "id": cid, "index": -1}), 70, 16)])
+
+# ------------------------------------------------------------------------------ storage
+class StorageWindow extends GameWindow:
+	## Depot: drag between the depot and the backpack (tap also moves the whole stack).
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Depot", Vector2(292, 226), "storage")
+		dock = "right"
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["storage", "inv"]: refresh()
+	func _grid(cols: int) -> GridContainer:
+		var g := GridContainer.new()
+		g.columns = cols
+		g.add_theme_constant_override("h_separation", 1)
+		g.add_theme_constant_override("v_separation", 1)
+		body.add_child(g)
+		return g
+	func refresh() -> void:
+		UiKit.clear(body)
+		var st := state().storage
+		var items: Array = st.get("items", [])
+		var cap := int(st.get("slots", 60))
+		text("Depot  %d/%d   (drag or tap to move)" % [items.size(), cap], 8, UiKit.C_ACCENT)
+		var g := _grid(12)
+		for i in maxi(items.size() + 1, mini(cap, 24)):
+			var s2: Dictionary = items[i] if i < items.size() else {}
+			var c := ItemSlot.new(s2, "store", i)
+			c.accepts = func(d): return d["src"] == "inv"
+			c.dropped = func(d): send({"t": Proto.C_STORAGE_DEPOSIT, "inv": int(d["index"]), "count": 0})
+			if not s2.is_empty():
+				c.tapped.connect(func(_c): send({"t": Proto.C_STORAGE_WITHDRAW, "index": i, "count": 0}))
+			g.add_child(c)
+		var inv: Array = state().inv.get("items", [])
+		text("Backpack  %d/%d" % [inv.size(), int(state().inv.get("slots", 30))], 8, UiKit.C_ACCENT)
+		var g2 := _grid(12)
+		for i in int(state().inv.get("slots", 30)):
+			var s3: Dictionary = inv[i] if i < inv.size() else {}
+			var c2 := ItemSlot.new(s3, "inv", i)
+			c2.accepts = func(d): return d["src"] == "store"
+			c2.dropped = func(d): send({"t": Proto.C_STORAGE_WITHDRAW, "index": int(d["index"]), "count": 0})
+			if not s3.is_empty():
+				c2.tapped.connect(func(_c): send({"t": Proto.C_STORAGE_DEPOSIT, "inv": i, "count": 0}))
+			g2.add_child(c2)
+
+# ------------------------------------------------------------------------------ party
+class PartyWindow extends GameWindow:
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Party", Vector2(270, 220), "party")
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["party", "party_list", "self"]: refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var s := state()
+		for inviter in s.pending_invites.keys():
+			var iid := int(inviter)
+			row([UiKit.label("Invite from %s" % s.pending_invites[inviter], 8, UiKit.C_ACCENT),
+				UiKit.button("Accept", func(): send({"t": Proto.C_PARTY_ACCEPT, "id": iid}); s.pending_invites.erase(iid); refresh(), 44, 14),
+				UiKit.button("Decline", func(): send({"t": Proto.C_PARTY_DECLINE, "id": iid}); s.pending_invites.erase(iid); refresh(), 44, 14)])
+		var my_name := str(s.me.get("name", ""))
+		if s.party == null:
+			text("You are not in a party. Invite a nearby player:", 8, UiKit.C_MUTED)
+		else:
+			var p: Dictionary = s.party
+			var leader := str(p.get("leader", "")) == my_name
+			var st := str(p.get("shared_state", "OFF"))
+			text("Leader: %s    Shared XP: %s" % [p.get("leader", ""), st], 8, UiKit.C_ACCENT)
+			for r in p.get("shared_reasons", []):
+				text("  %s — %s" % [r["name"], {"level": "level too low (needs 2/3 of highest)", "distance": "too far from leader (30 tiles)", "inactive": "no recent participation (120 s)", "offline": "offline", "dead": "dead"}.get(str(r["reason"]), r["reason"])], 7, UiKit.C_BAD)
+			if leader:
+				row([UiKit.button("Shared XP: " + ("ON" if p.get("shared_enabled", false) else "OFF"), func(): send({"t": Proto.C_PARTY_SHARED, "on": not p.get("shared_enabled", false)}), 100, 15),
+					UiKit.button("Disband", func(): send({"t": Proto.C_PARTY_DISBAND}), 50, 15)])
+			row([UiKit.button("Leave", func(): send({"t": Proto.C_PARTY_LEAVE}), 50, 15),
+				UiKit.button("Party Analyzer", func(): gc.hud.open_window("analyzer"); gc.hud.windows["analyzer"].party_mode = true, 80, 15)])
+			for m in s.party_list:
+				var mid := int(m.get("id", 0))
+				if str(m.get("name", "")) == my_name: continue
+				var acts: Array = [UiKit.label("%s L%d %s %s" % [m["name"], int(m.get("level", 0)), str(m.get("voc", "")).substr(0, 3), "" if m.get("online", false) else "(off)"], 7)]
+				if mid != 0:
+					acts.append(UiKit.button("Follow", func(): send({"t": Proto.C_FOLLOW, "id": mid}), 36, 13))
+					acts.append(UiKit.button("Heal tgt", func(): gc.set_friendly_target(mid), 40, 13))
+					if leader:
+						acts.append(UiKit.button("Lead", func(): send({"t": Proto.C_PARTY_PASS, "id": mid}), 28, 13))
+						acts.append(UiKit.button("Kick", func(): send({"t": Proto.C_PARTY_KICK, "id": mid}), 28, 13))
+				row(acts)
+		if s.party == null or str(s.party.get("leader", "")) == my_name:
+			for e in s.entities.values():
+				if str(e.get("k", "")) != "p" or int(e["id"]) == s.player_id: continue
+				if s.party != null and int(e.get("pt", 0)) == int(s.party.get("id", -1)): continue
+				var pid := int(e["id"])
+				row([UiKit.label("%s (L%d)" % [e.get("n", ""), int(e.get("lvl", 0))], 8), UiKit.button("Invite", func(): send({"t": Proto.C_PARTY_INVITE, "id": pid}), 44, 14)])
+
+# ------------------------------------------------------------------------------ training dummy
+class TrainingWindow extends GameWindow:
+	var obj_id := 0
+	func _init(p_gc: Node, p_obj: int) -> void:
+		obj_id = p_obj
+		super(p_gc, "Training Dummy", Vector2(220, 150), "training")
+		refresh()
+	func on_state_changed(w: String) -> void:
+		if w in ["inv", "training"]: refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var t := state().training
+		if not t.is_empty():
+			text("Training %s — %d charges left" % [str(t.get("skill", "")).capitalize(), int(t.get("charges", 0))], 8, UiKit.C_ACCENT)
+			row([UiKit.button("Stop", func(): send({"t": Proto.C_TRAIN_STOP}), 60, 16)])
+			text("Moving, casting or attacking also stops training.", 7, UiKit.C_MUTED)
+			return
+		var any := false
+		var items: Array = state().inv.get("items", [])
+		for i in items.size():
+			var d := GameData.get_instance().item(str(items[i]["id"]))
+			if d == null or d.training == null: continue
+			any = true
+			row([UiKit.icon(AssetRegistry.texture("items", d.id), 14), UiKit.label("%s (%d ch.)" % [d.name, int(items[i].get("charges", 0))], 8),
+				UiKit.button("Train", func(): send({"t": Proto.C_TRAIN_START, "obj": obj_id, "inv": i}), 44, 14)])
+		if not any:
+			text("You need a training item. Master Oren (trainer) sells them.", 8, UiKit.C_MUTED)
+
+# ------------------------------------------------------------------------------ offline training
+class OfflineTrainingWindow extends GameWindow:
+	var obj_id := 0
+	func _init(p_gc: Node, p_obj: int) -> void:
+		obj_id = p_obj
+		super(p_gc, "Training Statue", Vector2(220, 170), "offline")
+		refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var mins := int(state().me.get("offline_min", 0))
+		text("Choose a skill and log out. Progress is computed when you return (min. 10 minutes, max. 12 hours). Available: %d:%02d" % [mins / 60, mins % 60], 7)
+		for s in [["sword", "Sword + Shielding"], ["axe", "Axe + Shielding"], ["club", "Club + Shielding"], ["distance", "Distance + Shielding"], ["magic", "Magic Level"], ["shielding", "Shielding"]]:
+			var sid: String = s[0]
+			body.add_child(UiKit.button(s[1], func(): send({"t": Proto.C_OFFLINE_TRAIN, "obj": obj_id, "skill": sid}), 180, 15))
+
+# ------------------------------------------------------------------------------ generic message
+class MessageWindow extends GameWindow:
+	func _init(p_gc: Node, title: String, lines: Array, id := "message") -> void:
+		super(p_gc, title, Vector2(220, 40 + 12 * lines.size()), id)
+		for l in lines:
+			text(str(l), 8)
+		body.add_child(UiKit.button("OK", close, 60, 16))
+
+# ------------------------------------------------------------------------------ player actions
+class PlayerActionsWindow extends GameWindow:
+	func _init(p_gc: Node, e: Dictionary) -> void:
+		super(p_gc, str(e.get("n", "Player")), Vector2(170, 110), "player_actions")
+		var pid := int(e["id"])
+		text("Level %d %s" % [int(e.get("lvl", 0)), str(e.get("voc", "")).capitalize()], 8, UiKit.C_MUTED)
+		body.add_child(UiKit.button("Invite to party", func(): send({"t": Proto.C_PARTY_INVITE, "id": pid}); close(), 150, 15))
+		body.add_child(UiKit.button("Follow", func(): send({"t": Proto.C_FOLLOW, "id": pid}); close(), 150, 15))
+		body.add_child(UiKit.button("Set as heal target", func(): gc.set_friendly_target(pid); close(), 150, 15))

@@ -1,0 +1,32 @@
+{
+  "id": "bridge",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Bridge: vertical brown planks with umber gaps and tan edges (no rails, so wide bridges tile cleanly).",
+  "palette": {
+    "b": "db_brown",
+    "u": "db_umber",
+    "t": "db_tan"
+  },
+  "frames": [
+    [
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utubutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutubutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutubutbbutbb",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutub",
+      "utbbutbbutbbutbb",
+      "utbbutbbutbbutbb"
+    ]
+  ]
+}

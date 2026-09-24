@@ -1,0 +1,33 @@
+{
+  "id": "bone_shard",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'bone' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_ice",
+    "C": "db_steel"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "..AA........AA..",
+      ".ABBA......ABBA.",
+      ".ABBBA....ABBBC.",
+      "..CBBBAAAABBBC..",
+      "...CBBBBBBBBC...",
+      "..ABBBCCCCBBBA..",
+      ".ABBBC....CBBBC.",
+      ".ABBC......CBBC.",
+      "..CC........CC..",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "wood_wall_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Timber wall front: vertical planks between top and sill beams.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "h": "db_brown",
+    "w": "db_umber",
+    "u": "db_plum",
+    "d": "db_night"
+  },
+  "frames": [
+    [
+      "tttttttttttttttt",
+      "hhhhhhhhhhhhhhhh",
+      "uuuuuuuuuuuuuuuu",
+      "hwwuhwwuhwwuhwwu",
+      "hwwuhwwuhwduhuwu",
+      "huwuhwwuhwwuhwwu",
+      "hwwuhwwuhwwuhwdu",
+      "hwwuhwwuhwwuhwwu",
+      "hwduhwwuhwwuhwwu",
+      "hwwuhwwuhuwuhwwu",
+      "hwwuhwwuhwwuhwwu",
+      "hwwuhwwuhwwuhdwu",
+      "hwwuhwwuhwwuhwwu",
+      "hhhhhhhhhhhhhhhh",
+      "uuuuuuuuuuuuuuuu",
+      "dddddddddddddddd"
+    ]
+  ]
+}

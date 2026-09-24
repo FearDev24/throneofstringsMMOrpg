@@ -1,0 +1,72 @@
+{
+  "id": "wolf",
+  "category": "monsters",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Anchor-style wolf: pricked ears, bright yellow eye, pale muzzle/chest, raised bushy tail; grey-mauve fur ramp.",
+  "palette": {
+    ".": "transparent",
+    "w": "grey_hi",
+    "f": "db_mauve",
+    "F": "db_stone",
+    "y": "gold_hi",
+    "k": "outline",
+    "D": "db_charcoal"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".........f.f....",
+      ".........FfFf...",
+      "..f......ffff...",
+      ".fF......fyfwwk.",
+      ".fF.ffffffffwww.",
+      "..fFfffffffFw...",
+      "...FfffffffFw...",
+      "...DFFFFFFFFw...",
+      "...FF.....FF....",
+      "...Ff.....fF....",
+      "...Ff.....fF....",
+      "...DD.....DD....",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      ".........f.f....",
+      ".........FfFf...",
+      "..f......ffff...",
+      ".fF......fyfwwk.",
+      ".fF.ffffffffwww.",
+      "..fFfffffffFw...",
+      "...FfffffffFw...",
+      "...DFFFFFFFFw...",
+      "...FF.....FF....",
+      "..Ff.......fF...",
+      "..Ff.......fF...",
+      ".DD.........DD..",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      ".........f.f....",
+      ".........FfFf...",
+      "..f......ffff...",
+      ".fF......fyfwwk.",
+      ".fF.ffffffffwww.",
+      "..fFfffffffFw...",
+      "...FfffffffFw...",
+      "...DFFFFFFFFw...",
+      "...FF.....FF....",
+      "....Ff...fF.....",
+      "....Ff...fF.....",
+      "....DD...DD.....",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "prayer_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'rod' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_ice",
+    "H": "db_cyan"
+  },
+  "frames": [
+    [
+      "................",
+      "..........GG....",
+      ".........GHHG...",
+      "........ZGHHZ...",
+      "........ZYZZ....",
+      ".........WZ.....",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WEF..........",
+      "...ZZ...........",
+      "...ZY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

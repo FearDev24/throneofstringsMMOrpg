@@ -1,0 +1,37 @@
+{
+  "id": "grass_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Grass variant: a single tiny yellow bud.",
+  "palette": {
+    "o": "db_olive",
+    "m": "db_moss",
+    "g": "db_green",
+    "d": "db_darkolive",
+    "r": "db_rose",
+    "y": "db_yellow",
+    "w": "db_white",
+    "p": "db_pink"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "odooooooodooodoo",
+      "oooooooooooooodo",
+      "odoooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooomooooo",
+      "oooooooooomooooo",
+      "oooooooooooooooo",
+      "ooooooyooooodooo",
+      "oooooooooooooooo",
+      "oooooomooooooodo",
+      "oooooomooooooooo",
+      "oooooooooooooodo",
+      "oooooooooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

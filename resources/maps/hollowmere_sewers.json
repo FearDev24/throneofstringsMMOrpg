@@ -1,0 +1,105 @@
+{
+  "id": "hollowmere_sewers",
+  "name": "Hollowmere Sewers",
+  "area_type": "cave",
+  "width": 44,
+  "height": 26,
+  "spawn_point": [
+    5,
+    4
+  ],
+  "ambient": [
+    0.7,
+    0.72,
+    0.66
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        3,
+        3
+      ],
+      "to_map": "town",
+      "to_pos": [
+        21,
+        34
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "sw_rats_a",
+      "monster": "rat",
+      "center": [
+        20,
+        3
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 25
+    },
+    {
+      "id": "sw_rats_b",
+      "monster": "rat",
+      "center": [
+        21,
+        12
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 25
+    },
+    {
+      "id": "sw_rats_c",
+      "monster": "rat",
+      "center": [
+        30,
+        21
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 25
+    },
+    {
+      "id": "sw_rats_d",
+      "monster": "rat",
+      "center": [
+        39,
+        12
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 25
+    }
+  ],
+  "rows": [
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuuuuuvbvvvvvvvvvvvbvvvvvvvvvbvvvvvvuuuuuDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuvuuDDDuuuuuuuuuuuuuuuuuuuuuuuDDDDuuvuuDD",
+    "DDuuvuuDDDuuuuuuuuuuuuuuuuuuuuuuuDDDDuuvuuDD",
+    "DDuubuuDDDuuuuuuuuuuubuuuuuuuuuuuDDDDuubuuDD",
+    "DDuuvuuDDDuuuuuuuuuuuuuuuuuuuuuuuDDDDuuvuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuvuuDDDDDDDDDDDuuuvuuuDDDDDDDDDDDDuuvuuDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuuuuuvvvvvbvvvvvvvvvvvvvbvvvvvvvvvbuuuuuDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "dungeon_floor_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dungeon flagstones: flat mauve slabs, stone joints, a few slate scuffs (low contrast).",
+  "palette": {
+    "m": "db_mauve",
+    "j": "db_stone",
+    "s": "db_slate"
+  },
+  "frames": [
+    [
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmssmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "jjjjjjjjjjjjjjjj",
+      "mmmmmmmjmmmmmssj",
+      "mmmmmmmjssmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

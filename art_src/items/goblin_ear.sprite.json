@@ -1,0 +1,33 @@
+{
+  "id": "goblin_ear",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'ear' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_lime",
+    "M": "db_green",
+    "N": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      ".........LL.....",
+      "........LMML....",
+      ".......LMMMN....",
+      "......LMMNMN....",
+      ".....LMMNMMN....",
+      "....LMMNMMN.....",
+      "....LMMMMN......",
+      "...LMMMMN.......",
+      "...LMMNN........",
+      "....NN..........",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

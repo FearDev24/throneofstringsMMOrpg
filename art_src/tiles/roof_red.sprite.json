@@ -1,0 +1,36 @@
+{
+  "id": "roof_red",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "House roof body (red).",
+  "palette": {
+    ".": "transparent",
+    "w": "db_tan",
+    "h": "db_orange",
+    "m": "db_brown",
+    "l": "db_umber",
+    "d": "db_plum",
+    "k": "db_night"
+  },
+  "frames": [
+    [
+      "dhhmdhhmdhhmdhhm",
+      "dmmmdmmmdmmmdmmm",
+      "dmmmdmmmdmmmdmmm",
+      "llllllllllllllll",
+      "hmdhhmdhhmdhhmdh",
+      "mmdmmmdmmmdmmmdm",
+      "mmdmmmdmmmdmmmdm",
+      "llllllllllllllll",
+      "dhhmdhhmdhhmdhhm",
+      "dmmmdmmmdmmmdmmm",
+      "dmmmdmmmdmmmdmmm",
+      "llllllllllllllll",
+      "hmdhhmdhhmdhhmdh",
+      "mmdmmmdmmmdmmmdm",
+      "mmdmmmdmmmdmmmdm",
+      "llllllllllllllll"
+    ]
+  ]
+}

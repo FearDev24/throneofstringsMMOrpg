@@ -1,0 +1,37 @@
+{
+  "id": "training_wand",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'wand' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_tan",
+    "Z": "db_brown",
+    "G": "db_ice",
+    "H": "db_sky"
+  },
+  "frames": [
+    [
+      "................",
+      "...........G....",
+      "..........GHG...",
+      ".........GHHHG..",
+      "..........HHG...",
+      ".........ZYH....",
+      "........ZYZ.....",
+      ".......WEZ......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WEF..........",
+      "...EF...........",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

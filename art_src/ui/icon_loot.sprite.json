@@ -1,0 +1,35 @@
+{
+  "id": "icon_loot",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "b": "db_brown",
+    "u": "db_umber",
+    "y": "db_yellow",
+    "Y": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "......bbbb......",
+      ".....b.tt.b.....",
+      "......buub......",
+      ".....bbttbb.....",
+      "....btttttbb....",
+      "...bttttttbub...",
+      "...btttyytbub...",
+      "..bttttyYttbub..",
+      "..btttttttttub..",
+      "..bttttttttbub..",
+      "..bbtttttttbub..",
+      "...bbbbbbbbuu...",
+      "....uuuuuuuu....",
+      "................",
+      "................"
+    ]
+  ]
+}

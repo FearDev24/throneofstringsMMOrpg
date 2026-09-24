@@ -1,0 +1,9 @@
+{
+  "dummy_tries_per_tick": 1.0,
+  "dummy_magic_mana_per_tick": 12.0,
+  "offline_min_minutes": 10,
+  "offline_max_minutes": 720,
+  "offline_ticks_per_minute": 30.0,
+  "offline_counter_regen_per_minute": 1.0,
+  "offline_allowed_skills": ["sword", "axe", "club", "distance", "magic", "shielding"]
+}

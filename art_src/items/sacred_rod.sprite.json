@@ -1,0 +1,37 @@
+{
+  "id": "sacred_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'rod' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_lime",
+    "H": "db_green"
+  },
+  "frames": [
+    [
+      "................",
+      "..........GG....",
+      ".........GHHG...",
+      "........ZGHHZ...",
+      "........ZYZZ....",
+      ".........WZ.....",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WEF..........",
+      "...ZZ...........",
+      "...ZY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

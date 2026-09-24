@@ -1,0 +1,20 @@
+{
+  "max_members": 8,
+  "invite_timeout_ms": 60000,
+  "shared_max_distance_tiles": 30,
+  "shared_max_floor_diff": 1,
+  "shared_level_ratio_num": 2,
+  "shared_level_ratio_den": 3,
+  "shared_contribution_window_ms": 120000,
+  "shared_xp_min_monster_xp": 20,
+  "shared_bonus_1_vocation": 1.2,
+  "shared_bonus_2_vocations": 1.3,
+  "shared_bonus_3_vocations": 1.6,
+  "shared_bonus_4_plus_vocations": 2.0,
+  "shared_requires_leader_not_battle_locked": true,
+  "evaluate_interval_ms": 1000,
+  "offline_member_timeout_ms": 300000,
+  "follow_max_distance": 30,
+  "follow_path_fail_ms": 4000,
+  "follow_keep_distance": 1
+}

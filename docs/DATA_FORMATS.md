@@ -1,0 +1,51 @@
+# Throne of Strings — Data Formats
+
+All content is JSON under `resources/`. `GameData` loads it into typed classes
+(`shared/definitions/definitions.gd`, `configs.gd`). `GameData.validate()` checks every
+cross-reference; the server refuses to start on errors and `tests/unit/test_data.gd` fails.
+**Adding content = editing JSON (+ optional art).** JSON numbers are floats; code converts.
+
+| File | Definition | Key fields |
+|---|---|---|
+| `tiles.json` | TileDefinition | id, symbol (map char), walkable, pz, blocks_projectile, color (placeholder), autoface (walls: client draws `<id>_face` where the tile below is not a wall), vertical_art (client draws `<id>_vert` on north-south runs), border (terrain blend priority), ground/decor (big y-sorted sprite over a ground tile), art (texture override), height_px (front-row walls rise above their tile for depth), floor_anim (walkable animated floor effect, e.g. `portal_anim`), ground `"auto"` = the most common walkable neighbour |
+| `skills.json` | SkillDefinition | id, name, kind, base_tries, base_level, start_level |
+| `vocations.json` | VocationDefinition | base/per-level hp & mana, regen, `skill_rates` (1.1 fast … 3.0 very slow), weapon_categories, can_use_shield, spells, start_equipment, start_items, offline_efficiency, offline_shielding_share |
+| `items.json` | ItemDefinition (+ WeaponDefinition, ArmorDefinition, TrainingItemDefinition) | type, stackable, max_stack, **price** (buy from NPC = supply cost), **value** (NPC pays = loot value), level_req, vocations, `weapon {category, attack, range_tiles, element, two_handed, ammo_type, mana_cost, damage}`, `armor {slot, armor, defense}`, `consumable {heal_hp, heal_mana}`, `ammo {type, attack}`, `training {training_skill, charges, training_power, tick_interval_ms, range_tiles}` |
+| `monsters.json` | MonsterDefinition | sprite, size (16/32), hp, xp, step_ms, attack [min,max], attack_range, attack_interval_ms, defense, armor, resistances {element: fraction}, aggro_radius, leash_radius, loot_table, abilities [{type:"aoe", radius, damage, interval_ms}], is_boss |
+| `loot_tables.json` | LootTableDefinition | gold [min,max], gold_chance, entries [{item, chance, min, max}] |
+| `spells.json` | SpellDefinition | name, short, **words** (incantation), vocations, level_req, mana, cooldown_ms, group (attack/heal/support), group_cooldown_ms, type (target_damage, wave, front, beam, circle, self_heal, target_heal, party_heal, heal_over_time, buff, party_buff, taunt, conjure), range_tiles, radius (circle/taunt/party), widths (wave/front: tiles wide per step), length (beam), tick_ms + duration_ms (heal_over_time), conjure {item, count}, element (physical, fire, ice, energy, earth, holy, death), formula (magic/weapon), base, level_factor, skill_factor, buff {stat, amount, duration_ms}. Buff stats: speed, damage_taken_pct, weapon_damage_pct, distance_damage_pct, mana_shield, melee_skill, shielding_skill, magic_skill, hp_regen. A vocation's spell list is derived from `vocations` when its `spells` is empty. |
+| `quests.json` | QuestDefinition | giver (npc id), level_req, objectives [{type: kill/collect/reach, …}], rewards {xp, gold, items}, repeatable |
+| `npcs.json` | NpcDefinition | greeting, topics {keyword: text}, sells [item ids], buys [item ids], quests, talk_range |
+| `config_combat.json` | CombatConfig | attack interval, damage factors, rolls, battle lock, PZ/loot/corpse timers, respawn block radius, inventory/storage slots, XP curve |
+| `config_stamina.json` | StaminaConfig | thresholds, multipliers, regen rates |
+| `config_party.json` | PartyConfig | Shared XP rules and bonuses, invites, follow |
+| `config_training.json` | TrainingConfig | dummy tries/mana per tick, offline min/max minutes, ticks per minute, counter regen |
+| `config_character.json` | CharacterDefinition | name rules, start map, start gold, home map |
+| `server_config.json` | ServerConfig | port, tick, data dir, dev mode, admin accounts, iterations, autosave, rate limits, backups |
+| `sprites.json` | (client) | animation timing per sprite: frame_ms, idle_frames, walk_frames |
+
+## Maps (`resources/maps/<id>.json`)
+```json
+{ "id": "greenwood", "name": "Greenwood", "area_type": "hunt", "width": 96, "height": 64,
+  "spawn_point": [4, 31],
+  "rows": ["TTTT...", "..."],                         // one char per tile, see tiles.json symbols
+  "npcs": [{"def": "merchant", "pos": [30, 11]}],
+  "objects": [{"type": "training_dummy", "pos": [13, 27]}],   // training_dummy | training_statue | depot
+  "teleports": [{"pos": [2, 31], "to_map": "town", "to_pos": [59, 21]}],
+  "spawns": [{"id": "gw_rats_a", "monster": "rat", "center": [16, 18], "radius": 4, "count": 4, "respawn_seconds": 30}],
+  "roofs": [{"x": 12, "y": 9, "w": 11, "h": 7, "style": "slate"}],   // client: red | slate | thatch; hidden while inside
+  "decor": [{"sprite": "fountain", "x": 28, "y": 23, "w": 5, "h": 4}] }  // client: big sprite (assets/objects) centered on its footprint
+```
+Town architecture: `B` battlement (solid, arrows pass), `k` rampart walkway, `H` stairs, `o` fountain base,
+`g` sewer grate / `L` ladder (teleports), `u`/`v` sewer floor/water. `tools/art/town_layout.py` builds the
+Hollowmere ramparts, gates, fountain, roofs and the sewers map. `tests/unit/test_town.gd` checks that
+ramparts can only be reached by stairs.
+Area types: town, hunt, cave, dungeon, boss. PZ comes from tile flags (`_ + = S`).
+`tools/build_maps.gd` generated the initial maps; editing the JSON directly is fine.
+
+## Persistence documents (server data dir)
+`accounts/<account>.json`: name, password {algo, iterations, salt, hash}, created_at, characters.
+`characters/<name>.json`: name, account, vocation, level, xp, hp, mana, skills {id: {level, tries}},
+inventory, equipment, gold, storage, quests, map, x, y, stamina_minutes,
+offline_training {skill, started_at, minutes_available, counter_updated_at}, last_logout_at,
+created_at, deaths, fight_mode, version.

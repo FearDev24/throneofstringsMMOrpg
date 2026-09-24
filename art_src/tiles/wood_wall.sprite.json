@@ -1,0 +1,35 @@
+{
+  "id": "wood_wall",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Timber wall seen from above (beams). Front: wood_wall_face.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "h": "db_brown",
+    "w": "db_umber",
+    "u": "db_plum",
+    "d": "db_night"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhh",
+      "wwwdwuwwwwwwuwww",
+      "wwwwwuwwdwdwuwww",
+      "wwwwwuwwwddwuwww",
+      "wwwwwuwdwwwwuwww",
+      "wwwwwuwwwwwwuwww",
+      "wdwdwuwdwwwwuwww",
+      "uuuuuuuuuuuuuuuu",
+      "hhhhhhhhhhhhhhhh",
+      "wwwwduwdwddwuwww",
+      "wwwdwuwwwwwwudww",
+      "dwwwwuwwwdwwuwww",
+      "ddwwduddddwwuwww",
+      "dwwwwuwdwdwwudwd",
+      "dwdwwuwwwwwdudww",
+      "uuuuuuuuuuuuuuuu"
+    ]
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "grass_dark",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Darker grass patches (',' in maps): same base, more dark specks, no light tips -> no blocky patches.",
+  "palette": {
+    "o": "db_olive",
+    "m": "db_moss",
+    "g": "db_green",
+    "d": "db_darkolive",
+    "r": "db_rose",
+    "y": "db_yellow",
+    "w": "db_white",
+    "p": "db_pink"
+  },
+  "frames": [
+    [
+      "ooodoooodooooooo",
+      "oooooooooooooood",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "ooooooooooodoooo",
+      "oooooooooooooooo",
+      "oomoododoooooooo",
+      "ooomoooooooodooo",
+      "ooomdoooooodoooo",
+      "oooooooooooooooo",
+      "oooooooooooodooo",
+      "oooooooooooooooo",
+      "oomoooooooooomoo",
+      "oomooodooodoomdo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

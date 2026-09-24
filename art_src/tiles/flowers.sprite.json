@@ -1,0 +1,37 @@
+{
+  "id": "flowers",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Grass with small rose flowers (yellow centre).",
+  "palette": {
+    "o": "db_olive",
+    "m": "db_moss",
+    "g": "db_green",
+    "d": "db_darkolive",
+    "r": "db_rose",
+    "y": "db_yellow",
+    "w": "db_white",
+    "p": "db_pink"
+  },
+  "frames": [
+    [
+      "oooooooodooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "ooodooodgooooooo",
+      "oooodoooomoooooo",
+      "omooooooomdooooo",
+      "omdroorooooooood",
+      "ooryrryroooooooo",
+      "oooroorooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

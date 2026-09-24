@@ -1,0 +1,138 @@
+class_name Screens
+extends RefCounted
+## Pre-game screens: login/register and character select/create.
+
+class LoginScreen extends PanelContainer:
+	var gc: Node
+	var host: LineEdit
+	var port: LineEdit
+	var account: LineEdit
+	var password: LineEdit
+	var status: Label
+	func _init(p_gc: Node) -> void:
+		gc = p_gc
+		custom_minimum_size = Vector2(240, 0)
+		var v := VBoxContainer.new()
+		add_child(v)
+		var title := UiKit.label(Fe4rConst.GAME_NAME, 24, Color(0.9, 0.2, 0.2))
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(title)
+		var sub := UiKit.label("top-down MMORPG", 8, UiKit.C_MUTED)
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(sub)
+		var cfg: Dictionary = gc.default_login()
+		host = _field(v, "Server", str(cfg.get("host", "127.0.0.1")))
+		port = _field(v, "Port", str(cfg.get("port", Fe4rConst.DEFAULT_PORT)))
+		account = _field(v, "Account", str(cfg.get("account", "")))
+		password = _field(v, "Password", "")
+		password.secret = true
+		password.text_submitted.connect(func(_t): _go(false))
+		v.add_child(UiKit.hbox([UiKit.button("Login", func(): _go(false), 110, 20), UiKit.button("Register", func(): _go(true), 110, 20)]))
+		status = UiKit.label("", 8, UiKit.C_BAD)
+		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		status.custom_minimum_size.x = 230
+		v.add_child(status)
+	func _field(parent: Control, label: String, value: String) -> LineEdit:
+		var h := HBoxContainer.new()
+		var l := UiKit.label(label, 8, UiKit.C_MUTED)
+		l.custom_minimum_size.x = 50
+		h.add_child(l)
+		var e := LineEdit.new()
+		e.text = value
+		e.custom_minimum_size = Vector2(170, 16)
+		e.add_theme_font_size_override("font_size", 9)
+		h.add_child(e)
+		parent.add_child(h)
+		return e
+	func apply_defaults(d: Dictionary) -> void:
+		host.text = str(d.get("host", host.text))
+		port.text = str(d.get("port", port.text))
+
+	func _go(register: bool) -> void:
+		if account.text.strip_edges() == "" or password.text == "":
+			set_status("Enter account and password.")
+			return
+		set_status("Connecting...", false)
+		gc.start_session(host.text.strip_edges(), int(port.text), account.text.strip_edges(), password.text, register)
+	func set_status(t: String, err := true) -> void:
+		status.text = t
+		status.add_theme_color_override("font_color", UiKit.C_BAD if err else UiKit.C_MUTED)
+
+class CharacterScreen extends PanelContainer:
+	var gc: Node
+	var list_box: VBoxContainer
+	var name_edit: LineEdit
+	var voc := "warrior"
+	var voc_btns := {}
+	var voc_desc: Label
+	var status: Label
+	func _init(p_gc: Node) -> void:
+		gc = p_gc
+		custom_minimum_size = Vector2(420, 250)
+		var h := HBoxContainer.new()
+		add_child(h)
+		var left := VBoxContainer.new()
+		left.custom_minimum_size.x = 180
+		h.add_child(left)
+		left.add_child(UiKit.label("Your characters", 10, UiKit.C_ACCENT))
+		list_box = VBoxContainer.new()
+		left.add_child(list_box)
+		left.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
+		var right := VBoxContainer.new()
+		right.custom_minimum_size.x = 230
+		h.add_child(right)
+		right.add_child(UiKit.label("Create character", 10, UiKit.C_ACCENT))
+		name_edit = LineEdit.new()
+		name_edit.placeholder_text = "Name"
+		name_edit.max_length = 16
+		name_edit.custom_minimum_size = Vector2(200, 16)
+		right.add_child(name_edit)
+		var vb := HBoxContainer.new()
+		right.add_child(vb)
+		for v in gc.state.vocations:
+			var vid := str(v["id"])
+			var b := Button.new()
+			b.focus_mode = Control.FOCUS_NONE
+			b.custom_minimum_size = Vector2(50, 38)
+			b.icon = UiKit.frame_tex("characters", vid)
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			b.text = str(v["name"])
+			b.add_theme_font_size_override("font_size", 7)
+			b.pressed.connect(func(): _pick(vid))
+			vb.add_child(b)
+			voc_btns[vid] = b
+		voc_desc = UiKit.label("", 7, UiKit.C_MUTED)
+		voc_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		voc_desc.custom_minimum_size = Vector2(220, 36)
+		right.add_child(voc_desc)
+		right.add_child(UiKit.button("Create", _create, 80, 18))
+		status = UiKit.label("", 8, UiKit.C_BAD)
+		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		status.custom_minimum_size.x = 220
+		right.add_child(status)
+		_pick("warrior")
+		refresh()
+	func _pick(v: String) -> void:
+		voc = v
+		for k in voc_btns:
+			voc_btns[k].modulate = Color(1, 0.85, 0.5) if k == v else Color(0.7, 0.7, 0.7)
+		for d in gc.state.vocations:
+			if str(d["id"]) == v:
+				voc_desc.text = str(d.get("description", ""))
+	func _create() -> void:
+		gc.send({"t": Proto.C_CREATE_CHAR, "name": name_edit.text.strip_edges(), "vocation": voc})
+	func refresh() -> void:
+		UiKit.clear(list_box)
+		if gc.state.characters.is_empty():
+			list_box.add_child(UiKit.label("No characters yet.", 8, UiKit.C_MUTED))
+		for c in gc.state.characters:
+			var n := str(c["name"])
+			var b := UiKit.button("%s  L%d %s" % [n, int(c.get("level", 1)), str(c.get("vocation", "")).capitalize()], func(): gc.enter_world(n), 170, 20)
+			b.icon = UiKit.frame_tex("characters", str(c.get("vocation", "")))
+			b.expand_icon = false
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			list_box.add_child(b)
+	func set_status(t: String) -> void:
+		status.text = t

@@ -1,0 +1,33 @@
+{
+  "id": "shrine",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Safe shrine: steel slab with a cyan ring and gold rune (protection zone marker).",
+  "palette": {
+    "s": "db_steel",
+    "m": "db_mauve",
+    "c": "db_cyan",
+    "y": "db_yellow"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mssssssssssssssm",
+      "mssssssssssssssm",
+      "mssssccccccssssm",
+      "msssccssssccsssm",
+      "mssccssyyssccssm",
+      "msscsssssssscssm",
+      "msscsysyysyscssm",
+      "msscsysyysyscssm",
+      "msscsssssssscssm",
+      "mssccssyyssccssm",
+      "msssccssssccsssm",
+      "mssssccccccssssm",
+      "mssssssssssssssm",
+      "mssssssssssssssm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

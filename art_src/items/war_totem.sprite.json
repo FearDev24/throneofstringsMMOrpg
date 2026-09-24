@@ -1,0 +1,38 @@
+{
+  "id": "war_totem",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'totem' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "K": "db_crimson",
+    "L": "db_rose",
+    "M": "db_crimson",
+    "N": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      ".....ZYYYZ......",
+      "....ZWEEEWZ.....",
+      "....ZEKEKEZ.....",
+      "....ZEEEEEZ.....",
+      "....ZEKKKEZ.....",
+      ".....ZEEEZ......",
+      "....LZWEWZN.....",
+      "...LMZEEEZMN....",
+      "....NZWEWZN.....",
+      ".....ZEEEZ......",
+      ".....ZEEEZ......",
+      "......ZZZ.......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

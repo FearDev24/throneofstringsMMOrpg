@@ -1,0 +1,33 @@
+{
+  "id": "sewer_water",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Murky sewer channel water.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_teal",
+    "m": "db_charcoal",
+    "l": "db_night"
+  },
+  "frames": [
+    [
+      "lmmmlmmmmlmmhllm",
+      "lmmmlmmmhmmmmmmm",
+      "mmmmmmmlmmmmlmmm",
+      "mmmmllmllmmlmlmm",
+      "mmllmmllmlmmmlmm",
+      "hhlhlmmmhhhhmmlh",
+      "mmmmmmmmmmmmlmmm",
+      "llllmlmlmmmlmmml",
+      "mmmmlmmmmlmllmmm",
+      "lmhmmmmmmmhmmmll",
+      "llmhmmmhmmmmmmmm",
+      "mmhhhhmlmhmlhhhh",
+      "lmhmmlmmmmhmmhmm",
+      "llmmmmmmmmmmllmm",
+      "lmmmmlmmmmlhmmmm",
+      "mmlmmlmhmmmhmmmm"
+    ]
+  ]
+}

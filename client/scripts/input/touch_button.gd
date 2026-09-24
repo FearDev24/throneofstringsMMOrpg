@@ -1,0 +1,78 @@
+class_name TouchButton
+extends Control
+## Multi-touch action button (works while the joystick is held). Shows an icon or
+## label, a cooldown sweep and an optional count badge.
+
+signal pressed
+
+var text := ""
+var icon: Texture2D = null
+var tint := Color(0.95, 0.72, 0.3)
+var is_round := true
+var cooldown_frac := 0.0      # 1 = just used, 0 = ready
+var badge := ""
+var active := false           # highlighted state (e.g. Chase on)
+var disabled := false
+var _down := false
+
+func _init(p_text := "", p_size := 28, p_round := true) -> void:
+	text = p_text
+	is_round = p_round
+	custom_minimum_size = Vector2(p_size, p_size)
+	size = custom_minimum_size
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_down = true
+			if not disabled:
+				pressed.emit()
+		else:
+			_down = false
+		queue_redraw()
+		accept_event()
+
+func set_cooldown(frac: float) -> void:
+	if absf(frac - cooldown_frac) > 0.01:
+		cooldown_frac = clampf(frac, 0.0, 1.0)
+		queue_redraw()
+
+var empty := false             # empty slot (spell bar): drawn faint
+
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	var c := size * 0.5
+	var rad := minf(size.x, size.y) * 0.5
+	var a := 0.45 if empty else 1.0
+	var bg := Color(0.07, 0.06, 0.09, 0.78 * a) if not _down else Color(0.22, 0.16, 0.1, 0.9)
+	var ring := tint if (active or _down) else tint.darkened(0.35)
+	if disabled:
+		ring = Color(0.35, 0.35, 0.38)
+	if is_round:
+		var sz := int(minf(size.x, size.y))
+		var accent := Color(0.35, 0.35, 0.38) if disabled else (tint.lightened(0.2) if active else tint)
+		draw_texture(UiArt.button(sz, accent, _down, empty), (size - Vector2(sz, sz)) * 0.5)
+	else:
+		UiKit.draw_frame(self, r, bg)
+	if icon:
+		var isz := minf(24.0, floorf(rad * 1.25 / 8.0) * 8.0) if not empty else 12.0
+		isz = maxf(isz, 12.0)
+		var mod := Color(1, 1, 1, 0.45) if disabled else Color.WHITE
+		var ic := c - Vector2(isz, isz) * 0.5 - Vector2(0, 2 if text != "" and size.y >= 30 else 0)
+		draw_texture_rect(icon, Rect2(ic.round(), Vector2(isz, isz)), false, mod)
+	var f := ThemeDB.fallback_font
+	if text != "":
+		var fs := (8 if text.length() <= 4 else 7) if icon == null else 6
+		var ty := c.y + fs * 0.35 if icon == null else size.y - 3
+		var col := Color(1, 1, 1, 0.95 * a) if not disabled else Color(0.6, 0.6, 0.6)
+		draw_string_outline(f, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, 2, Color(0, 0, 0, 0.85 * a))
+		draw_string(f, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, col)
+	if cooldown_frac > 0.0:
+		if is_round:
+			draw_arc(c, rad * 0.5, -PI / 2, -PI / 2 + TAU * cooldown_frac, 24, Color(0, 0, 0, 0.6), rad)
+		else:
+			draw_rect(Rect2(0, size.y * (1.0 - cooldown_frac), size.x, size.y * cooldown_frac), Color(0, 0, 0, 0.6))
+	if badge != "":
+		draw_string_outline(f, Vector2(0, 8), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, 7, 2, Color(0, 0, 0))
+		draw_string(f, Vector2(0, 8), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, 7, Color(1, 1, 0.8))

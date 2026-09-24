@@ -1,0 +1,62 @@
+# Throne of Strings — Testing
+
+Every check below exercises real code paths. No mocks of game rules; the only substitutes are
+an in-memory persistence backend and a controllable clock in unit tests.
+
+## 1. Unit tests (in-process server, fake clock) — `tests/unit/`
+```powershell
+.\tools\run_tests.ps1              # all      .\tools\run_tests.ps1 -Filter party
+```
+The full `GameServer` (all services) runs with `tests/test_world.gd`: in-memory persistence,
+fixed RNG seed, manual `tick(now_ms)` in 50 ms steps, fake sessions that capture every outgoing
+message. Intents are sent through the real router (`handle_message`), exactly like the network.
+
+| File | Covers |
+|---|---|
+| test_data | data cross-references, content minimums, XP curve, BFS map connectivity (spawns, NPCs, objects, teleports reachable) |
+| test_smoke | server boot, initial spawns, player enters |
+| test_combat | target validation, PZ, auto-attack rounds by interval, Stand does not chase, Chase reaches, manual input overrides chase, server range + ammo consumption, kill → corpse/XP/skill/loot, loot owner window, monster chase, monsters stay out of PZ, respawn blocked near player and resumes, respawn timer, potions + supply tracking, analyzer math, player death, spells (damage/cooldown/mana/magic level/vocation), AoE, heal counts as party contribution |
+| test_spells | every vocation has a kit with unique words, wave cone shape, beam blocked by trees + turns to target, cast by words + heal by name, level-locked words, heal over time, mana ward, Iron Bastion −35 %, taunt radius, conjure arrows, haste, Rally party buff, default spell bar |
+| test_progression | exponential skill curve, vocation rates, correct skill trains / wrong one does not, no tries for invalid targets, magic level only from spent mana, shielding from blocking, dummy charges/ticks, cancel on move/spell, charges exhausted, offline rules (<10 min, 12 h cap, counter), full offline cycle, invalid offline requests, stamina multipliers/regen/drain, level-up vitals |
+| test_party | invite/accept/decline/leave/kick/pass/disband, leader succession, party channel, 2/3 level rule (exact = valid, below = invalid), 30 vs 31 tiles, 120 s contribution window + automatic reactivation, battle-locked leader cannot enable, vocation bonuses, equal split + individual stamina, bonus threshold, shared kill to all members, damage-based XP without shared, follow (party only, manual cancel, map change), party list payload |
+| test_rpg | stacking/capacity, training charges, equipment rules (vocation, level, two-handed, ammo merge), shop buy/sell validation incl. range, NPC dialog, kill/collect/reach quests, depot storage, boss loot |
+| test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
+
+## 2. End-to-end integration (real processes, real network) — `tests/integration/`
+```powershell
+.\tools\run_integration.ps1                      # ~6 min
+.\tools\run_integration.ps1 -External 127.0.0.1:7878
+```
+Starts the **real server executable** as a separate OS process (ENet/UDP, JSON files on disk),
+then two headless clients built from the real `ClientNet` + `ClientState` play the master spec's
+vertical slice: register, create characters with vocations, enter the city, move (verified from
+the other client's view), talk to an NPC, buy supplies, equip, accept a quest, enter a hunt,
+battle-list data, Stand/Chase, target, auto-attack rounds, spells, monster chase, damage taken,
+potions, kills, XP, skill progress, corpse, quick loot, Hunt Analyzer (XP/h, supplies, balance),
+respawn of a zone monster, quest completion, selling loot, depot storage, training dummy
+(charges, skill, cancellation), offline training → logout → login → server-computed progress,
+second client, party invite/accept/list, Shared XP enable → ACTIVE → **equal split verified**,
+follow, Party Hunt Analyzer, cave, dungeon, 32×32 boss fight and loot, disconnect-while-in-battle
++ reconnection, logout after battle lock, **server process restart** and persistence of level,
+skills, gold, inventory and quests.
+
+Admin chat commands are used only for travel and levelling speed-ups; every result (damage,
+XP, loot, skills, state) comes from the server and is observed by the clients.
+
+## 3. Visual / device checks
+- Real client window against the real server, with screenshots saved by the client itself:
+  `godot --path . -- --client --port=7878 --auto=acc:pw:Name:mage --register --shot=out.png@5,quit@6`
+- Scripted UI sessions: `--say="line@sec|line@sec"` sends chat lines at set times, including admin
+  commands and spell words. Lines starting with `!` are dev actions:
+  - `!inventory`, `!spellbook`: toggle a window;
+  - `!target`: target the nearest monster;
+  - `!tap x,y`: click at a point;
+  - `!drag x1,y1>x2,y2`: a real mouse drag through Godot's input pipeline, which moves the OS cursor.
+  All coordinates are window pixels, the same as in the `--shot` screenshots.
+  Example: `--say="!inventory@3|!drag 346,238>640,318@4" --shot=a.png@5,quit@6`.
+- Android: debug APK in the emulator with `dev_autologin.cfg` (see docs/ANDROID_BUILD.md) and
+  `adb exec-out screencap`.
+
+## 4. Tools
+- `tools/check_scripts.gd`: compiles every script (catches parse errors in files tests do not load).
+- `tools/asset_report.gd`: regenerates docs/ASSET_TODO.md.

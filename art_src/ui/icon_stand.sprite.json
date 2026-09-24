@@ -1,0 +1,35 @@
+{
+  "id": "icon_stand",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "B": "db_steel",
+    "A": "db_white",
+    "C": "db_mauve",
+    "L": "db_blue",
+    "M": "db_sky"
+  },
+  "frames": [
+    [
+      "................",
+      "...BBBBBBBBBB...",
+      "...BAAAAAAAAC...",
+      "...BAMMMMMMAC...",
+      "...BAMLLLLMAC...",
+      "...BAMLLLLMAC...",
+      "...BAMMMMMMAC...",
+      "...BAAAAAAAAC...",
+      "....BAAAAAAC....",
+      "....BAAMMAAC....",
+      ".....BAAAAC.....",
+      "......BAAC......",
+      ".......BC.......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

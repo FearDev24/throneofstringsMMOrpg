@@ -1,0 +1,33 @@
+{
+  "id": "leather_helmet",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'helmet_cap' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_tan",
+    "M": "db_brown",
+    "N": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......LLLL......",
+      "....LLMMMMNN....",
+      "...LMMMMMMMMN...",
+      "...LMMMMMMMMN...",
+      "...LMMNNNNMMN...",
+      "..LLMN....NMNN..",
+      "..LMMN....NMMN..",
+      "...NN......NN...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

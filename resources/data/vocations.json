@@ -1,0 +1,172 @@
+{
+  "_rate_tiers": "fast=1.1  medium=1.4  slow=2.0  very_slow=3.0 (multiplier per skill level on required tries)",
+  "vocations": [
+    {
+      "id": "warrior",
+      "name": "Warrior",
+      "sprite": "warrior",
+      "description": "Frontline melee fighter. High HP and defense; excels with sword, axe, club and shield.",
+      "base_hp": 150,
+      "hp_per_level": 15,
+      "base_mana": 20,
+      "mana_per_level": 5,
+      "hp_regen": 3,
+      "mana_regen": 1,
+      "skill_rates": {
+        "sword": 1.1,
+        "axe": 1.1,
+        "club": 1.1,
+        "shielding": 1.1,
+        "distance": 2.0,
+        "magic": 3.0
+      },
+      "weapon_categories": [
+        "sword",
+        "axe",
+        "club"
+      ],
+      "can_use_shield": true,
+      "spells": [],
+      "start_equipment": {
+        "weapon": "rusty_sword",
+        "shield": "wooden_shield",
+        "body": "leather_armor"
+      },
+      "start_items": [
+        {
+          "id": "health_potion",
+          "count": 5
+        }
+      ],
+      "offline_efficiency": 0.5,
+      "offline_shielding_share": 0.3
+    },
+    {
+      "id": "archer",
+      "name": "Archer",
+      "sprite": "archer",
+      "description": "Ranged hunter. Excellent distance fighting, medium defense, kites monsters.",
+      "base_hp": 120,
+      "hp_per_level": 10,
+      "base_mana": 40,
+      "mana_per_level": 15,
+      "hp_regen": 2,
+      "mana_regen": 2,
+      "skill_rates": {
+        "distance": 1.1,
+        "shielding": 1.4,
+        "magic": 1.4,
+        "sword": 2.0,
+        "axe": 2.0,
+        "club": 2.0
+      },
+      "weapon_categories": [
+        "distance"
+      ],
+      "can_use_shield": false,
+      "spells": [],
+      "start_equipment": {
+        "weapon": "hunting_bow",
+        "ammo": "arrow",
+        "body": "leather_armor"
+      },
+      "start_items": [
+        {
+          "id": "health_potion",
+          "count": 5
+        },
+        {
+          "id": "arrow",
+          "count": 50
+        }
+      ],
+      "offline_efficiency": 0.5,
+      "offline_shielding_share": 0.2
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "sprite": "mage",
+      "description": "Elemental caster. Fire, energy and death magic, big area spells, low HP.",
+      "base_hp": 100,
+      "hp_per_level": 5,
+      "base_mana": 80,
+      "mana_per_level": 30,
+      "hp_regen": 1,
+      "mana_regen": 4,
+      "skill_rates": {
+        "magic": 1.1,
+        "shielding": 2.0,
+        "distance": 2.0,
+        "sword": 3.0,
+        "axe": 3.0,
+        "club": 3.0
+      },
+      "weapon_categories": [
+        "wand"
+      ],
+      "can_use_shield": true,
+      "spells": [],
+      "start_equipment": {
+        "weapon": "apprentice_wand",
+        "body": "cloth_robe"
+      },
+      "start_items": [
+        {
+          "id": "mana_potion",
+          "count": 5
+        },
+        {
+          "id": "health_potion",
+          "count": 2
+        }
+      ],
+      "offline_efficiency": 0.5,
+      "offline_shielding_share": 0.1
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "sprite": "cleric",
+      "description": "Nature healer. Heals allies and the party, ice and earth magic.",
+      "base_hp": 110,
+      "hp_per_level": 5,
+      "base_mana": 70,
+      "mana_per_level": 30,
+      "hp_regen": 2,
+      "mana_regen": 3,
+      "skill_rates": {
+        "magic": 1.15,
+        "shielding": 1.6,
+        "club": 1.8,
+        "distance": 2.0,
+        "sword": 2.5,
+        "axe": 2.5
+      },
+      "weapon_categories": [
+        "wand",
+        "club"
+      ],
+      "can_use_shield": true,
+      "spells": [],
+      "start_equipment": {
+        "weapon": "prayer_rod",
+        "body": "cloth_robe",
+        "shield": "wooden_shield"
+      },
+      "start_items": [
+        {
+          "id": "mana_potion",
+          "count": 5
+        },
+        {
+          "id": "health_potion",
+          "count": 2
+        }
+      ],
+      "offline_efficiency": 0.5,
+      "offline_shielding_share": 0.2
+    }
+  ],
+  "_notes": "hp/mana per level mirror the classic reference (knight 15/5, paladin 10/15, sorcerer & druid 5/30). Spell lists are derived from spells.json."
+}

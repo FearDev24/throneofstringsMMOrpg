@@ -1,0 +1,33 @@
+{
+  "id": "icon_chase",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "g": "db_lime",
+    "G": "db_green",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      ".G....G....G....",
+      ".gG...gG...gG...",
+      ".ggG..ggG..ggG..",
+      ".gggG.gggG.gggG.",
+      ".ggggGggggGgggg.",
+      ".gggG.gggG.gggG.",
+      ".ggG..ggG..ggG..",
+      ".gG...gG...gG...",
+      ".G....G....G....",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

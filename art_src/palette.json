@@ -1,0 +1,44 @@
+{
+  "_notes": "Fe4r master palette v2. ANCHOR = the user's mage (assets/characters/mage.png): DawnBringer-32 hues + the mage's skin/eye tones + near-black outline. Ramp names (x_hi / x / x_lo) map onto these values so shadows shift toward purple/blue and highlights toward warm, like the anchor. Light from the TOP-LEFT.",
+  "anchor": "res://assets/characters/mage.png",
+  "colors": {
+    "outline":   "#1d1d1c",
+    "void_dk":   "#222034",
+
+    "db_black": "#000000", "db_night": "#222034", "db_plum": "#45283c", "db_umber": "#663931",
+    "db_brown": "#8f563b", "db_orange": "#df7126", "db_tan": "#d9a066", "db_peach": "#eec39a",
+    "db_yellow": "#fbf236", "db_lime": "#99e550", "db_green": "#6abe30", "db_teal": "#37946e",
+    "db_olive": "#4b692f", "db_darkolive": "#524b24", "db_charcoal": "#323c39", "db_indigo": "#3f3f74",
+    "db_navy": "#306082", "db_blue": "#5b6ee1", "db_sky": "#639bff", "db_cyan": "#5fcde4",
+    "db_ice": "#cbdbfc", "db_white": "#ffffff", "db_steel": "#9badb7", "db_mauve": "#847e87",
+    "db_slate": "#696a6a", "db_stone": "#595652", "db_purple": "#76428a", "db_crimson": "#ac3232",
+    "db_rose": "#d95763", "db_pink": "#d77bba", "db_moss": "#8f974a", "db_bronze": "#8a6f30",
+
+    "skin_hi":   "#f4c5b2", "skin":      "#df9f8d", "skin_lo":   "#b57f83",
+    "tan_hi":    "#eec39a", "tan":       "#d9a066", "tan_lo":    "#8f563b",
+    "eye":       "#6d95a9", "eye_hi":    "#9badb7", "mouth":     "#e17676",
+
+    "red_hi":    "#d95763", "red":       "#ac3232", "red_lo":    "#663931",
+    "pink_hi":   "#d77bba", "pink":      "#d95763", "pink_lo":   "#76428a",
+    "orange_hi": "#d9a066", "orange":    "#df7126", "orange_lo": "#8a6f30",
+    "gold_hi":   "#fbf236", "gold":      "#fcc501", "gold_lo":   "#8a6f30",
+
+    "green_hi":  "#99e550", "green":     "#6abe30", "green_lo":  "#4b692f",
+    "moss_hi":   "#8f974a", "moss":      "#4b692f", "moss_lo":   "#524b24",
+    "teal_hi":   "#5fcde4", "teal":      "#37946e", "teal_lo":   "#323c39",
+
+    "blue_hi":   "#639bff", "blue":      "#5b6ee1", "blue_lo":   "#3f3f74",
+    "purple_hi": "#d77bba", "purple":    "#76428a", "purple_lo": "#45283c",
+
+    "brown_hi":  "#8f563b", "brown":     "#663931", "brown_lo":  "#45283c",
+    "wood_hi":   "#d9a066", "wood":      "#8f563b", "wood_lo":   "#663931",
+
+    "white":     "#ffffff",
+    "grey_hi":   "#c3c4c6", "grey":      "#989b9a", "grey_lo":   "#696a6a", "grey_dk": "#595652",
+    "steel_hi":  "#cbdbfc", "steel":     "#9badb7", "steel_lo":  "#847e87",
+    "bone_hi":   "#ffffff", "bone":      "#c3c4c6", "bone_lo":   "#989b9a",
+
+    "fire":      "#fbf236", "ice":       "#cbdbfc", "holy":      "#fbf236", "poison":    "#99e550",
+    "blood":     "#663931", "eye_red":   "#d95763", "eye_glow":  "#5fcde4"
+  }
+}

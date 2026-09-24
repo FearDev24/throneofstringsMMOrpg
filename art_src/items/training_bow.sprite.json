@@ -1,0 +1,35 @@
+{
+  "id": "training_bow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'bow' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_peach",
+    "E": "db_tan",
+    "Y": "db_tan",
+    "Z": "db_brown",
+    "K": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".......WWE......",
+      "......W.K.E.....",
+      ".....W..K..E....",
+      ".....W...K.E....",
+      "....WE...K..E...",
+      "....ZZ....K.E...",
+      "....ZY....K.E...",
+      "....WE...K..E...",
+      ".....W...K.E....",
+      ".....W..K..E....",
+      "......W.K.E.....",
+      ".......WWE......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

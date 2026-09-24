@@ -1,0 +1,185 @@
+class_name InventoryService
+extends RefCounted
+## Inventory slots, stacking, consumables (supplies) and ammo consumption.
+## Stacks are {id, count, charges?}. Gold is a separate counter on the player.
+
+var gs: GameServer
+
+func _init(p_gs: GameServer) -> void:
+	gs = p_gs
+
+func slots(p: ServerPlayer) -> int:
+	return gs.data.combat.player_inventory_slots
+
+func free_slots(p: ServerPlayer) -> int:
+	return maxi(0, slots(p) - p.inventory.size())
+
+## Generic stack math shared by inventory and storage. Returns count NOT added.
+func add_to_list(list: Array, capacity: int, id: String, count: int, charges := -1) -> int:
+	var d := gs.data.item(id)
+	if d == null or count <= 0:
+		return count
+	var left := count
+	if d.stackable:
+		for st in list:
+			if left <= 0:
+				break
+			if st["id"] == id and int(st["count"]) < d.max_stack:
+				var add := mini(left, d.max_stack - int(st["count"]))
+				st["count"] = int(st["count"]) + add
+				left -= add
+		while left > 0 and list.size() < capacity:
+			var add2 := mini(left, d.max_stack)
+			list.append({"id": id, "count": add2})
+			left -= add2
+	else:
+		while left > 0 and list.size() < capacity:
+			var st2 := {"id": id, "count": 1}
+			if d.training:
+				st2["charges"] = charges if charges >= 0 else d.training.charges
+			list.append(st2)
+			left -= 1
+	return left
+
+func can_fit_list(list: Array, capacity: int, id: String, count: int) -> bool:
+	var copy := list.duplicate(true)
+	return add_to_list(copy, capacity, id, count) == 0
+
+func add_item(p: ServerPlayer, id: String, count: int, charges := -1) -> int:
+	var left := add_to_list(p.inventory, slots(p), id, count, charges)
+	if left != count:
+		p.dirty_inv = true
+	return left
+
+func can_fit(p: ServerPlayer, id: String, count: int) -> bool:
+	return can_fit_list(p.inventory, slots(p), id, count)
+
+func count_item(p: ServerPlayer, id: String) -> int:
+	var n := 0
+	for st in p.inventory:
+		if st["id"] == id:
+			n += int(st["count"])
+	return n
+
+func remove_item(p: ServerPlayer, id: String, count: int) -> bool:
+	if count_item(p, id) < count:
+		return false
+	var left := count
+	for i in range(p.inventory.size() - 1, -1, -1):
+		var st: Dictionary = p.inventory[i]
+		if st["id"] != id:
+			continue
+		var take := mini(left, int(st["count"]))
+		st["count"] = int(st["count"]) - take
+		left -= take
+		if int(st["count"]) <= 0:
+			p.inventory.remove_at(i)
+		if left <= 0:
+			break
+	p.dirty_inv = true
+	return true
+
+## Drag & drop inside the backpack: moves one stack to another position (merges equal
+## stackable items).
+func move(p: ServerPlayer, from: int, to: int) -> void:
+	if from < 0 or from >= p.inventory.size() or to < 0:
+		gs.anticheat(p, "inv_move invalid index"); return
+	if from == to:
+		return
+	var st: Dictionary = p.inventory[from]
+	var d := gs.data.item(str(st["id"]))
+	if to < p.inventory.size():
+		var other: Dictionary = p.inventory[to]
+		if d and d.stackable and other["id"] == st["id"] and not st.has("charges"):
+			var room := d.max_stack - int(other["count"])
+			var n := mini(room, int(st["count"]))
+			if n > 0:
+				other["count"] = int(other["count"]) + n
+				st["count"] = int(st["count"]) - n
+				if int(st["count"]) <= 0:
+					p.inventory.remove_at(from)
+				p.dirty_inv = true
+				return
+	p.inventory.remove_at(from)
+	p.inventory.insert(mini(to, p.inventory.size()), st)
+	p.dirty_inv = true
+
+func record_supply(p: ServerPlayer, id: String, n: int) -> void:
+	var d := gs.data.item(id)
+	p.hunt.supplies[id] = int(p.hunt.supplies.get(id, 0)) + n
+	p.hunt.supply_cost += (d.price if d else 0) * n
+	gs.hunt.party_record(p, "supply", n, id)
+
+## Consumes one unit of equipped ammo; refills the slot from inventory when empty.
+func consume_ammo(p: ServerPlayer) -> void:
+	var st = p.equipment.get("ammo")
+	if st == null:
+		return
+	var id: String = st["id"]
+	st["count"] = int(st["count"]) - 1
+	record_supply(p, id, 1)
+	if int(st["count"]) <= 0:
+		p.equipment.erase("ammo")
+		for i in p.inventory.size():
+			if p.inventory[i]["id"] == id:
+				p.equipment["ammo"] = p.inventory[i]
+				p.inventory.remove_at(i)
+				break
+	p.dirty_inv = true
+
+# ---- use ---------------------------------------------------------------------------
+func handle_use(p: ServerPlayer, msg: Dictionary) -> void:
+	var idx := Proto.get_int(msg, "inv", -1)
+	if idx < 0:
+		var iid := Proto.get_str(msg, "item", 32)
+		for i in p.inventory.size():
+			if p.inventory[i]["id"] == iid:
+				idx = i
+				break
+		if idx < 0:
+			gs.notice(p, "You have none of those.", "error")
+			return
+	use_index(p, idx)
+
+func use_index(p: ServerPlayer, idx: int) -> void:
+	if idx < 0 or idx >= p.inventory.size():
+		gs.anticheat(p, "use of invalid inventory index %d" % idx)
+		return
+	var st: Dictionary = p.inventory[idx]
+	var d := gs.data.item(str(st["id"]))
+	if d == null:
+		return
+	if d.type == "potion":
+		_use_potion(p, idx, d)
+	elif d.equip_slot() != "":
+		gs.equipment.equip(p, idx)
+	elif d.type == "training":
+		gs.notice(p, "Stand next to a Training Dummy and tap it to train.")
+	else:
+		gs.notice(p, "You cannot use this item.")
+
+func _use_potion(p: ServerPlayer, idx: int, d: Defs.ItemDefinition) -> void:
+	if not p.is_alive():
+		return
+	if gs.now_ms < int(p.cooldowns.get("potion", 0)):
+		gs.notice(p, "You are exhausted.", "error")
+		return
+	if p.level < d.level_req:
+		gs.notice(p, "You need level %d to use this." % d.level_req, "error")
+		return
+	p.cooldowns["potion"] = gs.now_ms + gs.data.combat.potion_cooldown_ms
+	var c := d.consumable
+	if c.has("heal_hp"):
+		gs.combat.heal(p, p, gs.rng.randi_range(int(c["heal_hp"][0]), int(c["heal_hp"][1])))
+	if c.has("heal_mana"):
+		var amt := gs.rng.randi_range(int(c["heal_mana"][0]), int(c["heal_mana"][1]))
+		var real := mini(amt, p.max_mana - p.mana)
+		p.mana += real
+		gs.fx(p.map_id, "mana", p.id, p.id, real)
+	p.dirty_self = true
+	var st: Dictionary = p.inventory[idx]
+	st["count"] = int(st["count"]) - 1
+	if int(st["count"]) <= 0:
+		p.inventory.remove_at(idx)
+	record_supply(p, d.id, 1)
+	p.dirty_inv = true

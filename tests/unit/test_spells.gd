@@ -1,0 +1,156 @@
+extends TestCase
+## Class spell kit: area shapes, incantations, heal over time, mana ward, damage
+## reduction, taunt, conjure, haste and party buffs.
+
+var tw: TestWorld
+
+func before_each() -> void:
+	tw = TestWorld.make()
+	tw.gs.monster_ai.enabled = false
+	tw.clear_monsters("greenwood")
+
+func _hit(m: ServerMonster) -> bool:
+	return m.hp < m.max_hp
+
+func test_every_vocation_has_a_kit_and_unique_words() -> void:
+	var gd := tw.gs.data
+	for vid in ["warrior", "archer", "mage", "cleric"]:
+		assert_gt(gd.vocations[vid].spells.size(), 8, "%s kit size" % vid)
+		var seen := {}
+		for sid in gd.vocations[vid].spells:
+			var s: Defs.SpellDefinition = gd.spells[sid]
+			assert_true(s.words != "", "%s has words" % sid)
+			assert_false(seen.has(s.words), "%s: words '%s' unique inside the vocation" % [vid, s.words])
+			seen[s.words] = true
+			assert_eq(gd.spell_by_words(vid, s.words.to_upper()), s, "lookup by words (case-insensitive)")
+
+func test_wave_covers_cone_in_look_direction() -> void:
+	var p := tw.spawn_player("Waver", "mage", "greenwood", Vector2i(6, 31), 18)
+	p.look_dir = Vector2i(1, 0)
+	var near := tw.spawn_monster("rat", "greenwood", Vector2i(7, 31))
+	var wing := tw.spawn_monster("rat", "greenwood", Vector2i(8, 30))
+	var tip := tw.spawn_monster("rat", "greenwood", Vector2i(9, 32))
+	var behind := tw.spawn_monster("rat", "greenwood", Vector2i(5, 31))
+	var past := tw.spawn_monster("rat", "greenwood", Vector2i(10, 31))
+	var side := tw.spawn_monster("rat", "greenwood", Vector2i(7, 32))
+	tw.send(p, {"t": Proto.C_CAST, "spell": "flame_wave"})
+	assert_true(_hit(near) and _hit(wing) and _hit(tip), "cone 1-3-3 hit")
+	assert_false(_hit(behind), "nothing behind the caster")
+	assert_false(_hit(past), "wave length is 3")
+	assert_false(_hit(side), "first step is 1 tile wide")
+	var tiles: Array = []
+	for fx in tw.msgs(p, Proto.S_FX):
+		if fx["type"] == "spell": tiles = fx["tiles"]
+	assert_eq(tiles.size(), 7 * 2, "fx carries the 7 covered tiles")
+
+func test_beam_stops_at_obstacles_and_turns_to_target() -> void:
+	var p := tw.spawn_player("Beamer", "mage", "greenwood", Vector2i(12, 32), 23)
+	p.look_dir = Vector2i(1, 0)
+	var front := tw.spawn_monster("rat", "greenwood", Vector2i(12, 31))
+	var behind_tree := tw.spawn_monster("rat", "greenwood", Vector2i(12, 29))   # tree at (12,30)
+	tw.send(p, {"t": Proto.C_TARGET, "id": front.id})
+	tw.send(p, {"t": Proto.C_CAST, "spell": "arc_beam"})
+	assert_eq(p.look_dir, Vector2i(0, -1), "turned toward the target")
+	assert_true(_hit(front), "beam hit")
+	assert_false(_hit(behind_tree), "beam blocked by the tree")
+
+func test_cast_by_words_and_targeted_heal_by_name() -> void:
+	var m := tw.spawn_player("Wordy", "mage", "greenwood", Vector2i(10, 31), 8)
+	var rat := tw.spawn_monster("rat", "greenwood", Vector2i(12, 31))
+	tw.send(m, {"t": Proto.C_TARGET, "id": rat.id})
+	tw.clear_msgs()
+	tw.send(m, {"t": Proto.C_CHAT, "ch": "local", "text": "Ist Pyra"})
+	assert_true(_hit(rat) or not rat.is_alive(), "incantation cast Ember Lance")
+	var said := false
+	for msg in tw.msgs(m, Proto.S_MSG):
+		if msg["ch"] == "spell" and msg["text"] == "ist pyra": said = true
+	assert_true(said, "the words are said aloud")
+	var c := tw.spawn_player("Healer", "cleric", "greenwood", Vector2i(10, 33), 20)
+	var w := tw.spawn_player("Hurt Guy", "warrior", "greenwood", Vector2i(13, 33), 20)
+	w.hp = 30
+	tw.send(c, {"t": Proto.C_CHAT, "ch": "local", "text": "vaen sio \"hurt guy\""})
+	assert_gt(w.hp, 30, "Mend Ally healed the named player")
+	tw.advance(500)
+	var mana := m.mana
+	tw.send(m, {"t": Proto.C_CHAT, "ch": "local", "text": "unda pyra"})
+	assert_eq(m.mana, mana, "level-locked words do nothing")
+
+func test_heal_over_time_ticks() -> void:
+	var a := tw.spawn_player("Hot", "warrior", "greenwood", Vector2i(10, 31), 50)
+	var b := tw.spawn_player("Cold", "warrior", "greenwood", Vector2i(10, 33), 50)
+	a.hp = 100
+	b.hp = 100
+	tw.send(a, {"t": Proto.C_CAST, "spell": "second_wind"})
+	assert_eq(a.hp, 100, "no instant heal")
+	tw.advance(6100)
+	assert_ge(a.hp - b.hp, 3 * 8, "three ticks of 8+")
+	tw.advance(60000)
+	assert_true(a.hots.is_empty(), "expires")
+
+func test_mana_ward_absorbs_with_mana() -> void:
+	var p := tw.spawn_player("Warded", "mage", "greenwood", Vector2i(10, 31), 14)
+	var rat := tw.spawn_monster("rat", "greenwood", Vector2i(11, 31))
+	tw.send(p, {"t": Proto.C_CAST, "spell": "mana_ward"})
+	var hp := p.hp
+	var mana := p.mana
+	tw.gs.combat.damage_player(p, 40, rat)
+	assert_eq(p.hp, hp, "hp untouched")
+	assert_eq(p.mana, mana - 40, "mana paid")
+	p.mana = 10
+	tw.gs.combat.damage_player(p, 40, rat)
+	assert_eq(p.mana, 0)
+	assert_eq(p.hp, hp - 30, "overflow goes to hp")
+
+func test_iron_bastion_reduces_damage() -> void:
+	var p := tw.spawn_player("Bastion", "warrior", "greenwood", Vector2i(10, 31), 55)
+	var rat := tw.spawn_monster("rat", "greenwood", Vector2i(11, 31))
+	tw.send(p, {"t": Proto.C_CAST, "spell": "iron_bastion"})
+	var hp := p.hp
+	tw.gs.combat.damage_player(p, 100, rat)
+	assert_eq(hp - p.hp, 65, "-35% damage taken")
+
+func test_taunt_pulls_monsters() -> void:
+	var w := tw.spawn_player("Tank", "warrior", "greenwood", Vector2i(10, 31), 20)
+	var c := tw.spawn_player("Squishy", "cleric", "greenwood", Vector2i(13, 31), 20)
+	var wolf := tw.spawn_monster("wolf", "greenwood", Vector2i(12, 31))
+	var far := tw.spawn_monster("wolf", "greenwood", Vector2i(15, 32))
+	wolf.target_id = c.id
+	far.target_id = c.id
+	tw.send(w, {"t": Proto.C_CAST, "spell": "taunt"})
+	assert_eq(wolf.target_id, w.id, "wolf in radius switches to the taunter")
+	assert_eq(far.target_id, c.id, "wolf out of radius keeps its target")
+
+func test_summon_arrows_conjures_ammo() -> void:
+	var p := tw.spawn_player("Fletch", "archer", "town", Vector2i(-1, -1), 1)
+	var n := tw.gs.inventory.count_item(p, "arrow")
+	tw.send(p, {"t": Proto.C_CAST, "spell": "summon_arrows"})
+	assert_eq(tw.gs.inventory.count_item(p, "arrow"), n + 30)
+
+func test_haste_speeds_up_steps() -> void:
+	var p := tw.spawn_player("Runner", "archer", "greenwood", Vector2i(10, 31), 14)
+	var base := tw.gs.combat.player_step_ms(p)
+	tw.send(p, {"t": Proto.C_CAST, "spell": "quick_step"})
+	assert_lt(tw.gs.combat.player_step_ms(p), base, "faster with Quick Step")
+
+func test_rally_boosts_party_skills() -> void:
+	var w := tw.spawn_player("Leader", "warrior", "greenwood", Vector2i(10, 31), 32)
+	var a := tw.spawn_player("Buddy", "archer", "greenwood", Vector2i(12, 31), 32)
+	var alone := tw.spawn_player("Loner", "archer", "greenwood", Vector2i(11, 33), 32)
+	tw.gs.party.invite(w, a.id)
+	tw.gs.party.accept(a, w.id)
+	var d0 := tw.gs.combat.effective_skill(a, "distance")
+	tw.send(w, {"t": Proto.C_CAST, "spell": "rally"})
+	assert_eq(tw.gs.combat.effective_skill(a, "distance"), d0 + 3, "party member buffed")
+	assert_eq(tw.gs.combat.effective_skill(w, "sword"), w.skill_level("sword") + 3, "caster buffed")
+	assert_eq(tw.gs.combat.effective_skill(alone, "distance"), alone.skill_level("distance"), "non-member untouched")
+
+func test_default_spell_bar_fits_level() -> void:
+	var gd := tw.gs.data
+	var bar := GameHud.default_bar(gd.vocations["mage"], 1)
+	assert_eq(bar, ["patch_up"], "level 1 mage only knows Patch Up")
+	bar = GameHud.default_bar(gd.vocations["mage"], 30)
+	assert_eq(bar.size(), 6)
+	for sid in bar:
+		assert_true(gd.spells[sid].level_req <= 30, "%s castable at 30" % sid)
+	assert_true(bar.has("supreme_healing"), "newest heal on the bar")
+	assert_true(bar.has("great_arc_beam"), "newest attack on the bar")

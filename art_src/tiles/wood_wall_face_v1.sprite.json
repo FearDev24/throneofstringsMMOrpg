@@ -1,0 +1,35 @@
+{
+  "id": "wood_wall_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Timber wall front variant.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "h": "db_brown",
+    "w": "db_umber",
+    "u": "db_plum",
+    "d": "db_night"
+  },
+  "frames": [
+    [
+      "tttttttttttttttt",
+      "hhhhhhhhhhhhhhhh",
+      "uuuuuuuuuuuuuuuu",
+      "wuhwwuhwduhwwuhw",
+      "wuhwwuhwwuhwwuhw",
+      "duhuwuhwduhwwuhw",
+      "wuhwwuhwwuhwwuhw",
+      "wuhwwuhwwuhwwuhw",
+      "wuhwwuhwwuhwwuhw",
+      "wuhwduhwwuhwwuhw",
+      "wuhwwuhdwuhwwuhw",
+      "duhwwuhwwuhwduhw",
+      "wuhwwuhwwuhdwuhw",
+      "hhhhhhhhhhhhhhhh",
+      "uuuuuuuuuuuuuuuu",
+      "dddddddddddddddd"
+    ]
+  ]
+}

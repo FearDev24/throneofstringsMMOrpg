@@ -1,0 +1,34 @@
+{
+  "id": "rock_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Seamless rock mass (tools/art/terrain_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "db_steel",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal"
+  },
+  "frames": [
+    [
+      "DKKDDDKKKKKDDDKK",
+      "KKKKDKHHHKKDMDDK",
+      "KKKKKKHHMMDKKDDK",
+      "KKKKKHHHMMMMKKDD",
+      "KKKKHHMMMMMDDKKK",
+      "KKKKHMMMMMMDDDKK",
+      "DDKKHMMMMDDKKKKD",
+      "DKKKKDDDKKKHDMMM",
+      "DKKHDKKKKHHHMMMM",
+      "KKDHMDKHHMMMMMDD",
+      "KHMMMMKHDHMMMMDD",
+      "KDMMMDDKKDDDDDKK",
+      "KMMMMDDKKKKKKKKK",
+      "KMDDDDDKKHDMMDKD",
+      "KDMMDDDKKKKDMDKM",
+      "KKDDDDKKKKKKKKKM"
+    ]
+  ]
+}

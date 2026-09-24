@@ -1,0 +1,34 @@
+{
+  "id": "orc_tusk",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'tusk' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_peach",
+    "C": "db_tan",
+    "F": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "..........AA....",
+      ".........ABB....",
+      "........ABBC....",
+      ".......ABBC.....",
+      "......ABBC......",
+      ".....ABBC.......",
+      "....ABBC........",
+      "...ABBCC........",
+      "...FFCC.........",
+      "...FF...........",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "cave_wall",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cave wall: clumped rock facets lit top-left (slate -> stone -> plum shade) on charcoal cracks.",
+  "palette": {
+    "d": "db_charcoal",
+    "m": "db_stone",
+    "h": "db_slate",
+    "s": "db_plum",
+    "n": "db_night"
+  },
+  "frames": [
+    [
+      "dddhdddddhhhmmdd",
+      "dhhhmmdddhhmmmdd",
+      "dhhnmmddhhmmmnsd",
+      "hhmmmmsddmmmmsdd",
+      "dmmmmsdhdmmmssdd",
+      "dmmmshhhmmdsdddd",
+      "dndshhhmmmmddddd",
+      "ddddhhmmmmmddddd",
+      "dddhhmmmmmssdhdd",
+      "ddhdmmmmmsshhhmm",
+      "hhhmnmmmssshhmmm",
+      "hnmmmmmssshhmmmm",
+      "hnmmmsdsdhdmmmms",
+      "mmmmsdddhmmmmmss",
+      "mmmssddhmmmsdsdd",
+      "ddsdddddmmsddddd"
+    ]
+  ]
+}

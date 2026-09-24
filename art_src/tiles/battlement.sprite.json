@@ -1,0 +1,36 @@
+{
+  "id": "battlement",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Battlement (crenellations) on the outer edge of the ramparts.",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "H": "db_mauve",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "WWWWWWSSSSWWWWWW",
+      "HHHHHHSSSSHHHHHH",
+      "HHHHHHSSSSHHHHHH",
+      "KMMMMKSSSSKMMMMK",
+      "KMMMMKSSSSKMMMMK",
+      "KMMMMKSSSSKMMMMK",
+      "KMMMMKSSSSKMMMMK",
+      "KMMMMKKKKKKMMMMK",
+      "KKKKKKDDDDKKKKKK",
+      "HHHHHHHHHHHHHHHH",
+      "KMMMMMMMKMMMMMMM",
+      "KMMMMMMMKMMMMMMM",
+      "KKKKKKKKKKKKKKKK",
+      "MMMMKMMMMMMMKMMM",
+      "MMMMKMMMMMMMKMMM",
+      "SSSSSSSSSSSSSSSS"
+    ]
+  ]
+}

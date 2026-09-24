@@ -1,0 +1,33 @@
+{
+  "id": "water_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Water variant.",
+  "palette": {
+    "n": "db_navy",
+    "b": "db_sky",
+    "c": "db_cyan",
+    "i": "db_indigo"
+  },
+  "frames": [
+    [
+      "nnnnnnnnnnnnnncn",
+      "nnnnnnnnnnnnnnnn",
+      "nnbnnnnnnnnnnnni",
+      "nbbbnnnnibnnnnnn",
+      "nnbbbnnnbbbbnnnn",
+      "nnnnbnnnnnnnnnnn",
+      "nnnbbbbnnnnninnn",
+      "innnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnninn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnc",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnincn"
+    ]
+  ]
+}

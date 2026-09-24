@@ -1,0 +1,136 @@
+# Throne of Strings — Architecture Decision Log
+
+Each entry: context → decision → consequence. Newest at the bottom.
+
+## D-001 Single Godot project with CLIENT / SERVER / SHARED folders
+- **Context:** Master spec asks for Godot + GDScript for both client and headless server, with clear separation.
+- **Decision:** One Godot 4.7 project. `main.tscn` starts the **server** when run with `-- --server` (or headless without `--client`), otherwise the **client**. Server code is loaded dynamically (`load()`), so Android exports exclude `server/` and `tests/`.
+- **Consequence:** Shared definitions/protocol are literally the same files on both sides; no duplication.
+
+## D-002 Raw ENet packets instead of scene RPCs
+- **Decision:** `ENetMultiplayerPeer` used as a plain packet peer. Each packet = `var_to_bytes(Dictionary)`; `bytes_to_var` never decodes Objects. Range-coder compression enabled.
+- **Why:** No node-path coupling, trivially testable, multiple bot clients in one process, explicit protocol (docs/NETWORK_PROTOCOL.md).
+
+## D-003 Simulation core independent of networking (`GameServer`)
+- **Decision:** `GameServer` is a `RefCounted` fed with `handle_message(session_id, msg)` and `tick(now_ms)`; outgoing messages go through an `outbox` callable. `ServerHost` (Node) + `ServerNet` only adapt ENet and real time.
+- **Consequence:** Unit tests run the full rules with a fake clock and in-memory persistence (`tests/test_world.gd`), deterministic RNG seed.
+
+## D-004 Tile-based authoritative movement (4 directions)
+- **Decision:** Positions are integer tiles. The client only sends the desired direction (`move {d}`), the server steps the creature when its step timer allows (`player_step_ms`). Speed hacks are impossible by construction. Client interpolates pixel-by-pixel between tiles.
+- **Range metric:** Chebyshev distance (diagonal counts as adjacent). Pathfinding: `AStarGrid2D` per map (4-dir), separate grid for monsters (PZ solid). Dynamic blockers handled by a greedy side-step.
+
+## D-005 Blocking rules
+- Monsters and NPCs block everyone; players block monsters but not other players (avoids body-blocking grief in towns). Objects (dummies, statues, depots) block.
+- All creatures occupy one logical tile; 32×32 bosses are rendered larger but occupy one tile (simplifies pathing).
+
+## D-006 Data format: JSON + typed definition classes
+- **Decision:** Content lives in `resources/data/*.json` and `resources/maps/*.json`; loaded into typed classes (`Defs.*`, `Configs.*`) by `GameData` with a generic filler (`DefUtil.fill`). `GameData.validate()` cross-checks references; server refuses to start on invalid data; a unit test enforces it.
+- The master spec's `CharacterDefinition` is implemented as character-creation rules (`config_character.json`).
+
+## D-007 Maps authored as ASCII rows
+- Maps are JSON with ASCII rows mapped through `tiles.json` symbols + metadata (spawns, NPCs, objects, teleports). `tools/build_maps.gd` generated the initial layouts; the JSON is the source of truth and can be hand-edited. `test_maps_connected` BFS-checks reachability.
+
+## D-008 Persistence: JSON documents behind a backend interface
+- **Decision:** `PersistenceService` + `JsonFileBackend` (one document per account/character, atomic tmp+rename, `.bak` fallback, startup backups) and `MemoryBackend` for tests. SQLite would need a GDExtension download; the interface allows swapping later.
+- Passwords: PBKDF2-HMAC-SHA256, 16-byte random salt, 20k iterations (configurable), constant-time compare. Verified against the published test vector.
+
+## D-009 Balance numbers (provisional)
+- XP curve `xp_for_level(L) = 50 * (L-1)^2`. Skill curve `base_tries * rate^(level-base)`, rate tiers fast 1.1 / medium 1.4 / slow 2.0 / very slow 3.0.
+- Melee max = `skill * attack * 0.12 + level * 0.5`; roll between 30% and 100% of max. Monster defense roll `0..defense`, armor `50%..100%`. Player shield: `shield_def * shielding * 0.1`, roll 50–100%.
+- All values in `config_combat.json`; tune freely.
+- Initially monster defense and armor both used a 50–100% roll. Tests showed mid-level melee barely damaged orcs, so monster defense now rolls 0–100% (`monster_defense_roll_min`) and the orc family's defense was lowered.
+
+## D-010 Magic weapons
+- Wands/rods (mage, cleric) are basic-attack weapons that spend mana per shot (feeds Magic Level) and deal elemental damage that ignores defense/armor but respects resistances. Bows need ammo in the ammo slot; arrows are consumed and tracked as supplies.
+
+## D-011 Party membership keyed by character name
+- Entity ids change each login, so parties store lowercase names. Offline members stay (shown offline, Shared XP inactive) until `offline_member_timeout_ms`, then are removed. Party sessions are not persisted across server restarts (as allowed by the spec).
+
+## D-012 Shared Experience evaluation
+- Evaluated every `evaluate_interval_ms` (1 s) and again at kill time. Membership rules: all members online, alive, level ≥ ceil(highest·2/3), same map and ≤30 tiles from the leader, contribution within 120 s. Floors are not implemented (single-layer maps); `shared_max_floor_diff` is kept in config for later.
+- Monster XP is split by damage between "units": a party with ACTIVE shared XP is one unit; its share is multiplied by the vocation bonus (if monster XP ≥ 20) and divided equally; stamina multiplies each member's own portion.
+
+## D-013 Logout, linger and reconnection
+- Logout is refused while battle-locked. On connection loss during battle lock the character lingers until the lock expires (it can still be attacked); logging in again re-attaches the same live character (basic reconnection). The client auto-reconnects with in-memory credentials.
+
+## D-014 Offline training & stamina use wall-clock time
+- Computed on login from `last_logout_at`/`started_at` (unix time). Admin `/offline N` adds simulated minutes for testing (dev mode only).
+
+## D-015 Camera/scale (user direction)
+- Virtual resolution 640×360, zoom 1 (≈40 tiles across), `canvas_items` stretch with **integer** scaling (2× on 1280×720, 3× on 1080p phones) so the 16×16 characters stay pixel-perfect and small, as in the user's reference. Movement is interpolated per pixel and walk frames use a fixed, data-driven frame time for fluid micro-animation (`resources/data/sprites.json`).
+
+## D-016 First final art: user-supplied mage
+- `teste de personagem.gif` (16×16, 2 frames, 100 ms) was converted into the standard 48×16 sheet at `assets/characters/mage.png` (IDLE = f0, WALK_A = f1, WALK_B = f0); the original is kept in `assets/source/`. Its idle uses both frames at 100 ms (`sprites.json`).
+
+## D-017 Chat commands for admin tools
+- Dev/admin tools are chat commands (`/spawn`, `/tp`, `/give`, `/level`, `/skill`, `/offline`, `/net`, ...) gated by `dev_mode` **and** `admin_accounts`. Arguments are parsed as data; nothing is evaluated as code.
+
+## D-018 Shield defense with diminishing returns
+- Integration testing showed 118 of 118 wolf attacks fully blocked: linear `shield_def * shielding` scaling (plus Shielding growing from each block) made early warriors invulnerable.
+- Now `effective = shield_def * 1.5 * s / (s + 20)`, and armor rolls 0–100%. Rats hit for 0–6. Values in `config_combat.json`.
+
+## D-019 Tap-to-walk / tap-to-interact (mobile)
+- The device test showed that tapping a distant NPC was correctly refused by the server ("too far"), but that is poor UX on a phone. New intent `walk_to {x, y, r}`: the server pathfinds (validated: same map, ≤ 30 tiles). The client walks to the NPC, object or corpse and interacts on arrival. Joystick input always cancels it (manual priority).
+
+## D-020 Dev autologin for devices (debug builds only)
+- `user://dev_autologin.cfg` lets the APK log in unattended on emulators/phones for testing. It is ignored by release builds, and passwords are never persisted by the normal client (only host/port/account).
+
+## D-021 Diagonal movement (user request)
+- Players move in 8 directions. Keyboard: Q/E/Z/C (and numpad 7/9/1/3) for diagonals, like classic tile MMOs; the joystick uses 45° sectors. A diagonal step takes `diagonal_step_multiplier` (1.4) × the straight step time (`config_combat.json`). Corner-cutting is allowed (only the destination tile must be free). Potion keys moved to F1/F2 and Stand/Chase to X. Monster/chase pathfinding is still 4-directional.
+
+## D-022 Monsters surround targets instead of queueing
+- Reported by the user: melee monsters lined up behind each other. Now each melee monster chooses a free tile adjacent to its target (8 slots, closest first, reserved for 900 ms) and paths around other creatures (they are temporary A* obstacles). Proven by `tests/unit/test_surround.gd`: with the old logic 4 wolves ended in a line (1 adjacent); with the new logic all 4 wolves and 6 of 6 rats close the box.
+- The 1-px idle/walk bob was turned off on request (it made characters look like they were floating). `idle_bob_ms` / `walk_bob_px` stay in `sprites.json` (0 = off).
+
+## D-023 Class spells: classic mechanics, Throne of Strings names (user request)
+- The user asked for class spells "identical to Tibia". Research source: TibiaVault spell list (tibiavault.com/spells) and TibiaMobile. The **mechanics** mirror the classic kits: the same spell kinds, area shapes (waves 1-3-3 / 1-3-3-5-5, beams 5/7, circles r1-r4, front sweep), level requirements, mana costs, cooldowns and attack/heal/support group cooldowns. Knight→Warrior, Paladin→Archer, Sorcerer→Mage, Druid→Cleric.
+- **Names and incantations are Throne of Strings's own** (master document: own identity, no proprietary names). They use a small conlang: vaen = heal, ist = lance, unda = wave, radi = beam, tempes = storm, kor = blow, vas = around, velo = speed, aeg = ward, tul = party, dur = greater, mor = supreme, min = minor; the elements are pyra, gel, vol, terr, sanc, nekr and fer.
+- Rune spells, the Monk vocation and utility spells (light, levitate, invisibility, cures, summons) are out of scope for this round.
+- Waves and beams follow the character's look direction. Attacking or casting at a target turns the character toward it, which makes them usable on a phone. Area tiles need line of sight from the caster and skip PZ.
+- Typing a spell's words in local chat casts it through the same server validation as the button. The words are said aloud (chat channel `spell`, shown above the caster).
+- The 6-slot bar is a client preference saved per character (`user://spellbar.cfg`). Without one, it shows the newest attacks, heals and support spells for the current level.
+
+## D-024 Spell icons and element effects
+- The icons are generated from data (`tools/art/spell_art.py`) so all 63 stay consistent: DawnBringer-32 ramps, top-left light, dark outline, and a frame ring coloured by spell group. Supreme spells get a gold ring, and tiers get pips.
+- The effects are frame-animated sheets played by `WorldView._anim`:
+  - area spells animate on every covered tile, staggered outward from the caster;
+  - projectiles use rotated `bolt_<element>` sprites (bows use an arrow);
+  - damage shows an elemental impact;
+  - heals, buffs and mana-ward hits have their own sparkles.
+- Every effect falls back to the old drawn shapes when a sheet has no final art (`AssetRegistry.has_final`).
+
+## D-025 Walls you can climb without a floor system
+- The user asked for city walls with towers the player can climb. Real multi-floor maps (Tibia z-levels) would touch every system: pathfinding, LOS, rendering and spawns. Instead the ramparts are **geometry on the same floor**. The city wall is three tiles thick: an outer battlement row (solid, but arrows and spells pass), a walkway, and the inner wall. The walkway is enclosed on both sides and reached only by stair tiles inside the town (verified by `test_town.gd`), so it reads and plays as being "on the wall". Walkways are not PZ, so archers can defend from them.
+- 2.5D look: walls with `autoface` show their front (`<id>_face` art) where the tile below is not a wall. Battlements use `<id>_vert` art on north-south runs.
+- Roofs and decor are client-only map layers. A roof hides the interior until the player steps inside the house (including its door row). The fountain is a big y-sorted sprite over `o` collision tiles.
+- The Hollowmere sewers are a new low-level rat area under the town, entered by a street grate and left by a ladder (plain teleports).
+
+## D-026 HUD look and item art
+- Every HUD element uses one frame (`UiKit.draw_frame`: dark fill, black outline, gold bevel) and one bar style (`UiKit.draw_bar`), and windows use a matching panel. Action buttons carry pixel icons (`assets/ui/icon_*`) instead of text, which reads better on a phone. Status icons reuse the spell icons of the active buffs.
+- Item icons come from hand-drawn family templates recoloured per material (`tools/art/item_art.py`), so weapons, armour, potions and loot stay consistent. Sprite Forge also accepts non-square art (`width`/`height`) for large decor such as the fountain.
+
+## D-027 Terrain borders and big decor ("Tibia Pocket" look)
+- Tiles have `border` priorities (water 1 < stone floors 10 < sand 20 < dirt 25 < grass 30). For each cell, the client overlays the ragged edge of every higher-priority neighbour: N/E/S/W edges, outer corners for diagonal-only contacts, rounded inner corners where two edges meet. It adds a darkened rim and a soft contact shadow. Pieces are generated at runtime from the terrain's own texture (cached), so a new biome only needs its base tile art plus a priority.
+- Tiles can show a big sprite (`decor`, one variant per cell, y-sorted) over a `ground` tile. `art` reuses another tile's texture (e.g. PZ garden grass looks like grass). This is the reusable kit for new maps and biomes.
+- The HUD pieces are generated at their exact pixel size (`UiArt`, `BronzeStyleBox`), so they stay crisp on phones and PC without per-resolution assets.
+
+## D-028 Depth rule for objects (user feedback: "characters must walk behind objects")
+- Every tall object separates its **footprint** (solid tiles: the base only) from its **sprite**, which is centered on the footprint and may rise above it over walkable tiles. Drawing is y-sorted by the footprint's base row, so a character standing behind a tree canopy, the fountain jet or any future decor is hidden by it, and one standing in front is drawn over it.
+- Applies to map `decor` entries (x, y, w, h = footprint) and to per-tile decor (trees, bushes, boulders: 1-tile footprint, 32 px sprite). New objects only need a footprint and art taller than it.
+- The fountain was redrawn at 80x96, centered on the plaza's stone cross. Only the front of the basin is solid (rows 24-26, front corners open). The row under the far rim (23) is walkable, and the rim, pillar and jet cover whoever stands there, so players can walk right behind the basin. Rule of thumb for new objects: the solid footprint is the front or base, and the back part of the art hangs over walkable tiles.
+- Houses follow the same rule. The roof rises `lift` tiles (default 1, per-roof in the map's `roofs`) above the back wall and is y-sorted with creatures by the facade's base line. A character walking behind a house is hidden by the roof, and one in front is drawn over the facade. When the roof hides your own character it turns 72% opaque so you never lose sight of yourself. Inside the house it fades out completely.
+- Walls and trees follow it too:
+  - **Walls:** tiles with `height_px` (stone/wood/dungeon walls and battlements 8 px, cave walls 6 px) draw their front row as a y-sorted sprite that rises above its tile whenever there is walkable ground behind it. The art is stretched by repeating a middle band, so brick courses and merlons stay crisp. Characters behind the city walls, behind battlements on the ramparts and behind house walls are partly hidden.
+  - **Trees and decor:** they already stand on their base. Every decor object now has an occlusion zone, and while your own character stands in it the object turns 60% opaque (see-through), like the roofs.
+- NPCs, creatures and objects follow the rule too. Creatures stand 3 px above the tile bottom (a ground shadow was tried and removed at the user's request), so the one in front overlaps the feet of the one behind. Interactive objects (depot, training dummy, statue) were redrawn at 32x32 on a 1-tile base and fade while they hide you.
+- **Standard for new assets:** docs/ART_STANDARD.md "Depth" is mandatory before creating any asset, and `tests/unit/test_depth_rules.gd` fails the suite when a wall lacks `height_px`, when decor lacks a ground tile or art taller than its footprint, or when an object does not rise above its tile.
+
+## D-029 Animated portals and reusable rock
+- Portals are floor-level animated effects: the `portal` tile has `floor_anim: portal_anim` (an 8-frame, 24x24 transparent void vortex from `tools/art/portal_art.py`, played at 9 fps) and `ground: "auto"`. Its ground is the most common walkable neighbour (road, grass or cave floor), so only the swirling circle shows, with no square background. Walkable floor effects are drawn under creatures, and the tall-object depth rule does not apply to them.
+- `rock` is again a cliff tile (seamless Voronoi stone mass with 3 variants, a `rock_face` front and `height_px` 6, from `tools/art/terrain_art.py`). Per-tile boulders are a separate `boulder` tile (`O`) for isolated rocks, so large outcrops no longer look like a grid of boulders.
+
+## D-030 The game is now "Throne of Strings"
+- Renamed on the user's request (2026-09-24), together with moving to the GitHub repository https://github.com/FearDev24/throneofstringsMMOrpg.
+- Changed: everything the player sees (window/app name, Android app name, package `com.throneofstrings.game`, server name and MOTD) and the docs.
+- Kept on purpose: internal code identifiers (`Fe4rConst`, `Fe4rJoystick`, `fe4r_const.gd`) and the original master spec file name. Renaming them changes nothing for players and risks breaking references.
+- The Godot user-data folder follows the project name. The local server's accounts and characters were copied from `app_userdata/Fe4r` to `app_userdata/Throne of Strings`; the old folder was left untouched.

@@ -1,0 +1,33 @@
+{
+  "id": "dungeon_wall",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dungeon wall: indigo/plum bricks with purple top edge, night mortar.",
+  "palette": {
+    "b": "db_indigo",
+    "p": "db_plum",
+    "h": "db_purple",
+    "n": "db_night"
+  },
+  "frames": [
+    [
+      "hhhhhhhnhhhhhhhn",
+      "pppppppnbbbbbbbn",
+      "pppppppnbbbbbbbn",
+      "nnnnnnnnnnnnnnnn",
+      "hhhnhhhhhhhnhhhh",
+      "bbbnbbbbbbbnpppp",
+      "bbbnbbbbbbbnpppp",
+      "nnnnnnnnnnnnnnnn",
+      "hhhhhhhnhhhhhhhn",
+      "bbbbbbbnpppppppn",
+      "bbbbbbbnpppppppn",
+      "nnnnnnnnnnnnnnnn",
+      "hhhnhhhhhhhnhhhh",
+      "pppnbbbbbbbnbbbb",
+      "pppnbbbbbbbnbbbb",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

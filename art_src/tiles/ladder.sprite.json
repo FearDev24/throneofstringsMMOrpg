@@ -1,0 +1,35 @@
+{
+  "id": "ladder",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Wooden ladder leading up (sewers exit).",
+  "palette": {
+    ".": "transparent",
+    "k": "db_night",
+    "d": "db_charcoal",
+    "h": "db_tan",
+    "w": "db_brown",
+    "t": "db_peach"
+  },
+  "frames": [
+    [
+      "kdkhwkdkkkkhwkkk",
+      "kkdhwkkkkdkhwdkd",
+      "dkkhwtttttthwkkk",
+      "dkkhwwwwwwwhwkdk",
+      "kkkhwkkkkkkhwkkd",
+      "kkkhwdkkkkkhwkkk",
+      "kkkhwtttttthwkkk",
+      "kkkhwwwwwwwhwkkk",
+      "kkkhwkkkkkkhwkkk",
+      "kkkhwkkkkkkhwkdk",
+      "kkkhwtttttthwkkk",
+      "kkkhwwwwwwwhwdkk",
+      "kkkhwkkdkkdhwkkk",
+      "kkkhwkkkkkkhwkkk",
+      "kkkhwtttttthwkkk",
+      "kkkhwwwwwwwhwkkk"
+    ]
+  ]
+}

@@ -1,0 +1,298 @@
+class_name CombatService
+extends RefCounted
+## Target-based combat: auto-attack rounds, Stand/Chase support, damage application,
+## healing, regeneration, battle lock, deaths. All results decided here.
+##   AttackIntent -> validation -> CombatFormula -> DamageEvent (fx) -> replication
+
+var gs: GameServer
+
+func _init(p_gs: GameServer) -> void:
+	gs = p_gs
+
+func set_fight_mode(p: ServerPlayer, mode: String) -> void:
+	if mode != "stand" and mode != "chase":
+		gs.anticheat(p, "invalid fight mode")
+		return
+	p.fight_mode = mode
+	if mode == "stand":
+		p.path.clear()
+	p.dirty_self = true
+
+func weapon_def(p: ServerPlayer) -> Defs.ItemDefinition:
+	var d := p.equipped_def("weapon", gs.data)
+	return d if d != null and d.weapon != null else null
+
+func attack_range(p: ServerPlayer) -> int:
+	var w := weapon_def(p)
+	return w.weapon.range_tiles if w else 1
+
+func player_step_ms(p: ServerPlayer) -> int:
+	var haste := maxf(0.0, p.buff_amount("speed", gs.now_ms))
+	return maxi(70, int(gs.data.combat.player_step_ms / (1.0 + haste)))
+
+## Skill level including party/support buffs (Rally, Shield Wall, Arcane Chorus).
+func effective_skill(p: ServerPlayer, skill_id: String) -> int:
+	var lvl := p.skill_level(skill_id)
+	match skill_id:
+		"sword", "axe", "club", "distance": lvl += int(p.buff_amount("melee_skill", gs.now_ms))
+		"shielding": lvl += int(p.buff_amount("shielding_skill", gs.now_ms))
+		"magic": lvl += int(p.buff_amount("magic_skill", gs.now_ms))
+	return lvl
+
+## Turns the creature toward a tile (used when attacking/casting at a target).
+func face(c: Creature, to: Vector2i) -> void:
+	var d := to - c.pos
+	if d == Vector2i.ZERO:
+		return
+	var look := Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+	if c is ServerPlayer:
+		c.look_dir = look
+	if d.x != 0 and c.facing_left != (d.x < 0):
+		c.facing_left = d.x < 0
+		gs.world.mark_dirty(c)
+
+func total_armor(p: ServerPlayer) -> int:
+	var a := 0
+	for slot in p.equipment:
+		var d := p.equipped_def(slot, gs.data)
+		if d and d.armor:
+			a += d.armor.armor
+	return a + int(p.buff_amount("armor", gs.now_ms))
+
+func shield_defense(p: ServerPlayer) -> int:
+	var d := p.equipped_def("shield", gs.data)
+	return d.armor.defense if d and d.armor else 0
+
+func mark_battle(p: ServerPlayer) -> void:
+	var was := p.is_battle_locked(gs.now_ms)
+	p.battle_lock_until = gs.now_ms + gs.data.combat.battle_lock_ms
+	if not was:
+		p.dirty_self = true
+
+# ---- tick -------------------------------------------------------------------------
+func tick() -> void:
+	var now := gs.now_ms
+	for p in gs.world.players.values():
+		if not p.is_alive():
+			continue
+		if now >= p.next_regen_at:
+			p.next_regen_at = now + gs.data.combat.regen_interval_ms
+			_regen(p)
+		if not p.hots.is_empty():
+			_tick_hots(p)
+		if p.target_id != 0:
+			_auto_attack(p)
+		if p.battle_lock_until > 0 and now >= p.battle_lock_until:
+			p.battle_lock_until = 0
+			p.dirty_self = true
+
+func _tick_hots(p: ServerPlayer) -> void:
+	var now := gs.now_ms
+	for h in p.hots.duplicate():
+		if now >= int(h["until"]):
+			p.hots.erase(h)
+			continue
+		if now >= int(h["next_at"]):
+			h["next_at"] = int(h["next_at"]) + int(h["interval"])
+			heal(p, p, gs.rng.randi_range(int(h["min"]), int(h["max"])))
+
+func _regen(p: ServerPlayer) -> void:
+	var hp0 := p.hp
+	var mp0 := p.mana
+	p.hp = mini(p.max_hp, p.hp + p.voc.hp_regen + int(p.buff_amount("hp_regen", gs.now_ms)))
+	p.mana = mini(p.max_mana, p.mana + p.voc.mana_regen)
+	if hp0 != p.hp or mp0 != p.mana:
+		p.dirty_self = true
+		if hp0 != p.hp:
+			gs.world.mark_dirty(p)
+
+func _auto_attack(p: ServerPlayer) -> void:
+	var t := gs.world.get_creature(p.target_id)
+	var reason := gs.targets.validate(p, t)
+	if reason != "":
+		gs.targets.clear(p, reason)
+		return
+	if gs.now_ms < p.next_attack_at:
+		return
+	var rng_tiles := attack_range(p)
+	if GridUtil.dist(p.pos, t.pos) > rng_tiles:
+		return  # out of range: the round pauses (Stand) or chase walks (WorldService)
+	var m := gs.world.get_map(p.map_id)
+	if rng_tiles > 1 and not m.has_los(p.pos, t.pos):
+		return
+	if basic_attack(p, t):
+		p.next_attack_at = gs.now_ms + gs.data.combat.basic_attack_interval_ms
+	else:
+		p.next_attack_at = gs.now_ms + 1000
+
+## One auto-attack round (target already validated in range). Returns true when executed.
+func basic_attack(p: ServerPlayer, t: Creature) -> bool:
+	var c := gs.data.combat
+	var w := weapon_def(p)
+	var category := w.weapon.category if w else "club"
+	var attack := w.weapon.attack if w else 4
+	var element := "physical"
+	var res := {}
+	var mdef: Defs.MonsterDefinition = t.def if t is ServerMonster else null
+	match category:
+		"distance":
+			var ammo_st = p.equipment.get("ammo")
+			var ammo_def: Defs.ItemDefinition = gs.data.item(str(ammo_st["id"])) if ammo_st else null
+			if ammo_def == null or str(ammo_def.ammo.get("type", "")) != w.weapon.ammo_type:
+				gs.notice(p, "You have no ammunition.", "error")
+				return false
+			gs.inventory.consume_ammo(p)
+			var dskill := effective_skill(p, "distance")
+			gs.skills.add_tries(p, "distance", c.weapon_tries_per_attack)
+			gs.fx(p.map_id, "shot", p.id, t.id, 0, {"el": "physical"})
+			if gs.rng.randi_range(1, 100) > CombatFormula.distance_hit_chance(dskill, w.weapon.hit_chance_bonus, c):
+				_after_attack(p, t)
+				gs.fx(p.map_id, "miss", p.id, t.id)
+				_damage_creature(p, t, 0, element, false)
+				return true
+			var raw := CombatFormula.roll_damage(gs.rng, CombatFormula.melee_max(dskill, attack + int(ammo_def.ammo.get("attack", 0)), p.level, c), c)
+			raw = int(raw * (1.0 + p.buff_amount("distance_damage_pct", gs.now_ms)))
+			res = CombatFormula.vs_monster(gs.rng, mdef, raw, element, true, c) if mdef else {"damage": raw, "blocked": false}
+		"wand":
+			var cost := w.weapon.mana_cost
+			if p.mana < cost:
+				gs.notice(p, "You do not have enough mana.", "error")
+				return false
+			p.mana -= cost
+			p.dirty_self = true
+			gs.skills.add_mana_spent(p, cost)
+			element = w.weapon.element
+			gs.fx(p.map_id, "shot", p.id, t.id, 0, {"el": element})
+			var raw2 := gs.rng.randi_range(int(w.weapon.damage[0]), int(w.weapon.damage[1]))
+			res = CombatFormula.vs_monster(gs.rng, mdef, raw2, element, false, c) if mdef else {"damage": raw2, "blocked": false}
+		_:
+			var skill := effective_skill(p, category)
+			gs.skills.add_tries(p, category, c.weapon_tries_per_attack)
+			var raw3 := CombatFormula.roll_damage(gs.rng, CombatFormula.melee_max(skill, attack, p.level, c), c)
+			raw3 = int(raw3 * (1.0 + p.buff_amount("weapon_damage_pct", gs.now_ms)))
+			res = CombatFormula.vs_monster(gs.rng, mdef, raw3, element, true, c) if mdef else {"damage": raw3, "blocked": false}
+	_after_attack(p, t)
+	if res.get("blocked", false):
+		gs.fx(p.map_id, "block", p.id, t.id)
+	_damage_creature(p, t, int(res["damage"]), element, false)
+	return true
+
+func _after_attack(p: ServerPlayer, t: Creature) -> void:
+	face(p, t.pos)
+	mark_battle(p)
+	p.last_party_contribution_at = gs.now_ms
+
+func _damage_creature(att: ServerPlayer, t: Creature, amount: int, element: String, from_spell: bool) -> void:
+	if t is ServerMonster:
+		damage_monster(att, t, amount, element, from_spell)
+	elif t is ServerPlayer:
+		damage_player(t, amount, att, element, false)
+
+# ---- damage application -----------------------------------------------------------
+func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element := "physical", _from_spell := false) -> void:
+	if not m.is_alive():
+		return
+	mark_battle(att)
+	att.last_party_contribution_at = gs.now_ms
+	amount = clampi(amount, 0, m.hp)
+	m.damage_by_player[att.id] = int(m.damage_by_player.get(att.id, 0)) + amount
+	m.last_damage_at[att.id] = gs.now_ms
+	gs.monster_ai.on_attacked(m, att)
+	if amount <= 0:
+		return
+	m.hp -= amount
+	att.hunt.damage_dealt += amount
+	gs.hunt.party_record(att, "damage_dealt", amount)
+	gs.world.mark_dirty(m)
+	gs.fx(m.map_id, "hit", att.id, m.id, amount, {"el": element})
+	if m.hp <= 0:
+		_monster_killed(m, att)
+
+func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "physical", _melee := true) -> void:
+	if not p.is_alive():
+		return
+	mark_battle(p)
+	gs.training.cancel(p, "attacked")
+	# Protective / risky buffs change incoming damage (Iron Bastion -35%).
+	var taken_pct := p.buff_amount("damage_taken_pct", gs.now_ms)
+	if taken_pct != 0.0 and amount > 0:
+		amount = maxi(0, int(round(amount * (1.0 + taken_pct))))
+	# Mana Ward: damage is paid with mana first.
+	if amount > 0 and p.buff_amount("mana_shield", gs.now_ms) > 0.0 and p.mana > 0:
+		var absorbed := mini(amount, p.mana)
+		p.mana -= absorbed
+		amount -= absorbed
+		p.dirty_self = true
+		gs.fx(p.map_id, "mana_hit", src.id if src else 0, p.id, absorbed)
+		if amount <= 0:
+			return
+	if amount <= 0:
+		gs.fx(p.map_id, "block", src.id if src else 0, p.id)
+		return
+	amount = mini(amount, p.hp)
+	p.hp -= amount
+	p.hunt.damage_taken += amount
+	gs.hunt.party_record(p, "damage_taken", amount)
+	p.dirty_self = true
+	gs.world.mark_dirty(p)
+	gs.fx(p.map_id, "hit", src.id if src else 0, p.id, amount, {"el": element})
+	if p.hp <= 0:
+		_player_died(p, src)
+
+func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
+	if not target.is_alive():
+		return 0
+	var real := clampi(amount, 0, target.max_hp - target.hp)
+	target.hp += real
+	target.dirty_self = true
+	gs.world.mark_dirty(target)
+	healer.hunt.healing += real
+	gs.hunt.party_record(healer, "healing", real)
+	gs.fx(target.map_id, "heal", healer.id, target.id, real)
+	# Healing an involved party member counts as participation for Shared Experience.
+	if healer != target and gs.party.same_party(healer, target) and target.is_battle_locked(gs.now_ms):
+		healer.last_party_contribution_at = gs.now_ms
+	return real
+
+# ---- deaths -----------------------------------------------------------------------
+func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
+	m.dead = true
+	m.hp = 0
+	m.state = ServerMonster.State.DEAD
+	gs.fx(m.map_id, "death", killer.id if killer else 0, m.id)
+	gs.experience.distribute_monster_xp(m)
+	for pid in m.damage_by_player:
+		var p := gs.world.get_player(pid)
+		if p == null:
+			continue
+		p.hunt.kills[m.def.name] = int(p.hunt.kills.get(m.def.name, 0)) + 1
+		gs.hunt.party_record(p, "kill", 1, m.def.name)
+		gs.quests.on_kill(p, m.def.id)
+	gs.loot.create_corpse(m)
+	gs.spawns.on_monster_died(m)
+	gs.world.remove_creature(m)
+	gs.targets.on_creature_gone(m, "dead")
+	if m.def.is_boss:
+		gs.log.info("combat", "boss %s killed by %s" % [m.def.name, killer.name if killer else "?"])
+
+func _player_died(p: ServerPlayer, killer: Creature) -> void:
+	var c := gs.data.combat
+	p.deaths += 1
+	p.hunt.deaths += 1
+	gs.hunt.party_record(p, "death", 1)
+	var loss := int(p.xp * c.death_xp_loss_ratio)
+	gs.experience.lose_xp(p, loss)
+	gs.fx(p.map_id, "death", killer.id if killer else 0, p.id)
+	gs.log.info("combat", "%s died (killer %s, xp lost %d)" % [p.name, killer.name if killer else "?", loss])
+	p.hp = p.max_hp
+	p.mana = p.max_mana
+	p.battle_lock_until = 0
+	p.buffs.clear()
+	p.hots.clear()
+	gs.targets.clear(p, "dead")
+	gs.world.set_follow(p, 0)
+	gs.training.cancel(p, "dead")
+	var home: Defs.MapDefinition = gs.data.maps[gs.data.character.home_map]
+	gs.world.change_map(p, home.id, home.spawn_point)
+	gs.send(p, {"t": Proto.S_DEATH, "xp_lost": loss, "killer": killer.name if killer else ""})
+	gs.player_sessions.save_player(p)

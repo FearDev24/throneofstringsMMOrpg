@@ -1,0 +1,33 @@
+{
+  "id": "boss_floor",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Boss floor: umber slabs, plum joints, crimson glowing cracks, a bone fragment.",
+  "palette": {
+    "r": "db_umber",
+    "p": "db_plum",
+    "h": "db_brown",
+    "g": "db_crimson"
+  },
+  "frames": [
+    [
+      "hhhhhhhphhhhhhhp",
+      "hrrrrrrphrrrrrrp",
+      "hrrrrrrphrgrrrrp",
+      "hrrgrrrphrrrrrrp",
+      "hrrrggrphrrrrrrp",
+      "hrrrrrrphrrrrrrp",
+      "hrrrrrrphrrrrrrp",
+      "pppppppppppppppp",
+      "hhhhhhhphhhhhhhp",
+      "hrrrrrrphrrrrrrp",
+      "hrrrrrrphrrgrrrp",
+      "hrrrrrrphrrrgrrp",
+      "hrrrrrrphrrrgrrp",
+      "hrrrrrrphrrrrrrp",
+      "hrrrrrrphrrrrrrp",
+      "pppppppppppppppp"
+    ]
+  ]
+}

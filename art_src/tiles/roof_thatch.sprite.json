@@ -1,0 +1,36 @@
+{
+  "id": "roof_thatch",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "House roof body (thatch).",
+  "palette": {
+    ".": "transparent",
+    "w": "db_peach",
+    "h": "db_tan",
+    "m": "db_bronze",
+    "l": "db_brown",
+    "d": "db_umber",
+    "k": "db_plum"
+  },
+  "frames": [
+    [
+      "mhmhhhmhmhmhmhhm",
+      "mhmhhhmhmhmhmhhm",
+      "mmmmmmmlmmmlmlml",
+      "mmllmlmmlmmmmllm",
+      "dddddddddddddddd",
+      "mmlmmmmmhhmmhmmm",
+      "lmlmmllmhhmmhmmm",
+      "lmmlmllmmmmmmmmm",
+      "mmmmmmmmmmmmlmmm",
+      "dddddddddddddddd",
+      "mmmmhmmhmhmmlmmh",
+      "mmmmhlmhmhmlmmmh",
+      "mmlmmmmmmmlmmmmm",
+      "mmllmmlmmmmmmmmm",
+      "dddddddddddddddd",
+      "mmmhmhlmmmmhhllm"
+    ]
+  ]
+}

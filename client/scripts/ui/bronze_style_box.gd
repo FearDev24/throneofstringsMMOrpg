@@ -1,0 +1,57 @@
+class_name BronzeStyleBox
+extends StyleBox
+## Panel/window style matching UiKit.draw_frame: dark fill with a top sheen, black
+## outline, 2-px bronze bevel (lit top-left), inner shadow line and corner rivets.
+
+var fill := Color(0.07, 0.06, 0.09, 0.92)
+var small := false             # buttons / inputs: 1-px bevel, no rivets, no drop shadow
+var lit_col := Color("d9a066")
+
+func _init(p_fill := Color(0.07, 0.06, 0.09, 0.92), margin := 6.0, p_small := false, p_lit := Color("d9a066")) -> void:
+	fill = p_fill
+	small = p_small
+	lit_col = p_lit
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		set_content_margin(side, margin)
+
+func _draw(ci: RID, r: Rect2) -> void:
+	var rs := RenderingServer
+	var lit := lit_col
+	var mid := Color("8a6f30")
+	var dk := Color("524b24")
+	if small:
+		rs.canvas_item_add_rect(ci, r, fill)
+		rs.canvas_item_add_rect(ci, Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, maxf(1.0, r.size.y * 0.4))), Color(1, 1, 1, 0.05))
+		_outline(ci, r, Color("1d1d1c"))
+		var j := r.grow(-1.0)
+		rs.canvas_item_add_rect(ci, Rect2(j.position, Vector2(j.size.x, 1)), lit)
+		rs.canvas_item_add_rect(ci, Rect2(j.position, Vector2(1, j.size.y)), mid)
+		rs.canvas_item_add_rect(ci, Rect2(Vector2(j.position.x, j.end.y - 1), Vector2(j.size.x, 1)), dk)
+		rs.canvas_item_add_rect(ci, Rect2(Vector2(j.end.x - 1, j.position.y), Vector2(1, j.size.y)), dk)
+		return
+	rs.canvas_item_add_rect(ci, Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.35))   # drop shadow
+	rs.canvas_item_add_rect(ci, r, fill)
+	rs.canvas_item_add_rect(ci, Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, minf(8.0, r.size.y * 0.2))), Color(1, 1, 1, 0.035))
+	_outline(ci, r, Color("1d1d1c"))
+	var i := r.grow(-1.0)
+	rs.canvas_item_add_rect(ci, Rect2(i.position, Vector2(i.size.x, 1)), lit)
+	rs.canvas_item_add_rect(ci, Rect2(i.position, Vector2(1, i.size.y)), lit)
+	rs.canvas_item_add_rect(ci, Rect2(i.position + Vector2(1, 1), Vector2(i.size.x - 2, 1)), mid)
+	rs.canvas_item_add_rect(ci, Rect2(i.position + Vector2(1, 1), Vector2(1, i.size.y - 2)), mid)
+	rs.canvas_item_add_rect(ci, Rect2(Vector2(i.position.x, i.end.y - 1), Vector2(i.size.x, 1)), dk)
+	rs.canvas_item_add_rect(ci, Rect2(Vector2(i.end.x - 1, i.position.y), Vector2(1, i.size.y)), dk)
+	rs.canvas_item_add_rect(ci, Rect2(Vector2(i.position.x + 1, i.end.y - 2), Vector2(i.size.x - 2, 1)), mid)
+	rs.canvas_item_add_rect(ci, Rect2(Vector2(i.end.x - 2, i.position.y + 1), Vector2(1, i.size.y - 2)), mid)
+	_outline(ci, r.grow(-3.0), Color(0, 0, 0, 0.6))
+	if r.size.x >= 24 and r.size.y >= 16:
+		for q in [r.position + Vector2(3, 3), Vector2(r.end.x - 5, r.position.y + 3),
+				Vector2(r.position.x + 3, r.end.y - 5), r.end - Vector2(5, 5)]:
+			rs.canvas_item_add_rect(ci, Rect2(q, Vector2(2, 2)), Color("fbf236"))
+			rs.canvas_item_add_rect(ci, Rect2(q + Vector2(1, 1), Vector2(1, 1)), dk)
+
+func _outline(ci: RID, r: Rect2, c: Color) -> void:
+	var rs := RenderingServer
+	rs.canvas_item_add_rect(ci, Rect2(r.position, Vector2(r.size.x, 1)), c)
+	rs.canvas_item_add_rect(ci, Rect2(Vector2(r.position.x, r.end.y - 1), Vector2(r.size.x, 1)), c)
+	rs.canvas_item_add_rect(ci, Rect2(r.position, Vector2(1, r.size.y)), c)
+	rs.canvas_item_add_rect(ci, Rect2(Vector2(r.end.x - 1, r.position.y), Vector2(1, r.size.y)), c)

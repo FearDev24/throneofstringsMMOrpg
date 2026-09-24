@@ -1,0 +1,36 @@
+{
+  "id": "stone_wall_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Stone wall front variant (shifted joints).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "H": "db_mauve",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "WWWWWWWWWWWWWWWW",
+      "HHHHHHHHHHHHHHHH",
+      "KKKKKKKKKKKKKKKK",
+      "HHHHMKHHHHHHMKHH",
+      "MMMMDKMMMMMMDKMD",
+      "MMMDDKMMMMMMDKMM",
+      "KKKKKKKKKKKKKKKK",
+      "MKHHHHHHMKHHHHHH",
+      "DKMMDMMMDKMMMMMM",
+      "DKMDMMMMDKMMMMDM",
+      "KKKKKKKKKKKKKKKK",
+      "HHHMKHHHHHHMKHHH",
+      "MMMDKMMDMMDDKMMM",
+      "MMMDKMMMMMMDKMMM",
+      "KKKKKKKKKKKKKKKK",
+      "SSSSSSSSSSSSSSSS"
+    ]
+  ]
+}

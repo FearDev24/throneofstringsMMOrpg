@@ -1,0 +1,53 @@
+{
+  "id": "tree_autumn",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Nature decor, 32x32; the base sits on the bottom-center of its tile (tools/art/nature_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "db_yellow",
+    "M": "db_orange",
+    "L": "db_brown",
+    "D": "db_umber",
+    "t": "db_tan",
+    "b": "db_brown",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "................M...............",
+      "............MMMHMMMLL...........",
+      "...........HMMMMMMMLLL..........",
+      "..........MMMMMMMMMMLLL.........",
+      ".........MMMHMHMMMMMLLDD........",
+      "........MMMHMHMMMMMHLLMDD.......",
+      "........MMMHHMMMMMMMLLLDD.......",
+      "........MMMMMMMMMMMHLLLMD.......",
+      "......HMMMMMMHMMMMMMMMMMMML.....",
+      ".....MMMMMMMMMMMMMMMMMMMMMLL....",
+      "....MHMMMMMMMMMMMMMMHMMMHMMLD...",
+      "...HMHMHMMMMMMMMMMMHHHMMMMMLLD..",
+      "...MMMMHMMMHMMMMMMMMHHHMMMMLDD..",
+      "...MHMMMMMMMMMHHMMMMMMMMMMLLDD..",
+      "..MMMHMMMMMMHHMMMMMMMMMHMMMDDDD.",
+      "...MMHMMMMMMMMMMMMMMMMMMMLLDDD..",
+      "...LMHMMLMMMMMMMMMMMMMLLLLDDDD..",
+      "...LLLLLLLMMMMMMMMLHLLLLLLDDDD..",
+      "....LLLLLDMLMMLMMMLLLLMLDDDDD...",
+      ".....DDDDDLLLLLMLLDDLDDDDDDD....",
+      "......DDDDDLLLLLDDDDDDDDDDD.....",
+      ".........D..LDDDDDDDD..D........",
+      ".............DDDDDDD............",
+      "..............tbD...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      ".............btbuu..............",
+      "................................"
+    ]
+  ]
+}

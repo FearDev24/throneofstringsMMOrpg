@@ -1,0 +1,164 @@
+class_name GameData
+extends RefCounted
+## Registry of every data-driven definition. Shared by client and server.
+## Adding content = adding JSON entries (and optionally assets); no code changes.
+
+const DATA_DIR := "res://resources/data/"
+const MAP_DIR := "res://resources/maps/"
+
+static var _instance: GameData = null
+
+var tiles: Array = []               # Array[Defs.TileDefinition], index = atlas index
+var tiles_by_symbol := {}           # symbol -> TileDefinition
+var tiles_by_id := {}
+var skills := {}                    # id -> Defs.SkillDefinition
+var vocations := {}                 # id -> Defs.VocationDefinition
+var vocation_order: Array = []
+var items := {}                     # id -> Defs.ItemDefinition
+var monsters := {}
+var loot_tables := {}
+var spells := {}
+var quests := {}
+var npcs := {}
+var maps := {}                      # id -> Defs.MapDefinition
+var character: Defs.CharacterDefinition
+var combat: Configs.CombatConfig
+var stamina: Configs.StaminaConfig
+var party: Configs.PartyConfig
+var training: Configs.TrainingConfig
+
+static func get_instance() -> GameData:
+	if _instance == null:
+		_instance = GameData.new()
+		_instance.load_all()
+	return _instance
+
+func load_all() -> void:
+	tiles.clear(); tiles_by_symbol.clear(); tiles_by_id.clear()
+	var i := 0
+	for d in _list("tiles.json", "tiles"):
+		var t := Defs.TileDefinition.from_dict(d)
+		t.index = i
+		i += 1
+		tiles.append(t)
+		tiles_by_symbol[t.symbol] = t
+		tiles_by_id[t.id] = t
+	skills = _index("skills.json", "skills", Defs.SkillDefinition)
+	vocations = _index("vocations.json", "vocations", Defs.VocationDefinition)
+	vocation_order = []
+	for d in _list("vocations.json", "vocations"):
+		vocation_order.append(str(d.get("id", "")))
+	items = _index("items.json", "items", Defs.ItemDefinition)
+	monsters = _index("monsters.json", "monsters", Defs.MonsterDefinition)
+	loot_tables = _index("loot_tables.json", "loot_tables", Defs.LootTableDefinition)
+	spells = _index("spells.json", "spells", Defs.SpellDefinition)
+	# Each vocation's spell list is derived from the spells' "vocations" (sorted by level).
+	for vid in vocations:
+		var v: Defs.VocationDefinition = vocations[vid]
+		if v.spells.is_empty():
+			var mine: Array = []
+			for sp in spells.values():
+				if sp.vocations.has(vid):
+					mine.append(sp)
+			mine.sort_custom(func(a, b): return a.level_req < b.level_req or (a.level_req == b.level_req and a.name < b.name))
+			for sp in mine:
+				v.spells.append(sp.id)
+	quests = _index("quests.json", "quests", Defs.QuestDefinition)
+	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
+	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
+	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))
+	stamina = Configs.make(Configs.StaminaConfig, DefUtil.load_json(DATA_DIR + "config_stamina.json"))
+	party = Configs.make(Configs.PartyConfig, DefUtil.load_json(DATA_DIR + "config_party.json"))
+	training = Configs.make(Configs.TrainingConfig, DefUtil.load_json(DATA_DIR + "config_training.json"))
+	maps = {}
+	var dir := DirAccess.open(MAP_DIR)
+	if dir:
+		for f in dir.get_files():
+			if f.ends_with(".json"):
+				var md = DefUtil.load_json(MAP_DIR + f)
+				if md is Dictionary:
+					var m := Defs.MapDefinition.from_dict(md)
+					maps[m.id] = m
+
+func _list(file: String, key: String) -> Array:
+	var d = DefUtil.load_json(DATA_DIR + file)
+	if d is Dictionary and d.get(key) is Array:
+		return d[key]
+	return []
+
+func _index(file: String, key: String, cls) -> Dictionary:
+	var out := {}
+	for d in _list(file, key):
+		if d is Dictionary:
+			var o = cls.from_dict(d)
+			out[o.id] = o
+	return out
+
+func item(id: String) -> Defs.ItemDefinition:
+	return items.get(id)
+
+func tile_for_symbol(sym: String) -> Defs.TileDefinition:
+	return tiles_by_symbol.get(sym, tiles_by_id.get("void"))
+
+## Spell a vocation casts with the given incantation (case-insensitive), or null.
+func spell_by_words(voc_id: String, words: String) -> Defs.SpellDefinition:
+	var w := words.strip_edges().to_lower()
+	for sp in spells.values():
+		if sp.words != "" and sp.words == w and sp.vocations.has(voc_id):
+			return sp
+	return null
+
+## XP needed to REACH `level` (level 1 = 0). Curve is data-driven (CombatConfig).
+func xp_for_level(level: int) -> int:
+	if level <= 1:
+		return 0
+	return int(floor(combat.xp_curve_base * pow(float(level - 1), combat.xp_curve_exponent)))
+
+## Cross-reference validation. Returns a list of human-readable problems (empty = ok).
+func validate() -> Array[String]:
+	var errs: Array[String] = []
+	for v in vocations.values():
+		for s in v.spells:
+			if not spells.has(s): errs.append("vocation %s: unknown spell %s" % [v.id, s])
+		for slot in v.start_equipment:
+			if not items.has(v.start_equipment[slot]): errs.append("vocation %s: unknown start item %s" % [v.id, v.start_equipment[slot]])
+		for it in v.start_items:
+			if not items.has(str(it.get("id", ""))): errs.append("vocation %s: unknown start item %s" % [v.id, it])
+		for sk in skills:
+			if not v.skill_rates.has(sk): errs.append("vocation %s: missing skill rate %s" % [v.id, sk])
+	for m in monsters.values():
+		if m.loot_table != "" and not loot_tables.has(m.loot_table):
+			errs.append("monster %s: unknown loot table %s" % [m.id, m.loot_table])
+	for lt in loot_tables.values():
+		for e in lt.entries:
+			if not items.has(str(e.get("item", ""))): errs.append("loot %s: unknown item %s" % [lt.id, e])
+	for n in npcs.values():
+		for it in n.sells + n.buys:
+			if not items.has(str(it)): errs.append("npc %s: unknown item %s" % [n.id, it])
+		for q in n.quests:
+			if not quests.has(str(q)): errs.append("npc %s: unknown quest %s" % [n.id, q])
+	for q in quests.values():
+		for o in q.objectives:
+			var t := str(o.get("type", ""))
+			if t == "kill" and not monsters.has(str(o.get("monster", ""))): errs.append("quest %s: unknown monster" % q.id)
+			if t == "collect" and not items.has(str(o.get("item", ""))): errs.append("quest %s: unknown item" % q.id)
+			if t == "reach" and not maps.has(str(o.get("map", ""))): errs.append("quest %s: unknown map" % q.id)
+		for it in q.rewards.get("items", []):
+			if not items.has(str(it.get("id", ""))): errs.append("quest %s: unknown reward item" % q.id)
+	for it in items.values():
+		if it.training and not skills.has(it.training.training_skill):
+			errs.append("item %s: unknown training skill" % it.id)
+	for m in maps.values():
+		if m.rows.size() != m.height: errs.append("map %s: row count %d != height %d" % [m.id, m.rows.size(), m.height])
+		for y in m.rows.size():
+			if str(m.rows[y]).length() != m.width: errs.append("map %s: row %d has wrong width" % [m.id, y])
+			for ch in str(m.rows[y]):
+				if not tiles_by_symbol.has(ch): errs.append("map %s: unknown tile symbol '%s'" % [m.id, ch]); break
+		for s in m.spawns:
+			if not monsters.has(s.monster): errs.append("map %s: spawn %s unknown monster" % [m.id, s.id])
+		for n in m.npcs:
+			if not npcs.has(str(n.get("def", ""))): errs.append("map %s: unknown npc %s" % [m.id, n])
+		for t in m.teleports:
+			if not maps.has(str(t.get("to_map", ""))): errs.append("map %s: teleport to unknown map %s" % [m.id, t])
+	if not maps.has(character.start_map): errs.append("start map missing: %s" % character.start_map)
+	return errs

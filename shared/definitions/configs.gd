@@ -1,0 +1,120 @@
+class_name Configs
+extends RefCounted
+## Balance configuration objects. Defaults below are only fallbacks: real values come
+## from resources/data/config_*.json so they can be tuned without code changes.
+
+class CombatConfig:
+	var basic_attack_interval_ms := 2000
+	var melee_attack_factor := 0.1        # max = skill * attack * factor + level * level_damage_factor
+	var level_damage_factor := 0.5
+	var min_damage_ratio := 0.3
+	var distance_base_hit := 40
+	var distance_hit_per_skill := 2.0
+	var distance_max_hit := 95
+	var shield_defense_factor := 1.5      # effective = shield_def * factor * s / (s + half_point)
+	var shielding_half_point := 20.0       # diminishing returns for Shielding
+	var block_roll_min := 0.5              # player shield block roll (fraction of effective defense)
+	var monster_defense_roll_min := 0.0    # monster defense roll lower bound
+	var armor_roll_min := 0.5
+	var battle_lock_ms := 60000
+	var max_target_distance := 12
+	var pvp_enabled := false
+	var potion_cooldown_ms := 1000
+	var regen_interval_ms := 2000
+	var respawn_block_radius_tiles := 5
+	var corpse_lifetime_ms := 60000
+	var loot_owner_window_ms := 10000
+	var quick_loot_range := 1
+	var loot_range := 1
+	var chase_repath_ms := 600
+	var death_xp_loss_ratio := 0.05
+	var shielding_tries_per_block := 1.0
+	var weapon_tries_per_attack := 1.0
+	var player_step_ms := 250
+	var diagonal_step_multiplier := 1.4   # diagonal steps take longer (like classic tile MMOs)
+	var monster_think_ms := 150
+	var monster_return_regen := true
+	var npc_interact_range := 3
+	var object_interact_range := 1
+	var logout_linger_ms := 60000
+	var player_inventory_slots := 30
+	var storage_slots := 60
+	var xp_curve_base := 50.0
+	var xp_curve_exponent := 2.0
+	var max_level := 200
+
+class StaminaConfig:
+	var max_stamina_minutes := 2520
+	var rested_threshold_minutes := 2340
+	var low_threshold_minutes := 840
+	var rested_xp_multiplier := 1.5
+	var normal_xp_multiplier := 1.0
+	var low_xp_multiplier := 0.5
+	var zero_xp_multiplier := 0.0
+	var regen_start_after_offline_minutes := 10
+	var regen_offline_minutes_per_point_normal := 3.0
+	var regen_offline_minutes_per_point_rested := 6.0
+	var drain_per_minute_hunting := 1.0
+
+class PartyConfig:
+	var max_members := 8
+	var invite_timeout_ms := 60000
+	var shared_max_distance_tiles := 30
+	var shared_max_floor_diff := 1
+	var shared_level_ratio_num := 2
+	var shared_level_ratio_den := 3
+	var shared_contribution_window_ms := 120000
+	var shared_xp_min_monster_xp := 20
+	var shared_bonus_1_vocation := 1.2
+	var shared_bonus_2_vocations := 1.3
+	var shared_bonus_3_vocations := 1.6
+	var shared_bonus_4_plus_vocations := 2.0
+	var shared_requires_leader_not_battle_locked := true
+	var evaluate_interval_ms := 1000
+	var offline_member_timeout_ms := 300000
+	var follow_max_distance := 30
+	var follow_path_fail_ms := 4000
+	var follow_keep_distance := 1
+
+	func vocation_bonus(distinct: int) -> float:
+		if distinct >= 4: return shared_bonus_4_plus_vocations
+		match distinct:
+			3: return shared_bonus_3_vocations
+			2: return shared_bonus_2_vocations
+			1: return shared_bonus_1_vocation
+		return 1.0
+
+class TrainingConfig:
+	var dummy_tries_per_tick := 1.0
+	var dummy_magic_mana_per_tick := 12.0
+	var offline_min_minutes := 10
+	var offline_max_minutes := 720
+	var offline_ticks_per_minute := 30.0
+	var offline_counter_regen_per_minute := 1.0
+	var offline_allowed_skills := ["sword", "axe", "club", "distance", "magic", "shielding"]
+
+## Server runtime settings (not balance). Loaded from resources/data/server_config.json,
+## overridable from the command line.
+class ServerConfig:
+	var server_name := "Throne of Strings Dev Server"
+	var port := 7878
+	var max_clients := 64
+	var tick_ms := 50
+	var data_dir := "user://server_data"
+	var dev_mode := true
+	var admin_accounts := ["admin"]
+	var password_iterations := 20000
+	var autosave_interval_ms := 60000
+	var max_msgs_per_second := 40
+	var kick_msgs_per_second := 150
+	var max_login_failures := 5
+	var backup_on_start := true
+	var backups_to_keep := 5
+	var motd := "Welcome to Throne of Strings."
+	var log_file := "user://logs/server.log"
+
+static func make(cls, d) -> Object:
+	var o: Object = cls.new()
+	if d is Dictionary:
+		DefUtil.fill(o, d)
+	return o

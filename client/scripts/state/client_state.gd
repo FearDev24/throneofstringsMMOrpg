@@ -1,0 +1,197 @@
+class_name ClientState
+extends RefCounted
+## Client-side mirror of what the server told us. Purely presentational: nothing here
+## is authoritative. UI listens to `changed(what)` and the entity signals.
+
+signal changed(what: String)
+signal entity_added(e: Dictionary)
+signal entity_updated(e: Dictionary, old: Dictionary)
+signal entity_removed(id: int)
+signal fx(msg: Dictionary)
+signal chat(line: Dictionary)
+signal spoke(entity_id: int, text: String)   # spell incantation said aloud
+signal notice(text: String, kind: String)
+signal party_invite(from_id: int, name: String)
+signal offline_report(report: Dictionary)
+signal died(msg: Dictionary)
+signal logged_out(msg: Dictionary)
+signal map_entered(map_id: String)
+signal error(code: String, text: String)
+signal login_ok(msg: Dictionary)
+signal characters_changed
+
+const CHAT_MAX := 80
+
+var server_info := {}
+var account := ""
+var is_admin := false
+var characters: Array = []
+var vocations: Array = []
+var in_game := false
+var player_id := 0
+var map_id := ""
+var me := {}                       # self payload
+var inv := {"items": [], "eq": {}, "gold": 0, "slots": 30}
+var entities := {}                 # id -> net state dict
+var seen_at := {}                  # id -> ms first seen (Battle List ordering)
+var target_id := 0
+var follow_id := 0
+var friendly_target_id := 0
+var party = null
+var party_list: Array = []
+var pending_invites := {}          # inviter id -> name
+var quests: Array = []
+var analyzer := {}
+var training := {}
+var storage := {}
+var corpse := {}
+var npc := {}
+var chat_log: Array = []
+var last_report := {}
+
+func me_entity() -> Dictionary:
+	return entities.get(player_id, {})
+
+func my_tile() -> Vector2i:
+	var e := me_entity()
+	return Vector2i(int(e.get("x", 0)), int(e.get("y", 0)))
+
+func apply(msg: Dictionary) -> void:
+	match str(msg.get("t", "")):
+		Proto.S_HELLO_OK:
+			server_info = msg
+			changed.emit("server")
+		Proto.S_ERROR:
+			error.emit(str(msg.get("code", "")), str(msg.get("text", "")))
+		Proto.S_LOGIN_OK:
+			account = str(msg.get("account", ""))
+			characters = msg.get("characters", [])
+			vocations = msg.get("vocations", [])
+			is_admin = bool(msg.get("admin", false))
+			login_ok.emit(msg)
+		Proto.S_CHAR_LIST:
+			characters = msg.get("characters", [])
+			characters_changed.emit()
+		Proto.S_ENTER_OK:
+			in_game = true
+			player_id = int(msg["player_id"])
+			me = msg.get("self", {})
+			_reset_world()
+			_enter_map(str(msg["map"]), msg.get("entities", []))
+			changed.emit("self")
+		Proto.S_MAP_ENTER:
+			_reset_world()
+			_enter_map(str(msg["map"]), msg.get("entities", []))
+		Proto.S_ENT_UPD:
+			for e in msg.get("list", []):
+				_upsert(e)
+		Proto.S_ENT_RM:
+			for id in msg.get("ids", []):
+				var iid := int(id)
+				if entities.erase(iid):
+					seen_at.erase(iid)
+					entity_removed.emit(iid)
+		Proto.S_SELF:
+			me = msg.get("self", {})
+			changed.emit("self")
+		Proto.S_INV:
+			inv = msg
+			changed.emit("inv")
+		Proto.S_FX:
+			fx.emit(msg)
+		Proto.S_MSG:
+			if str(msg.get("ch", "")) == "spell":
+				spoke.emit(int(msg.get("id", 0)), str(msg.get("text", "")))
+			_add_chat({"ch": str(msg.get("ch", "system")), "from": str(msg.get("from", "")), "text": str(msg.get("text", ""))})
+		Proto.S_NOTICE:
+			notice.emit(str(msg.get("text", "")), str(msg.get("kind", "info")))
+			if str(msg.get("kind", "")) != "error":
+				_add_chat({"ch": "system", "from": "", "text": str(msg.get("text", ""))})
+		Proto.S_TARGET:
+			target_id = int(msg.get("id", 0))
+			changed.emit("target")
+		Proto.S_FOLLOW:
+			follow_id = int(msg.get("id", 0))
+			changed.emit("follow")
+		Proto.S_CORPSE:
+			corpse = msg if int(msg.get("id", 0)) != 0 else {}
+			changed.emit("corpse")
+		Proto.S_NPC:
+			npc = {} if msg.get("close", false) else msg
+			changed.emit("npc")
+		Proto.S_QUESTS:
+			quests = msg.get("quests", [])
+			changed.emit("quests")
+		Proto.S_STORAGE:
+			storage = msg
+			changed.emit("storage")
+		Proto.S_TRAINING:
+			training = msg if msg.get("active", false) else {}
+			changed.emit("training")
+			if not msg.get("active", false) and msg.has("reason"):
+				_add_chat({"ch": "system", "from": "", "text": "Training stopped (%s)." % msg["reason"]})
+		Proto.S_PARTY:
+			party = msg.get("party")
+			if party == null:
+				party_list = []
+			changed.emit("party")
+		Proto.S_PARTY_LIST:
+			party_list = msg.get("members", [])
+			changed.emit("party_list")
+		Proto.S_PARTY_INVITE:
+			pending_invites[int(msg["from"])] = str(msg.get("name", "?"))
+			party_invite.emit(int(msg["from"]), str(msg.get("name", "?")))
+		Proto.S_ANALYZER:
+			analyzer = msg
+			changed.emit("analyzer")
+		Proto.S_OFFLINE_REPORT:
+			last_report = msg.get("report", {})
+			offline_report.emit(last_report)
+		Proto.S_LOGGED_OUT:
+			in_game = false
+			characters = msg.get("characters", characters)
+			_reset_world()
+			logged_out.emit(msg)
+		Proto.S_DEATH:
+			died.emit(msg)
+
+func _reset_world() -> void:
+	for id in entities.keys():
+		entity_removed.emit(int(id))
+	entities.clear()
+	seen_at.clear()
+	target_id = 0
+	corpse = {}
+	npc = {}
+	training = {}
+
+func _enter_map(mid: String, list: Array) -> void:
+	map_id = mid
+	map_entered.emit(mid)
+	for e in list:
+		_upsert(e)
+	changed.emit("map")
+
+func _upsert(e: Dictionary) -> void:
+	var id := int(e["id"])
+	if entities.has(id):
+		var old: Dictionary = entities[id]
+		entities[id] = e
+		entity_updated.emit(e, old)
+	else:
+		entities[id] = e
+		seen_at[id] = Time.get_ticks_msec()
+		entity_added.emit(e)
+
+func _add_chat(line: Dictionary) -> void:
+	chat_log.append(line)
+	if chat_log.size() > CHAT_MAX:
+		chat_log.pop_front()
+	chat.emit(line)
+
+func item_count(item_id: String) -> int:
+	var n := 0
+	for st in inv.get("items", []):
+		if st["id"] == item_id:
+			n += int(st["count"])
+	return n

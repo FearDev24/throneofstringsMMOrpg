@@ -1,0 +1,182 @@
+class_name EntityView
+extends Node2D
+## Visual for one replicated entity. Positions come from the server (tiles); the view
+## interpolates pixel-by-pixel over the server step time and plays the 3-frame sheet
+## [IDLE][WALK_A][WALK_B] with a fixed, data-driven frame time. Facing: RIGHT = base
+## sprite, LEFT = flip_h, UP/DOWN keep the last horizontal facing (never N/S sprites).
+
+const TS := 16
+
+static var _anim_cfg := {}
+
+var id := 0
+var kind := "m"
+var data := {}
+var sprite: Sprite2D
+var tile := Vector2i.ZERO
+var frames := 1
+var frame_ms := 150
+var idle_frames: Array = [0]
+var walk_frames: Array = [1, 2]
+var idle_bob_ms := 520            # 1-px breathing while standing (data: sprites.json)
+var walk_bob_px := 1
+var _phase_ms := 0.0              # desync creatures so they do not breathe in unison
+var targeted := false
+var followed := false
+var friendly := false
+var is_self := false
+var show_name := false
+var _from := Vector2.ZERO
+var _to := Vector2.ZERO
+var _t := 1.0
+var _dur := 0.25
+var _walk_until_ms := 0
+var _anim_ms := 0.0
+var _sprite_h := 16
+## Depth: creatures stand LIFT px above the tile bottom, so the one in front overlaps the
+## feet of the one behind, like classic tile MMOs (no ground shadow: user preference).
+const LIFT := 3
+var _lift := 0
+var marker := ""                    # NPCs: "!" quest available, "?" quest ready to turn in, "shop"
+
+static func anim_for(sprite_id: String) -> Dictionary:
+	if _anim_cfg.is_empty():
+		var d = DefUtil.load_json(GameData.DATA_DIR + "sprites.json")
+		_anim_cfg = d if d is Dictionary else {"default": {}}
+	var def: Dictionary = _anim_cfg.get("default", {})
+	var s: Dictionary = _anim_cfg.get("sprites", {}).get(sprite_id, {})
+	return {
+		"frame_ms": int(s.get("frame_ms", def.get("frame_ms", 150))),
+		"idle": s.get("idle_frames", def.get("idle_frames", [0])),
+		"walk": s.get("walk_frames", def.get("walk_frames", [1, 2])),
+		"idle_bob_ms": int(s.get("idle_bob_ms", def.get("idle_bob_ms", 0))),
+		"walk_bob_px": int(s.get("walk_bob_px", def.get("walk_bob_px", 0))),
+	}
+
+static func tile_to_px(t: Vector2i) -> Vector2:
+	return Vector2(t.x * TS + TS / 2, t.y * TS + TS)
+
+func setup(e: Dictionary) -> void:
+	data = e
+	id = int(e["id"])
+	kind = str(e.get("k", "m"))
+	sprite = Sprite2D.new()
+	sprite.centered = false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(sprite)
+	var cat := "monsters"
+	match kind:
+		"p": cat = "characters"
+		"n": cat = "npcs"
+		"o": cat = "objects"
+		"c": cat = "effects"
+	var sid := str(e.get("s", ""))
+	var tex := AssetRegistry.texture(cat, sid)
+	sprite.texture = tex
+	frames = 3 if tex.get_width() >= tex.get_height() * 3 else 1
+	sprite.hframes = frames
+	var fw := tex.get_width() / frames
+	_sprite_h = tex.get_height()
+	_lift = LIFT if kind in ["p", "n", "m"] else 0
+	sprite.offset = Vector2(-fw / 2, -_sprite_h - _lift)
+	var a := anim_for(sid)
+	frame_ms = maxi(30, int(a["frame_ms"]))
+	idle_frames = a["idle"]
+	walk_frames = a["walk"]
+	idle_bob_ms = int(a["idle_bob_ms"]) if kind in ["p", "n", "m"] else 0
+	walk_bob_px = int(a["walk_bob_px"]) if kind in ["p", "n", "m"] else 0
+	_phase_ms = float((id * 137) % 997)
+	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
+	z_index = -1 if kind == "c" else 0
+	tile = Vector2i(int(e["x"]), int(e["y"]))
+	position = tile_to_px(tile)
+	_from = position
+	_to = position
+	sprite.flip_h = bool(e.get("fl", false))
+	queue_redraw()
+
+func update_state(e: Dictionary) -> void:
+	var nt := Vector2i(int(e["x"]), int(e["y"]))
+	if nt != tile:
+		if GridUtil.dist(nt, tile) > 2:
+			position = tile_to_px(nt)
+			_from = position
+			_to = position
+			_t = 1.0
+		else:
+			_from = position
+			_to = tile_to_px(nt)
+			_t = 0.0
+			_dur = maxf(0.06, int(e.get("st", 250)) / 1000.0)
+			_walk_until_ms = Time.get_ticks_msec() + int(_dur * 1000.0) + 90
+		tile = nt
+	data = e
+	sprite.flip_h = bool(e.get("fl", false))
+	queue_redraw()
+
+func visual_center() -> Vector2:
+	return position + Vector2(0, -_sprite_h / 2 - _lift)
+
+func _process(delta: float) -> void:
+	if _t < 1.0:
+		_t = minf(1.0, _t + delta / _dur)
+		position = _from.lerp(_to, _t).round()
+	_anim_ms += delta * 1000.0
+	var walking := Time.get_ticks_msec() < _walk_until_ms
+	var bob := 0
+	if frames >= 3:
+		var list: Array = walk_frames if walking else idle_frames
+		if list.is_empty():
+			list = [0]
+		var idx := int(_anim_ms / frame_ms) % list.size()
+		var f := int(list[idx])
+		if f < frames and sprite.frame != f:
+			sprite.frame = f
+		if walking:
+			bob = walk_bob_px * (idx % 2)
+	if not walking and idle_bob_ms > 0:
+		bob = int((_anim_ms + _phase_ms) / idle_bob_ms) % 2
+	var oy := -float(_sprite_h) - bob - _lift
+	if sprite.offset.y != oy:
+		sprite.offset.y = oy
+
+func _draw() -> void:
+	var w := float(sprite.texture.get_width() / frames) if sprite and sprite.texture else 16.0
+	var top := -float(_sprite_h) - _lift
+	if targeted:
+		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(1, 0.15, 0.15), false, 1.0)
+	elif followed:
+		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(0.3, 1, 0.3), false, 1.0)
+	elif friendly:
+		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(0.35, 0.7, 1.0), false, 1.0)
+	if kind == "p" or kind == "m":
+		var hp := int(data.get("hp", 100))
+		if hp < 100 or targeted or kind == "p":
+			var bw := 14.0 if _sprite_h <= 16 else 24.0
+			var y := top - 3
+			draw_rect(Rect2(-bw / 2, y, bw, 2), Color(0, 0, 0, 0.8))
+			var col := Color(0.2, 0.9, 0.2) if hp > 60 else (Color(0.95, 0.8, 0.2) if hp > 30 else Color(0.95, 0.2, 0.2))
+			draw_rect(Rect2(-bw / 2, y, bw * hp / 100.0, 2), col)
+	if marker != "":
+		_draw_marker(top)
+	if show_name:
+		var f := ThemeDB.fallback_font
+		var col2 := Color(1, 1, 1, 0.9)
+		if kind == "n": col2 = Color(0.6, 0.85, 1.0)
+		if bool(data.get("boss", false)): col2 = Color(1.0, 0.5, 0.3)
+		if is_self: col2 = Color(0.55, 1.0, 0.55)
+		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, col2)
+
+
+## Marker above an NPC's name: gold "!" (quest available), silver-gold "?" (quest ready to
+## turn in), or a coin bag for traders. Static (no floating).
+func _draw_marker(top: float) -> void:
+	var y := top - 16
+	if marker == "shop":
+		var tex := AssetRegistry.texture("ui", "icon_loot")
+		draw_texture_rect(tex, Rect2(-5, y - 1, 10, 10), false)
+		return
+	var f := ThemeDB.fallback_font
+	var col := Color("fbf236") if marker == "!" else Color("cbdbfc")
+	draw_string_outline(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, 3, Color("1d1d1c"))
+	draw_string(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, col)

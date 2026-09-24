@@ -1,0 +1,835 @@
+class_name WorldView
+extends Node2D
+## Renders the current map (TileMapLayer built at runtime from per-tile textures, so a
+## final tile PNG drops in without code changes), entity views, combat FX and the
+## pixel-perfect follow camera. Emits taps as tile coordinates.
+
+signal tile_tapped(tile: Vector2i)
+
+const TS := 16
+
+var state: ClientState
+var tilemap: TileMapLayer
+var entity_layer: Node2D
+var fx_layer: Node2D
+var camera: Camera2D
+var views := {}                     # id -> EntityView
+var map_def: Defs.MapDefinition
+var ambient: CanvasModulate
+var roof_layer: Node2D              # (legacy container, unused: roofs are y-sorted with creatures)
+var _roofs: Array = []              # Roof nodes of the current map
+var border_layer: BorderLayer       # organic terrain transitions drawn over the tilemap
+var _decor_nodes: Array = []
+
+## Default world tint per area type (a map can override with "ambient": [r, g, b]).
+const AREA_AMBIENT := {"town": Color(1, 1, 1), "hunt": Color(1, 1, 1), "cave": Color(0.8, 0.78, 0.86),
+	"dungeon": Color(0.74, 0.72, 0.84), "boss": Color(0.9, 0.74, 0.74)}
+
+static var _tileset: TileSet = null
+static var _variant_cols := {}      # tile index -> Array[int] atlas columns (base + <id>_v1.._v7)
+static var _face_cols := {}         # autoface wall index -> Array[int] columns of its front face
+static var _vert_cols := {}         # vertical_art tile index -> atlas column of "<id>_vert"
+static var _border_tex := {}        # "tile|piece|variant" -> ImageTexture (generated from the terrain's own art)
+static var _atlas_img: Image = null # tileset atlas (source for tall wall sprites)
+static var _tall_tex := {}          # "col|h" -> ImageTexture
+var _occluders: Array = []          # [CanvasItem, Rect2i zone]: fades while it hides the own character
+var floor_fx: Node2D                # animated floor effects (portals), under creatures
+var _floor_anims: Array = []        # Sprite2D with hframes, advanced together
+var _anim_t := 0.0
+
+func setup(p_state: ClientState) -> void:
+	state = p_state
+	tilemap = TileMapLayer.new()
+	tilemap.z_index = -10
+	tilemap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(tilemap)
+	border_layer = BorderLayer.new()
+	border_layer.z_index = -9
+	border_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(border_layer)
+	floor_fx = Node2D.new()
+	floor_fx.z_index = -8
+	add_child(floor_fx)
+	entity_layer = Node2D.new()
+	entity_layer.y_sort_enabled = true
+	add_child(entity_layer)
+	roof_layer = Node2D.new()
+	roof_layer.z_index = 10
+	add_child(roof_layer)
+	fx_layer = Node2D.new()
+	fx_layer.z_index = 20
+	add_child(fx_layer)
+	ambient = CanvasModulate.new()
+	add_child(ambient)
+	camera = Camera2D.new()
+	add_child(camera)
+	camera.make_current()
+	state.map_entered.connect(load_map)
+	state.entity_added.connect(_on_added)
+	state.entity_updated.connect(_on_updated)
+	state.entity_removed.connect(_on_removed)
+	state.fx.connect(show_fx)
+	state.spoke.connect(_on_spoke)
+	state.changed.connect(_on_state_changed)
+	if state.map_id != "":
+		load_map(state.map_id)
+		for e in state.entities.values():
+			_on_added(e)
+
+static func tileset() -> TileSet:
+	if _tileset:
+		return _tileset
+	var data := GameData.get_instance()
+	# Columns: every base tile, then any art variants "<id>_v1".."<id>_v7" found on disk.
+	var entries: Array = []    # [tile index, asset id]
+	for t in data.tiles:
+		entries.append([t.index, _art_id(t)])
+	for t in data.tiles:
+		for vn in range(1, 8):
+			var vid := "%s_v%d" % [_art_id(t), vn]
+			if AssetRegistry.exists("tiles", vid):
+				entries.append([t.index, vid])
+	# Wall fronts (2.5D): "<id>_face" (+ _face_v1..v3) art, or a shaded copy of the wall.
+	var face_entries := {}       # entries index -> true
+	for t in data.tiles:
+		if not t.autoface:
+			continue
+		var any := false
+		for fid in ["%s_face" % t.id, "%s_face_v1" % t.id, "%s_face_v2" % t.id, "%s_face_v3" % t.id]:
+			if AssetRegistry.exists("tiles", fid):
+				face_entries[entries.size()] = true
+				entries.append([t.index, fid])
+				any = true
+		if not any:
+			face_entries[entries.size()] = true
+			entries.append([t.index, "!" + t.id])
+	var vert_entries := {}
+	for t in data.tiles:
+		if t.vertical_art and AssetRegistry.exists("tiles", t.id + "_vert"):
+			vert_entries[entries.size()] = true
+			entries.append([t.index, t.id + "_vert"])
+	var n := entries.size()
+	_variant_cols.clear()
+	_face_cols.clear()
+	_vert_cols.clear()
+	var atlas := Image.create_empty(n * TS, TS, false, Image.FORMAT_RGBA8)
+	for col in n:
+		var ti: int = entries[col][0]
+		var t: Defs.TileDefinition = data.tiles[ti]
+		var aid := str(entries[col][1])
+		var shaded := aid.begins_with("!")
+		if vert_entries.has(col):
+			_vert_cols[ti] = col
+		elif face_entries.has(col):
+			if not _face_cols.has(ti):
+				_face_cols[ti] = []
+			_face_cols[ti].append(col)
+		else:
+			if not _variant_cols.has(ti):
+				_variant_cols[ti] = []
+			_variant_cols[ti].append(col)
+		var img := AssetRegistry.texture("tiles", aid.trim_prefix("!")).get_image()
+		if img == null:
+			img = Image.create_empty(TS, TS, false, Image.FORMAT_RGBA8)
+			img.fill(Color(str(t.color)))
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		if img.get_width() != TS or img.get_height() != TS:
+			img.resize(TS, TS, Image.INTERPOLATE_NEAREST)
+		if shaded:
+			_shade_face(img)
+		atlas.blit_rect(img, Rect2i(0, 0, TS, TS), Vector2i(col * TS, 0))
+	_atlas_img = atlas
+	_tall_tex.clear()
+	var src := TileSetAtlasSource.new()
+	src.texture = ImageTexture.create_from_image(atlas)
+	src.texture_region_size = Vector2i(TS, TS)
+	for i in n:
+		src.create_tile(Vector2i(i, 0))
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(TS, TS)
+	ts.add_source(src, 0)
+	_tileset = ts
+	return ts
+
+static func _art_id(t: Defs.TileDefinition) -> String:
+	return t.art if t.art != "" else t.id
+
+## The tile whose look a cell shows (decor tiles such as trees show their ground).
+static func _look(t: Defs.TileDefinition) -> Defs.TileDefinition:
+	if t.ground != "":
+		var g: Defs.TileDefinition = GameData.get_instance().tiles_by_id.get(t.ground)
+		if g:
+			return g
+	return t
+
+## Like _look, but ground "auto" takes the most common walkable neighbour (portals sit on
+## whatever road, grass or cave floor surrounds them).
+func _look_at(t: Defs.TileDefinition, x: int, y: int) -> Defs.TileDefinition:
+	if t.ground != "auto":
+		return _look(t)
+	var data := GameData.get_instance()
+	var count := {}
+	for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+		var q: Vector2i = Vector2i(x, y) + o
+		if q.x < 0 or q.y < 0 or q.x >= map_def.width or q.y >= map_def.height:
+			continue
+		var n := _look(data.tile_for_symbol(str(map_def.rows[q.y])[q.x]))
+		if n.walkable and n.ground != "auto":
+			count[n] = int(count.get(n, 0)) + 1
+	var best: Defs.TileDefinition = null
+	for n in count:
+		if best == null or count[n] > count[best]:
+			best = n
+	return best if best else data.tiles_by_id.get("dirt", t)
+
+## Walkable animated floor effect (portal vortex): transparent frames drawn at floor level.
+func _add_floor_anim(fx_id: String, x: int, y: int) -> void:
+	if not AssetRegistry.has_final("effects", fx_id):
+		return
+	var tex := AssetRegistry.texture("effects", fx_id)
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.hframes = maxi(1, tex.get_width() / tex.get_height())
+	sp.position = Vector2(x * TS + TS / 2, y * TS + TS / 2)
+	floor_fx.add_child(sp)
+	_floor_anims.append(sp)
+
+## Fallback wall front when no "<id>_face" art exists: darker, with a lit top edge
+## and a shadow line at the base.
+static func _shade_face(img: Image) -> void:
+	for y in TS:
+		for x in TS:
+			var c := img.get_pixel(x, y)
+			var k := 0.62 if y > 2 else 1.05
+			if y == TS - 1:
+				k = 0.35
+			img.set_pixel(x, y, Color(c.r * k, c.g * k, c.b * k, c.a))
+
+## Big per-cell decor (trees, bushes, boulders): 32 px sprites standing on the
+## bottom-center of their tile, y-sorted with creatures so canopies overlap.
+func _add_decor(sprite_id: String, x: int, y: int) -> void:
+	var tex := AssetRegistry.texture("objects", sprite_id)
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.position = Vector2(x * TS + TS / 2, (y + 1) * TS - 1)
+	sp.offset = Vector2(-tex.get_width() / 2, -tex.get_height() + 1)
+	entity_layer.add_child(sp)
+	_decor_nodes.append(sp)
+	_occluders.append([sp, Rect2i(x - 1, y - 1, 3, 1)])
+
+## Depth for walls: the front row of a wall (the tile below it is not the same wall)
+## rises `height_px` above its tile as a y-sorted sprite whenever there is walkable ground
+## behind it, so characters behind walls and battlements are partly hidden by them.
+func _maybe_tall(t: Defs.TileDefinition, col: int, x: int, y: int) -> void:
+	var data := GameData.get_instance()
+	var below := _look(data.tile_for_symbol(str(map_def.rows[y + 1])[x]))
+	var above := data.tile_for_symbol(str(map_def.rows[y - 1])[x])
+	if below.id == t.id or (t.autoface and below.autoface) or not above.walkable:
+		return
+	var h := t.height_px
+	var key := "%d|%d" % [col, h]
+	var tex: Texture2D = _tall_tex.get(key)
+	if tex == null:
+		# stretch the art upwards by repeating a middle band (keeps courses/merlons crisp)
+		var src := _atlas_img.get_region(Rect2i(col * TS, 0, TS, TS))
+		var img := Image.create_empty(TS, TS + h, false, Image.FORMAT_RGBA8)
+		var k := 11
+		img.blit_rect(src, Rect2i(0, 0, TS, k), Vector2i(0, 0))
+		img.blit_rect(src, Rect2i(0, k - h, TS, h), Vector2i(0, k))
+		img.blit_rect(src, Rect2i(0, k, TS, TS - k), Vector2i(0, k + h))
+		tex = ImageTexture.create_from_image(img)
+		_tall_tex[key] = tex
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.position = Vector2(x * TS, (y + 1) * TS)
+	sp.offset = Vector2(0, -(TS + h))
+	entity_layer.add_child(sp)
+	_decor_nodes.append(sp)
+
+# ---- organic terrain borders --------------------------------------------------------
+const _N := 1
+const _E := 2
+const _S := 4
+const _W := 8
+const _NE := 16
+const _SE := 32
+const _SW := 64
+const _NW := 128
+const _DIRS := [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8], [1, -1, 16], [1, 1, 32], [-1, 1, 64], [-1, -1, 128]]
+
+## For every cell, higher-priority neighbouring terrains spill a ragged edge onto it
+## (like classic tile-MMO borders), so grass patches, roads and shores never look like
+## square cut-outs. Pieces are generated from each terrain's own texture.
+func _build_borders() -> void:
+	var data := GameData.get_instance()
+	var draws: Array = []
+	var looks := []
+	looks.resize(map_def.height)
+	for y in map_def.height:
+		var row: Array = []
+		var s: String = map_def.rows[y]
+		for x in map_def.width:
+			row.append(_look_at(data.tile_for_symbol(s[x]), x, y))
+		looks[y] = row
+	for y in map_def.height:
+		for x in map_def.width:
+			var t: Defs.TileDefinition = looks[y][x]
+			if t.border <= 0:
+				continue
+			var over := {}
+			for d in _DIRS:
+				var nx: int = x + d[0]
+				var ny: int = y + d[1]
+				if nx < 0 or ny < 0 or nx >= map_def.width or ny >= map_def.height:
+					continue
+				var nt: Defs.TileDefinition = looks[ny][nx]
+				if nt.border > t.border:
+					over[nt] = int(over.get(nt, 0)) | int(d[2])
+			if over.is_empty():
+				continue
+			var terrains := over.keys()
+			terrains.sort_custom(func(a, b): return a.border < b.border)
+			var v := _cell_hash(x, y) % 2
+			for nt in terrains:
+				var m: int = over[nt]
+				var pos := Vector2(x * TS, y * TS)
+				for piece in _pieces_for(m):
+					draws.append([_border_piece(nt, piece, v), pos])
+	border_layer.draws = draws
+	border_layer.queue_redraw()
+
+static func _pieces_for(m: int) -> Array:
+	var out: Array = []
+	for e in [["n", _N], ["e", _E], ["s", _S], ["w", _W]]:
+		if m & e[1]:
+			out.append(e[0])
+	# inner corners (two edges meet) and outer corners (diagonal only)
+	for c in [["ne", _N, _E, _NE], ["se", _S, _E, _SE], ["sw", _S, _W, _SW], ["nw", _N, _W, _NW]]:
+		if (m & c[1]) and (m & c[2]):
+			out.append(c[0] + "_in")
+		elif not (m & c[1]) and not (m & c[2]) and (m & c[3]):
+			out.append(c[0])
+	return out
+
+## Ragged edge depth (px) at position i along a side; both ends meet at 4 px so pieces
+## join seamlessly between neighbouring cells.
+static func _depth(i: int, seed: int) -> int:
+	var n := float((i * 73 + seed * 151) % 97) / 97.0
+	var w := 4.0 + sin(float(i) * 0.9 + seed) * 1.3 + (n - 0.5) * 1.6
+	if i <= 1 or i >= 14:
+		w = 4.0
+	return clampi(int(round(w)), 2, 7)
+
+static func _border_piece(t: Defs.TileDefinition, piece: String, v: int) -> Texture2D:
+	var key := "%s|%s|%d" % [t.id, piece, v]
+	if _border_tex.has(key):
+		return _border_tex[key]
+	var src := AssetRegistry.texture("tiles", _art_id(t)).get_image()
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	if src.get_width() != TS or src.get_height() != TS:
+		src.resize(TS, TS, Image.INTERPOLATE_NEAREST)
+	var mask := []
+	for y in TS:
+		var row := []
+		for x in TS:
+			row.append(_inside(piece, x, y, v + t.index * 3))
+		mask.append(row)
+	var img := Image.create_empty(TS, TS, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in TS:
+		for x in TS:
+			if mask[y][x]:
+				var c := src.get_pixel(x, y)
+				# rim: pixels next to the uncovered side are darkened (crisp pixel-art edge)
+				var rim := false
+				for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q: Vector2i = Vector2i(x, y) + o
+					if q.x >= 0 and q.y >= 0 and q.x < TS and q.y < TS and not mask[q.y][q.x]:
+						rim = true
+				img.set_pixel(x, y, c.darkened(0.3) if rim else c)
+			else:
+				# soft contact shadow cast by the overlapping terrain
+				for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q: Vector2i = Vector2i(x, y) + o
+					if q.x >= 0 and q.y >= 0 and q.x < TS and q.y < TS and mask[q.y][q.x]:
+						img.set_pixel(x, y, Color(0, 0, 0, 0.22))
+						break
+	var tex := ImageTexture.create_from_image(img)
+	_border_tex[key] = tex
+	return tex
+
+static func _inside(piece: String, x: int, y: int, seed: int) -> bool:
+	match piece:
+		"n": return y < _depth(x, seed)
+		"s": return y > TS - 1 - _depth(x, seed + 1)
+		"w": return x < _depth(y, seed + 2)
+		"e": return x > TS - 1 - _depth(y, seed + 3)
+		"ne": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(TS, 0)) < 4.6
+		"se": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(TS, TS)) < 4.6
+		"sw": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(0, TS)) < 4.6
+		"nw": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(0, 0)) < 4.6
+		"ne_in": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(TS, 0)) < 8.5
+		"se_in": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(TS, TS)) < 8.5
+		"sw_in": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(0, TS)) < 8.5
+		"nw_in": return Vector2(x + 0.5, y + 0.5).distance_to(Vector2(0, 0)) < 8.5
+	return false
+
+func load_map(map_id: String) -> void:
+	map_def = GameData.get_instance().maps.get(map_id)
+	tilemap.clear()
+	for v in views.values():
+		v.queue_free()
+	views.clear()
+	for d in _decor_nodes:
+		d.queue_free()
+	_decor_nodes.clear()
+	_occluders.clear()
+	for n in floor_fx.get_children():
+		n.queue_free()
+	_floor_anims.clear()
+	for r in roof_layer.get_children():
+		r.queue_free()
+	_roofs.clear()
+	if map_def == null:
+		return
+	tilemap.tile_set = tileset()
+	var target_col: Color = AREA_AMBIENT.get(map_def.area_type, Color.WHITE)
+	if map_def.ambient.size() >= 3:
+		target_col = Color(float(map_def.ambient[0]), float(map_def.ambient[1]), float(map_def.ambient[2]))
+	ambient.color = target_col
+	var data := GameData.get_instance()
+	for y in map_def.height:
+		var row: String = map_def.rows[y]
+		for x in map_def.width:
+			var t := data.tile_for_symbol(row[x])
+			if not t.decor.is_empty():
+				_add_decor(str(t.decor[_cell_hash(x, y) % t.decor.size()]), x, y)
+			if t.floor_anim != "":
+				_add_floor_anim(t.floor_anim, x, y)
+			t = _look_at(t, x, y)
+			var cols: Array = _variant_cols.get(t.index, [t.index])
+			if t.autoface and y + 1 < map_def.height and _face_cols.has(t.index):
+				var below := data.tile_for_symbol(str(map_def.rows[y + 1])[x])
+				if not below.autoface:
+					cols = _face_cols[t.index]
+			var col: int = cols[0] if cols.size() == 1 else cols[_cell_hash(x, y) % cols.size()]
+			if t.vertical_art and _vert_cols.has(t.index):
+				var sym := row[x]
+				var horiz := (x > 0 and row[x - 1] == sym) or (x + 1 < map_def.width and row[x + 1] == sym)
+				var vert := (y > 0 and str(map_def.rows[y - 1])[x] == sym) or (y + 1 < map_def.height and str(map_def.rows[y + 1])[x] == sym)
+				if vert and not horiz:
+					col = _vert_cols[t.index]
+			tilemap.set_cell(Vector2i(x, y), 0, Vector2i(col, 0))
+			if t.height_px > 0 and y > 0 and y + 1 < map_def.height:
+				_maybe_tall(t, col, x, y)
+	# big decor sprites (fountain...), y-sorted with creatures by their base row
+	for d in map_def.decor:
+		var tex := AssetRegistry.texture("objects", str(d.get("sprite", "")))
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = false
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		# (x, y, w, h) is the collision footprint. The sprite stands centered on it and may rise
+		# above it: y-sorting by the footprint's base puts characters behind the tall part.
+		var w := int(d.get("w", 1))
+		var base := Vector2((int(d.get("x", 0)) + w * 0.5) * TS, (int(d.get("y", 0)) + int(d.get("h", 1))) * TS)
+		sp.position = base
+		sp.offset = Vector2(-tex.get_width() / 2, -tex.get_height())
+		entity_layer.add_child(sp)
+		_decor_nodes.append(sp)
+		# standing on the row under/behind the art hides you: that zone makes it see-through
+		_occluders.append([sp, Rect2i(int(d.get("x", 0)), int(d.get("y", 0)) - 1, w, 2)])
+	_build_borders()
+	for r in map_def.roofs:
+		# Houses have depth: the roof rises `lift` tiles above the back wall and is y-sorted
+		# with creatures by the facade's base, so whoever walks behind a house is hidden.
+		var rn := Roof.new()
+		rn.rect = Rect2i(int(r.get("x", 0)), int(r.get("y", 0)), int(r.get("w", 1)), int(r.get("h", 1)))
+		rn.style = str(r.get("style", "red"))
+		rn.lift = int(r.get("lift", 1))
+		rn.position = Vector2(rn.rect.position.x * TS, (rn.rect.end.y + 1) * TS)
+		entity_layer.add_child(rn)
+		_roofs.append(rn)
+		_decor_nodes.append(rn)
+
+## Deterministic per-cell choice (same variant every time, no visible pattern).
+static func _cell_hash(x: int, y: int) -> int:
+	var h := (x * 73856093) ^ (y * 19349663)
+	h = (h ^ (h >> 13)) * 1274126177
+	return absi(h ^ (h >> 16))
+
+func _on_added(e: Dictionary) -> void:
+	var id := int(e["id"])
+	if views.has(id):
+		views[id].update_state(e)
+		return
+	var v := EntityView.new()
+	v.is_self = id == state.player_id
+	entity_layer.add_child(v)
+	v.setup(e)
+	views[id] = v
+	_refresh_marks(v)
+
+func _on_updated(e: Dictionary, _old: Dictionary) -> void:
+	var v: EntityView = views.get(int(e["id"]))
+	if v == null:
+		_on_added(e)
+	else:
+		v.update_state(e)
+
+func _on_removed(id: int) -> void:
+	var v: EntityView = views.get(id)
+	if v:
+		views.erase(id)
+		v.queue_free()
+
+func _on_state_changed(what: String) -> void:
+	if what in ["target", "follow", "party", "party_list"]:
+		for v in views.values():
+			_refresh_marks(v)
+
+func _refresh_marks(v: EntityView) -> void:
+	v.targeted = v.id == state.target_id
+	v.followed = v.id == state.follow_id
+	var pt := int(v.data.get("pt", 0))
+	v.friendly = v.kind == "p" and not v.is_self and pt != 0 and state.party != null and pt == int(state.party.get("id", -1))
+	v.queue_redraw()
+
+func self_view() -> EntityView:
+	return views.get(state.player_id)
+
+var _npc_acc := 0.0
+
+## NPC life: they turn to face a nearby player and show quest/shop markers.
+func _update_npcs() -> void:
+	var me := state.my_tile()
+	var gd := GameData.get_instance()
+	var level := int(state.me.get("level", 1))
+	var taken := {}
+	for q in state.quests:
+		taken[str(q.get("id", ""))] = q
+	for v in views.values():
+		if v.kind != "n":
+			continue
+		var d: Defs.NpcDefinition = gd.npcs.get(str(v.data.get("npc", "")))
+		if d == null:
+			continue
+		if GridUtil.dist(me, v.tile) <= 4 and me.x != v.tile.x:
+			v.sprite.flip_h = me.x < v.tile.x
+		var mk := ""
+		for qid in d.quests:
+			var q: Defs.QuestDefinition = gd.quests.get(str(qid))
+			if q == null:
+				continue
+			var t = taken.get(q.id)
+			if t != null and str(t.get("state", "")) == "active" and bool(t.get("complete", false)):
+				mk = "?"
+				break
+			if t == null and level >= q.level_req:
+				mk = "!"
+		if mk == "" and not d.sells.is_empty():
+			mk = "shop"
+		if v.marker != mk:
+			v.marker = mk
+			v.queue_redraw()
+
+func _process(delta: float) -> void:
+	_anim_t += delta
+	_npc_acc += delta
+	if _npc_acc > 0.25:
+		_npc_acc = 0.0
+		_update_npcs()
+	var fi := int(_anim_t * 9.0)
+	for sp in _floor_anims:
+		sp.frame = fi % sp.hframes
+	var sv := self_view()
+	if sv:
+		camera.position = (sv.position + Vector2(0, -8)).round()
+	# roofs: hidden while the player stands inside that house (incl. its door row)
+	var me := state.my_tile()
+	# objects (depot, dummies, statues) are taller than their tile: see-through while they hide you
+	for v in views.values():
+		if v.kind == "o":
+			var hid: bool = me == v.tile + Vector2i(0, -1)
+			var wa := 0.6 if hid else 1.0
+			if v.modulate.a != wa:
+				v.modulate.a = move_toward(v.modulate.a, wa, delta * 5.0)
+	for oc in _occluders:
+		var hide: bool = (oc[1] as Rect2i).has_point(me)
+		var node: CanvasItem = oc[0]
+		var want_a := 0.6 if hide else 1.0
+		if node.modulate.a != want_a:
+			node.modulate.a = move_toward(node.modulate.a, want_a, delta * 5.0)
+	for rn: Roof in _roofs:
+		var r: Rect2i = rn.rect
+		var inside := me.x >= r.position.x and me.x < r.end.x and me.y >= r.position.y and me.y <= r.end.y
+		var behind: bool = me.x >= r.position.x and me.x < r.end.x and me.y >= r.position.y - rn.lift and me.y < r.position.y
+		var want := 0.0 if inside else (0.72 if behind else 1.0)   # see-through while it hides you
+		rn.modulate.a = move_toward(rn.modulate.a, want, delta * 5.0)
+
+func screen_to_tile(screen_pos: Vector2) -> Vector2i:
+	var wp := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
+	return Vector2i(floori(wp.x / TS), floori(wp.y / TS))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		var t := screen_to_tile(event.position)
+		if OS.is_debug_build():
+			print("[tap] pos=%s tile=%s me=%s vp=%s" % [event.position, t, state.my_tile(), get_viewport_rect().size])
+		tile_tapped.emit(t)
+
+## Entity views at/near a tile (sprites are tiny: 1-tile tolerance, nearest first).
+func entities_near(t: Vector2i, tolerance := 1) -> Array:
+	var out: Array = []
+	for v in views.values():
+		var d := GridUtil.dist(v.tile, t)
+		if d <= tolerance:
+			out.append(v)
+	out.sort_custom(func(a, b): return GridUtil.dist(a.tile, t) < GridUtil.dist(b.tile, t))
+	return out
+
+# ---- FX -----------------------------------------------------------------------------
+const ELEMENT_COLORS := {"physical": Color(1, 1, 1), "fire": Color(1, 0.55, 0.15), "ice": Color(0.55, 0.9, 1),
+	"holy": Color(1, 0.95, 0.45), "energy": Color(0.75, 0.55, 1), "earth": Color(0.55, 0.85, 0.3),
+	"death": Color(0.6, 0.3, 0.55), "": Color(1, 1, 1)}
+
+func _on_spoke(id: int, text: String) -> void:
+	var v: EntityView = views.get(id)
+	if v:
+		_float(v.visual_center() + Vector2(0, -12), text, Color(1, 0.8, 0.35), 1.2)
+
+func show_fx(msg: Dictionary) -> void:
+	var t := str(msg.get("type", ""))
+	var src: EntityView = views.get(int(msg.get("src", 0)))
+	var dst: EntityView = views.get(int(msg.get("dst", 0)))
+	var el := str(msg.get("el", "physical"))
+	var ecol: Color = ELEMENT_COLORS.get(el, Color.WHITE)
+	match t:
+		"hit":
+			if dst:
+				var col := Color(1, 0.3, 0.25) if dst.is_self or dst.kind == "p" else ecol.lerp(Color(1, 0.9, 0.6), 0.3)
+				_float(dst.visual_center(), str(int(msg.get("amount", 0))), col)
+				if int(msg.get("amount", 0)) > 0:
+					var phys := el == "physical" or el == ""
+					_anim(dst.visual_center(), "fx_" + ("physical" if phys else el), 0.24 if phys else 0.36, 0.0, 0.75 if phys else 1.0)
+				dst.modulate = Color(1.6, 0.6, 0.6)
+				create_tween().tween_property(dst, "modulate", Color.WHITE, 0.18)
+		"mana_hit":
+			if dst:
+				_float(dst.visual_center(), str(int(msg.get("amount", 0))), Color(0.45, 0.6, 1))
+				_anim(dst.visual_center(), "fx_mana", 0.35)
+		"buff":
+			if dst: _anim(dst.visual_center() + Vector2(0, -2), "fx_buff", 0.6)
+		"miss":
+			if dst: _float(dst.visual_center(), "miss", Color(0.7, 0.7, 0.7))
+		"block":
+			if dst: _float(dst.visual_center(), "block", Color(0.55, 0.75, 1.0))
+		"heal":
+			if dst and int(msg.get("amount", 0)) > 0:
+				_float(dst.visual_center(), "+%d" % int(msg["amount"]), Color(0.4, 1, 0.45))
+				_anim(dst.visual_center() + Vector2(0, -2), "fx_heal", 0.6)
+		"mana":
+			if dst and int(msg.get("amount", 0)) > 0: _float(dst.visual_center(), "+%d" % int(msg["amount"]), Color(0.45, 0.6, 1))
+		"shot":
+			if src and dst: _shot(src.visual_center(), dst.visual_center(), ecol, el)
+		"spell", "aoe":
+			var center := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0)))) + Vector2(0, -8)
+			var r := int(msg.get("r", 0))
+			var sid := str(msg.get("spell", ""))
+			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sid)
+			if sd and (sd.type.contains("heal") or sd.type.contains("buff")):
+				ecol = Color(0.45, 1, 0.55) if sd.type.contains("heal") else Color(0.75, 0.55, 1)
+			var tl: Array = msg.get("tiles", [])
+			if not tl.is_empty():
+				_tiles(tl, ecol, el, src.tile if src else Vector2i.ZERO)
+			elif r > 0:
+				_ring(center, r, ecol)
+			elif dst and sd and sd.type == "target_damage" and src:
+				_shot(src.visual_center(), dst.visual_center(), ecol, el)
+			if t == "aoe" and str(msg.get("name", "")) != "":
+				_float(center + Vector2(0, -14), str(msg["name"]), Color(1, 0.5, 0.3))
+		"level_up":
+			if dst: _float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
+		"skill_up":
+			if dst: _float(dst.visual_center() + Vector2(0, -8), "%s %d" % [str(msg.get("skill", "")).capitalize(), int(msg.get("amount", 0))], Color(0.8, 0.9, 1), 1.4)
+		"death":
+			if dst: _ring(dst.visual_center(), 1, Color(0.8, 0.2, 0.2))
+		"train":
+			if src: _float(src.visual_center(), "•", Color(0.9, 0.9, 0.6), 0.4)
+		"quest":
+			if dst: _float(dst.visual_center() + Vector2(0, -8), "QUEST!", Color(1, 0.85, 0.3), 1.5)
+
+func _float(pos: Vector2, text: String, color: Color, dur := 0.8) -> void:
+	var n := FxText.new()
+	n.text = text
+	n.color = color
+	n.position = pos + Vector2(randf_range(-3, 3), -4)
+	fx_layer.add_child(n)
+	var tw := n.create_tween()
+	tw.tween_property(n, "position:y", n.position.y - 14, dur)
+	tw.parallel().tween_property(n, "modulate:a", 0.0, dur).set_delay(dur * 0.5)
+	tw.tween_callback(n.queue_free)
+
+## Plays a frame-animated effect sheet (assets/effects/<id>.png, 16-px frames) once.
+## Returns false when the sheet has no final art (callers keep their drawn fallback).
+func _anim(pos: Vector2, fx_id: String, dur := 0.4, delay := 0.0, sc := 1.0) -> bool:
+	if not AssetRegistry.has_final("effects", fx_id):
+		return false
+	var tex := AssetRegistry.texture("effects", fx_id)
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.hframes = maxi(1, tex.get_width() / TS)
+	sp.position = pos
+	sp.scale = Vector2(sc, sc)
+	sp.visible = delay <= 0.0
+	fx_layer.add_child(sp)
+	var tw := sp.create_tween()
+	if delay > 0.0:
+		tw.tween_interval(delay)
+		tw.tween_callback(sp.show)
+	tw.tween_property(sp, "frame", sp.hframes - 1, dur)
+	tw.tween_callback(sp.queue_free)
+	return true
+
+func _shot(a: Vector2, b: Vector2, color: Color, el := "") -> void:
+	var bolt := "bolt_" + (el if el != "" else "physical")
+	if AssetRegistry.has_final("effects", bolt):
+		var sp := Sprite2D.new()
+		sp.texture = AssetRegistry.texture("effects", bolt)
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = a
+		sp.rotation = (b - a).angle()
+		fx_layer.add_child(sp)
+		var tw2 := sp.create_tween()
+		tw2.tween_property(sp, "position", b, clampf(a.distance_to(b) / 320.0, 0.07, 0.25))
+		tw2.tween_callback(sp.queue_free)
+		return
+	var n := FxShot.new()
+	n.color = color
+	n.position = a
+	fx_layer.add_child(n)
+	var tw := n.create_tween()
+	tw.tween_property(n, "position", b, clampf(a.distance_to(b) / 400.0, 0.06, 0.2))
+	tw.tween_callback(n.queue_free)
+
+func _ring(center: Vector2, radius_tiles: int, color: Color) -> void:
+	var n := FxRing.new()
+	n.color = color
+	n.max_r = (radius_tiles + 0.5) * TS
+	n.position = center
+	fx_layer.add_child(n)
+	var tw := n.create_tween()
+	tw.tween_property(n, "t", 1.0, 0.35)
+	tw.tween_callback(n.queue_free)
+
+## Flashes every tile an area spell covered (wave/beam/circle), in the element colour.
+## Each tile also plays the element animation, staggered outward from the caster.
+func _tiles(flat: Array, color: Color, el := "", origin := Vector2i.ZERO) -> void:
+	var n := FxTiles.new()
+	n.color = color
+	var animated := AssetRegistry.has_final("effects", "fx_" + el)
+	if animated:
+		n.strength = 0.4
+	for i in range(0, flat.size() - 1, 2):
+		var cell := Vector2i(int(flat[i]), int(flat[i + 1]))
+		n.cells.append(Vector2(cell.x * TS, cell.y * TS))
+		if animated:
+			var d := float(GridUtil.dist(cell, origin)) if origin != Vector2i.ZERO else 0.0
+			_anim(Vector2(cell.x * TS + TS / 2, cell.y * TS + TS / 2), "fx_" + el, 0.42, d * 0.04)
+	fx_layer.add_child(n)
+	var tw := n.create_tween()
+	tw.tween_property(n, "t", 1.0, 0.45)
+	tw.tween_callback(n.queue_free)
+
+class FxTiles extends Node2D:
+	var color := Color.WHITE
+	var strength := 1.0
+	var cells: Array = []
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+	func _draw() -> void:
+		var a := (1.0 - t) * strength
+		var inset := 1.0 + 3.0 * t
+		for c in cells:
+			draw_rect(Rect2(c + Vector2(inset, inset), Vector2(16 - inset * 2, 16 - inset * 2)), Color(color.lightened(0.15), 0.6 * a))
+			draw_rect(Rect2(c + Vector2(1, 1), Vector2(14, 14)), Color(color.lightened(0.4), 0.9 * a), false, 1.0)
+
+class FxText extends Node2D:
+	var text := ""
+	var color := Color.WHITE
+	func _draw() -> void:
+		var f := ThemeDB.fallback_font
+		draw_string_outline(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 7, 2, Color(0, 0, 0, 0.8))
+		draw_string(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 7, color)
+
+class FxShot extends Node2D:
+	var color := Color.WHITE
+	func _draw() -> void:
+		draw_rect(Rect2(-1, -1, 3, 3), color)
+
+class FxRing extends Node2D:
+	var color := Color.WHITE
+	var max_r := 16.0
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+	func _draw() -> void:
+		var r := maxf(2.0, max_r * t)
+		draw_circle(Vector2.ZERO, r, Color(color, 0.18 * (1.0 - t)))
+		draw_arc(Vector2.ZERO, r, 0, TAU, 32, Color(color, 0.8 * (1.0 - t)), 1.0)
+
+
+## House roof seen from above: ridge row, roof body, eave row (art "roof_<style>",
+## "roof_<style>_ridge", "roof_<style>_eave"; coloured fallback without art). The side
+## columns are shaded for volume.
+class Roof extends Node2D:
+	## Drawn relative to its node position, which sits on the facade's base line (y-sort).
+	const FALLBACK := {"red": Color("8a3a2e"), "slate": Color("4a5570"), "thatch": Color("a07a3c")}
+	var rect := Rect2i()
+	var style := "red"
+	var lift := 1
+	func _draw() -> void:
+		var ts := WorldView.TS
+		var rows := rect.size.y + lift
+		var top := -(rect.size.y + 1 + lift) * ts           # roof top relative to the base line
+		for y in rows:
+			var part := "_ridge" if y == 0 else ("_eave" if y == rows - 1 else "")
+			var aid := "roof_%s%s" % [style, part]
+			var has_art := AssetRegistry.has_final("tiles", aid)
+			var tex := AssetRegistry.texture("tiles", aid) if has_art else null
+			for x in rect.size.x:
+				var p := Vector2(x * ts, top + y * ts)
+				if tex:
+					draw_texture(tex, p)
+				else:
+					var c: Color = FALLBACK.get(style, Color("8a3a2e"))
+					if part == "_ridge": c = c.lightened(0.15)
+					if part == "_eave": c = c.darkened(0.3)
+					draw_rect(Rect2(p, Vector2(ts, ts)), c)
+		# volume: darker left/right edges, eave shadow on the facade, dark outline
+		var full := Rect2(Vector2(0, top), Vector2(rect.size.x * ts, rows * ts))
+		draw_rect(Rect2(full.position, Vector2(3, full.size.y)), Color(0, 0, 0, 0.22))
+		draw_rect(Rect2(full.end - Vector2(3, full.size.y), Vector2(3, full.size.y)), Color(0, 0, 0, 0.3))
+		draw_rect(Rect2(Vector2(0, full.end.y), Vector2(full.size.x, 3)), Color(0, 0, 0, 0.28))
+		draw_rect(full, Color(0.08, 0.06, 0.08, 0.9), false, 1.0)
+
+
+## Draws the generated border pieces (one canvas batch, rebuilt only on map load).
+class BorderLayer extends Node2D:
+	var draws: Array = []
+	func _draw() -> void:
+		for d in draws:
+			draw_texture(d[0], d[1])

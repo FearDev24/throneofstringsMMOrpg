@@ -1,0 +1,35 @@
+{
+  "id": "bronze_amulet",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Jewellery icon, DawnBringer-32, light from the top-left.",
+  "palette": {
+    ".": "transparent",
+    "c": "db_bronze",
+    "C": "db_tan",
+    "g": "db_orange",
+    "G": "db_yellow",
+    "d": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...c........c...",
+      "...c........c...",
+      "....c......c....",
+      "....c......c....",
+      ".....c....c.....",
+      "......c..c......",
+      "......dCCd......",
+      ".....dCGGCd.....",
+      ".....dCGgCd.....",
+      ".....dCggCd.....",
+      "......dCCd......",
+      ".......dd.......",
+      "................",
+      "................"
+    ]
+  ]
+}

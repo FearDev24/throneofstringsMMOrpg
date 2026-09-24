@@ -1,0 +1,36 @@
+{
+  "id": "silver_ring",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Jewellery icon, DawnBringer-32, light from the top-left.",
+  "palette": {
+    ".": "transparent",
+    "c": "db_steel",
+    "C": "db_white",
+    "d": "db_mauve",
+    "b": "db_sky",
+    "B": "db_ice",
+    "n": "db_blue"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......dBBd......",
+      ".....dbBBbd.....",
+      ".....dnbbnd.....",
+      ".....dcCCcd.....",
+      "....dc....Cd....",
+      "....dc....Cd....",
+      "....dc....Cd....",
+      "....dcc..cCd....",
+      ".....dccccd.....",
+      "......dddd......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

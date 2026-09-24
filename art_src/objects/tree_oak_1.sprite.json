@@ -1,0 +1,53 @@
+{
+  "id": "tree_oak_1",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Nature decor, 32x32; the base sits on the bottom-center of its tile (tools/art/nature_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "db_lime",
+    "M": "db_green",
+    "L": "db_olive",
+    "D": "db_darkolive",
+    "t": "db_tan",
+    "b": "db_brown",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "................M...............",
+      "............MMMMMMLLL...........",
+      "...........MMMMMMMMLLL..........",
+      "..........MMMMMMMMMLLLL.........",
+      ".........MMHMMHMMMMMLLLD........",
+      "........MHMMMMMMMMMLLLDDD.......",
+      "........MMMHMMHMMMMLLLLDD.......",
+      "........MMMMMHMMMMMMLLDMD.......",
+      "......MMMMMMMMMMMMMLMMMMHML.....",
+      ".....MMMMMMMMMMMMMMMMMMMMLML....",
+      "....MMHHMMMMMMMMMMMMMMMMMMLLD...",
+      "...MMHHHMMMHHMMMMMHMMMMMMMLMDD..",
+      "...MMMHMMMMMHMMMMMMMMMMMMMLLLD..",
+      "...MMMMMHMHMHMMMMMMMMMMMMMLLDD..",
+      "..MMMMMMMMHMMMMMMMMMMMMHHMLLDDD.",
+      "...MMMMMMMMMMMMMMMMMMMMMMLLDDD..",
+      "...MMHMMMMMMMMMMMMLLMMMMLLLDDD..",
+      "...LLLMLLLMMMMHMMMLMLLLLLLDDDD..",
+      "....LLLLLLLLMMMMMMLLLLLDDDDDD...",
+      ".....LDDDDLLLLMLLLLLDDDDDDDD....",
+      "......DDDDDLLLLLDDDDDDDDDDD.....",
+      ".........D..DDDDDDDDD..D........",
+      ".............DDDDDDD............",
+      "..............tbD...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      "..............tbu...............",
+      ".............btbuu..............",
+      "................................"
+    ]
+  ]
+}

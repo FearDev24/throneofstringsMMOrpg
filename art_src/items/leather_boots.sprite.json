@@ -1,0 +1,33 @@
+{
+  "id": "leather_boots",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'boots' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_tan",
+    "M": "db_brown",
+    "N": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "...LLL...LLL....",
+      "...LMN...LMN....",
+      "...LMN...LMN....",
+      "...LMN...LMN....",
+      "...LMN...LMN....",
+      "...LMMN..LMMN...",
+      "...LMMMN.LMMMN..",
+      "...NNNNN.NNNNN..",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

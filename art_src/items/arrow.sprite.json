@@ -1,0 +1,37 @@
+{
+  "id": "arrow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'arrows' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "C": "db_mauve",
+    "W": "db_tan",
+    "E": "db_brown",
+    "L": "db_white",
+    "M": "db_rose"
+  },
+  "frames": [
+    [
+      "................",
+      ".........AA.AA..",
+      "........ABAABA..",
+      ".......WBCWBC...",
+      "......WE.WE.....",
+      ".....WE.WE......",
+      "....WE.WE.......",
+      "...WE.WE........",
+      "..LLELLE........",
+      "..LMELME........",
+      "...M..M.........",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

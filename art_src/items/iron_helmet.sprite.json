@@ -1,0 +1,34 @@
+{
+  "id": "iron_helmet",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'helmet_iron' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "................",
+      ".......AA.......",
+      "......ABBA......",
+      "....AABBBBBC....",
+      "...ABBBBBBBBC...",
+      "...ABBBBBBBBC...",
+      "...ABKKKKKKBC...",
+      "...ABBBKKBBBC...",
+      "...ABB.KK.BBC...",
+      "...ABB.KK.BBC...",
+      "....BC....BC....",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

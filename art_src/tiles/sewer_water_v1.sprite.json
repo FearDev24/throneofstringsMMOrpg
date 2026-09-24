@@ -1,0 +1,33 @@
+{
+  "id": "sewer_water_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sewer water variant.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_teal",
+    "m": "db_charcoal",
+    "l": "db_night"
+  },
+  "frames": [
+    [
+      "mlmlmlmmmmmmmmlm",
+      "mllmhmmmlmmhmmmm",
+      "mmllmmmlmmmmmhmm",
+      "hhhhmmllmmhhhhlm",
+      "mmlmlhmlhlmmmmmm",
+      "mmlmmmlmmmmmmlhm",
+      "lmmmmhlmmmmmmmhm",
+      "mmmmmmmmmmlmlmmm",
+      "lmmlmmlmmlmmlmmm",
+      "mmmmhhhhlllmlmhh",
+      "mlmlmlmmlmmlmmmm",
+      "mhmmmlmmmhmmmhlm",
+      "mlmlmmhmhhmlmmmm",
+      "lhmhmlmllmlmllmm",
+      "mlmmlmmmmmmmmlmm",
+      "hhmmmmmmhhhhmlmm"
+    ]
+  ]
+}

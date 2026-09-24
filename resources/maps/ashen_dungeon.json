@@ -1,0 +1,140 @@
+{
+  "id": "ashen_dungeon",
+  "name": "Ashen Dungeon",
+  "area_type": "dungeon",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    6,
+    5
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        3,
+        3
+      ],
+      "to_map": "bramble_hills",
+      "to_pos": [
+        80,
+        52
+      ]
+    },
+    {
+      "pos": [
+        58,
+        38
+      ],
+      "to_map": "orc_lair",
+      "to_pos": [
+        5,
+        10
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "ad_skeletons_a",
+      "monster": "skeleton",
+      "center": [
+        34,
+        7
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 50
+    },
+    {
+      "id": "ad_orcs_a",
+      "monster": "orc",
+      "center": [
+        34,
+        28
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "ad_skeletons_b",
+      "monster": "skeleton",
+      "center": [
+        9,
+        35
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 50
+    },
+    {
+      "id": "ad_orcs_b",
+      "monster": "orc",
+      "center": [
+        12,
+        36
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "ad_orcs_c",
+      "monster": "orc",
+      "center": [
+        54,
+        34
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    }
+  ],
+  "rows": [
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDddddddddddDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDd>ddddddddDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDddddddddddDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDddddddddddddddddddddddddddddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDddddddddddddddddddddddddddddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDdddddddSSdDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDdddddddSSdDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDddddddddddDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDddddddddddddddDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDddDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDddddddddddddddddddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDddddddddddddddddddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDddddddddddddddddddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDddddddddddddddddddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDddddddddddddddddddddddddddddDDDDDDDDDD",
+    "DDDDDddDDDDDDDDDDDDDDDDDDDddddddddddddddddddddddddddddDDDDDDDDDD",
+    "DDddddddddddddddddDDDDDDDDddddddddddddddddddDDDDDDddddddddddddDD",
+    "DDddddddddddddddddDDDDDDDDddddddddddddddddddDDDDDDddddddddddddDD",
+    "DDddddddddddddddddDDDDDDDDddddddddddddddddddDDDDDDddddddddddddDD",
+    "DDddddddddddddddddDDDDDDDDddddddddddddddddddDDDDDDddddddddddddDD",
+    "DDddddddddddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDddddddddddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDdddddddd>dddDD",
+    "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ]
+}

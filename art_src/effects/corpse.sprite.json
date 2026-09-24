@@ -1,0 +1,35 @@
+{
+  "id": "corpse",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Generic corpse: blood and bones (16px creatures).",
+  "palette": {
+    ".": "transparent",
+    "X": "db_ice",
+    "I": "db_steel",
+    "R": "db_crimson",
+    "Q": "db_rose",
+    "F": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......XX........",
+      "....XXIXX..RR...",
+      "...RXIIXXRRQR...",
+      "..RQRXXRRQRR....",
+      "..RRRRQRRRRX....",
+      "...RRRRRRXIX....",
+      "....FFFFFFF.....",
+      "................"
+    ]
+  ]
+}

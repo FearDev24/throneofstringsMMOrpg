@@ -1,0 +1,94 @@
+class_name GameWindow
+extends PanelContainer
+## Base for on-demand windows (centered, closable, content rebuilt by refresh()).
+
+var gc: Node                   # GameClient
+var body: VBoxContainer
+var scroll: ScrollContainer
+var title_label: Label
+var window_id := ""
+var dock := "center"           # center | left | right (initial placement)
+var user_moved := false        # dragged by its title bar: keep the player's position
+var _drag_from := Vector2.INF
+
+func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "") -> void:
+	gc = p_gc
+	window_id = p_id if p_id != "" else title.to_lower()
+	custom_minimum_size = min_size
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var root := VBoxContainer.new()
+	add_child(root)
+	var bar := HBoxContainer.new()
+	root.add_child(bar)
+	title_label = UiKit.label(title, 9, UiKit.C_ACCENT)
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	title_label.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	title_label.gui_input.connect(_on_title_input)
+	bar.add_child(title_label)
+	bar.add_child(UiKit.button("X", close, 16, 14))
+	scroll = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(min_size.x - 8, min_size.y - 24)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(scroll)
+	body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+
+## Drag the window by its title bar (kept inside the screen).
+func _on_title_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_drag_from = event.global_position - global_position if event.pressed else Vector2.INF
+	elif event is InputEventMouseMotion and _drag_from != Vector2.INF:
+		var vs := get_viewport_rect().size
+		position = (event.global_position - _drag_from).clamp(Vector2.ZERO, (vs - size).max(Vector2.ZERO)).round()
+		user_moved = true
+
+func state() -> ClientState:
+	return gc.state
+
+func send(msg: Dictionary) -> void:
+	gc.send(msg)
+
+func refresh() -> void:
+	pass
+
+## Called by the HUD when ClientState changes; windows re-render when relevant.
+func on_state_changed(_what: String) -> void:
+	pass
+
+func close() -> void:
+	gc.hud.close_window(self)
+
+func row(children: Array) -> HBoxContainer:
+	var h := UiKit.hbox(children)
+	body.add_child(h)
+	return h
+
+func text(t: String, size := 8, color := UiKit.C_TEXT) -> Label:
+	var l := UiKit.label(t, size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = custom_minimum_size.x - 20
+	body.add_child(l)
+	return l
+
+static func item_name(id: String) -> String:
+	var d := GameData.get_instance().item(id)
+	return d.name if d else id
+
+static func item_button(st: Dictionary, cb: Callable, sz := 24) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(sz, sz)
+	b.icon = AssetRegistry.texture("items", GameData.get_instance().item(str(st["id"])).icon if GameData.get_instance().item(str(st["id"])) else str(st["id"]))
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_font_size_override("font_size", 6)
+	var c := int(st.get("count", 1))
+	b.text = str(c) if c > 1 else ""
+	if st.has("charges"):
+		b.text = str(int(st["charges"]))
+	b.tooltip_text = item_name(str(st["id"]))
+	b.pressed.connect(cb)
+	return b

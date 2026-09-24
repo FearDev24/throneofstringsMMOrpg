@@ -1,0 +1,35 @@
+{
+  "id": "swamp_water_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "palette": {
+    ".": "transparent",
+    "h": "db_teal",
+    "m": "db_charcoal",
+    "l": "db_night",
+    "g": "db_olive",
+    "G": "db_green"
+  },
+  "frames": [
+    [
+      "lllmmmmmmmmmmmll",
+      "lllmmmmmlllmmlll",
+      "llmmmmmmllllmlll",
+      "lmmhmmmmhhlmmmhl",
+      "mmmmmmmmmlmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmGGGllmmmmmm",
+      "mhmmmgggllmmhmmm",
+      "mmmmmmlllllmmmmm",
+      "lllmmllllllmmmmm",
+      "llllmlllllmmmmmm",
+      "lGGGhhmllmhmmmmh",
+      "mgggmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "llmmmmmmmmmmmmmm",
+      "llhhmmmmhmmmmhhl"
+    ]
+  ]
+}

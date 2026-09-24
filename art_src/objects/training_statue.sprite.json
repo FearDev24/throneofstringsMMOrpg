@@ -1,0 +1,51 @@
+{
+  "id": "training_statue",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Object with depth: 1-tile base at the bottom-center, art rises above (tools/art/object_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "K": "db_night",
+    "M": "db_olive"
+  },
+  "frames": [
+    [
+      "................................",
+      ".....................AC.........",
+      "...............BB....AC.........",
+      "...............BB....AC.........",
+      "...............BB....AC.........",
+      ".............AAAAAC..AC.........",
+      ".............ABBBBC..AC.........",
+      ".............ABBBBC..AC.........",
+      ".............AKKKKC..AC.........",
+      ".............ABBBBC..AC.........",
+      ".............ABBBBC..AC.........",
+      ".............CCCCCC..AC.........",
+      ".......AAAACAAAAAAAC.AC.........",
+      ".......ABBBCABBBBBBC.AC.........",
+      ".......ABABCABBBBBBCCCCCC.......",
+      ".......ABABCABBBBBBC.CC.........",
+      ".......ABABCABBBBBBC.CC.........",
+      ".......ABABCABBBBBBC.CC.........",
+      ".......ABABCABBBBBBC.CC.........",
+      ".......ABBBCABCCCCBC............",
+      ".......CCCCCABCBBCBC............",
+      "............ABCBBCBC............",
+      "............ABCBBCBC............",
+      "............CCCBBCCC............",
+      ".........AAAAAAAAAAAAAC.........",
+      ".........ABBBBBBBBBBBBC.........",
+      ".........CCCCCCCCCCCCCC.........",
+      ".........ABBBBBBBBBBBBC.........",
+      ".........AMMMMMMMMMMMMC.........",
+      ".........ABBMMMBBBBBBBC.........",
+      ".........CCCCCCCCCCCCCC.........",
+      "................................"
+    ]
+  ]
+}

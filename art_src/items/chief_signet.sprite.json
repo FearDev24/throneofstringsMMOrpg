@@ -1,0 +1,34 @@
+{
+  "id": "chief_signet",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'signet' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_rose",
+    "H": "db_crimson"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "......ZYYZ......",
+      ".....ZGHHGZ.....",
+      ".....ZHGGHZ.....",
+      "......ZYYZ......",
+      ".....ZZ..ZZ.....",
+      "....ZY....YZ....",
+      "....Z......Z....",
+      "....ZY....YZ....",
+      ".....ZZ..ZZ.....",
+      "......ZZZZ......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

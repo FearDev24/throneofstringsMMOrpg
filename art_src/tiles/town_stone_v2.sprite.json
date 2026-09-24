@@ -1,0 +1,36 @@
+{
+  "id": "town_stone_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cobblestone variant: moss in the joints.",
+  "palette": {
+    "m": "db_stone",
+    "s": "db_mauve",
+    "t": "db_slate",
+    "h": "db_steel",
+    "d": "db_slate",
+    "g": "db_olive",
+    "k": "db_charcoal"
+  },
+  "frames": [
+    [
+      "mhmmmhsmmmhtmmmh",
+      "sssmssssmttttmtt",
+      "msmmmsdmmmtdmmmt",
+      "mmmmgmmmmmmmmmmm",
+      "ssmmmhssmmmhmmmh",
+      "sssmsssssmsssmss",
+      "sdmmmssdmmmsmmms",
+      "mmmmmmmmmmmmgmmm",
+      "hmmmhmmmhmmmhsmm",
+      "ttmtttmsssmssssm",
+      "tmmmtmmmsmmmsdmm",
+      "mmmmmmmmmmmgmmmm",
+      "mmhssmmmhmmmhsmm",
+      "msssssmsssmssssm",
+      "mmssdmmmsmmmsdmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

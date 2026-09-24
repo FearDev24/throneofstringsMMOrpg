@@ -1,0 +1,33 @@
+{
+  "id": "water",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Water: navy base, sky wave crests, cyan glints, indigo depth.",
+  "palette": {
+    "n": "db_navy",
+    "b": "db_sky",
+    "c": "db_cyan",
+    "i": "db_indigo"
+  },
+  "frames": [
+    [
+      "nnnnnnnninnnnnnn",
+      "nnnbnnncnnnnnnnn",
+      "nnbbbnnnnninnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnbnnnnnnnnnnn",
+      "nnncbbnnninnnnnn",
+      "nbnnnnnnnnnnbnnn",
+      "bbbbnnnnnnnbbbbn",
+      "nnnnnninnnnnnnnn",
+      "nnnnnnnnnnninnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnncnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

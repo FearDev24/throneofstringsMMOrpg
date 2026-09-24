@@ -1,0 +1,35 @@
+{
+  "id": "copper_ring",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Jewellery icon, DawnBringer-32, light from the top-left.",
+  "palette": {
+    ".": "transparent",
+    "c": "db_orange",
+    "C": "db_tan",
+    "d": "db_brown",
+    "g": "db_teal",
+    "G": "db_lime"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......dgGd......",
+      ".....dCggCd.....",
+      ".....dcccCd.....",
+      "....dc....cd....",
+      "....dc....Cd....",
+      "....dc....Cd....",
+      "....dcc..ccd....",
+      ".....dccccd.....",
+      "......dddd......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

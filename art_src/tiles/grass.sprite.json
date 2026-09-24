@@ -1,0 +1,37 @@
+{
+  "id": "grass",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Base grass: olive field, moss tufts with light-green tips, dark specks. Low contrast so characters pop.",
+  "palette": {
+    "o": "db_olive",
+    "m": "db_moss",
+    "g": "db_green",
+    "d": "db_darkolive",
+    "r": "db_rose",
+    "y": "db_yellow",
+    "w": "db_white",
+    "p": "db_pink"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "oooooooogooooooo",
+      "ooooooooomoooooo",
+      "ooooooooomdooooo",
+      "oodooooooooooooo",
+      "ooodoooooooooood",
+      "oooooooooooooooo",
+      "oooooooooomooooo",
+      "oooooooooomooooo",
+      "oooooooooooooooo",
+      "ooooooooogoooooo",
+      "oooooooooomooooo",
+      "oooooooooomdoooo",
+      "ooooooooomoooooo",
+      "oooooodoomoooodo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "sand",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sand: tan with peach wind ripples and bronze grains.",
+  "palette": {
+    "t": "db_tan",
+    "p": "db_peach",
+    "b": "db_bronze",
+    "s": "db_mauve"
+  },
+  "frames": [
+    [
+      "ttttttttttttpttt",
+      "ttttpppttttttttt",
+      "ttpttttttttttttt",
+      "ttttttttptttpttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "pttttbtttttttttt",
+      "tttttbtttptptttb",
+      "ttbttpttbttttttt",
+      "tptttttttbtttttt",
+      "ttttppptttttbttt",
+      "ttbttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
+      "ttttttttpppttttt",
+      "ttttpttttttttttt"
+    ]
+  ]
+}

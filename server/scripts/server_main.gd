@@ -1,0 +1,97 @@
+class_name ServerHost
+extends Node
+## Headless server entry point: config, logging, persistence, backups, network and the
+## fixed-rate simulation tick. Start with:  godot --headless --path . -- --server
+##
+## CLI options (after "--"): --port=N --data-dir=PATH --no-dev --no-backup --quiet
+
+var gs: GameServer
+var net: ServerNet
+var log: ServerLog
+var cfg: Configs.ServerConfig
+var options := {}              # overrides (used by tests / tools)
+var _acc_ms := 0.0
+var _clock_ms := 0
+var _last_stats_ms := 0
+
+static func parse_args(args: PackedStringArray) -> Dictionary:
+	var o := {}
+	for a in args:
+		if a.begins_with("--port="): o["port"] = int(a.get_slice("=", 1))
+		elif a.begins_with("--data-dir="): o["data_dir"] = a.get_slice("=", 1)
+		elif a == "--no-dev": o["dev_mode"] = false
+		elif a == "--no-backup": o["backup_on_start"] = false
+		elif a == "--quiet": o["quiet"] = true
+		elif a.begins_with("--iterations="): o["password_iterations"] = int(a.get_slice("=", 1))
+	return o
+
+func _ready() -> void:
+	if options.is_empty():
+		options = parse_args(OS.get_cmdline_user_args())
+	if not start():
+		get_tree().quit(1)
+
+func start() -> bool:
+	cfg = Configs.make(Configs.ServerConfig, DefUtil.load_json(GameData.DATA_DIR + "server_config.json"))
+	for k in options:
+		if k in cfg:
+			cfg.set(k, options[k])
+	log = ServerLog.new()
+	log.to_console = not options.get("quiet", false)
+	log.open_file(cfg.log_file)
+	log.info("core", "%s server starting (protocol v%d, dev_mode=%s)" % [Fe4rConst.GAME_NAME, Proto.VERSION, cfg.dev_mode])
+	var data := GameData.get_instance()
+	var errs := data.validate()
+	if not errs.is_empty():
+		for e in errs:
+			log.error("data", e)
+		log.error("core", "data validation failed; refusing to start")
+		return false
+	if cfg.backup_on_start:
+		var b := PersistenceService.backup_dir(ProjectSettings.globalize_path(cfg.data_dir), cfg.backups_to_keep)
+		if b != "":
+			log.info("persist", "backup created: %s" % b)
+	var backend := PersistenceService.JsonFileBackend.new(ProjectSettings.globalize_path(cfg.data_dir))
+	gs = GameServer.new(data, cfg, PersistenceService.new(backend, log), log)
+	net = ServerNet.new(gs)
+	var err := net.start(cfg.port, cfg.max_clients)
+	if err != OK:
+		log.error("net", "cannot listen on port %d (error %d)" % [cfg.port, err])
+		return false
+	_clock_ms = Time.get_ticks_msec()
+	gs.tick(_clock_ms)
+	log.info("net", "listening on UDP port %d; data dir %s" % [cfg.port, ProjectSettings.globalize_path(cfg.data_dir)])
+	Engine.max_fps = 60
+	return true
+
+func _process(delta: float) -> void:
+	if gs == null:
+		return
+	net.poll()
+	_acc_ms += delta * 1000.0
+	var step := float(cfg.tick_ms)
+	var guard := 0
+	while _acc_ms >= step and guard < 5:
+		_acc_ms -= step
+		_clock_ms += cfg.tick_ms
+		gs.tick(_clock_ms)
+		guard += 1
+	if guard >= 5:
+		_acc_ms = 0.0   # overloaded: drop backlog instead of spiralling
+	if _clock_ms - _last_stats_ms > 300000:
+		_last_stats_ms = _clock_ms
+		log.info("stats", "players=%d sessions=%d tick=%dus in=%dKB out=%dKB" % [gs.world.players.size(), gs.sessions.size(), gs.last_tick_cost_us, net.bytes_in / 1024, net.bytes_out / 1024])
+
+func shutdown() -> void:
+	if gs:
+		gs.shutdown()
+	if net:
+		net.stop()
+	if log:
+		log.close()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		if gs:
+			shutdown()
+			gs = null

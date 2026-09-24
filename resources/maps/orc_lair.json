@@ -1,0 +1,85 @@
+{
+  "id": "orc_lair",
+  "name": "Orc Chief's Lair",
+  "area_type": "boss",
+  "width": 28,
+  "height": 22,
+  "spawn_point": [
+    5,
+    10
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        3,
+        10
+      ],
+      "to_map": "ashen_dungeon",
+      "to_pos": [
+        56,
+        38
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "ol_chief",
+      "monster": "orc_chief",
+      "center": [
+        18,
+        10
+      ],
+      "radius": 1,
+      "count": 1,
+      "respawn_seconds": 300
+    },
+    {
+      "id": "ol_guard_n",
+      "monster": "orc",
+      "center": [
+        16,
+        5
+      ],
+      "radius": 1,
+      "count": 1,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "ol_guard_s",
+      "monster": "orc",
+      "center": [
+        16,
+        15
+      ],
+      "radius": 1,
+      "count": 1,
+      "respawn_seconds": 120
+    }
+  ],
+  "rows": [
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDx>xxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ]
+}

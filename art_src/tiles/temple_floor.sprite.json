@@ -1,0 +1,32 @@
+{
+  "id": "temple_floor",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Temple marble: blue-grey (steel) slabs, mauve joints, pale veins \u2014 mid value so white/light characters (cleric) stay readable where everyone spawns.",
+  "palette": {
+    "i": "db_steel",
+    "l": "db_mauve",
+    "v": "db_ice"
+  },
+  "frames": [
+    [
+      "iiiiiiiliiiiiiil",
+      "iiiiiiiliiiiiiil",
+      "iiviiiiliiiiiiil",
+      "iiivviiliiiiiiil",
+      "iiiiiiiliiiiivil",
+      "iiiiiiiliiiiiiil",
+      "iiiiiiiliiiiiiil",
+      "llllllllllllllll",
+      "iiiiiiiliiiiiiil",
+      "iiiiiiiliiiiiiil",
+      "iiiiiiiliiviiiil",
+      "iiiiiiiliiivviil",
+      "iiiviiiliiiiiiil",
+      "iiiiiiiliiiiiiil",
+      "iiiiiiiliiiiiiil",
+      "llllllllllllllll"
+    ]
+  ]
+}

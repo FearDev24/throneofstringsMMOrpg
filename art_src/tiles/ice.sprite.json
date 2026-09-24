@@ -1,0 +1,35 @@
+{
+  "id": "ice",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "palette": {
+    ".": "transparent",
+    "w": "db_white",
+    "h": "db_ice",
+    "m": "db_cyan",
+    "l": "db_sky",
+    "d": "db_navy"
+  },
+  "frames": [
+    [
+      "mmmmmmwmmllllmmm",
+      "mmmmmwmmmlllmmmm",
+      "mmmmwmmmmmmmmmhh",
+      "hmmmmmmmmmmmmhhh",
+      "hmmdmmmmmmmmmhhh",
+      "mmddmmmmmwmmmhhh",
+      "mmllddmmwmmmmmmm",
+      "mllllmdwwmmmmmmm",
+      "mllllmmwmmmmmmmm",
+      "mlllmmwmmmmmmmmm",
+      "mmmmmmhhmmmmmmmm",
+      "mmmmmhhhhmmmmmmm",
+      "mmmmmhhhhmmmmmmm",
+      "mmmmmhhhmmmmmmmm",
+      "mmmmmmmmmmllmmmm",
+      "mmmmmmmmmllllmmm"
+    ]
+  ]
+}

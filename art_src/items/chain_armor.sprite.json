@@ -1,0 +1,33 @@
+{
+  "id": "chain_armor",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'chain' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "...BBB....BBB...",
+      "..BACABBBBACAC..",
+      "..BCACACACACAC..",
+      "..BACACACACACC..",
+      "..BCACACACACAC..",
+      "...CBACACACCC...",
+      "....BCACACAC....",
+      "....BACACACC....",
+      "....BCACACAC....",
+      "....BACACACC....",
+      "....CCCCCCCC....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

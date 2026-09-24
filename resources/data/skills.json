@@ -1,0 +1,10 @@
+{
+  "skills": [
+    {"id": "sword",     "name": "Sword Fighting",    "kind": "weapon",  "base_tries": 50,  "base_level": 10, "start_level": 10},
+    {"id": "axe",       "name": "Axe Fighting",      "kind": "weapon",  "base_tries": 50,  "base_level": 10, "start_level": 10},
+    {"id": "club",      "name": "Club Fighting",     "kind": "weapon",  "base_tries": 50,  "base_level": 10, "start_level": 10},
+    {"id": "distance",  "name": "Distance Fighting", "kind": "weapon",  "base_tries": 30,  "base_level": 10, "start_level": 10},
+    {"id": "shielding", "name": "Shielding",         "kind": "defense", "base_tries": 100, "base_level": 10, "start_level": 10},
+    {"id": "magic",     "name": "Magic Level",       "kind": "magic",   "base_tries": 400, "base_level": 0,  "start_level": 0}
+  ]
+}

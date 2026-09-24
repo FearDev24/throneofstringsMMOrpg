@@ -1,0 +1,13 @@
+.godot/
+build/
+*.tmp
+export_credentials.cfg
+*.keystore
+# exports and local-only files
+*.apk
+*.aab
+*.idsig
+export/
+.claude/settings.local.json
+__pycache__/
+*.pyc

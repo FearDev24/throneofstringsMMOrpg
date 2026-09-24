@@ -1,0 +1,227 @@
+{
+  "id": "town",
+  "name": "Hollowmere",
+  "area_type": "town",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    17,
+    12
+  ],
+  "npcs": [
+    {
+      "def": "merchant",
+      "pos": [
+        30,
+        11
+      ]
+    },
+    {
+      "def": "blacksmith",
+      "pos": [
+        42,
+        11
+      ]
+    },
+    {
+      "def": "trainer",
+      "pos": [
+        13,
+        32
+      ]
+    },
+    {
+      "def": "warden",
+      "pos": [
+        31,
+        20
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "type": "training_dummy",
+      "pos": [
+        13,
+        27
+      ]
+    },
+    {
+      "type": "training_dummy",
+      "pos": [
+        15,
+        27
+      ]
+    },
+    {
+      "type": "training_dummy",
+      "pos": [
+        17,
+        27
+      ]
+    },
+    {
+      "type": "training_dummy",
+      "pos": [
+        19,
+        27
+      ]
+    },
+    {
+      "type": "training_dummy",
+      "pos": [
+        21,
+        27
+      ]
+    },
+    {
+      "type": "training_statue",
+      "pos": [
+        22,
+        32
+      ]
+    },
+    {
+      "type": "depot",
+      "pos": [
+        40,
+        26
+      ]
+    },
+    {
+      "type": "depot",
+      "pos": [
+        42,
+        26
+      ]
+    },
+    {
+      "type": "depot",
+      "pos": [
+        44,
+        26
+      ]
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        61,
+        21
+      ],
+      "to_map": "greenwood",
+      "to_pos": [
+        4,
+        31
+      ]
+    },
+    {
+      "pos": [
+        31,
+        41
+      ],
+      "to_map": "bramble_hills",
+      "to_pos": [
+        48,
+        4
+      ]
+    },
+    {
+      "pos": [
+        20,
+        34
+      ],
+      "to_map": "hollowmere_sewers",
+      "to_pos": [
+        5,
+        4
+      ]
+    }
+  ],
+  "spawns": [],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTBBBBBBTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTBBBBBBTTT",
+    "TT.BkkkkB..f.,..,,.,,f.........,.,....,.....,,.........BkkkkBfTT",
+    "TT.BkkkkB.,...,........,.............,f...,..,.........BkkkkB.TT",
+    "TT.BkkkkBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBkkkkB.TT",
+    "TT.BkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkB.TT",
+    "TT.BBBBk################################################kBBBBfTT",
+    "TT,..,Bk#______________________________________________#kB,...TT",
+    "TT,..,Bk#________________________________________jjjjj_#kB.,,.TT",
+    "TT..,.Bk#___WWWWWWWWWWW___WWWWWWWWW___WWWWWWWWW__jtjtj_#kB....TT",
+    "TT,...Bk#___W+++++++++W___W=======W___W=======W__jjyjj_#kB,...TT",
+    "TT....Bk#___W+++++++++W___W=======W___W=======W__jjyjj_#kB.,..TT",
+    "TT,...Bk#___W+++++++++W___W=======W___W=======W__jjyjj_#kBf...TT",
+    "TT....Bk#___W+++++++++W___W=======W___W=======W__jtjtj_#kB....TT",
+    "TT.,,.Bk#___W+++++++++W___W=======W___W=======W__jjjjj_#kB....TT",
+    "TT.,,,Bk#___W+++++++++W___WWWW=WWWW___WWWW=WWWW________#kBBB,,TT",
+    "TT....Bk#___WWWWW+WWWWW____yy___yy_____yy___yy_________#kkkB..TT",
+    "TT....Bk#____yyy___yyy_________________________________#kkkB..TT",
+    "TT...,Bk#____yyy___yyy_________________________________HkkkB.,TT",
+    "TT....BkH__________________jj___jj_____________________#BBBB..TT",
+    "TT....Bk#_________________jjj___jjj____________________:::::::TT",
+    "TT....Bk#_______________jtjjj___jjjtj__________________::::::>TT",
+    "TT....Bk#______________jjjjyy___yyjjjj_________________:::::::TT",
+    "TT....Bk#______________jjjjyyyyyyyjjjj_________________#BBBB..TT",
+    "TT....Bk#___________________ooooo_____WWWWWWWWWW_______HkkkB.fTT",
+    "TT....Bk#___________________ooooo_____W========W_______#kkkB..TT",
+    "TT....Bk#______________jjjjyyoooyyjjjjW========W_______#kkkB..TT",
+    "TT.,..Bk#______________jjjjyy___yyjjjjW========W_______#kBBB..TT",
+    "TT.,..Bk#_______________jtjjj___jjjtj_W========W_______#kB....TT",
+    "TT....Bk#_________________jjj___jjj___W========W_______#kB....TT",
+    "TT....Bk#__________________jj___jj____W========W_______#kB..,.TT",
+    "TT..,.Bk#_____________________________WWWW=WWWWW_______#kB....TT",
+    "TT..f.Bk#______________________________yy___yy_________#kB,...TT",
+    "TT....Bk#_jjjjjjjj__________t_____t___________jjjjjjjj_#kB,f..TT",
+    "TT..,.Bk#_jtjyyjtj__g_________________________jtjyyjtj_#kB,,..TT",
+    "TT....Bk#_jjjyyjjj__________t_____t___________jjjyyjjj_#kB....TT",
+    "TT....Bk#_jjjjjjjj____________________________jjjjjjjj_#kB....TT",
+    "TT.BBBBk###################H##:::##H####################kBBBB.TT",
+    "TT.BkkkkkkkkkkkkkkkkkkkkkkkkkB:::BkkkkkkkkkkkkkkkkkkkkkkkkkkB.TT",
+    "TT.BkkkkBBBBBBBBBBBBBBBBBBkkkB:::BkkkBBBBBBBBBBBBBBBBBBBkkkkB.TT",
+    "TT,BkkkkB...,...........,BkkkB:::BkkkB,.........,......BkkkkB.TT",
+    "TT.BBBBBB.,....,.........BBBBB:>:BBBBB..f.,.,.,........BBBBBB.TT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "decor": [
+    {
+      "sprite": "fountain",
+      "x": 28,
+      "y": 23,
+      "w": 5,
+      "h": 4
+    }
+  ],
+  "roofs": [
+    {
+      "x": 12,
+      "y": 9,
+      "w": 11,
+      "h": 7,
+      "style": "slate"
+    },
+    {
+      "x": 26,
+      "y": 9,
+      "w": 9,
+      "h": 6,
+      "style": "red"
+    },
+    {
+      "x": 38,
+      "y": 9,
+      "w": 9,
+      "h": 6,
+      "style": "red"
+    },
+    {
+      "x": 38,
+      "y": 24,
+      "w": 10,
+      "h": 7,
+      "style": "thatch"
+    }
+  ]
+}
