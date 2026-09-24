@@ -83,6 +83,27 @@ emit("tiles", "stone_wall", [stone_top(1)], STONE, "Stone wall seen from above (
 emit("tiles", "stone_wall_face", [stone_face(0)], STONE, "Stone wall front (south-facing): coping, brick courses, base shadow.")
 emit("tiles", "stone_wall_face_v1", [stone_face(3)], STONE, "Stone wall front variant (shifted joints).")
 
+
+def stone_face_moss(seed):
+    """Weathered front (D-036): moss creeping up the joints of the lowest course and a
+    cracked brick (dark groove with a lit lower lip)."""
+    g = stone_face(seed)
+    for y in range(9, 15):
+        for x in range(16):
+            if g[y][x] == "K" and h01(x, y, seed + 21) < (0.75 if y >= 13 else 0.35):
+                g[y][x] = "G"
+            elif g[y][x] in "MD" and y >= 13 and h01(x, y, seed + 22) < 0.3:
+                g[y][x] = "g"
+    for (x, y) in ((5, 8), (6, 8), (6, 9), (7, 9)):
+        g[y][x] = "K"
+        if g[y + 1][x] in "MD":
+            g[y + 1][x] = "H"
+    return g
+
+
+emit("tiles", "stone_wall_face_v2", [stone_face_moss(5)], {**STONE, "G": "db_olive", "g": "db_moss"},
+     "Stone wall front variant: moss in the lower joints, one cracked brick.")
+
 # ---------------------------------------------------------------- wood wall (top + front)
 def wood_top():
     g = grid(16, 16, "w")
@@ -117,6 +138,20 @@ WOOD = {"t": "db_tan", "h": "db_brown", "w": "db_umber", "u": "db_plum", "d": "d
 emit("tiles", "wood_wall", [wood_top()], WOOD, "Timber wall seen from above (beams). Front: wood_wall_face.")
 emit("tiles", "wood_wall_face", [wood_face(0)], WOOD, "Timber wall front: vertical planks between top and sill beams.")
 emit("tiles", "wood_wall_face_v1", [wood_face(2)], WOOD, "Timber wall front variant.")
+
+
+def wood_face_braced(seed):
+    """Front variant (D-036): a darker mid rail held by two iron nails."""
+    g = wood_face(seed)
+    for x in range(16):
+        g[7][x] = "h"; g[8][x] = "u"
+    for x in (3, 11):
+        g[7][x] = "s"                                          # lit nail head
+    return g
+
+
+emit("tiles", "wood_wall_face_v2", [wood_face_braced(1)], {**WOOD, "s": "db_steel"},
+     "Timber wall front variant: mid rail with iron nails.")
 
 
 # ---------------------------------------------------------------- house door (frame + sill)

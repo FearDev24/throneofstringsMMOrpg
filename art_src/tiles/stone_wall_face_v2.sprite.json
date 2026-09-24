@@ -1,0 +1,38 @@
+{
+  "id": "stone_wall_face_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Stone wall front variant: moss in the lower joints, one cracked brick.",
+  "palette": {
+    ".": "transparent",
+    "W": "db_steel",
+    "H": "db_mauve",
+    "M": "db_slate",
+    "D": "db_stone",
+    "K": "db_charcoal",
+    "S": "db_night",
+    "G": "db_olive",
+    "g": "db_moss"
+  },
+  "frames": [
+    [
+      "WWWWWWWWWWWWWWWW",
+      "HHHHHHHHHHHHHHHH",
+      "KKKKKKKKKKKKKKKK",
+      "HHMKHHHHHHMKHHHH",
+      "MDDKMMMDMMDKMMMM",
+      "MMDKMMMMDMDKMMMM",
+      "KKKKKKKKKKKKKKKK",
+      "HHHHHHMKHHHHHHMK",
+      "MDMMDKKKMMMMMMDK",
+      "MMMMDHKKMMMMMDDK",
+      "KKKKGGGGKGGKKKKG",
+      "HMKHHHHHHMGHHHHH",
+      "MDKMDMMMDDKMDMMM",
+      "MDGMMMDMMDGDgMMM",
+      "KGGGKGGGGGGGGKKG",
+      "SSSSSSSSSSSSSSSS"
+    ]
+  ]
+}

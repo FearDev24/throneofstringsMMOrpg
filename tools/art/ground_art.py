@@ -381,7 +381,7 @@ def cave_face_moss(seed):
     g = cave_face(seed)
     for y in range(3, 14):
         for x in range(N):
-            if g[y][x] in "hm" and fbm(x, y, seed, 606) > 0.62:
+            if g[y][x] in "hm" and fbm(x, y, seed, 606) > 0.68 and y >= 7:
                 g[y][x] = "g" if h01(x, y, seed) < 0.6 else "G"
     return g
 
@@ -505,7 +505,7 @@ def dungeon_face(seed, detail=None):
 
 
 DWALL_PAL = {"l": "db_mauve", "h": "db_purple", "b": "db_indigo", "p": "db_plum", "n": "db_night",
-             "g": "db_olive", "k": "db_black"}
+             "g": "db_olive", "k": "db_night"}
 
 
 # ------------------------------------------------------------------ water (shallow / deep)
@@ -608,8 +608,9 @@ def build():
                   "Shallow water: navy with indigo depths, blue shallows, a lit crest (moving crests: effects/water_anim).")
     out += family("water_deep", [water(5, deep=True), water(19, deep=True), water(31, deep=True, crests=0)],
                   WATER_PAL, "Deep water: indigo with night depths and faint navy swells.")
-    out.append(tile("cave_wall", cave_top(7), CAVEWALL_PAL,
-                    "Cave wall seen from above: clumped rock facets lit top-left. Front: cave_wall_face. (tools/art/ground_art.py)"))
+    for sid, sd in (("cave_wall", 7), ("cave_wall_v1", 15), ("cave_wall_v2", 27)):
+        out.append(tile(sid, cave_top(sd), CAVEWALL_PAL,
+                        "Cave wall seen from above: clumped rock facets lit top-left. Front: cave_wall_face. (tools/art/ground_art.py)"))
     for i, (sid, g) in enumerate((("cave_wall_face", cave_face(2)), ("cave_wall_face_v1", cave_face(9)),
                                   ("cave_wall_face_v2", cave_face_moss(13)))):
         out.append(tile(sid, g, CAVEWALL_PAL, "Cave wall front: lit rocky lip, strata, fissures, shaded base. (tools/art/ground_art.py)"))

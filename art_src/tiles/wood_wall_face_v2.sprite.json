@@ -1,0 +1,36 @@
+{
+  "id": "wood_wall_face_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Timber wall front variant: mid rail with iron nails.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "h": "db_brown",
+    "w": "db_umber",
+    "u": "db_plum",
+    "d": "db_night",
+    "s": "db_steel"
+  },
+  "frames": [
+    [
+      "tttttttttttttttt",
+      "hhhhhhhhhhhhhhhh",
+      "uuuuuuuuuuuuuuuu",
+      "wwuhwwuhwwuhwwuh",
+      "wwuhwwuhwwuhwuuh",
+      "wwuhwwuhwwuhwwuh",
+      "wwuhwwuhwwuhwwuh",
+      "hhhshhhhhhhshhhh",
+      "uuuuuuuuuuuuuuuu",
+      "wwuhwwuhwuuhwwuh",
+      "dwuhwwuhwwuhwwuh",
+      "wwuhdwuhwduhwwuh",
+      "wwuhwwuhwwuhwduh",
+      "hhhhhhhhhhhhhhhh",
+      "uuuuuuuuuuuuuuuu",
+      "dddddddddddddddd"
+    ]
+  ]
+}
