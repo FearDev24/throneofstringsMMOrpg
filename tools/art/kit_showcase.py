@@ -61,6 +61,32 @@ for y in range(2, H - 2):
     for x in (27, 28):
         g[y][x] = ":"
 
+# terrain kit v2 (D-036): deep water inside the sea, wood and stone in the forest and
+# on the plains, and a small planned camp in the NE plains quadrant (well in the middle,
+# crates and barrels mirrored around it, a fence line, lampposts and signposts at the
+# road crossing).
+blob(4, 36, 4, 3, "V", 21, only="~")
+for (x, y) in ((3, 37), (4, 37), (5, 37), (2, 36), (3, 36), (4, 36), (5, 36), (6, 36), (3, 35), (4, 35), (5, 35)):
+    if g[y][x] in "~V":
+        g[y][x] = "V"
+scatter("U", "e", 0.02, 22)                          # stumps in the forest
+scatter("l", "e", 0.012, 23)                         # fallen logs
+scatter("p", ".n", 0.012, 24)                        # small rocks on the plains and snow
+for (x, y, ch) in ((26, 18, "J"), (29, 21, "J"),     # signposts on opposite corners
+                   (26, 21, "I"), (29, 18, "I")):    # lampposts on the other two
+    g[y][x] = ch
+CX, CY = 38, 23                                      # camp centre (east plains)
+for dx in range(-4, 5):
+    for dy in range(-2, 3):
+        g[CY + dy][CX + dx] = "."
+g[CY][CX] = "G"
+for dx in (-2, 2):
+    g[CY - 1][CX + dx] = "a"
+    g[CY + 1][CX + dx] = "z"
+for dx in range(-4, 5):
+    g[CY + 3][CX + dx] = "F"
+g[CY - 2][CX - 4] = "I"; g[CY - 2][CX + 4] = "I"
+
 # map border: trees
 for x in range(W):
     g[0][x] = g[H - 1][x] = "T"
