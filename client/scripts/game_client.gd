@@ -76,6 +76,9 @@ func _ready() -> void:
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
 	get_window().size_changed.connect(_on_window_resized)
+	state.fx.connect(func(m: Dictionary):
+		if str(m.get("type", "")) == "level_up" and int(m.get("dst", 0)) == state.player_id:
+			auto_screenshot("level_%d" % int(m.get("amount", 0))))
 	show_login()
 	_parse_cli()
 
@@ -387,6 +390,24 @@ func world_tile_at(root_pos: Vector2) -> Vector2i:
 		return world.screen_to_tile((root_pos - world_box.position) / float(map_zoom))
 	return world.screen_to_tile(root_pos)
 
+## Level-up souvenir: a screenshot saved to user://screenshots (like the classic client).
+var _shot_tag := ""                # a burst of level-ups saves one picture (the last level)
+func auto_screenshot(tag: String) -> void:
+	var busy := _shot_tag != ""
+	_shot_tag = tag
+	if busy:
+		return
+	await get_tree().create_timer(0.5).timeout      # let the level-up effect show
+	await RenderingServer.frame_post_draw
+	tag = _shot_tag
+	_shot_tag = ""
+	DirAccess.make_dir_recursive_absolute("user://screenshots")
+	var t := Time.get_datetime_string_from_system().replace(":", "-")
+	var path := "user://screenshots/%s_%s.png" % [tag, t]
+	get_viewport().get_texture().get_image().save_png(path)
+	if hud:
+		hud.notify("Screenshot saved: %s" % ProjectSettings.globalize_path(path).get_file())
+
 ## Login screen defaults: command line > saved prefs > built-in defaults.
 func default_login() -> Dictionary:
 	var d := load_prefs()
@@ -532,6 +553,7 @@ func _on_enter_ok() -> void:
 		add_child(world)
 		world.setup(state)
 		world.tile_tapped.connect(func(t): if hud: hud.on_tile_tapped(t))
+		world.tile_looked.connect(func(t): if hud: hud.look_at_tile(t))
 		pc_layout = _want_pc()
 		_apply_scale()
 		_build_hud()

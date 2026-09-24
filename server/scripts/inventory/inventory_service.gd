@@ -81,6 +81,37 @@ func remove_item(p: ServerPlayer, id: String, count: int) -> bool:
 
 ## Drag & drop inside the backpack: moves one stack to another position (merges equal
 ## stackable items).
+const SORT_ORDER := ["potion", "weapon", "ammo", "armor", "shield", "training", "quest", "loot"]
+
+## Backpack "Sort": groups by type (potions first, loot last), then by name, and merges
+## partial stacks of the same item (charged items are never merged).
+func sort(p: ServerPlayer) -> void:
+	var merged: Array = []
+	for st in p.inventory:
+		var d := gs.data.item(str(st["id"]))
+		var placed := false
+		if d and d.stackable and not st.has("charges"):
+			for o in merged:
+				if o["id"] == st["id"] and not o.has("charges") and int(o["count"]) < d.max_stack:
+					var n := mini(d.max_stack - int(o["count"]), int(st["count"]))
+					o["count"] = int(o["count"]) + n
+					st["count"] = int(st["count"]) - n
+					if int(st["count"]) <= 0:
+						placed = true
+						break
+		if not placed:
+			merged.append(st)
+	merged.sort_custom(func(a, b):
+		var da := gs.data.item(str(a["id"]))
+		var db := gs.data.item(str(b["id"]))
+		var ta := SORT_ORDER.find(da.type if da else "loot")
+		var tb := SORT_ORDER.find(db.type if db else "loot")
+		if ta != tb:
+			return ta < tb
+		return (da.name if da else str(a["id"])) < (db.name if db else str(b["id"])))
+	p.inventory = merged
+	p.dirty_inv = true
+
 func move(p: ServerPlayer, from: int, to: int) -> void:
 	if from < 0 or from >= p.inventory.size() or to < 0:
 		gs.anticheat(p, "inv_move invalid index"); return

@@ -11,6 +11,7 @@ class Vitals extends Control:
 		"shielding_skill": "shield_wall", "magic_skill": "arcane_chorus", "hp_regen": "blessing", "armor": "iron_bastion"}
 	var state: ClientState
 	var _acc := 0.0
+	var trail := BarTrail.new()
 	func _init(s: ClientState) -> void:
 		state = s
 		custom_minimum_size = Vector2(154, 58)
@@ -19,9 +20,9 @@ class Vitals extends Control:
 		state.changed.connect(func(w): if w == "self": queue_redraw())
 	func _process(delta: float) -> void:
 		_acc += delta
-		if _acc > 0.5:
+		if trail.step(state.me, delta) or _acc > 0.5:
 			_acc = 0.0
-			queue_redraw()        # buff timers and PZ state
+			queue_redraw()        # bar trails, buff timers and PZ state
 	func _in_pz() -> bool:
 		var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
 		if md == null:
@@ -57,8 +58,8 @@ class Vitals extends Control:
 		draw_string(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz(7), UiKit.C_TEXT)
 		var hp := float(m.get("hp", 0)); var mhp := maxf(1, float(m.get("max_hp", 1)))
 		var mp := float(m.get("mana", 0)); var mmp := maxf(1, float(m.get("max_mana", 1)))
-		UiKit.draw_bar(self, Rect2(x0, 12, bw2, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp])
-		UiKit.draw_bar(self, Rect2(x0, 22, bw2, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp])
+		UiKit.draw_bar(self, Rect2(x0, 12, bw2, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], 7, trail.hp)
+		UiKit.draw_bar(self, Rect2(x0, 22, bw2, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp], 7, trail.mp)
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
 		var xf := (float(m.get("xp", 0)) - xc) / maxf(1, xn - xc)
 		UiKit.draw_bar(self, Rect2(x0, 32, bw2 - 22, 4), xf, UiKit.C_XP)
@@ -115,11 +116,21 @@ class Minimap extends Control:
 	var map_id := ""
 	var _acc := 0.0
 	var zoom := 1.0          # screen pixels per map tile (PC: 2, bigger box)
+	signal tile_clicked(t: Vector2i)       # tap / click on the minimap: walk there
 	func _init(s: ClientState) -> void:
 		state = s
 		custom_minimum_size = Vector2(72, 54)
 		size = custom_minimum_size
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mouse_filter = Control.MOUSE_FILTER_STOP
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch and event.pressed:
+			var view := size / zoom
+			var origin := Vector2(state.my_tile()) - view * 0.5
+			var t: Vector2 = (origin + event.position / zoom).floor()
+			var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
+			if md and t.x >= 0 and t.y >= 0 and t.x < md.width and t.y < md.height:
+				tile_clicked.emit(Vector2i(t))
+			accept_event()
 		clip_contents = true
 	func _process(delta: float) -> void:
 		_acc += delta
@@ -222,10 +233,14 @@ class TrainingBar extends Control:
 ## the experience bar under them.
 class TopBars extends Control:
 	var state: ClientState
+	var trail := BarTrail.new()
 	func _init(s: ClientState) -> void:
 		state = s
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		state.changed.connect(func(w): if w == "self": queue_redraw())
+	func _process(delta: float) -> void:
+		if trail.step(state.me, delta):
+			queue_redraw()
 	func _draw() -> void:
 		var m := state.me
 		if m.is_empty():
@@ -234,8 +249,8 @@ class TopBars extends Control:
 		var half := floorf((size.x - 14) / 2)
 		var hp := float(m.get("hp", 0)); var mhp := maxf(1, float(m.get("max_hp", 1)))
 		var mp := float(m.get("mana", 0)); var mmp := maxf(1, float(m.get("max_mana", 1)))
-		UiKit.draw_bar(self, Rect2(5, 3, half, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp])
-		UiKit.draw_bar(self, Rect2(9 + half, 3, half, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp])
+		UiKit.draw_bar(self, Rect2(5, 3, half, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], 7, trail.hp)
+		UiKit.draw_bar(self, Rect2(9 + half, 3, half, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp], 7, trail.mp)
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
 		UiKit.draw_bar(self, Rect2(5, 13, size.x - 10, 3), (float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), UiKit.C_XP)
 
@@ -279,3 +294,38 @@ class NameOverlay extends Control:
 			var a: float = n.modulate.a
 			draw_string_outline(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, tsz, 4, Color(0, 0, 0, 0.9 * a))
 			draw_string(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, tsz, Color(n.color, n.color.a * a))
+
+
+## HP/MP "just lost" trail: after a drop, the old value lingers a moment as a pale segment
+## and then shrinks to the new value (gains are shown at once).
+class BarTrail extends RefCounted:
+	var hp := -1.0
+	var mp := -1.0
+	var _hold_hp := 0.0
+	var _hold_mp := 0.0
+	## Returns true while something moved (the owner redraws).
+	func step(m: Dictionary, delta: float) -> bool:
+		if m.is_empty():
+			return false
+		var th := float(m.get("hp", 0)) / maxf(1.0, float(m.get("max_hp", 1)))
+		var tm := float(m.get("mana", 0)) / maxf(1.0, float(m.get("max_mana", 1)))
+		var moved := false
+		if hp < th:
+			hp = th
+		elif hp > th:
+			_hold_hp += delta
+			if _hold_hp > 0.35:
+				hp = move_toward(hp, th, delta * 0.6)
+			moved = true
+		if hp <= th:
+			_hold_hp = 0.0
+		if mp < tm:
+			mp = tm
+		elif mp > tm:
+			_hold_mp += delta
+			if _hold_mp > 0.35:
+				mp = move_toward(mp, tm, delta * 0.6)
+			moved = true
+		if mp <= tm:
+			_hold_mp = 0.0
+		return moved

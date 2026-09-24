@@ -17,6 +17,7 @@ class MenuWindow extends GameWindow:
 				["HUD: %s  (switch)" % ("PC" if gc.pc_layout else "Mobile"),
 					func(): close(); gc.set_hud_pref("mobile" if gc.pc_layout else "pc")],
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
+				["Quest tracker", func(): h.toggle_window("tracker"); close()],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			body.add_child(b)
@@ -263,7 +264,14 @@ class InventoryWindow extends GameWindow:
 		# ---- backpack
 		var right := VBoxContainer.new()
 		hb.add_child(right)
-		right.add_child(UiKit.label("Backpack  %d/%d" % [items.size(), cap], 8, UiKit.C_ACCENT))
+		var head := HBoxContainer.new()
+		var hl := UiKit.label("Backpack  %d/%d" % [items.size(), cap], 8, UiKit.C_ACCENT)
+		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(hl)
+		var sb := UiKit.button("Sort", func(): send({"t": Proto.C_INV_SORT}); sel_src = "", 34, 13)
+		sb.tooltip_text = "Sort by type and name, merge stacks"
+		head.add_child(sb)
+		right.add_child(head)
 		if mode == "bag":
 			# PC: the character's numbers live here (the Inventory window is only the doll)
 			var inv := state().inv
@@ -403,6 +411,38 @@ class QuestWindow extends GameWindow:
 				for o in q.get("objectives", []):
 					text("   • %s: %d/%d" % [o["text"], int(o["cur"]), int(o["need"])], 7)
 
+# ------------------------------------------------------------------------------ quest tracker
+## Compact list of the active quests' objectives (dockable; refreshes itself while open).
+class QuestTrackerWindow extends GameWindow:
+	var _acc := 0.0
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Quest Tracker", Vector2(200, 110), "tracker")
+		send({"t": Proto.C_QUEST_LOG})
+		refresh()
+	func _process(delta: float) -> void:
+		_acc += delta
+		if _acc > 3.0:
+			_acc = 0.0
+			send({"t": Proto.C_QUEST_LOG})
+	func on_state_changed(w: String) -> void:
+		if w == "quests": refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var any := false
+		for q in state().quests:
+			if str(q.get("state", "")) == "done":
+				continue
+			any = true
+			if q.get("complete", false):
+				text("%s: return to %s" % [q.get("name", ""), q.get("giver", "")], 7, UiKit.C_GOOD)
+				continue
+			text(str(q.get("name", "")), 7, UiKit.C_ACCENT)
+			for o in q.get("objectives", []):
+				var done := int(o["cur"]) >= int(o["need"])
+				text("  %s %s  %d/%d" % ["✓" if done else "•", o["text"], mini(int(o["cur"]), int(o["need"])), int(o["need"])], 7, UiKit.C_MUTED if done else UiKit.C_TEXT)
+		if not any:
+			text("No active quests.", 7, UiKit.C_MUTED)
+
 # ------------------------------------------------------------------------------ analyzer
 class AnalyzerWindow extends GameWindow:
 	var party_mode := false
@@ -423,6 +463,13 @@ class AnalyzerWindow extends GameWindow:
 	func _stats(s: Dictionary, header: String) -> void:
 		text(header, 8, UiKit.C_ACCENT)
 		text("Session %s    XP %s  (%s/h)" % [UiKit.fmt_ms(int(s.get("elapsed_ms", 0))), UiKit.fmt_num(int(s.get("xp", 0))), UiKit.fmt_num(int(s.get("xp_h", 0)))], 7)
+		if not party_mode:
+			var me := state().me
+			var left := int(me.get("xp_next", 0)) - int(me.get("xp", 0))
+			var xph := int(s.get("xp_h", 0))
+			if xph > 0 and left > 0:
+				var mins := ceili(left * 60.0 / xph)
+				text("Next level in ~%s at this pace" % ("%d min" % mins if mins < 120 else "%.1f h" % (mins / 60.0)), 7, UiKit.C_ACCENT)
 		text("Kills %d    Loot %s + %s gold    Supplies %s" % [int(s.get("kill_count", 0)), UiKit.fmt_num(int(s.get("loot_value", 0))), UiKit.fmt_num(int(s.get("gold", 0))), UiKit.fmt_num(int(s.get("supply_cost", 0)))], 7)
 		var bal := int(s.get("balance", 0))
 		text("Balance %s  (%s/h)" % [UiKit.fmt_num(bal), UiKit.fmt_num(int(s.get("balance_h", 0)))], 8, UiKit.C_GOOD if bal >= 0 else UiKit.C_BAD)
@@ -442,6 +489,43 @@ class AnalyzerWindow extends GameWindow:
 			var parts3: PackedStringArray = []
 			for k in loot: parts3.append("%s x%d" % [GameWindow.item_name(k), int(loot[k])])
 			text("Looted: " + ", ".join(parts3), 7, UiKit.C_MUTED)
+	## Loot split: everyone ends with the same profit (party balance / members). Whoever is
+	## above the share pays whoever is below it (greedy, fewest transfers).
+	func _split(members: Array) -> void:
+		if members.size() < 2:
+			return
+		var r := split_transfers(members)
+		text("LOOT SPLIT: %s each" % UiKit.fmt_num(int(r["share"])), 8, UiKit.C_ACCENT)
+		for t in r["transfers"]:
+			text("  %s pays %s %s gold" % [t[0], t[1], UiKit.fmt_num(int(t[2]))], 7)
+		if r["transfers"].is_empty():
+			text("  Already even.", 7, UiKit.C_MUTED)
+
+	## {share, transfers: [[payer, receiver, gold], ...]} from the members' balances.
+	static func split_transfers(members: Array) -> Dictionary:
+		var total := 0
+		for m in members:
+			total += int(m["stats"].get("balance", 0))
+		var share := total / maxi(1, members.size())
+		var payers: Array = []
+		var takers: Array = []
+		for m in members:
+			var diff := int(m["stats"].get("balance", 0)) - share
+			if diff > 0: payers.append([str(m["name"]), diff])
+			elif diff < 0: takers.append([str(m["name"]), -diff])
+		var out: Array = []
+		var i := 0
+		var j := 0
+		while i < payers.size() and j < takers.size():
+			var n := mini(int(payers[i][1]), int(takers[j][1]))
+			if n > 0:
+				out.append([payers[i][0], takers[j][0], n])
+			payers[i][1] = int(payers[i][1]) - n
+			takers[j][1] = int(takers[j][1]) - n
+			if int(payers[i][1]) <= 0: i += 1
+			if int(takers[j][1]) <= 0: j += 1
+		return {"share": share, "transfers": out}
+
 	func refresh() -> void:
 		UiKit.clear(body)
 		row([UiKit.button("Personal", func(): party_mode = false; _request(), 60, 15), UiKit.button("Party", func(): party_mode = true; _request(), 60, 15),
@@ -452,6 +536,7 @@ class AnalyzerWindow extends GameWindow:
 				text("You are not in a party.", 8, UiKit.C_MUTED)
 				return
 			_stats(a["party"]["total"], "PARTY TOTAL")
+			_split(a["party"]["members"])
 			for m in a["party"]["members"]:
 				_stats(m["stats"], str(m["name"]))
 		elif a.has("personal"):

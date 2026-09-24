@@ -15,6 +15,7 @@ var badge := ""
 var active := false           # highlighted state (e.g. Chase on)
 var disabled := false
 var _down := false
+var _flash := 0.0              # bright rim: pressed, or cooldown just finished
 
 func _init(p_text := "", p_size := 28, p_round := true) -> void:
 	text = p_text
@@ -33,6 +34,7 @@ func _gui_input(event: InputEvent) -> void:
 		if event.pressed:
 			_down = true
 			if not disabled:
+				_flash = maxf(_flash, 0.7)
 				pressed.emit()
 		else:
 			_down = false
@@ -41,7 +43,15 @@ func _gui_input(event: InputEvent) -> void:
 
 func set_cooldown(frac: float) -> void:
 	if absf(frac - cooldown_frac) > 0.01:
+		var was := cooldown_frac
 		cooldown_frac = clampf(frac, 0.0, 1.0)
+		if was > 0.02 and cooldown_frac <= 0.0:
+			_flash = 1.0               # ready again
+		queue_redraw()
+
+func _process(delta: float) -> void:
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - delta * 2.5)
 		queue_redraw()
 
 var empty := false             # empty slot (spell bar): drawn faint
@@ -79,6 +89,12 @@ func _draw() -> void:
 			draw_arc(c, rad * 0.5, -PI / 2, -PI / 2 + TAU * cooldown_frac, 24, Color(0, 0, 0, 0.6), rad)
 		else:
 			draw_rect(Rect2(0, size.y * (1.0 - cooldown_frac), size.x, size.y * cooldown_frac), Color(0, 0, 0, 0.6))
+	if _flash > 0.0:
+		var fc := Color(1, 0.95, 0.7, _flash)
+		if is_round:
+			draw_arc(c, rad - 1.5, 0, TAU, 32, fc, 2.0)
+		else:
+			draw_rect(r.grow(-1), fc, false, 2.0)
 	if badge != "":
 		draw_string_outline(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), 2, Color(0, 0, 0))
 		draw_string(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), Color(1, 1, 0.8))

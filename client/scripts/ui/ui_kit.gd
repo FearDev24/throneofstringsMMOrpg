@@ -50,9 +50,14 @@ static func draw_frame(ci: CanvasItem, r: Rect2, fill := C_PANEL) -> void:
 
 ## Resource bar: recessed track, fill with a highlight line on top and shade at the
 ## bottom, optional centered outlined text.
-static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := "", fs := 7) -> void:
+## `trail` > frac draws the part just lost in a pale tone (it shrinks as the caller animates it).
+static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := "", fs := 7, trail := -1.0) -> void:
 	ci.draw_rect(r, Color(0.02, 0.02, 0.03, 0.9))
 	var w := floorf((r.size.x - 2) * clampf(frac, 0.0, 1.0))
+	if trail > frac:
+		var tw := floorf((r.size.x - 2) * clampf(trail, 0.0, 1.0))
+		if tw > w:
+			ci.draw_rect(Rect2(r.position + Vector2(1 + w, 1), Vector2(tw - w, r.size.y - 2)), Color(col.lightened(0.6), 0.85))
 	if w > 0:
 		var f := Rect2(r.position + Vector2(1, 1), Vector2(w, r.size.y - 2))
 		ci.draw_rect(f, col)

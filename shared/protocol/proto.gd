@@ -24,6 +24,7 @@ const C_USE_ITEM := "use_item"         # {inv} or {item}
 const C_EQUIP := "equip"               # {inv}
 const C_UNEQUIP := "unequip"           # {slot}
 const C_INV_MOVE := "inv_move"         # {from, to} reorder backpack slots (drag & drop)
+const C_INV_SORT := "inv_sort"         # {} sort the backpack (type, then name) and merge stacks
 const C_CORPSE_OPEN := "corpse_open"   # {id}
 const C_CORPSE_TAKE := "corpse_take"   # {id, index}  (index -1 = everything)
 const C_QUICK_LOOT := "quick_loot"

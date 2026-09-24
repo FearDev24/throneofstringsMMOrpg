@@ -72,3 +72,25 @@ func test_drop_on_far_depot_is_refused() -> void:
 	tw.gs.inventory.add_item(p, "wolf_pelt", 4)
 	tw.send(p, {"t": Proto.C_STORAGE_DEPOSIT, "inv": _idx(p, "wolf_pelt"), "count": 0, "obj": depot.id})
 	assert_eq(p.storage.size(), 0, "must stand next to the depot")
+
+func test_backpack_sort_groups_by_type_and_merges() -> void:
+	var p := tw.spawn_player("Tidy", "warrior", "town", Vector2i(-1, -1))
+	p.inventory.clear()
+	p.inventory.append({"id": "rat_tail", "count": 2})
+	p.inventory.append({"id": "mace", "count": 1})
+	p.inventory.append({"id": "health_potion", "count": 1})
+	p.inventory.append({"id": "rat_tail", "count": 3})
+	tw.send(p, {"t": Proto.C_INV_SORT})
+	var ids: Array = p.inventory.map(func(s): return str(s["id"]))
+	assert_eq(ids, ["health_potion", "mace", "rat_tail"], "potions, then weapons, then loot")
+	assert_eq(int(p.inventory[2]["count"]), 5, "loose stacks merged")
+
+func test_party_loot_split_evens_profit() -> void:
+	var members := [
+		{"name": "A", "stats": {"balance": 900}},
+		{"name": "B", "stats": {"balance": 100}},
+		{"name": "C", "stats": {"balance": -100}},
+	]
+	var r := Windows.AnalyzerWindow.split_transfers(members)
+	assert_eq(int(r["share"]), 300, "total 900 / 3")
+	assert_eq(r["transfers"], [["A", "B", 200], ["A", "C", 400]], "A pays the others up to the share")

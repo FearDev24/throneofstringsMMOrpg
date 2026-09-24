@@ -71,7 +71,7 @@ var menu_grid: GridContainer
 var zoom_box: HBoxContainer
 var drop_marker: ColorRect          # PC: where a dragged docked window will land
 var name_overlay: HudWidgets.NameOverlay
-const DOCKABLE := ["inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
+const DOCKABLE := ["tracker", "inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
 var window_layer: Control
 var debug_label: Label
 var vignette: HudWidgets.DangerVignette
@@ -100,6 +100,10 @@ func setup(p_gc: Node) -> void:
 	target_frame = HudWidgets.TargetFrame.new(state); add_child(target_frame)
 	training_bar = HudWidgets.TrainingBar.new(state); add_child(training_bar)
 	minimap = HudWidgets.Minimap.new(state); add_child(minimap)
+	minimap.tile_clicked.connect(func(t: Vector2i):
+		_pending = {}
+		gc.send({"t": Proto.C_WALK_TO, "x": t.x, "y": t.y, "r": 0})
+		notify("Walking to %d, %d." % [t.x, t.y]))
 	battle_list = HudPanels.BattleList.new(state); add_child(battle_list)
 	battle_list.entry_tapped.connect(_on_entity_chosen)
 	chat = HudPanels.ChatBox.new(state); add_child(chat)
@@ -545,6 +549,7 @@ func open_window(id: String, arg = null) -> void:
 		"spellbook": w = Windows.SpellbookWindow.new(gc)
 		"hud_choice": w = Windows.HudChoiceWindow.new(gc, str(arg))
 		"hotkey": w = Windows.HotkeyWindow.new(gc, int(arg))
+		"tracker": w = Windows.QuestTrackerWindow.new(gc)
 		_: return
 	if id != "menu" and windows.has("menu"):
 		close_window(windows["menu"])
@@ -973,6 +978,9 @@ func _reach(k: String) -> int:
 	return 3 if k == "n" else 1
 
 func on_tile_tapped(t: Vector2i) -> void:
+	if Input.is_key_pressed(KEY_SHIFT):
+		look_at_tile(t)
+		return
 	var views: Array = gc.world.entities_near(t, 1)
 	var best: EntityView = null
 	for pri in ["m", "n", "o", "c", "p"]:
@@ -987,6 +995,41 @@ func on_tile_tapped(t: Vector2i) -> void:
 	else:
 		_pending = {}
 		gc.send({"t": Proto.C_WALK_TO, "x": t.x, "y": t.y, "r": 0})
+
+## "Look": describes what is on a tile in the Server Log (Shift+click or right-click).
+func look_at_tile(t: Vector2i) -> void:
+	var text := ""
+	var views: Array = gc.world.entities_near(t, 0)
+	var e: Dictionary = {}
+	for pri in ["m", "p", "n", "c", "o"]:
+		for v in views:
+			if v.kind == pri:
+				e = v.data
+				break
+		if not e.is_empty():
+			break
+	var n := str(e.get("n", ""))
+	match str(e.get("k", "")):
+		"m":
+			text = "You see %s%s. It has %d%% of its health." % ["" if bool(e.get("boss", false)) else "a ", n, int(e.get("hp", 100))]
+		"p":
+			text = "You see yourself." if int(e["id"]) == state.player_id else "You see %s." % n
+		"n":
+			text = "You see %s." % n
+		"c":
+			text = "You see a %s. %s" % [n.to_lower(), "It is empty." if bool(e.get("empty", true)) else "It still holds loot."]
+		"o":
+			text = "You see %s." % {"depot": "a depot chest (drag items onto it to store them)",
+				"training_dummy": "a training dummy", "training_statue": "a training statue"}.get(str(e.get("obj", "")), n.to_lower())
+		_:
+			var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
+			if md:
+				var td := GameData.get_instance().tile_for_symbol(md.char_at(t))
+				if td:
+					text = "You see %s%s." % [td.id.replace("_", " "), "" if td.walkable else " (blocked)"]
+	if text != "":
+		state._add_chat({"ch": "system", "from": "", "text": text})
+		notify(text)
 
 func _interact(e: Dictionary) -> void:
 	var k := str(e.get("k", ""))

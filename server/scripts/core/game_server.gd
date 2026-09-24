@@ -205,6 +205,7 @@ func _register_routes() -> void:
 	_route(Proto.C_EQUIP, ST_GAME, func(s, m): equipment.equip(s.player, Proto.get_int(m, "inv", -1)))
 	_route(Proto.C_UNEQUIP, ST_GAME, func(s, m): equipment.unequip(s.player, Proto.get_str(m, "slot", 16)))
 	_route(Proto.C_INV_MOVE, ST_GAME, func(s, m): inventory.move(s.player, Proto.get_int(m, "from", -1), Proto.get_int(m, "to", -1)))
+	_route(Proto.C_INV_SORT, ST_GAME, func(s, _m): inventory.sort(s.player))
 	_route(Proto.C_CORPSE_OPEN, ST_GAME, func(s, m): loot.open_corpse(s.player, Proto.get_int(m, "id")))
 	_route(Proto.C_CORPSE_TAKE, ST_GAME, func(s, m): loot.take(s.player, Proto.get_int(m, "id"), Proto.get_int(m, "index", -1)))
 	_route(Proto.C_QUICK_LOOT, ST_GAME, func(s, _m): loot.quick_loot(s.player))

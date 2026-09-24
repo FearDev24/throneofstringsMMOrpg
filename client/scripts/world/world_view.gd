@@ -424,6 +424,7 @@ func load_map(map_id: String) -> void:
 	ambient.color = target_col
 	var dark: bool = map_def.area_type in DARK_AREAS
 	player_light.enabled = dark
+	_setup_glints()
 	if dark:
 		_place_torches()
 	var data := GameData.get_instance()
@@ -466,6 +467,8 @@ func load_map(map_id: String) -> void:
 		sp.offset = Vector2(-tex.get_width() / 2, -tex.get_height())
 		entity_layer.add_child(sp)
 		_decor_nodes.append(sp)
+		if str(d.get("sprite", "")) == "fountain":
+			_add_basin_glints(sp, tex)
 		# standing on the row under/behind the art hides you: that zone makes it see-through
 		_occluders.append([sp, Rect2i(int(d.get("x", 0)), int(d.get("y", 0)) - 1, w, 2)])
 	_build_borders()
@@ -623,6 +626,76 @@ func _place_torches() -> void:
 			add_child(l)
 			_torches.append([sp, l, float(_cell_hash(x, y) % 100) / 16.0])
 
+## Water sparkle: tiny glints that blink on the water tiles near the camera (lakes, sewer
+## and swamp water) and on the fountain basin. Nothing moves; they only fade in and out.
+const WATER_TILES := ["water", "sewer_water", "swamp_water"]
+var glints: WaterGlints
+
+func _setup_glints() -> void:
+	if glints == null or not is_instance_valid(glints) or glints.is_queued_for_deletion():
+		glints = WaterGlints.new()   # the map reload clears floor_fx
+		glints.world = self
+		floor_fx.add_child(glints)
+	glints.cells.clear()
+	glints.spots.clear()
+	glints.items.clear()
+	var data := GameData.get_instance()
+	for y in map_def.height:
+		var row: String = map_def.rows[y]
+		for x in map_def.width:
+			if _look(data.tile_for_symbol(row[x])).id in WATER_TILES:
+				glints.cells[Vector2i(x, y)] = true
+
+## Glints on the water drawn inside a decor sprite (fountain basin): a child of the sprite,
+## in its local space, so they share its depth and draw over it.
+func _add_basin_glints(sp: Sprite2D, tex: Texture2D) -> void:
+	var g := WaterGlints.new()
+	g.world = self
+	var img := tex.get_image()
+	for py in range(0, img.get_height(), 2):
+		for px in range(0, img.get_width(), 2):
+			var c := img.get_pixel(px, py)
+			if c.a > 0.9 and c.b > c.r + 0.25 and c.b > 0.45:
+				g.spots.append(sp.offset + Vector2(px, py))
+	sp.add_child(g)
+
+class WaterGlints extends Node2D:
+	var world: Node2D
+	var cells := {}                # Vector2i water tile -> true
+	var spots: Array = []          # exact pixel spots (fountain basin)
+	var items: Array = []          # [pos, age, life]
+	var _acc := 0.0
+	func _process(delta: float) -> void:
+		if cells.is_empty() and spots.is_empty():
+			return
+		_acc += delta
+		if _acc > 0.09:
+			_acc = 0.0
+			var cam: Vector2 = world.camera.position
+			var ct := Vector2i(floori(cam.x / 16), floori(cam.y / 16))
+			for k in 4:
+				var t := ct + Vector2i(randi_range(-22, 22), randi_range(-13, 13))
+				if cells.has(t):
+					items.append([Vector2(t.x * 16 + randi_range(2, 13), t.y * 16 + randi_range(2, 13)), 0.0, randf_range(0.5, 0.9)])
+					break
+			if not spots.is_empty() and randf() < 0.6:
+				items.append([spots[randi() % spots.size()], 0.0, randf_range(0.4, 0.7)])
+		var alive: Array = []
+		for g in items:
+			g[1] += delta
+			if g[1] < g[2]:
+				alive.append(g)
+		items = alive
+		queue_redraw()
+	func _draw() -> void:
+		for g in items:
+			var a := sin(PI * float(g[1]) / float(g[2]))
+			var p: Vector2 = g[0]
+			draw_rect(Rect2(p, Vector2(1, 1)), Color(1, 1, 1, 0.9 * a))
+			if a > 0.55:
+				draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), Color(0.85, 0.95, 1, 0.45 * a))
+				draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), Color(0.85, 0.95, 1, 0.45 * a))
+
 func _update_lights(delta: float) -> void:
 	if not player_light.enabled:
 		return
@@ -687,7 +760,12 @@ func screen_to_tile(screen_pos: Vector2) -> Vector2i:
 	var wp := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 	return Vector2i(floori(wp.x / TS), floori(wp.y / TS))
 
+signal tile_looked(t: Vector2i)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		tile_looked.emit(screen_to_tile(event.position))      # right-click on the map: look
+		return
 	if event is InputEventScreenTouch and event.pressed:
 		var t := screen_to_tile(event.position)
 		if OS.is_debug_build():
@@ -731,6 +809,8 @@ func show_fx(msg: Dictionary) -> void:
 				if int(msg.get("amount", 0)) > 0:
 					var phys := el == "physical" or el == ""
 					_anim(dst.visual_center(), "fx_" + ("physical" if phys else el), 0.24 if phys else 0.36, 0.0, 0.75 if phys else 1.0)
+					if not phys:
+						_fx_light(dst.visual_center(), ecol, 2.0, 0.9, 0.3)
 				dst.modulate = Color(1.6, 0.6, 0.6)
 				create_tween().tween_property(dst, "modulate", Color.WHITE, 0.18)
 		"mana_hit":
@@ -747,6 +827,7 @@ func show_fx(msg: Dictionary) -> void:
 			if dst and int(msg.get("amount", 0)) > 0:
 				_float(dst.visual_center(), "+%d" % int(msg["amount"]), Color(0.4, 1, 0.45))
 				_anim(dst.visual_center() + Vector2(0, -2), "fx_heal", 0.6)
+				_fx_light(dst.visual_center(), Color(0.45, 1, 0.55), 2.2, 0.7, 0.6)
 		"mana":
 			if dst and int(msg.get("amount", 0)) > 0: _float(dst.visual_center(), "+%d" % int(msg["amount"]), Color(0.45, 0.6, 1))
 		"shot":
@@ -763,18 +844,27 @@ func show_fx(msg: Dictionary) -> void:
 			var tl: Array = msg.get("tiles", [])
 			if not tl.is_empty():
 				_tiles(tl, ecol, el, src.tile if src else Vector2i.ZERO)
+				_fx_light(_tiles_center(tl), ecol, 2.5 + sqrt(tl.size() / 2.0) * 0.5, 1.0, 0.45)
 			elif r > 0:
 				_ring(center, r, ecol)
+				_fx_light(center, ecol, r + 2.0, 0.9, 0.4)
 			elif dst and sd and sd.type == "target_damage" and src:
 				_shot(src.visual_center(), dst.visual_center(), ecol, el)
 			if t == "aoe" and str(msg.get("name", "")) != "":
 				_float(center + Vector2(0, -14), str(msg["name"]), Color(1, 0.5, 0.3))
 		"level_up":
-			if dst: _float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
+				_ring(dst.visual_center(), 1, Color(1, 0.85, 0.3))
+				_ring(dst.visual_center(), 2, Color(1, 0.95, 0.6))
+				_anim(dst.visual_center() + Vector2(0, -2), "fx_holy", 0.7)
+				_fx_light(dst.visual_center(), Color(1, 0.85, 0.4), 4.0, 1.1, 1.2)
 		"skill_up":
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "%s %d" % [str(msg.get("skill", "")).capitalize(), int(msg.get("amount", 0))], Color(0.8, 0.9, 1), 1.4)
 		"death":
-			if dst: _ring(dst.visual_center(), 1, Color(0.8, 0.2, 0.2))
+			if dst:
+				_ring(dst.visual_center(), 1, Color(0.8, 0.2, 0.2))
+				_anim(dst.visual_center(), "fx_death", 0.5)
 		"train":
 			if src: _float(src.visual_center(), "•", Color(0.9, 0.9, 0.6), 0.4)
 		"quest":
@@ -822,6 +912,7 @@ func _shot(a: Vector2, b: Vector2, color: Color, el := "") -> void:
 		sp.position = a
 		sp.rotation = (b - a).angle()
 		fx_layer.add_child(sp)
+		_fx_light(Vector2.ZERO, color, 1.6, 0.8, 0.0, sp)      # the bolt carries its light
 		var tw2 := sp.create_tween()
 		tw2.tween_property(sp, "position", b, clampf(a.distance_to(b) / 320.0, 0.07, 0.25))
 		tw2.tween_callback(sp.queue_free)
@@ -833,6 +924,30 @@ func _shot(a: Vector2, b: Vector2, color: Color, el := "") -> void:
 	var tw := n.create_tween()
 	tw.tween_property(n, "position", b, clampf(a.distance_to(b) / 400.0, 0.06, 0.2))
 	tw.tween_callback(n.queue_free)
+
+## Short coloured light burst for spell effects: strong in dark areas (caves light up for
+## a moment), faint outdoors. `follow`: attached to a moving node (a bolt) instead.
+func _fx_light(pos: Vector2, col: Color, radius_tiles: float, energy: float, dur: float, follow: Node2D = null) -> void:
+	if map_def == null:
+		return
+	var dark: bool = map_def.area_type in DARK_AREAS
+	var l := _make_light(col, energy if dark else energy * 0.3, radius_tiles)
+	l.position = pos
+	if follow:
+		follow.add_child(l)
+		return
+	fx_layer.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "energy", 0.0, dur).set_ease(Tween.EASE_IN)
+	tw.tween_callback(l.queue_free)
+
+static func _tiles_center(flat: Array) -> Vector2:
+	var sum := Vector2.ZERO
+	var n := 0
+	for i in range(0, flat.size() - 1, 2):
+		sum += Vector2(int(flat[i]) * TS + TS / 2, int(flat[i + 1]) * TS + TS / 2)
+		n += 1
+	return sum / maxf(1.0, n)
 
 func _ring(center: Vector2, radius_tiles: int, color: Color) -> void:
 	var n := FxRing.new()

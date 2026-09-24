@@ -142,10 +142,37 @@ func _process(delta: float) -> void:
 	var oy := -float(_sprite_h) - bob - _lift
 	if sprite.offset.y != oy:
 		sprite.offset.y = oy
+	if kind == "c":
+		_glow_step(delta)
+
+## Loot highlight: a corpse that still holds loot gets a soft pulsing gold frame until it
+## is emptied (the server marks it "empty").
+var _glow_t := 0.0
+func _glow_step(delta: float) -> void:
+	if bool(data.get("empty", true)):
+		if _glow_t != 0.0:
+			_glow_t = 0.0
+			queue_redraw()
+		return
+	_glow_t += delta
+	queue_redraw()
 
 func _draw() -> void:
 	var w := float(sprite.texture.get_width() / frames) if sprite and sprite.texture else 16.0
 	var top := -float(_sprite_h) - _lift
+	if kind == "c" and not bool(data.get("empty", true)):
+		# three gold twinkles over the body, out of phase ("loot here")
+		var hw := w * 0.5
+		var spots := [Vector2(-hw * 0.5, -5), Vector2(hw * 0.35, -8), Vector2(hw * 0.1, -3)]
+		for i in spots.size():
+			var a := sin(_glow_t * 3.0 + i * 2.1)
+			if a <= 0.0:
+				continue
+			var p: Vector2 = spots[i].round()
+			draw_rect(Rect2(p, Vector2(1, 1)), Color(1, 1, 0.75, a))
+			if a > 0.5:
+				draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), Color(1, 0.85, 0.3, 0.7 * a))
+				draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), Color(1, 0.85, 0.3, 0.7 * a))
 	if targeted:
 		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(1, 0.15, 0.15), false, 1.0)
 	elif followed:
