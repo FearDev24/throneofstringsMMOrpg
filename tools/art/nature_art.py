@@ -193,7 +193,7 @@ def mushrooms(seed):
     return g
 
 
-# ---- terrain kit v2 decor (D-038): every piece stands on the bottom-center (base on row 30)
+# ---- terrain kit v2 decor (D-039): every piece stands on the bottom-center (base on row 30)
 def bush_round(seed, flowers=False):
     g = blank(32)
     canopy(g, [(13, 25, 5), (19, 25, 5), (16, 22, 5)], seed)
@@ -268,7 +268,7 @@ def log(seed):
     return g
 
 
-# ---- terrain kit v3 decor (D-039): same rules, base on row 30, lit from the top-left
+# ---- terrain kit v3 decor (D-040): same rules, base on row 30, lit from the top-left
 def snow_rock(seed):
     """Boulder for snowfields: the stone body of `boulder` under a snow cap that is thick on
     the lit top-left and thins toward the shaded right."""

@@ -21,6 +21,7 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 | test_progression | exponential skill curve, vocation rates, correct skill trains / wrong one does not, no tries for invalid targets, magic level only from spent mana, shielding from blocking, dummy charges/ticks, cancel on move/spell, charges exhausted, offline rules (<10 min, 12 h cap, counter), full offline cycle, invalid offline requests, stamina multipliers/regen/drain, level-up vitals |
 | test_party | invite/accept/decline/leave/kick/pass/disband, leader succession, party channel, 2/3 level rule (exact = valid, below = invalid), 30 vs 31 tiles, 120 s contribution window + automatic reactivation, battle-locked leader cannot enable, vocation bonuses, equal split + individual stamina, bonus threshold, shared kill to all members, damage-based XP without shared, follow (party only, manual cancel, map change), party list payload |
 | test_rpg | stacking/capacity, training charges, equipment rules (vocation, level, two-handed, ammo merge), shop buy/sell validation incl. range, NPC dialog, kill/collect/reach quests, depot storage, boss loot |
+| test_animation | every spell/rune has an effect whose sheets exist, distinct looks for distinct incantations, element identity from words, palette-only effect colours, 8-frame vocation sheets with valid pose frames and no bob, mage frames 0-2 unchanged (hash) |
 | test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
 
 ## 2. End-to-end integration (real processes, real network) — `tests/integration/`
@@ -57,6 +58,9 @@ XP, loot, skills, state) comes from the server and is observed by the clients.
   Example: `--say="!inventory@3|!drag 346,238>640,318@4" --shot=a.png@5,quit@6`.
 - Android: debug APK in the emulator with `dev_autologin.cfg` (see docs/ANDROID_BUILD.md) and
   `adb exec-out screencap`.
+
+- Animation proof (Linux, xvfb): `python3 tools/anim_proof.py` records scripted real runs and writes
+  frame strips + GIFs to `docs/art_screens/animations/` (docs/ANIMATION.md §6).
 
 ## 4. Tools
 - `tools/check_scripts.gd`: compiles every script (catches parse errors in files tests do not load).

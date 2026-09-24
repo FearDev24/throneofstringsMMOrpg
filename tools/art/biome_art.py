@@ -1,4 +1,4 @@
-"""Biome kit v3 (2026-09, D-039) — snow, ice, swamp mud, forest leaf litter, swamp and
+"""Biome kit v3 (2026-09, D-040) — snow, ice, swamp mud, forest leaf litter, swamp and
 sewer water, plus the murky-water overlay (effects/murk_anim). Borders between terrains are
 generated at runtime from these textures (tiles.json `border` priorities), so only the base
 texture is authored.

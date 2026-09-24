@@ -74,9 +74,7 @@ static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := 
 ## Frame 0 of a creature sheet (16 px frames; bosses 32 px).
 static func first_frame(tex: Texture2D) -> Rect2:
 	var h := float(tex.get_height())
-	var n := 3 if tex.get_width() >= tex.get_height() * 3 else 1
-	if n == 3 and tex.get_width() % tex.get_height() == 0:
-		return Rect2(0, 0, h, h)          # square frames (monster sheets may have 7)
+	var n := EntityView.frame_count(tex)       # 48x16 = 3 frames, 112x16 (monsters) = 7, 128x16 (with poses) = 8
 	return Rect2(0, 0, tex.get_width() / n, h)
 const FONT_SIZE := 9
 const FONT_SMALL := 8

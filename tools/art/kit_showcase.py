@@ -61,7 +61,7 @@ for y in range(2, H - 2):
     for x in (27, 28):
         g[y][x] = ":"
 
-# terrain kit v2 (D-038): deep water inside the sea, wood and stone in the forest and
+# terrain kit v2 (D-039): deep water inside the sea, wood and stone in the forest and
 # on the plains, and a small planned camp in the NE plains quadrant (well in the middle,
 # crates and barrels mirrored around it, a fence line, lampposts and signposts at the
 # road crossing).
@@ -87,7 +87,7 @@ for dx in range(-4, 5):
     g[CY + 3][CX + dx] = "F"
 g[CY - 2][CX - 4] = "I"; g[CY - 2][CX + 4] = "I"
 
-# terrain kit v3 (D-039): snow-capped rocks instead of grass boulders on the snowfield, ferns
+# terrain kit v3 (D-040): snow-capped rocks instead of grass boulders on the snowfield, ferns
 # on the forest floor, and firewood mirrored on both sides of the camp well.
 for y in range(H):
     for x in range(W):

@@ -1,4 +1,4 @@
-"""Ground kit v2 (2026-09, D-038): the source of truth for the core ground and wall tiles
+"""Ground kit v2 (2026-09, D-039): the source of truth for the core ground and wall tiles
 that used to be hand-edited JSON: grass, dark grass, flowers, dirt, sand, town stone,
 cave floor/wall, dungeon floor/wall, shallow and deep water, plus the animated water
 overlay (effects/water_anim). Writes art_src/tiles/*.sprite.json (hand-editable), export

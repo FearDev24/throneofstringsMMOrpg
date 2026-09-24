@@ -85,7 +85,7 @@ emit("tiles", "stone_wall_face_v1", [stone_face(3)], STONE, "Stone wall front va
 
 
 def stone_face_moss(seed):
-    """Weathered front (D-038): moss creeping up the joints of the lowest course and a
+    """Weathered front (D-039): moss creeping up the joints of the lowest course and a
     cracked brick (dark groove with a lit lower lip)."""
     g = stone_face(seed)
     for y in range(9, 15):
@@ -150,7 +150,7 @@ emit("tiles", "wood_wall_face_v1", [wood_face(2)], WOOD, "Timber wall front vari
 
 
 def wood_face_braced(seed):
-    """Front variant (D-038): a darker mid rail held by two iron nails."""
+    """Front variant (D-039): a darker mid rail held by two iron nails."""
     g = wood_face(seed)
     for x in range(16):
         g[7][x] = "h"; g[8][x] = "u"
@@ -405,10 +405,10 @@ emit("objects", "fountain", fountain(),
      "Town fountain, 80x64 (5x4 tiles), drawn by the map decor layer over 'o' collision tiles.", size=0)
 
 # ---------------------------------------------------------------- sewers
-# sewer_floor (+ variants) now comes from tools/art/ground_art.py (flagstones, D-039)
+# sewer_floor (+ variants) now comes from tools/art/ground_art.py (flagstones, D-040)
 
 
-# sewer_water (+ variant) now comes from tools/art/biome_art.py (murky water, D-039)
+# sewer_water (+ variant) now comes from tools/art/biome_art.py (murky water, D-040)
 
 
 def grate():

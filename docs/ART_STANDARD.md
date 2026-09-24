@@ -34,7 +34,7 @@ Bosses use the same layout with 32×32 frames (96×32) or 48×48 frames (144×48
 - Frame timing is data-driven per sprite in `resources/data/sprites.json`
   (`frame_ms`, `idle_frames`, `walk_frames`, as frame indices). This lets a 2-frame "breathing"
   idle loop (like the user's test mage: frames 0 and 1 at 100 ms) play smoothly.
-- Monsters may extend the sheet with 4 more frames (D-038, docs/MONSTERS.md):
+- Monsters may extend the sheet with 4 more frames (D-041, docs/MONSTERS.md):
   `[IDLE][WALK_A][WALK_B][IDLE_B][PASS_1][PASS_2][ATTACK]` (112×16, bosses 224×32). Frames 0-2 stay
   the classic layout. IDLE_B is a 1-px breathing change, PASS_1/PASS_2 are the passing poses
   of a 4-step walk, ATTACK is held during the attack lunge (`attack_frames`).
@@ -69,7 +69,7 @@ enforces it: a new asset that breaks a rule fails the test suite.
 4. **Creatures** (players, NPCs, monsters): the engine lifts them 3 px (no ground shadows: the user rejected them).
    Sprite art stays 16x16 (bosses 32x32) with the feet on the last opaque row.
 5. **Terrain**: ground tiles get a `border` priority, so edges between terrains are organic, never square.
-   The spilled edge is drawn as a lip lit from the top-left, with a dark lower/right rim and a cast shadow toward the bottom-right. Shores get foam (D-038).
+   The spilled edge is drawn as a lip lit from the top-left, with a dark lower/right rim and a cast shadow toward the bottom-right. Shores get foam (D-039).
    Ground textures use clustered tones (no dithering); tone patches are small hand-shaped blobs, not noise thresholds. Walls read darker than the floor beside them. Raised details are lit on the top-left; grooves (cracks, joints) have a dark upper wall and a lit lower lip.
    Every variant tiles with every other variant.
    Map shapes follow a planned layout (symmetric gardens, straight avenues), never scattered patches.

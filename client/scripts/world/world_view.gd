@@ -45,6 +45,8 @@ var _occluders: Array = []          # [CanvasItem, Rect2i zone]: fades while it 
 var floor_fx: Node2D                # animated floor effects (portals), under creatures
 var _floor_anims: Array = []        # Sprite2D with hframes, advanced together
 var _anim_t := 0.0
+var ambient_floor: AmbientFx
+var ambient_air: AmbientFx
 
 func setup(p_state: ClientState) -> void:
 	state = p_state
@@ -59,9 +61,17 @@ func setup(p_state: ClientState) -> void:
 	floor_fx = Node2D.new()
 	floor_fx.z_index = -8
 	add_child(floor_fx)
+	ambient_floor = AmbientFx.new()        # grass sway, water shimmer (docs/ANIMATION.md)
+	ambient_floor.z_index = -8
+	ambient_floor.setup(self, false)
+	add_child(ambient_floor)
 	entity_layer = Node2D.new()
 	entity_layer.y_sort_enabled = true
 	add_child(entity_layer)
+	ambient_air = AmbientFx.new()          # chimney smoke, torch embers, leaves, fireflies
+	ambient_air.z_index = 9
+	ambient_air.setup(self, true)
+	add_child(ambient_air)
 	roof_layer = Node2D.new()
 	roof_layer.z_index = 10
 	add_child(roof_layer)
@@ -383,7 +393,7 @@ static func _border_piece(t: Defs.TileDefinition, piece: String, v: int, foam :=
 		for x in TS:
 			if mask[y][x]:
 				var c := src.get_pixel(x, y)
-				# Depth (D-038): the edge of the higher terrain is a lip lit from the top-left.
+				# Depth (D-039): the edge of the higher terrain is a lip lit from the top-left.
 				# Rim pixels whose open side faces down/right show the lip's thickness (dark);
 				# those facing up/left catch less shade. Liquids keep a soft rim.
 				var lo := _open(mask, x, y + 1) or _open(mask, x + 1, y)
@@ -530,6 +540,8 @@ func load_map(map_id: String) -> void:
 		entity_layer.add_child(rn)
 		_roofs.append(rn)
 		_decor_nodes.append(rn)
+	ambient_floor.scan()
+	ambient_air.scan()
 
 ## Deterministic per-cell choice (same variant every time, no visible pattern).
 static func _cell_hash(x: int, y: int) -> int:
@@ -596,7 +608,18 @@ func _on_removed(id: int) -> void:
 	var v: EntityView = views.get(id)
 	if v:
 		views.erase(id)
-		v.queue_free()
+		if _dying.has(id) and Time.get_ticks_msec() - int(_dying[id]) < 3000 and v.kind in ["m", "p"]:
+			# death fade: a brief pale flash, then the body sinks out of sight (the corpse
+			# entity fades in on the same tile)
+			v.targeted = false
+			v.data["hp"] = 100
+			var tw := v.create_tween()
+			tw.tween_property(v, "modulate", Color(1.5, 1.5, 1.5, 0.9), 0.06)
+			tw.tween_property(v, "modulate", Color(1, 1, 1, 0), 0.34)
+			tw.tween_callback(v.queue_free)
+		else:
+			v.queue_free()
+	_dying.erase(id)
 
 func _on_state_changed(what: String) -> void:
 	if what in ["target", "follow", "party", "party_list"]:
@@ -973,6 +996,19 @@ const ELEMENT_COLORS := {"physical": Color(1, 1, 1), "fire": Color(1, 0.55, 0.15
 	"holy": Color(1, 0.95, 0.45), "energy": Color(0.75, 0.55, 1), "earth": Color(0.55, 0.85, 0.3),
 	"death": Color(0.6, 0.3, 0.55), "": Color(1, 1, 1)}
 
+## Damage numbers on creatures, in their element colour (DawnBringer tones).
+const DAMAGE_COLORS := {"physical": Color("ffffff"), "fire": Color("df7126"), "ice": Color("5fcde4"),
+	"holy": Color("fbf236"), "energy": Color("d77bba"), "earth": Color("99e550"), "death": Color("d95763")}
+
+var _dying := {}                    # entity id -> msec of its death fx (fade out on removal)
+var _hit_avg := 0.0                 # running average of damage numbers (for the "heavy hit" pop)
+
+## A hit well above the recent average (or big in absolute terms) pops.
+func _heavy_hit(amount: int) -> bool:
+	var heavy := _hit_avg > 0.0 and amount >= maxf(12.0, _hit_avg * 1.8)
+	_hit_avg = float(amount) if _hit_avg == 0.0 else lerpf(_hit_avg, float(amount), 0.15)
+	return heavy
+
 func _on_spoke(id: int, text: String) -> void:
 	var v: EntityView = views.get(id)
 	if v:
@@ -987,14 +1023,18 @@ func show_fx(msg: Dictionary) -> void:
 	if t in ["hit", "miss", "block"] and src and dst and src != dst and src.kind in ["p", "m"]:
 		if GridUtil.dist(src.tile, dst.tile) <= 1:
 			src.lunge(dst.position - src.position)
+			src.play_pose("attack")
 	match t:
 		"hit":
 			if dst:
-				var col := Color(1, 0.3, 0.25) if dst.is_self or dst.kind == "p" else ecol.lerp(Color(1, 0.9, 0.6), 0.3)
-				_float(dst.visual_center(), str(int(msg.get("amount", 0))), col)
-				if int(msg.get("amount", 0)) > 0:
+				var amount := int(msg.get("amount", 0))
+				var col := Color(1, 0.3, 0.25) if dst.is_self or dst.kind == "p" else DAMAGE_COLORS.get(el, Color(1, 0.95, 0.85))
+				_float(dst.visual_center(), str(amount), col, 0.8, _heavy_hit(amount))
+				if amount > 0:
 					var phys := el == "physical" or el == ""
-					_anim(dst.visual_center(), "fx_" + ("physical" if phys else el), 0.24 if phys else 0.36, 0.0, 0.75 if phys else 1.0)
+					# impact sparks in the element's own shape (tools/art/anim_fx_art.py)
+					if not _anim(dst.visual_center(), "hit_" + ("physical" if phys else el), 0.3):
+						_anim(dst.visual_center(), "fx_" + ("physical" if phys else el), 0.3)
 					if not phys:
 						_fx_light(dst.visual_center(), ecol, 2.0, 0.9, 0.3)
 				dst.modulate = Color(1.6, 0.6, 0.6)
@@ -1004,7 +1044,15 @@ func show_fx(msg: Dictionary) -> void:
 				_float(dst.visual_center(), str(int(msg.get("amount", 0))), Color(0.45, 0.6, 1))
 				_anim(dst.visual_center(), "fx_mana", 0.35)
 		"buff":
-			if dst: _anim(dst.visual_center() + Vector2(0, -2), "fx_buff", 0.6)
+			if dst:
+				# each buff kind has its own gentle effect (haste wind, shield hexagon, mana ward...)
+				var bsd: Defs.SpellDefinition = GameData.get_instance().spells.get(str(msg.get("spell", "")))
+				var bfx := SpellFx.buff_fx(bsd)
+				# the words' flavour tints it softly (Rush "velo kor" reddish, Fleet Foot "velo sanc" gold)
+				var btint := Color.WHITE if SpellFx.tint(bsd) in ["", "party"] else SpellFx.tint_color(bsd).lerp(Color.WHITE, 0.55)
+				if not _anim(dst.visual_center(), bfx, 0.6, 0.0, 1.0, btint):
+					_anim(dst.visual_center() + Vector2(0, -2), "fx_buff", 0.6)
+				_fx_light(dst.visual_center(), SpellFx.BUFF_COLORS.get(bfx, Color(0.75, 0.55, 1)), 2.0, 0.6, 0.5)
 		"miss":
 			if dst: _float(dst.visual_center(), "miss", Color(0.7, 0.7, 0.7))
 		"block":
@@ -1020,30 +1068,64 @@ func show_fx(msg: Dictionary) -> void:
 			if src and dst:
 				_shot(src.visual_center(), dst.visual_center(), ecol, el)
 				src.lunge(src.position - dst.position, 1.0)       # small recoil when shooting
+				src.play_pose("attack")
 		"spell", "aoe":
 			var center := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0)))) + Vector2(0, -8)
 			var r := int(msg.get("r", 0))
 			var sid := str(msg.get("spell", ""))
 			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sid)
-			if sd and (sd.type.contains("heal") or sd.type.contains("buff")):
-				ecol = Color(0.45, 1, 0.55) if sd.type.contains("heal") else Color(0.75, 0.55, 1)
-			if src and bool(msg.get("rune", false)):
-				_shot(src.visual_center(), center + Vector2(0, 4), ecol, el)   # the rune flies to its tile
+			var rune := bool(msg.get("rune", false))
+			if sd and (sd.type.contains("heal") or sd.type.contains("buff") or sd.type == "conjure"):
+				ecol = SpellFx.tint_color(sd)      # holy heals gold, a fire rune's conjure orange...
+			if src:
+				# melee strikes swing the weapon; everything else raises it to cast
+				src.play_pose("attack" if SpellFx.is_strike(sd) else "cast")
+			if src and rune:
+				var land := _shot(src.visual_center(), center + Vector2(0, 4), ecol, el, SpellFx.projectile(sd, el, true))   # the rune flies to its tile
+				if SpellFx.rune_lands(sd):
+					# bombs, walls, binding and barriers burst where the stone lands
+					_anim(center + Vector2(0, 4), "hit_" + (el if el != "" else "physical"), 0.3, land)
+					_ring(center + Vector2(0, 4), 0, ecol, land)
 			elif src:
 				_ring(src.position + Vector2(0, -3), 0, ecol)    # the caster's glyph
 			var tl: Array = msg.get("tiles", [])
 			var ult: bool = sd != null and sd.type == "circle" and sd.radius >= 2 and AssetRegistry.has_final("effects", "fx_ult_" + el)
+			if SpellFx.is_spin(sd) and src:
+				_anim(src.visual_center(), "fx_cleave", 0.32)     # Cleave: the blade spins around the caster
 			if ult and not tl.is_empty():
 				_ultimate(tl, el, src.tile if src else Vector2i.ZERO, center)
 				_fx_light(_tiles_center(tl), ecol, sd.radius + 3.0, 1.2, 0.8)
 			elif not tl.is_empty():
-				_tiles(tl, ecol, el, src.tile if src else Vector2i.ZERO)
+				var origin: Vector2i = src.tile if src and not rune else Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0)))
+				_tiles(tl, ecol, el, origin, SpellFx.stagger(sd))
+				if sd and sd.type == "beam" and src:
+					_beam(src.visual_center(), tl, ecol)
 				_fx_light(_tiles_center(tl), ecol, 2.5 + sqrt(tl.size() / 2.0) * 0.5, 1.0, 0.45)
 			elif r > 0:
 				_ring(center, r, ecol)
 				_fx_light(center, ecol, r + 2.0, 0.9, 0.4)
 			elif dst and sd and sd.type == "target_damage" and src:
-				_shot(src.visual_center(), dst.visual_center(), ecol, el)
+				if SpellFx.is_strike(sd):
+					# a heavy melee strike: a white flash ring and a second slash on the target
+					_ring(dst.visual_center(), 0, Color(1, 1, 1))
+					_anim(dst.visual_center(), "fx_physical", 0.24, 0.06)
+					if sd.id == "executioner":
+						_anim(dst.visual_center(), "hit_death", 0.35, 0.1)
+				else:
+					_shot(src.visual_center(), dst.visual_center(), ecol, el, SpellFx.projectile(sd, el, false), SpellFx.tier(sid, sd.words))
+			if sd and not rune and src:
+				match sd.type:
+					"conjure":
+						# the conjured rune's element colours the swirl (fire orange, ice cyan...)
+						_anim(src.visual_center(), "fx_conjure", 0.6, 0.0, 1.0, ecol.lerp(Color.WHITE, 0.35))
+						_item_flash(src.visual_center() + Vector2(13 * (-1 if src.sprite.flip_h else 1), -3), str(sd.conjure.get("item", "")), 0.3)
+					"heal_over_time":
+						_anim(src.visual_center(), "fx_bless", 0.7, 0.0, 1.0, ecol.lerp(Color.WHITE, 0.5))
+					"self_heal", "target_heal", "party_heal":
+						_heal_fx(src, sd, ecol)
+					"taunt":
+						_ring(src.visual_center(), 1, Color(1, 0.35, 0.25))
+						_anim(src.visual_center(), "fx_fury", 0.5)
 			if t == "aoe" and str(msg.get("name", "")) != "":
 				_float(center + Vector2(0, -14), str(msg["name"]), Color(1, 0.5, 0.3))
 		"paralyze":
@@ -1058,7 +1140,9 @@ func show_fx(msg: Dictionary) -> void:
 				_float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
 				_ring(dst.visual_center(), 1, Color(1, 0.85, 0.3))
 				_ring(dst.visual_center(), 2, Color(1, 0.95, 0.6))
-				_anim(dst.visual_center() + Vector2(0, -2), "fx_holy", 0.7)
+				# a column of gold light standing on the character's tile, stars climbing beside it
+				if not _anim(dst.position + Vector2(0, -16 - 1), "fx_levelup", 0.9):
+					_anim(dst.visual_center() + Vector2(0, -2), "fx_holy", 0.7)
 				_fx_light(dst.visual_center(), Color(1, 0.85, 0.4), 4.0, 1.1, 1.2)
 		"skill_up":
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "%s %d" % [str(msg.get("skill", "")).capitalize(), int(msg.get("amount", 0))], Color(0.8, 0.9, 1), 1.4)
@@ -1066,25 +1150,33 @@ func show_fx(msg: Dictionary) -> void:
 			if dst:
 				_ring(dst.visual_center(), 1, Color(0.8, 0.2, 0.2))
 				_anim(dst.visual_center(), "fx_death", 0.5)
+				_dying[dst.id] = Time.get_ticks_msec()     # its view fades out when removed
 		"train":
 			if src: _float(src.visual_center(), "•", Color(0.9, 0.9, 0.6), 0.4)
 		"quest":
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "QUEST!", Color(1, 0.85, 0.3), 1.5)
 
-func _float(pos: Vector2, text: String, color: Color, dur := 0.8) -> void:
+## Floating combat text. `pop`: a heavy hit starts a size step bigger, snaps back after a
+## moment and rises a little higher (whole font sizes, no smooth scaling).
+func _float(pos: Vector2, text: String, color: Color, dur := 0.8, pop := false) -> void:
 	var n := FxText.new()
 	n.text = text
 	n.color = color
-	n.position = pos + Vector2(randf_range(-3, 3), -4)
+	n.position = (pos + Vector2(randf_range(-3, 3), -4)).round()
 	fx_layer.add_child(n)
 	var tw := n.create_tween()
-	tw.tween_property(n, "position:y", n.position.y - 14, dur)
+	if pop:
+		n.big = 2
+		n.color = color.lightened(0.25)
+		tw.tween_interval(0.08)
+		tw.tween_callback(func(): n.big = 1; n.color = color; n.queue_redraw())
+	tw.tween_property(n, "position:y", n.position.y - (18 if pop else 14), dur)
 	tw.parallel().tween_property(n, "modulate:a", 0.0, dur).set_delay(dur * 0.5)
 	tw.tween_callback(n.queue_free)
 
 ## Plays a frame-animated effect sheet (assets/effects/<id>.png, 16-px frames) once.
 ## Returns false when the sheet has no final art (callers keep their drawn fallback).
-func _anim(pos: Vector2, fx_id: String, dur := 0.4, delay := 0.0, sc := 1.0) -> bool:
+func _anim(pos: Vector2, fx_id: String, dur := 0.4, delay := 0.0, sc := 1.0, tint := Color.WHITE) -> bool:
 	if not AssetRegistry.has_final("effects", fx_id):
 		return false
 	var tex := AssetRegistry.texture("effects", fx_id)
@@ -1094,6 +1186,7 @@ func _anim(pos: Vector2, fx_id: String, dur := 0.4, delay := 0.0, sc := 1.0) -> 
 	sp.hframes = maxi(1, tex.get_width() / tex.get_height())    # square frames (16 or 32 px)
 	sp.position = pos
 	sp.scale = Vector2(sc, sc)
+	sp.modulate = tint
 	sp.visible = delay <= 0.0
 	fx_layer.add_child(sp)
 	var tw := sp.create_tween()
@@ -1104,27 +1197,48 @@ func _anim(pos: Vector2, fx_id: String, dur := 0.4, delay := 0.0, sc := 1.0) -> 
 	tw.tween_callback(sp.queue_free)
 	return true
 
-func _shot(a: Vector2, b: Vector2, color: Color, el := "") -> void:
-	var bolt := "bolt_" + (el if el != "" else "physical")
+## Projectile from a to b. Animated sheets (4 frames: flickering core, spinning blade,
+## turning rune stone) loop while it flies; a pixel trail follows it (longer and with
+## sparks for greater / supreme spells).
+## Returns the flight time (seconds), so callers can time the impact.
+func _shot(a: Vector2, b: Vector2, color: Color, el := "", sheet := "", tier := 0) -> float:
+	var bolt := sheet if sheet != "" else "bolt_" + (el if el != "" else "physical")
+	if not AssetRegistry.has_final("effects", bolt):
+		bolt = "bolt_" + (el if el != "" else "physical")
 	if AssetRegistry.has_final("effects", bolt):
 		var sp := Sprite2D.new()
 		sp.texture = AssetRegistry.texture("effects", bolt)
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.hframes = EntityView.frame_count(sp.texture)
 		sp.position = a
 		sp.rotation = (b - a).angle()
 		fx_layer.add_child(sp)
-		_fx_light(Vector2.ZERO, color, 1.6, 0.8, 0.0, sp)      # the bolt carries its light
+		_fx_light(Vector2.ZERO, color, 1.6 + tier * 0.4, 0.8, 0.0, sp)      # the bolt carries its light
+		var dur := clampf(a.distance_to(b) / 320.0, 0.07, 0.25)
+		var trail := FxTrail.new()
+		trail.color = color
+		trail.target = sp
+		trail.length = maxi(2, 5 + tier * 4)       # lesser (Spark): a stub; supreme: a long tail
+		trail.sparks = tier
+		fx_layer.add_child(trail)
 		var tw2 := sp.create_tween()
-		tw2.tween_property(sp, "position", b, clampf(a.distance_to(b) / 320.0, 0.07, 0.25))
+		tw2.tween_property(sp, "position", b, dur)
+		if sp.hframes > 1:
+			var nf := sp.hframes
+			tw2.parallel().tween_method(func(v: float): sp.frame = int(v) % nf, 0.0, dur * 16.0, dur)
+		if tier >= 2:
+			tw2.tween_callback(func(): _ring(b, 0, color))            # supreme: a flash on impact
 		tw2.tween_callback(sp.queue_free)
-		return
+		return dur
 	var n := FxShot.new()
 	n.color = color
 	n.position = a
 	fx_layer.add_child(n)
 	var tw := n.create_tween()
-	tw.tween_property(n, "position", b, clampf(a.distance_to(b) / 400.0, 0.06, 0.2))
+	var d2 := clampf(a.distance_to(b) / 400.0, 0.06, 0.2)
+	tw.tween_property(n, "position", b, d2)
 	tw.tween_callback(n.queue_free)
+	return d2
 
 ## Short coloured light burst for spell effects: strong in dark areas (caves light up for
 ## a moment), faint outdoors. `follow`: attached to a moving node (a bolt) instead.
@@ -1159,6 +1273,46 @@ func _ultimate(flat: Array, el: String, origin: Vector2i, center: Vector2) -> vo
 	var ring_col: Color = ELEMENT_COLORS.get(el, Color.WHITE)
 	_ring(center, far, ring_col)
 
+## Heal spells grow with their power (SpellFx.heal_size): lesser heals only get the
+## target's green sparkle (the "heal" message), normal ones motes rising round the
+## caster, greater ones a soft ring, supreme and party heals a thin column of light.
+## Holy heals ("vaen sanc") are tinted gold. Gentle: no flash, no shake.
+func _heal_fx(src: EntityView, sd: Defs.SpellDefinition, col: Color) -> void:
+	var size := SpellFx.heal_size(sd)
+	var c := src.visual_center()
+	if size >= 1:
+		_anim(c, "fx_bless", 0.7, 0.05, 1.0, col.lerp(Color.WHITE, 0.5))
+	if size >= 2:
+		_ring(src.position + Vector2(0, -3), 1 if sd.type == "party_heal" else 0, col)
+	if size >= 3:
+		var n := FxColumn.new()
+		n.color = col
+		n.position = src.position.round()
+		fx_layer.add_child(n)
+		var tw := n.create_tween()
+		tw.tween_property(n, "t", 1.0, 0.7)
+		tw.tween_callback(n.queue_free)
+	_fx_light(c, col, 1.5 + size * 0.5, 0.6, 0.5)
+
+## Conjure: the made item's own icon appears beside the caster's hand (in place, no motion), holds a
+## moment and fades, so each conjure shows which rune or ammo it made.
+func _item_flash(pos: Vector2, item_id: String, delay: float) -> void:
+	if item_id == "" or not AssetRegistry.has_final("items", item_id):
+		return
+	var sp := Sprite2D.new()
+	sp.texture = AssetRegistry.texture("items", item_id)
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.hframes = EntityView.frame_count(sp.texture)
+	sp.position = pos.round()
+	sp.modulate.a = 0.0
+	fx_layer.add_child(sp)
+	var tw := sp.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(sp, "modulate:a", 1.0, 0.1)
+	tw.tween_interval(0.35)
+	tw.tween_property(sp, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(sp.queue_free)
+
 static func _tiles_center(flat: Array) -> Vector2:
 	var sum := Vector2.ZERO
 	var n := 0
@@ -1167,64 +1321,160 @@ static func _tiles_center(flat: Array) -> Vector2:
 		n += 1
 	return sum / maxf(1.0, n)
 
-func _ring(center: Vector2, radius_tiles: int, color: Color) -> void:
+func _ring(center: Vector2, radius_tiles: int, color: Color, delay := 0.0) -> void:
 	var n := FxRing.new()
 	n.color = color
 	n.max_r = (radius_tiles + 0.5) * TS
 	n.position = center
 	fx_layer.add_child(n)
 	var tw := n.create_tween()
+	if delay > 0.0:
+		n.visible = false
+		tw.tween_interval(delay)
+		tw.tween_callback(n.show)
 	tw.tween_property(n, "t", 1.0, 0.35)
 	tw.tween_callback(n.queue_free)
 
-## Flashes every tile an area spell covered (wave/beam/circle), in the element colour.
-## Each tile also plays the element animation, staggered outward from the caster.
-func _tiles(flat: Array, color: Color, el := "", origin := Vector2i.ZERO) -> void:
+## Lights every tile an area spell covered (the classic SQM shape from areas.json) in
+## sequence, outward from `origin` (the caster, or the rune's target tile): each tile
+## flashes its rim, fills and shrinks, and plays the element animation at its own delay.
+func _tiles(flat: Array, color: Color, el := "", origin := Vector2i.ZERO, step := 0.04) -> void:
 	var n := FxTiles.new()
 	n.color = color
 	var animated := AssetRegistry.has_final("effects", "fx_" + el)
 	if animated:
-		n.strength = 0.4
+		n.strength = 0.5
+	var last := 0.0
 	for i in range(0, flat.size() - 1, 2):
 		var cell := Vector2i(int(flat[i]), int(flat[i + 1]))
+		var d := float(GridUtil.dist(cell, origin)) * step
+		last = maxf(last, d)
 		n.cells.append(Vector2(cell.x * TS, cell.y * TS))
+		n.delays.append(d)
 		if animated:
-			var d := float(GridUtil.dist(cell, origin)) if origin != Vector2i.ZERO else 0.0
-			_anim(Vector2(cell.x * TS + TS / 2, cell.y * TS + TS / 2), "fx_" + el, 0.42, d * 0.04)
+			_anim(Vector2(cell.x * TS + TS / 2, cell.y * TS + TS / 2), "fx_" + el, 0.42, d)
 	fx_layer.add_child(n)
 	var tw := n.create_tween()
-	tw.tween_property(n, "t", 1.0, 0.45)
+	tw.tween_property(n, "t", last + FxTiles.LIFE, last + FxTiles.LIFE)
+	tw.tween_callback(n.queue_free)
+
+## Beam spells: a 2-px core of light from the caster along the lit tiles, fading fast.
+func _beam(from: Vector2, flat: Array, color: Color) -> void:
+	if flat.size() < 2:
+		return
+	var far := Vector2.ZERO
+	var best := -1.0
+	for i in range(0, flat.size() - 1, 2):
+		var p := Vector2(int(flat[i]) * TS + TS / 2, int(flat[i + 1]) * TS + TS / 2)
+		if p.distance_to(from) > best:
+			best = p.distance_to(from)
+			far = p
+	var n := FxBeam.new()
+	n.color = color
+	n.a = from.round()
+	n.b = far.round()
+	fx_layer.add_child(n)
+	var tw := n.create_tween()
+	tw.tween_property(n, "t", 1.0, 0.3)
 	tw.tween_callback(n.queue_free)
 
 class FxTiles extends Node2D:
+	const LIFE := 0.42
 	var color := Color.WHITE
 	var strength := 1.0
 	var cells: Array = []
+	var delays: Array = []
 	var t := 0.0:
 		set(v):
 			t = v
 			queue_redraw()
 	func _draw() -> void:
-		var a := (1.0 - t) * strength
-		var inset := 1.0 + 3.0 * t
-		for c in cells:
+		for i in cells.size():
+			var u: float = (t - float(delays[i])) / LIFE
+			if u <= 0.0 or u >= 1.0:
+				continue
+			var c: Vector2 = cells[i]
+			var a := (1.0 - u) * strength
+			var inset := floorf(1.0 + 3.0 * u)
+			if u < 0.25:        # the rim lights first, bright
+				draw_rect(Rect2(c, Vector2(16, 16)), Color(color.lightened(0.55), 0.9 * strength), false, 1.0)
 			draw_rect(Rect2(c + Vector2(inset, inset), Vector2(16 - inset * 2, 16 - inset * 2)), Color(color.lightened(0.15), 0.6 * a))
 			draw_rect(Rect2(c + Vector2(1, 1), Vector2(14, 14)), Color(color.lightened(0.4), 0.9 * a), false, 1.0)
+
+class FxBeam extends Node2D:
+	var color := Color.WHITE
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+	func _draw() -> void:
+		var w := 3.0 if t < 0.3 else (2.0 if t < 0.65 else 1.0)
+		draw_line(a, b, Color(color, 0.55 * (1.0 - t)), w + 2.0)
+		draw_line(a, b, Color(color.lightened(0.7), 0.95 * (1.0 - t)), w)
+
+## Pixel trail behind a projectile: remembers the last positions of `target` and draws
+## them as fading 1-px dots (2 px near the head); `sparks` adds stray bright pixels.
+class FxTrail extends Node2D:
+	var color := Color.WHITE
+	var target: Node2D
+	var length := 5
+	var sparks := 0
+	var pts: Array = []
+	var _fade := 1.0
+	func _process(delta: float) -> void:
+		if is_instance_valid(target) and not target.is_queued_for_deletion():
+			pts.push_front(target.position.round())
+			if pts.size() > length:
+				pts.pop_back()
+		else:
+			_fade -= delta * 5.0
+			if _fade <= 0.0:
+				queue_free()
+				return
+		queue_redraw()
+	func _draw() -> void:
+		for i in range(1, pts.size()):
+			var k := 1.0 - float(i) / (length + 1)
+			var p: Vector2 = pts[i]
+			var sz := 2.0 if i < 3 else 1.0
+			draw_rect(Rect2(p - Vector2(sz * 0.5, sz * 0.5).floor(), Vector2(sz, sz)), Color(color.lightened(0.3), 0.8 * k * _fade))
+			if sparks > 0 and i % (4 - mini(sparks, 2)) == 0:
+				var o := Vector2(((i * 7) % 5) - 2, ((i * 3) % 5) - 2)
+				draw_rect(Rect2(p + o, Vector2.ONE), Color(color.lightened(0.6), k * _fade))
 
 class FxText extends Node2D:
 	var text := ""
 	var color := Color.WHITE
+	var big := 0           # heavy hit: 2 = popped (drawn a size step bigger), 1 = settled
 	func _draw() -> void:
 		if EntityView.names_in_ui:
 			return          # PC layout: the HUD draws it at screen resolution
 		var f := ThemeDB.fallback_font
-		draw_string_outline(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 7, 2, Color(0, 0, 0, 0.8))
-		draw_string(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 7, color)
+		var sz := 7 + (3 if big == 2 else (1 if big == 1 else 0))
+		draw_string_outline(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, sz, 2, Color(0, 0, 0, 0.8))
+		draw_string(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, sz, color)
 
 class FxShot extends Node2D:
 	var color := Color.WHITE
 	func _draw() -> void:
 		draw_rect(Rect2(-1, -1, 3, 3), color)
+
+## Supreme heal: a 3-px column of soft light standing on the caster's tile, rising and
+## thinning out (pixel rows, no smooth scaling).
+class FxColumn extends Node2D:
+	var color := Color.WHITE
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+	func _draw() -> void:
+		var h := floorf(8.0 + 18.0 * minf(1.0, t * 2.0))
+		var a := 1.0 - t
+		draw_rect(Rect2(-2, -h, 5, h), Color(color, 0.18 * a))
+		draw_rect(Rect2(-1, -h, 3, h), Color(color.lightened(0.4), 0.35 * a))
+		draw_rect(Rect2(0, -h - 2, 1, h), Color(1, 1, 1, 0.5 * a))
 
 class FxRing extends Node2D:
 	var color := Color.WHITE

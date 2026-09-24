@@ -1,4 +1,4 @@
-"""Town and camp props (D-038): crate, barrel, fence, lamppost, signpost, well.
+"""Town and camp props (D-039): crate, barrel, fence, lamppost, signpost, well.
 32x32 art (auto outline) standing on the bottom-center of a 1-tile footprint, base on
 row 30 (DEPTH rule, docs/ART_STANDARD.md): the art rises above the tile so characters
 walking behind are hidden. DawnBringer-32, light from the top-left.

@@ -204,7 +204,7 @@ The owner builds and edits maps himself in `editor/map_editor.tscn`. The editor 
 - **Safety:** it only writes `resources/maps/<id>.json`, with ids limited to `[a-z0-9_]+`. Saving is refused while validation has errors, because the server refuses broken maps at start. Validation covers what the server relies on: spawn point, portal targets and destinations, global spawn ids, monsters, NPCs and bounds.
 - **Test in game** runs a separate dev server (port 7979, own data dir) and an auto-logged admin client that `/tp`s to the map. It never touches the normal server data.
 
-## D-038 — Terrain kit v2: richer ground, wall fronts, props and living water
+## D-039 — Terrain kit v2: richer ground, wall fronts, props and living water
 - **Generators are the source of truth.** The core grounds that were hand-edited JSON (grass, dark grass, flowers, dirt, sand, town stone, cave and dungeon floors and walls, water) now come from `tools/art/ground_art.py`. Snow, ice, mud, leaf litter and swamp water stay in `biome_art.py`, which now reuses its noise. Props are in `prop_art.py`; new nature decor is in `nature_art.py`. `tools/art/tile_sheet.py` renders review sheets, picking variants with the client's own cell hash.
 - **Variants join each other, not only themselves.** The tone noise pins its tile-edge lattice points near the middle value, and details stay 1 px inside the tile. So any variant can sit next to any other, and no 16 px grid shows. Big grounds have 8 variants (base + `_v1`..`_v7`). One or two of them carry a rare detail: daisies, a pebble, clover, cracks, stones, shells, a starfish, moss, a missing cobble, puddles, rubble, chipped slabs, twigs or tracks.
 - **Same style:** 16x16, DawnBringer-32 names only, light from the top-left (raised details lit top-left and shaded bottom-right; grooves the other way round), clustered tones, no dithering, calm bases so characters stay readable.
@@ -218,17 +218,17 @@ The owner builds and edits maps himself in `editor/map_editor.tscn`. The editor 
   - Kit showcase: a deep sea, a camp, and props in the forest and on the plains.
 - Walkability of paths, spawns and every tested cell is unchanged; all unit tests pass. Screenshots and contact sheets are in `docs/art_screens/tiles/`.
 
-## D-039 — Terrain kit v3: calm biomes, murky water, more decor
+## D-040 — Terrain kit v3: calm biomes, murky water, more decor
 - **Audit result:** the biome grounds (snow, ice, mud, leaf litter, swamp and sewer water) were the noisiest tiles. Thresholded noise made hard white blocks on snow, loud repeated cracks on ice and dithered specks on water. They are redrawn in `tools/art/biome_art.py` with the same rules as `ground_art.py`: edge-pinned seams, details 1 px inside the tile, light from the top-left. Tone patches are now scattered hand-shaped blobs, which stay round at 16 px. Snow gets wind drifts (a white crest with a steel lee). Ice is a calm sheet with a rare glint, crack or bubbles. Mud has wet hollows, lit clods, a puddle and boot prints. Leaf litter has a few lit leaves, a twig, acorns and a fern sprout. Rare details stay in 1-2 variants out of 8.
 - **Murky water:** swamp and sewer water share `effects/murk_anim` (a bubble rises, pops and leaves a ring that fades; phase per cell). Lily pads, a flowering pad, algae and sewer debris are rare variants.
-- **Shore colour per liquid:** new optional tile field `foam` (hex). Ground spilling onto a liquid draws its shore line in that colour: moss scum for swamps, grime for sewers. Liquids without it keep the white surf and broken spray of D-038, so old data renders as before.
+- **Shore colour per liquid:** new optional tile field `foam` (hex). Ground spilling onto a liquid draws its shore line in that colour: moss scum for swamps, grime for sewers. Liquids without it keep the white surf and broken spray of D-039, so old data renders as before.
 - **More variants:** dark grass and flowers go to 8 variants. `boss_floor` (was 1 flat tile) and `sewer_floor` (5 px courses that did not divide 16, so a seam showed) are now flagstones from the dungeon slab generator, with their own palettes: umber slabs with rare glowing fissures for the lair, damp stone with moss in the joints for the sewers. The dungeon wall top gains moss and crack variants. The wood wall front and top lose their random dark dots (plank grain streaks and knots instead).
 - **Walls read darker than floors:** the cave wall top used the floor's stone tone, so rock and floor blurred together. It is now charcoal rock with facets lit top-left and night cracks.
 - **New decor with depth** (32x32 on a 1-tile base, `test_depth_rules` passes): `A` snow_rock (ground snow; replaces grass-grounded boulders on snowfields), `E` fern, `K` stalagmite and `h` woodpile. They are placed as planned pairs: stalagmites against the Mossy Cave chamber walls (a flood fill proves every walkable cell stays reachable and no spawn centre, teleport or spawn point is covered), ferns at the foot of Greenwood tree clumps, woodpiles by the Greenwood stumps, at the Hollowmere forge and on both sides of the showcase camp well.
 - **Ownership:** `town_art.py` no longer writes `sewer_floor`/`sewer_water` (`ground_art.py` and `biome_art.py` do), so rerunning a generator never overwrites another one's art. `docs/.gdignore` stops Godot from importing (and exporting) the review screenshots.
 - No ids, symbols or protocol changed; all unit tests pass. Screenshots, zoom crops, before/after and contact sheets are in `docs/art_screens/terrain_v3/`.
 
-## D-038 — Monster roster: 7-frame sheets, biomes and a curve for the numbers
+## D-041 — Monster roster: 7-frame sheets, biomes and a curve for the numbers
 - **Roster:** the 6 original monsters were redrawn, and 14 original creatures were added across every tier and biome (docs/MONSTERS.md):
   - forest, swamp, cave, snow, desert and dungeon;
   - two new 32x32 bosses: the Mire Matriarch and the Hoarfrost Wyrm.
@@ -246,3 +246,18 @@ The owner builds and edits maps himself in `editor/map_editor.tscn`. The editor 
   - each tier's weakest creature gives more XP than the tier below.
   This is the curve the original six already followed.
 
+## D-042 — Animations are data-driven, light and pixel-true
+Richer motion without changing the game's visual language (full spec: docs/ANIMATION.md).
+- **Characters:** the vocation sheets grow from 3 to 8 frames: blink, attack and cast poses.
+  - Timing lives in `sprites.json`. Old 3-frame sheets keep working.
+  - The walk follows the pixels walked (`stride_px`).
+  - No bob or floating: `idle_bob_ms` and `walk_bob_px` stay 0.
+  - The mage's original frames 0-2 never change (a test checks their hash).
+- **Spells:** a spell's look is derived from its data: type, element, and the roots and power words of its incantation (`min` / `dur` / `mor`). So every spell and rune looks distinct, and new spells need no code. A test checks every sheet exists and no two different incantations look the same.
+- **Area spells** light their classic SQM tiles in sequence, outward from the caster or from the rune's tile.
+- **Colours:** every effect and damage colour is a DawnBringer-32 palette colour (checked by a test).
+- **Scenery:** grass, water, chimney smoke, torch embers, leaves and fireflies.
+  - Fixed pools, drawn only near the camera, no nodes per particle.
+  - Built for mobile.
+- **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
+- **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.

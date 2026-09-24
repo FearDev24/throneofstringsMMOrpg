@@ -1,0 +1,276 @@
+class_name AmbientFx
+extends Node2D
+## Subtle scenery life (docs/ANIMATION.md), all pixel-snapped and drawn only around the
+## camera. Two instances per map:
+##   floor (under creatures): grass tufts swaying in wind gusts, water shimmer lines.
+##   air (over the world):    chimney smoke on house roofs, torch embers, falling leaves
+##                            near trees, fireflies near reeds/mushrooms (and at night).
+## Particles live in small fixed-size pools; nothing is spawned off screen.
+## Nothing here moves a character or an object (no floating/bob: user rule).
+
+const TS := 16
+const VIEW := Vector2i(22, 13)          # half the visible area in tiles (+ margin)
+const GRASS := ["grass", "grass_dark", "garden_grass"]
+const WATER := ["water", "sewer_water", "swamp_water"]
+const TREES := ["tree_oak_1", "tree_oak_2", "tree_oak_3", "tree_pine", "tree_autumn", "palm"]
+const FIREFLY_DECOR := ["reeds", "mushrooms"]
+const MAX_PUFFS := 18
+const MAX_EMBERS := 12
+const MAX_LEAVES := 6
+const MAX_FLIES := 8
+# DawnBringer tones
+const C_OUTLINE := Color("1d1d1c")
+const C_STONE := Color("595652")
+const C_STONE_HI := Color("989b9a")
+const C_STONE_MID := Color("696a6a")
+const C_SMOKE := Color("c3c4c6")
+const C_SMOKE_HI := Color("ffffff")
+const C_EMBER := Color("fbf236")
+const C_EMBER_LO := Color("df7126")
+const C_FLY := Color("99e550")
+const C_FLY_HI := Color("fbf236")
+const LEAF_COLS := [Color("6abe30"), Color("8f974a"), Color("df7126"), Color("d9a066")]
+
+var world: WorldView
+var air := false
+var night := false                      # hook for a future day/night cycle: fireflies by the trees too
+var tufts := {}                         # Vector2i -> [x_px, y_px, stem Color, tip Color]
+var water := {}                         # Vector2i -> dash x offset (px) in the cell
+var trees: Array = []                   # Vector2 canopy centres (world px)
+var fly_spots: Array = []               # Vector2 (world px)
+var chimneys: Array = []                # [Vector2 chimney top (world px), Roof node]
+var puffs: Array = []                   # [pos, age, life]
+var embers: Array = []                  # [pos, age, life]
+var leaves: Array = []                  # [pos, age, fall_y, color]
+var flies: Array = []                   # [home, pos, age, life]
+var _t := 0.0
+var _step := -1
+var _acc_puff := 0.0
+var _acc_ember := 0.0
+var _acc_leaf := 0.0
+var _acc_fly := 0.0
+
+func setup(p_world: WorldView, is_air: bool) -> void:
+	world = p_world
+	air = is_air
+	z_as_relative = true
+
+## Rebuilds the per-map spots (called on every map load).
+func scan() -> void:
+	tufts.clear()
+	water.clear()
+	trees.clear()
+	fly_spots.clear()
+	chimneys.clear()
+	puffs.clear()
+	embers.clear()
+	leaves.clear()
+	flies.clear()
+	var md := world.map_def
+	if md == null:
+		return
+	var data := GameData.get_instance()
+	var tone := {}
+	for y in md.height:
+		var row: String = md.rows[y]
+		for x in md.width:
+			var raw := data.tile_for_symbol(row[x])
+			var t := WorldView._look(raw)
+			var h := WorldView._cell_hash(x, y)
+			if not air:
+				if t.id in GRASS and raw.decor.is_empty() and h % 5 == 0:
+					if not tone.has(t.id):
+						tone[t.id] = _tones(t)
+					var c: Array = tone[t.id]
+					tufts[Vector2i(x, y)] = [2 + (h >> 3) % 11, 5 + (h >> 7) % 8, c[0], c[1]]
+				elif t.id in WATER and h % 3 == 0:
+					water[Vector2i(x, y)] = Vector2(1 + (h >> 4) % 9, 3 + (h >> 9) % 10)
+			else:
+				for d in raw.decor:
+					if str(d) in TREES:
+						trees.append(Vector2(x * TS + TS / 2, y * TS - 12))
+						break
+				var dec := "" if raw.decor.is_empty() else str(raw.decor[0])
+				if dec in FIREFLY_DECOR or t.id == "swamp_water":
+					if h % 2 == 0:
+						fly_spots.append(Vector2(x * TS + TS / 2, y * TS + 4))
+	if air:
+		for rn in world._roofs:
+			if rn.style == "slate":
+				continue                 # temples and halls have no hearth
+			var r: Rect2i = rn.rect
+			var cx: int = r.position.x * TS + int(r.size.x * TS * 0.7)
+			var top_y: int = (r.end.y + 1) * TS - (r.size.y + 1 + rn.lift) * TS
+			chimneys.append([Vector2(cx, top_y + 3), rn])
+
+## Stem and tip colours for grass tufts, taken from the tile's own art (mid and light).
+static func _tones(t: Defs.TileDefinition) -> Array:
+	var img := AssetRegistry.texture("tiles", WorldView._art_id(t)).get_image()
+	if img == null:
+		return [Color("4b692f"), Color("6abe30")]
+	if img.is_compressed():
+		img.decompress()
+	var cols: Array = []
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.9:
+				cols.append(c)
+	cols.sort_custom(func(a, b): return a.get_luminance() < b.get_luminance())
+	if cols.is_empty():
+		return [Color("4b692f"), Color("6abe30")]
+	return [cols[int(cols.size() * 0.35)], cols[int(cols.size() * 0.97)]]
+
+func _cam_tile() -> Vector2i:
+	var c: Vector2 = world.camera.position
+	return Vector2i(floori(c.x / TS), floori(c.y / TS))
+
+func _near(p: Vector2, ct: Vector2i) -> bool:
+	return absf(p.x / TS - ct.x) <= VIEW.x and absf(p.y / TS - ct.y) <= VIEW.y
+
+func _process(delta: float) -> void:
+	if world == null or world.map_def == null:
+		return
+	_t += delta
+	if not air:
+		var st := int(_t * 8.0)
+		if st != _step:
+			_step = st
+			queue_redraw()
+		return
+	var ct := _cam_tile()
+	_spawn(delta, ct)
+	_age(delta)
+	queue_redraw()
+
+func _spawn(delta: float, ct: Vector2i) -> void:
+	_acc_puff += delta
+	if _acc_puff > 0.45:
+		_acc_puff = 0.0
+		for ch in chimneys:
+			if puffs.size() < MAX_PUFFS and _near(ch[0], ct) and (ch[1] as Node2D).modulate.a > 0.5:
+				puffs.append([ch[0] + Vector2(randi_range(0, 1), 0), 0.0, randf_range(1.6, 2.4)])
+	_acc_ember += delta
+	if _acc_ember > 0.3:
+		_acc_ember = 0.0
+		for tr in world._torches:
+			var l: PointLight2D = tr[1]
+			if l.enabled and embers.size() < MAX_EMBERS and randf() < 0.35:
+				embers.append([l.position + Vector2(randi_range(-1, 1), -3), 0.0, randf_range(0.5, 0.9)])
+	var dark: bool = world.map_def.area_type in WorldView.DARK_AREAS
+	_acc_leaf += delta
+	if _acc_leaf > 0.7 and not dark:
+		_acc_leaf = 0.0
+		if leaves.size() < MAX_LEAVES and not trees.is_empty():
+			var tp: Vector2 = trees[randi() % trees.size()]
+			if _near(tp, ct) and randf() < 0.5:
+				leaves.append([tp + Vector2(randi_range(-7, 7), randi_range(-4, 4)), 0.0,
+					tp.y + randi_range(20, 26), LEAF_COLS[randi() % LEAF_COLS.size()]])
+	_acc_fly += delta
+	if _acc_fly > 0.5:
+		_acc_fly = 0.0
+		var spots: Array = fly_spots
+		if night or dark:
+			spots = fly_spots + trees
+		if flies.size() < MAX_FLIES and not spots.is_empty():
+			var sp: Vector2 = spots[randi() % spots.size()]
+			if _near(sp, ct):
+				var home := sp + Vector2(randi_range(-6, 6), randi_range(-10, -2))
+				flies.append([home, home, 0.0, randf_range(2.5, 4.0)])
+
+func _age(delta: float) -> void:
+	var keep: Array = []
+	for p in puffs:
+		p[1] += delta
+		if p[1] < p[2]:
+			keep.append(p)
+	puffs = keep
+	keep = []
+	for e in embers:
+		e[1] += delta
+		if e[1] < e[2]:
+			keep.append(e)
+	embers = keep
+	keep = []
+	for lf in leaves:
+		lf[1] += delta
+		if lf[1] < 5.0:
+			keep.append(lf)
+	leaves = keep
+	keep = []
+	for f in flies:
+		f[2] += delta
+		if f[2] < f[3]:
+			keep.append(f)
+	flies = keep
+
+func _draw() -> void:
+	if world == null or world.map_def == null:
+		return
+	if air:
+		_draw_air()
+		return
+	var ct := _cam_tile()
+	# grass: a 2-px blade per tuft; the tip leans one pixel as a gust rolls across the map
+	for y in range(ct.y - VIEW.y, ct.y + VIEW.y + 1):
+		for x in range(ct.x - VIEW.x, ct.x + VIEW.x + 1):
+			var k := Vector2i(x, y)
+			if tufts.has(k):
+				var tf: Array = tufts[k]
+				var p := Vector2(x * TS + int(tf[0]), y * TS + int(tf[1]))
+				var gust := sin(_step * 0.35 - x * 0.45 - y * 0.2)
+				var lean := 1 if gust > 0.45 else 0
+				draw_rect(Rect2(p, Vector2(1, 2)), tf[2])
+				draw_rect(Rect2(p + Vector2(2, 1), Vector2(1, 1)), tf[2])
+				draw_rect(Rect2(p + Vector2(lean, -1), Vector2(1, 1)), tf[3])
+				draw_rect(Rect2(p + Vector2(2 + lean, 0), Vector2(1, 1)), tf[3])
+			elif water.has(k):
+				# water shimmer: a short pale line sliding a pixel back and forth
+				var w: Vector2 = water[k]
+				var ph := (_step + x * 3 + y * 5) % 8
+				var dx: int = [0, 1, 2, 2, 2, 1, 0, 0][ph]
+				var a := 0.28 if ph in [2, 3, 4] else 0.16
+				draw_rect(Rect2(Vector2(x * TS, y * TS) + w + Vector2(dx, 0), Vector2(3, 1)), Color(1, 1, 1, a))
+
+func _draw_air() -> void:
+	for ch in chimneys:
+		var rn: Node2D = ch[1]
+		if rn.modulate.a <= 0.5:
+			continue
+		# a small stone chimney on the ridge: outline, lit left column, dark right, pale cap
+		var top: Vector2 = ch[0]
+		var a := rn.modulate.a
+		draw_rect(Rect2(top + Vector2(-3, -1), Vector2(7, 9)), Color(C_OUTLINE, a))
+		draw_rect(Rect2(top + Vector2(-2, 0), Vector2(5, 7)), Color(C_STONE_MID, a))
+		draw_rect(Rect2(top + Vector2(-2, 0), Vector2(1, 7)), Color(C_STONE_HI, a))
+		draw_rect(Rect2(top + Vector2(2, 0), Vector2(1, 7)), Color(C_STONE, a))
+		draw_rect(Rect2(top + Vector2(-2, 0), Vector2(5, 1)), Color(C_STONE_HI, a))
+		draw_rect(Rect2(top + Vector2(-2, 3), Vector2(5, 1)), Color(C_STONE, a))
+	for p in puffs:
+		# smoke rises a pixel at a time, leans with the wind, grows and thins out
+		var u: float = p[1] / p[2]
+		var pos: Vector2 = (p[0] as Vector2) + Vector2(floorf(u * 5.0), -floorf(p[1] * 9.0) - 2)
+		var sz := 2.0 if u < 0.45 else 3.0
+		draw_rect(Rect2(pos, Vector2(sz, sz)), Color(C_SMOKE, 0.8 * (1.0 - u)))
+		if u < 0.3:                  # a fresh puff has a pale core so it reads over grey stone
+			draw_rect(Rect2(pos, Vector2.ONE), Color(C_SMOKE_HI, 0.7 * (1.0 - u)))
+	for e in embers:
+		var u2: float = e[1] / e[2]
+		var ep: Vector2 = (e[0] as Vector2) + Vector2(roundf(sin(e[1] * 9.0)), -floorf(e[1] * 14.0))
+		draw_rect(Rect2(ep, Vector2.ONE), Color(C_EMBER if u2 < 0.5 else C_EMBER_LO, 1.0 - u2 * 0.7))
+	for lf in leaves:
+		# a leaf zig-zags down from the canopy, lies on the ground a moment and fades
+		var age: float = lf[1]
+		var start: Vector2 = lf[0]
+		var y := minf(start.y + floorf(age * 7.0), float(lf[2]))
+		var x := start.x + (1.0 if int(age * 3.0) % 2 == 0 else 0.0) + floorf(age * 2.0)
+		var fa := 1.0 if age < 4.0 else 5.0 - age
+		draw_rect(Rect2(Vector2(x, y), Vector2(2, 1)), Color(lf[3], fa))
+	for f in flies:
+		# fireflies wander in pixel steps around their spot and blink
+		var fu: float = f[2]
+		var q := (f[0] as Vector2) + Vector2(roundf(sin(fu * 1.3 + f[0].x) * 4.0), roundf(cos(fu * 0.9 + f[0].y) * 2.0))
+		var on := sin(fu * 5.0 + f[0].x) > -0.2
+		if on:
+			draw_rect(Rect2(q, Vector2.ONE), Color(C_FLY_HI, 0.95))
+			draw_rect(Rect2(q + Vector2(-1, 0), Vector2(3, 1)), Color(C_FLY, 0.3))

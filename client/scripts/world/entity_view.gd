@@ -1,8 +1,9 @@
 class_name EntityView
 extends Node2D
 ## Visual for one replicated entity. Positions come from the server (tiles); the view
-## interpolates pixel-by-pixel over the server step time and plays the 3-frame sheet
-## [IDLE][WALK_A][WALK_B] with a fixed, data-driven frame time. Facing: RIGHT = base
+## interpolates pixel-by-pixel over the server step time and plays the sheet
+## [IDLE][WALK_A][WALK_B] (+ optional [BLINK][ATTACK_A][ATTACK_B][CAST_A][CAST_B], see
+## docs/ANIMATION.md) with data-driven timing from sprites.json. Facing: RIGHT = base
 ## sprite, LEFT = flip_h, UP/DOWN keep the last horizontal facing (never N/S sprites).
 
 const TS := 16
@@ -18,10 +19,21 @@ var frames := 1
 var frame_ms := 150
 var idle_frames: Array = [0]
 var walk_frames: Array = [1, 2]
-var attack_frames: Array = []     # optional pose shown during the attack lunge (sprites.json)
+var attack_frames: Array = []     # pose played on melee hits and shots (sprites.json; monsters: [6])
 var _attack_until_ms := 0
 var idle_bob_ms := 520            # 1-px breathing while standing (data: sprites.json)
 var walk_bob_px := 1
+var stride_px := 0                # >0: walk frames follow the distance walked (feet never slide)
+var blink_frame := -1             # idle life: the eyes close for a moment every blink_ms (no body motion)
+var blink_ms := 0
+var cast_frames: Array = []       # pose played when casting a spell or throwing a rune
+var pose_ms := 90
+var _pose: Array = []
+var _pose_t := 0.0
+var _pose_len := 0.0
+var _stride := 0.0
+var _ring_t := 0.0                # target ring animation clock
+var _ring_step := -1
 var _phase_ms := 0.0              # desync creatures so they do not breathe in unison
 var targeted := false
 var followed := false
@@ -57,7 +69,22 @@ static func anim_for(sprite_id: String) -> Dictionary:
 		"attack": s.get("attack_frames", def.get("attack_frames", [])),
 		"idle_bob_ms": int(s.get("idle_bob_ms", def.get("idle_bob_ms", 0))),
 		"walk_bob_px": int(s.get("walk_bob_px", def.get("walk_bob_px", 0))),
+		"stride_px": int(s.get("stride_px", def.get("stride_px", 0))),
+		"blink_frame": int(s.get("blink_frame", def.get("blink_frame", -1))),
+		"blink_ms": int(s.get("blink_ms", def.get("blink_ms", 0))),
+		"attack_frames": s.get("attack_frames", def.get("attack_frames", [])),
+		"cast_frames": s.get("cast_frames", def.get("cast_frames", [])),
+		"pose_ms": int(s.get("pose_ms", def.get("pose_ms", 90))),
 	}
+
+## Frames in a sheet of square frames laid out in a row (48x16 = 3, 128x16 = 8).
+## Art that is not a whole number of squares (e.g. the 80x64 fountain) is one frame.
+static func frame_count(tex: Texture2D) -> int:
+	var w := tex.get_width()
+	var h := tex.get_height()
+	if h <= 0 or w < h * 2 or w % h != 0:
+		return 1
+	return w / h
 
 static func tile_to_px(t: Vector2i) -> Vector2:
 	return Vector2(t.x * TS + TS / 2, t.y * TS + TS)
@@ -85,11 +112,7 @@ func setup(e: Dictionary) -> void:
 			sid = key
 	var tex := AssetRegistry.texture(cat, sid)
 	sprite.texture = tex
-	frames = 3 if tex.get_width() >= tex.get_height() * 3 else 1
-	if kind == "m" and frames == 3 and tex.get_width() % tex.get_height() == 0:
-		# monster sheets may carry more square frames after [IDLE][WALK_A][WALK_B]
-		# (breathing, passing poses, attack: tools/art/monster_art.py)
-		frames = tex.get_width() / tex.get_height()
+	frames = frame_count(tex)   # square frames: 3 (old), 7 (monsters), 8 (vocations with poses)
 	sprite.hframes = frames
 	var fw := tex.get_width() / frames
 	_sprite_h = tex.get_height()
@@ -105,6 +128,13 @@ func setup(e: Dictionary) -> void:
 		frame_ms = 150
 	idle_bob_ms = int(a["idle_bob_ms"]) if kind in ["p", "n", "m"] else 0
 	walk_bob_px = int(a["walk_bob_px"]) if kind in ["p", "n", "m"] else 0
+	if kind in ["p", "n", "m"]:
+		stride_px = int(a["stride_px"])
+		blink_frame = int(a["blink_frame"]) if int(a["blink_frame"]) < frames else -1
+		blink_ms = int(a["blink_ms"])
+		attack_frames = _valid(a["attack_frames"])
+		cast_frames = _valid(a["cast_frames"])
+		pose_ms = maxi(40, int(a["pose_ms"]))
 	_phase_ms = float((id * 137) % 997)
 	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
 	z_index = -1 if kind == "c" or (kind == "f" and not bool(e.get("bar", false))) else 0
@@ -113,7 +143,34 @@ func setup(e: Dictionary) -> void:
 	_from = position
 	_to = position
 	sprite.flip_h = bool(e.get("fl", false))
+	if kind == "c":
+		# a fresh body fades in while the creature's death effect fades out
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 	queue_redraw()
+
+## Pose frame lists from sprites.json, kept only when this sheet really has every frame
+## (old 3-frame sheets simply play no pose).
+func _valid(list) -> Array:
+	var out: Array = []
+	if list is Array:
+		for f in list:
+			if int(f) < frames:
+				out.append(int(f))
+		if out.size() != (list as Array).size():
+			out.clear()
+	return out
+
+## Plays the attack or cast pose once (pose_ms per frame, the last frame held a moment).
+## Returns false when this sprite has no such pose.
+func play_pose(which: String) -> bool:
+	var list: Array = attack_frames if which == "attack" else cast_frames
+	if list.is_empty():
+		return false
+	_pose = list
+	_pose_t = 0.0
+	_pose_len = (list.size() * pose_ms + (120 if which == "attack" else 180)) / 1000.0
+	return true
 
 func update_state(e: Dictionary) -> void:
 	if sprite:
@@ -141,11 +198,17 @@ func visual_center() -> Vector2:
 
 func _process(delta: float) -> void:
 	if _t < 1.0:
+		var before := position
 		_t = minf(1.0, _t + delta / _dur)
 		position = _from.lerp(_to, _t).round()
+		_stride += absf(position.x - before.x) + absf(position.y - before.y)
 	_anim_ms += delta * 1000.0
 	var walking := Time.get_ticks_msec() < _walk_until_ms
 	var bob := 0
+	if not _pose.is_empty():
+		_pose_t += delta
+		if _pose_t >= _pose_len:
+			_pose = []
 	if frames >= 3:
 		var list: Array = walk_frames if walking else idle_frames
 		if Time.get_ticks_msec() < _attack_until_ms:
@@ -153,7 +216,15 @@ func _process(delta: float) -> void:
 		if list.is_empty():
 			list = [0]
 		var idx := int((_anim_ms + (0.0 if walking else _phase_ms)) / frame_ms) % list.size()
+		if walking and stride_px > 0 and list == walk_frames:
+			idx = int(_stride / stride_px) % list.size()     # the step follows the pixels walked
 		var f := int(list[idx])
+		if not _pose.is_empty():
+			f = int(_pose[mini(int(_pose_t * 1000.0 / pose_ms), _pose.size() - 1)])
+		elif not walking and blink_frame >= 0 and blink_ms > 0 and f == 0:
+			# idle life: a short blink now and then, out of step between characters
+			if fmod(_anim_ms + _phase_ms * 3.0, float(blink_ms)) > blink_ms - 130:
+				f = blink_frame
 		if f < frames and sprite.frame != f:
 			sprite.frame = f
 		if walking:
@@ -165,6 +236,13 @@ func _process(delta: float) -> void:
 		sprite.offset.y = oy
 	if kind == "c":
 		_glow_step(delta)
+	if targeted or followed:
+		# target ring: the corner brackets step out and back by a pixel (4 steps a second)
+		_ring_t += delta
+		var st := int(_ring_t * 4.0) % 4
+		if st != _ring_step:
+			_ring_step = st
+			queue_redraw()
 
 ## Loot highlight: a corpse that still holds loot gets a soft pulsing gold frame until it
 ## is emptied (the server marks it "empty").
@@ -195,9 +273,9 @@ func _draw() -> void:
 				draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), Color(1, 0.85, 0.3, 0.7 * a))
 				draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), Color(1, 0.85, 0.3, 0.7 * a))
 	if targeted:
-		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(1, 0.15, 0.15), false, 1.0)
+		_draw_target_ring(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(1, 0.15, 0.15))
 	elif followed:
-		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(0.3, 1, 0.3), false, 1.0)
+		_draw_target_ring(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(0.3, 1, 0.3))
 	elif friendly:
 		draw_rect(Rect2(-w / 2 - 1, top - 1, w + 2, _sprite_h + 2), Color(0.35, 0.7, 1.0), false, 1.0)
 	if kind == "p" or kind == "m":
@@ -214,6 +292,18 @@ func _draw() -> void:
 		var f := ThemeDB.fallback_font
 		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
 		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
+
+## Animated target frame: the thin rectangle stays (a little dimmer) and 3-px corner
+## brackets step one pixel outward and back, so the target reads at a glance.
+func _draw_target_ring(r: Rect2, col: Color) -> void:
+	draw_rect(r, Color(col, 0.6), false, 1.0)
+	var rr := r.grow([0, 1, 1, 0][maxi(0, _ring_step)])
+	for cx in [rr.position.x, rr.end.x - 3]:
+		for cy in [rr.position.y, rr.end.y - 1]:
+			draw_rect(Rect2(cx, cy, 3, 1), col)
+	for cx in [rr.position.x, rr.end.x - 1]:
+		for cy in [rr.position.y, rr.end.y - 3]:
+			draw_rect(Rect2(cx, cy, 1, 3), col)
 
 func name_color() -> Color:
 	if is_self: return Color(0.55, 1.0, 0.55)

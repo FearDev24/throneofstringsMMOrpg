@@ -3,7 +3,7 @@
 20 creatures (6 original + 14 new), all original designs drawn with `tools/art/monster_art.py`
 in the DawnBringer-32 palette (`art_src/palette.json`), matching the anchor mage: 1-px auto
 outline, light from the top-left, darker bottom-right, darkest tone on the feet. No ground
-shadows, no floating. 16x16 creatures, 32x32 bosses. Decision: D-038.
+shadows, no floating. 16x16 creatures, 32x32 bosses. Decision: D-041.
 
 ## Sheets and animation
 Sheet order (facing right): `[IDLE][WALK_A][WALK_B][IDLE_B][PASS_1][PASS_2][ATTACK]`
