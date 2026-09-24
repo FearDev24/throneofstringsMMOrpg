@@ -15,7 +15,7 @@ into the right folder, then let Godot import it (open the editor once, or run
 | Category | Folder | File name = | Size |
 |---|---|---|---|
 | characters | `assets/characters/` | vocation `sprite` (warrior, archer, mage, cleric) | 48×16 sheet |
-| monsters | `assets/monsters/` | monster `sprite` (rat, wolf, goblin, skeleton, orc, orc_chief) | 48×16, bosses 96×32 |
+| monsters | `assets/monsters/` | monster `sprite` (20 creatures, docs/MONSTERS.md) | 112×16, bosses 224×32 (7 frames; 48×16 / 96×32 3-frame sheets still load) |
 | npcs | `assets/npcs/` | npc `sprite` (merchant, blacksmith, trainer, warden) | 48×16 |
 | tiles | `assets/tiles/` | tile `id` from tiles.json (grass, stone_wall, …) | 16×16 |
 | items | `assets/items/` | item `icon` (defaults to the item id) | 16×16 |
