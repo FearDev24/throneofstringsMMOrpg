@@ -74,6 +74,11 @@ func setup(e: Dictionary) -> void:
 		"o": cat = "objects"
 		"c": cat = "effects"
 	var sid := str(e.get("s", ""))
+	if kind == "c":
+		# each monster leaves its own body when that art exists ("Dead Rat" -> corpse_rat)
+		var key := "corpse_" + str(e.get("n", "")).trim_prefix("Dead ").to_lower().replace(" ", "_")
+		if AssetRegistry.has_final("effects", key):
+			sid = key
 	var tex := AssetRegistry.texture(cat, sid)
 	sprite.texture = tex
 	frames = 3 if tex.get_width() >= tex.get_height() * 3 else 1

@@ -507,7 +507,43 @@ func _on_updated(e: Dictionary, _old: Dictionary) -> void:
 	if v == null:
 		_on_added(e)
 	else:
+		if v.kind in ["p", "m"] and _old.has("x"):
+			var ot := Vector2i(int(_old["x"]), int(_old["y"]))
+			if ot != Vector2i(int(e.get("x", ot.x)), int(e.get("y", ot.y))):
+				_dust(ot)
 		v.update_state(e)
+
+## Footstep dust: a tiny puff left on soft ground (dirt, sand, mud, snow) as someone walks
+## off a tile. It spreads a pixel or two along the ground and fades (nothing rises).
+const DUSTY := {"dirt": Color(0.66, 0.53, 0.36), "sand": Color(0.87, 0.78, 0.52),
+	"mud": Color(0.42, 0.32, 0.22), "snow": Color(0.95, 0.97, 1.0), "leaf_litter": Color(0.55, 0.42, 0.25)}
+
+func _dust(t: Vector2i) -> void:
+	if map_def == null or t.y < 0 or t.y >= map_def.height or t.x < 0 or t.x >= map_def.width:
+		return
+	var td := _look(GameData.get_instance().tile_for_symbol(str(map_def.rows[t.y])[t.x]))
+	if not DUSTY.has(td.id):
+		return
+	var n := FxDust.new()
+	n.color = DUSTY[td.id]
+	n.position = Vector2(t.x * TS + TS / 2, t.y * TS + TS - 3)
+	floor_fx.add_child(n)
+	var tw := n.create_tween()
+	tw.tween_property(n, "t", 1.0, 0.4)
+	tw.tween_callback(n.queue_free)
+
+class FxDust extends Node2D:
+	var color := Color.WHITE
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+	func _draw() -> void:
+		var a := 0.8 * (1.0 - t)
+		var spread := 1.0 + 3.0 * t
+		var c := color.lightened(0.45)
+		for p in [Vector2(-spread - 1, -1), Vector2(spread - 1, -1), Vector2(-1, 0)]:
+			draw_rect(Rect2(p.round(), Vector2(2, 2)), Color(c, a))
 
 func _on_removed(id: int) -> void:
 	var v: EntityView = views.get(id)
@@ -841,6 +877,8 @@ func show_fx(msg: Dictionary) -> void:
 			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sid)
 			if sd and (sd.type.contains("heal") or sd.type.contains("buff")):
 				ecol = Color(0.45, 1, 0.55) if sd.type.contains("heal") else Color(0.75, 0.55, 1)
+			if src:
+				_ring(src.position + Vector2(0, -3), 0, ecol)    # the caster's glyph
 			var tl: Array = msg.get("tiles", [])
 			if not tl.is_empty():
 				_tiles(tl, ecol, el, src.tile if src else Vector2i.ZERO)

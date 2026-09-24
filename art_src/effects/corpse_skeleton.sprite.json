@@ -1,0 +1,40 @@
+{
+  "id": "corpse_skeleton",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Collapsed skeleton: skull on top of a pile of bones, sword on the ground.",
+  "palette": {
+    ".": "transparent",
+    "W": "bone_hi",
+    "B": "bone",
+    "b": "bone_lo",
+    "x": "grey_lo",
+    "k": "outline",
+    "e": "eye_red",
+    "m": "steel_hi",
+    "M": "steel",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......WWB.......",
+      "....WkkBkb......",
+      "..bWWBBBbbW.....",
+      ".B.bWbWbWb.BB.m.",
+      "..BB.bb..bB..mM.",
+      "................",
+      "................"
+    ]
+  ]
+}

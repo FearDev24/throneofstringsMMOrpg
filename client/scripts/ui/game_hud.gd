@@ -618,8 +618,15 @@ func _on_offline_report(r: Dictionary) -> void:
 		lines.append("Offline training left: %d:%02d" % [int(t.get("counter_left", 0)) / 60, int(t.get("counter_left", 0)) % 60])
 	if r.has("stamina_gained"):
 		lines.append("Stamina regenerated: %d min." % int(r["stamina_gained"]))
-	if not lines.is_empty():
-		_show_message("Welcome back", lines)
+	if lines.is_empty():
+		return
+	if not r.has("training"):
+		# only stamina: a line in the Server Log and a toast, no window to close
+		for l in lines:
+			state._add_chat({"ch": "system", "from": "", "text": "Welcome back. " + str(l)})
+		notify("Welcome back. " + str(lines[0]))
+		return
+	_show_message("Welcome back", lines)
 
 func _on_state_changed(what: String) -> void:
 	match what:
@@ -736,7 +743,26 @@ func _draw_slots(show := true) -> void:
 				b.text = "+"
 		if pc:
 			b.text = slot_key_name(i) if slot_keys[i] != 0 else ("+" if b.empty else "")
+		b.tooltip_text = _slot_tooltip(i)
 		b.queue_redraw()
+
+## Hover text of a bar slot: what it does, its cost and its key.
+func _slot_tooltip(i: int) -> String:
+	var sl: Dictionary = slots[i]
+	var key := "  [%s]" % slot_key_name(i) if pc and slot_keys[i] != 0 else ""
+	match sl["t"]:
+		"spell":
+			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sl["id"])
+			if sd:
+				return "%s%s
+%d mana, cooldown %ss, level %d
+\"%s\"" % [sd.name, key, sd.mana, str(sd.cooldown_ms / 1000.0), sd.level_req, sd.words]
+		"item":
+			return slot_desc(i).trim_prefix("Item: ") + key
+		"action":
+			return str(ACTIONS[sl["id"]][0]) + key
+	return "Empty slot%s
+Right-click to set it up." % key
 
 ## "Spell: Spark", "Item: Health Potion", "Action: Quick loot" or "Empty".
 func slot_desc(i: int) -> String:

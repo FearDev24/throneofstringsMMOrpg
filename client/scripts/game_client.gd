@@ -176,6 +176,14 @@ func _schedule_says(spec: String) -> void:
 				var q2 := line.substr(6).split(",")
 				_dev_mouse(Vector2(float(q2[0]), float(q2[1])), true, MOUSE_BUTTON_RIGHT)
 				_dev_mouse(Vector2(float(q2[0]), float(q2[1])), false, MOUSE_BUTTON_RIGHT)
+			elif line.begins_with("!hover "):
+				var q3 := line.substr(7).split(",")
+				var hp := Vector2(float(q3[0]), float(q3[1]))
+				Input.warp_mouse(hp)
+				var mm := InputEventMouseMotion.new()
+				mm.position = hp
+				mm.global_position = hp
+				Input.parse_input_event(mm)
 			elif line.begins_with("!key "):
 				_dev_key(line.substr(5))
 			elif line.begins_with("!tap "):

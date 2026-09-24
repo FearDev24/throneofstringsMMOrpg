@@ -1,0 +1,50 @@
+{
+  "id": "corpse_orc",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead orc in slate armour, horned helm fallen off, pool under it.",
+  "palette": {
+    ".": "transparent",
+    "s": "steel_hi",
+    "S": "steel",
+    "n": "steel_lo",
+    "h": "bone_hi",
+    "H": "bone",
+    "g": "moss_hi",
+    "G": "moss",
+    "D": "moss_lo",
+    "k": "db_charcoal",
+    "e": "eye_red",
+    "W": "white",
+    "m": "db_plum",
+    "A": "db_mauve",
+    "a": "db_slate",
+    "z": "db_stone",
+    "t": "db_umber",
+    "y": "gold",
+    "w": "wood",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........sSn....",
+      "...gggGD..nn....",
+      ".AAgkkGD........",
+      ".aaaaaaaazGG....",
+      "..zttttttzrRr...",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

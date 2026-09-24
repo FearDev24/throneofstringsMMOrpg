@@ -1,0 +1,43 @@
+{
+  "id": "corpse_rat",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead rat on its back, feet up, pink tail, small pool.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_mauve",
+    "G": "db_slate",
+    "u": "db_stone",
+    "d": "db_charcoal",
+    "b": "bone_lo",
+    "q": "pink_hi",
+    "P": "pink",
+    "p": "skin_lo",
+    "x": "skin",
+    "k": "outline",
+    "w": "white",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......p..p......",
+      "....hGGGGGhq....",
+      "..pGGGGGGGGGGk..",
+      ".p..uuGGGGuubb..",
+      "..rRRuuuuuuRRr..",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

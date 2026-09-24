@@ -185,9 +185,72 @@ def _chief():
 _chief()
 
 
+# ---------------------------------------------------------------- corpses (one per monster)
+# Each monster leaves its own body (you can tell what died), lying on the ground in its
+# palette, a little darker, over a small dark pool. Category "effects": corpse_<monster>.
+BLOOD = {"r": "red_lo", "R": "red"}
+
+
+def corpse(sid, pal, rows, notes):
+    grid = ["................"] * (16 - len(rows)) + rows
+    sprite("corpse_" + sid, {**pal, **BLOOD}, [grid], notes)
+    OUT["corpse_" + sid]["category"] = "effects"
+
+
+corpse("rat", RAT, [
+    "......p..p......",
+    "....hGGGGGhq....",
+    "..pGGGGGGGGGGk..",
+    ".p..uuGGGGuubb..",
+    "..rRRuuuuuuRRr..",
+    "...rRRRRRRRRr...",
+    "................",
+], "Dead rat on its back, feet up, pink tail, small pool.")
+
+corpse("wolf", WOLF, [
+    "........F.F.....",
+    "...hhhhhfffhh...",
+    ".hfffffffffcck..",
+    "..FFFFFFFFFFcr..",
+    ".DD.D.rRRD..DD..",
+    "...rRRRRRRRRr...",
+    "................",
+], "Dead wolf lying on its side, legs out, tongue out, pool under it.")
+
+corpse("goblin", GOB, [
+    "..........s.....",
+    ".....gGGD..v....",
+    "..tTttgkkD..v...",
+    ".GtTTTTDDD...v..",
+    "..rRRRRrZZ......",
+    "...rRRRRRr......",
+    "................",
+], "Dead goblin face down in its rag tunic, dropped spear beside it.")
+
+corpse("orc", ORC, [
+    ".........sSn....",
+    "...gggGD..nn....",
+    ".AAgkkGD........",
+    ".aaaaaaaazGG....",
+    "..zttttttzrRr...",
+    "...rRRRRRRRRr...",
+    "................",
+], "Dead orc in slate armour, horned helm fallen off, pool under it.")
+
+corpse("skeleton", SKEL, [
+    "......WWB.......",
+    "....WkkBkb......",
+    "..bWWBBBbbW.....",
+    ".B.bWbWbWb.BB.m.",
+    "..BB.bb..bB..mM.",
+    "................",
+    "................",
+], "Collapsed skeleton: skull on top of a pile of bones, sword on the ground.")
+
+
 def write(ids):
     for sid in ids:
-        json.dump(OUT[sid], open("art_src/monsters/%s.sprite.json" % sid, "w", encoding="utf-8"), indent=2)
+        json.dump(OUT[sid], open("art_src/%s/%s.sprite.json" % (OUT[sid]["category"], sid), "w", encoding="utf-8"), indent=2)
         print("wrote", sid)
 
 

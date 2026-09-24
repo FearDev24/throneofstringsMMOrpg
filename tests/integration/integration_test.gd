@@ -264,11 +264,13 @@ func run() -> void:
 	await wait_s(0.2)
 	var near0 := A.find_entity("m", "Rat")
 	var cd0 := GridUtil.dist(Vector2i(int(near0.get("x", 0)), int(near0.get("y", 0))), A.pos())
+	var extra_id := -1
 	if near0.is_empty() or cd0 > 4:
 		# wandering rats can all be outside the 5-tile aggro radius: put one in range
 		await admin(A, "/spawn rat 1")
 		await wait_s(0.3)
 		near0 = A.find_entity("m", "Rat")
+		extra_id = int(near0.get("id", -1))     # admin rat: never respawns, keep it out of check 26
 		cd0 = GridUtil.dist(Vector2i(int(near0.get("x", 0)), int(near0.get("y", 0))), A.pos())
 	await wait_s(2.5)
 	var near1: Dictionary = A.state.entities.get(int(near0.get("id", 0)), {})
@@ -277,7 +279,7 @@ func run() -> void:
 	var before := rats_near(A, sp_center, 6)
 	var zr := {}
 	for e in A.state.entities.values():
-		if str(e.get("n", "")) == "Rat" and GridUtil.dist(Vector2i(int(e["x"]), int(e["y"])), sp_center) <= 6:
+		if str(e.get("n", "")) == "Rat" and int(e["id"]) != extra_id and GridUtil.dist(Vector2i(int(e["x"]), int(e["y"])), sp_center) <= 6:
 			zr = e
 	var respawned := false
 	var after_kill := -1

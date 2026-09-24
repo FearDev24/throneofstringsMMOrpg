@@ -1,0 +1,39 @@
+{
+  "id": "corpse_wolf",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead wolf lying on its side, legs out, tongue out, pool under it.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "f": "db_mauve",
+    "F": "db_stone",
+    "D": "db_charcoal",
+    "c": "grey_hi",
+    "y": "gold_hi",
+    "k": "outline",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "........F.F.....",
+      "...hhhhhfffhh...",
+      ".hfffffffffcck..",
+      "..FFFFFFFFFFcr..",
+      ".DD.D.rRRD..DD..",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}
