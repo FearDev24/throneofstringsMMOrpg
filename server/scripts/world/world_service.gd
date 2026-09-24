@@ -39,6 +39,7 @@ func setup() -> void:
 			npc.id = new_id()
 			npc.map_id = mid
 			npc.pos = GridUtil.arr_to_v2i(n.get("pos"))
+			npc.home = npc.pos
 			entities[npc.id] = npc
 			m.add_creature(npc)
 	gs.log.info("world", "loaded %d maps, %d objects" % [maps.size(), objects.size()])

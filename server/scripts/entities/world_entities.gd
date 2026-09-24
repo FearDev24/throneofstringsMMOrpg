@@ -4,6 +4,8 @@ extends RefCounted
 
 class ServerNpc extends Creature:
 	var def: Defs.NpcDefinition
+	var home := Vector2i.ZERO          # spawn tile: the NPC strolls around it
+	var next_wander_at := 0
 	func _init(d: Defs.NpcDefinition = null) -> void:
 		kind = Kind.NPC
 		if d:

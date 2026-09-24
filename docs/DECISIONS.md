@@ -134,3 +134,8 @@ Each entry: context → decision → consequence. Newest at the bottom.
 - Changed: everything the player sees (window/app name, Android app name, package `com.throneofstrings.game`, server name and MOTD) and the docs.
 - Kept on purpose: internal code identifiers (`Fe4rConst`, `Fe4rJoystick`, `fe4r_const.gd`) and the original master spec file name. Renaming them changes nothing for players and risks breaking references.
 - The Godot user-data folder follows the project name. The local server's accounts and characters were copied from `app_userdata/Fe4r` to `app_userdata/Throne of Strings`; the old folder was left untouched.
+
+## D-031 NPC life
+- The server (`NpcService.tick`) moves NPCs: every 3-7 s they take a step around their spawn tile, within `wander_radius` from npcs.json (traders 1, others 2). They never step onto teleports or out of their protection zone, and never through walls or objects. Their step is 400 ms, calmer than players.
+- With a player within 2 tiles they stop and face that player (server-side facing, so everyone sees it), so a conversation or a purchase never walks away. Talk range is still 3.
+- The client shows markers above NPC names: a gold "!" (a quest the player can take), a "?" (a quest ready to turn in) and a coin bag (traders). Tests: `tests/unit/test_npc_life.gd`.

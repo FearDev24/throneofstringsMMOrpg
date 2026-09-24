@@ -8,6 +8,39 @@ var gs: GameServer
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
+## NPC life: short random strolls around the spawn tile (inside `wander_radius`, never onto
+## teleports, never leaving their protection zone), pausing and turning to face any player
+## within 2 tiles so a conversation never walks away.
+func tick() -> void:
+	var now := gs.now_ms
+	for c in gs.world.entities.values():
+		if not (c is WorldEntities.ServerNpc):
+			continue
+		var npc: WorldEntities.ServerNpc = c
+		if now < npc.next_wander_at or now < npc.next_move_at:
+			continue
+		var m := gs.world.get_map(npc.map_id)
+		if m == null:
+			continue
+		var near: ServerPlayer = null
+		for p in m.players_within(npc.pos, 2):
+			if near == null or GridUtil.dist(p.pos, npc.pos) < GridUtil.dist(near.pos, npc.pos):
+				near = p
+		if near:
+			if near.pos.x != npc.pos.x and npc.facing_left != (near.pos.x < npc.pos.x):
+				npc.facing_left = near.pos.x < npc.pos.x
+				gs.world.mark_dirty(npc)
+			npc.next_wander_at = now + 1000
+			continue
+		npc.next_wander_at = now + gs.rng.randi_range(3000, 7000)
+		if npc.def.wander_radius <= 0:
+			continue
+		var d := gs.rng.randi_range(1, 4)
+		var to := npc.pos + Fe4rConst.dir_vec(d)
+		if GridUtil.dist(to, npc.home) > npc.def.wander_radius or m.teleports.has(to) or m.is_pz(to) != m.is_pz(npc.home):
+			continue
+		gs.world.try_step(npc, d)
+
 func _npc_near(p: ServerPlayer, npc_id: int) -> WorldEntities.ServerNpc:
 	var n = gs.world.get_creature(npc_id)
 	if not (n is WorldEntities.ServerNpc) or n.map_id != p.map_id:

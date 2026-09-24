@@ -279,6 +279,7 @@ func tick(p_now_ms: int) -> void:
 	tick_count += 1
 	world.tick_players()
 	monster_ai.tick()
+	npcs.tick()
 	combat.tick()
 	training.tick()
 	stamina.tick(dt)

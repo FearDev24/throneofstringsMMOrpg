@@ -214,6 +214,7 @@ class NpcDefinition:
 	var buys := []                 # item ids bought from players (priced by item.value)
 	var quests := []
 	var talk_range := 3
+	var wander_radius := 2         # tiles an NPC may stroll away from its spawn (0 = stands still)
 	static func from_dict(d: Dictionary) -> NpcDefinition:
 		var o := NpcDefinition.new(); DefUtil.fill(o, d); return o
 
