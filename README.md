@@ -25,6 +25,9 @@ godot --path . -- --client --host=127.0.0.1 --port=7878
 ```
 Dev accounts `admin` and `dev` get admin chat commands in dev mode (`/help`).
 
+**Map editor (PC):** `godot --path . res://editor/map_editor.tscn`, or the **Map Editor** button on the
+login screen. Paint tiles, place portals, spawns, NPCs, decor and roofs, and test in game. See `docs/MAP_EDITOR.md`.
+
 ## Controls
 | Action | Touch | Keyboard (desktop) |
 |---|---|---|
@@ -64,4 +67,4 @@ resources/data/*.json   all content & balance      resources/maps/*.json   maps 
 assets/   art (final art in assets/<category>/, generated placeholders in assets/placeholders/)
 tests/    unit + integration        tools/   dev tools & scripts        docs/   documentation
 ```
-Docs: ARCHITECTURE · NETWORK_PROTOCOL · DATA_FORMATS · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS.
+Docs: ARCHITECTURE · NETWORK_PROTOCOL · DATA_FORMATS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS.

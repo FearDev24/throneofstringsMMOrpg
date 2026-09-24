@@ -41,7 +41,8 @@ Town architecture: `B` battlement (solid, arrows pass), `k` rampart walkway, `H`
 Hollowmere ramparts, gates, fountain, roofs and the sewers map. `tests/unit/test_town.gd` checks that
 ramparts can only be reached by stairs.
 Area types: town, hunt, cave, dungeon, boss. PZ comes from tile flags (`_ + = S`).
-`tools/build_maps.gd` generated the initial maps; editing the JSON directly is fine.
+`tools/build_maps.gd` generated the initial maps; editing the JSON directly is fine. The map editor
+(`docs/MAP_EDITOR.md`) edits these files in place and keeps this exact format.
 
 ## Persistence documents (server data dir)
 `accounts/<account>.json`: name, password {algo, iterations, salt, hash}, created_at, characters.
