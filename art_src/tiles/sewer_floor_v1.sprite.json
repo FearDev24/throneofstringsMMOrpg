@@ -3,33 +3,33 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Sewer walkway variant.",
+  "notes": "Sewer walkway: damp stone slabs, mauve lit rims, charcoal shade, moss in the joints. Variant 1. (tools/art/ground_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_mauve",
     "m": "db_stone",
+    "h": "db_mauve",
     "d": "db_charcoal",
-    "k": "db_night",
-    "g": "db_olive"
+    "j": "db_night",
+    "s": "db_slate"
   },
   "frames": [
     [
-      "hhhhhhhkhhhhhhhk",
-      "mmmmmmmkmmmmmmgk",
-      "mmmmgmmkgmmmmmmk",
-      "mdmmmgmkmmmmgmmk",
-      "kkkkkkkkkkkkkkkk",
-      "hhhkhhhhhhhkhhhh",
-      "dmmkmmmmgmgkgmgm",
-      "mmgkdmmgmmdkmmmm",
-      "mmmkdmmmmmmkmmmm",
-      "kkkkkkkkkkkkkkkk",
-      "hhhhhhhkhhhhhhhk",
-      "mmmgmmmkmgdmmmmk",
-      "mmmmmmmkggmmmmmk",
-      "dmmmmmmkgmmmmmmk",
-      "kkkkkkkkkkkkkkkk",
-      "hhhkhhhhhhhkhhhh"
+      "mhhhhhmjhhhmhmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmsmmj",
+      "mmmmmmsjmmmmmmmj",
+      "mmmmmmsjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj",
+      "hhmhhmmjhhhhhhmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj"
     ]
   ]
 }

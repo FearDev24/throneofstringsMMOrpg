@@ -3,30 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "notes": "Swamp mud: brown, wet umber hollows with an olive sheen, lit clods. Variant 1. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
     "h": "db_tan",
     "m": "db_brown",
-    "d": "db_umber"
+    "d": "db_umber",
+    "p": "db_darkolive"
   },
   "frames": [
     [
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmdm",
       "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmddmmmmmm",
+      "mmmmmmmdddddmmmd",
+      "mmmmmmmmdppmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmmmmmmm",
-      "mmmmmmhmmmmmmmmm",
-      "mmmmmmhdmmmmmmmm",
-      "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmdm",
+      "mmmdmmmmmmmmmmmm",
       "mmmmmhhmmmmmmmmm",
-      "mmmmmmdmmmmddmmm",
-      "mmmmmmmmddddhdmm",
-      "mmmmmmmmdddhdmmm",
-      "mmmmmmmmdmmmmmmm",
+      "mmmmmmdmmmmmmmmm",
+      "mmddmmmmmmmmddmm",
+      "mdddddmmmmmddddm",
+      "mmpppmmmmmmmppmm",
       "mmmmmmmmmmmmmmmm"
     ]
   ]

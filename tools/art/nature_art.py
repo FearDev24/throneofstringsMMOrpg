@@ -268,6 +268,91 @@ def log(seed):
     return g
 
 
+# ---- terrain kit v3 decor (D-039): same rules, base on row 30, lit from the top-left
+def snow_rock(seed):
+    """Boulder for snowfields: the stone body of `boulder` under a snow cap that is thick on
+    the lit top-left and thins toward the shaded right."""
+    g = rock(seed)
+    for x in range(32):
+        top = next((y for y in range(32) if g[y][x] != "."), None)
+        if top is None:
+            continue
+        depth = 4 if x < 14 else (3 if x < 19 else (2 if x < 22 else 1))
+        for y in range(top, min(32, top + depth)):
+            if g[y][x] != ".":
+                g[y][x] = "S" if (y == top and x < 20) or x < 13 else "I"
+        if top + depth < 32 and g[top + depth][x] != "." and x < 21 and h01(x, 1, seed) < 0.3:
+            g[top + depth][x] = "I"                                  # a drip of snow on the face
+    return g
+
+
+def fern(seed):
+    """Forest fern: arched fronds from one crown (they rise, then droop), leaflets along each
+    rib; left fronds lit, right fronds and the undersides in shade."""
+    g = blank(32)
+    for (deg, ln) in ((-62, 9), (-36, 11), (-12, 12), (14, 12), (38, 11), (64, 9)):
+        a = math.radians(deg)
+        base = "H" if deg < -20 else "M"
+        under = "M" if deg < -20 else ("L" if deg < 25 else "D")
+        prev = None
+        for k in range(ln * 4 + 1):
+            t = k / (ln * 4.0)
+            x = 16 + ln * t * math.sin(a) * 1.1
+            y = 30 - ln * t * math.cos(a) + 0.55 * ln * t * t * abs(math.sin(a))
+            xi, yi = int(round(x)), int(round(y))
+            if not (0 <= xi < 32 and 0 <= yi <= 30) or (xi, yi) == prev:
+                continue
+            prev = (xi, yi)
+            g[yi][xi] = base
+            if yi + 1 <= 30 and g[yi + 1][xi] == ".":
+                g[yi + 1][xi] = under                               # the frond's shaded underside
+            if 0.2 < t < 0.9 and k % 4 == 0:                        # leaflets: lit above, shade below
+                for (lx, ly, ch) in ((xi - 1, yi - 1, "H" if deg < 25 else "M"), (xi + 1, yi + 1, "D")):
+                    if 0 <= lx < 32 and 0 <= ly <= 30 and g[ly][lx] == ".":
+                        g[ly][lx] = ch
+    for x in range(15, 18):
+        g[30][x] = "D"                                               # crown in shade
+    return g
+
+
+def stalagmite(seed):
+    """Cave stalagmite: a tall cone and a short one, lit on the left, wet highlight, dark base."""
+    g = blank(32)
+    for (cx, top, half) in ((15, 11, 4.5), (21, 21, 2.5)):
+        for y in range(top, 31):
+            w = half * (y - top + 1) / (31 - top)
+            for x in range(32):
+                side = (x + 0.5 - cx) / max(0.6, w)
+                if abs(side) <= 1.0:
+                    k = "A" if side < -0.45 else ("B" if side < 0.1 else ("C" if side < 0.6 else "K"))
+                    if y >= 29:
+                        k = "C" if side < 0 else "K"
+                    g[y][x] = k
+        for y in range(top + 2, top + 6):                            # wet glint on the lit side
+            x = int(round(cx - half * (y - top + 1) / (31 - top) * 0.5))
+            if g[y][x] in "AB":
+                g[y][x] = "W"
+    for (x, y) in ((11, 29), (12, 30), (18, 30), (24, 30)):          # rubble at the foot
+        g[y][x] = "B" if x < 16 else "K"
+    return g
+
+
+def woodpile(seed):
+    """Stacked firewood: three logs below, two above, cut ends (rings) facing the viewer."""
+    g = blank(32)
+    for (cx, cy) in ((10.5, 27.5), (16, 27.5), (21.5, 27.5), (13.25, 23), (18.75, 23)):
+        for y in range(32):
+            for x in range(32):
+                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+                if d <= 2.9 and y <= 30:
+                    s = (-(x + 0.5 - cx) - (y + 0.5 - cy)) / 2.9
+                    if d > 2.1:
+                        g[y][x] = "t" if s > 0.3 else ("b" if s > -0.4 else "u")     # bark rim
+                    else:
+                        g[y][x] = "c" if d < 0.8 else ("R" if s > -0.2 else "r")     # rings
+    return g
+
+
 LEAF = {"H": "db_lime", "M": "db_green", "L": "db_olive", "D": "db_darkolive",
         "t": "db_tan", "b": "db_brown", "u": "db_umber", "R": "db_crimson"}
 AUTUMN = {"H": "db_yellow", "M": "db_orange", "L": "db_brown", "D": "db_umber",
@@ -285,6 +370,9 @@ FLOWERBUSH = {"H": "db_lime", "M": "db_green", "L": "db_olive", "D": "db_darkoli
 MOSSY = {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_stone", "M": "db_lime", "m": "db_moss"}
 WOODCUT = {"t": "db_tan", "b": "db_brown", "u": "db_umber", "r": "db_brown", "R": "db_tan", "c": "db_peach",
            "M": "db_green", "L": "db_olive"}
+SNOWROCK = {"A": "db_steel", "B": "db_slate", "C": "db_stone", "K": "db_charcoal", "S": "db_white", "I": "db_ice"}
+FERN = {"H": "db_lime", "M": "db_green", "L": "db_olive", "D": "db_darkolive"}
+CAVEROCK = {"A": "db_mauve", "B": "db_slate", "C": "db_stone", "K": "db_charcoal", "W": "db_steel"}
 SHROOM = {"R": "db_crimson", "D": "db_umber", "w": "db_white", "t": "db_peach", "b": "db_tan"}
 
 SPRITES = {
@@ -307,6 +395,10 @@ SPRITES = {
     "rock_small": (rock_small(3), STONE),
     "stump": (stump(1), WOODCUT),
     "log": (log(2), WOODCUT),
+    "snow_rock": (snow_rock(2), SNOWROCK),
+    "fern": (fern(3), FERN),
+    "stalagmite": (stalagmite(4), CAVEROCK),
+    "woodpile": (woodpile(5), WOODCUT),
 }
 
 

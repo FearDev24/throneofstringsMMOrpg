@@ -3,31 +3,33 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Sewer water variant.",
+  "notes": "Sewer channel water: charcoal murk, night depths, olive sheen (bubbles: effects/murk_anim). Variant 1. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_teal",
     "m": "db_charcoal",
-    "l": "db_night"
+    "l": "db_night",
+    "h": "db_olive",
+    "b": "db_bronze",
+    "u": "db_umber"
   },
   "frames": [
     [
-      "mlmlmlmmmmmmmmlm",
-      "mllmhmmmlmmhmmmm",
-      "mmllmmmlmmmmmhmm",
-      "hhhhmmllmmhhhhlm",
-      "mmlmlhmlhlmmmmmm",
-      "mmlmmmlmmmmmmlhm",
-      "lmmmmhlmmmmmmmhm",
-      "mmmmmmmmmmlmlmmm",
-      "lmmlmmlmmlmmlmmm",
-      "mmmmhhhhlllmlmhh",
-      "mlmlmlmmlmmlmmmm",
-      "mhmmmlmmmhmmmhlm",
-      "mlmlmmhmhhmlmmmm",
-      "lhmhmlmllmlmllmm",
-      "mlmmlmmmmmmmmlmm",
-      "hhmmmmmmhhhhmlmm"
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmbbmmmmmmmmhhm",
+      "mmmbummmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmllllmmm",
+      "mmmmmmmmllllmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
     ]
   ]
 }

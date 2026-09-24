@@ -320,7 +320,7 @@ func _build_borders() -> void:
 				var m: int = over[nt]
 				var pos := Vector2(x * TS, y * TS)
 				for piece in _pieces_for(m):
-					draws.append([_border_piece(nt, piece, v, shore and not _is_liquid(nt)), pos])
+					draws.append([_border_piece(nt, piece, v, _foam_of(t) if shore and not _is_liquid(nt) else ""), pos])
 	border_layer.draws = draws
 	border_layer.queue_redraw()
 
@@ -351,10 +351,16 @@ static func _depth(i: int, seed: int) -> int:
 static func _is_liquid(t: Defs.TileDefinition) -> bool:
 	return not t.walkable and t.border > 0
 
-const _FOAM := Color("#cbdbfc")     # db_ice
+const _FOAM := "cbdbfc"      # db_ice: default surf line (open water)
 const _SPRAY := Color("#ffffff")    # db_white
 
-static func _border_piece(t: Defs.TileDefinition, piece: String, v: int, foam := false) -> Texture2D:
+## Shore line colour of a liquid: its `foam` hex (swamp scum, sewer grime) or the white surf.
+static func _foam_of(liquid: Defs.TileDefinition) -> String:
+	return liquid.foam if liquid.foam != "" else _FOAM
+
+## `foam`: "" = no shore line (a cast shadow), else the line colour (hex). Only the default
+## surf gets the broken white spray; murky liquids keep a single calm scum line.
+static func _border_piece(t: Defs.TileDefinition, piece: String, v: int, foam := "") -> Texture2D:
 	var key := "%s|%s|%d|%s" % [t.id, piece, v, foam]
 	if _border_tex.has(key):
 		return _border_tex[key]
@@ -395,14 +401,15 @@ static func _border_piece(t: Defs.TileDefinition, piece: String, v: int, foam :=
 				# outside the edge: a cast shadow toward the bottom-right, or foam on water
 				var from_tl := _in(mask, x, y - 1) or _in(mask, x - 1, y)
 				var from_br := _in(mask, x, y + 1) or _in(mask, x + 1, y)
-				if foam and (from_tl or from_br):
-					img.set_pixel(x, y, Color(_FOAM, 0.85))
-				elif foam and (_in(mask, x, y - 2) or _in(mask, x - 2, y) or _in(mask, x, y + 2) or _in(mask, x + 2, y)):
+				var surf := foam == _FOAM
+				if foam != "" and (from_tl or from_br):
+					img.set_pixel(x, y, Color(Color(foam), 0.85 if surf else 0.7))
+				elif surf and (_in(mask, x, y - 2) or _in(mask, x - 2, y) or _in(mask, x, y + 2) or _in(mask, x + 2, y)):
 					if (x * 7 + y * 3 + v) % 3 == 0:
 						img.set_pixel(x, y, Color(_SPRAY, 0.35))   # broken outer spray line
-				elif not foam and not liquid and from_tl:
+				elif foam == "" and not liquid and from_tl:
 					img.set_pixel(x, y, Color(0, 0, 0, 0.28))
-				elif not foam and (from_br or from_tl):
+				elif foam == "" and (from_br or from_tl):
 					img.set_pixel(x, y, Color(0, 0, 0, 0.12))
 	var tex := ImageTexture.create_from_image(img)
 	_border_tex[key] = tex

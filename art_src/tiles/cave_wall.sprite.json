@@ -6,29 +6,29 @@
   "notes": "Cave wall seen from above: clumped rock facets lit top-left. Front: cave_wall_face. (tools/art/ground_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_slate",
-    "m": "db_stone",
-    "d": "db_plum",
-    "k": "db_charcoal"
+    "h": "db_stone",
+    "m": "db_charcoal",
+    "d": "db_night",
+    "k": "db_night"
   },
   "frames": [
     [
-      "mmddkdmmmmmdkhmm",
-      "mdddkmmmddddkmmm",
-      "ddddkdddddddkdmm",
-      "ddddkkkkkkkkkddd",
-      "kkkkhhhmmdddkkkk",
-      "hdkkkhmmmmmdkhhh",
-      "mdkkkdmmmmddkhhm",
-      "mdkkdkdmmdddkhhm",
-      "mdkmdkkkddddkhmm",
-      "dkdmkkkkkkkkhmmm",
-      "kkddkkkkkkkkdmmd",
-      "kkdkkkkkkkkkdddk",
-      "kkkkkkkkkkkkkkkk",
-      "hdkkkkkkkkddkhhh",
-      "mmdkkkkkdmmdkhhm",
-      "mmddkkdmmmmdkhhm"
+      "mmmmkmmmmmmmkmmm",
+      "mmmmkmmmmmmmkmmm",
+      "mmmmkddmmmmdkmmm",
+      "mmmdkkkkkkkkkdmm",
+      "kkkkhhhmmmddkkkk",
+      "mmmkhhmmmmmmkhhh",
+      "mmmdkmmmmmmmkhhm",
+      "mmmdkkdmmmmdkhmm",
+      "mmmkhkkkdmmdkhmm",
+      "mmdkmmmdkkkkhmmm",
+      "mmkmmmmmdkkkdmmm",
+      "mdkmmmmmmdkkddmm",
+      "kkkmmmmmdkkkkkkk",
+      "mmkkmmkkkdddkhhh",
+      "mmmkkkkhmmmmkhhm",
+      "mmmmkhhmmmmmkhmm"
     ]
   ]
 }

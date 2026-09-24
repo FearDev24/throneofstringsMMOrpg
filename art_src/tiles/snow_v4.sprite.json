@@ -3,10 +3,9 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "notes": "Snow: ice-blue field, sunlit swells and wind drifts (white crest, steel lee). Variant 4. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
-    "w": "db_cyan",
     "h": "db_white",
     "m": "db_ice",
     "l": "db_steel"
@@ -15,19 +14,19 @@
     [
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmhwhhmmhhhhhmmm",
-      "mmhhhhhhhhhllmmm",
-      "mmhwhhhhhhlmmmmm",
-      "mhhhhwhhhhmmmmmm",
-      "mhhhhwlhhhmmmmmm",
-      "mmllllmhhhhmmmmm",
-      "mmmmmmhhhhhmmmmm",
-      "mmmmmmhhhhhmmmmm",
+      "mmmmmhhhhhmmmmmm",
       "mmmmhhhhhhlmmmmm",
-      "mmmhhhhhwhmmmmmm",
-      "mmhhhhhhhhmmmmmm",
-      "mmmhwhhhwhmmmmmm",
-      "mmmmlhhhllmmmmmm",
+      "mmmmmmmlllmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmlm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmhhhmmmmmmmmmm",
+      "mmhhhhhlmmmmmmmm",
+      "mmmmlllhhhmmmmmm",
+      "mmmmhhhhhhlmmmmm",
+      "mmmmmmmlllmmmmmm",
       "mmmmmmmmmmmmmmmm"
     ]
   ]

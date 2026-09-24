@@ -1,0 +1,38 @@
+{
+  "id": "swamp_water_v7",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Swamp water: still charcoal murk, night depths, faint teal sheen (bubbles: effects/murk_anim). Variant 7. (tools/art/biome_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_charcoal",
+    "l": "db_night",
+    "h": "db_teal",
+    "G": "db_green",
+    "g": "db_olive",
+    "d": "db_darkolive",
+    "k": "db_pink",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mhhhmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmlllmmmmmmm",
+      "mmmmllllmmmmmmmm",
+      "mmmmmmmmmmhhhmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmGGmmmmmmmmm",
+      "mmmmGkwGmmmmmmmm",
+      "mmmlgggdmmmmmmmm",
+      "mllllddmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

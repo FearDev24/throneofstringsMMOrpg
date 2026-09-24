@@ -1,0 +1,34 @@
+{
+  "id": "mud_v5",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Swamp mud: brown, wet umber hollows with an olive sheen, lit clods. Variant 5. (tools/art/biome_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_tan",
+    "m": "db_brown",
+    "d": "db_umber",
+    "p": "db_darkolive"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmdmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmhhmmm",
+      "mmmmmmmmmmmmdmmm",
+      "mmmmmmmmmmmmmmdm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmddmmmmddmmmm",
+      "mmmddddmmddpmmmm",
+      "mdmmppmmdddmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmhhmmmmmmmmmmmm",
+      "mmmdmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

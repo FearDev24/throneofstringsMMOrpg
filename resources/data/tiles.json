@@ -29,7 +29,7 @@
     {"id": "fountain_base", "symbol": "o", "walkable": false, "pz": true, "blocks_projectile": false, "color": "8c8c84", "art": "grass", "border": 30},
     {"id": "sewer_grate", "symbol": "g", "walkable": true, "pz": true, "blocks_projectile": false, "color": "3a3a3a"},
     {"id": "sewer_floor", "symbol": "u", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4e4a42", "border": 10},
-    {"id": "sewer_water", "symbol": "v", "walkable": false, "pz": false, "blocks_projectile": false, "color": "3e5236", "border": 1},
+    {"id": "sewer_water", "symbol": "v", "walkable": false, "pz": false, "blocks_projectile": false, "color": "3e5236", "border": 1, "floor_anim": "murk_anim", "foam": "524b24"},
     {"id": "ladder", "symbol": "L", "walkable": true, "pz": true, "blocks_projectile": false, "color": "8f563b"},
     {"id": "bush", "symbol": "%", "walkable": false, "pz": false, "blocks_projectile": false, "color": "3a6a30", "ground": "grass", "decor": ["bush", "bush_2", "bush_flower", "bush"]},
     {"id": "tree_autumn", "symbol": "Y", "walkable": false, "pz": false, "blocks_projectile": true, "color": "a0602a", "ground": "grass", "decor": ["tree_autumn"]},
@@ -40,7 +40,7 @@
     {"id": "snow", "symbol": "n", "walkable": true, "pz": false, "blocks_projectile": false, "color": "dfe8f8", "border": 35},
     {"id": "ice", "symbol": "i", "walkable": true, "pz": false, "blocks_projectile": false, "color": "8ad8ec", "border": 3},
     {"id": "mud", "symbol": "m", "walkable": true, "pz": false, "blocks_projectile": false, "color": "6e4630", "border": 22},
-    {"id": "swamp_water", "symbol": "w", "walkable": false, "pz": false, "blocks_projectile": false, "color": "2a3430", "border": 1},
+    {"id": "swamp_water", "symbol": "w", "walkable": false, "pz": false, "blocks_projectile": false, "color": "2a3430", "border": 1, "floor_anim": "murk_anim", "foam": "8f974a"},
     {"id": "leaf_litter", "symbol": "e", "walkable": true, "pz": false, "blocks_projectile": false, "color": "55602c", "border": 28},
     {"id": "palm", "symbol": "P", "walkable": false, "pz": false, "blocks_projectile": true, "color": "5a8a30", "ground": "sand", "decor": ["palm"]},
     {"id": "dead_tree", "symbol": "X", "walkable": false, "pz": false, "blocks_projectile": true, "color": "6a6a6a", "ground": "auto", "decor": ["dead_tree"]},
@@ -58,6 +58,10 @@
     {"id": "fence", "symbol": "F", "walkable": false, "pz": false, "blocks_projectile": false, "color": "d9a066", "ground": "auto", "decor": ["fence"]},
     {"id": "lamppost", "symbol": "I", "walkable": false, "pz": false, "blocks_projectile": false, "color": "323c39", "ground": "auto", "decor": ["lamppost"]},
     {"id": "signpost", "symbol": "J", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["signpost"]},
-    {"id": "well", "symbol": "G", "walkable": false, "pz": false, "blocks_projectile": true, "color": "696a6a", "ground": "auto", "decor": ["well"]}
+    {"id": "well", "symbol": "G", "walkable": false, "pz": false, "blocks_projectile": true, "color": "696a6a", "ground": "auto", "decor": ["well"]},
+    {"id": "snow_rock", "symbol": "A", "walkable": false, "pz": false, "blocks_projectile": true, "color": "9badb7", "ground": "snow", "decor": ["snow_rock"]},
+    {"id": "fern", "symbol": "E", "walkable": false, "pz": false, "blocks_projectile": false, "color": "6abe30", "ground": "auto", "decor": ["fern"]},
+    {"id": "stalagmite", "symbol": "K", "walkable": false, "pz": false, "blocks_projectile": true, "color": "696a6a", "ground": "auto", "decor": ["stalagmite"]},
+    {"id": "woodpile", "symbol": "h", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["woodpile"]}
   ]
 }

@@ -3,32 +3,33 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "notes": "Leaf litter: olive forest floor, darker hollows, fallen leaves lit top-left. Variant 1. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
     "m": "db_olive",
     "d": "db_darkolive",
     "o": "db_orange",
     "r": "db_brown",
-    "y": "db_moss"
+    "y": "db_moss",
+    "t": "db_tan"
   },
   "frames": [
     [
       "mmmmmmmmmmmmmmmm",
-      "mmommmmmmmmmmmmm",
-      "mormmmrmmmmmmmmm",
-      "mmmmmmrdmmymmmmm",
-      "mmmmmmmmmmydmmmm",
+      "mmtmmmmmmmmmmmmm",
+      "mormmmmmmmmmmmym",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmommmmmmmm",
-      "mmmmmmormmmmymmm",
-      "mmmmmmmmmmmmydmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmrmmmmmmdmmm",
-      "mmmmmrdmdmmdddmm",
-      "mmmmmmmmdddoodmm",
-      "mmmmmmmmddddrmmm",
-      "mmmmmmmmddmmmmmm",
+      "mmmmmmmmmmmmmmmy",
+      "mmmmmmmtmmmmmmmm",
+      "mmmmmmormmmmmmmm",
+      "mmmmmmmmmmmmmmym",
+      "mmmymmmmmmmmmmmm",
+      "mmmmmtymmmmmmmmm",
+      "mmmmmyrmmmmmmmmm",
+      "mmddmmmmmmtoddmm",
+      "mdddddmmmmoorddm",
+      "mmdddmmmmmmmddmm",
       "mmmmmmmmmmmmmmmm"
     ]
   ]

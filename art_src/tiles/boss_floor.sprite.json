@@ -3,31 +3,33 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Boss floor: umber slabs, plum joints, crimson glowing cracks, a bone fragment.",
+  "notes": "Boss lair flagstones: umber slabs, brown lit rims, plum shade, night joints; rare glowing fissures and bones. (tools/art/ground_art.py)",
   "palette": {
-    "r": "db_umber",
-    "p": "db_plum",
+    ".": "transparent",
+    "m": "db_umber",
     "h": "db_brown",
-    "g": "db_crimson"
+    "d": "db_plum",
+    "j": "db_night",
+    "s": "db_umber"
   },
   "frames": [
     [
-      "hhhhhhhphhhhhhhp",
-      "hrrrrrrphrrrrrrp",
-      "hrrrrrrphrgrrrrp",
-      "hrrgrrrphrrrrrrp",
-      "hrrrggrphrrrrrrp",
-      "hrrrrrrphrrrrrrp",
-      "hrrrrrrphrrrrrrp",
-      "pppppppppppppppp",
-      "hhhhhhhphhhhhhhp",
-      "hrrrrrrphrrrrrrp",
-      "hrrrrrrphrrgrrrp",
-      "hrrrrrrphrrrgrrp",
-      "hrrrrrrphrrrgrrp",
-      "hrrrrrrphrrrrrrp",
-      "hrrrrrrphrrrrrrp",
-      "pppppppppppppppp"
+      "mhhhhhmjhhmhhhmj",
+      "mmmsmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmsmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj",
+      "hhmhhhmjhhmhhmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmsmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj"
     ]
   ]
 }

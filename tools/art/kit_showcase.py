@@ -87,6 +87,16 @@ for dx in range(-4, 5):
     g[CY + 3][CX + dx] = "F"
 g[CY - 2][CX - 4] = "I"; g[CY - 2][CX + 4] = "I"
 
+# terrain kit v3 (D-039): snow-capped rocks instead of grass boulders on the snowfield, ferns
+# on the forest floor, and firewood mirrored on both sides of the camp well.
+for y in range(H):
+    for x in range(W):
+        if g[y][x] == "O" and sum(g[y + dy][x + dx] in "nNiA" for dx in (-1, 0, 1) for dy in (-1, 0, 1)) >= 4:
+            g[y][x] = "A"
+scatter("A", "n", 0.01, 26)                          # a few more on the snow
+scatter("E", "e", 0.03, 25)                          # ferns in the forest
+g[CY][CX - 4] = "h"; g[CY][CX + 4] = "h"
+
 # map border: trees
 for x in range(W):
     g[0][x] = g[H - 1][x] = "T"

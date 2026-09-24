@@ -3,32 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Biome kit ground tile (tools/art/biome_art.py).",
+  "notes": "Ice: calm cyan sheet, sky-blue depths, frost and a rare glint. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
     "w": "db_white",
     "h": "db_ice",
     "m": "db_cyan",
-    "l": "db_sky",
-    "d": "db_navy"
+    "l": "db_sky"
   },
   "frames": [
     [
-      "mmmmmmwmmmmmmmmm",
-      "mmmmmwmmmmmmmmmm",
-      "mmmmwmmllmmmmmmm",
-      "mmmmlllllmmmhhmm",
-      "mmmdlllmmmmmhhhm",
-      "mmddlllllwmmmmmm",
-      "mmmmddmlwmmmmmmm",
-      "mmmmmmdwwllmmllm",
-      "mmmmmmmwmlllmllm",
-      "mmmmmmwmlllmmmmm",
-      "mmmmmmmmllmmmmmm",
-      "mmmmmmmlllmmmmmm",
-      "mmmmmmllllmmmmmm",
-      "mmmmmmmllmmmmmmm",
       "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmlllmmmmmmm",
+      "mmmmllllmwmmmmmm",
+      "mmmmmmmmwmmmmmmm",
+      "mmmmmmmhmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmhhhhmmmmmmmm",
+      "mmmhhhhmmmmmmmmm",
       "mmmmmmmmmmmmmmmm"
     ]
   ]

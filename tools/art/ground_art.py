@@ -325,7 +325,7 @@ def cave_top(seed):
     """Rock mass seen from above: clumped facets lit top-left on dark cracks (same idea as
     the rock cliff, cave colours)."""
     pts = [(0.5, 0.5), (8.5, 0.5), (0.5, 8.5)]
-    for i in range(4):
+    for i in range(2):
         pts.append((3 + h01(i, 1, seed) * 10, 3 + h01(i, 2, seed) * 10))
     g = grid("m")
     for y in range(N):
@@ -337,10 +337,10 @@ def cave_top(seed):
                 g[y][x] = "k"
                 continue
             _, dx, dy = wrap_d(x + 0.5, y + 0.5, *pts[i1])
-            v = (-dx - dy) / 6.0 + (h01(x, y, seed + 9) - 0.5) * 0.3
-            g[y][x] = "h" if v > 0.5 else ("m" if v > -0.25 else "d")
-            if d2 - d1 < 1.8 and g[y][x] == "m":
-                g[y][x] = "d"
+            v = (-dx - dy) / 6.0 + (h01(x // 2, y // 2, seed + 9) - 0.5) * 0.12
+            g[y][x] = "h" if v > 0.5 else "m"
+            if d2 - d1 < 1.6 and g[y][x] == "m" and (dx > 0 or dy > 0):
+                g[y][x] = "d"                                           # shaded bottom-right rim only
     return g
 
 
@@ -375,6 +375,10 @@ def cave_face(seed):
 
 CAVEWALL_PAL = {"h": "db_slate", "m": "db_stone", "d": "db_plum", "k": "db_charcoal", "n": "db_night",
                 "g": "db_olive", "G": "db_teal"}
+
+
+# the rock mass reads darker than the stone floor, so walls and floor never blur together
+CAVETOP_PAL = {"h": "db_stone", "m": "db_charcoal", "d": "db_night", "k": "db_night"}
 
 
 def cave_face_moss(seed):
@@ -431,16 +435,30 @@ def dungeon_floor(seed, layout, detail=None):
         scatter(g, seed + 49, [["w..w", ".ww.", "w..w"], ["ww.", ".wd"]], 1, over="ms")
     elif detail == "stain":
         scatter(g, seed + 51, [[".uu.", "uuuu", ".uu."], ["uu.", "uuu"]], 1, over="ms")
+    elif detail == "ember":                               # a glowing fissure: dark wall, hot core
+        x, y = 3 + int(h01(1, 3, seed) * 6), 3 + int(h01(2, 3, seed) * 5)
+        for k in range(7):
+            if 1 <= x < N - 1 and 1 <= y < N - 2 and g[y][x] in "msd":
+                g[y][x] = "k"
+                if g[y + 1][x] in "msd":
+                    g[y + 1][x] = "r"
+            x += 1
+            y += 1 if h01(k, 6, seed) < 0.45 else 0
     return g
 
 
+BOSS_PAL = {"m": "db_umber", "h": "db_brown", "d": "db_plum", "j": "db_night", "s": "db_umber",
+            "k": "db_night", "g": "db_darkolive", "w": "db_steel", "u": "db_plum", "r": "db_crimson"}
+SEWER_PAL = {"m": "db_stone", "h": "db_mauve", "d": "db_charcoal", "j": "db_night", "s": "db_slate",
+             "k": "db_night", "g": "db_olive", "w": "db_steel", "u": "db_darkolive"}
 DUNGEON_PAL = {"m": "db_mauve", "h": "db_steel", "d": "db_slate", "j": "db_stone", "s": "db_slate",
                "k": "db_charcoal", "g": "db_olive", "w": "db_ice", "u": "db_plum"}
 
 
 # ------------------------------------------------------------------ dungeon wall (top + face)
-def dungeon_top(seed):
-    """Wall seen from above: dark capstones with a lit top-left edge."""
+def dungeon_top(seed, detail=None):
+    """Wall seen from above: dark capstones with a lit top-left edge, a shaded bottom-right
+    rim (no speckle: the stone reads calm next to the flagstone floor)."""
     g = grid("b")
     for by, (y0, y1) in enumerate(((0, 7), (8, 15))):
         off = 0 if by == 0 else 4
@@ -453,8 +471,20 @@ def dungeon_top(seed):
                     g[y][x] = "h"
                 elif y == y1 - 1 or lx == 6:
                     g[y][x] = "p"
-                elif h01(x, y, seed) < 0.1:
-                    g[y][x] = "p"
+    if detail == "moss":
+        for y in range(N):
+            for x in range(N):
+                if g[y][x] == "n" and fbm(x, y, seed, 909) > 0.58:
+                    g[y][x] = "g"
+    elif detail == "crack":
+        x, y = 3 + int(h01(1, 4, seed) * 3), 2
+        for k in range(5):
+            if g[y][x] in "bp":
+                g[y][x] = "n"
+                if g[y + 1][x] in "bp":
+                    g[y + 1][x] = "h"
+            x += 1
+            y += 1 if h01(k, 7, seed) < 0.6 else 0
     return g
 
 
@@ -579,12 +609,17 @@ def build():
                   {**grass_pal, "c": "db_peach"},
                   "Grass: olive field, tufts lit on the left (green tips, moss blades, dark roots).")
     out += family("grass_dark", [grass(5, dark=True), grass(19, dark=True), grass(31, dark=True),
-                                 grass(43, dark=True, detail="clover")], grass_pal,
+                                 grass(43, dark=True, detail="clover"), grass(57, dark=True), grass(71, dark=True),
+                                 grass(87, dark=True, detail="mushroom"), grass(91, dark=True)], {**grass_pal, "c": "db_peach"},
                   "Dark grass: same field, denser shade, fewer tufts.")
     out += family("flowers", [grass(7, flowers=[("P", "y")], tufts=(2, 4)),
                               grass(21, flowers=[("w", "y")], tufts=(2, 4)),
                               grass(33, flowers=[("P", "y"), ("k", "w")], tufts=(2, 4)),
-                              grass(45, flowers=[("y", "o_"), ("P", "y")], tufts=(2, 4))], grass_pal,
+                              grass(45, flowers=[("y", "o_"), ("P", "y")], tufts=(2, 4)),
+                              grass(59, flowers=[("s", "w"), ("w", "y")], tufts=(2, 4)),
+                              grass(73, flowers=[("w", "y"), ("k", "w")], tufts=(2, 4)),
+                              grass(89, flowers=[("P", "y"), ("y", "o_")], tufts=(2, 4)),
+                              grass(95, flowers=[("k", "w"), ("s", "w")], tufts=(2, 4))], grass_pal,
                   "Flower meadow: grass with small lit flowers (rose, white, pink, yellow).")
     out += family("dirt", [dirt(3), dirt(17), dirt(29), dirt(41), dirt(53),
                            dirt(67, detail="stones"), dirt(79, detail="crack"), dirt(83, detail="tuft")], DIRT_PAL,
@@ -604,18 +639,27 @@ def build():
                                     dungeon_floor(41, 3), dungeon_floor(53, 5), dungeon_floor(67, 0, "crack"),
                                     dungeon_floor(79, 3, "moss"), dungeon_floor(83, 0, "chip")], DUNGEON_PAL,
                   "Dungeon flagstones: mauve slabs with lit top-left rims, shaded bottom-right, stone joints.")
+    out += family("boss_floor", [dungeon_floor(5, 0), dungeon_floor(19, 3), dungeon_floor(31, 1),
+                                 dungeon_floor(43, 5), dungeon_floor(57, 0, "ember"), dungeon_floor(71, 3),
+                                 dungeon_floor(85, 2, "ember"), dungeon_floor(97, 0, "chip")], BOSS_PAL,
+                  "Boss lair flagstones: umber slabs, brown lit rims, plum shade, night joints; rare glowing fissures and bones.")
+    out += family("sewer_floor", [dungeon_floor(7, 3), dungeon_floor(21, 0), dungeon_floor(35, 1, "moss"),
+                                  dungeon_floor(47, 3, "stain"), dungeon_floor(61, 0), dungeon_floor(75, 3, "moss")],
+                  SEWER_PAL, "Sewer walkway: damp stone slabs, mauve lit rims, charcoal shade, moss in the joints.")
     out += family("water", [water(3), water(17), water(29, crests=2), water(41, crests=0)], WATER_PAL,
                   "Shallow water: navy with indigo depths, blue shallows, a lit crest (moving crests: effects/water_anim).")
     out += family("water_deep", [water(5, deep=True), water(19, deep=True), water(31, deep=True, crests=0)],
                   WATER_PAL, "Deep water: indigo with night depths and faint navy swells.")
     for sid, sd in (("cave_wall", 7), ("cave_wall_v1", 15), ("cave_wall_v2", 27)):
-        out.append(tile(sid, cave_top(sd), CAVEWALL_PAL,
+        out.append(tile(sid, cave_top(sd), CAVETOP_PAL,
                         "Cave wall seen from above: clumped rock facets lit top-left. Front: cave_wall_face. (tools/art/ground_art.py)"))
     for i, (sid, g) in enumerate((("cave_wall_face", cave_face(2)), ("cave_wall_face_v1", cave_face(9)),
                                   ("cave_wall_face_v2", cave_face_moss(13)))):
         out.append(tile(sid, g, CAVEWALL_PAL, "Cave wall front: lit rocky lip, strata, fissures, shaded base. (tools/art/ground_art.py)"))
-    out.append(tile("dungeon_wall", dungeon_top(4), DWALL_PAL,
-                    "Dungeon wall seen from above: dark capstones, lit top-left edges. Front: dungeon_wall_face. (tools/art/ground_art.py)"))
+    for sid, g in (("dungeon_wall", dungeon_top(4)), ("dungeon_wall_v1", dungeon_top(9, "moss")),
+                   ("dungeon_wall_v2", dungeon_top(13, "crack"))):
+        out.append(tile(sid, g, DWALL_PAL,
+                        "Dungeon wall seen from above: dark capstones, lit top-left edges. Front: dungeon_wall_face. (tools/art/ground_art.py)"))
     for sid, g in (("dungeon_wall_face", dungeon_face(1)), ("dungeon_wall_face_v1", dungeon_face(6, "crack")),
                    ("dungeon_wall_face_v2", dungeon_face(11, "moss"))):
         out.append(tile(sid, g, DWALL_PAL, "Dungeon wall front: purple coping, indigo brick courses, night mortar. (tools/art/ground_art.py)"))
