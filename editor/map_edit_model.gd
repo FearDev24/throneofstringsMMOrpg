@@ -488,6 +488,12 @@ func commit() -> void:
 	_redo.clear()
 	dirty = true
 
+## Forgets the history (a freshly created document starts with nothing to undo).
+func clear_history() -> void:
+	_cur = null
+	_undo.clear()
+	_redo.clear()
+
 func in_action() -> bool: return _cur != null
 func can_undo() -> bool: return not _undo.is_empty()
 func can_redo() -> bool: return not _redo.is_empty()
