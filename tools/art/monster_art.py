@@ -1002,6 +1002,108 @@ sprite("hoarfrost_wyrm", WYRM, sheet({p: hoarfrost_wyrm(p) for p in ORDER}),
        "the nostrils; attack: the head rears with jaws open.", size=32)
 
 
+# ---------------------------------------------------------------- sandcoil (desert, medium)
+COIL = {"p": "db_peach", "t": "db_tan", "T": "db_brown", "U": "db_umber", "P": "db_plum",
+        "y": "db_yellow", "r": "db_rose", "K": "db_charcoal", "k": "outline", "b": "db_bronze"}
+
+
+def sandcoil(pose):
+    base = [
+        "................",
+        "................",
+        "..........ttt...",
+        ".........ptttTT.",
+        ".........pttyKTT",
+        "..........TUUUU.",
+        ".........ptT....",
+        "........ptT.....",
+        "........ptU.....",
+        "...pptttttTU....",
+        "..pttUtttUtTU...",
+        "..UUUUUUUUUUUU..",
+        ".pptttUttttUtTU.",
+        ".ttUttttUttttTU.",
+        "..TTTTTTTTTTTU..",
+        "................",
+    ]
+    c = Cv.of(base)
+    c.stamp(10, 2, ["bb"])                               # bronze brow scales
+    # slither: the coils slide under the still head (rows 9-14)
+    sh = {"idle": 0, "idle_b": 0, "walk_a": -1, "walk_b": 1, "pass_a": 0, "pass_b": 0, "attack": 0}[pose]
+    if sh:
+        c.move(12, 15, 0, 16, sh, 0)
+        c.move(9, 11, 0, 16, -sh, 0)
+        c.stamp(8, 8, ["ptU"])                           # keep the neck joined to the coil
+    if pose in ("pass_a", "pass_b"):
+        c.recolor("U", "t", keep=lambda x, y: y in (10, 12, 13))
+        c.recolor("t", "U", keep=lambda x, y: (y in (12, 13) and x % 4 == (1 if pose == "pass_a" else 3))
+                  or (y == 10 and x % 4 == 2))           # the bands ripple along the coil
+    if pose == "idle_b":
+        c.stamp(14, 5, ["r", ".r"])                      # the tongue flicks
+    if pose == "attack":
+        c.move(2, 9, 8, 16, 1, 1)                        # head strikes forward and down
+        c.stamp(8, 8, ["ptT"])
+        c.stamp(9, 7, ["pt"])
+        c.stamp(12, 6, ["KKK", ".r."])                   # jaws open
+    return c.rows()
+
+
+sprite("sandcoil", COIL, sheet({p: sandcoil(p) for p in ORDER}),
+       "Sandcoil (desert, medium): a coiled sand serpent, peach and tan lit from the top-left sinking to "
+       "brown and umber, dark umber bands, a raised neck with a pale throat, a wedge head with bronze brow "
+       "scales and a yellow slit eye. Walk: the coils slide; idle: the tongue flicks; attack: the head "
+       "strikes forward with jaws open.")
+
+# ---------------------------------------------------------------- scorchback (desert, hard)
+SCORCH = {"o": "db_orange", "t": "db_tan", "T": "db_brown", "U": "db_umber", "P": "db_plum",
+          "y": "db_yellow", "Y": "db_tan", "c": "db_crimson", "K": "db_charcoal", "k": "outline",
+          "w": "db_white", "B": "db_bronze"}
+
+
+def scorchback(pose):
+    c = Cv(16)
+    legs = {
+        "idle": ["...TU....TU.....", "..UUK...UUK....."],
+        "idle_b": ["...TU....TU.....", "..UUK...UUK....."],
+        "walk_a": ["..TU......TU....", ".UUK......UUK..."],
+        "walk_b": ["....TU..TU......", "...UUK.UUK......"],
+        "pass_a": ["...TU...TU......", "..UUK..UUK......"],
+        "pass_b": ["....TU...TU.....", "...UUK..UUK....."],
+        "attack": ["..TU.....TU.....", ".UUK.....UUK...."],
+    }[pose]
+    c.stamp(0, 13, legs)
+    c.poly([(0.6, 12.4), (3.5, 9.8), (4.2, 12.2)], "T")   # tail dragging behind
+    c.line(1, 12, 3, 11, "U")
+    c.ell(6.8, 10.2, 4.8, 2.9, "BTUP")                 # heavy low body
+    c.stamp(4, 12, ["YYYYYY"])                           # pale belly
+    c.ell(12.9, 8.9, 2.7, 2.0, "tBTU")                 # blunt head, turned to the light
+    c.line(10, 8, 10, 11, "U")                           # neck fold between head and body
+    c.stamp(12, 10, ["UUUP"])                            # jaw line
+    c.px(13, 8, "y")
+    c.px(14, 8, "K")                                     # ember eye
+    c.px(15, 9, "U")                                     # nostril at the snout tip
+    ridge = [(4, 7), (6, 6), (8, 6), (10, 7)]
+    for i, (x, y) in enumerate(ridge):                   # glowing spine plates
+        c.px(x, y, "y" if i % 2 == 0 else "o")
+        c.px(x, y + 1, "o")
+        c.px(x + 1, y + 1, "c")
+    if pose == "idle_b":
+        for i, (x, y) in enumerate(ridge):               # the plates pulse with heat
+            c.px(x, y, "o" if i % 2 == 0 else "y")
+    if pose == "attack":
+        c.move(6, 13, 10, 16, 1, 0, smear=True)          # head snaps forward
+        c.stamp(13, 10, ["cc", ".y"])                    # a lick of flame in the open maw
+        c.px(15, 9, "y")
+    return c.rows()
+
+
+sprite("scorchback", SCORCH, sheet({p: scorchback(p) for p in ORDER}),
+       "Scorchback (desert, hard): a heavy low lizard, orange and tan lit from the top-left sinking to "
+       "brown and umber, a pale peach belly, a row of glowing yellow-orange spine plates with crimson "
+       "roots, a blunt head with an ember eye, a dragging tail. Idle: the plates pulse; attack: the head "
+       "snaps forward with a lick of flame.")
+
+
 # ================================================================ corpses (one per monster)
 # Each monster leaves its own body (you can tell what died), lying on the ground in its
 # palette over a small dark pool. Category "effects": corpse_<monster>.
@@ -1136,6 +1238,28 @@ corpse("stonejaw", STONE, [
     "...rRRRRRRRRr...",
     "................",
 ], "Dead stonejaw: a row of cracked rock plates, mandibles open.")
+
+corpse("sandcoil", COIL, [
+    "................",
+    "..........ttT...",
+    "...pptttttUyKT..",
+    "..pttUtttUtTTUK.",
+    ".ttUttttUttTU.r.",
+    "..TTTTrRRRTTU...",
+    "...rRRRRRRRr....",
+    "................",
+], "Dead sandcoil: the serpent stretched out limp, head on the sand, tongue hanging out.")
+
+corpse("scorchback", SCORCH, [
+    "................",
+    "...U..U.........",
+    "..UUK.UUK.......",
+    "..YYYYYYYYtTT...",
+    ".TBBTTTTTTTyKU..",
+    "UTTUUcUcUcUUUP..",
+    "...rRRRRRRRRr...",
+    "................",
+], "Dead scorchback on its back, legs up, its spine plates gone dark.")
 
 corpse("ashen_ghoul", GHOUL, [
     "................",

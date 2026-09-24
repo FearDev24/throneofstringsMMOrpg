@@ -76,6 +76,8 @@
     {"id": "frost_essence", "name": "Frost Essence", "rarity": "uncommon", "fx": "frost", "type": "loot", "stackable": true, "value": 28},
     {"id": "grave_dust", "name": "Grave Dust", "rarity": "uncommon", "type": "loot", "stackable": true, "value": 32},
     {"id": "wyrm_scale", "name": "Wyrm Scale", "rarity": "rare", "fx": "frost", "type": "loot", "stackable": true, "value": 260},
-    {"id": "mire_pearl", "name": "Mire Pearl", "rarity": "epic", "fx": "arcane", "type": "loot", "value": 700}
+    {"id": "mire_pearl", "name": "Mire Pearl", "rarity": "epic", "fx": "arcane", "type": "loot", "value": 700},
+    {"id": "coil_venom", "name": "Coil Venom", "rarity": "uncommon", "fx": "venom", "type": "loot", "stackable": true, "value": 26},
+    {"id": "ember_scale", "name": "Ember Scale", "rarity": "rare", "fx": "embers", "type": "loot", "stackable": true, "value": 120}
   ]
 }

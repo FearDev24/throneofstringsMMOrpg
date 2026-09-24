@@ -107,7 +107,8 @@ func test_numbers_follow_the_curve() -> void:
 ## die into a named corpse and count in the bestiary.
 func test_new_creatures_fight_and_die_in_the_real_server() -> void:
 	for id in ["gloomwing", "mire_toad", "thornling", "shellback_beetle", "rimewisp", "bog_lurker",
-			"stonejaw", "ashen_ghoul", "glacier_brute", "hollow_wraith", "mire_matriarch", "hoarfrost_wyrm"]:
+			"stonejaw", "ashen_ghoul", "glacier_brute", "hollow_wraith", "mire_matriarch", "hoarfrost_wyrm",
+			"sandcoil", "scorchback"]:
 		var tw := TestWorld.make()
 		tw.clear_monsters("greenwood")
 		var p := tw.spawn_player("Hunter", "mage", "greenwood", Vector2i(61, 9), 40)
@@ -129,3 +130,19 @@ func test_new_creatures_fight_and_die_in_the_real_server() -> void:
 
 func assert_le_dist(m: ServerMonster, p: ServerPlayer, r: int, id: String) -> void:
 	assert_true(GridUtil.dist(m.pos, p.pos) <= r + 1, "%s closed in to attack (dist %d)" % [id, GridUtil.dist(m.pos, p.pos)])
+
+## Every biome has a hunting ground with its own creatures (forest, swamp, cave, snow, desert, dungeon).
+func test_every_biome_has_its_creatures() -> void:
+	var biomes := {"greenwood": ["thornling"], "frostfen_reach": ["mire_toad", "bog_lurker", "mire_matriarch",
+			"rimewisp", "glacier_brute", "hoarfrost_wyrm"], "mossy_cave": ["stonejaw", "gloomwing"],
+			"sunscar_wastes": ["shellback_beetle", "sandcoil", "scorchback"], "ashen_dungeon": ["ashen_ghoul", "hollow_wraith"]}
+	for map_id in biomes:
+		var mp = gd.maps.get(map_id)
+		assert_true(mp != null, "map %s exists" % map_id)
+		if mp == null:
+			continue
+		var here := {}
+		for sp in mp.spawns:
+			here[sp.monster] = true
+		for id in biomes[map_id]:
+			assert_true(here.has(id), "%s spawns in %s" % [id, map_id])

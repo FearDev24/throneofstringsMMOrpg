@@ -43,6 +43,17 @@
         5,
         23
       ]
+    },
+    {
+      "pos": [
+        93,
+        12
+      ],
+      "to_map": "sunscar_wastes",
+      "to_pos": [
+        5,
+        22
+      ]
     }
   ],
   "spawns": [
@@ -148,7 +159,7 @@
     "TT.T........r..s..r...r.r.s.sss.......,...rT.s..:.s...rs.,.....rs.s..sT..s,..sTs..Tsr.....,...TT",
     "TTs..,..s..s..sT,..s............r,rss..s.....s.s:..r,..,s.,..s....,ssrs..s....r...s...,...s...TT",
     "TT..,...r..,s,,.ss.........s....,s..,.,..ss.rs..:.s.s,.....,...,...sssssss....s....T.r....,,ssTT",
-    "TT,..s.s.,.,.s.....,....s.,r,...s,s.s.ss..sr.s..:..s..s....r..,s..sssssssss,s....,......s....,TT",
+    "TT,..s.s.,.,.s.....,....s.,r,...s,s.s.ss..sr.s..:..s..s....r..,s..sssssssss,s....,......s....>TT",
     "TT...r,....Ts..r.....sssssss,.s,ssr.....s....s..:.s,....s...,s...sssssssssss....T..,s,s.,,s.r.TT",
     "TT.....rs.r...s,,..ssssssssss..,.s....r,.,....s,:.s..,.,.,s,..Ts.sssssssssss.Tss....s.....s..sTT",
     "TT..,......s.s.....sssssssssss.ss..,r..sT...r...:,...r.s,...s.s..sssssssssss.r.ss.......T...r.TT",

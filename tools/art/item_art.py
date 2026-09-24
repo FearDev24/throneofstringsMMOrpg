@@ -855,6 +855,8 @@ ITEMS = {
                                 "G": "db_steel", "H": "db_ice"})),
     "wyrm_scale": ("scale", P({"G": "db_ice", "H": "db_sky", "K": "db_indigo", "S": "db_white"})),
     "mire_pearl": ("pearl", P(GOLD, {"G": "db_ice", "H": "db_cyan", "S": "db_white"})),
+    "coil_venom": ("essence", P({"G": "db_lime", "H": "db_green", "K": "db_olive", "S": "db_white"})),
+    "ember_scale": ("scale", P({"G": "db_yellow", "H": "db_orange", "K": "db_umber", "S": "db_white"})),
 }
 
 
