@@ -9,6 +9,7 @@ extends RefCounted
 ## unchanged gives back the same bytes.
 
 const MAP_DIR := "res://resources/maps/"
+const TS_PX := 16
 const MIN_SIZE := 8
 const MAX_SIZE := 256
 const UNDO_LIMIT := 200

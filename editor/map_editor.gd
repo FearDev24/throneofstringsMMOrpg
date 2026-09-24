@@ -92,6 +92,7 @@ var _anim_t := 0.0
 var _msg_until := 0
 var _test_pids: Array = []
 var _from_game := false
+var _client_shot := ""           # dev: --client-shot=<path@sec,...> is passed to the test client as --shot
 
 # UI refs
 var title_label: Label
@@ -140,9 +141,12 @@ func _ready() -> void:
 	_build_ui()
 	var open_id := "town"
 	var shots := ""
+	var test_now := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--open="): open_id = a.get_slice("=", 1)
 		elif a.begins_with("--shots="): shots = a.get_slice("=", 1)
+		elif a == "--test-in-game": test_now = true
+		elif a.begins_with("--client-shot="): _client_shot = a.get_slice("=", 1)
 	if not MapEditModel.list_maps().has(open_id):
 		open_id = MapEditModel.list_maps()[0] if not MapEditModel.list_maps().is_empty() else ""
 	if open_id != "":
@@ -152,6 +156,8 @@ func _ready() -> void:
 	_select_tool(Tool.PAINT)
 	if shots != "":
 		_run_screenshots.call_deferred(shots)
+	elif test_now:
+		_test_in_game.call_deferred()
 
 # ================================================================================ document
 
@@ -161,8 +167,8 @@ func open_map(id: String) -> void:
 	if m == null:
 		message("Cannot open '%s': %s" % [id, " ".join(PackedStringArray(err))], true)
 		return
-	_set_model(m)
 	right_sym = m.most_common_symbol()
+	_set_model(m)
 	message("Opened %s (%dx%d)." % [id, m.width(), m.height()])
 
 func _set_model(m: MapEditModel) -> void:
@@ -286,6 +292,7 @@ func _process(delta: float) -> void:
 		status_right.text = TOOL_INFO[tool][2]
 		status_right.add_theme_color_override("font_color", UiKit.C_MUTED)
 	minimap.queue_redraw()
+	overlay.queue_redraw()
 
 # ================================================================================ camera
 
@@ -955,10 +962,10 @@ func _build_things_tab() -> void:
 		model.set_prop("ambient", [snappedf(c.r, 0.01), snappedf(c.g, 0.01), snappedf(c.b, 0.01)])
 		_after_edit())
 
-func _hint(text: String) -> Label:
+func _hint(text: String, w := LEFT_W - 36) -> Label:
 	var l := UiKit.label(text, 7, UiKit.C_MUTED)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = LEFT_W - 30
+	l.custom_minimum_size.x = w
 	return l
 
 ## Sprites in assets/objects usable as map decor (animation sheets are left out).
@@ -1097,8 +1104,8 @@ func _build_right() -> void:
 	var lg := GridContainer.new()
 	lg.columns = 2
 	v.add_child(lg)
-	for l in [["grid", "Grid (G)"], ["collision", "Collision (C)"], ["pz", "Protection zone (P)"], ["spawns", "Spawn areas (M)"],
-			["markers", "Markers"], ["roofs", "Roofs"], ["lighting", "Lighting"], ["creatures", "NPCs & monsters"]]:
+	for l in [["grid", "Grid (G)"], ["collision", "Solid (C)"], ["pz", "PZ (P)"], ["spawns", "Spawns (M)"],
+			["markers", "Markers"], ["roofs", "Roofs"], ["lighting", "Lighting"], ["creatures", "Creatures"]]:
 		var c := CheckBox.new()
 		c.text = l[1]
 		c.button_pressed = layers[l[0]]
@@ -1110,7 +1117,7 @@ func _build_right() -> void:
 	_section(v, "Minimap")
 	minimap = MapEditorMinimap.new()
 	minimap.ed = self
-	minimap.custom_minimum_size = Vector2(RIGHT_W - 16, 170)
+	minimap.custom_minimum_size = Vector2(RIGHT_W - 40, 170)
 	v.add_child(minimap)
 	_section(v, "Selection")
 	inspector = VBoxContainer.new()
@@ -1164,7 +1171,8 @@ func _target_spawn(mid: String) -> Vector2i:
 func _refresh_map_tab() -> void:
 	if model == null or map_fields.is_empty():
 		return
-	map_fields.id.text = "Id: %s   (file resources/maps/%s.json)" % [model.map_id(), model.map_id()]
+	map_fields.id.text = "Id: %s
+File: resources/maps/%s.json" % [model.map_id(), model.map_id()]
 	if not map_fields.name.has_focus():
 		map_fields.name.text = str(model.data.get("name", ""))
 	map_fields.area.select(maxi(0, MapEditModel.AREA_TYPES.find(str(model.data.get("area_type", "hunt")))))
@@ -1212,13 +1220,13 @@ func _refresh_inspector() -> void:
 		return
 	UiKit.clear(inspector)
 	if selection.is_empty():
-		inspector.add_child(_hint("Nothing selected. Use Select (V) and click a portal, spawn, NPC, object, decor or roof."))
+		inspector.add_child(_hint("Nothing selected. Use Select (V) and click a portal, spawn, NPC, object, decor or roof.", RIGHT_W - 40))
 		return
 	var kind: String = selection[0]
 	if kind == "spawn_point":
 		var sp := model.spawn_point()
 		inspector.add_child(UiKit.label("Spawn point %d, %d" % [sp.x, sp.y], 9))
-		inspector.add_child(_hint("Players arrive here with /tp and when the map is the start map. Drag it to move it."))
+		inspector.add_child(_hint("Players arrive here with /tp and when the map is the start map. Drag it to move it.", RIGHT_W - 40))
 		return
 	var idx: int = selection[1]
 	var e := model.get_entity(kind, idx)
@@ -1253,13 +1261,13 @@ func _refresh_inspector() -> void:
 				_spin("Radius", 0, 20, int(e.get("radius", 0)), func(x): _edit({"radius": int(x)}))]))
 			inspector.add_child(_spin("Respawn (s)", 1, 3600, int(e.get("respawn_seconds", 60)), func(x): _edit({"respawn_seconds": int(x)})))
 			if md:
-				inspector.add_child(_hint("%s: HP %d, XP %d, aggro %d tiles." % [md.name, md.hp, md.xp, md.aggro_radius]))
+				inspector.add_child(_hint("%s: HP %d, XP %d, aggro %d tiles." % [md.name, md.hp, md.xp, md.aggro_radius], RIGHT_W - 40))
 		"decor":
 			inspector.add_child(UiKit.label("Decor at %d, %d" % [p.x, p.y], 9))
 			inspector.add_child(_opt("Sprite", decor_sprites(), str(e.get("sprite", "")), func(v): _edit({"sprite": v})))
 			inspector.add_child(UiKit.hbox([_spin("W", 1, 32, int(e.get("w", 1)), func(x): _edit({"w": int(x)})),
 				_spin("H", 1, 32, int(e.get("h", 1)), func(x): _edit({"h": int(x)}))]))
-			inspector.add_child(_hint("Footprint = the solid base. The art is centred on it and may rise above it."))
+			inspector.add_child(_hint("Footprint = the solid base. The art is centred on it and may rise above it.", RIGHT_W - 40))
 		"roofs":
 			inspector.add_child(UiKit.label("Roof at %d, %d" % [p.x, p.y], 9))
 			inspector.add_child(_opt("Style", MapEditModel.ROOF_STYLES, str(e.get("style", "red")), func(v): _edit({"style": v})))
@@ -1542,8 +1550,11 @@ func _test_in_game() -> void:
 		var say := "/tp %s %d %d@6" % [model.map_id(), sp.x, sp.y]
 		message("Starting a local server on port %d; the client opens in a few seconds..." % TEST_PORT)
 		get_tree().create_timer(4.0).timeout.connect(func():
-			var cli := OS.create_process(exe, ["--path", proj, "--", "--client", "--host=127.0.0.1", "--port=%d" % TEST_PORT,
-				"--auto=admin:editortest:Mapper:warrior", "--register", "--say=" + say])
+			var args := ["--path", proj, "--", "--client", "--host=127.0.0.1", "--port=%d" % TEST_PORT,
+				"--auto=admin:editortest:Mapper:warrior", "--register", "--say=" + say]
+			if _client_shot != "":
+				args.append("--shot=" + _client_shot)
+			var cli := OS.create_process(exe, args)
 			if cli > 0:
 				_test_pids.append(cli)
 				message("Client started: account admin, character Mapper, teleporting to %s %d,%d." % [model.map_id(), sp.x, sp.y])
@@ -1631,6 +1642,28 @@ func _run_screenshots(dir: String) -> void:
 	m.clear_history()
 	tabs.current_tab = 3
 	_set_model(m)
+	# drive the real input path: a 3x3 flower stroke with the mouse, then Ctrl+Z / Ctrl+Y
+	_select_tool(Tool.PAINT)
+	_set_brush(3)
+	_set_tile("f", false)
+	await _frames(2)
+	var a := world_to_screen(Vector2(4, 9) * TS + Vector2(8, 8))
+	var b := world_to_screen(Vector2(14, 9) * TS + Vector2(8, 8))
+	_mouse(a, MOUSE_BUTTON_LEFT, true)
+	await _frames(2)
+	_motion(b)
+	await _frames(2)
+	_mouse(b, MOUSE_BUTTON_LEFT, false)
+	await _frames(2)
+	print("[check] mouse stroke painted flowers: %s (undo steps %d)" % [model.get_cell(Vector2i(9, 10)) == "f", model.undo_size()])
+	_key(KEY_Z, true)
+	await _frames(2)
+	print("[check] Ctrl+Z undid the stroke: %s" % (model.get_cell(Vector2i(9, 10)) != "f"))
+	_key(KEY_Y, true)
+	await _frames(2)
+	print("[check] Ctrl+Y redid the stroke: %s" % (model.get_cell(Vector2i(9, 10)) == "f"))
+	_select_tool(Tool.SELECT)
+	_set_brush(1)
 	_set_selection(["teleports", 0])
 	await _shot(dir, "08_new_map_painted.png")
 	m.set_spawn_point(Vector2i(28, 5))
@@ -1646,6 +1679,30 @@ func _run_screenshots(dir: String) -> void:
 	_close_modal()
 	_restore_gd_entry("demo_meadow")
 	get_tree().quit()
+
+func _mouse(p: Vector2, button: int, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = down
+	e.position = p
+	e.global_position = p
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	Input.parse_input_event(e)
+
+func _motion(p: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = p
+	e.global_position = p
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(e)
+
+func _key(k: Key, ctrl: bool) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.ctrl_pressed = ctrl
+		e.pressed = down
+		Input.parse_input_event(e)
 
 func _frames(n: int) -> void:
 	for i in n:
