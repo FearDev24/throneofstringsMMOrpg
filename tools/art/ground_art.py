@@ -1,4 +1,4 @@
-"""Ground kit v2 (2026-09, D-036): the source of truth for the core ground and wall tiles
+"""Ground kit v2 (2026-09, D-038): the source of truth for the core ground and wall tiles
 that used to be hand-edited JSON: grass, dark grass, flowers, dirt, sand, town stone,
 cave floor/wall, dungeon floor/wall, shallow and deep water, plus the animated water
 overlay (effects/water_anim). Writes art_src/tiles/*.sprite.json (hand-editable), export
@@ -140,7 +140,7 @@ def grass(seed, dark=False, flowers=None, detail=None, tufts=(2, 4)):
     elif detail == "clover":
         scatter(g, seed + 43, [[".m.", "mTm", ".mR"], ["m.m", "TmR"]], 3, over="odm")
     elif detail == "daisies":
-        scatter(g, seed + 47, [flower("w", "y")], 2, over="odm")
+        scatter(g, seed + 47, [flower("w", "y")], 1, over="odm")
     elif detail == "mushroom":
         scatter(g, seed + 49, [["rP.", "Rrs", ".c."]], 1, over="odm")
     return g

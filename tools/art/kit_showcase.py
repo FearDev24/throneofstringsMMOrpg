@@ -61,7 +61,7 @@ for y in range(2, H - 2):
     for x in (27, 28):
         g[y][x] = ":"
 
-# terrain kit v2 (D-036): deep water inside the sea, wood and stone in the forest and
+# terrain kit v2 (D-038): deep water inside the sea, wood and stone in the forest and
 # on the plains, and a small planned camp in the NE plains quadrant (well in the middle,
 # crates and barrels mirrored around it, a fence line, lampposts and signposts at the
 # road crossing).

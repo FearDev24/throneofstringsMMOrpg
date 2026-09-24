@@ -8,7 +8,9 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 ## How the kit works
 - **Organic borders:** each ground tile has a `border` priority. Where two terrains meet, the higher one spills a ragged, outlined edge onto the lower one (edges, rounded outer and inner corners). The edge is generated from the terrain's own texture, so a new terrain needs only its base art and a priority.
   Order: water/swamp water 1 < ice 3 < stone floors 10 < sand 20 < mud 22 < dirt 25 < leaf litter 28 < grass 30 < snow 35.
-- **Variants:** `<id>_v1`, `<id>_v2`… art is picked per cell by a hash, so large areas never repeat visibly.
+- **Variants:** `<id>_v1`…`<id>_v7` art is picked per cell by a hash, so large areas never repeat visibly. Grass, dirt, sand, town stone, cave and dungeon floors and snow have 8 variants. One or two of them hold a rare detail (pebble, flowers, crack, moss, shell…). Every variant must join every other one (`tools/art/ground_art.py`: edge-pinned noise, details 1 px inside the tile). Review with `python tools/art/tile_sheet.py out.png <ids>`, which picks variants with the client's hash.
+- **Border depth:** the spilled edge is a lip lit from the top-left (dark bottom/right rim, a shadow cast to the bottom-right). Solid ground spilling onto a liquid draws a foam line instead of a shadow (D-038).
+- **Water animation:** `water` and `water_deep` use `floor_anim: water_anim` (crest overlay). Each cell has its own phase, and the overlay is drawn under the borders.
 - **Depth (mandatory, docs/ART_STANDARD.md "Depth"):**
   - Decor tiles stand on a `ground` tile (`"auto"` = the most common walkable neighbour) and their 32 px art rises above the tile.
   - Walls have `autoface` plus `height_px`.
@@ -28,7 +30,8 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 | `m` | mud | yes | 22 | swamp ground |
 | `n` | snow | yes | 35 | snowfields |
 | `i` | ice | yes | 3 | frozen lakes |
-| `~` | water | no | 1 | sea, rivers, lakes |
+| `~` | water (shallow, animated crests) | no | 2 | sea, rivers, lakes |
+| `V` | water_deep (animated crests) | no | 1 | open sea, river channels (inside `~`) |
 | `w` | swamp_water | no | 1 | swamp ponds |
 | `_` `c` `d` `u` `x` | town stone, cave, dungeon, sewer, boss floors | yes | 10 | interiors |
 | `+` `=` | temple / wood floor | yes | – | house interiors |
@@ -48,6 +51,12 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 | `X` | dead_tree | auto | swamps, wastelands |
 | `R` | reeds | auto | swamp and pond edges |
 | `M` | mushrooms | auto | forest floor |
+| `U` `l` `p` | stump, fallen log, small rocks | auto | forests, road sides, river banks |
+| `a` `z` | crate, barrel | auto | shop fronts, camps |
+| `F` | fence (one segment spans the tile, rows join) | auto | paddocks, camps (horizontal runs) |
+| `I` `J` `G` | lamppost, signpost, well | auto | plazas, gates, road ends, camps |
+
+`%` picks bush / bush_2 / bush_flower and `O` picks boulder / boulder_2 per cell.
 
 ## Structures
 | Char | Tile | Notes |

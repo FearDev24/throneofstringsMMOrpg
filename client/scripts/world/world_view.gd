@@ -377,7 +377,7 @@ static func _border_piece(t: Defs.TileDefinition, piece: String, v: int, foam :=
 		for x in TS:
 			if mask[y][x]:
 				var c := src.get_pixel(x, y)
-				# Depth (D-036): the edge of the higher terrain is a lip lit from the top-left.
+				# Depth (D-038): the edge of the higher terrain is a lip lit from the top-left.
 				# Rim pixels whose open side faces down/right show the lip's thickness (dark);
 				# those facing up/left catch less shade. Liquids keep a soft rim.
 				var lo := _open(mask, x, y + 1) or _open(mask, x + 1, y)

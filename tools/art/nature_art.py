@@ -193,7 +193,7 @@ def mushrooms(seed):
     return g
 
 
-# ---- terrain kit v2 decor (D-036): every piece stands on the bottom-center (base on row 30)
+# ---- terrain kit v2 decor (D-038): every piece stands on the bottom-center (base on row 30)
 def bush_round(seed, flowers=False):
     g = blank(32)
     canopy(g, [(13, 25, 5), (19, 25, 5), (16, 22, 5)], seed)

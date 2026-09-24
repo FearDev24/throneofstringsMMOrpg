@@ -195,3 +195,17 @@ The world art stays simple. The items a player carries carry the visual charm in
   - hovering shows an item card with the 2x icon, the name in the rarity colour, the stats, the requirements and the value;
   - the equipment window sits on a lit display case.
 - Rarity and fx are client-side looks only. The server ignores them.
+
+## D-038 — Terrain kit v2: richer ground, wall fronts, props and living water
+- **Generators are the source of truth.** The core grounds that were hand-edited JSON (grass, dark grass, flowers, dirt, sand, town stone, cave and dungeon floors and walls, water) now come from `tools/art/ground_art.py`. Snow, ice, mud, leaf litter and swamp water stay in `biome_art.py`, which now reuses its noise. Props are in `prop_art.py`; new nature decor is in `nature_art.py`. `tools/art/tile_sheet.py` renders review sheets, picking variants with the client's own cell hash.
+- **Variants join each other, not only themselves.** The tone noise pins its tile-edge lattice points near the middle value, and details stay 1 px inside the tile. So any variant can sit next to any other, and no 16 px grid shows. Big grounds have 8 variants (base + `_v1`..`_v7`). One or two of them carry a rare detail: daisies, a pebble, clover, cracks, stones, shells, a starfish, moss, a missing cobble, puddles, rubble, chipped slabs, twigs or tracks.
+- **Same style:** 16x16, DawnBringer-32 names only, light from the top-left (raised details lit top-left and shaded bottom-right; grooves the other way round), clustered tones, no dithering, calm bases so characters stay readable.
+- **Walls:** cave and dungeon walls get real `_face` art (3 variants each: lit lip, strata or brick courses, shaded base; moss and crack variants). Stone and wood fronts get a third variant (moss plus a cracked brick; a mid rail with iron nails). Cave wall tops have 3 variants.
+- **Borders with depth** (`world_view.gd`, generic for every terrain): the spilled edge is a lip lit from the top-left. Its bottom/right rim is dark (the lip's thickness), with a second shaded row on south edges. The cast shadow falls to the bottom-right. Where solid ground meets a liquid (non-walkable tile with a `border`), the shadow becomes a foam line with broken spray.
+- **Water:** deep water (`water_deep`, `V`, border 1; shallow water is now border 2, so it spills onto deep water). The `water_anim` crest overlay (24 frames) uses the existing `floor_anim`. Each cell starts at its own frame (a phase from the cell hash), and animations on non-walkable tiles are drawn under the borders so the shore covers them.
+- **New decor with depth** (32x32 art on a 1-tile footprint, `test_depth_rules` passes): `U` stump, `l` log, `p` small rocks, `a` crate, `z` barrel, `F` fence, `I` lamppost, `J` signpost and `G` well. They all use `ground: auto`. `%` bushes now pick from bush / bush_2 / bush_flower, and `O` from boulder / boulder_2.
+- **Placement** (planned and mirrored, never scattered on paths):
+  - Hollowmere (`town_layout.py`): lampposts on the plaza corners and at both gates, barrels at the shop, crates at the forge, a well on the temple axis.
+  - Greenwood: signposts at both road ends, rocks flanking the bridge, stumps and logs mirrored across the road, a deep channel down the middle of the river.
+  - Kit showcase: a deep sea, a camp, and props in the forest and on the plains.
+- Walkability of paths, spawns and every tested cell is unchanged; all unit tests pass. Screenshots and contact sheets are in `docs/art_screens/tiles/`.

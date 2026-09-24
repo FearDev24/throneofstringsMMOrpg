@@ -151,7 +151,7 @@ m["teleports"] = tps
 for (dx, dy) in ((17, 16), (30, 15), (42, 15), (42, 31)):
     put(dx, dy, "Q")
 
-# ---- street props (terrain kit v2, D-036), placed in mirrored pairs on paved cells only:
+# ---- street props (terrain kit v2, D-038), placed in mirrored pairs on paved cells only:
 #   I = lamppost, z = barrel, a = crate, G = well
 PROPS = [((27, 18), "I"), ((33, 18), "I"), ((27, 31), "I"), ((33, 31), "I"),   # plaza corners
          ((53, 19), "I"), ((53, 23), "I"),                                      # east gate

@@ -1,4 +1,4 @@
-"""Town and camp props (D-036): crate, barrel, fence, lamppost, signpost, well.
+"""Town and camp props (D-038): crate, barrel, fence, lamppost, signpost, well.
 32x32 art (auto outline) standing on the bottom-center of a 1-tile footprint, base on
 row 30 (DEPTH rule, docs/ART_STANDARD.md): the art rises above the tile so characters
 walking behind are hidden. DawnBringer-32, light from the top-left.
@@ -64,9 +64,6 @@ def fence():
         for y in range(19, 31):
             g[y][px] = "t"; g[y][px + 1] = "b" if px != 22 else "u"
         g[18][px] = "T"
-    for x in range(8, 24):                         # rails keep a dark underside against the grass
-        if g[30][x] == ".":
-            pass
     return g
 
 

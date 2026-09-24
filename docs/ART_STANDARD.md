@@ -65,4 +65,7 @@ enforces it: a new asset that breaks a rule fails the test suite.
 4. **Creatures** (players, NPCs, monsters): the engine lifts them 3 px (no ground shadows: the user rejected them).
    Sprite art stays 16x16 (bosses 32x32) with the feet on the last opaque row.
 5. **Terrain**: ground tiles get a `border` priority, so edges between terrains are organic, never square.
+   The spilled edge is drawn as a lip lit from the top-left, with a dark lower/right rim and a cast shadow toward the bottom-right. Shores get foam (D-038).
+   Ground textures use clustered tones (no dithering). Raised details are lit on the top-left; grooves (cracks, joints) have a dark upper wall and a lit lower lip.
+   Every variant tiles with every other variant.
    Map shapes follow a planned layout (symmetric gardens, straight avenues), never scattered patches.
