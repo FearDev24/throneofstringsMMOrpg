@@ -89,6 +89,39 @@
       "radius": 3,
       "count": 3,
       "respawn_seconds": 60
+    },
+    {
+      "id": "ad_ghouls_a",
+      "monster": "ashen_ghoul",
+      "center": [
+        38,
+        10
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 55
+    },
+    {
+      "id": "ad_ghouls_b",
+      "monster": "ashen_ghoul",
+      "center": [
+        56,
+        30
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 55
+    },
+    {
+      "id": "ad_wraiths",
+      "monster": "hollow_wraith",
+      "center": [
+        30,
+        26
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 75
     }
   ],
   "rows": [

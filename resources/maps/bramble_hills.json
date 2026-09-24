@@ -32,6 +32,17 @@
         6,
         5
       ]
+    },
+    {
+      "pos": [
+        2,
+        30
+      ],
+      "to_map": "frostfen_reach",
+      "to_pos": [
+        5,
+        23
+      ]
     }
   ],
   "spawns": [
@@ -89,6 +100,39 @@
       "radius": 4,
       "count": 3,
       "respawn_seconds": 45
+    },
+    {
+      "id": "bh_thornlings",
+      "monster": "thornling",
+      "center": [
+        12,
+        8
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "bh_beetles_a",
+      "monster": "shellback_beetle",
+      "center": [
+        24,
+        17
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "bh_beetles_b",
+      "monster": "shellback_beetle",
+      "center": [
+        39,
+        52
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 45
     }
   ],
   "rows": [
@@ -122,7 +166,7 @@
     "TT,.Ts.,r.s.T,.s......,.ssT.....s.s..,.s.s,s....:..........,s..r......s.,.,s...,.s..T..ss.....TT",
     "TT.s.,s..........ss.ss..s.,s........s.,ss..Tr,,s:.....rs.rs.....ss,,..s.s...ss..rs....Tsss...sTT",
     "TT..s..,ssTsss..s,......s..s,s..T..s.s.,.s...,..:...,.s...,.s.s......Ts.s.....r.s,..ss.ss...s.TT",
-    "TT.,r.s....sTsssTs.,:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::s..,r.s...ss.TT",
+    "TT>,r.s....sTsssTs.,:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::s..,r.s...ss.TT",
     "TT.T.....s..s.......r.,.s.s...s..,..s..ss.,s,.....ss,rs..s..sr..sr..s......,,rs.:.s...s,,r.sT.TT",
     "TT..sr.ss,s.,...rr...s...ss.,sss..s...s.s.s.srSSS,...,..s...s.,sss.,s.TT..s.,,s.:,.,...s...,,sTT",
     "TTs...,...srr.s....,..,...s...Ts,..ss.,.ss,T..SSSss,r.,T....ss,...,.s..,ss......:...,,..r....sTT",

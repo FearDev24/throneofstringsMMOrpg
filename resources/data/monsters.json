@@ -73,7 +73,7 @@
      "description": "A shaggy giant of the frozen heights that slams the ground to freeze everything around it. Fire is its bane.",
      "abilities": [{"type": "aoe", "name": "Frost Slam", "radius": 1, "damage": [12, 26], "interval_ms": 8000, "element": "ice"}]},
     {"id": "hollow_wraith", "name": "Hollow Wraith", "sprite": "hollow_wraith", "size": 16, "bestiary_class": "hard", "walks_on_fields": ["fire", "earth"],
-     "hp": 260, "xp": 175, "step_ms": 340, "attack": [6, 28], "attack_range": 3, "attack_interval_ms": 2000, "attack_element": "death",
+     "hp": 260, "xp": 165, "step_ms": 340, "attack": [6, 28], "attack_range": 3, "attack_interval_ms": 2000, "attack_element": "death",
      "defense": 10, "armor": 3, "resistances": {"physical": 0.3, "fire": 0.0, "ice": 0.3, "energy": -0.1, "earth": 0.5, "death": 1.0, "holy": -0.5},
      "aggro_radius": 6, "leash_radius": 12, "loot_table": "hollow_wraith",
      "description": "An empty cloak carrying a soul lantern, cursing from afar. Weapons pass through it; holy light does not."},

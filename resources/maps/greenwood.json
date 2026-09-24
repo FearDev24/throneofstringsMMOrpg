@@ -111,6 +111,28 @@
       "radius": 5,
       "count": 4,
       "respawn_seconds": 45
+    },
+    {
+      "id": "gw_thornlings_a",
+      "monster": "thornling",
+      "center": [
+        66,
+        40
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "gw_thornlings_b",
+      "monster": "thornling",
+      "center": [
+        62,
+        8
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 45
     }
   ],
   "rows": [

@@ -67,6 +67,39 @@
       "radius": 4,
       "count": 5,
       "respawn_seconds": 30
+    },
+    {
+      "id": "mc_gloomwings",
+      "monster": "gloomwing",
+      "center": [
+        38,
+        15
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "mc_stonejaws_a",
+      "monster": "stonejaw",
+      "center": [
+        44,
+        36
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 50
+    },
+    {
+      "id": "mc_stonejaws_b",
+      "monster": "stonejaw",
+      "center": [
+        53,
+        7
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 50
     }
   ],
   "rows": [
