@@ -3,32 +3,34 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Item icon from the 'long_bow' template (tools/art/item_art.py).",
+  "notes": "Item icon from the 'long_bow_fine' template (tools/art/item_art.py).",
   "palette": {
     ".": "transparent",
     "W": "db_brown",
     "E": "db_umber",
     "Y": "db_yellow",
     "Z": "db_bronze",
+    "G": "db_lime",
+    "H": "db_green",
     "K": "db_ice"
   },
   "frames": [
     [
       "................",
-      "......WWE.......",
+      "......YWE.......",
       ".....W.KE.......",
       "....W..K.E......",
       "....W...K.E.....",
       "...WE...K.E.....",
       "...WE....K.E....",
-      "...ZZ....K.E....",
-      "...ZY....K.E....",
+      "...GZ....K.E....",
+      "...HY....K.E....",
       "...WE....K.E....",
       "...WE...K.E.....",
       "....W...K.E.....",
       "....W..K.E......",
       ".....W.KE.......",
-      "......WWE.......",
+      "......YWE.......",
       "................"
     ]
   ]

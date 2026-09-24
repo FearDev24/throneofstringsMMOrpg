@@ -4,7 +4,7 @@
      "greeting": "Welcome to Brom's Provisions! Potions, arrows — and I buy whatever you drag out of the wild.",
      "topics": {"hunt": "Rats haunt the Greenwood edge, wolves roam deeper. Goblins nest in the Bramble Hills to the south.",
                 "supplies": "Never leave town without potions. The Hunt Analyzer tells you if a trip paid off."},
-     "sells": ["health_potion", "mana_potion", "strong_health_potion", "strong_mana_potion", "arrow"],
+     "sells": ["health_potion", "mana_potion", "strong_health_potion", "strong_mana_potion", "arrow", "blank_rune", "rune_ember_burst", "rune_frost_burst", "rune_storm_burst", "rune_rock_burst", "rune_shock_burst", "rune_cinder_bomb", "rune_spark_bomb", "rune_venom_bomb", "rune_cinder_wall", "rune_spark_wall", "rune_venom_wall", "rune_binding_rune", "rune_arcane_barrier", "rune_bramble_growth"],
      "buys": ["rat_tail", "wolf_pelt", "goblin_ear", "bone_shard", "orc_tusk", "war_totem", "health_potion", "mana_potion"],
      "quests": ["wolf_pelts"]},
     {"id": "blacksmith", "wander_radius": 1, "name": "Hilda", "sprite": "blacksmith",

@@ -3,7 +3,7 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Item icon from the 'broadsword' template (tools/art/item_art.py).",
+  "notes": "Item icon from the 'broadsword_fine' template (tools/art/item_art.py).",
   "palette": {
     ".": "transparent",
     "A": "db_ice",
@@ -12,25 +12,28 @@
     "E": "db_umber",
     "F": "db_plum",
     "Y": "db_yellow",
-    "Z": "db_bronze"
+    "Z": "db_bronze",
+    "G": "db_rose",
+    "H": "db_crimson",
+    "S": "db_white"
   },
   "frames": [
     [
       "................",
-      "............AAA.",
+      "............AAS.",
       "...........AABA.",
       "..........AABC..",
       ".........AABC...",
       "........AABC....",
       ".......AABC.....",
       "......AABC......",
-      "...Z.AABC.......",
+      "..YZ.AABC.......",
       "...ZZABC........",
-      "....ZZC.........",
-      "...ZYZZ.........",
-      "..F..ZZZ........",
+      "....ZGC.........",
+      "...ZHZZ.........",
+      "..F..ZZY........",
       ".FEF............",
-      ".YF.............",
+      ".GF.............",
       "................"
     ]
   ]

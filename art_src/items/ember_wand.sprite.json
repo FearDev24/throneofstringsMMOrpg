@@ -3,7 +3,7 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Item icon from the 'wand' template (tools/art/item_art.py).",
+  "notes": "Item icon from the 'wand_fine' template (tools/art/item_art.py).",
   "palette": {
     ".": "transparent",
     "W": "db_brown",
@@ -11,26 +11,27 @@
     "F": "db_plum",
     "Y": "db_yellow",
     "Z": "db_bronze",
-    "G": "db_yellow",
+    "S": "db_white",
+    "G": "db_orange",
     "H": "db_crimson"
   },
   "frames": [
     [
       "................",
-      "...........G....",
-      "..........GHG...",
-      ".........GHHHG..",
-      "..........HHG...",
-      ".........ZYH....",
+      "...........Y....",
+      "..........GSG...",
+      ".........GHHHGY.",
+      "........YGHHHG..",
+      "..........HHGZ..",
+      ".........ZYHZ...",
       "........ZYZ.....",
       ".......WEZ......",
-      "......WEF.......",
+      "......WYF.......",
       ".....WEF........",
-      "....WEF.........",
+      "....WYF.........",
       "...WEF..........",
-      "...EF...........",
-      "................",
-      "................",
+      "...ZF...........",
+      "...Y............",
       "................"
     ]
   ]

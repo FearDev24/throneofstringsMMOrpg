@@ -17,6 +17,9 @@ var tile_index := {}                      # Vector2i -> Array[int] creature ids
 var objects := {}                         # id -> WorldObject
 var objects_at := {}                      # Vector2i -> WorldObject
 var corpses := {}                         # id -> Corpse
+var fields := {}                          # id -> Field (rune fields and barriers)
+var fields_at := {}                       # Vector2i -> Field (damaging fields)
+var barriers_at := {}                     # Vector2i -> Field (barriers block walking)
 var teleports := {}                       # Vector2i -> {map, pos}
 var net_dirty := {}                       # entity id -> true (pending replication)
 var net_removed: Array[int] = []
@@ -56,13 +59,40 @@ func in_bounds(p: Vector2i) -> bool:
 	return p.x >= 0 and p.y >= 0 and p.x < w and p.y < h
 
 func is_walkable(p: Vector2i) -> bool:
-	return in_bounds(p) and walk[p.y * w + p.x] == 1 and not objects_at.has(p)
+	return in_bounds(p) and walk[p.y * w + p.x] == 1 and not objects_at.has(p) and not barriers_at.has(p)
 
 func is_pz(p: Vector2i) -> bool:
 	return in_bounds(p) and pz[p.y * w + p.x] == 1
 
 func blocks_projectile(p: Vector2i) -> bool:
-	return not in_bounds(p) or block_proj[p.y * w + p.x] == 1
+	if not in_bounds(p) or block_proj[p.y * w + p.x] == 1:
+		return true
+	var b = barriers_at.get(p)
+	return b != null and b.blocks_projectiles
+
+func add_field(f: WorldEntities.Field) -> void:
+	fields[f.id] = f
+	if f.barrier:
+		barriers_at[f.pos] = f
+		astar_player.set_point_solid(f.pos, true)
+		astar_monster.set_point_solid(f.pos, true)
+	else:
+		fields_at[f.pos] = f
+	net_dirty[f.id] = true
+
+func remove_field(f: WorldEntities.Field) -> void:
+	fields.erase(f.id)
+	if f.barrier:
+		barriers_at.erase(f.pos)
+		var i := f.pos.y * w + f.pos.x
+		if walk[i] == 1 and not objects_at.has(f.pos):
+			astar_player.set_point_solid(f.pos, false)
+			if pz[i] == 0:
+				astar_monster.set_point_solid(f.pos, false)
+	elif fields_at.get(f.pos) == f:
+		fields_at.erase(f.pos)
+	net_dirty.erase(f.id)
+	net_removed.append(f.id)
 
 func add_object(o: WorldEntities.WorldObject) -> void:
 	objects[o.id] = o
@@ -117,6 +147,8 @@ func is_blocked_for(mover: Creature, p: Vector2i) -> bool:
 		return true
 	if mover.is_monster() and is_pz(p):
 		return true
+	if mover is ServerMonster and fields_at.has(p) and not SpellService.can_enter_field(mover, fields_at[p]):
+		return true                      # classic: only immune / field-walkers / enraged monsters step in
 	for c in creatures_at(p):
 		if c.id == mover.id or not c.is_alive():
 			continue

@@ -158,6 +158,9 @@ func _schedule_says(spec: String) -> void:
 			elif line == "!dumpdock":
 				print("DOCK scroll=", hud.dock_scroll.position, hud.dock_scroll.size, " dock=", hud.dock.size, " vs=", hud.get_viewport_rect().size)
 				for c in hud.dock.get_children(): print("  ", c.name, " min=", c.get_combined_minimum_size(), " size=", c.size)
+				print("LEFT scroll vis=", hud.dock_left_scroll.visible, " pos=", hud.dock_left_scroll.position, " size=", hud.dock_left_scroll.size, " geom=", hud._geom(), " windows=", hud.windows.keys())
+				for c in hud.dock_left.get_children(): print("  L ", c.get("window_id"), " vis=", c.visible, " size=", c.size, " pos=", c.position)
+				print("  dock_left pos=", hud.dock_left.position, " size=", hud.dock_left.size, " scroll_v=", hud.dock_left_scroll.scroll_vertical, " idx scroll=", hud.dock_left_scroll.get_index(), " idx bg=", hud.side_bg_left.get_index(), " bg vis=", hud.side_bg_left.visible, " modulate=", hud.dock_left_scroll.modulate, " global=", hud.dock_left.global_position)
 			elif line == "!dumpwin":
 				var wn := get_window()
 				print("WIN size=", wn.size, " mode=", wn.mode, " css=", wn.content_scale_size, " csf=", wn.content_scale_factor, " stretch=", wn.content_scale_stretch, " aspect=", wn.content_scale_aspect, " vis=", get_viewport().get_visible_rect(), " final=", wn.get_final_transform(), " screen_scale=", DisplayServer.screen_get_scale(), " dpi=", DisplayServer.screen_get_dpi(), " ws_ds=", DisplayServer.window_get_size())
@@ -176,6 +179,8 @@ func _schedule_says(spec: String) -> void:
 				var q2 := line.substr(6).split(",")
 				_dev_mouse(Vector2(float(q2[0]), float(q2[1])), true, MOUSE_BUTTON_RIGHT)
 				_dev_mouse(Vector2(float(q2[0]), float(q2[1])), false, MOUSE_BUTTON_RIGHT)
+			elif line.begins_with("!rune "):
+				hud.use_rune(line.substr(6))
 			elif line.begins_with("!hover "):
 				var q3 := line.substr(7).split(",")
 				var hp := Vector2(float(q3[0]), float(q3[1]))

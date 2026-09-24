@@ -56,6 +56,7 @@ var equipment: EquipmentService
 var storage: StorageService
 var npcs: NpcService
 var quests: QuestService
+var bestiary: BestiaryService
 var chat: ChatService
 var admin: AdminService
 
@@ -92,6 +93,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	shared_xp = SharedExperienceService.new(self)
 	npcs = NpcService.new(self)
 	quests = QuestService.new(self)
+	bestiary = BestiaryService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
 	world.setup()
@@ -206,6 +208,7 @@ func _register_routes() -> void:
 	_route(Proto.C_UNEQUIP, ST_GAME, func(s, m): equipment.unequip(s.player, Proto.get_str(m, "slot", 16)))
 	_route(Proto.C_INV_MOVE, ST_GAME, func(s, m): inventory.move(s.player, Proto.get_int(m, "from", -1), Proto.get_int(m, "to", -1)))
 	_route(Proto.C_INV_SORT, ST_GAME, func(s, _m): inventory.sort(s.player))
+	_route(Proto.C_USE_RUNE, ST_GAME, func(s, m): spells.use_rune(s.player, Proto.get_str(m, "item", 32), Proto.get_int(m, "target"), Vector2i(Proto.get_int(m, "x", -1), Proto.get_int(m, "y", -1))))
 	_route(Proto.C_CORPSE_OPEN, ST_GAME, func(s, m): loot.open_corpse(s.player, Proto.get_int(m, "id")))
 	_route(Proto.C_CORPSE_TAKE, ST_GAME, func(s, m): loot.take(s.player, Proto.get_int(m, "id"), Proto.get_int(m, "index", -1)))
 	_route(Proto.C_QUICK_LOOT, ST_GAME, func(s, _m): loot.quick_loot(s.player))
@@ -215,6 +218,7 @@ func _register_routes() -> void:
 	_route(Proto.C_QUEST_ACCEPT, ST_GAME, func(s, m): quests.accept(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "quest", 32)))
 	_route(Proto.C_QUEST_TURN_IN, ST_GAME, func(s, m): quests.turn_in(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "quest", 32)))
 	_route(Proto.C_QUEST_LOG, ST_GAME, func(s, _m): quests.send_log(s.player))
+	_route(Proto.C_BESTIARY_GET, ST_GAME, func(s, _m): bestiary.send(s.player))
 	_route(Proto.C_STORAGE_OPEN, ST_GAME, func(s, m): storage.open(s.player, Proto.get_int(m, "obj")))
 	_route(Proto.C_STORAGE_DEPOSIT, ST_GAME, func(s, m): storage.deposit(s.player, Proto.get_int(m, "inv", -1), Proto.get_int(m, "count", 0), Proto.get_int(m, "obj", 0)))
 	_route(Proto.C_STORAGE_WITHDRAW, ST_GAME, func(s, m): storage.withdraw(s.player, Proto.get_int(m, "index", -1), Proto.get_int(m, "count", 0)))
@@ -282,6 +286,7 @@ func tick(p_now_ms: int) -> void:
 	monster_ai.tick()
 	npcs.tick()
 	combat.tick()
+	spells.tick_fields()
 	training.tick()
 	stamina.tick(dt)
 	spawns.tick()
@@ -303,5 +308,5 @@ func dispose() -> void:
 	sessions.clear()
 	for prop in ["world", "auth", "player_sessions", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
 			"hunt", "stamina", "skills", "experience", "training", "offline_training", "party", "shared_xp",
-			"inventory", "equipment", "storage", "npcs", "quests", "chat", "admin"]:
+			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "chat", "admin"]:
 		set(prop, null)

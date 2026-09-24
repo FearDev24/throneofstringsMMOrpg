@@ -99,6 +99,9 @@ func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 			gs.notice(p, "That spell cannot be cast.", "error"); return
 	if s.type == "conjure":
 		var it := str(s.conjure.get("item", ""))
+		var uses := str(s.conjure.get("uses", ""))
+		if uses != "" and gs.inventory.count_item(p, uses) <= 0:
+			gs.notice(p, "You need a %s." % gs.data.item(uses).name.to_lower(), "error"); return
 		if gs.data.item(it) == null or not gs.inventory.can_fit(p, it, int(s.conjure.get("count", 1))):
 			gs.notice(p, "You have no room for that.", "error"); return
 
@@ -126,6 +129,8 @@ func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 			for e in enemies:
 				gs.monster_ai.taunt(e, p)
 		"conjure":
+			if str(s.conjure.get("uses", "")) != "":
+				gs.inventory.remove_item(p, str(s.conjure["uses"]), 1)
 			gs.inventory.add_item(p, str(s.conjure["item"]), int(s.conjure.get("count", 1)))
 			p.dirty_inv = true
 		"buff", "party_buff":
@@ -145,17 +150,40 @@ func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 		_:
 			gs.combat.mark_battle(p)
 			p.last_party_contribution_at = now
+			var bonus := _combo(p, s, now)
 			for e in enemies:
-				var raw := _roll(p, s)
+				var raw := int(round(_roll(p, s) * bonus))
 				var mdef: Defs.MonsterDefinition = e.def if e is ServerMonster else null
 				var dmg := raw
 				if mdef:
 					dmg = int(CombatFormula.vs_monster(gs.rng, mdef, raw, s.element, false, gs.data.combat)["damage"])
 				gs.combat.damage_monster(p, e, dmg, s.element, true)
 
+const COMBO_WINDOW_MS := 4000
+const COMBO_MAX := 4
+const COMBO_STEP := 0.05
+
+## Attack combo: chaining DIFFERENT attack spells (each within 4 s of the previous one)
+## grows the combo up to x4, +5% damage per link. The same spell twice, or a pause, resets
+## it. Rewards using the whole unlocked kit in rotation. Returns the damage multiplier.
+func _combo(p: ServerPlayer, s: Defs.SpellDefinition, now: int) -> float:
+	if s.group != "attack":
+		return 1.0
+	if now <= p.combo_until and p.combo_spell != s.id:
+		p.combo_n = mini(COMBO_MAX, p.combo_n + 1)
+	else:
+		p.combo_n = 1
+	p.combo_spell = s.id
+	p.combo_until = now + COMBO_WINDOW_MS
+	if p.combo_n >= 2:
+		gs.fx(p.map_id, "combo", p.id, p.id, p.combo_n, {})
+	return 1.0 + COMBO_STEP * (p.combo_n - 1)
+
 ## Tiles covered by an area spell cast from `origin` looking at `look` (straight dir).
 ## Tiles behind walls (no line of sight from the caster) or inside PZ are excluded.
 func area_tiles(m: MapInstance, origin: Vector2i, look: Vector2i, s: Defs.SpellDefinition) -> Array:
+	if s.area != "":
+		return _filter_area(m, origin, shape_tiles(gs.data.areas, s.area, origin, look))
 	var raw: Array = []
 	if look == Vector2i.ZERO or (look.x != 0 and look.y != 0):
 		look = Vector2i(look.x, 0) if look.x != 0 else Vector2i(0, 1)
@@ -174,13 +202,58 @@ func area_tiles(m: MapInstance, origin: Vector2i, look: Vector2i, s: Defs.SpellD
 				var half := (int(s.widths[i]) - 1) / 2
 				for k in range(-half, half + 1):
 					raw.append(origin + look * (i + 1) + side * k)
+	return _filter_area(m, origin, raw)
+
+## Walls, other floors and PZ never take part; nor tiles the centre cannot see.
+func _filter_area(m: MapInstance, origin: Vector2i, raw: Array) -> Array:
 	var out: Array = []
 	for t in raw:
-		if not m.in_bounds(t) or m.blocks_projectile(t) or m.is_pz(t):
+		if out.has(t) or not m.in_bounds(t) or m.blocks_projectile(t) or m.is_pz(t):
 			continue
 		if t != origin and not m.has_los(origin, t):
 			continue
 		out.append(t)
+	return out
+
+## Tiles of a classic area shape (areas.json). Directional shapes ("front") are anchored on
+## the tile in front of `origin`, rotated to `look`; a diagonal look uses the shape's
+## diagonal grid when it has one (else the dominant straight direction). Wall shapes are
+## centred on `origin` and run across `look`. Others are centred on `origin`.
+static func shape_tiles(areas: Dictionary, name: String, origin: Vector2i, look: Vector2i) -> Array:
+	var a: Dictionary = areas.get(name, {})
+	if a.is_empty():
+		return [origin]
+	var diag := look.x != 0 and look.y != 0
+	if diag and a.has("diag"):
+		a = areas.get(str(a["diag"]), a)
+	elif diag:
+		look = Vector2i(look.x, 0)           # no diagonal version: dominant axis
+	if look == Vector2i.ZERO:
+		look = Vector2i.DOWN
+	var grid: Array = a["grid"]
+	var anchor := Vector2i.ZERO
+	for r in grid.size():
+		for c in grid[r].size():
+			if int(grid[r][c]) == 3:
+				anchor = Vector2i(c, r)
+	var front: bool = a.get("front", false)
+	var wall: bool = a.get("wall", false)
+	var base := origin + look if front and not diag else (origin + look if front else origin)
+	var out: Array = []
+	for r in grid.size():
+		for c in grid[r].size():
+			if int(grid[r][c]) == 0:
+				continue
+			var o := Vector2i(c, r) - anchor          # grid space: north-facing (or north-west)
+			var d := o
+			if diag and (front or wall):
+				# diagonal grids face north-west: mirror for the other diagonals
+				d = Vector2i(o.x * (-1 if look.x > 0 else 1), o.y * (-1 if look.y > 0 else 1))
+			elif front or wall:
+				if look == Vector2i.DOWN: d = Vector2i(-o.x, -o.y)
+				elif look == Vector2i.RIGHT: d = Vector2i(-o.y, o.x)
+				elif look == Vector2i.LEFT: d = Vector2i(o.y, -o.x)
+			out.append(base + d)
 	return out
 
 func _monsters_on(m: MapInstance, tiles: Array) -> Array:
@@ -208,3 +281,232 @@ func _range(p: ServerPlayer, s: Defs.SpellDefinition) -> Vector2i:
 func _roll(p: ServerPlayer, s: Defs.SpellDefinition) -> int:
 	var r := _range(p, s)
 	return gs.rng.randi_range(r.x, r.y)
+
+
+# ---- runes (docs/RUNES.md) ---------------------------------------------------------------
+const RUNE_RANGE := 7
+
+## Throws a rune item at a creature (`target_id`) or a tile. Everything is validated here:
+## the item, level and magic level, vocation, exhaust, range, line of sight and PZ.
+func use_rune(p: ServerPlayer, item_id: String, target_id: int, tile: Vector2i) -> void:
+	var it := gs.data.item(item_id)
+	if it == null or it.rune == "":
+		gs.anticheat(p, "use_rune with a non-rune item '%s'" % item_id); return
+	var s: Defs.SpellDefinition = gs.data.spells.get(it.rune)
+	if s == null or not s.rune or not p.is_alive():
+		return
+	if gs.inventory.count_item(p, item_id) <= 0:
+		gs.notice(p, "You have no %s." % it.name, "error"); return
+	if not it.allowed_for(p.vocation_id):
+		gs.notice(p, "Your vocation cannot use the %s." % it.name, "error"); return
+	if p.level < s.level_req:
+		gs.notice(p, "You need level %d to use the %s." % [s.level_req, it.name], "error"); return
+	if gs.combat.effective_skill(p, "magic") < s.ml_req:
+		gs.notice(p, "You need magic level %d to use the %s." % [s.ml_req, it.name], "error"); return
+	var now := gs.now_ms
+	if now < int(p.cooldowns.get(s.id, 0)) or now < int(p.cooldowns.get("g:" + s.group, 0)):
+		gs.notice(p, "You are exhausted.", "error"); return
+	var m := gs.world.get_map(p.map_id)
+	var target: Creature = null
+	if target_id != 0:
+		target = gs.world.get_creature(target_id)
+		if target == null or target.map_id != p.map_id or not target.is_alive():
+			gs.notice(p, "You need a valid target.", "error"); return
+		tile = target.pos
+	if not m.in_bounds(tile):
+		gs.notice(p, "Throw it at a tile or a creature.", "error"); return
+	if GridUtil.dist(p.pos, tile) > RUNE_RANGE:
+		gs.notice(p, "That is too far away.", "error"); return
+	if tile != p.pos and not m.has_los(p.pos, tile):
+		gs.notice(p, "You cannot throw there.", "error"); return
+	if m.is_pz(p.pos) or m.is_pz(tile):
+		gs.notice(p, "You cannot use runes in a protection zone.", "error"); return
+	match s.type:
+		"paralyze":
+			if target == null:
+				for c in m.creatures_at(tile):
+					if c is ServerMonster and c.is_alive():
+						target = c
+			if not (target is ServerMonster):
+				gs.notice(p, "You need a creature to bind.", "error"); return
+		"barrier":
+			if not m.is_walkable(tile) or not m.creatures_at(tile).is_empty() or m.fields_at.has(tile):
+				gs.notice(p, "There is not enough room.", "error"); return
+
+	# ---- consume and exhaust -------------------------------------------------------------
+	gs.inventory.remove_item(p, item_id, 1)
+	p.dirty_inv = true
+	p.cooldowns[s.id] = now + s.cooldown_ms
+	p.cooldowns["g:" + s.group] = now + s.group_cooldown_ms
+	gs.training.cancel(p, "rune")
+	var extra := {"spell": s.id, "x": tile.x, "y": tile.y, "r": s.radius, "el": s.element, "rune": true}
+	var tiles: Array = []
+	if s.type in ["circle", "cross", "bomb", "wall"]:
+		tiles = shape_tiles(gs.data.areas, s.area, tile, throw_dir(p.pos, tile))
+		if s.type in ["circle", "cross"]:
+			tiles = _filter_area(m, tile, tiles)
+	if s.type in ["circle", "cross"]:
+		var flat: Array = []
+		for q in tiles:
+			flat.append_array([q.x, q.y])
+		extra["tiles"] = flat
+	gs.fx(p.map_id, "spell", p.id, target.id if target else 0, 0, extra)
+
+	# ---- effects -------------------------------------------------------------------------
+	match s.type:
+		"circle", "cross":
+			gs.combat.mark_battle(p)
+			for e in _monsters_on(m, tiles):
+				var dmg := int(CombatFormula.vs_monster(gs.rng, e.def, _roll(p, s), s.element, false, gs.data.combat)["damage"])
+				gs.combat.damage_monster(p, e, dmg, s.element, true)
+		"bomb", "wall":
+			gs.combat.mark_battle(p)
+			for q in tiles:
+				if m.in_bounds(q) and m.is_walkable(q) and not m.is_pz(q):
+					_place_field(m, p, s, q)
+		"paralyze":
+			gs.combat.mark_battle(p)
+			target.slow_until = now + int(s.slow.get("duration_ms", 10000))
+			target.slow_factor = float(s.slow.get("factor", 2.5))
+			if not _slowed.has(target):
+				_slowed.append(target)
+			m.net_dirty[target.id] = true
+			gs.monster_ai.on_attacked(target, p)
+			gs.fx(p.map_id, "paralyze", p.id, target.id, 0, {})
+		"barrier":
+			_place_field(m, p, s, tile)
+
+func _place_field(m: MapInstance, p: ServerPlayer, s: Defs.SpellDefinition, q: Vector2i) -> void:
+	var old = m.barriers_at.get(q) if s.type == "barrier" else m.fields_at.get(q)
+	if old:
+		m.remove_field(old)              # a new field replaces the old one on that tile
+	var f := WorldEntities.Field.new()
+	f.id = gs.world.new_id()
+	f.map_id = m.id
+	f.pos = q
+	f.owner_id = p.id
+	f.name = s.name
+	if s.type == "barrier":
+		f.barrier = true
+		f.sprite = str(s.barrier.get("sprite", "arcane_barrier"))
+		f.blocks_projectiles = bool(s.barrier.get("blocks_projectiles", false))
+		f.until = gs.now_ms + int(s.barrier.get("duration_ms", 20000))
+	else:
+		f.sprite = str(s.field.get("sprite", "field_fire"))
+		f.element = s.element
+		f.damage = s.field.get("damage", [5, 10])
+		f.tick_ms = int(s.field.get("tick_ms", 2000))
+		f.until = gs.now_ms + int(s.field.get("duration_ms", 30000))
+	m.add_field(f)
+	if not f.barrier:
+		for c in m.creatures_at(q):
+			if c is ServerMonster:
+				on_field_contact(c, f)
+
+## Direction of a throw from `a` to `b`: diagonal when the two axes are close (within 2:1),
+## otherwise the dominant straight direction.
+static func throw_dir(a: Vector2i, b: Vector2i) -> Vector2i:
+	var d := b - a
+	if d == Vector2i.ZERO:
+		return Vector2i.DOWN
+	var ax := absi(d.x)
+	var ay := absi(d.y)
+	if ax > 0 and ay > 0 and ax <= ay * 2 and ay <= ax * 2:
+		return Vector2i(signi(d.x), signi(d.y))
+	return Vector2i(signi(d.x), 0) if ax >= ay else Vector2i(0, signi(d.y))
+
+# ---- field conditions (classic): stepping in (or a field landing on you) starts a
+# damage-over-time condition that keeps going after you leave; stepping in again renews it.
+const FIELD_CONDITIONS := {
+	"fire": {"first": 20, "ticks": [10, 10, 10, 10, 10, 10, 10], "interval": 4000},
+	"energy": {"first": 30, "ticks": [25], "interval": 4000},
+	"earth": {"first": 5, "poison": [5, 100], "interval": 4000},
+}
+var _conditioned: Array = []        # monsters with a field condition running
+var _slowed: Array = []             # monsters under a Binding Rune (to clear the flag when it ends)
+
+## Classic poison list: starts at `start` and goes down to 1, summing to `total`.
+static func poison_list(start: int, total: int) -> Array:
+	var out: Array = []
+	var sum := 0
+	for i in range(start, 0, -1):
+		var n := start + 1 - i
+		var med := float(n * total) / start
+		while true:
+			sum += i
+			out.append(i)
+			var x1 := absf(1.0 - (float(sum) + i) / med)
+			var x2 := absf(1.0 - float(sum) / med)
+			if not (x1 < x2):
+				break
+	return out
+
+## A monster may step on a field if it is immune to its element, walks over that kind of
+## field, or is ignoring field damage (it was hit while it could not reach its target).
+static func can_enter_field(c: ServerMonster, f) -> bool:
+	if f == null or f.barrier:
+		return true
+	var el: String = f.element
+	return c.def.resistance(el) >= 1.0 or c.def.walks_on_fields.has(el) or c.ignore_field_damage
+
+## A monster entered a field tile (or a field landed on it): immune monsters are unharmed;
+## the others take the first hit and a condition that ticks on.
+func on_field_contact(c: ServerMonster, f) -> void:
+	if f == null or f.barrier or not c.is_alive() or c.def.resistance(f.element) >= 1.0:
+		return
+	var cfg: Dictionary = FIELD_CONDITIONS.get(f.element, FIELD_CONDITIONS["fire"])
+	var ticks: Array = cfg.get("ticks", [])
+	if cfg.has("poison"):
+		ticks = poison_list(int(cfg["poison"][0]), int(cfg["poison"][1]))
+	c.field_condition = {"element": f.element, "ticks": ticks.duplicate(), "interval": int(cfg["interval"]),
+		"next_at": gs.now_ms + int(cfg["interval"]), "owner": f.owner_id}
+	if not _conditioned.has(c):
+		_conditioned.append(c)
+	_field_hit(c, f.element, int(cfg["first"]), f.owner_id)
+
+func _field_hit(c: ServerMonster, element: String, raw: int, owner_id: int) -> void:
+	var owner: ServerPlayer = gs.world.get_player(owner_id)
+	if owner == null or owner.map_id != c.map_id or not owner.is_alive():
+		return
+	var dmg := int(CombatFormula.vs_monster(gs.rng, c.def, raw, element, false, gs.data.combat)["damage"])
+	gs.combat.damage_monster(owner, c, dmg, element, true)
+
+## Called after every creature step (world_service).
+func on_creature_moved(c: Creature) -> void:
+	if not (c is ServerMonster):
+		return
+	var m := gs.world.get_map(c.map_id)
+	if m and m.fields_at.has(c.pos):
+		on_field_contact(c, m.fields_at[c.pos])
+
+## Fields expire; field conditions tick; the Binding Rune ends.
+func tick_fields() -> void:
+	var now := gs.now_ms
+	if not _slowed.is_empty():
+		for c in _slowed.duplicate():
+			if not is_instance_valid(c) or not c.is_alive() or now >= c.slow_until:
+				_slowed.erase(c)
+				if is_instance_valid(c) and c.slow_until > 0:
+					c.slow_until = 0
+					gs.world.mark_dirty(c)
+	for c in _conditioned.duplicate():
+		if not is_instance_valid(c) or not c.is_alive() or c.field_condition.is_empty():
+			_conditioned.erase(c)
+			continue
+		var fc: Dictionary = c.field_condition
+		if now < int(fc["next_at"]):
+			continue
+		var ticks: Array = fc["ticks"]
+		if ticks.is_empty():
+			c.field_condition = {}
+			c.ignore_field_damage = false        # the condition ended (classic rule)
+			_conditioned.erase(c)
+			continue
+		fc["next_at"] = now + int(fc["interval"])
+		_field_hit(c, str(fc["element"]), int(ticks.pop_front()), int(fc["owner"]))
+	for m in gs.world.maps.values():
+		if m.fields.is_empty():
+			continue
+		for f in m.fields.values():
+			if now >= f.until:
+				m.remove_field(f)

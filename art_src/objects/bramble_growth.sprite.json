@@ -1,0 +1,44 @@
+{
+  "id": "bramble_growth",
+  "category": "objects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Bramble growth (16x24): a thick thorny bush that blocks walking.",
+  "palette": {
+    ".": "transparent",
+    "G": "db_green",
+    "D": "db_olive",
+    "L": "db_lime",
+    "K": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......GGGG......",
+      ".....GGDDDG.....",
+      "....GGGGGDDD....",
+      "...DGGDDDDGDL...",
+      "..GGGGDDGGLGDD..",
+      "..GGGGGGDGKDGG..",
+      "..GGDGGGDGGDGG..",
+      "..KKLGDDGGGGGD..",
+      ".DDDDGGDDGDDLGG.",
+      ".GGGDGGKGDGGGDG.",
+      ".GGGGDGLGGDGGDG.",
+      ".DGGGGGGDDGGKGG.",
+      ".GDGKDGKGDDDDGG.",
+      "..GDDDGKDDDGDD..",
+      "..GDDGDKDGDGDD..",
+      "..GGDKDKGGDGDG..",
+      "..DDDGDKKGDDGG..",
+      "...GGGKKDGGDG...",
+      "....GDDKGGDG....",
+      ".....GGKGGD....."
+    ]
+  ],
+  "width": 16,
+  "height": 24
+}

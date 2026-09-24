@@ -41,6 +41,7 @@ var party = null
 var party_list: Array = []
 var pending_invites := {}          # inviter id -> name
 var quests: Array = []
+var bestiary: Dictionary = {}        # {entries: [...], charm_points}
 var analyzer := {}
 var training := {}
 var storage := {}
@@ -119,6 +120,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_NPC:
 			npc = {} if msg.get("close", false) else msg
 			changed.emit("npc")
+		Proto.S_BESTIARY:
+			bestiary = {"entries": msg.get("entries", []), "charm_points": int(msg.get("charm_points", 0))}
+			changed.emit("bestiary")
 		Proto.S_QUESTS:
 			quests = msg.get("quests", [])
 			changed.emit("quests")

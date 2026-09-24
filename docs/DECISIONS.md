@@ -164,3 +164,34 @@ Update: the PC interface keeps its 1x scale up to about 1280x700 per scale step 
 Maps with `area_type` cave, dungeon or boss use a darker ambient (a `CanvasModulate` of about 0.45 to 0.55). The player carries a warm `PointLight2D`. Its texture is a radial gradient with constant interpolation, so the light falls off in a few pixel-art bands rather than a smooth blur.
 
 Wall torches are hung automatically, with no map data. A torch goes on a flat stretch of wall front (wall on both sides, floor in front, solid behind), at least 6 tiles apart, filtered by a cell hash. Each torch is a y-sorted 3-frame sprite with its own flickering light. Only lights within about 22x14 tiles of the player are enabled. A map can still set its own `ambient` (the sewers use 0.5/0.52/0.47).
+
+## D-035 — Damage scaling, cooldown tiers and the attack combo
+Spell damage already follows the classic rule: `roll = level x 0.2 (+1 per 5 levels) + skill x factor + base`, where the skill is the magic level (magic spells) or weapon skill x attack / 20 (weapon spells). Level adds a steady flat amount. The skill multiplies, so it gives the bigger jumps.
+
+Attack cooldowns follow tiers, so every kit forms a rotation: basic strike 2 s, small area 4 s, big area and strong strike 8 s, supreme strike 24 s, area ultimate 40 s, all behind the 2 s attack exhaust. A unit test enforces the tiers.
+
+Attack combo: an attack spell that is DIFFERENT from the previous one, cast within 4 s of it, adds a link (+5% damage each, up to x4 = +15%). Repeating a spell or pausing resets it. The client shows "COMBO xN".
+
+## D-036 — Elemental tables, runes and the bestiary
+- **Elements:** every creature has modifiers for all 7 elements (negative = weakness, 1.0 = immune). `test_creature_elements.gd` rejects a creature without the full table.
+- **Runes (docs/RUNES.md):** only the area runes plus paralyse, bombs, magic wall and wild growth, with original names. A rune is an item pointing to a rune spell (`rune: true`, cast only via `C_USE_RUNE`), validated on the server: level, magic level, vocation, 7-tile range, line of sight, no PZ, shared 2 s exhaust.
+  - Bombs and walls create fields that burn monsters every 2 s (credited to the thrower). Monsters path around fields.
+  - Barriers block walking (and missiles, for the arcane barrier) and expire by themselves.
+  - Runes are sold by Brom or conjured from a blank rune (mage/cleric).
+- **Bestiary:** a kill counts for everyone who damaged the creature. Three stages per creature class (`bestiary_class` in monsters.json) unlock its stats, then its elements, then its loot and where it lives. Completing a creature gives charm points (charms themselves come later). The bestiary is saved with the character.
+
+## D-037 — Items are where the game shines
+The world art stays simple. The items a player carries carry the visual charm instead.
+- **Rarity:** each item has a `rarity` in items.json (common by default). Basic gear stays common and plain. Better gear gets:
+  - a coloured frame with corner gems and a soft glow;
+  - from rare up, a breathing glow and a band of light sweeping the icon (a pixel-snapped shader);
+  - from epic up, sparkles.
+- **Icon effects** (`fx`): embers on fire wands and fire runes, bubbles in potions, frost twinkles, sparks, venom drops, nature and holy motes, arcane stars. They are drawn in texels of the icon, so they keep the pixel grid.
+- **Art:** rare and epic weapons and armour use "fine" templates in `tools/art/item_art.py` (gems, gold bands, a glint).
+- **Feel:**
+  - a new item in the backpack or equipment flashes (reordering does not);
+  - hover highlights the cell in its rarity colour;
+  - the selection pulses;
+  - hovering shows an item card with the 2x icon, the name in the rarity colour, the stats, the requirements and the value;
+  - the equipment window sits on a lit display case.
+- Rarity and fx are client-side looks only. The server ignores them.

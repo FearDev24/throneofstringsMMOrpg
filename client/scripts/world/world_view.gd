@@ -469,6 +469,9 @@ func load_map(map_id: String) -> void:
 		_decor_nodes.append(sp)
 		if str(d.get("sprite", "")) == "fountain":
 			_add_basin_glints(sp, tex)
+			var flow := FountainFlow.new()
+			flow.setup(sp, tex)
+			sp.add_child(flow)
 		# standing on the row under/behind the art hides you: that zone makes it see-through
 		_occluders.append([sp, Rect2i(int(d.get("x", 0)), int(d.get("y", 0)) - 1, w, 2)])
 	_build_borders()
@@ -695,6 +698,109 @@ func _add_basin_glints(sp: Sprite2D, tex: Texture2D) -> void:
 				g.spots.append(sp.offset + Vector2(px, py))
 	sp.add_child(g)
 
+## Fountain water in motion, drawn over the sprite in its local space (art pixels): light
+## runs up the jet, a crown of drops spills from its top into the bowl, drops slide down the
+## falling arcs, and rings spread where they land and around the pillar foot. Every pixel of
+## a ring is clipped to the basin water, so nothing is drawn over the stone.
+class FountainFlow extends Node2D:
+	const JET_X := [38, 41]            # the white core of the jet (columns)
+	const JET_TOP := 0
+	const JET_BASE := 19
+	const BOWL_Y := 20
+	## the falling arc on the left (the right one mirrors it around x = 39)
+	const ARC := [Vector2(25, 22), Vector2(23, 23), Vector2(22, 25), Vector2(22, 27), Vector2(21, 29),
+		Vector2(20, 32), Vector2(19, 36), Vector2(18, 39), Vector2(17, 44), Vector2(16, 48), Vector2(16, 52)]
+	const LAND := Vector2(19, 56)       # where the arc water hits the basin
+	const PILLAR := Vector2(39.5, 66.5)  # the pillar foot, centre of the slow ripples
+	const C_LIGHT := Color(0.86, 0.97, 1.0)
+	const C_FLOW := Color(0.36, 0.72, 0.95)
+	var o := Vector2.ZERO               # sprite offset: art pixel (0,0) in local space
+	var water := {}                     # Vector2i art pixel -> true (basin water)
+	var t := 0.0
+	var crown: Array = []               # [pos, vel] drops thrown from the top of the jet
+	var _crown_acc := 0.0
+
+	func setup(sp: Sprite2D, tex: Texture2D) -> void:
+		o = sp.offset
+		var img := tex.get_image()
+		for py in range(44, img.get_height()):
+			for px in img.get_width():
+				var c := img.get_pixel(px, py)
+				if c.a > 0.9 and c.b > c.r + 0.25:
+					water[Vector2i(px, py)] = true
+
+	func _process(delta: float) -> void:
+		if not is_visible_in_tree():
+			return
+		t += delta
+		_crown_acc += delta
+		if _crown_acc > 0.16:
+			_crown_acc = 0.0
+			var side := -1.0 if randf() < 0.5 else 1.0
+			crown.append([Vector2(randf_range(38.5, 41.5), JET_TOP), Vector2(side * randf_range(5, 13), randf_range(-16, -9))])
+		var keep: Array = []
+		for d in crown:
+			d[1].y += 70.0 * delta
+			d[0] += d[1] * delta
+			if d[0].y < BOWL_Y:
+				keep.append(d)
+		crown = keep
+		queue_redraw()
+
+	func _px(p: Vector2, col: Color, sz := Vector2.ONE) -> void:
+		draw_rect(Rect2(o + p.floor(), sz), col)
+
+	## An ellipse ring of single pixels, only where it lies on the water.
+	func _ring(c: Vector2, rx: float, ry: float, col: Color) -> void:
+		var n := int(maxf(8.0, rx * 5.0))
+		var seen := {}
+		for k in n:
+			var a := TAU * k / n
+			var q := Vector2i(roundi(c.x + cos(a) * rx), roundi(c.y + sin(a) * ry))
+			if water.has(q) and not seen.has(q):
+				seen[q] = true
+				_px(Vector2(q), col)
+
+	func _arc_point(u: float) -> Vector2:
+		var f := clampf(u, 0.0, 1.0) * (ARC.size() - 1)
+		var i := mini(int(f), ARC.size() - 2)
+		return (ARC[i] as Vector2).lerp(ARC[i + 1], f - i)
+
+	func _draw() -> void:
+		# jet: bands of light rising through the column
+		for k in 3:
+			var y := JET_BASE - fposmod(t * 26.0 + k * 7.0, JET_BASE - JET_TOP + 1)
+			_px(Vector2(JET_X[0], y), Color(C_FLOW, 0.35), Vector2(JET_X[1] - JET_X[0] + 1, 2))
+		for k in 2:                                  # the edges glint now and then
+			var y2 := JET_BASE - fposmod(t * 19.0 + k * 11.0, JET_BASE - JET_TOP + 1)
+			_px(Vector2(37 if k == 0 else 42, y2), Color(C_LIGHT, 0.8))
+		# crown: drops spilling from the top of the jet into the bowl
+		for d in crown:
+			_px(d[0], Color(C_LIGHT, 0.9))
+		# arcs: drops sliding down (they speed up as they fall)
+		for side in [-1, 1]:
+			for k in 3:
+				var u := fposmod(t * 0.9 + k / 3.0 + (0.17 if side > 0 else 0.0), 1.0)
+				u = u * u
+				var p := _arc_point(u)
+				var q := _arc_point(maxf(0.0, u - 0.06))
+				if side > 0:
+					p.x = 78 - p.x
+					q.x = 78 - q.x
+				_px(q, Color(C_FLOW, 0.6))
+				_px(p, Color(C_LIGHT, 0.95))
+		# landing splashes: small rings where the arcs meet the water
+		for side in [-1, 1]:
+			var c := LAND if side < 0 else Vector2(78 - LAND.x, LAND.y)
+			for k in 2:
+				var f := fposmod(t * 1.3 + k * 0.5 + (0.25 if side > 0 else 0.0), 1.0)
+				_ring(c, 1.0 + f * 4.0, 0.6 + f * 1.8, Color(C_LIGHT, 0.55 * (1.0 - f)))
+		# slow ripples spreading from the pillar foot
+		for k in 3:
+			var g := fposmod(t * 0.28 + k / 3.0, 1.0)
+			var rx := 8.0 + g * 22.0
+			_ring(PILLAR, rx, rx * 0.42, Color(C_LIGHT, 0.24 * sin(PI * g)))
+
 class WaterGlints extends Node2D:
 	var world: Node2D
 	var cells := {}                # Vector2i water tile -> true
@@ -877,7 +983,9 @@ func show_fx(msg: Dictionary) -> void:
 			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sid)
 			if sd and (sd.type.contains("heal") or sd.type.contains("buff")):
 				ecol = Color(0.45, 1, 0.55) if sd.type.contains("heal") else Color(0.75, 0.55, 1)
-			if src:
+			if src and bool(msg.get("rune", false)):
+				_shot(src.visual_center(), center + Vector2(0, 4), ecol, el)   # the rune flies to its tile
+			elif src:
 				_ring(src.position + Vector2(0, -3), 0, ecol)    # the caster's glyph
 			var tl: Array = msg.get("tiles", [])
 			var ult: bool = sd != null and sd.type == "circle" and sd.radius >= 2 and AssetRegistry.has_final("effects", "fx_ult_" + el)
@@ -894,6 +1002,13 @@ func show_fx(msg: Dictionary) -> void:
 				_shot(src.visual_center(), dst.visual_center(), ecol, el)
 			if t == "aoe" and str(msg.get("name", "")) != "":
 				_float(center + Vector2(0, -14), str(msg["name"]), Color(1, 0.5, 0.3))
+		"paralyze":
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -10), "BOUND", Color(0.55, 0.75, 1.0), 1.0)
+				_anim(dst.visual_center(), "fx_ice", 0.4)
+		"combo":
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -14), "COMBO x%d" % int(msg.get("amount", 2)), Color(1, 0.6, 0.2).lerp(Color(1, 0.25, 0.2), (int(msg.get("amount", 2)) - 2) / 2.0), 0.9)
 		"level_up":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)

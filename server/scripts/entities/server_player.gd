@@ -32,7 +32,14 @@ var follow_id := 0
 var follow_fail_since := 0
 var next_attack_at := 0
 var battle_lock_until := 0
+var bestiary := {}                  # monster id -> kills (BestiaryService)
+var charm_points := 0
 var cooldowns := {}                 # key -> ready_at ms
+## Attack combo (runtime): a DIFFERENT attack spell within COMBO_WINDOW_MS of the last one
+## adds a link (+5% damage each, up to x4); repeating a spell or waiting resets it.
+var combo_n := 0
+var combo_spell := ""
+var combo_until := 0
 var buffs := {}                     # stat -> {"amount", "until"}
 var party_id := 0
 var last_party_contribution_at := -10000000
@@ -106,6 +113,7 @@ func to_record() -> Dictionary:
 		"hp": hp, "mana": mana, "skills": skills.duplicate(true),
 		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
 		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
+		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
 		"created_at": created_at, "deaths": deaths, "fight_mode": fight_mode,
@@ -133,6 +141,12 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	p.gold = int(r.get("gold", 0))
 	p.storage = _int_stacks(r.get("storage", []))
 	p.quests = r.get("quests", {}) if r.get("quests") is Dictionary else {}
+	p.bestiary = {}
+	var bst = r.get("bestiary", {})
+	if bst is Dictionary:
+		for k in bst:
+			p.bestiary[str(k)] = int(bst[k])
+	p.charm_points = int(r.get("charm_points", 0))
 	p.map_id = str(r.get("map", "town"))
 	p.pos = Vector2i(int(r.get("x", 0)), int(r.get("y", 0)))
 	p.stamina_minutes = float(r.get("stamina_minutes", 2520.0))

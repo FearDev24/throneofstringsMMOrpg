@@ -28,6 +28,26 @@ class WorldObject extends RefCounted:
 	func net_state() -> Dictionary:
 		return {"id": id, "k": "o", "n": type.capitalize(), "s": type, "sz": 16, "x": pos.x, "y": pos.y, "hp": 100, "fl": false, "st": 0, "obj": type}
 
+## Rune field (fire/energy/venom: hurts monsters standing on it) or barrier (arcane wall /
+## bramble growth: blocks walking, the wall also blocks missiles). Expires by itself.
+class Field extends RefCounted:
+	var id := 0
+	var map_id := ""
+	var pos := Vector2i.ZERO
+	var barrier := false
+	var name := ""
+	var sprite := ""
+	var element := "fire"
+	var damage := [0, 0]
+	var tick_ms := 2000
+	var until := 0
+	var owner_id := 0
+	var blocks_projectiles := false
+	var next_hit := {}             # creature id -> ms
+	func net_state() -> Dictionary:
+		return {"id": id, "k": "f", "n": name, "s": sprite, "sz": 16, "x": pos.x, "y": pos.y,
+			"hp": 100, "fl": false, "st": 0, "bar": barrier}
+
 ## Temporary corpse holding server-rolled loot.
 class Corpse extends RefCounted:
 	var id := 0

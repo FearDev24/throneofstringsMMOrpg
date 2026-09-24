@@ -1,0 +1,36 @@
+{
+  "id": "blank_rune",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Blank rune: rune tablet, no glyph.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "d": "db_stone",
+    "W": "db_white",
+    "a": "db_steel",
+    "A": "db_white"
+  },
+  "frames": [
+    [
+      "....hhhhhhhh....",
+      "...hmmmmmmmmd...",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "...dmmmmmmmmd...",
+      "....dddddddd....",
+      "................"
+    ]
+  ]
+}

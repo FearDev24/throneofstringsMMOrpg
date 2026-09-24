@@ -18,6 +18,7 @@ var items := {}                     # id -> Defs.ItemDefinition
 var monsters := {}
 var loot_tables := {}
 var spells := {}
+var areas := {}                     # name -> {grid, front?, diag?, wall?} (areas.json, classic SQMs)
 var quests := {}
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
@@ -52,6 +53,8 @@ func load_all() -> void:
 	monsters = _index("monsters.json", "monsters", Defs.MonsterDefinition)
 	loot_tables = _index("loot_tables.json", "loot_tables", Defs.LootTableDefinition)
 	spells = _index("spells.json", "spells", Defs.SpellDefinition)
+	var ad = DefUtil.load_json(DATA_DIR + "areas.json")
+	areas = ad.get("areas", {}) if ad is Dictionary else {}
 	# Each vocation's spell list is derived from the spells' "vocations" (sorted by level).
 	for vid in vocations:
 		var v: Defs.VocationDefinition = vocations[vid]

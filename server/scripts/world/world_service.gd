@@ -150,6 +150,8 @@ func step_ms_for(c: Creature) -> int:
 	if c is ServerPlayer:
 		return gs.combat.player_step_ms(c)
 	if c is ServerMonster:
+		if gs.now_ms < c.slow_until:
+			return int(c.def.step_ms * c.slow_factor)     # Binding Rune
 		return c.def.step_ms
 	return 400
 
@@ -173,6 +175,7 @@ func try_step(c: Creature, d: int) -> bool:
 	if Fe4rConst.is_diagonal(d):
 		ms = int(round(ms * gs.data.combat.diagonal_step_multiplier))
 	m.move_creature(c, to)
+	gs.spells.on_creature_moved(c)
 	c.last_step_ms = ms
 	c.next_move_at = gs.now_ms + ms
 	if c is ServerPlayer:
@@ -201,7 +204,15 @@ func step_toward(c: Creature, goal: Vector2i, stop_range: int, for_monster: bool
 		return StepResult.ARRIVED
 	var m := get_map(c.map_id)
 	if c.path.is_empty() or c.path_goal != goal or gs.now_ms - c.path_at > gs.data.combat.chase_repath_ms:
+		if for_monster and c is ServerMonster and not m.fields_at.is_empty():
+			var blocked: Array = []
+			for q in m.fields_at:
+				if not SpellService.can_enter_field(c, m.fields_at[q]):
+					blocked.append(q)
+			avoid = avoid + blocked                     # walk around the fields it may not enter
 		c.path = m.find_path(for_monster, c.pos, goal, 60, avoid)
+		if c is ServerMonster:
+			c.no_path = c.path.is_empty()
 		c.path_goal = goal
 		c.path_at = gs.now_ms
 	if c.path.is_empty():
@@ -355,6 +366,8 @@ func snapshot(map_id: String) -> Array:
 		out.append(o.net_state())
 	for cp in m.corpses.values():
 		out.append(cp.net_state())
+	for f in m.fields.values():
+		out.append(f.net_state())
 	return out
 
 # ---- replication ------------------------------------------------------------------
@@ -373,6 +386,8 @@ func flush() -> void:
 				var e = m.creatures.get(eid)
 				if e == null:
 					e = m.corpses.get(eid)
+				if e == null:
+					e = m.fields.get(eid)
 				if e != null:
 					list.append(e.net_state())
 			m.net_dirty.clear()

@@ -108,6 +108,9 @@ class ItemDefinition:
 	var weapon: WeaponDefinition = null
 	var armor: ArmorDefinition = null
 	var training: TrainingItemDefinition = null
+	var rune := ""                 # rune items: id of the rune spell they cast
+	var rarity := "common"         # common|uncommon|rare|epic|legendary (client look only)
+	var fx := ""                   # icon effect in the UI: embers|frost|spark|venom|nature|holy|arcane|bubbles
 	static func from_dict(d: Dictionary) -> ItemDefinition:
 		var o := ItemDefinition.new(); DefUtil.fill(o, d)
 		if d.get("weapon") is Dictionary: o.weapon = WeaponDefinition.from_dict(d["weapon"])
@@ -132,6 +135,8 @@ class LootTableDefinition:
 		var o := LootTableDefinition.new(); DefUtil.fill(o, d); return o
 
 class MonsterDefinition:
+	var bestiary_class := ""       # harmless | easy | medium | hard | boss (BestiaryService.CLASSES)
+	var walks_on_fields := []      # field elements it walks over although not immune (fire/energy/earth)
 	var id := ""
 	var name := ""
 	var sprite := ""
@@ -183,6 +188,13 @@ class SpellDefinition:
 	var skill_factor := [1.0, 2.0] # min/max multiplier of magic level (magic) or weapon skill*attack/20 (weapon)
 	var buff := {}                 # {stat, amount, duration_ms}
 	var aggressive := true
+	# ---- runes (docs/RUNES.md): cast from a rune item at a tile or creature, never by words
+	var rune := false
+	var ml_req := 0
+	var area := ""                 # classic SQM shape from areas.json (overrides radius/widths/length)
+	var field := {}                # bomb/wall: {damage:[a,b], tick_ms, duration_ms, sprite}
+	var slow := {}                 # paralyze: {factor, duration_ms}
+	var barrier := {}              # barrier: {duration_ms, blocks_projectiles, sprite}
 	static func from_dict(d: Dictionary) -> SpellDefinition:
 		var o := SpellDefinition.new(); DefUtil.fill(o, d)
 		if o.short == "": o.short = o.name.substr(0, 3)

@@ -31,6 +31,7 @@ var slots: Array = []              # per slot: {"t": "spell" | "item" | "action"
 var slot_keys: Array = []          # keycode per slot (0 = no key)
 var capture_slot := -1             # the Hotkey window is waiting for a key for this slot
 var edit_bar := false              # Menu > Hotkeys: the next slot tap opens its settings
+var aim_rune := ""                 # a rune waiting for a tile click (docs/RUNES.md)
 const PC_SLOTS := 12
 const ACTIONS := {
 	"attack": ["Attack next monster", "icon_attack", Color(1, 0.35, 0.3)],
@@ -71,7 +72,7 @@ var menu_grid: GridContainer
 var zoom_box: HBoxContainer
 var drop_marker: ColorRect          # PC: where a dragged docked window will land
 var name_overlay: HudWidgets.NameOverlay
-const DOCKABLE := ["tracker", "inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
+const DOCKABLE := ["bestiary", "tracker", "inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
 var window_layer: Control
 var debug_label: Label
 var vignette: HudWidgets.DangerVignette
@@ -177,12 +178,12 @@ func setup(p_gc: Node) -> void:
 		top_bars = HudWidgets.TopBars.new(state)
 		add_child(top_bars)
 		menu_grid = GridContainer.new()
-		menu_grid.columns = 5
+		menu_grid.columns = 6
 		menu_grid.add_theme_constant_override("h_separation", 2)
 		menu_grid.add_theme_constant_override("v_separation", 2)
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
-				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Keys", "!keys"], ["Menu", "menu"]]:
+				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -550,6 +551,7 @@ func open_window(id: String, arg = null) -> void:
 		"hud_choice": w = Windows.HudChoiceWindow.new(gc, str(arg))
 		"hotkey": w = Windows.HotkeyWindow.new(gc, int(arg))
 		"tracker": w = Windows.QuestTrackerWindow.new(gc)
+		"bestiary": w = Windows.BestiaryWindow.new(gc)
 		_: return
 	if id != "menu" and windows.has("menu"):
 		close_window(windows["menu"])
@@ -799,7 +801,7 @@ static func default_bar(voc: Defs.VocationDefinition, level: int) -> Array:
 	var support: Array = []
 	for sid in voc.spells:
 		var s: Defs.SpellDefinition = gd.spells[sid]
-		if s.level_req > level:
+		if s.level_req > level or s.type == "conjure":
 			continue
 		if s.group == "heal": heals.push_front(sid)
 		elif s.group == "attack": attacks.push_front(sid)
@@ -920,10 +922,35 @@ func _cast_spell(spell_id: String) -> void:
 
 func _use_item(id: String) -> void:
 	var d := GameData.get_instance().item(id)
+	if d and d.rune != "":
+		use_rune(id)
+		return
 	if state.item_count(id) <= 0:
 		notify("No %s left." % (d.name if d else id), "error")
 		return
 	gc.send({"t": Proto.C_USE_ITEM, "item": id})
+
+## Throws a rune: attack runes and the Binding Rune fly to the current target; without one
+## (and always for walls, barriers and growths) the next click on the map picks the tile.
+func use_rune(id: String) -> void:
+	var it := GameData.get_instance().item(id)
+	if it == null or it.rune == "":
+		return
+	if state.item_count(id) <= 0:
+		notify("No %s left." % it.name, "error")
+		return
+	var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(it.rune)
+	var at_target: bool = sd != null and sd.type in ["circle", "cross", "bomb", "paralyze"]
+	if at_target and state.target_id != 0 and state.entities.has(state.target_id):
+		gc.send({"t": Proto.C_USE_RUNE, "item": id, "target": state.target_id})
+		return
+	aim_rune = id
+	Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+	notify("Click where to throw the %s (Esc cancels)." % it.name)
+
+func _end_aim() -> void:
+	aim_rune = ""
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _action(id: String) -> void:
 	match id:
@@ -1004,6 +1031,10 @@ func _reach(k: String) -> int:
 	return 3 if k == "n" else 1
 
 func on_tile_tapped(t: Vector2i) -> void:
+	if aim_rune != "":
+		gc.send({"t": Proto.C_USE_RUNE, "item": aim_rune, "x": t.x, "y": t.y})
+		_end_aim()
+		return
 	if Input.is_key_pressed(KEY_SHIFT):
 		look_at_tile(t)
 		return
@@ -1027,7 +1058,7 @@ func look_at_tile(t: Vector2i) -> void:
 	var text := ""
 	var views: Array = gc.world.entities_near(t, 0)
 	var e: Dictionary = {}
-	for pri in ["m", "p", "n", "c", "o"]:
+	for pri in ["m", "p", "n", "f", "c", "o"]:
 		for v in views:
 			if v.kind == pri:
 				e = v.data
@@ -1044,6 +1075,8 @@ func look_at_tile(t: Vector2i) -> void:
 			text = "You see %s." % n
 		"c":
 			text = "You see a %s. %s" % [n.to_lower(), "It is empty." if bool(e.get("empty", true)) else "It still holds loot."]
+		"f":
+			text = "You see %s %s." % ["an" if n.to_lower()[0] in "aeiou" else "a", n.to_lower() + ("" if bool(e.get("bar", false)) else " field")]
 		"o":
 			text = "You see %s." % {"depot": "a depot chest (drag items onto it to store them)",
 				"training_dummy": "a training dummy", "training_statue": "a training statue"}.get(str(e.get("obj", "")), n.to_lower())
@@ -1210,6 +1243,10 @@ func handle_key(event: InputEventKey) -> bool:
 			capture_slot = -1
 			set_slot_key(slot, k)
 		return true
+	if aim_rune != "" and event.pressed and event.keycode == KEY_ESCAPE:
+		_end_aim()
+		notify("Rune put away.")
+		return true
 	if chat.input.has_focus():
 		if event.pressed and event.keycode == KEY_ESCAPE:
 			chat.input.release_focus()
@@ -1241,8 +1278,13 @@ func handle_key(event: InputEventKey) -> bool:
 	match event.keycode:
 		KEY_SPACE, KEY_TAB: target_next()
 		KEY_ESCAPE:
-			if not windows.is_empty(): close_all_windows()
-			else: gc.send({"t": Proto.C_TARGET, "id": 0})
+			# closes floating windows (menu, NPC, ...); docked side windows stay put
+			var floating: Array = windows.values().filter(func(w): return not pc or not (w.get_parent() in [dock, dock_left]))
+			if not floating.is_empty():
+				for w in floating:
+					close_window(w)
+			else:
+				gc.send({"t": Proto.C_TARGET, "id": 0})
 		KEY_B: toggle_window("spellbook")
 		KEY_F1: _potion("hp")
 		KEY_F2: _potion("mp")

@@ -200,6 +200,8 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 	gs.monster_ai.on_attacked(m, att)
 	if amount <= 0:
 		return
+	if m.no_path:
+		m.ignore_field_damage = true
 	m.hp -= amount
 	att.hunt.damage_dealt += amount
 	gs.hunt.party_record(att, "damage_dealt", amount)
@@ -268,6 +270,7 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		p.hunt.kills[m.def.name] = int(p.hunt.kills.get(m.def.name, 0)) + 1
 		gs.hunt.party_record(p, "kill", 1, m.def.name)
 		gs.quests.on_kill(p, m.def.id)
+		gs.bestiary.on_kill(p, m.def)
 	gs.loot.create_corpse(m)
 	gs.spawns.on_monster_died(m)
 	gs.world.remove_creature(m)

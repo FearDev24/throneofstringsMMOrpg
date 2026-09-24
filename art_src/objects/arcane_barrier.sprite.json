@@ -1,0 +1,44 @@
+{
+  "id": "arcane_barrier",
+  "category": "objects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Arcane barrier (16x24): a slab of blue crystal that blocks walking and missiles.",
+  "palette": {
+    ".": "transparent",
+    "b": "db_blue",
+    "C": "db_cyan",
+    "I": "db_ice",
+    "W": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".......WW.......",
+      "...bIIIIIIIIb...",
+      "...bCCWICWCIb...",
+      "...bCCCICCCIb...",
+      "...bCCCICCCIb...",
+      "...bCCICCCICb...",
+      "...bCCICCCICb...",
+      "...bCCIWCCWCb...",
+      "...bCICCCICCb...",
+      "...bCICCCICCb...",
+      "...bCICCCICCb...",
+      "...bICCCICCCb...",
+      "...bIWCCWCCCb...",
+      "...bICCCICCCb...",
+      "...bCCCICCCIb...",
+      "...bCCCICCCIb...",
+      "...bCCCICCCIb...",
+      "...bCCWCCWICb...",
+      "...bCCICCCICb...",
+      "...bCCICCCICb...",
+      "...bCICCCICCb...",
+      "...bCICCCICCb...",
+      "...bCICCCICCb..."
+    ]
+  ],
+  "width": 16,
+  "height": 24
+}

@@ -94,3 +94,13 @@ func test_party_loot_split_evens_profit() -> void:
 	var r := Windows.AnalyzerWindow.split_transfers(members)
 	assert_eq(int(r["share"]), 300, "total 900 / 3")
 	assert_eq(r["transfers"], [["A", "B", 200], ["A", "C", 400]], "A pays the others up to the share")
+
+func test_item_rarity_and_fx_are_known() -> void:
+	# the inventory draws a frame per rarity and an effect per fx: an unknown name would
+	# silently fall back to plain, so every item must use a known one
+	var fxs := ["", "embers", "frost", "spark", "venom", "nature", "holy", "arcane", "bubbles"]
+	for d in tw.gs.data.items.values():
+		assert_true(ItemSlot.RARITY.has(d.rarity), "%s rarity %s" % [d.id, d.rarity])
+		assert_true(fxs.has(d.fx) and (d.fx == "" or ItemSlot.FX_COL.has(d.fx)), "%s fx %s" % [d.id, d.fx])
+	assert_eq(tw.gs.data.item("chief_signet").rarity, "legendary")
+	assert_eq(tw.gs.data.item("rusty_sword").rarity, "common", "basic gear stays plain")

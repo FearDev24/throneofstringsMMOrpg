@@ -519,6 +519,128 @@ T["signet"] = [
     "................",
     "................"]
 
+# ---- fine versions: rare and epic items carry gems, gold bands and a glint (S) that
+# the commons do not have, so better gear reads richer at a glance.
+T["broadsword_fine"] = [
+    "............AAS.",
+    "...........AABA.",
+    "..........AABC..",
+    ".........AABC...",
+    "........AABC....",
+    ".......AABC.....",
+    "......AABC......",
+    "..YZ.AABC.......",
+    "...ZZABC........",
+    "....ZGC.........",
+    "...ZHZZ.........",
+    "..F..ZZY........",
+    ".FEF............",
+    ".GF.............",
+    "................",
+    "................"]
+T["battle_axe_fine"] = [
+    "......BAS..SAB..",
+    ".....BAAAAAAAAB.",
+    ".....BAAZGHZAAB.",
+    ".....CBBZYZZBBC.",
+    "......CC.WE..CC.",
+    ".........WE.....",
+    "........WEF.....",
+    "........ZY......",
+    ".......WEF......",
+    ".......WE.......",
+    "......WEF.......",
+    "......ZY........",
+    ".....WEF........",
+    ".....ZZ.........",
+    "................",
+    "................"]
+T["hammer_fine"] = [
+    "................",
+    ".......ASB......",
+    "......AABBB.....",
+    ".....AABBBBC....",
+    "....ZYZZZZZZ....",
+    "....CBBGHBCW....",
+    ".....CCCC.WE....",
+    ".........WEF....",
+    "........ZYF.....",
+    ".......WEF......",
+    "......WEF.......",
+    ".....ZYF........",
+    "....ZZF.........",
+    "....ZY..........",
+    "................",
+    "................"]
+T["long_bow_fine"] = [
+    "......YWE.......",
+    ".....W.KE.......",
+    "....W..K.E......",
+    "....W...K.E.....",
+    "...WE...K.E.....",
+    "...WE....K.E....",
+    "...GZ....K.E....",
+    "...HY....K.E....",
+    "...WE....K.E....",
+    "...WE...K.E.....",
+    "....W...K.E.....",
+    "....W..K.E......",
+    ".....W.KE.......",
+    "......YWE.......",
+    "................",
+    "................"]
+T["wand_fine"] = [
+    "...........Y....",
+    "..........GSG...",
+    ".........GHHHGY.",
+    "........YGHHHG..",
+    "..........HHGZ..",
+    ".........ZYHZ...",
+    "........ZYZ.....",
+    ".......WEZ......",
+    "......WYF.......",
+    ".....WEF........",
+    "....WYF.........",
+    "...WEF..........",
+    "...ZF...........",
+    "...Y............",
+    "................",
+    "................"]
+T["rod_fine"] = [
+    "..........GG....",
+    ".........GSHG...",
+    "........ZGHHZ...",
+    "........ZYZZ.L..",
+    ".........WZLM...",
+    "........WEF.....",
+    ".......WYFL.....",
+    "......WEFLM.....",
+    ".....WEF........",
+    "...L.YF.........",
+    "...MWEF.........",
+    "...ZZ...........",
+    "...ZY...........",
+    "................",
+    "................",
+    "................"]
+T["chain_fine"] = [
+    "................",
+    "...ZYZ....ZYZ...",
+    "..BACABBBBACAC..",
+    "..BCACACACACAC..",
+    "..BACACGCACACC..",
+    "..BCACACACACAC..",
+    "...CBACACACCC...",
+    "....BCACACAC....",
+    "....BACACACC....",
+    "....BCACACAC....",
+    "....BACACACC....",
+    "....ZZYZZYZZ....",
+    "................",
+    "................",
+    "................",
+    "................"]
+
 STEEL = {"A": "db_white", "B": "db_steel", "C": "db_mauve"}
 IRON = {"A": "db_ice", "B": "db_steel", "C": "db_slate"}
 RUST = {"A": "db_tan", "B": "db_brown", "C": "db_umber"}
@@ -530,6 +652,10 @@ LEATHER = {"L": "db_tan", "M": "db_brown", "N": "db_umber"}
 CLOTH_BLUE = {"L": "db_sky", "M": "db_blue", "N": "db_indigo"}
 FEATHER = {"L": "db_white", "M": "db_rose", "N": "db_crimson"}
 GLASS = {"A": "db_white", "B": "db_steel"}
+RUBY = {"G": "db_rose", "H": "db_crimson"}
+SAPPHIRE = {"G": "db_sky", "H": "db_blue"}
+EMERALD = {"G": "db_lime", "H": "db_green"}
+SHINE = {"S": "db_white"}
 
 
 def P(*ds):
@@ -542,17 +668,17 @@ def P(*ds):
 ITEMS = {
     "rusty_sword": ("sword", P(RUST, WOOD, GOLD)),
     "short_sword": ("sword", P(STEEL, WOOD, GOLD)),
-    "broadsword": ("broadsword", P(IRON, DARKWOOD, GOLD)),
+    "broadsword": ("broadsword_fine", P(IRON, DARKWOOD, GOLD, RUBY, SHINE)),
     "hand_axe": ("axe", P(STEEL, WOOD)),
-    "battle_axe": ("battle_axe", P(IRON, DARKWOOD, GOLD)),
+    "battle_axe": ("battle_axe_fine", P(IRON, DARKWOOD, GOLD, RUBY, SHINE)),
     "mace": ("mace", P(STEEL, WOOD, GOLD)),
-    "war_hammer": ("hammer", P(IRON, DARKWOOD, GOLD)),
+    "war_hammer": ("hammer_fine", P(IRON, DARKWOOD, GOLD, SAPPHIRE, SHINE)),
     "hunting_bow": ("bow", P(WOOD, GOLD, {"K": "db_ice"})),
-    "long_bow": ("long_bow", P(DARKWOOD, GOLD, {"K": "db_ice"})),
+    "long_bow": ("long_bow_fine", P(DARKWOOD, GOLD, EMERALD, {"K": "db_ice"})),
     "apprentice_wand": ("wand", P(WOOD, GOLD, {"G": "db_yellow", "H": "db_orange"})),
-    "ember_wand": ("wand", P(DARKWOOD, GOLD, {"G": "db_yellow", "H": "db_crimson"})),
+    "ember_wand": ("wand_fine", P(DARKWOOD, GOLD, SHINE, {"G": "db_orange", "H": "db_crimson"})),
     "prayer_rod": ("rod", P(WOOD, GOLD, {"G": "db_ice", "H": "db_cyan"})),
-    "sacred_rod": ("rod", P(DARKWOOD, GOLD, {"G": "db_lime", "H": "db_green"})),
+    "sacred_rod": ("rod_fine", P(DARKWOOD, GOLD, SHINE, {"G": "db_lime", "H": "db_green", "L": "db_lime", "M": "db_green"})),
     "arrow": ("arrows", P(STEEL, WOOD, FEATHER)),
     "wooden_shield": ("shield_round", P(WOOD, GOLD)),
     "iron_shield": ("shield_kite", P(IRON, GOLD)),
@@ -562,7 +688,7 @@ ITEMS = {
     "leather_boots": ("boots", P(LEATHER)),
     "cloth_robe": ("robe", P(CLOTH_BLUE, GOLD)),
     "iron_helmet": ("helmet_iron", P(IRON, {"K": "db_night"})),
-    "chain_armor": ("chain", P(IRON)),
+    "chain_armor": ("chain_fine", P(IRON, GOLD, {"G": "db_sky"})),
     "iron_legs": ("legs", P({"L": "db_ice", "M": "db_steel", "N": "db_slate"}, GOLD)),
     "health_potion": ("potion", P(GLASS, {"E": "db_brown", "F": "db_umber", "P": "db_rose", "Q": "db_crimson", "R": "db_umber"})),
     "mana_potion": ("potion", P(GLASS, {"E": "db_brown", "F": "db_umber", "P": "db_sky", "Q": "db_blue", "R": "db_indigo"})),

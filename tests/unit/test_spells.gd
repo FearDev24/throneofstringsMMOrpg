@@ -31,17 +31,18 @@ func test_wave_covers_cone_in_look_direction() -> void:
 	var wing := tw.spawn_monster("rat", "greenwood", Vector2i(8, 30))
 	var tip := tw.spawn_monster("rat", "greenwood", Vector2i(9, 32))
 	var behind := tw.spawn_monster("rat", "greenwood", Vector2i(5, 31))
-	var past := tw.spawn_monster("rat", "greenwood", Vector2i(10, 31))
+	var far_end := tw.spawn_monster("rat", "greenwood", Vector2i(10, 33))    # 5-wide last row
+	var past := tw.spawn_monster("rat", "greenwood", Vector2i(11, 31))
 	var side := tw.spawn_monster("rat", "greenwood", Vector2i(7, 32))
 	tw.send(p, {"t": Proto.C_CAST, "spell": "flame_wave"})
-	assert_true(_hit(near) and _hit(wing) and _hit(tip), "cone 1-3-3 hit")
+	assert_true(_hit(near) and _hit(wing) and _hit(tip) and _hit(far_end), "classic fire-wave cone 1-3-3-5 hit")
 	assert_false(_hit(behind), "nothing behind the caster")
-	assert_false(_hit(past), "wave length is 3")
+	assert_false(_hit(past), "wave length is 4")
 	assert_false(_hit(side), "first step is 1 tile wide")
 	var tiles: Array = []
 	for fx in tw.msgs(p, Proto.S_FX):
 		if fx["type"] == "spell": tiles = fx["tiles"]
-	assert_eq(tiles.size(), 7 * 2, "fx carries the 7 covered tiles")
+	assert_eq(tiles.size(), 12 * 2, "fx carries the 12 covered tiles")
 
 func test_beam_stops_at_obstacles_and_turns_to_target() -> void:
 	var p := tw.spawn_player("Beamer", "mage", "greenwood", Vector2i(12, 32), 23)
@@ -112,8 +113,8 @@ func test_iron_bastion_reduces_damage() -> void:
 func test_taunt_pulls_monsters() -> void:
 	var w := tw.spawn_player("Tank", "warrior", "greenwood", Vector2i(10, 31), 20)
 	var c := tw.spawn_player("Squishy", "cleric", "greenwood", Vector2i(13, 31), 20)
-	var wolf := tw.spawn_monster("wolf", "greenwood", Vector2i(12, 31))
-	var far := tw.spawn_monster("wolf", "greenwood", Vector2i(15, 32))
+	var wolf := tw.spawn_monster("wolf", "greenwood", Vector2i(11, 32))      # in the 3x3 around the tank
+	var far := tw.spawn_monster("wolf", "greenwood", Vector2i(12, 31))       # 2 tiles away: outside
 	wolf.target_id = c.id
 	far.target_id = c.id
 	tw.send(w, {"t": Proto.C_CAST, "spell": "taunt"})
@@ -168,3 +169,25 @@ func test_hotkey_slots_convert_old_spell_bars() -> void:
 		assert_true(GameHud.ACTIONS.has(a), "default action %s exists" % a)
 	for k in GameHud.DEFAULT_KEYS:
 		assert_false(k in GameHud.RESERVED_KEYS, "default key %s is bindable" % OS.get_keycode_string(k))
+
+func test_attack_combo_rewards_rotation() -> void:
+	var p := tw.spawn_player("Comboist", "mage", "greenwood", Vector2i(-1, -1), 60)
+	var sp: Dictionary = tw.gs.data.spells
+	var ss := tw.gs.spells
+	assert_eq(ss._combo(p, sp["ember_lance"], 1000), 1.0, "first attack: no bonus")
+	assert_near(ss._combo(p, sp["shock_lance"], 3000), 1.05, 0.001, "a different spell within 4 s: x2")
+	assert_near(ss._combo(p, sp["death_lance"], 5000), 1.10, 0.001, "x3")
+	assert_near(ss._combo(p, sp["spark"], 7000), 1.15, 0.001, "x4")
+	assert_near(ss._combo(p, sp["ember_lance"], 9000), 1.15, 0.001, "capped at x4")
+	assert_eq(ss._combo(p, sp["ember_lance"], 11000), 1.0, "the same spell twice resets the combo")
+	assert_eq(ss._combo(p, sp["shock_lance"], 20000), 1.0, "a pause over 4 s resets the combo")
+	assert_eq(ss._combo(p, sp["supreme_healing"], 20500), 1.0, "heals never count")
+
+func test_attack_cooldowns_follow_the_tiers() -> void:
+	var sp: Dictionary = tw.gs.data.spells
+	var allowed := [2000, 4000, 8000, 24000, 40000]
+	for s in sp.values():
+		if s.group == "attack":
+			assert_true(s.cooldown_ms in allowed, "%s cooldown %d is one of the tiers" % [s.id, s.cooldown_ms])
+	assert_eq(sp["sky_wrath"].cooldown_ms, 40000, "area ultimate")
+	assert_eq(sp["supreme_ember_lance"].cooldown_ms, 24000, "supreme strike")

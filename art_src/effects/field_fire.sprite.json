@@ -1,0 +1,69 @@
+{
+  "id": "field_fire",
+  "category": "effects",
+  "size": 16,
+  "outline": "none",
+  "notes": "Fire field: flickering flames (3 frames).",
+  "palette": {
+    ".": "transparent",
+    "R": "db_crimson",
+    "O": "db_orange",
+    "Y": "db_yellow"
+  },
+  "frames": [
+    [
+      "................",
+      "......Y.........",
+      "...Y............",
+      "................",
+      ".........Y......",
+      "..Y...Y.........",
+      "...Y.YY.Y.......",
+      "...Y.YOYYYY.YY..",
+      "...O.OOYOYY.YY..",
+      ".Y.O.OOOOOO.OO..",
+      ".Y.OYOOOOOO.OOY.",
+      ".O.OYOOOOOO.OOY.",
+      ".OYOOOOOOOOYOOO.",
+      ".RYRRRRRRRRYRRR.",
+      ".RRRRRRRRRRRRRR.",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "...Y.......Y....",
+      ".............Y..",
+      "................",
+      ".......Y........",
+      "........Y.......",
+      ".......YY..Y....",
+      "..Y..Y.YO..Y....",
+      "..Y..YYOO.YO.YY.",
+      "..OY.OYOO.YO.YY.",
+      ".YOYYOOOO.OO.OO.",
+      ".YOOYOOOOYOOYOO.",
+      ".RRRRRRRRYRRYRR.",
+      ".RRRRRRRRRRRRRR.",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      "..........Y.....",
+      "............Y...",
+      ".Y..YY.......Y..",
+      ".Y..YY.......YY.",
+      ".O..OYYY..Y..YY.",
+      ".O..OOYYY.Y.YOO.",
+      ".O.YOOOOY.O.YOO.",
+      ".OYYOOOOO.OYOOO.",
+      ".OYOOOOOOYOYOOO.",
+      ".OOOOOOOOYOOOOO.",
+      ".RRRRRRRRRRRRRR.",
+      ".RRRRRRRRRRRRRR.",
+      "................"
+    ]
+  ]
+}

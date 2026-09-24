@@ -1,0 +1,27 @@
+{
+  "_design": "Area shapes (SQMs) of spells and runes, the classic ones. 1 = hit, 3 = anchor, 0 = not hit. 'front' shapes are directional: the anchor is the tile in FRONT of the caster and the grid faces north (rows above the anchor are further away). The server rotates it to the caster's direction, and a diagonal direction uses the 'diag' grid when one exists (it faces north-west, with the anchor at the bottom-right). Other shapes are centred on the caster (self spells) or on the target tile (runes). WALLFIELD is centred on the target tile and runs across the throw direction.",
+  "areas": {
+    "WAVE3": {"front": true, "grid": [[1,1,1],[1,1,1],[0,3,0]]},
+    "WAVE4": {"front": true, "diag": "DIAG_WAVE4", "grid": [[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,3,0,0]]},
+    "WAVE6": {"front": true, "diag": "DIAG_WAVE6", "grid": [[0,0,0,0,0],[0,1,3,1,0],[0,0,0,0,0]]},
+    "WAVE7": {"front": true, "diag": "DIAG_WAVE7", "grid": [[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0],[0,0,3,0,0]]},
+    "SQUAREWAVE5": {"front": true, "diag": "DIAG_SQUAREWAVE5", "grid": [[1,1,1],[1,1,1],[1,1,1],[0,1,0],[0,3,0]]},
+    "BEAM5": {"front": true, "diag": "DIAG_BEAM5", "grid": [[1],[1],[1],[1],[3]]},
+    "BEAM7": {"front": true, "diag": "DIAG_BEAM7", "grid": [[1],[1],[1],[1],[1],[1],[3]]},
+    "BEAM8": {"front": true, "grid": [[1],[1],[1],[1],[1],[1],[1],[3]]},
+    "DIAG_WAVE4": {"front": true, "grid": [[0,0,0,0,1,0],[0,0,0,1,1,0],[0,0,1,1,1,0],[0,1,1,1,1,0],[1,1,1,1,1,0],[0,0,0,0,0,3]]},
+    "DIAG_WAVE6": {"front": true, "grid": [[0,0,1],[0,3,0],[1,0,0]]},
+    "DIAG_WAVE7": {"front": true, "grid": [[0,0,0,0,0,1,0],[0,0,0,0,1,1,0],[0,0,0,1,1,1,0],[0,0,1,1,1,1,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,0],[0,0,0,0,0,0,3]]},
+    "DIAG_SQUAREWAVE5": {"front": true, "grid": [[1,1,1,0,0],[1,1,1,0,0],[1,1,1,0,0],[0,0,0,1,0],[0,0,0,0,3]]},
+    "DIAG_BEAM5": {"front": true, "grid": [[1,0,0,0,0],[0,1,0,0,0],[0,0,1,0,0],[0,0,0,1,0],[0,0,0,0,3]]},
+    "DIAG_BEAM7": {"front": true, "grid": [[1,0,0,0,0,0,0],[0,1,0,0,0,0,0],[0,0,1,0,0,0,0],[0,0,0,1,0,0,0],[0,0,0,0,1,0,0],[0,0,0,0,0,1,0],[0,0,0,0,0,0,3]]},
+    "CROSS1X1": {"grid": [[0,1,0],[1,3,1],[0,1,0]]},
+    "SQUARE1X1": {"grid": [[1,1,1],[1,3,1],[1,1,1]]},
+    "CIRCLE2X2": {"grid": [[0,1,1,1,0],[1,1,1,1,1],[1,1,3,1,1],[1,1,1,1,1],[0,1,1,1,0]]},
+    "CIRCLE3X3": {"grid": [[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[1,1,1,3,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]]},
+    "CIRCLE5X5": {"grid": [[0,0,0,0,0,1,0,0,0,0,0],[0,0,0,1,1,1,1,1,0,0,0],[0,0,1,1,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,3,1,1,1,1,1],[0,1,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,1,0,0],[0,0,0,1,1,1,1,1,0,0,0],[0,0,0,0,0,1,0,0,0,0,0]]},
+    "CIRCLE6X6": {"grid": [[0,0,0,0,0,0,1,0,0,0,0,0,0],[0,0,0,0,1,1,1,1,1,0,0,0,0],[0,0,0,1,1,1,1,1,1,1,0,0,0],[0,0,1,1,1,1,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,3,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,1,1,1,0,0],[0,0,0,1,1,1,1,1,1,1,0,0,0],[0,0,0,0,1,1,1,1,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0]]},
+    "WALLFIELD": {"wall": true, "diag": "DIAG_WALLFIELD", "grid": [[1,1,3,1,1]]},
+    "DIAG_WALLFIELD": {"wall": true, "grid": [[0,0,0,0,1],[0,0,0,1,1],[0,1,3,1,0],[1,1,0,0,0],[1,0,0,0,0]]}
+  }
+}

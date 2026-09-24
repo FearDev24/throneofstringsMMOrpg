@@ -73,6 +73,7 @@ func setup(e: Dictionary) -> void:
 		"n": cat = "npcs"
 		"o": cat = "objects"
 		"c": cat = "effects"
+		"f": cat = "objects" if bool(e.get("bar", false)) else "effects"
 	var sid := str(e.get("s", ""))
 	if kind == "c":
 		# each monster leaves its own body when that art exists ("Dead Rat" -> corpse_rat)
@@ -91,11 +92,14 @@ func setup(e: Dictionary) -> void:
 	frame_ms = maxi(30, int(a["frame_ms"]))
 	idle_frames = a["idle"]
 	walk_frames = a["walk"]
+	if kind == "f" and frames >= 3:
+		idle_frames = [0, 1, 2]          # rune fields flicker
+		frame_ms = 150
 	idle_bob_ms = int(a["idle_bob_ms"]) if kind in ["p", "n", "m"] else 0
 	walk_bob_px = int(a["walk_bob_px"]) if kind in ["p", "n", "m"] else 0
 	_phase_ms = float((id * 137) % 997)
 	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
-	z_index = -1 if kind == "c" else 0
+	z_index = -1 if kind == "c" or (kind == "f" and not bool(e.get("bar", false))) else 0
 	tile = Vector2i(int(e["x"]), int(e["y"]))
 	position = tile_to_px(tile)
 	_from = position
@@ -104,6 +108,8 @@ func setup(e: Dictionary) -> void:
 	queue_redraw()
 
 func update_state(e: Dictionary) -> void:
+	if sprite:
+		sprite.self_modulate = Color(0.62, 0.78, 1.25) if bool(e.get("sl", false)) else Color.WHITE   # bound (Binding Rune)
 	var nt := Vector2i(int(e["x"]), int(e["y"]))
 	if nt != tile:
 		if GridUtil.dist(nt, tile) > 2:

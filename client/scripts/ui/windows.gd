@@ -18,6 +18,7 @@ class MenuWindow extends GameWindow:
 					func(): close(); gc.set_hud_pref("mobile" if gc.pc_layout else "pc")],
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
+				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			body.add_child(b)
@@ -86,7 +87,7 @@ class HotkeyWindow extends GameWindow:
 					_entry(AssetRegistry.texture("skills", s.id), "%s  (lv %d)" % [s.name, s.level_req], lvl >= s.level_req, {"t": "spell", "id": s.id})
 			"items":
 				for d in gd.items.values():
-					if d.type != "potion":
+					if d.type != "potion" and d.rune == "":
 						continue
 					var n: int = state().item_count(d.id)
 					_entry(AssetRegistry.texture("items", d.icon if d.icon != "" else d.id), "%s  (x%d)" % [d.name, n], true, {"t": "item", "id": d.id})
@@ -160,6 +161,29 @@ class SpellbookWindow extends GameWindow:
 		return s.type
 
 # ------------------------------------------------------------------------------ inventory
+## Behind the equipment slots: a warm glow in the middle fading to the frame, and small gold
+## corner ornaments, so the paper doll reads as a display case for the character's gear.
+class DollBackdrop extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color(0.09, 0.07, 0.1, 0.9))
+		var c := r.get_center()
+		for k in 6:
+			draw_circle(c, (size.x * 0.55) * (1.0 - k * 0.15), Color(0.95, 0.72, 0.4, 0.025))
+		draw_rect(r.grow(-0.5), UiKit.C_FRAME_GOLD_DK, false, 1.0)
+		draw_rect(r.grow(-2.5), Color(UiKit.C_FRAME_GOLD, 0.25), false, 1.0)
+		var g := UiKit.C_FRAME_GOLD
+		for q in [[Vector2(0, 0), 1, 1], [Vector2(size.x, 0), -1, 1], [Vector2(0, size.y), 1, -1], [Vector2(size.x, size.y), -1, -1]]:
+			var o: Vector2 = q[0]
+			var sx: float = q[1]
+			var sy: float = q[2]
+			var o2 := o + Vector2(sx * 2, sy * 2) - Vector2(1 if sx < 0 else 0, 1 if sy < 0 else 0)
+			draw_rect(Rect2(o2, Vector2(sx * 10, sy)).abs(), g)
+			draw_rect(Rect2(o2, Vector2(sx, sy * 10)).abs(), g)
+			draw_rect(Rect2(o2 + Vector2(sx * 2, sy * 2), Vector2(sx * 2, sy * 2)).abs(), Color(1, 0.85, 0.5))
+
 class InventoryWindow extends GameWindow:
 	## Paper doll (every equipment slot) + backpack grid with all its cells. Drag an item
 	## onto a slot to equip it, from a slot into the backpack to unequip, inside the
@@ -212,6 +236,49 @@ class InventoryWindow extends GameWindow:
 			_build_bag(hb, items, cap)
 		# ---- details / actions for the selection (of this window)
 		_details()
+		_flash_new(eq, items)
+
+	## What changed since the last refresh flashes: a new item in an equipment slot, or an
+	## item (or more of a stack) that just arrived in the backpack. Reordering does not.
+	var _seen_eq := {}
+	var _seen_bag := {}
+	var _primed := false
+	func _flash_new(eq: Dictionary, items: Array) -> void:
+		var now_eq := {}
+		for sname in eq:
+			if eq[sname] is Dictionary:
+				now_eq[sname] = str(eq[sname].get("id", ""))
+		var now_bag := {}
+		for st in items:
+			var iid := str(st.get("id", ""))
+			now_bag[iid] = int(now_bag.get(iid, 0)) + int(st.get("count", 1))
+		if _primed:
+			var fresh := {}
+			for iid in now_bag:
+				if int(now_bag[iid]) > int(_seen_bag.get(iid, 0)):
+					fresh[iid] = true
+			var cells: Array = []
+			_collect_slots(body, cells)
+			for c in cells:
+				var cs: ItemSlot = c
+				if cs.stack.is_empty():
+					continue
+				var cid := str(cs.stack.get("id", ""))
+				if cs.source == "inv" and fresh.has(cid):
+					fresh.erase(cid)               # one flash per arrival
+					cs.flash()
+				elif cs.slot != "" and cs.slot != "backpack" and now_eq.get(cs.slot, "") != _seen_eq.get(cs.slot, ""):
+					cs.flash()
+		_seen_eq = now_eq
+		_seen_bag = now_bag
+		_primed = true
+
+	static func _collect_slots(n: Node, out: Array) -> void:
+		for ch in n.get_children():
+			if ch is ItemSlot:
+				out.append(ch)
+			else:
+				_collect_slots(ch, out)
 
 	func _build_doll(hb: HBoxContainer, left: VBoxContainer, inv: Dictionary, eq: Dictionary, cap: int) -> void:
 		# ---- paper doll
@@ -224,9 +291,17 @@ class InventoryWindow extends GameWindow:
 		var half := 20 if big else 12
 		if big:
 			hb.alignment = BoxContainer.ALIGNMENT_CENTER
+		if big:
+			left.add_child(UiKit.hbox())          # room for the backdrop's top edge
+			left.get_child(-1).custom_minimum_size.y = 4
 		var doll := Control.new()
 		doll.custom_minimum_size = Vector2(2 * dx + cs, 3 * dy + cs + half)
 		left.add_child(doll)
+		if big:
+			var bd := DollBackdrop.new()
+			bd.position = Vector2(-10, -7)
+			bd.size = doll.custom_minimum_size + Vector2(20, 14)
+			doll.add_child(bd)
 		for e in DOLL:
 			var sname: String = e[0]
 			var st: Dictionary = {}
@@ -310,6 +385,9 @@ class InventoryWindow extends GameWindow:
 		elif d3:
 			if d3.type == "potion":
 				acts.append(UiKit.button("Use", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}), 50, 16))
+			elif d3.rune != "":
+				var rid := d3.id
+				acts.append(UiKit.button("Use", func(): gc.hud.use_rune(rid), 50, 16))
 			elif d3.equip_slot() != "":
 				acts.append(UiKit.button("Equip", func(): send({"t": Proto.C_EQUIP, "inv": sel_index}); sel_src = "", 50, 16))
 			if not state().storage.is_empty():
@@ -410,6 +488,109 @@ class QuestWindow extends GameWindow:
 				text(str(q.get("description", "")), 7, UiKit.C_MUTED)
 				for o in q.get("objectives", []):
 					text("   • %s: %d/%d" % [o["text"], int(o["cur"]), int(o["need"])], 7)
+
+# ------------------------------------------------------------------------------ bestiary
+## Every creature, with kills and three stages; each stage unlocks more of its entry:
+## 1) health, XP and speed; 2) weaknesses, resistances, armour; 3) loot, where it lives and
+## the charm points it gave.
+class BestiaryWindow extends GameWindow:
+	const EL_NAMES := ["physical", "fire", "ice", "energy", "earth", "death", "holy"]
+	var sel := ""
+	var _acc := 0.0
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Bestiary", Vector2(260, 260), "bestiary")
+		send({"t": Proto.C_BESTIARY_GET})
+		refresh()
+	func _process(delta: float) -> void:
+		_acc += delta
+		if _acc > 3.0:
+			_acc = 0.0
+			send({"t": Proto.C_BESTIARY_GET})
+	func on_state_changed(w: String) -> void:
+		if w == "bestiary": refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var b := state().bestiary
+		var entries: Array = b.get("entries", [])
+		text("Charm points: %d" % int(b.get("charm_points", 0)), 8, UiKit.C_ACCENT)
+		if entries.is_empty():
+			text("Loading...", 7, UiKit.C_MUTED)
+			return
+		var gd := GameData.get_instance()
+		for e in entries:
+			var md: Defs.MonsterDefinition = gd.monsters.get(str(e["id"]))
+			if md == null:
+				continue
+			var kills := int(e["kills"])
+			var stages: Array = e["stages"]
+			var stage := int(e["stage"])
+			var known := kills > 0
+			var ic := TextureRect.new()
+			ic.custom_minimum_size = Vector2(16, 16)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var tex := AssetRegistry.texture("monsters", md.sprite)
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = UiKit.first_frame(tex)
+			ic.texture = at
+			ic.modulate = Color.WHITE if known else Color(0, 0, 0, 0.8)
+			var goal := int(stages[mini(stage, stages.size() - 1)])
+			var nl := UiKit.label("%s  %s" % [md.name if known else "???", "★".repeat(stage) + "☆".repeat(3 - stage)], 8, UiKit.C_ACCENT if stage >= 3 else UiKit.C_TEXT)
+			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var kl := UiKit.label("%d/%d" % [kills, goal] if stage < 3 else "%d done" % kills, 7, UiKit.C_MUTED)
+			var mid := md.id
+			var btn := UiKit.button(">", func(): sel = "" if sel == mid else mid; refresh(), 16, 14)
+			row([ic, nl, kl, btn])
+			var bar := ProgressBar.new()
+			bar.show_percentage = false
+			bar.custom_minimum_size = Vector2(0, 3)
+			bar.max_value = goal
+			bar.value = mini(kills, goal)
+			body.add_child(bar)
+			if sel == mid:
+				_details(md, stage, stages, kills, int(e.get("charms", 0)))
+	func _details(md: Defs.MonsterDefinition, stage: int, stages: Array, kills: int, charms: int) -> void:
+		if stage < 1:
+			text("  Kill %d to start its entry." % (int(stages[0]) - kills), 7, UiKit.C_MUTED)
+			return
+		var speed := "fast" if md.step_ms < 320 else ("normal" if md.step_ms < 400 else "slow")
+		text("  Health %d   XP %d   Speed %s" % [md.hp, md.xp, speed], 7)
+		if stage < 2:
+			text("  Kill %d more to learn its weaknesses." % (int(stages[1]) - kills), 7, UiKit.C_MUTED)
+			return
+		var weak: PackedStringArray = []
+		var strong: PackedStringArray = []
+		var immune: PackedStringArray = []
+		for el in EL_NAMES:
+			var v := float(md.resistances.get(el, 0.0))
+			if v >= 1.0: immune.append(el)
+			elif v > 0.0: strong.append("%s %d%%" % [el, roundi(v * 100)])
+			elif v < 0.0: weak.append("%s +%d%%" % [el, roundi(-v * 100)])
+		text("  Weak to: " + (", ".join(weak) if not weak.is_empty() else "nothing"), 7, UiKit.C_GOOD)
+		text("  Resists: " + (", ".join(strong) if not strong.is_empty() else "nothing"), 7, UiKit.C_BAD)
+		if not immune.is_empty():
+			text("  Immune to: " + ", ".join(immune), 7, UiKit.C_BAD)
+		text("  Armour %d   Defence %d" % [md.armor, md.defense], 7)
+		if stage < 3:
+			text("  Kill %d more to complete it." % (int(stages[2]) - kills), 7, UiKit.C_MUTED)
+			return
+		var gd := GameData.get_instance()
+		var lt: Defs.LootTableDefinition = gd.loot_tables.get(md.loot_table)
+		if lt:
+			var parts: PackedStringArray = []
+			if int(lt.gold[1]) > 0:
+				parts.append("gold %d-%d" % [int(lt.gold[0]), int(lt.gold[1])])
+			for en in lt.entries:
+				parts.append("%s %d%%" % [GameWindow.item_name(str(en.get("item", ""))), roundi(float(en.get("chance", 0)) * 100)])
+			text("  Loot: " + ", ".join(parts), 7)
+		var where: PackedStringArray = []
+		for mp in gd.maps.values():
+			for sp in mp.spawns:
+				if sp.monster == md.id and not where.has(mp.name):
+					where.append(mp.name)
+		text("  Lives in: " + (", ".join(where) if not where.is_empty() else "unknown"), 7)
+		text("  Completed: +%d charm points" % charms, 7, UiKit.C_ACCENT)
 
 # ------------------------------------------------------------------------------ quest tracker
 ## Compact list of the active quests' objectives (dockable; refreshes itself while open).

@@ -14,6 +14,11 @@ var next_think_at := 0
 var next_wander_at := 0
 var ability_ready_at := {}          # ability index -> ms
 var damage_by_player := {}          # player id -> damage dealt (for XP/loot ownership)
+var slow_until := 0                 # Binding Rune: moves slower until this time
+var ignore_field_damage := false    # hit while it could not reach its target: walks over fields
+var field_condition := {}           # running burn / electrify / poison from a rune field
+var no_path := false                # its last chase found no path (classic "random stepping")
+var slow_factor := 1.0
 var last_damage_at := {}            # player id -> ms
 
 func _init(d: Defs.MonsterDefinition = null) -> void:
@@ -32,4 +37,6 @@ func state_name() -> String:
 func net_state() -> Dictionary:
 	var s := super.net_state()
 	s["boss"] = def.is_boss if def else false
+	if slow_until > 0:
+		s["sl"] = true
 	return s
