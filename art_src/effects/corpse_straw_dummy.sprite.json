@@ -1,0 +1,41 @@
+{
+  "id": "corpse_straw_dummy",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Remains of a Straw Dummy (tools/art/onboarding_art.py): the head rolled off, the post on its side, straw scattered.",
+  "palette": {
+    ".": "transparent",
+    "a": "db_peach",
+    "A": "db_tan",
+    "q": "db_bronze",
+    "y": "db_yellow",
+    "Y": "db_tan",
+    "z": "db_bronze",
+    "W": "db_brown",
+    "u": "db_umber",
+    "k": "db_plum",
+    "R": "db_crimson",
+    "p": "db_rose"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..........y.....",
+      "..y.aAq..yYzy...",
+      ".aAAAAAqyRRRzuu.",
+      ".aAkAkAqyRpRWWW.",
+      "..qAAAq.zYYzuu..",
+      "...y.y...y.y....",
+      "................"
+    ]
+  ]
+}

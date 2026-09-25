@@ -33,6 +33,7 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	var r := roll(m.def.loot_table)
 	c.gold = int(r["gold"])
 	c.items = r["items"]
+	gs.tutorial.add_practice_loot(m, c.items)
 	c.expire_at = gs.now_ms + gs.data.combat.corpse_lifetime_ms
 	c.owner_until = gs.now_ms + gs.data.combat.loot_owner_window_ms
 	# Owner = top damage dealer (and their whole party).

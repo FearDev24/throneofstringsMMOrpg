@@ -31,6 +31,13 @@
      "topics": {"cave": "East through the Greenwood, past the river, lies the Mossy Cave.",
                 "dungeon": "South, in the Bramble Hills, the Ashen Dungeon swallows careless adventurers. The Orc Chief waits at its heart."},
      "sells": [], "buys": [],
-     "quests": ["rat_problem", "into_the_dark", "orc_chief"]}
+     "quests": ["rat_problem", "into_the_dark", "orc_chief"]},
+    {"id": "guide", "wander_radius": 0, "name": "Guide Wren", "sprite": "guide",
+     "greeting": "Welcome to Hollowmere! Out the east gate, south of the road, straw dummies wait in the practice yard. Knock one down and see what it leaves you.",
+     "topics": {"yard": "Leave by the east gate. The practice yard is the grass just south of the road. The dummies never start a fight.",
+                "loot": "Stand beside what is left of a creature and loot it. Whatever it dropped goes into your backpack.",
+                "potions": "Health and mana potions keep you standing. Brom sells more on the market square.",
+                "hunt": "When you feel ready, follow the east road into Greenwood. Rats and wolves first, then the cave."},
+     "sells": [], "buys": [], "quests": []}
   ]
 }

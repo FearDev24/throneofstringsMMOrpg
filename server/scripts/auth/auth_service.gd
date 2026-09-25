@@ -131,5 +131,6 @@ func new_character_record(name: String, account: String, voc_id: String) -> Dict
 		"map": start_map.id, "x": start_map.spawn_point.x, "y": start_map.spawn_point.y,
 		"stamina_minutes": float(data.stamina.max_stamina_minutes),
 		"offline_training": {"skill": "", "started_at": 0, "minutes_available": float(data.training.offline_max_minutes), "counter_updated_at": now_u},
-		"last_logout_at": now_u, "created_at": now_u, "deaths": 0, "fight_mode": "chase", "version": 1,
+		"last_logout_at": now_u, "created_at": now_u, "deaths": 0, "fight_mode": "chase",
+		"tutorial": TutorialService.new_record(), "version": 1,
 	}

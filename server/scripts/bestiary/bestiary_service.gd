@@ -51,3 +51,4 @@ func send(p: ServerPlayer) -> void:
 		var k := int(p.bestiary.get(m.id, 0))
 		entries.append({"id": m.id, "kills": k, "stages": cl["stages"], "stage": stage_for(k, cl["stages"]), "charms": cl["charms"]})
 	gs.send(p, {"t": Proto.S_BESTIARY, "entries": entries, "charm_points": p.charm_points})
+	gs.tutorial.on_bestiary_opened(p)

@@ -59,6 +59,7 @@ var quests: QuestService
 var bestiary: BestiaryService
 var chat: ChatService
 var admin: AdminService
+var tutorial: TutorialService
 
 var _routes := {}
 var _last_tick_ms := 0
@@ -96,6 +97,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	bestiary = BestiaryService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
+	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
 	_register_routes()
@@ -238,6 +240,7 @@ func _register_routes() -> void:
 	_route(Proto.C_CHAT, ST_GAME, func(s, m): chat.say(s, Proto.get_str(m, "ch", 12), Proto.get_str(m, "text", 200)))
 	_route(Proto.C_ANALYZER_GET, ST_GAME, func(s, m): hunt.send_analyzer(s.player, Proto.get_bool(m, "party")))
 	_route(Proto.C_ANALYZER_RESET, ST_GAME, func(s, m): hunt.reset(s.player, Proto.get_bool(m, "party")))
+	_route(Proto.C_TUTORIAL, ST_GAME, func(s, m): tutorial.handle(s.player, m))
 
 func _route(t: String, state: int, handler: Callable) -> void:
 	_routes[t] = [state, handler]
@@ -292,6 +295,7 @@ func tick(p_now_ms: int) -> void:
 	spawns.tick()
 	loot.tick()
 	party.tick()
+	tutorial.tick()
 	player_sessions.tick()
 	world.flush()
 	last_tick_cost_us = Time.get_ticks_usec() - t0
@@ -308,5 +312,5 @@ func dispose() -> void:
 	sessions.clear()
 	for prop in ["world", "auth", "player_sessions", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
 			"hunt", "stamina", "skills", "experience", "training", "offline_training", "party", "shared_xp",
-			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "chat", "admin"]:
+			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "chat", "admin", "tutorial"]:
 		set(prop, null)

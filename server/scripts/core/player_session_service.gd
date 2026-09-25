@@ -83,6 +83,7 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	gs.send(p, gs.inv_payload(p))
 	gs.quests.send_log(p)
 	gs.party.send_party_state_to(p)
+	gs.tutorial.send_state(p)
 	gs.system_msg(p, gs.cfg.motd)
 	if not report.is_empty():
 		gs.send(p, {"t": Proto.S_OFFLINE_REPORT, "report": report})

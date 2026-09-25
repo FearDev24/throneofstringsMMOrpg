@@ -55,6 +55,7 @@ func talk(p: ServerPlayer, npc_id: int, topic: String) -> void:
 		gs.notice(p, "You are too far away to talk.", "error")
 		return
 	var d := n.def
+	gs.tutorial.on_npc_talk(p, d.id)
 	var text := d.greeting
 	var t := topic.strip_edges().to_lower()
 	if t == "bye":

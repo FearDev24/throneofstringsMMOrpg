@@ -57,7 +57,7 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 				_attack(mon, t2)
 			else:
 				mon.state = ServerMonster.State.CHASE
-				if now >= mon.next_move_at:
+				if now >= mon.next_move_at and not d.stationary:
 					var r := WorldService.StepResult.BLOCKED
 					if d.attack_range <= 1:
 						# Melee: take a free tile around the target (surround it) and path
@@ -170,7 +170,7 @@ func taunt(mon: ServerMonster, p: ServerPlayer) -> void:
 	mon.state = ServerMonster.State.CHASE
 
 func _wander(mon: ServerMonster, map: MapInstance) -> void:
-	if gs.now_ms < mon.next_wander_at or gs.now_ms < mon.next_move_at:
+	if mon.def.stationary or gs.now_ms < mon.next_wander_at or gs.now_ms < mon.next_move_at:
 		return
 	mon.next_wander_at = gs.now_ms + gs.rng.randi_range(2500, 6000)
 	var d := gs.rng.randi_range(1, Fe4rConst.DIR_MAX)
