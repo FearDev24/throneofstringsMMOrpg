@@ -70,6 +70,7 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 | Rat, Wolf, Goblin, Skeleton, Orc, Orc Chief (32×32 boss with AoE) | DONE | U I |
 | 14 new creatures (forest, swamp, cave, snow, desert, dungeon) incl. Mire Matriarch and Hoarfrost Wyrm (32×32 bosses); Frostfen Reach and Sunscar Wastes hunts (docs/MONSTERS.md, D-041) | DONE | U |
 | Merchant, Blacksmith, Trainer, Quest NPC; 4 quests | DONE | U I A |
+| 57 regional items (levels 15-95, every vocation and slot, common to legendary, fine/legend icons), balance curves, drops by rarity, 3 item sets with server-side bonuses (docs/ITEMS.md, D-043) | DONE | U V |
 | Full 52-step flow of the master spec | DONE | I (60 checks) |
 
 ## Phase 10 — Hardening — DONE (with documented limits)
