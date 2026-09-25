@@ -1219,6 +1219,11 @@ func _process(delta: float) -> void:
 			debug_label.text = "FPS %d  ping %dms  ents %d  %s %d,%d\nnet in %dKB out %dKB  target %d  follow %d" % [Engine.get_frames_per_second(), gc.net.last_rtt_ms, state.entities.size(), state.map_id, me.x, me.y, gc.net.bytes_in / 1024, gc.net.bytes_out / 1024, state.target_id, state.follow_id]
 
 # ---- movement input -------------------------------------------------------------------
+## After a reconnect the new session stands still: send the direction still held again.
+func resync_input() -> void:
+	_sent_dir = 0
+	_push_dir()
+
 func _push_dir() -> void:
 	var d := _joy_dir if _joy_dir != 0 else _kb_dir
 	if d != 0:

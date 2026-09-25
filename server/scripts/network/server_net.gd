@@ -15,6 +15,10 @@ var bytes_out := 0
 var packets_in := 0
 var packets_out := 0
 const CH_RELIABLE := 1          # ENet channel of ENetMultiplayerPeer's reliable transfer channel 0
+## A kicked session is gone from the game at once, but its connection closes a moment later:
+## ENet drops queued packets on disconnect, so the client would never see why it was kicked.
+const DROP_DELAY_MS := 150
+var _drop_at := {}              # session id -> ms when its connection is closed
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -32,8 +36,8 @@ func start(port: int, max_clients: int) -> Error:
 	gs.outbox_many = send_many
 	gs.disconnect_cb = func(sid: int):
 		if peer:
-			flush()                 # the kick reason goes out before the disconnect
-			peer.disconnect_peer(sid)
+			flush()
+			_drop_at[sid] = Time.get_ticks_msec() + DROP_DELAY_MS
 	return OK
 
 func _on_connected(id: int) -> void:
@@ -44,6 +48,7 @@ func _on_connected(id: int) -> void:
 	gs.on_connect(id, addr)
 
 func _on_disconnected(id: int) -> void:
+	_drop_at.erase(id)
 	gs.on_disconnect(id)
 
 func poll() -> void:
@@ -55,6 +60,8 @@ func poll() -> void:
 		var bytes := peer.get_packet()
 		bytes_in += bytes.size()
 		packets_in += 1
+		if _drop_at.has(sender):
+			continue                # kicked: nothing it sends counts any more
 		if bytes.size() > Proto.MAX_PACKET_BYTES:
 			gs.kick(sender, "oversized packet")
 			continue
@@ -64,6 +71,12 @@ func poll() -> void:
 			continue
 		gs.handle_message(sender, msg)
 	flush()
+	if not _drop_at.is_empty():
+		var now := Time.get_ticks_msec()
+		for sid in _drop_at.keys():
+			if now >= int(_drop_at[sid]):
+				_drop_at.erase(sid)
+				peer.disconnect_peer(sid)
 
 func send(sid: int, msg: Dictionary) -> void:
 	if peer == null:

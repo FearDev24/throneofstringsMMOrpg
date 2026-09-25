@@ -604,6 +604,8 @@ func _on_enter_ok() -> void:
 		_apply_scale()
 		_build_hud()
 		call_deferred("_maybe_ask_hud")
+	else:
+		hud.resync_input()          # reconnected: the joystick / keys may still be held
 	get_window().title = "%s — %s" % [Fe4rConst.GAME_NAME, str(state.me.get("name", ""))]
 
 func _on_logged_out(msg: Dictionary) -> void:

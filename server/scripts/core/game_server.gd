@@ -40,6 +40,7 @@ var world: WorldService
 var interest: InterestService
 var auth: AuthService
 var player_sessions: PlayerSessionService
+var resume: ResumeService
 var combat: CombatService
 var targets: TargetService
 var spells: SpellService
@@ -82,6 +83,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	interest = InterestService.new(self)
 	auth = AuthService.new(self)
 	player_sessions = PlayerSessionService.new(self)
+	resume = ResumeService.new(self)
 	skills = SkillProgressionService.new(self)
 	stamina = StaminaService.new(self)
 	experience = ExperienceService.new(self)
@@ -344,7 +346,7 @@ func dispose() -> void:
 	disconnect_cb = Callable()
 	_routes.clear()
 	sessions.clear()
-	for prop in ["world", "interest", "auth", "player_sessions", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
+	for prop in ["world", "interest", "auth", "player_sessions", "resume", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
 			"hunt", "stamina", "skills", "experience", "training", "offline_training", "party", "shared_xp",
 			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "chat", "admin"]:
 		set(prop, null)

@@ -71,11 +71,14 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	var training_report := gs.offline_training.apply_on_login(p)
 	s.player = p
 	gs.world.add_player(p)
-	gs.log.info("auth", "%s entered world (%s %s) session=%d" % [p.name, p.map_id, p.pos, s.id])
+	var resumed := gs.resume.restore(p)      # back from a dropped connection: hunt, cooldowns, buffs
+	gs.log.info("auth", "%s entered world (%s %s) session=%d%s" % [p.name, p.map_id, p.pos, s.id, " (resumed)" if resumed else ""])
 	var report := {}
 	if not training_report.is_empty(): report["training"] = training_report
 	if stamina_report > 0.0: report["stamina_gained"] = int(stamina_report)
 	_send_enter(p, report)
+	if resumed:
+		gs.resume.restore_target(p)
 	gs.party.on_player_online(p)
 	gs.quests.on_map_enter(p, p.map_id)
 	save_player(p)
@@ -111,6 +114,8 @@ func logout(p: ServerPlayer, reason: String) -> void:
 		gs.send_session(sid, {"t": Proto.S_LOGGED_OUT, "reason": reason, "characters": gs.auth.character_list(s.account_doc)})
 
 func _leave_world(p: ServerPlayer, reason: String) -> void:
+	if reason in ["connection lost", "linger expired"]:
+		gs.resume.keep(p)                     # a network drop: resume on the next enter
 	gs.training.cancel(p, "logout")
 	gs.world.set_follow(p, 0)
 	p.target_id = 0
@@ -141,6 +146,7 @@ func tick() -> void:
 	if gs.now_ms >= _next_autosave:
 		if _next_autosave > 0:
 			save_all(false)
+			gs.resume.expire()
 		_next_autosave = gs.now_ms + gs.cfg.autosave_interval_ms
 
 func save_player(p: ServerPlayer) -> bool:
