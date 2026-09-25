@@ -2,7 +2,17 @@ extends SceneTree
 ## Unit test runner:  godot --headless --path . --script res://tests/run_tests.gd [-- filter]
 ## Runs every tests/unit/test_*.gd; exit code 0 = all green.
 
-func _initialize() -> void:
+var _started := false
+
+## Tests start on the first frame: by then the root viewport is inside the tree, so tests
+## can build real UI (tests/unit/test_onboarding_hud.gd lays out the HUD).
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		_run()
+	return false
+
+func _run() -> void:
 	var filter := ""
 	var ua := OS.get_cmdline_user_args()
 	if ua.size() > 0:

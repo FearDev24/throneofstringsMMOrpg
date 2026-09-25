@@ -145,7 +145,8 @@ func _schedule_shots(spec: String) -> void:
 ## Dev: --say="text@sec|text@sec" sends chat lines (admin commands, spell words);
 ## "!<window>" toggles a HUD window (e.g. !spellbook); "!target" targets the nearest monster;
 ## "!tile x,y" taps a map tile (walk there, or talk to / attack / open what stands on it);
-## "!type text" types into the focused field. "!tap", "!key" and "!type" also work before
+## "!gotit" closes the first-time tip on screen; "!type text" types into the focused field.
+## "!tap", "!key" and "!type" also work before
 ## entering the game (login and character screens).
 func _schedule_says(spec: String) -> void:
 	for part in spec.split("|"):
@@ -203,6 +204,10 @@ func _schedule_says(spec: String) -> void:
 				Input.parse_input_event(mm)
 			elif line.begins_with("!key "):
 				_dev_key(line.substr(5))
+			elif line == "!gotit":
+				for c in hud.get_children():
+					if c is TutorialHud:
+						c.close_tip()
 			elif line.begins_with("!tile "):
 				# the same as tapping that map tile: walk there, or talk / attack / open what is on it.
 				# "!tile corpse" / "!tile npc:guide" / "!tile monster:<id>": the nearest one's tile

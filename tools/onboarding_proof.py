@@ -115,22 +115,25 @@ PC = {
 }
 
 # ---- tips: dev-mode admin account, a second client sends the party invite ------------
+# Admin commands only create the moments (XP, a rune, danger); the tips come from the
+# normal client reacting to what the server sends. "!gotit" = the tip's Got it button.
 TIPS = {
     "size": (1280, 720), "hud": "mobile", "account": "dev", "name": "Tipsy", "voc": "mage",
     "steps": [
         (4.0, "!tap 305,153"), (4.5, "!tap 305,153"),                            # Skip, Sure?
         (5.5, "/xp 250"),
         (7.0, "shot", "01_tip_level_up"),
-        (7.5, "!tap 640,200"),                                                   # Got it (see TIP_OK)
+        (7.5, "!gotit"),
         (8.5, "/give rune_ember_burst 1"),
         (10.0, "shot", "02_tip_rune"),
-        (10.5, "!tap 640,200"),
+        (10.5, "!gotit"),
         (14.5, "shot", "03_tip_party_invite"),
-        (15.0, "!tap 640,200"),
-        (15.5, "/tp greenwood 20 31"), (16.5, "/spawn orc 4"),
-        (19.0, "shot", "04_tip_low_health"),
-        (30.0, "shot", "05_tip_death"),
-    ], "quit": 31.0,
+        (15.0, "!gotit"), (15.3, "!party"),
+        (15.8, "/tp greenwood 20 31"), (16.8, "/spawn orc 4"),
+        (19.5, "shot", "04_tip_low_health_a"), (20.5, "shot", "04_tip_low_health_b"),
+        (21.5, "shot", "04_tip_low_health_c"), (22.5, "shot", "04_tip_low_health_d"),
+        (27.0, "shot", "05_tip_death"),
+    ], "quit": 28.0,
     "helper": {"account": "admin", "name": "Helper", "voc": "cleric", "say": [(13.0, "/partytest Tipsy")], "quit": 16.0},
 }
 

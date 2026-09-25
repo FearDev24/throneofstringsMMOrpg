@@ -55,7 +55,7 @@ func setup(p_gc: Node) -> void:
 	tip_card = _panel()
 	tip_title = _line(tip_card, "", 9, UiKit.C_ACCENT)
 	tip_text = _line(tip_card, "", 7, UiKit.C_TEXT)
-	var ok := UiKit.button("Got it", _close_tip, 44, 14)
+	var ok := UiKit.button("Got it", close_tip, 44, 14)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_END
 	tip_card.get_child(0).add_child(ok)
 	tip_card.visible = false
@@ -160,6 +160,8 @@ func show_tip(id: String) -> void:
 		return
 	_asked[id] = true
 	gc.send({"t": Proto.C_TUTORIAL, "op": "tip", "id": id})
+	if _tip == "low_hp" and id == "death":
+		_tip = ""                          # too late for a potion: the death tip replaces it
 	if _tip != "":
 		_tip_queue.append(id)
 		return
@@ -174,7 +176,8 @@ func _open_tip(id: String) -> void:
 	tip_card.visible = true
 	tip_card.reset_size()
 
-func _close_tip() -> void:
+## "Got it" (or the tip's time ran out): the next queued tip, if any.
+func close_tip() -> void:
 	_tip = ""
 	tip_card.visible = false
 	if not _tip_queue.is_empty():
@@ -205,9 +208,17 @@ func _place() -> void:
 	card.modulate.a = 0.0 if at.x < 0 else 1.0
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE if at.x < 0 else Control.MOUSE_FILTER_STOP
 	card.position = (left if at.x < 0 else at).round()
-	var tw := tip_card.size.x
-	tip_card.position = Vector2(wr.position.x + (wr.size.x - tw) / 2, wr.position.y + (70.0 if hud.pc else 62.0)).round()
-	tip_card.position.x = clampf(tip_card.position.x, 0, vs.x - tw)
+	# tips: top centre of the map, else a side that is free of windows and of the step card
+	var ts := tip_card.get_combined_minimum_size()
+	var step_r := Rect2(card.position, cs) if card.visible and card.modulate.a > 0.0 else Rect2()
+	var top := Vector2(wr.position.x + (wr.size.x - ts.x) / 2, wr.position.y + (70.0 if hud.pc else 62.0))
+	var tip_at := top
+	for cand in [top, right, left, Vector2((vs.x - ts.x) / 2, vs.y - ts.y - 60)]:
+		var r := Rect2(cand, ts)
+		if not _under_window(r) and not r.intersects(step_r):
+			tip_at = cand
+			break
+	tip_card.position = Vector2(clampf(tip_at.x, 0, vs.x - ts.x), tip_at.y).round()
 
 func _process(delta: float) -> void:
 	_pulse += delta
@@ -224,7 +235,7 @@ func _process(delta: float) -> void:
 	if _tip != "":
 		_tip_left -= delta
 		if _tip_left <= 0.0:
-			_close_tip()
+			close_tip()
 	_place()
 	_marks.clear()
 	var specs: Array = []
