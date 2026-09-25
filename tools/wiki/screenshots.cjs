@@ -42,7 +42,7 @@ for (const [tag, viewport, mobile] of sizes) {
     await page.goto(pathToFileURL(path.join(wiki, rel)).href, { waitUntil: "load" });
     await page.evaluate(() => document.fonts && document.fonts.ready);
     await page.waitForTimeout(300);
-    const full = !name.startsWith("17") && !name.startsWith("14");
+    const full = !["14", "15", "17"].some((p) => name.startsWith(p));
     await page.screenshot({ path: path.join(out, `${name}_${tag}.png`), fullPage: full && tag === "desktop" ? true : false });
     // a filtered/search view for proof that the JS works
   }

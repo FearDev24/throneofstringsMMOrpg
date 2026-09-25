@@ -58,3 +58,6 @@ Pages on every push to `main`. It only takes effect after the owner enables Page
 ```bash
 NODE_PATH=$(npm root -g) node tools/wiki/screenshots.cjs wiki docs/wiki_screens
 ```
+
+The committed PNGs were then reduced to 256-colour palettes (Pillow `quantize`, no dithering) to keep
+the repository light.

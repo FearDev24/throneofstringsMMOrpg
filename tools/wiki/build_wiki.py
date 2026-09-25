@@ -1105,7 +1105,9 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 sources.append("<h3>Pedido em missões</h3><ul>" + "".join(f"<li>{self.a_quest(q)}</li>" for q in d.needed_by[iid]) + "</ul>")
             if not sources:
                 sources.append('<p class="muted">Nenhuma fonte conhecida nos dados do jogo por enquanto.</p>')
-            fx = f' <span class="tag">efeito: {esc(it["fx"])}</span>' if it.get("fx") else ""
+            fx_pt = {"embers": "brasas", "frost": "geada", "spark": "faíscas", "venom": "veneno", "nature": "natureza",
+                     "holy": "luz sagrada", "arcane": "arcano", "bubbles": "bolhas"}
+            fx = f' <span class="tag">efeito: {esc(fx_pt.get(it["fx"], it["fx"]))}</span>' if it.get("fx") else ""
             desc = self.ingame(it["description"], "Descrição no jogo") if it.get("description") else ""
             body = f"""<h1 class="rn-{rar}">{esc(it['name'])}</h1>
 <p><span class="tag rn-{rar}">{esc(RARITY_PT.get(rar, rar))}</span><span class="tag">{esc(ITEM_TYPE_PT.get(it.get('type'), it.get('type')))}</span>{fx}</p>
