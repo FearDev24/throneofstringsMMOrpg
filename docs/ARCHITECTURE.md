@@ -34,8 +34,11 @@ Server code is loaded with `load()` so client exports exclude `server/`.
   handshake, session state (connected / authenticated / in game) and per-session rate limits.
 - **Tick** (`GameServer.tick(now_ms)`, 50 ms): player movement (manual / follow / chase) →
   monster AI → auto-attacks & regeneration → training → stamina → spawns → corpse expiry →
-  party evaluation → session linger/autosave → **replication flush** (per-map batched
-  `ent_upd` / `ent_rm`, dirty `self` / `inv`).
+  party evaluation → session linger/autosave → **replication flush** (`InterestService`:
+  per client, only what is in its area of interest; `ent_upd` / `ent_rm`, dirty `self` / `inv`;
+  v2 clients get only changed fields).
+- **Reconnect**: `ResumeService` keeps the unsaved runtime state of a character whose connection
+  dropped (Hunt Analyzer, cooldowns, buffs, target) and restores it on the next enter.
 - **Movement**: tile-based, 4 directions, speed enforced by per-creature step timers.
   Pathfinding: `AStarGrid2D` per map (players / monsters with PZ solid), greedy side-step for
   dynamic blockers, path cache with a re-path interval.
@@ -60,8 +63,12 @@ Server code is loaded with `load()` so client exports exclude `server/`.
 - **ClientState**: mirror of the server state; emits `changed(what)` + entity signals.
 - **WorldView**: builds the TileSet at runtime from per-tile textures (AssetRegistry), draws
   entities (y-sorted), FX (damage numbers, projectiles, rings), pixel-perfect follow camera.
-- **EntityView**: 3-frame sheet animation, pixel interpolation over the server step time,
-  `flip_h` for LEFT, UP/DOWN keep the last horizontal facing.
+- **EntityView**: 3-frame sheet animation, pixel interpolation over the cadence the server really
+  steps at (whole ticks, measured gap), `flip_h` for LEFT, UP/DOWN keep the last horizontal
+  facing. Views far off screen stop animating.
+- **MovePredictor**: optional local prediction of the own character's steps, reconciled with
+  every server position (the server still validates every step).
+- **BorderBatch**: terrain borders in one atlas per map, cut into culled blocks.
 - **GameHud**: layout for 640×360 landscape (integer-scaled), multi-touch `Fe4rJoystick` and
   `TouchButton`s, Battle List, Party List, chat, minimap, windows (`Windows.*`).
 - **AssetRegistry**: final art → placeholder → generic placeholder → magenta (never crashes).
@@ -72,9 +79,12 @@ and the round timer → `CombatFormula` → `damage_monster` (contribution, batt
 `fx` broadcast + `ent_upd` (HP%) → on death: XP distribution, quest progress, corpse + loot
 roll, spawn slot timer, targets cleared.
 
-## Performance notes
-- Monster AI runs only on maps with players; think interval 150 ms; path cache.
-- Replication only for dirty entities, batched once per tick per map; compression on.
+## Performance notes (measurements: docs/PERFORMANCE.md)
+- Monster AI runs only on maps with players; think interval 150 ms; path cache; the list of
+  occupied tiles is only built when a path is recomputed.
+- Replication only for dirty entities, once per tick, filtered per client by area of interest;
+  one delta per entity serves every v2 client; compression on. Packets are queued and flushed
+  together once per poll and once per tick.
 - Client: no per-frame allocations in hot paths; Battle List refresh at 3 Hz, minimap at 4 Hz,
-  entity views redraw only on change; TileMapLayer for the ground.
-- Known limit: no area-of-interest culling inside a map (maps are small: ≤ 96×64).
+  entity views redraw only on change; TileMapLayer for the ground; borders batched in one atlas;
+  effects off screen are skipped and at most 8 effect lights live at once.

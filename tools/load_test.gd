@@ -13,7 +13,7 @@ extends SceneTree
 ##   --out=PATH (JSON result) --client (launch a real client, needs a display)
 ##   --shots=DIR (16 client screenshots, 100 ms apart, needs --client)
 ##   --spread=N (bots start within N tiles of the observer; 0 = anywhere on the map)
-##   --per-worker=N (bots per worker process, default 25) --client-args="a b" (extra client args)
+##   --per-worker=N (bots per worker process, default 25) --client-args="a;b" (extra client args, ;-separated)
 ##
 ## The coordinator writes every account and character to a throw-away data dir before the
 ## server starts (level 30, placed on the map), so no admin command is needed. It then starts
@@ -172,13 +172,14 @@ func start_client() -> void:
 		"--client", "--port=%d" % port, "--auto=lt_observer:%s:%s" % [PW, OBSERVER],
 		"--perf-log=" + data_dir + "/client_perf.jsonl"]
 	if client_args != "":
-		args.append_array(client_args.split(" ", false))
+		args.append_array(client_args.split(";", false))
 	if shots_dir != "":
 		# 16 frames, 100 ms apart, taken in the middle of the measured window
 		var at := (t_start - unix_ms()) / 1000.0 + secs * 0.5
 		var shots: Array = []
 		for k in 16:
-			shots.append("%s/frame_%02d.png@%.2f" % [ProjectSettings.globalize_path(shots_dir), k, at + k * 0.1])
+			# named by their time, as tools/anim_strip.py expects (f_12.300.png)
+			shots.append("%s/f_%.3f.png@%.3f" % [ProjectSettings.globalize_path(shots_dir), at + k * 0.1, at + k * 0.1])
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))
 		args.append("--shot=" + ",".join(shots))
 	client_pid = OS.create_process(OS.get_executable_path(), args, false)

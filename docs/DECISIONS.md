@@ -261,3 +261,50 @@ Richer motion without changing the game's visual language (full spec: docs/ANIMA
   - Built for mobile.
 - **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
 - **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.
+
+## D-043 — Smooth with many players and on weak phones (branch `cloud/netperf`)
+Speed and robustness only: no rule, number, id or piece of art changed. Numbers and method are in
+docs/PERFORMANCE.md.
+- **Measure first.** `tools/load_test.gd` drives N real bots (the integration test's `TestBot`)
+  against the real server process, and a rendering client under xvfb. The "before" numbers were
+  committed before any optimisation. The server's `--perf-log` also profiles every tick step:
+  replication was 87 % of a 100-player tick, and three quarters of the client's draw calls were
+  terrain borders.
+- **Area of interest sized so nothing visible changes.** The box (37 × 28 tiles) covers the screen
+  and the largest minimap view, so every dot and name a player could see before is still there.
+  The effect is largest when players spread out and on the big maps. It snaps to a 4-tile grid,
+  so the full scan runs every few steps instead of on every step. The own character, its target,
+  follow target and heal target are always sent. Static objects stay in every snapshot.
+- **Protocol v2, negotiated.** v1 clients keep getting full states from the same server. A v2
+  client falls back to v1 on an old server. Partial `ent_upd` entries use `null` for a field that
+  disappears, so no stale key survives a merge. Only the fields that already existed are used; no
+  message or field was renamed.
+- **One delta for everyone.** The server does not copy every state per client. It keeps the last
+  broadcast state per entity and notes the few clients that hold something else (fresh snapshots).
+  The common case costs no per-client write.
+- **Queued ENet sends.** `ENetMultiplayerPeer.put_packet` costs about 15× `ENetPacketPeer.send` and
+  sends a datagram per call. The server now queues packets on the peer, on the channel
+  `put_packet` uses (the client sees byte-identical packets on the same channel). It flushes
+  after each poll and after the ticks. Kicked connections close 150 ms after the kick, because
+  ENet drops queued packets on disconnect and the client would never learn why.
+- **Exactness first.** Every optimisation keeps the same result:
+  - the monster AI builds its occupied-tile list only when it actually recomputes a path, and it
+    is the same list;
+  - the skill summary is cached until the skills change;
+  - the border atlas is pixel-identical on all 10 maps (`tools/check_border_batch.gd`).
+- **Client smoothing.** Creatures glide over the cadence the server really steps at (whole ticks,
+  and the slower monster think clock), so walking no longer stops for a moment on every tile.
+- **Prediction is optional** (default on; `ui_prefs.cfg [net] predict=false` or `--no-predict`). It
+  only moves the own sprite, never more than 2 steps ahead. Every server position confirms it or
+  replaces it. After a rollback it waits for the server, so a rooted character does not jitter.
+  The server still validates every step.
+- **Weak GPUs.**
+  - Effects that start off screen create no nodes.
+  - At most 8 short effect lights live at once (each light is another render pass).
+  - Footstep dust is one node.
+  - Entity views far off screen stop animating.
+  Under normal load all of this looks exactly as before.
+- **Reconnect keeps the session.** A dropped connection outside a battle still removes the character
+  from the world, as before. Its unsaved runtime state (hunt, cooldowns, buffs, heals over time,
+  target) is restored if it comes back within 2 minutes. That also closes "relog to reset
+  cooldowns". A real logout starts over, as before.

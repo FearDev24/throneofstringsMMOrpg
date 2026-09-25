@@ -17,7 +17,7 @@ ROWS = [
 ]
 
 def load(tag, n):
-    p = os.path.join(os.path.dirname(__file__), "..", "docs", "performance", "%s_%d.json" % (tag, n))
+    p = os.path.join(os.path.dirname(__file__), "..", "docs", "performance", "%s_%s.json" % (tag, n))
     return json.load(open(p)) if os.path.exists(p) else None
 
 def cell(d, key, scale):
@@ -32,8 +32,8 @@ def cell(d, key, scale):
     return ("%.1f" % v) if abs(v) < 100 else ("%d" % round(v))
 
 tags = sys.argv[1:] or ["before"]
-sizes = (10, 50, 100)
-head = "| metric | " + " | ".join("%s %d" % (t, n) for n in sizes for t in tags) + " |"
+sizes = (10, 50, 100, "crowd100")
+head = "| metric | " + " | ".join("%s %s" % (t, n) for n in sizes for t in tags) + " |"
 print(head)
 print("|" + "---|" * (1 + len(sizes) * len(tags)))
 for label, key, scale in ROWS:

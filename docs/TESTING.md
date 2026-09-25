@@ -22,6 +22,8 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 | test_party | invite/accept/decline/leave/kick/pass/disband, leader succession, party channel, 2/3 level rule (exact = valid, below = invalid), 30 vs 31 tiles, 120 s contribution window + automatic reactivation, battle-locked leader cannot enable, vocation bonuses, equal split + individual stamina, bonus threshold, shared kill to all members, damage-based XP without shared, follow (party only, manual cancel, map change), party list payload |
 | test_rpg | stacking/capacity, training charges, equipment rules (vocation, level, two-handed, ammo merge), shop buy/sell validation incl. range, NPC dialog, kill/collect/reach quests, depot storage, boss loot |
 | test_animation | every spell/rune has an effect whose sheets exist, distinct looks for distinct incantations, element identity from words, palette-only effect colours, 8-frame vocation sheets with valid pose frames and no bob, mage frames 0-2 unchanged (hash) |
+| test_netperf | area of interest enter/leave with hysteresis, the box follows the walker, snapshot = view + every object, heal target kept outside the box, fx only to who can see them, other maps hear nothing, v2 partial updates vs v1 full states, `null` for a removed field, silent when unchanged, partial `self`, version negotiation, `ClientState` merge, movement prediction (instant step, tick cadence, MAX_AHEAD, confirm, reconcile, rollback, blocked tile), reconnect resumes hunt/cooldowns/buffs/target, resume window expiry, a real logout starts over |
+| test_net_robustness | over a REAL ENet connection: oversized packet kicks (and the client gets the reason), garbage / non-Dictionary / object-carrying packets dropped, flood kick after the rate limit, intents before the handshake or without a character, badly typed fields change nothing, deeply nested packet, reconnect after a drop resumes the session |
 | test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
 
 ## 2. End-to-end integration (real processes, real network) — `tests/integration/`
@@ -62,6 +64,14 @@ XP, loot, skills, state) comes from the server and is observed by the clients.
 - Animation proof (Linux, xvfb): `python3 tools/anim_proof.py` records scripted real runs and writes
   frame strips + GIFs to `docs/art_screens/animations/` (docs/ANIMATION.md §6).
 
-## 4. Tools
+## 4. Load test (docs/PERFORMANCE.md)
+```bash
+tools/load_test.sh after 30                    # 10 / 50 / 100 bots + crowd of 100, rendering client under xvfb
+godot --headless --path . --script res://tools/load_test.gd -- --bots=50 --secs=30 [--client] [--spread=10]
+python3 tools/perf_table.py before after
+xvfb-run godot --path . --script res://tools/check_border_batch.gd   # batched borders are pixel-identical
+```
+
+## 5. Tools
 - `tools/check_scripts.gd`: compiles every script (catches parse errors in files tests do not load).
 - `tools/asset_report.gd`: regenerates docs/ASSET_TODO.md.

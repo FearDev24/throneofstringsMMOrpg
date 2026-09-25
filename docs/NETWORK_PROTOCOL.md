@@ -1,9 +1,31 @@
-# Throne of Strings — Network Protocol (v1)
+# Throne of Strings — Network Protocol (v2, v1 still accepted)
 
 Transport: ENet over UDP (default port **7878**), channel 0, reliable, range-coder compression.
+The server queues its packets and sends them together after each poll and each tick. The
+packets themselves are the same.
 Each packet is `var_to_bytes(Dictionary)`; the server decodes with `bytes_to_var` (Objects are
 never decoded) and drops anything that is not a Dictionary with a String `"t"`.
 Constants: `shared/protocol/proto.gd`.
+
+## Versions
+| v | what changes | since |
+|---|---|---|
+| 1 | original protocol: every `ent_upd` entry and every `self` is a full state | – |
+| 2 | `ent_upd` entries of entities the client already has carry only the changed fields; `self` may be partial | D-043 |
+
+The client sends its highest version in `hello`. The server accepts any version from
+`MIN_VERSION` (1) to `VERSION` (2), remembers it for the session and answers with it in
+`hello_ok.v`. A v1 client gets exactly the old messages. A v2 client that meets an old
+(v1-only) server gets `error {code: "version"}` and says `hello` again with v1.
+
+## Area of interest (all versions)
+A client only hears about the creatures, corpses and rune fields inside a box around its
+character: `aoi_half_w` × `aoi_half_h` tiles (37 × 28 by default, covering the screen and the
+largest minimap), grown to a 4-tile grid. Static map objects (depot, dummies, statues) are
+always in the snapshot. Things only leave past a 3-tile margin (`aoi_margin`), so walking along
+the edge does not make them flicker. The own character, its target, follow target and heal target are
+always included. `fx` go only to clients whose box holds the effect's source, target or tile
+(effects with no position go to the whole map, as before). Settings: `server_config.json`.
 
 ## Session states
 `connected` → (`hello`) greeted → (`login`) authenticated → (`enter_world`) in game.
@@ -12,7 +34,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 ## Client → Server (intents only)
 | t | fields | notes |
 |---|---|---|
-| hello | v | protocol version must match |
+| hello | v | protocol version, `MIN_VERSION`..`VERSION` (1..2) |
 | register | account, password | account `[a-z0-9_]{3,20}`, password 6–64 |
 | login | account, password | 5 failures → kick; one session per account |
 | create_character | name, vocation | name rules in `config_character.json` |
@@ -47,17 +69,17 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 ## Server → Client
 | t | payload |
 |---|---|
-| hello_ok | server, motd, v, dev |
+| hello_ok | server, motd, v (version in use), dev, tick (simulation step in ms, for client timing) |
 | error | code, text |
 | register_ok / login_ok | account / characters, vocations, admin |
 | char_list | characters, created? |
-| enter_ok | player_id, map, x, y, self, entities |
-| map_enter | map, x, y, entities |
-| ent_upd | list of entity states (creates or updates) |
-| ent_rm | ids |
-| self | private state: level, xp, hp/mana, stamina, skills {level, pct}, cooldowns, buffs, gold, fight_mode, battle, party_id, offline_min |
+| enter_ok | player_id, map, x, y, self, entities (the area of interest + static objects) |
+| map_enter | map, x, y, entities (the area of interest + static objects) |
+| ent_upd | list of entity states (creates or updates). v2: an entity the client already has comes as `{id, <changed fields>}`; `null` means the field is gone (e.g. `sl` when a Binding Rune ends). A new entity is always a full state. |
+| ent_rm | ids: removed, or left the client's area of interest |
+| self | private state: level, xp, hp/mana, stamina, skills {level, pct}, cooldowns, buffs, gold, fight_mode, battle, party_id, offline_min. v2: `p: true` = only the changed fields, merge them into the last `self`. |
 | inv | items, eq, gold, slots |
-| fx | type (hit, miss, block, heal, mana, mana_hit, shot, spell, aoe, buff, death, level_up, skill_up, train, quest), src, dst, amount, el, …; area spells add `tiles` = flat [x0, y0, x1, y1, …] |
+| fx | (only to the clients that can see it) type (hit, miss, block, heal, mana, mana_hit, shot, spell, aoe, buff, death, level_up, skill_up, train, quest), src, dst, amount, el, …; area spells add `tiles` = flat [x0, y0, x1, y1, …] |
 | msg | ch (system, local, party, loot, spell), from, text; `spell` also carries id (caster) — incantation said aloud |
 | notice | text, kind (info, error, trade, loot) |
 | target / follow | id (0 = cleared, with reason) |
@@ -84,6 +106,15 @@ Entity state: `{id, k (p|m|n|o|c), n, s (sprite id), sz, x, y, hp (%), fl (facin
 - Range, LOS, cooldowns, mana, charges, ownership, inventory space, prices and NPC distance are
   all checked server-side. Movement speed is server-driven.
 - Rate limits: > `max_msgs_per_second` dropped, > `kick_msgs_per_second` kicked; chat 400 ms.
+- Packets over `MAX_PACKET_BYTES` (8 KB) kick. Undecodable, non-Dictionary and object-carrying
+  packets are dropped. A kicked session leaves the game at once. Its connection closes 150 ms
+  later, so the client still receives the `error {code: "kicked"}` that explains why. Tested over
+  real ENet in `tests/unit/test_net_robustness.gd`.
+- Reconnect (D-043): if the connection drops outside a battle, the character leaves the world
+  as before. Its unsaved runtime state (Hunt Analyzer, cooldowns, buffs, heals over time,
+  target) is kept for `resume_window_ms` (2 min) and restored when it enters again, after
+  being validated again. So a relog cannot reset cooldowns. A battle-locked character still
+  lingers and is re-attached.
 - Chat text is sanitized server-side; the client escapes BBCode before rendering.
 - Passwords: PBKDF2-HMAC-SHA256 (random salt, 20 000 iterations), constant-time compare.
 - **Not yet encrypted in transit** (plain ENet). Before a public deployment, enable DTLS

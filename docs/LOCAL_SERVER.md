@@ -9,8 +9,14 @@
 or directly:
 ```bash
 godot --headless --path . -- --server [--port=7878] [--data-dir=PATH] [--no-dev] [--no-backup] [--quiet] [--iterations=N]
+    [--max-clients=N] [--perf-log=PATH]
 ```
 Settings live in `resources/data/server_config.json` (CLI flags override them).
+- `--perf-log=PATH` writes one JSON line per second: tick cost (avg / p95 / max and per step),
+  bytes and packets, real ENet wire bytes, players. `tools/load_test.gd` reads it
+  (docs/PERFORMANCE.md).
+- Area of interest and reconnect window: `aoi_half_w`, `aoi_half_h`, `aoi_margin`,
+  `resume_window_ms` (docs/NETWORK_PROTOCOL.md).
 
 - **Data** (accounts, characters): `data_dir` (default `user://server_data`, which on Windows is
   `%APPDATA%\Godot\app_userdata\Throne of Strings\server_data`). One JSON per record, atomic writes, `.bak` copy.
