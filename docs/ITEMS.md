@@ -163,6 +163,24 @@ Icons are built by `tools/art/item_art.py` → `art_src/items/*.sprite.json` →
 - **Contact sheets:** `docs/art_screens/items/icons_new_4x.png` has the new icons,
   `icons_all_4x.png` has every item, and `icons_new_1x_2x.png` shows the new icons at true size.
 
+## Screenshots (`docs/art_screens/items/`)
+These are real client runs against a local server, under `xvfb-run` at 1280x720, scripted with the
+client's `--say` / `--shot` dev flags. Gear was given with `/give` and equipped by dragging it onto the
+paper doll.
+- `game_01_inventory_regional_gear.png`: a level-100 mage in the full Mirewoven set with legendary
+  gear, and a backpack of new items with their rarity frames.
+- `game_02_set_card_mirewoven_3of3.png`: the item card with the set block, all tiers reached.
+- `game_03_legendary_card_dawnsplitter.png`: a legendary item card.
+- `game_04_hilda_shop_regional_tier.png`: Hilda sells the regional shop tier. A Dunestrider
+  Scimitar was just bought for 2,150 gold, and she buys it back for 600.
+- `game_05_set_card_rimeguard_2of3.png`: a warrior wearing 2 of the 3 Rimeguard pieces, hovering over
+  the third. The 3-piece tier is grey, and the inventory's armour includes the +2 set bonus
+  (Armor 15 = 3 + 6 + 4 + 2).
+- `game_06_warrior_vs_hoarfrost_wyrm.png`, `game_07_boss_loot_wyrmbone_arrows.png`: a Dawnsplitter
+  warrior kills the Hoarfrost Wyrm, which dropped Wyrmbone Arrows. The corpse was opened through
+  the real loot pipeline.
+- `icons_new_4x.png`, `icons_all_4x.png`, `icons_new_1x_2x.png`: contact sheets.
+
 ## Adding an item
 1. Add an entry to `items.json` with `rarity`, an optional `fx`, and `level_req` on the curve.
    - value: use the formula above;

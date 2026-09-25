@@ -330,8 +330,12 @@ func test_item_card_lists_set_pieces_and_tiers() -> void:
 	assert_true(text.contains("Rimeguard set  (2/3)"), "set name and pieces worn")
 	assert_true(text.contains("Frostforged Helm"), "lists the pieces")
 	assert_true(text.contains("(2) +2 armor"), "2-piece tier")
-	assert_true(text.contains("(3) +3 shielding skill"), "3-piece tier")
+	assert_true(text.contains("(3) +3 shielding"), "3-piece tier")
 	card.free()
+
+func test_inventory_armor_counts_set_bonus() -> void:
+	var eq := {"head": {"id": "frostforged_helm", "count": 1}, "feet": {"id": "rimetread_boots", "count": 1}}
+	assert_eq(Windows.InventoryWindow._armor_def(eq), Vector2i(6 + 4 + 2, 0), "the panel shows what the server counts")
 
 func _collect_labels(n: Node, out: Array) -> void:
 	if n is Label:

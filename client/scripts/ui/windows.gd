@@ -324,7 +324,7 @@ class InventoryWindow extends GameWindow:
 			left.add_child(UiKit.label("Armor %d   Def %d" % [ad.x, ad.y], 7, UiKit.C_MUTED))
 			left.add_child(UiKit.label("Gold %s" % UiKit.fmt_num(int(inv.get("gold", 0))), 7, UiKit.C_ACCENT))
 
-	## Total armor and shield defense of the equipped items.
+	## Total armor (with set bonuses) and shield defense of the equipped items.
 	static func _armor_def(eq: Dictionary) -> Vector2i:
 		var out := Vector2i.ZERO
 		for sname in eq:
@@ -333,6 +333,8 @@ class InventoryWindow extends GameWindow:
 			var d := GameData.get_instance().item(str(eq[sname].get("id", "")))
 			if d and d.armor:
 				out += Vector2i(d.armor.armor, d.armor.defense)
+		# worn set bonuses, same math as the server (D-043)
+		out.x += int(ItemSets.bonus(eq, GameData.get_instance(), "armor"))
 		return out
 
 	func _build_bag(hb: HBoxContainer, items: Array, cap: int) -> void:

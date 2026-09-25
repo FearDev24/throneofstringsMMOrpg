@@ -46,6 +46,9 @@ static func describe(stat: String, amount: float) -> String:
 		"distance_damage_pct": return "+%d%% distance damage" % roundi(amount * 100.0)
 		"hp_regen": return "+%d health regeneration" % roundi(amount)
 		"mana_regen": return "+%d mana regeneration" % roundi(amount)
+		"magic_skill": return "+%d magic level" % roundi(amount)
+		"melee_skill": return "+%d weapon skills" % roundi(amount)
+		"shielding_skill": return "+%d shielding" % roundi(amount)
 	return "+%d %s" % [roundi(amount), stat.replace("_", " ")]
 
 static func validate(data: GameData) -> Array[String]:
