@@ -11,7 +11,7 @@ cross-reference; the server refuses to start on errors and `tests/unit/test_data
 | `skills.json` | SkillDefinition | id, name, kind, base_tries, base_level, start_level |
 | `vocations.json` | VocationDefinition | base/per-level hp & mana, regen, `skill_rates` (1.1 fast … 3.0 very slow), weapon_categories, can_use_shield, spells, start_equipment, start_items, offline_efficiency, offline_shielding_share |
 | `items.json` | ItemDefinition (+ WeaponDefinition, ArmorDefinition, TrainingItemDefinition) | type, stackable, max_stack, **price** (buy from NPC = supply cost), **value** (NPC pays = loot value), level_req, vocations, `weapon {category, attack, range_tiles, element, two_handed, ammo_type, mana_cost, damage}`, `armor {slot, armor, defense}`, `consumable {heal_hp, heal_mana}`, `ammo {type, attack}`, `training {training_skill, charges, training_power, tick_interval_ms, range_tiles}`, rune (rune spell id), **rarity** (common/uncommon/rare/epic/legendary: frame, glow, light sweep and sparkles in the UI), **fx** (icon effect in the UI: embers, frost, spark, venom, nature, holy, arcane, bubbles) |
-| `monsters.json` | MonsterDefinition | sprite, size (16/32), hp, xp, step_ms, attack [min,max], attack_range, attack_interval_ms, defense, armor, resistances {element: fraction}, aggro_radius, leash_radius, loot_table, abilities [{type:"aoe", radius, damage, interval_ms}], is_boss |
+| `monsters.json` | MonsterDefinition | sprite, size (16/32), hp, xp, step_ms, attack [min,max], attack_range, attack_interval_ms, defense, armor, resistances {element: fraction}, aggro_radius, leash_radius, loot_table, abilities [{type:"aoe", radius, damage, interval_ms}], is_boss, aggressive (false = never starts a fight), stationary (true = never walks: practice dummies) |
 | `loot_tables.json` | LootTableDefinition | gold [min,max], gold_chance, entries [{item, chance, min, max}] |
 | `spells.json` | SpellDefinition | name, short, **words** (incantation), vocations, level_req, mana, cooldown_ms, group (attack/heal/support), group_cooldown_ms, type (target_damage, wave, front, beam, circle, self_heal, target_heal, party_heal, heal_over_time, buff, party_buff, taunt, conjure), range_tiles, radius (circle/taunt/party), widths (wave/front: tiles wide per step), length (beam), tick_ms + duration_ms (heal_over_time), conjure {item, count}, element (physical, fire, ice, energy, earth, holy, death), formula (magic/weapon), base, level_factor, skill_factor, buff {stat, amount, duration_ms}. Buff stats: speed, damage_taken_pct, weapon_damage_pct, distance_damage_pct, mana_shield, melee_skill, shielding_skill, magic_skill, hp_regen. A vocation's spell list is derived from `vocations` when its `spells` is empty. |
 | `quests.json` | QuestDefinition | giver (npc id), level_req, objectives [{type: kill/collect/reach, …}], rewards {xp, gold, items}, repeatable |
@@ -23,6 +23,7 @@ cross-reference; the server refuses to start on errors and `tests/unit/test_data
 | `config_character.json` | CharacterDefinition | name rules, start map, start gold, home map |
 | `server_config.json` | ServerConfig | port, tick, data dir, dev mode, admin accounts, iterations, autosave, rate limits, backups |
 | `sprites.json` | (client) | animation timing per sprite: frame_ms, idle_frames, walk_frames |
+| `onboarding.json` | `Onboarding` (shared/definitions/onboarding.gd) | guide_npc, practice_monster, practice_item, yard {map, x, y}, move_tiles, steps [{id, title, mobile, pc, anchors_mobile, anchors_pc, goal?}], finish, tips {id: {title, text, anchors_*}}, vocation_cards {voc: {role, strengths, spells}}, codex {controls_mobile, controls_pc, elements, runes, bestiary, charms}. See docs/ONBOARDING.md |
 
 ## Maps (`resources/maps/<id>.json`)
 ```json
@@ -49,4 +50,4 @@ Area types: town, hunt, cave, dungeon, boss. PZ comes from tile flags (`_ + = S`
 `characters/<name>.json`: name, account, vocation, level, xp, hp, mana, skills {id: {level, tries}},
 inventory, equipment, gold, storage, quests, map, x, y, stamina_minutes,
 offline_training {skill, started_at, minutes_available, counter_updated_at}, last_logout_at,
-created_at, deaths, fight_mode, version.
+created_at, deaths, fight_mode, tutorial {step, skipped, tips} (missing in older saves = finished), version.

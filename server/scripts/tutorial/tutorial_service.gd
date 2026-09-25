@@ -105,7 +105,7 @@ func add_practice_loot(m: ServerMonster, items: Array) -> void:
 			return
 	for pid in m.damage_by_player:
 		var p := gs.world.get_player(pid)
-		if p and step_of(p) in ["attack", "loot"] and not _has_item(p, item):
+		if p and step_of(p) in ["attack", "loot"] and not _has_item(p, item) and not _stored(p, item):
 			items.append({"id": item, "count": 1})
 			return
 
@@ -174,3 +174,10 @@ func _wears(p: ServerPlayer, item: String) -> bool:
 
 func _has_item(p: ServerPlayer, item: String) -> bool:
 	return _wears(p, item) or gs.inventory.count_item(p, item) > 0
+
+## A cap left in the depot still counts: replaying the tutorial never hands out another.
+func _stored(p: ServerPlayer, item: String) -> bool:
+	for st in p.storage:
+		if str(st.get("id", "")) == item:
+			return true
+	return false

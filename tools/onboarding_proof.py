@@ -129,11 +129,13 @@ TIPS = {
         (10.5, "!gotit"),
         (14.5, "shot", "03_tip_party_invite"),
         (15.0, "!gotit"), (15.3, "!party"),
-        (15.8, "/tp greenwood 20 31"), (16.8, "/spawn orc 4"),
-        (19.5, "shot", "04_tip_low_health_a"), (20.5, "shot", "04_tip_low_health_b"),
-        (21.5, "shot", "04_tip_low_health_c"), (22.5, "shot", "04_tip_low_health_d"),
-        (27.0, "shot", "05_tip_death"),
-    ], "quit": 28.0,
+        # damage rolls are random: a few shots, at least one catches the low-health tip
+        (15.8, "/tp greenwood 20 31"), (16.8, "/spawn orc 6"),
+        (19.0, "shot", "04_tip_low_health_a"), (20.0, "shot", "04_tip_low_health_b"),
+        (21.0, "shot", "04_tip_low_health_c"), (22.0, "shot", "04_tip_low_health_d"),
+        (23.0, "shot", "04_tip_low_health_e"),
+        (28.0, "shot", "05_tip_death"),
+    ], "quit": 29.0,
     "helper": {"account": "admin", "name": "Helper", "voc": "cleric", "say": [(13.0, "/partytest Tipsy")], "quit": 16.0},
 }
 

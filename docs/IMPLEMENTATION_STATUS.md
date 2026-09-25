@@ -88,3 +88,12 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 - Parties are not persisted across server restarts (allowed by the spec).
 - PvP disabled (`pvp_enabled=false`); no player-to-player trade/drop.
 - Final art: 98 of 99 assets are placeholders (see ASSET_TODO.md).
+
+## Onboarding (D-043, docs/ONBOARDING.md) — DONE
+| System | State | Verified |
+|---|---|---|
+| Character creation: vocation cards (sprite, role, strengths, signature spells), live name rules | DONE | U V |
+| Guided start in Hollowmere: 7 server-checked steps, Guide Wren, practice yard, skippable, saved | DONE | U V (mobile + PC, brand-new account) |
+| Hint anchors on the real controls, both HUD layouts | DONE | U V |
+| First-time tips (level-up, death, rune, party invite, low health), read once per character | DONE | U V |
+| Help & Codex window | DONE | V |

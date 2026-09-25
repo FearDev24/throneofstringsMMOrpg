@@ -43,6 +43,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | friendly_target | id | heal target |
 | chat | ch (local \| party), text | "/cmd" = admin command (dev + admin only). A local line equal to a spell's words casts it (same validation as `cast`); `words "Name` targets a player |
 | analyzer_get / analyzer_reset | party | |
+| tutorial | op (skip \| restart \| tip), id (tip) | guided start (docs/ONBOARDING.md): no op completes a step, the server checks steps itself; `tip` = a known first-time tip was shown |
 
 ## Server → Client
 | t | payload |
@@ -73,6 +74,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | offline_report | report {training, stamina_gained} |
 | logged_out | reason, characters |
 | death | xp_lost, killer |
+| tutorial | step (id or "done"), index, count, done, skipped, tips (read tip ids); sent on entering the world and on every change |
 | pong | c, srv |
 
 Entity state: `{id, k (p|m|n|o|c), n, s (sprite id), sz, x, y, hp (%), fl (facing left), st (step ms), lvl?, voc?, pt? (party id), boss?, obj?, npc?, empty?}`.

@@ -261,3 +261,15 @@ Richer motion without changing the game's visual language (full spec: docs/ANIMA
   - Built for mobile.
 - **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
 - **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.
+
+## D-043 — Onboarding: a server-checked guided start, first-time tips and a codex (branch `cloud/onboarding`)
+Goal: a new player (phone or PC) understands the game in the first 10 minutes. Full spec: docs/ONBOARDING.md.
+- **The server owns the tutorial.** `TutorialService` checks each of the 7 steps against the real character (moved 3 tiles, talked to Guide Wren, beat a straw dummy, holds and then wears the Recruit Cap, started a potion or spell cooldown, opened the bestiary). A client can only skip, restart or mark a tip as read; no message completes a step. Progress (`tutorial {step, skipped, tips}`) is saved with the character; saves from before this change load as finished with every tip read, so existing players never see it.
+- **Real game, not a sandbox.** Every step uses the normal intents, windows and buttons. The fight happens in a practice yard outside the east gate with a new harmless, **stationary** (new monster flag), non-aggressive creature, the Straw Dummy, on the same XP/damage curve as the roster. A tutorial player without the cap always finds one on the dummy, so no step depends on luck.
+- **Hints point at the real controls** of the layout in use (`HintAnchors`): mobile buttons, PC hotkey slots and menu-grid buttons, open windows, items in the backpack, creatures on the map, with a compass arrow when the target is off screen. A test builds the real HUD in both layouts and checks every anchor is on screen. Markers only change brightness (no floating, no bob).
+- **Tips** (level-up, death, rune, party invite, low health) are shown once per character; the server stores which ones were read.
+- **Help & Codex** window (UiKit style): controls per layout, spells, runes, elements, bestiary and charm points, tutorial replay. It never reveals more than the Bestiary does.
+- **Character creation**: vocation cards with the real walking sprite, role, strengths and 2-3 signature spells; the name rules are shown live, unchanged and still validated by the server.
+- **Small fixes found while playing it:** a map tap checks the exact tile before its neighbours (tapping remains next to a monster opens them), quick loot refreshes an open loot window. The unit runner starts on its first frame so tests can lay out real UI.
+- **Protocol:** new `tutorial` intent and message only; nothing renamed or removed. HUD switching stays manual.
+- **Proof:** `tools/onboarding_proof.py` plays a brand-new account through the whole tutorial on the real server and client, in the Mobile HUD and the PC HUD, plus the tips (`docs/art_screens/onboarding/`).

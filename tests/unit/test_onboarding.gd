@@ -182,6 +182,17 @@ func test_steps_cannot_be_faked_or_skipped_ahead() -> void:
 		for it in c.items:
 			if it["id"] == "recruit_cap": caps += 1
 	assert_eq(caps, 0, "no free cap for a player who already has one")
+	# nor for one who left it in the depot before replaying the tutorial
+	tw.gs.inventory.remove_item(p, "recruit_cap", 1)
+	p.storage.append({"id": "recruit_cap", "count": 1})
+	for c in tw.gs.world.corpses.values():
+		tw.gs.world.remove_corpse(c)
+	tw.advance(21000)
+	_kill_dummy(p)
+	for c in tw.gs.world.corpses.values():
+		for it in c.items:
+			if it["id"] == "recruit_cap": caps += 1
+	assert_eq(caps, 0, "a cap in the depot counts too")
 
 func test_skip_restart_and_tips_are_saved() -> void:
 	var p := tw.spawn_player("Veteran", "archer", "town", tw.gs.data.maps["town"].spawn_point)

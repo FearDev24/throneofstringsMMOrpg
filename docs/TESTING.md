@@ -22,6 +22,8 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 | test_party | invite/accept/decline/leave/kick/pass/disband, leader succession, party channel, 2/3 level rule (exact = valid, below = invalid), 30 vs 31 tiles, 120 s contribution window + automatic reactivation, battle-locked leader cannot enable, vocation bonuses, equal split + individual stamina, bonus threshold, shared kill to all members, damage-based XP without shared, follow (party only, manual cancel, map change), party list payload |
 | test_rpg | stacking/capacity, training charges, equipment rules (vocation, level, two-handed, ammo merge), shop buy/sell validation incl. range, NPC dialog, kill/collect/reach quests, depot storage, boss loot |
 | test_animation | every spell/rune has an effect whose sheets exist, distinct looks for distinct incantations, element identity from words, palette-only effect colours, 8-frame vocation sheets with valid pose frames and no bob, mage frames 0-2 unchanged (hash) |
+| test_onboarding | onboarding data complete (guide, yard spawn, cap, vocation cards), new/old/damaged saves, the whole 7-step tutorial through real intents, steps cannot be faked or done out of order, skip/restart/tips saved, progress kept across logout via the real login flow, straw dummies never walk or start a fight |
+| test_onboarding_hud | the real GameHud built in the Mobile (1280x720) and PC (1920x1080) layout: every tutorial/tip hint anchor is on screen in both, Menu and backpack anchors follow the open windows, tips show once and are reported, Skip needs a confirmation, client name rules agree with the server |
 | test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
 
 ## 2. End-to-end integration (real processes, real network) — `tests/integration/`
@@ -61,6 +63,12 @@ XP, loot, skills, state) comes from the server and is observed by the clients.
 
 - Animation proof (Linux, xvfb): `python3 tools/anim_proof.py` records scripted real runs and writes
   frame strips + GIFs to `docs/art_screens/animations/` (docs/ANIMATION.md §6).
+- Onboarding proof (Linux, xvfb): `python3 tools/onboarding_proof.py` — a brand-new account creates
+  its character and plays the whole tutorial in the Mobile HUD and in the PC HUD, plus the first-time
+  tips; screenshots in `docs/art_screens/onboarding/` (docs/ONBOARDING.md §7). Extra dev actions:
+  `!tile x,y` / `!tile <anchor>`, `!type text`, `!gotit`; `!tap`, `!key`, `!type` also work before
+  entering the game.
+- The unit runner starts the tests on its first frame, so a test can build and lay out real UI.
 
 ## 4. Tools
 - `tools/check_scripts.gd`: compiles every script (catches parse errors in files tests do not load).
