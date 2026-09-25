@@ -1,0 +1,38 @@
+{
+  "id": "mirecrown",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'crown_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_lime",
+    "H": "db_green",
+    "L": "db_lime",
+    "M": "db_green",
+    "N": "db_olive",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....Y..Y..Y....",
+      "....YZ.YGY.YZ...",
+      "....YZYYZYYZZ...",
+      "...LYGZYSYZGZN..",
+      "..LMYZZYHYZZZMN.",
+      "...MZYYYYYYYZN..",
+      "....ZZZZZZZZZ...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

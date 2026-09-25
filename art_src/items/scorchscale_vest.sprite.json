@@ -1,0 +1,37 @@
+{
+  "id": "scorchscale_vest",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'scale_mail_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_orange",
+    "M": "db_crimson",
+    "N": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_yellow",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...LLL....LLL...",
+      "..LMMMLLLLMMMN..",
+      "..LSNMNMNMNMMN..",
+      "..LNMNMGMNMNMN..",
+      "..LMNMNMNMNMMN..",
+      "...NLMNMNMNNN...",
+      "....LNMNMNMN....",
+      "....LMNMNMNN....",
+      "....ZYZGZZYZ....",
+      "....LMMMMMMN....",
+      "....NNNNNNNN....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

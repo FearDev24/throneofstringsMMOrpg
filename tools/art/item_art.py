@@ -1446,6 +1446,59 @@ T["ring_legend"] = [
     "................",
     "................"]
 
+T["crown_legend"] = [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....Y..Y..Y....",
+    "....YZ.YGY.YZ...",
+    "....YZYYZYYZZ...",
+    "...LYGZYSYZGZN..",
+    "..LMYZZYHYZZZMN.",
+    "...MZYYYYYYYZN..",
+    "....ZZZZZZZZZ...",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"]
+T["boots_legend"] = [
+    "................",
+    "................",
+    "..ZYZ....ZYZ....",
+    "..ABC....ABC....",
+    "..AGC....AGC....",
+    "..ZYZ....ZYZ....",
+    "..ABC....ABC....",
+    "..SBC....ABC....",
+    "..ABBC...ABBC...",
+    "..ABBBYY.ABBBYY.",
+    "..ZZZZZZ.ZZZZZZ.",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"]
+
+T["scale_mail_fine"] = [
+    "................",
+    "...LLL....LLL...",
+    "..LMMMLLLLMMMN..",
+    "..LSNMNMNMNMMN..",
+    "..LNMNMGMNMNMN..",
+    "..LMNMNMNMNMMN..",
+    "...NLMNMNMNNN...",
+    "....LNMNMNMN....",
+    "....LMNMNMNN....",
+    "....ZYZGZZYZ....",
+    "....LMMMMMMN....",
+    "....NNNNNNNN....",
+    "................",
+    "................",
+    "................",
+    "................"]
+
 STEEL = {"A": "db_white", "B": "db_steel", "C": "db_mauve"}
 IRON = {"A": "db_ice", "B": "db_steel", "C": "db_slate"}
 RUST = {"A": "db_tan", "B": "db_brown", "C": "db_umber"}
@@ -1535,7 +1588,7 @@ ITEMS = {
     "wyrmsunder": ("greataxe_legend", P({"A": "db_white", "B": "db_ice", "C": "db_sky"}, DARKWOOD, GOLD, {"G": "db_cyan", "H": "db_navy"}, SHINE)),
     "thornbound_maul": ("maul", P(WOOD, LEATHER, {"K": "db_green"})),
     "stonejaw_crusher": ("club_fine", P({"A": "db_steel", "B": "db_slate", "C": "db_stone", "K": "db_white"}, WOOD, GOLD, RUBY)),
-    "sunforged_hammer": ("hammer_sun_fine", P({"A": "db_peach", "B": "db_tan", "C": "db_brown"}, GOLD, DARKWOOD, {"G": "db_orange"}, SHINE)),
+    "sunforged_hammer": ("hammer_sun_fine", P({"A": "db_yellow", "B": "db_orange", "C": "db_umber"}, {"Y": "db_peach", "Z": "db_bronze"}, DARKWOOD, {"G": "db_crimson"}, SHINE)),
     "mirequeen_scepter": ("scepter_legend", P(GOLD, DARKWOOD, {"G": "db_lime", "H": "db_green", "L": "db_lime", "M": "db_green"}, SHINE)),
     "reedstring_bow": ("long_bow", P({"W": "db_moss", "E": "db_olive", "F": "db_darkolive"}, {"Y": "db_tan", "Z": "db_brown", "K": "db_ice"})),
     "sandwind_recurve": ("recurve_fine", P({"W": "db_peach", "E": "db_tan"}, GOLD, {"G": "db_cyan", "H": "db_teal", "K": "db_ice"})),
@@ -1566,6 +1619,7 @@ ITEMS = {
     "dunewalker_mail": ("scale_mail", P({"L": "db_peach", "M": "db_tan", "N": "db_brown"}, GOLD)),
     "mirewoven_robe": ("robe_fine", P({"L": "db_moss", "M": "db_olive", "N": "db_darkolive"}, GOLD, {"G": "db_lime"})),
     "glacier_plate": ("plate_fine", P({"A": "db_white", "B": "db_ice", "C": "db_steel"}, GOLD, SAPPHIRE, SHINE)),
+    "scorchscale_vest": ("scale_mail_fine", P({"L": "db_orange", "M": "db_crimson", "N": "db_umber"}, GOLD, {"G": "db_yellow"}, SHINE)),
     "wyrmscale_armor": ("scale_legend", P(GOLD, {"G": "db_ice", "H": "db_sky"}, SHINE)),
     "bogiron_greaves": ("legs", P({"L": "db_steel", "M": "db_slate", "N": "db_charcoal"}, {"Y": "db_moss", "Z": "db_olive"})),
     "gravewarden_legs": ("legs_fine", P({"A": "db_steel", "B": "db_slate", "C": "db_charcoal"}, GOLD, {"G": "db_cyan"}, SHINE)),
@@ -1579,6 +1633,8 @@ ITEMS = {
     "bog_opal_ring": ("ring_fine", P(GOLD, {"G": "db_pink", "H": "db_purple"}, SHINE)),
     "sunstone_ring": ("ring_fine", P(GOLD, {"G": "db_yellow", "H": "db_orange"}, SHINE)),
     "hoarfrost_band": ("ring_legend", P({"A": "db_white"}, GOLD, {"G": "db_ice", "H": "db_sky"}, SHINE)),
+    "mirecrown": ("crown_legend", P(GOLD, {"G": "db_lime", "H": "db_green", "L": "db_lime", "M": "db_green", "N": "db_olive"}, SHINE)),
+    "wardens_sabatons": ("boots_legend", P(IRON, GOLD, {"G": "db_cyan"}, SHINE)),
 }
 
 

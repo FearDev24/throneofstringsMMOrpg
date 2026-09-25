@@ -6,15 +6,15 @@
   "notes": "Item icon from the 'hammer_sun_fine' template (tools/art/item_art.py).",
   "palette": {
     ".": "transparent",
-    "A": "db_peach",
-    "B": "db_tan",
-    "C": "db_brown",
-    "Y": "db_yellow",
+    "A": "db_yellow",
+    "B": "db_orange",
+    "C": "db_umber",
+    "Y": "db_peach",
     "Z": "db_bronze",
     "W": "db_brown",
     "E": "db_umber",
     "F": "db_plum",
-    "G": "db_orange",
+    "G": "db_crimson",
     "S": "db_white"
   },
   "frames": [
