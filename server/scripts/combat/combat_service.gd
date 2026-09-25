@@ -209,12 +209,15 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 	gs.fx(m.map_id, "hit", att.id, m.id, amount, {"el": element})
 	if m.hp <= 0:
 		_monster_killed(m, att)
+	gs.charms.after_player_hit(att, m, amount)   # leech, sigil (D-043)
 
 func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "physical", _melee := true) -> void:
 	if not p.is_alive():
 		return
 	mark_battle(p)
 	gs.training.cancel(p, "attacked")
+	if gs.charms.try_dodge(p, src, amount):      # Fleetfoot (D-043)
+		return
 	# Protective / risky buffs change incoming damage (Iron Bastion -35%).
 	var taken_pct := p.buff_amount("damage_taken_pct", gs.now_ms)
 	if taken_pct != 0.0 and amount > 0:
@@ -240,6 +243,8 @@ func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "phys
 	gs.fx(p.map_id, "hit", src.id if src else 0, p.id, amount, {"el": element})
 	if p.hp <= 0:
 		_player_died(p, src)
+		return
+	gs.charms.after_player_hurt(p, src, amount, element)   # mirror, last breath (D-043)
 
 func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
 	if not target.is_alive():

@@ -57,6 +57,7 @@ var storage: StorageService
 var npcs: NpcService
 var quests: QuestService
 var bestiary: BestiaryService
+var charms: CharmService
 var chat: ChatService
 var admin: AdminService
 
@@ -94,6 +95,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	npcs = NpcService.new(self)
 	quests = QuestService.new(self)
 	bestiary = BestiaryService.new(self)
+	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
 	world.setup()
@@ -219,6 +221,9 @@ func _register_routes() -> void:
 	_route(Proto.C_QUEST_TURN_IN, ST_GAME, func(s, m): quests.turn_in(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "quest", 32)))
 	_route(Proto.C_QUEST_LOG, ST_GAME, func(s, _m): quests.send_log(s.player))
 	_route(Proto.C_BESTIARY_GET, ST_GAME, func(s, _m): bestiary.send(s.player))
+	_route(Proto.C_CHARM_UNLOCK, ST_GAME, func(s, m): charms.unlock(s.player, Proto.get_str(m, "charm", 32)))
+	_route(Proto.C_CHARM_ASSIGN, ST_GAME, func(s, m): charms.assign(s.player, Proto.get_str(m, "charm", 32), Proto.get_str(m, "monster", 32)))
+	_route(Proto.C_CHARM_REMOVE, ST_GAME, func(s, m): charms.remove(s.player, Proto.get_str(m, "charm", 32)))
 	_route(Proto.C_STORAGE_OPEN, ST_GAME, func(s, m): storage.open(s.player, Proto.get_int(m, "obj")))
 	_route(Proto.C_STORAGE_DEPOSIT, ST_GAME, func(s, m): storage.deposit(s.player, Proto.get_int(m, "inv", -1), Proto.get_int(m, "count", 0), Proto.get_int(m, "obj", 0)))
 	_route(Proto.C_STORAGE_WITHDRAW, ST_GAME, func(s, m): storage.withdraw(s.player, Proto.get_int(m, "index", -1), Proto.get_int(m, "count", 0)))
@@ -308,5 +313,5 @@ func dispose() -> void:
 	sessions.clear()
 	for prop in ["world", "auth", "player_sessions", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
 			"hunt", "stamina", "skills", "experience", "training", "offline_training", "party", "shared_xp",
-			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "chat", "admin"]:
+			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "charms", "chat", "admin"]:
 		set(prop, null)

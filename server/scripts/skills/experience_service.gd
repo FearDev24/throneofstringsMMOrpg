@@ -78,7 +78,7 @@ func distribute_monster_xp(m: ServerMonster) -> void:
 	for u in units.values():
 		var share := float(base) * float(u["damage"]) / float(total)
 		if u["party"] != null:
-			gs.shared_xp.distribute(u["party"], share, base)
+			gs.shared_xp.distribute(u["party"], share, base, m.def.id)
 		else:
 			var p2: ServerPlayer = u["player"]
-			gain_xp(p2, int(round(share * gs.stamina.xp_multiplier(p2))))
+			gain_xp(p2, int(round(share * gs.stamina.xp_multiplier(p2) * gs.charms.xp_multiplier(p2, m.def.id))))

@@ -1,0 +1,19 @@
+{
+  "_notes": "Bestiary charms (D-043, docs/CHARMS.md). Unlock with charm points, then bind each charm to ONE completed creature; a creature holds one charm. The server rolls every proc. kind: sigil (chance to deal pct of the creature's max HP as element), dodge (chance to avoid its hit), mirror (chance to throw its hit back at it), last_breath (a hit that leaves you under hp_below heals pct of your max HP; cooldown_ms), mana_leech / life_leech (pct of the damage you deal to it), magpie (pct more gold, loot chances x item_mult), scholar (pct more XP from it).",
+  "rules": {"remove_gold_base": 100, "remove_gold_per_level": 20, "action_cooldown_ms": 250},
+  "charms": [
+    {"id": "cinder_sigil", "name": "Cinder Sigil", "kind": "sigil", "element": "fire", "cost": 50, "chance": 0.05, "pct": 0.05, "text": "Your hits may sear it for 5% of its max health as fire."},
+    {"id": "rime_sigil", "name": "Rime Sigil", "kind": "sigil", "element": "ice", "cost": 50, "chance": 0.05, "pct": 0.05, "text": "Your hits may freeze it for 5% of its max health as ice."},
+    {"id": "storm_sigil", "name": "Storm Sigil", "kind": "sigil", "element": "energy", "cost": 50, "chance": 0.05, "pct": 0.05, "text": "Your hits may jolt it for 5% of its max health as energy."},
+    {"id": "thorn_sigil", "name": "Thorn Sigil", "kind": "sigil", "element": "earth", "cost": 50, "chance": 0.05, "pct": 0.05, "text": "Your hits may pierce it for 5% of its max health as earth."},
+    {"id": "dawn_sigil", "name": "Dawn Sigil", "kind": "sigil", "element": "holy", "cost": 50, "chance": 0.05, "pct": 0.05, "text": "Your hits may smite it for 5% of its max health as holy."},
+    {"id": "grave_sigil", "name": "Grave Sigil", "kind": "sigil", "element": "death", "cost": 50, "chance": 0.05, "pct": 0.05, "text": "Your hits may wither it for 5% of its max health as death."},
+    {"id": "fleetfoot", "name": "Fleetfoot", "kind": "dodge", "element": "physical", "cost": 40, "chance": 0.06, "text": "6% chance to step out of its hits."},
+    {"id": "mirror_ward", "name": "Mirror Ward", "kind": "mirror", "element": "physical", "cost": 40, "chance": 0.06, "text": "6% chance to throw a hit you take back at it."},
+    {"id": "last_breath", "name": "Last Breath", "kind": "last_breath", "element": "heal", "cost": 30, "chance": 0.2, "pct": 0.15, "hp_below": 0.3, "cooldown_ms": 8000, "text": "When its hit leaves you under 30% health, 20% chance to heal 15% of your max health (8 s rest)."},
+    {"id": "wellspring", "name": "Wellspring", "kind": "mana_leech", "element": "mana", "cost": 25, "pct": 0.05, "text": "Your hits on it restore mana: 5% of the damage."},
+    {"id": "bloodthread", "name": "Bloodthread", "kind": "life_leech", "element": "life", "cost": 25, "pct": 0.05, "text": "Your hits on it restore health: 5% of the damage."},
+    {"id": "magpie", "name": "Magpie", "kind": "magpie", "element": "gold", "cost": 15, "pct": 0.25, "item_mult": 1.15, "text": "Its corpses hold 25% more gold and its items drop a little more often."},
+    {"id": "scholar", "name": "Scholar", "kind": "scholar", "element": "xp", "cost": 15, "pct": 0.05, "text": "5% more experience from it."}
+  ]
+}

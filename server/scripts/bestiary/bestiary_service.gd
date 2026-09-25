@@ -2,7 +2,7 @@ class_name BestiaryService
 extends RefCounted
 ## Bestiary: every monster killed counts for each player who damaged it. Three stages per
 ## creature unlock its details (stats, then elemental weaknesses/resistances, then loot and
-## where it lives); completing a creature awards charm points. The thresholds depend on
+## where it lives); completing a creature awards charm points, spent on charms (CharmService). The thresholds depend on
 ## the creature's bestiary class (monsters.json "bestiary_class").
 
 var gs: GameServer
@@ -50,4 +50,4 @@ func send(p: ServerPlayer) -> void:
 		var cl := class_of(m)
 		var k := int(p.bestiary.get(m.id, 0))
 		entries.append({"id": m.id, "kills": k, "stages": cl["stages"], "stage": stage_for(k, cl["stages"]), "charms": cl["charms"]})
-	gs.send(p, {"t": Proto.S_BESTIARY, "entries": entries, "charm_points": p.charm_points})
+	gs.send(p, {"t": Proto.S_BESTIARY, "entries": entries, "charm_points": p.charm_points, "charms": gs.charms.payload(p)})
