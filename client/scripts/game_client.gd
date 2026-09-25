@@ -100,6 +100,11 @@ func _parse_cli() -> void:
 			_schedule_shots(a.get_slice("=", 1))
 		elif a.begins_with("--say="):
 			_schedule_says(a.substr(6))
+		elif a.begins_with("--perf-log="):
+			var probe := PerfProbe.new()
+			probe.gc = self
+			if probe.open(a.get_slice("=", 1)):
+				add_child(probe)
 		elif a.begins_with("--window="):
 			var p := a.get_slice("=", 1).split(",")
 			if p.size() == 2: get_window().position = Vector2i(int(p[0]), int(p[1]))

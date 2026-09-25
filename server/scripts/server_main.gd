@@ -4,6 +4,7 @@ extends Node
 ## fixed-rate simulation tick. Start with:  godot --headless --path . -- --server
 ##
 ## CLI options (after "--"): --port=N --data-dir=PATH --no-dev --no-backup --quiet
+##   --max-clients=N  --perf-log=PATH (one JSON line of tick/network cost per second)
 
 var gs: GameServer
 var net: ServerNet
@@ -13,6 +14,7 @@ var options := {}              # overrides (used by tests / tools)
 var _acc_ms := 0.0
 var _clock_ms := 0
 var _last_stats_ms := 0
+var perf: PerfMonitor = null   # --perf-log: tick/network sampling for tools/load_test.gd
 
 static func parse_args(args: PackedStringArray) -> Dictionary:
 	var o := {}
@@ -23,6 +25,8 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a == "--no-backup": o["backup_on_start"] = false
 		elif a == "--quiet": o["quiet"] = true
 		elif a.begins_with("--iterations="): o["password_iterations"] = int(a.get_slice("=", 1))
+		elif a.begins_with("--max-clients="): o["max_clients"] = clampi(int(a.get_slice("=", 1)), 1, 4095)
+		elif a.begins_with("--perf-log="): o["perf_log"] = a.get_slice("=", 1)
 	return o
 
 func _ready() -> void:
@@ -58,6 +62,11 @@ func start() -> bool:
 	if err != OK:
 		log.error("net", "cannot listen on port %d (error %d)" % [cfg.port, err])
 		return false
+	if str(options.get("perf_log", "")) != "":
+		perf = PerfMonitor.new()
+		if not perf.open(str(options["perf_log"])):
+			log.warn("core", "cannot open perf log %s" % options["perf_log"])
+			perf = null
 	_clock_ms = Time.get_ticks_msec()
 	gs.tick(_clock_ms)
 	log.info("net", "listening on UDP port %d; data dir %s" % [cfg.port, ProjectSettings.globalize_path(cfg.data_dir)])
@@ -67,7 +76,10 @@ func start() -> bool:
 func _process(delta: float) -> void:
 	if gs == null:
 		return
+	var t0 := Time.get_ticks_usec()
 	net.poll()
+	if perf:
+		perf.add_poll(Time.get_ticks_usec() - t0)
 	_acc_ms += delta * 1000.0
 	var step := float(cfg.tick_ms)
 	var guard := 0
@@ -75,9 +87,13 @@ func _process(delta: float) -> void:
 		_acc_ms -= step
 		_clock_ms += cfg.tick_ms
 		gs.tick(_clock_ms)
+		if perf:
+			perf.add_tick(gs.last_tick_cost_us)
 		guard += 1
 	if guard >= 5:
 		_acc_ms = 0.0   # overloaded: drop backlog instead of spiralling
+	if perf:
+		perf.maybe_flush(gs, net)
 	if _clock_ms - _last_stats_ms > 300000:
 		_last_stats_ms = _clock_ms
 		log.info("stats", "players=%d sessions=%d tick=%dus in=%dKB out=%dKB" % [gs.world.players.size(), gs.sessions.size(), gs.last_tick_cost_us, net.bytes_in / 1024, net.bytes_out / 1024])
@@ -87,6 +103,8 @@ func shutdown() -> void:
 		gs.shutdown()
 	if net:
 		net.stop()
+	if perf:
+		perf.close()
 	if log:
 		log.close()
 
