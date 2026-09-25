@@ -48,6 +48,12 @@ var _to := Vector2.ZERO
 var _t := 1.0
 var _dur := 0.25
 var _walk_until_ms := 0
+var _step_at := 0                 # when the last step began (walking cadence)
+## Server simulation step (hello_ok.tick): steps land on whole ticks.
+static var tick_ms := 50
+## Off screen (WorldView culls every few frames): no animation work; the sprite jumps to
+## its tile when it comes back into view.
+var offscreen := false
 var _anim_ms := 0.0
 var _sprite_h := 16
 ## Depth: creatures stand LIFT px above the tile bottom, so the one in front overlaps the
@@ -183,15 +189,36 @@ func update_state(e: Dictionary) -> void:
 			_to = position
 			_t = 1.0
 		else:
+			var now := Time.get_ticks_msec()
+			var st := maxf(60.0, float(e.get("st", 250)))
+			# The server only steps on its tick, so a creature walking on arrives every
+			# ceil(st / tick) ticks, not every `st` ms (monsters think on a slower clock
+			# still). Gliding over the cadence really seen keeps the walk continuous instead
+			# of stop-go; a step that arrives while still gliding keeps the same speed.
+			var ms := ceilf(st / tick_ms) * tick_ms
+			var gap := float(now - _step_at)
+			if gap > st * 0.8 and gap < ms * 1.8:
+				ms = clampf(gap, ms, ms * 1.6)
+			var left := (1.0 - _t) * _dur if _t < 1.0 else 0.0
 			_from = position
 			_to = tile_to_px(nt)
 			_t = 0.0
-			_dur = maxf(0.06, int(e.get("st", 250)) / 1000.0)
-			_walk_until_ms = Time.get_ticks_msec() + int(_dur * 1000.0) + 90
+			_dur = maxf(0.06, left + ms / 1000.0)
+			_walk_until_ms = now + int(_dur * 1000.0) + 90
+			_step_at = now
 		tile = nt
 	data = e
 	sprite.flip_h = bool(e.get("fl", false))
 	queue_redraw()
+
+func set_offscreen(off: bool) -> void:
+	if off == offscreen:
+		return
+	offscreen = off
+	if not off and _t < 1.0:
+		_t = 1.0
+		position = _to
+	set_process(not off)
 
 func visual_center() -> Vector2:
 	return position + Vector2(0, -_sprite_h / 2 - _lift)

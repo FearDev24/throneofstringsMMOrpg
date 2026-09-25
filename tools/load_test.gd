@@ -167,7 +167,8 @@ func start_server() -> void:
 	server_pid = OS.create_process(OS.get_executable_path(), args, false)
 
 func start_client() -> void:
-	var args := ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "1280x720", "--",
+	var args := ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "1280x720",
+		"--log-file", data_dir + "/client.log", "--",
 		"--client", "--port=%d" % port, "--auto=lt_observer:%s:%s" % [PW, OBSERVER],
 		"--perf-log=" + data_dir + "/client_perf.jsonl"]
 	if client_args != "":
@@ -274,6 +275,8 @@ func run() -> void:
 		if f:
 			f.store_string(JSON.stringify(res, "  ") + "\n")
 			f.close()
+	if with_client:
+		print("client log: ", data_dir + "/client.log")
 	if client_pid > 0:
 		OS.kill(client_pid)
 	if server_pid > 0:

@@ -18,7 +18,7 @@ var map_def: Defs.MapDefinition
 var ambient: CanvasModulate
 var roof_layer: Node2D              # (legacy container, unused: roofs are y-sorted with creatures)
 var _roofs: Array = []              # Roof nodes of the current map
-var border_layer: BorderLayer       # organic terrain transitions drawn over the tilemap
+var border_layer: BorderBatch       # organic terrain transitions drawn over the tilemap (batched)
 var _decor_nodes: Array = []
 
 ## Default world tint per area type (a map can override with "ambient": [r, g, b]).
@@ -47,6 +47,13 @@ var _floor_anims: Array = []        # Sprite2D with hframes, advanced together
 var _anim_t := 0.0
 var ambient_floor: AmbientFx
 var ambient_air: AmbientFx
+var dust_layer: DustLayer           # footstep dust, all puffs drawn by one node
+## Own character: optional local movement prediction (MovePredictor, docs/PERFORMANCE.md).
+var predictor := MovePredictor.new()
+var _teleport_tiles := {}           # Vector2i -> true: portals (never predicted into)
+var _cull_acc := 0.0
+var _fx_lights := 0                 # short FX lights alive (capped: each light is an extra render pass)
+const MAX_FX_LIGHTS := 8
 
 func setup(p_state: ClientState) -> void:
 	state = p_state
@@ -54,13 +61,16 @@ func setup(p_state: ClientState) -> void:
 	tilemap.z_index = -10
 	tilemap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(tilemap)
-	border_layer = BorderLayer.new()
+	border_layer = BorderBatch.new()
 	border_layer.z_index = -9
 	border_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(border_layer)
 	floor_fx = Node2D.new()
 	floor_fx.z_index = -8
 	add_child(floor_fx)
+	dust_layer = DustLayer.new()
+	dust_layer.z_index = -8
+	add_child(dust_layer)
 	ambient_floor = AmbientFx.new()        # grass sway, water shimmer (docs/ANIMATION.md)
 	ambient_floor.z_index = -8
 	ambient_floor.setup(self, false)
@@ -331,8 +341,7 @@ func _build_borders() -> void:
 				var pos := Vector2(x * TS, y * TS)
 				for piece in _pieces_for(m):
 					draws.append([_border_piece(nt, piece, v, _foam_of(t) if shore and not _is_liquid(nt) else ""), pos])
-	border_layer.draws = draws
-	border_layer.queue_redraw()
+	border_layer.set_draws(draws)
 
 static func _pieces_for(m: int) -> Array:
 	var out: Array = []
@@ -461,7 +470,12 @@ func load_map(map_id: String) -> void:
 	_occluders.clear()
 	for n in floor_fx.get_children():
 		n.queue_free()
+	dust_layer.clear()
 	_floor_anims.clear()
+	_teleport_tiles.clear()
+	if map_def:
+		for tp in map_def.teleports:
+			_teleport_tiles[GridUtil.arr_to_v2i(tp.get("pos"))] = true
 	for r in roof_layer.get_children():
 		r.queue_free()
 	_roofs.clear()
@@ -559,6 +573,8 @@ func _on_added(e: Dictionary) -> void:
 	entity_layer.add_child(v)
 	v.setup(e)
 	views[id] = v
+	if v.is_self:
+		predictor.reset(v.tile)
 	_refresh_marks(v)
 
 func _on_updated(e: Dictionary, _old: Dictionary) -> void:
@@ -566,6 +582,13 @@ func _on_updated(e: Dictionary, _old: Dictionary) -> void:
 	if v == null:
 		_on_added(e)
 	else:
+		if v.is_self and predictor.enabled:
+			# reconcile with the prediction: show the predicted tile while the server confirms it
+			var show := predictor.on_server(Vector2i(int(e["x"]), int(e["y"])), int(e.get("st", 0)))
+			if show != Vector2i(int(e["x"]), int(e["y"])):
+				e = e.duplicate()
+				e["x"] = show.x
+				e["y"] = show.y
 		if v.kind in ["p", "m"] and _old.has("x"):
 			var ot := Vector2i(int(_old["x"]), int(_old["y"]))
 			if ot != Vector2i(int(e.get("x", ot.x)), int(e.get("y", ot.y))):
@@ -583,26 +606,38 @@ func _dust(t: Vector2i) -> void:
 	var td := _look(GameData.get_instance().tile_for_symbol(str(map_def.rows[t.y])[t.x]))
 	if not DUSTY.has(td.id):
 		return
-	var n := FxDust.new()
-	n.color = DUSTY[td.id]
-	n.position = Vector2(t.x * TS + TS / 2, t.y * TS + TS - 3)
-	floor_fx.add_child(n)
-	var tw := n.create_tween()
-	tw.tween_property(n, "t", 1.0, 0.4)
-	tw.tween_callback(n.queue_free)
+	var at := Vector2(t.x * TS + TS / 2, t.y * TS + TS - 3)
+	if view_rect().has_point(at):          # nobody sees dust off screen
+		dust_layer.add(at, DUSTY[td.id])
 
-class FxDust extends Node2D:
-	var color := Color.WHITE
-	var t := 0.0:
-		set(v):
-			t = v
-			queue_redraw()
+## Footstep dust puffs, all drawn by this one node (was a node and a tween per puff): each
+## spreads a pixel or two along the ground over 0.4 s and fades.
+class DustLayer extends Node2D:
+	const LIFE := 0.4
+	var puffs: Array = []           # [Vector2 position, Color, age s]
+	func add(at: Vector2, color: Color) -> void:
+		puffs.append([at, color, 0.0])
+	func clear() -> void:
+		puffs.clear()
+		queue_redraw()
+	func _process(delta: float) -> void:
+		if puffs.is_empty():
+			return
+		var keep: Array = []
+		for p in puffs:
+			p[2] += delta
+			if p[2] < LIFE:
+				keep.append(p)
+		puffs = keep
+		queue_redraw()
 	func _draw() -> void:
-		var a := 0.8 * (1.0 - t)
-		var spread := 1.0 + 3.0 * t
-		var c := color.lightened(0.45)
-		for p in [Vector2(-spread - 1, -1), Vector2(spread - 1, -1), Vector2(-1, 0)]:
-			draw_rect(Rect2(p.round(), Vector2(2, 2)), Color(c, a))
+		for pf in puffs:
+			var t: float = pf[2] / LIFE
+			var a := 0.8 * (1.0 - t)
+			var spread := 1.0 + 3.0 * t
+			var c := (pf[1] as Color).lightened(0.45)
+			for p in [Vector2(-spread - 1, -1), Vector2(spread - 1, -1), Vector2(-1, 0)]:
+				draw_rect(Rect2(pf[0] + p.round(), Vector2(2, 2)), Color(c, a))
 
 func _on_removed(id: int) -> void:
 	var v: EntityView = views.get(id)
@@ -933,8 +968,16 @@ func _process(delta: float) -> void:
 	for sp in _floor_anims:
 		sp.frame = (fi + int(sp.get_meta("phase", 0))) % sp.hframes
 	var sv := self_view()
+	if sv and predictor.enabled and state.in_game:
+		var step := predictor.update(Time.get_ticks_msec(), _can_enter)
+		if step.x >= 0:
+			_show_predicted(sv, step)
 	if sv:
 		camera.position = (sv.position + Vector2(0, -8)).round()
+	_cull_acc += delta
+	if _cull_acc > 0.2:
+		_cull_acc = 0.0
+		_cull_views()
 	# roofs: hidden while the player stands inside that house (incl. its door row)
 	var me := state.my_tile()
 	# objects (depot, dummies, statues) are taller than their tile: see-through while they hide you
@@ -956,6 +999,41 @@ func _process(delta: float) -> void:
 		var behind: bool = me.x >= r.position.x and me.x < r.end.x and me.y >= r.position.y - rn.lift and me.y < r.position.y
 		var want := 0.0 if inside else (0.72 if behind else 1.0)   # see-through while it hides you
 		rn.modulate.a = move_toward(rn.modulate.a, want, delta * 5.0)
+
+## World rect the camera shows, grown by a margin (culling of views, dust and effects).
+func view_rect(margin := 64.0) -> Rect2:
+	var half := get_viewport_rect().size / camera.zoom * 0.5
+	return Rect2(camera.position - half, half * 2.0).grow(margin)
+
+## Entity views far off screen stop animating (they jump to their tile when seen again).
+func _cull_views() -> void:
+	var r := view_rect(96.0)
+	for v in views.values():
+		v.set_offscreen(not r.has_point(v.position))
+
+## The client's view of whether the own character may step on `t` (the server decides).
+func _can_enter(t: Vector2i) -> bool:
+	if map_def == null or t.x < 0 or t.y < 0 or t.x >= map_def.width or t.y >= map_def.height:
+		return false
+	if not GameData.get_instance().tile_for_symbol(str(map_def.rows[t.y])[t.x]).walkable or _teleport_tiles.has(t):
+		return false
+	for e in state.entities.values():
+		if int(e.get("x", -1)) != t.x or int(e.get("y", -1)) != t.y:
+			continue
+		var k := str(e.get("k", ""))
+		if k == "o" or (k == "f" and bool(e.get("bar", false))) or (k in ["m", "n"] and int(e.get("hp", 100)) > 0):
+			return false
+	return true
+
+func _show_predicted(v: EntityView, t: Vector2i) -> void:
+	var e := v.data.duplicate()
+	e["x"] = t.x
+	e["y"] = t.y
+	e["st"] = predictor.step_ms(predictor.dir) if predictor.dir != 0 else int(e.get("st", 250))
+	var dx := Fe4rConst.dir_vec(predictor.dir).x
+	if dx != 0:
+		e["fl"] = dx < 0
+	v.update_state(e)
 
 ## True when `t` is under a roof that is currently shown (the player is outside), so
 ## labels of whoever stands there (e.g. a shopkeeper) stay hidden like the sprite.
@@ -1018,6 +1096,11 @@ func show_fx(msg: Dictionary) -> void:
 	var t := str(msg.get("type", ""))
 	var src: EntityView = views.get(int(msg.get("src", 0)))
 	var dst: EntityView = views.get(int(msg.get("dst", 0)))
+	if not _fx_on_screen(msg, src, dst):
+		# nothing to see: skip the nodes, keep the bookkeeping
+		if t == "death" and dst:
+			_dying[dst.id] = Time.get_ticks_msec()
+		return
 	var el := str(msg.get("el", "physical"))
 	var ecol: Color = ELEMENT_COLORS.get(el, Color.WHITE)
 	if t in ["hit", "miss", "block"] and src and dst and src != dst and src.kind in ["p", "m"]:
@@ -1156,6 +1239,25 @@ func show_fx(msg: Dictionary) -> void:
 		"quest":
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "QUEST!", Color(1, 0.85, 0.3), 1.5)
 
+## True when an effect touches the screen: its source, target, tile or area (the line from
+## source to target for projectiles). Effects with no position are always shown.
+func _fx_on_screen(msg: Dictionary, src: EntityView, dst: EntityView) -> bool:
+	var pts: Array[Vector2] = []
+	if src: pts.append(src.position)
+	if dst: pts.append(dst.position)
+	if msg.has("x") and msg.has("y"):
+		pts.append(EntityView.tile_to_px(Vector2i(int(msg["x"]), int(msg["y"]))))
+	var tl = msg.get("tiles", [])
+	if tl is Array and tl.size() >= 2:
+		pts.append(EntityView.tile_to_px(Vector2i(int(tl[0]), int(tl[1]))))
+		pts.append(EntityView.tile_to_px(Vector2i(int(tl[tl.size() - 2]), int(tl[tl.size() - 1]))))
+	if pts.is_empty():
+		return true
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		box = box.expand(p)
+	return view_rect(80.0).intersects(box.grow(8.0))
+
 ## Floating combat text. `pop`: a heavy hit starts a size step bigger, snaps back after a
 ## moment and rises a little higher (whole font sizes, no smooth scaling).
 func _float(pos: Vector2, text: String, color: Color, dur := 0.8, pop := false) -> void:
@@ -1245,9 +1347,13 @@ func _shot(a: Vector2, b: Vector2, color: Color, el := "", sheet := "", tier := 
 func _fx_light(pos: Vector2, col: Color, radius_tiles: float, energy: float, dur: float, follow: Node2D = null) -> void:
 	if map_def == null:
 		return
+	if _fx_lights >= MAX_FX_LIGHTS:
+		return                          # a crowd fight: the sprites carry the effect without more light passes
 	var dark: bool = map_def.area_type in DARK_AREAS
 	var l := _make_light(col, energy if dark else energy * 0.3, radius_tiles)
 	l.position = pos
+	_fx_lights += 1
+	l.tree_exiting.connect(func(): _fx_lights -= 1)
 	if follow:
 		follow.add_child(l)
 		return
@@ -1522,11 +1628,3 @@ class Roof extends Node2D:
 		draw_rect(Rect2(full.end - Vector2(3, full.size.y), Vector2(3, full.size.y)), Color(0, 0, 0, 0.3))
 		draw_rect(Rect2(Vector2(0, full.end.y), Vector2(full.size.x, 3)), Color(0, 0, 0, 0.28))
 		draw_rect(full, Color(0.08, 0.06, 0.08, 0.9), false, 1.0)
-
-
-## Draws the generated border pieces (one canvas batch, rebuilt only on map load).
-class BorderLayer extends Node2D:
-	var draws: Array = []
-	func _draw() -> void:
-		for d in draws:
-			draw_texture(d[0], d[1])

@@ -26,6 +26,8 @@ var cli_port := 0
 var _auto_session := false        # dev --auto sessions never overwrite the player's prefs
 var _connect_deadline := 0
 var _hello_v := Proto.VERSION      # protocol version offered in hello (steps down on a v1 server)
+## Own-character movement prediction (docs/PERFORMANCE.md): ui_prefs [net] predict, --no-predict.
+var predict_moves := true
 
 const PREFS := "user://client_prefs.cfg"
 const UI_PREFS := "user://ui_prefs.cfg"
@@ -74,6 +76,7 @@ func _ready() -> void:
 		hud_pref = str(uc.get_value("ui", "hud", ""))
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
+		predict_moves = bool(uc.get_value("net", "predict", true))
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
 	get_window().size_changed.connect(_on_window_resized)
@@ -101,6 +104,8 @@ func _parse_cli() -> void:
 			_schedule_shots(a.get_slice("=", 1))
 		elif a.begins_with("--say="):
 			_schedule_says(a.substr(6))
+		elif a == "--no-predict":
+			predict_moves = false
 		elif a.begins_with("--perf-log="):
 			var probe := PerfProbe.new()
 			probe.gc = self
@@ -483,6 +488,8 @@ func _process(delta: float) -> void:
 		if _ping_acc > 2.0:
 			_ping_acc = 0.0
 			net.ping()
+			if world and net.last_rtt_ms >= 0:
+				world.predictor.rtt_ms = clampi(net.last_rtt_ms, 20, 2000)
 	if _reconnecting and Time.get_ticks_msec() >= _reconnect_at and not net.is_connected_to_server() and net.peer == null:
 		_reconnect_attempts += 1
 		if _reconnect_attempts > 10:
@@ -585,6 +592,10 @@ func _on_enter_ok() -> void:
 		_clear_screen()
 		_show_backdrop(false)
 		world = WorldView.new()
+		world.predictor.enabled = predict_moves
+		world.predictor.tick_ms = state.tick_ms
+		world.predictor.diagonal_mult = GameData.get_instance().combat.diagonal_step_multiplier
+		EntityView.tick_ms = state.tick_ms
 		add_child(world)
 		world.setup(state)
 		world.tile_tapped.connect(func(t): if hud: hud.on_tile_tapped(t))

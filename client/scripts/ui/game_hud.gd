@@ -1226,6 +1226,8 @@ func _push_dir() -> void:
 	if d != _sent_dir:
 		_sent_dir = d
 		gc.send({"t": Proto.C_MOVE, "d": d})
+		if gc.world:
+			gc.world.predictor.set_dir(d)
 
 func handle_key(event: InputEventKey) -> bool:
 	# the Hotkey window's "Change key": the next key press is the new binding
