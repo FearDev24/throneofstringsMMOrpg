@@ -1,0 +1,35 @@
+{
+  "id": "sealed_orders",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A folded letter of the Hollowmere watch, closed with red wax.",
+  "palette": {
+    ".": "transparent",
+    "w": "db_white",
+    "W": "db_ice",
+    "L": "db_steel",
+    "r": "db_crimson",
+    "R": "db_rose"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "..WWWWWWWWWWWW..",
+      "..WwwwwwwwwwwL..",
+      "..WLwwwwwwwwLL..",
+      "..WwLwwwwwwLwL..",
+      "..WwwLwwwwLwwL..",
+      "..WwwwLRrLwwwL..",
+      "..WwwwwrRrwwwL..",
+      "..WwwwwwrwwwwL..",
+      "..LLLLLLLLLLLL..",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

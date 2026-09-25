@@ -6,7 +6,7 @@ extends RefCounted
 
 var gs: GameServer
 
-const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player>"
+const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /quest <id> [done|reset]"
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -53,6 +53,16 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 				return "Player not found."
 			gs.world.change_map(p, t.map_id, t.pos)
 			return "Teleported to %s." % t.name
+		"quest":
+			# Dev shortcut for testing and screenshots: marks a quest done (chain steps unlock) or clears it.
+			if a.is_empty() or not gs.data.quests.has(a[0]):
+				return "Quests: " + ", ".join(PackedStringArray(gs.data.quests.keys()))
+			if a.size() > 1 and a[1] == "reset":
+				p.quests.erase(a[0])
+			else:
+				p.quests[a[0]] = {"state": "done", "progress": {}, "done_at": gs.unix_time(), "times": 1}
+			gs.quests.send_log(p)
+			return "Quest %s: %s." % [a[0], gs.quests.state_of(p, a[0])]
 		"give":
 			if a.is_empty() or gs.data.item(a[0]) == null:
 				return "Unknown item."

@@ -78,6 +78,9 @@
     {"id": "wyrm_scale", "name": "Wyrm Scale", "rarity": "rare", "fx": "frost", "type": "loot", "stackable": true, "value": 260},
     {"id": "mire_pearl", "name": "Mire Pearl", "rarity": "epic", "fx": "arcane", "type": "loot", "value": 700},
     {"id": "coil_venom", "name": "Coil Venom", "rarity": "uncommon", "fx": "venom", "type": "loot", "stackable": true, "value": 26},
-    {"id": "ember_scale", "name": "Ember Scale", "rarity": "rare", "fx": "embers", "type": "loot", "stackable": true, "value": 120}
+    {"id": "ember_scale", "name": "Ember Scale", "rarity": "rare", "fx": "embers", "type": "loot", "stackable": true, "value": 120},
+    {"id": "etched_rubbing", "name": "Stone Rubbing", "rarity": "rare", "type": "quest", "value": 0, "description": "Charcoal on parchment: knots and crossings copied from the Woven Stone in the Mossy Cave."},
+    {"id": "sealed_orders", "name": "Sealed Orders", "rarity": "uncommon", "type": "quest", "value": 0, "description": "Captain Brannoc's orders for Ranger Tamsin. The wax seal is unbroken."},
+    {"id": "gilded_strand", "name": "Gilded Strand", "rarity": "epic", "fx": "holy", "type": "armor", "value": 400, "level_req": 14, "armor": {"slot": "neck", "armor": 3}, "description": "A thread of warm golden light from the Hoarfrost Wyrm's hoard. It does not fray, and it does not end where it should."}
   ]
 }

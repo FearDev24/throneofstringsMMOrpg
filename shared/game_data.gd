@@ -146,8 +146,26 @@ func validate() -> Array[String]:
 			if t == "kill" and not monsters.has(str(o.get("monster", ""))): errs.append("quest %s: unknown monster" % q.id)
 			if t == "collect" and not items.has(str(o.get("item", ""))): errs.append("quest %s: unknown item" % q.id)
 			if t == "reach" and not maps.has(str(o.get("map", ""))): errs.append("quest %s: unknown map" % q.id)
-		for it in q.rewards.get("items", []):
+			if t == "reach" and o.has("pos") and maps.has(str(o.get("map", ""))):
+				var rm: Defs.MapDefinition = maps[str(o["map"])]
+				var rp := GridUtil.arr_to_v2i(o["pos"])
+				if rp.x < 0 or rp.y < 0 or rp.x >= rm.width or rp.y >= rm.height or not tile_for_symbol(str(rm.rows[rp.y])[rp.x]).walkable:
+					errs.append("quest %s: reach pos %s is not a walkable tile of %s" % [q.id, rp, rm.id])
+			if t in ["talk", "deliver"]:
+				var tn: Defs.NpcDefinition = npcs.get(str(o.get("npc", "")))
+				if tn == null: errs.append("quest %s: unknown npc %s" % [q.id, o.get("npc", "")])
+				elif o.has("topic") and not tn.topics.has(str(o["topic"])): errs.append("quest %s: npc %s has no topic %s" % [q.id, tn.id, o["topic"]])
+				if str(o.get("text", "")) == "": errs.append("quest %s: %s objective needs the npc's text" % [q.id, t])
+			if t == "deliver" and not items.has(str(o.get("item", ""))): errs.append("quest %s: unknown deliver item" % q.id)
+			if not (t in ["kill", "collect", "reach", "talk", "deliver"]): errs.append("quest %s: unknown objective type %s" % [q.id, t])
+		for it in q.rewards.get("items", []) + q.start_items:
 			if not items.has(str(it.get("id", ""))): errs.append("quest %s: unknown reward item" % q.id)
+		if not npcs.has(q.giver) or not npcs[q.giver].quests.has(q.id): errs.append("quest %s: giver %s does not offer it" % [q.id, q.giver])
+		if q.turn_in != "" and not npcs.has(q.turn_in): errs.append("quest %s: unknown turn-in npc %s" % [q.id, q.turn_in])
+		for r in q.requires:
+			if not quests.has(str(r)) or str(r) == q.id: errs.append("quest %s: bad requirement %s" % [q.id, r])
+		if not (q.kind in ["main", "side", "daily"]): errs.append("quest %s: unknown kind %s" % [q.id, q.kind])
+		if q.repeat_hours > 0.0 and not q.repeatable: errs.append("quest %s: repeat_hours needs repeatable" % q.id)
 	for it in items.values():
 		if it.training and not skills.has(it.training.training_skill):
 			errs.append("item %s: unknown training skill" % it.id)

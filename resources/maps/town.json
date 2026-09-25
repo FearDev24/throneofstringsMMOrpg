@@ -36,6 +36,27 @@
         31,
         20
       ]
+    },
+    {
+      "def": "chronicler",
+      "pos": [
+        17,
+        11
+      ]
+    },
+    {
+      "def": "peddler",
+      "pos": [
+        28,
+        36
+      ]
+    },
+    {
+      "def": "captain",
+      "pos": [
+        34,
+        36
+      ]
     }
   ],
   "objects": [
