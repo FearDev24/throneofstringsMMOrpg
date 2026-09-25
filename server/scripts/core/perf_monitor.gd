@@ -43,7 +43,7 @@ func maybe_flush(gs: GameServer, net: ServerNet) -> void:
 		return
 	_next_flush_ms = now + 1000
 	var line := {
-		"ms": now, "ticks": _ticks.size(),
+		"ms": now, "unix_ms": int(Time.get_unix_time_from_system() * 1000.0), "ticks": _ticks.size(),
 		"tick_avg": _avg(_ticks), "tick_p95": _pct(_ticks, 0.95), "tick_max": _max(_ticks),
 		"poll_avg": _avg(_polls), "poll_max": _max(_polls),
 		"out": net.bytes_out - _last_out, "in": net.bytes_in - _last_in,

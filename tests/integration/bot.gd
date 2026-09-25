@@ -8,6 +8,7 @@ var net := ClientNet.new()
 var state := ClientState.new()
 var inbox: Array = []
 var errors: Array = []
+var keep_inbox := true          # the load test turns it off (thousands of messages per bot)
 
 func _init(p_name: String) -> void:
 	name = p_name
@@ -15,7 +16,8 @@ func _init(p_name: String) -> void:
 	state.error.connect(func(c, t): errors.append("%s: %s" % [c, t]))
 
 func _on_msg(m: Dictionary) -> void:
-	inbox.append(m)
+	if keep_inbox:
+		inbox.append(m)
 	state.apply(m)
 
 func poll() -> void:

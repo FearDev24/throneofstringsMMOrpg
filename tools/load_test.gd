@@ -7,16 +7,20 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/load_test.gd -- --bots=50 --secs=30
 ##   xvfb-run -s "-screen 0 1280x720x24" godot --headless --path . --script res://tools/load_test.gd \
 ##       -- --bots=50 --client --out=docs/performance/after_50.json
+##   tools/load_test.sh before|after      (10, 50 and 100 bots with a client, as in the docs)
 ##
 ## Options: --bots=N --secs=S (measured window) --warmup=S --map=ID --port=N --seed=N
 ##   --out=PATH (JSON result) --client (launch a real client, needs a display)
 ##   --shots=DIR (16 client screenshots, 100 ms apart, needs --client)
 ##   --spread=N (bots start within N tiles of the observer; 0 = anywhere on the map)
-##   --no-predict (observer client without local movement prediction)
+##   --per-worker=N (bots per worker process, default 25) --client-args="a b" (extra client args)
 ##
-## Every account and character is written to a throw-away data dir before the server starts
-## (level 30, placed on the map), so the run needs no admin commands. The server validates
-## every intent exactly as in production; failed casts or blocked steps are part of the load.
+## The coordinator writes every account and character to a throw-away data dir before the
+## server starts (level 30, placed on the map), so no admin command is needed. It then starts
+## the server, the worker processes (this script with --worker=i: one GDScript process cannot
+## decode the traffic of 100 clients) and the optional client. Workers and coordinator share
+## a wall-clock schedule: log in, warm up, measure `secs`, report. The server validates every
+## intent exactly as in production; failed casts or blocked steps are part of the load.
 
 const PW := "load-test-pass"
 const OBSERVER := "Observer"
@@ -31,12 +35,18 @@ var spread := 0
 var out_path := ""
 var with_client := false
 var shots_dir := ""
-var predict := true
-
+var per_worker := 25
+var client_args := ""
+# worker mode
+var worker := -1
+var workers := 1
 var data_dir := ""
+var t_login := 0          # unix ms: every bot should be in game
+var t_start := 0          # unix ms: measured window
+var t_end := 0
+
 var server_pid := -1
 var client_pid := -1
-var bots: Array = []       # [BotDriver]
 var rng := RandomNumberGenerator.new()
 var gd: GameData
 
@@ -44,19 +54,19 @@ class BotDriver extends RefCounted:
 	var bot: TestBot
 	var account := ""
 	var char_name := ""
-	var voc := ""
 	var spells: Array = []
 	var next_action_ms := 0
 	var stop_walk_ms := 0
 	var next_ping_ms := 0
-	var in_game := false
+	var stage := 0             # 0 connecting, 1 hello sent, 2 login sent, 3 enter sent, 4 in game
 	var bytes_mark := 0
+	var types_mark := {}
 	var rtts: Array = []
 
 func _initialize() -> void:
 	Engine.max_fps = 120
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--bots="): bots_n = clampi(int(a.get_slice("=", 1)), 1, 500)
+		if a.begins_with("--bots="): bots_n = clampi(int(a.get_slice("=", 1)), 1, 1000)
 		elif a.begins_with("--secs="): secs = float(a.get_slice("=", 1))
 		elif a.begins_with("--warmup="): warmup = float(a.get_slice("=", 1))
 		elif a.begins_with("--map="): map_id = a.get_slice("=", 1)
@@ -66,21 +76,32 @@ func _initialize() -> void:
 		elif a.begins_with("--out="): out_path = a.get_slice("=", 1)
 		elif a == "--client": with_client = true
 		elif a.begins_with("--shots="): shots_dir = a.get_slice("=", 1)
-		elif a == "--no-predict": predict = false
-	rng.seed = seed_n
-	run()
+		elif a.begins_with("--per-worker="): per_worker = maxi(1, int(a.get_slice("=", 1)))
+		elif a.begins_with("--client-args="): client_args = a.substr(14)
+		elif a.begins_with("--worker="): worker = int(a.get_slice("=", 1))
+		elif a.begins_with("--workers="): workers = int(a.get_slice("=", 1))
+		elif a.begins_with("--data-dir="): data_dir = a.get_slice("=", 1)
+		elif a.begins_with("--t-login="): t_login = int(a.get_slice("=", 1))
+		elif a.begins_with("--t-start="): t_start = int(a.get_slice("=", 1))
+		elif a.begins_with("--t-end="): t_end = int(a.get_slice("=", 1))
+	rng.seed = seed_n + maxi(0, worker) * 7919
+	if worker >= 0:
+		run_worker()
+	else:
+		run()
+
+static func unix_ms() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0)
 
 # ------------------------------------------------------------------------------ seeding
-func seed_data() -> Vector2i:
+func seed_data() -> void:
 	gd = GameData.get_instance()
 	data_dir = OS.get_user_data_dir() + "/load_test/run_%d_%d" % [bots_n, Time.get_ticks_msec()]
 	DirAccess.make_dir_recursive_absolute(data_dir)
 	var log := ServerLog.new()
 	log.to_console = false
-	var cfg := Configs.ServerConfig.new()
-	var tmp := GameServer.new(gd, cfg, PersistenceService.new(PersistenceService.MemoryBackend.new(), log), log)
-	var backend := PersistenceService.JsonFileBackend.new(data_dir)
-	var persist := PersistenceService.new(backend, log)
+	var tmp := GameServer.new(gd, Configs.ServerConfig.new(), PersistenceService.new(PersistenceService.MemoryBackend.new(), log), log)
+	var persist := PersistenceService.new(PersistenceService.JsonFileBackend.new(data_dir), log)
 	var m: MapInstance = tmp.world.get_map(map_id)
 	var free: Array[Vector2i] = []
 	for y in m.h:
@@ -88,21 +109,22 @@ func seed_data() -> Vector2i:
 			var q := Vector2i(x, y)
 			if m.is_walkable(q) and not m.is_pz(q) and not m.teleports.has(q):
 				free.append(q)
-	var center := _nearest_free(free, Vector2i(m.w / 2, m.h / 2))
-	var near: Array[Vector2i] = free
+	var mid := Vector2i(m.w / 2, m.h / 2)
+	var center := free[0]
+	for q in free:
+		if GridUtil.dist(q, mid) < GridUtil.dist(center, mid):
+			center = q
+	var near: Array = free
 	if spread > 0:
-		near = []
-		for q in free:
-			if GridUtil.dist(q, center) <= spread:
-				near.append(q)
+		near = free.filter(func(q): return GridUtil.dist(q, center) <= spread)
 	var vocs: Array = gd.vocation_order
 	var pw_doc := PasswordHasher.hash_password(PW, 1000)
 	for i in bots_n + 1:
-		var acc := "lt_bot%03d" % i if i < bots_n else "lt_observer"
-		var name := _bot_name(i) if i < bots_n else OBSERVER
+		var acc := bot_account(i) if i < bots_n else "lt_observer"
+		var name := bot_name(i) if i < bots_n else OBSERVER
 		var voc: String = vocs[i % vocs.size()]
 		var rec := tmp.auth.new_character_record(name, acc, voc)
-		var pos := center if i == bots_n else near[rng.randi_range(0, near.size() - 1)]
+		var pos: Vector2i = center if i == bots_n else near[rng.randi_range(0, near.size() - 1)]
 		rec["map"] = map_id
 		rec["x"] = pos.x
 		rec["y"] = pos.y
@@ -114,26 +136,13 @@ func seed_data() -> Vector2i:
 			rec["skills"]["magic"] = {"level": 12, "tries": 0.0}
 		persist.save_character(name, rec)
 		persist.save_account(acc, {"name": acc, "password": pw_doc, "created_at": 0, "characters": [name]})
-		if i < bots_n:
-			var d := BotDriver.new()
-			d.bot = TestBot.new(name)
-			d.account = acc
-			d.char_name = name
-			d.voc = voc
-			d.spells = _spells_for(voc, 30)
-			bots.append(d)
 	tmp.dispose()
-	return center
 
-static func _nearest_free(free: Array[Vector2i], p: Vector2i) -> Vector2i:
-	var best := free[0]
-	for q in free:
-		if GridUtil.dist(q, p) < GridUtil.dist(best, p):
-			best = q
-	return best
+static func bot_account(i: int) -> String:
+	return "lt_bot%03d" % i
 
 ## Names must match config_character's rules (letters and spaces): "Bot Abc".
-static func _bot_name(i: int) -> String:
+static func bot_name(i: int) -> String:
 	var s := ""
 	var n := i
 	for _k in 3:
@@ -141,16 +150,16 @@ static func _bot_name(i: int) -> String:
 		n /= 26
 	return "Bot " + s.capitalize()
 
-func _spells_for(voc: String, level: int) -> Array:
+static func spells_for(data: GameData, voc: String, level: int) -> Array:
 	var out: Array = []
-	var v: Defs.VocationDefinition = gd.vocations[voc]
+	var v: Defs.VocationDefinition = data.vocations[voc]
 	for sid in v.spells:
-		var s: Defs.SpellDefinition = gd.spells[sid]
+		var s: Defs.SpellDefinition = data.spells[sid]
 		if s.level_req <= level and s.type != "conjure" and s.group in ["attack", "heal", "support"]:
 			out.append(sid)
 	return out
 
-# ------------------------------------------------------------------------------ processes
+# ------------------------------------------------------------------------------ coordinator
 func start_server() -> void:
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--server",
 		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--quiet",
@@ -161,68 +170,189 @@ func start_client() -> void:
 	var args := ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "1280x720", "--",
 		"--client", "--port=%d" % port, "--auto=lt_observer:%s:%s" % [PW, OBSERVER],
 		"--perf-log=" + data_dir + "/client_perf.jsonl"]
-	if not predict:
-		args.append("--no-predict")
+	if client_args != "":
+		args.append_array(client_args.split(" ", false))
 	if shots_dir != "":
-		# 16 frames, 100 ms apart, taken once the bots have been walking for a while
+		# 16 frames, 100 ms apart, taken in the middle of the measured window
+		var at := (t_start - unix_ms()) / 1000.0 + secs * 0.5
 		var shots: Array = []
 		for k in 16:
-			shots.append("%s/frame_%02d.png@%.2f" % [ProjectSettings.globalize_path(shots_dir), k, 10.0 + k * 0.1])
+			shots.append("%s/frame_%02d.png@%.2f" % [ProjectSettings.globalize_path(shots_dir), k, at + k * 0.1])
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))
 		args.append("--shot=" + ",".join(shots))
 	client_pid = OS.create_process(OS.get_executable_path(), args, false)
 
-func stop_all() -> void:
+func start_workers(n: int) -> Array:
+	var pids: Array = []
+	for w in n:
+		var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tools/load_test.gd", "--",
+			"--worker=%d" % w, "--workers=%d" % n, "--bots=%d" % bots_n, "--port=%d" % port, "--seed=%d" % seed_n,
+			"--data-dir=" + data_dir, "--t-login=%d" % t_login, "--t-start=%d" % t_start, "--t-end=%d" % t_end]
+		pids.append(OS.create_process(OS.get_executable_path(), args, false))
+	return pids
+
+func run() -> void:
+	var nw := ceili(float(bots_n) / per_worker)
+	print("== load test: %d bots on %s in %d worker(s), %.0f s window%s ==" % [bots_n, map_id, nw, secs, " + rendering client" if with_client else ""])
+	seed_data()
+	start_server()
+	var now := unix_ms()
+	t_login = now + 4000 + bots_n * 60
+	t_start = t_login + int(warmup * 1000.0) + (7000 if with_client else 0)
+	t_end = t_start + int(secs * 1000.0)
+	var pids := start_workers(nw)
+	var client_started := false
+	while true:
+		if not client_started and with_client and unix_ms() >= t_login:
+			client_started = true
+			start_client()
+		var alive := 0
+		for p in pids:
+			if OS.is_process_running(p): alive += 1
+		if alive == 0 or unix_ms() > t_end + 60000:
+			break
+		await process_frame
+	# ---- aggregate
+	var srv: Array = read_lines(data_dir + "/server_perf.jsonl").filter(func(l): return int(l.get("unix_ms", 0)) >= t_start and int(l.get("unix_ms", 0)) <= t_end)
+	var cli: Array = read_lines(data_dir + "/client_perf.jsonl").filter(func(l): return int(l.get("unix_ms", 0)) >= t_start and int(l.get("unix_ms", 0)) <= t_end and bool(l.get("in_game", false)))
+	var in_game := 0
+	var in_bytes := 0.0
+	var ents := 0.0
+	var rtt_all: Array = []
+	var by_type := {}
+	var loop_fps: Array = []
+	for w in nw:
+		var r = JSON.parse_string(FileAccess.get_file_as_string(data_dir + "/worker_%d.json" % w))
+		if not (r is Dictionary):
+			printerr("worker %d wrote no result" % w)
+			continue
+		in_game += int(r["in_game"])
+		in_bytes += float(r["in_bytes"])
+		ents += float(r["entities"])
+		rtt_all.append_array(r["rtts"])
+		loop_fps.append({"v": r["loop_fps"]})
+		for k in r["by_type"]:
+			by_type[k] = float(by_type.get(k, 0.0)) + float(r["by_type"][k])
+	rtt_all.sort()
+	var window_s := secs
+	for k in by_type:
+		by_type[k] = snappedf(by_type[k] / maxf(1, in_game) / window_s / 1024.0, 0.01)
+	var res := {
+		"bots": bots_n, "in_game": in_game, "map": map_id, "window_s": window_s, "workers": nw,
+		"server_tick_avg_us": int(mean(srv, "tick_avg")), "server_tick_p95_us": int(mean(srv, "tick_p95")),
+		"server_tick_max_us": int(maxof(srv, "tick_max")), "server_poll_avg_us": int(mean(srv, "poll_avg")),
+		"server_ticks_per_s": snappedf(mean(srv, "ticks"), 0.1),
+		"server_out_kbps": snappedf(mean(srv, "out") / 1024.0, 0.1),
+		"server_wire_out_kbps": snappedf(mean(srv, "wire_out") / 1024.0, 0.1),
+		"server_out_packets_s": int(mean(srv, "pk_out")),
+		"per_client_in_kbps": snappedf(in_bytes / maxf(1, in_game) / window_s / 1024.0, 0.01),
+		"per_client_kbps_by_type": by_type,
+		"entities_known_avg": snappedf(ents / maxf(1, in_game), 0.1),
+		"rtt_median_ms": int(rtt_all[rtt_all.size() / 2]) if not rtt_all.is_empty() else -1,
+		"rtt_p95_ms": int(rtt_all[int(rtt_all.size() * 0.95)]) if not rtt_all.is_empty() else -1,
+		"worker_loop_fps_min": snappedf(minof(loop_fps, "v"), 0.1),
+	}
+	if with_client:
+		res["client_fps_avg"] = snappedf(mean(cli, "fps"), 0.1)
+		res["client_fps_min"] = snappedf(minof(cli, "fps"), 0.1)
+		res["client_frame_avg_ms"] = snappedf(mean(cli, "frame_avg_ms"), 0.01)
+		res["client_frame_max_ms"] = snappedf(maxof(cli, "frame_max_ms"), 0.1)
+		res["client_draw_calls"] = snappedf(mean(cli, "draw_calls"), 0.1)
+		res["client_views_avg"] = snappedf(mean(cli, "views"), 0.1)
+		res["client_fx_nodes_avg"] = snappedf(mean(cli, "fx_nodes"), 0.1)
+		res["client_in_kbps"] = snappedf(mean(cli, "in") / 1024.0, 0.01)
+	print(JSON.stringify(res, "  "))
+	if out_path != "":
+		var f := FileAccess.open(out_path, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(res, "  ") + "\n")
+			f.close()
 	if client_pid > 0:
 		OS.kill(client_pid)
 	if server_pid > 0:
 		OS.kill(server_pid)
-	client_pid = -1
-	server_pid = -1
+	quit(0 if in_game == bots_n else 1)
 
-# ------------------------------------------------------------------------------ helpers
-func poll_all() -> void:
-	for d in bots:
-		d.bot.poll()
-
-func wait_until(cond: Callable, timeout_s: float) -> bool:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(timeout_s * 1000):
-		poll_all()
-		if cond.call():
-			return true
+# ------------------------------------------------------------------------------ worker
+func run_worker() -> void:
+	gd = GameData.get_instance()
+	var bots: Array = []
+	var vocs: Array = gd.vocation_order
+	for i in range(worker, bots_n, workers):
+		var d := BotDriver.new()
+		d.bot = TestBot.new(bot_name(i))
+		d.bot.keep_inbox = false
+		d.account = bot_account(i)
+		d.char_name = bot_name(i)
+		d.spells = spells_for(gd, vocs[i % vocs.size()], 30)
+		bots.append(d)
+	var marked := false
+	var frames := 0
+	var t_frames0 := 0
+	while unix_ms() < t_end:
+		var now := Time.get_ticks_msec()
+		for d in bots:
+			if d.stage < 4:
+				handshake(d)
+			else:
+				act(d, now)
+			d.bot.poll()
+		if not marked and unix_ms() >= t_start:
+			marked = true
+			t_frames0 = Time.get_ticks_msec()
+			for d in bots:
+				d.bytes_mark = d.bot.net.bytes_in
+				d.types_mark = d.bot.net.bytes_by_type.duplicate()
+				d.rtts.clear()
+		if marked:
+			frames += 1
 		await process_frame
-	return cond.call()
+	var res := {"in_game": 0, "in_bytes": 0, "entities": 0, "rtts": [], "by_type": {},
+		"loop_fps": frames / maxf(0.001, (Time.get_ticks_msec() - t_frames0) / 1000.0)}
+	for d in bots:
+		if d.stage < 4:
+			continue
+		res["in_game"] += 1
+		res["in_bytes"] += d.bot.net.bytes_in - d.bytes_mark
+		res["entities"] += d.bot.state.entities.size()
+		res["rtts"].append_array(d.rtts)
+		for k in d.bot.net.bytes_by_type:
+			res["by_type"][k] = int(res["by_type"].get(k, 0)) + int(d.bot.net.bytes_by_type[k]) - int(d.types_mark.get(k, 0))
+	var f := FileAccess.open(data_dir + "/worker_%d.json" % worker, FileAccess.WRITE)
+	f.store_string(JSON.stringify(res))
+	f.close()
+	for d in bots:
+		d.bot.net.close()
+	quit(0)
 
-func wait_s(s: float) -> void:
-	await wait_until(func(): return false, s)
-
-func connect_bot(d: BotDriver) -> void:
-	d.bot.net.connect_to("127.0.0.1", port)
-
-## Drives the login handshake of every bot from its inbox (no per-bot awaits, so 100 bots
-## log in in parallel).
+## Login state machine (no per-bot awaits, so every bot logs in in parallel).
 func handshake(d: BotDriver) -> void:
 	var b := d.bot
-	if d.in_game or not b.net.is_connected_to_server():
-		return
-	if b.count(Proto.S_HELLO_OK) == 0 and not b.state.server_info.has("_sent"):
-		b.state.server_info["_sent"] = true
-		b.send({"t": Proto.C_HELLO, "v": Proto.VERSION})
-	elif b.count(Proto.S_HELLO_OK) > 0 and b.count(Proto.S_LOGIN_OK) == 0 and not b.state.server_info.has("_login"):
-		b.state.server_info["_login"] = true
-		b.send({"t": Proto.C_LOGIN, "account": d.account, "password": PW})
-	elif b.count(Proto.S_LOGIN_OK) > 0 and b.count(Proto.S_ENTER_OK) == 0 and not b.state.server_info.has("_enter"):
-		b.state.server_info["_enter"] = true
-		b.send({"t": Proto.C_ENTER, "name": d.char_name})
-	elif b.count(Proto.S_ENTER_OK) > 0:
-		d.in_game = true
+	var now := Time.get_ticks_msec()
+	match d.stage:
+		0:
+			if b.net.peer == null or now >= d.next_action_ms:
+				b.net.connect_to("127.0.0.1", port)
+				d.next_action_ms = now + 3000       # retry if the handshake never completes
+			if b.net.is_connected_to_server():
+				b.send({"t": Proto.C_HELLO, "v": Proto.VERSION})
+				d.stage = 1
+		1:
+			if not b.state.server_info.is_empty():
+				b.send({"t": Proto.C_LOGIN, "account": d.account, "password": PW})
+				d.stage = 2
+		2:
+			if b.state.account != "":
+				b.send({"t": Proto.C_ENTER, "name": d.char_name})
+				d.stage = 3
+		3:
+			if b.state.in_game:
+				d.stage = 4
 
 ## One bot's behaviour: walk in bursts, pick fights with nearby monsters (chase mode),
 ## cast its vocation's spells, tap-to-walk now and then, ping every 2 s.
 func act(d: BotDriver, now: int) -> void:
 	var b := d.bot
-	if not d.in_game:
-		return
 	if now >= d.next_ping_ms:
 		d.next_ping_ms = now + 2000
 		if b.net.last_rtt_ms >= 0:
@@ -249,6 +379,7 @@ func act(d: BotDriver, now: int) -> void:
 		var p := b.pos() + Vector2i(rng.randi_range(-8, 8), rng.randi_range(-8, 8))
 		b.send({"t": Proto.C_WALK_TO, "x": p.x, "y": p.y, "r": 0})
 
+# ------------------------------------------------------------------------------ stats
 static func read_lines(path: String) -> Array:
 	var out: Array = []
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -278,118 +409,9 @@ static func maxof(a: Array, key: String) -> float:
 	return m
 
 static func minof(a: Array, key: String) -> float:
+	if a.is_empty():
+		return 0.0
 	var m := 1.0e12
 	for x in a:
 		m = minf(m, float(x.get(key, 0)))
-	return m if not a.is_empty() else 0.0
-
-# ------------------------------------------------------------------------------ run
-func run() -> void:
-	print("== load test: %d bots on %s, %.0f s window%s ==" % [bots_n, map_id, secs, " + rendering client" if with_client else ""])
-	seed_data()
-	start_server()
-	await wait_s(1.5)
-	# connect in waves so the ENet handshakes do not all time out together
-	var t0 := Time.get_ticks_msec()
-	var i := 0
-	while Time.get_ticks_msec() - t0 < 90000:
-		for k in 10:
-			if i < bots.size():
-				connect_bot(bots[i])
-				i += 1
-		for d in bots:
-			handshake(d)
-		poll_all()
-		var ready := 0
-		for d in bots:
-			if d.in_game: ready += 1
-			elif d.bot.net.peer == null and bots.find(d) < i:
-				connect_bot(d)       # retry a failed connection
-		if ready == bots.size():
-			break
-		if not OS.is_process_running(server_pid):
-			printerr("server process exited")
-			break
-		await wait_s(0.1)
-	var ready_n := 0
-	for d in bots:
-		if d.in_game: ready_n += 1
-	print("bots in game: %d / %d (%.1f s)" % [ready_n, bots.size(), (Time.get_ticks_msec() - t0) / 1000.0])
-	if with_client:
-		if shots_dir != "":
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))
-		start_client()
-	# warm-up: bots already act, numbers are not recorded yet
-	var warm_end := Time.get_ticks_msec() + int(warmup * 1000.0) + (6000 if with_client else 0)
-	while Time.get_ticks_msec() < warm_end:
-		var now := Time.get_ticks_msec()
-		for d in bots:
-			act(d, now)
-		poll_all()
-		await process_frame
-	var srv_lines0 := read_lines(data_dir + "/server_perf.jsonl").size()
-	var cli_lines0 := read_lines(data_dir + "/client_perf.jsonl").size()
-	for d in bots:
-		d.bytes_mark = d.bot.net.bytes_in
-		d.rtts.clear()
-		d.bot.inbox.clear()
-	var w0 := Time.get_ticks_msec()
-	var w_end := w0 + int(secs * 1000.0)
-	var loop_frames := 0
-	while Time.get_ticks_msec() < w_end:
-		var now := Time.get_ticks_msec()
-		for d in bots:
-			act(d, now)
-		poll_all()
-		loop_frames += 1
-		await process_frame
-	var window_s := (Time.get_ticks_msec() - w0) / 1000.0
-	var srv: Array = read_lines(data_dir + "/server_perf.jsonl").slice(srv_lines0)
-	var cli: Array = read_lines(data_dir + "/client_perf.jsonl").slice(cli_lines0)
-	var in_bytes := 0.0
-	var rtt_all: Array = []
-	var ents := 0.0
-	for d in bots:
-		in_bytes += d.bot.net.bytes_in - d.bytes_mark
-		rtt_all.append_array(d.rtts)
-		ents += d.bot.state.entities.size()
-	rtt_all.sort()
-	# bytes per message type (pre-compression payload), averaged per client and second
-	var by_type := {}
-	for d in bots:
-		for m in d.bot.inbox:
-			by_type[m["t"]] = int(by_type.get(m["t"], 0)) + var_to_bytes(m).size()
-	for k in by_type:
-		by_type[k] = snappedf(by_type[k] / maxf(1, ready_n) / window_s / 1024.0, 0.01)
-	var cli_in_game: Array = cli.filter(func(l): return bool(l.get("in_game", false)))
-	var res := {
-		"bots": bots_n, "in_game": ready_n, "map": map_id, "window_s": snappedf(window_s, 0.1),
-		"server_tick_avg_us": int(mean(srv, "tick_avg")), "server_tick_p95_us": int(mean(srv, "tick_p95")),
-		"server_tick_max_us": int(maxof(srv, "tick_max")), "server_poll_avg_us": int(mean(srv, "poll_avg")),
-		"server_out_kbps": snappedf(mean(srv, "out") / 1024.0, 0.1),
-		"server_out_packets_s": int(mean(srv, "pk_out")),
-		"per_client_in_kbps": snappedf(in_bytes / maxf(1, ready_n) / window_s / 1024.0, 0.01),
-		"entities_known_avg": snappedf(ents / maxf(1, ready_n), 0.1),
-		"rtt_median_ms": int(rtt_all[rtt_all.size() / 2]) if not rtt_all.is_empty() else -1,
-		"rtt_p95_ms": int(rtt_all[int(rtt_all.size() * 0.95)]) if not rtt_all.is_empty() else -1,
-		"server_wire_out_kbps": snappedf(mean(srv, "wire_out") / 1024.0, 0.1),
-		"tool_loop_fps": snappedf(loop_frames / window_s, 0.1),
-		"per_client_kbps_by_type": by_type,
-	}
-	if with_client:
-		res["client_fps_avg"] = snappedf(mean(cli_in_game, "fps"), 0.1)
-		res["client_fps_min"] = snappedf(minof(cli_in_game, "fps"), 0.1)
-		res["client_frame_avg_ms"] = snappedf(mean(cli_in_game, "frame_avg_ms"), 0.01)
-		res["client_frame_max_ms"] = snappedf(maxof(cli_in_game, "frame_max_ms"), 0.1)
-		res["client_views_avg"] = snappedf(mean(cli_in_game, "views"), 0.1)
-		res["client_in_kbps"] = snappedf(mean(cli_in_game, "in") / 1024.0, 0.01)
-	print(JSON.stringify(res, "  "))
-	if out_path != "":
-		var f := FileAccess.open(out_path, FileAccess.WRITE)
-		if f:
-			f.store_string(JSON.stringify(res, "  ") + "\n")
-			f.close()
-	for d in bots:
-		d.bot.net.close()
-	stop_all()
-	quit(0 if ready_n == bots_n else 1)
+	return m

@@ -14,6 +14,7 @@ var port := 0
 var bytes_in := 0
 var bytes_out := 0
 var last_rtt_ms := -1
+var bytes_by_type := {}            # message type -> payload bytes received (debug / load test)
 var _ping_sent := {}
 
 func connect_to(p_host: String, p_port: int) -> Error:
@@ -55,6 +56,7 @@ func poll() -> void:
 		var msg = Proto.decode(bytes)
 		if msg == null:
 			continue
+		bytes_by_type[msg["t"]] = int(bytes_by_type.get(msg["t"], 0)) + bytes.size()
 		if msg["t"] == Proto.S_PONG and _ping_sent.has(int(msg.get("c", -1))):
 			last_rtt_ms = Time.get_ticks_msec() - int(_ping_sent[int(msg["c"])])
 			_ping_sent.erase(int(msg["c"]))
