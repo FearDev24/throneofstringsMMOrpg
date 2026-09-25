@@ -43,13 +43,13 @@ NPCS = {
         "..gggggggG..cc..",
         "..gGsssssG..pP..",
         "..gsesseSG..pP..",
-        "..gsssTsSG..pP..",
+        "..gsssTsSG..cc..",
         "...SsSTTG...pP..",
         "...bBBBBb..SpP..",
-        "..bBbyybBb.TpP..",
-        "..bBbbybBb..cc..",
-        "..bBbbybbB......",
-        "..BBbbybBB......",
+        "..bByBByBb.TpP..",
+        "..bByBByBb..cc..",
+        "..bByBBybB......",
+        "..BByBByBB......",
     ]),
     "captain": ("Captain Brannoc: steel helm with a red plume, brown beard, steel pauldrons over a "
                 "navy tabard with a gold clasp, halberd held upright on the right.", "n", {

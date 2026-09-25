@@ -261,3 +261,28 @@ Richer motion without changing the game's visual language (full spec: docs/ANIMA
   - Built for mobile.
 - **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
 - **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.
+
+## D-043 — Quests give the world a story and a reason to explore (branch `cloud/quests`)
+Content built on the owner's lore (`docs/lore/`), with the story told in hints only: impossible ruins, creatures
+nobody's grandmother knew, chronicles that disagree, an object of unknown origin. Nobody explains the cosmology.
+Full list: docs/QUESTS.md. Connective details not in the lore yet: docs/lore/QUEST_NOTES.md (for the owner to review).
+- **Content:** 21 new quests (4 before): the main chain *Loose Threads* (7 steps, Hollowmere → Greenwood → Mossy
+  Cave → Frostfen Reach → Ashen Dungeon → Sunscar Wastes → the Hoarfrost Wyrm), 12 side quests covering every
+  region, 2 daily tasks. 5 new NPCs (Chronicler Maelis, Captain Brannoc, Pell the Peddler, Ranger Tamsin, Old Hesk),
+  3 new items, and the *Woven Stone* landmark (a new decor tile `&`) placed in three regions.
+- **New objective types** (server-side, validated): `talk` (talk to an NPC in range, optional keyword) and
+  `deliver` (hand an item to an NPC; the item is removed). `reach` may name a `pos` + `radius`, checked on each step.
+- **Quest fields** (all optional, old data keeps working): `requires` (chain steps stay hidden until unlocked),
+  `turn_in` (another NPC takes it back), `start_items` (handed over on accept, given again if lost),
+  `repeat_hours` (daily cooldown on the wall clock, so it survives restarts), `kind` (main/side/daily),
+  `accept_text` / `complete_text` (the NPC's lines).
+- **Rewards once:** turn-in flips the state to `done` before anything else can be granted; a second turn-in, a forged
+  accept of a locked step, or an accept during a cooldown is refused (the locked one is logged as anticheat).
+- **Protocol:** no new messages. `quests` entries gain `kind` and `ready_in`; objectives aimed at an NPC carry `npc`;
+  `npc` quest lists gain `kind` and `ready_in`. Clients that ignore them keep working. Saves gain `done_at` and `times`
+  per finished quest; old saves load unchanged.
+- **Client:** small edits only. The NPC marker logic moved into `WorldView._quest_marker` ("!" respects `requires`,
+  "?" also marks the turn-in NPC and talk/deliver targets). The quest log prefixes Main:/Daily:.
+- **Balance** (checked by `test_quests.gd`): XP within 1.5× of three levels from the quest's level (the original
+  *Crown of Ash* sits at 1.2×), gold never above XP, level requirements rise along the chain.
+- **Dev:** admin `/quest <id> [done|reset]` for testing and screenshots.

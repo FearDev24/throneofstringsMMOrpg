@@ -62,8 +62,8 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | notice | text, kind (info, error, trade, loot) |
 | target / follow | id (0 = cleared, with reason) |
 | corpse | id, name, gold, items (id 0 = closed) |
-| npc | npc, name, text, topics, has_shop, quests, shop? / close |
-| quests | quest log |
+| npc | npc, name, text, topics, has_shop, quests [{id, name, description, state, kind, level_req, can_accept, can_turn_in, ready_in}], shop? / close |
+| quests | quest log: [{id, name, description, state, complete, giver (turn-in NPC name), kind, ready_in, objectives [{text, cur, need, npc?}]}] |
 | storage | items, slots |
 | training | active, skill, item, charges, pct, level / reason |
 | party | party state or null (members, leader, shared_state, shared_reasons) |
