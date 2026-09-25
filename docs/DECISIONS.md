@@ -261,3 +261,24 @@ Richer motion without changing the game's visual language (full spec: docs/ANIMA
   - Built for mobile.
 - **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
 - **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.
+
+## D-043 — Audio: generated retro sounds, heard through the events the client already has (branch `cloud/audio`)
+- **Original and generated.** Every sound is produced by our own scripts in `tools/audio/`:
+  - `sfx_gen.py`: 72 sfxr-style effects;
+  - `music_gen.py`: a small chiptune tracker for 6 loopable tracks, plus 6 ambient beds.
+
+  Nothing is sampled, nothing comes from another game or a sound pack. Seeds come from the sound names, so reruns write the same PCM data.
+- **Client only.** `AudioService` is a node owned by `GameClient`; the server never loads it and the protocol is unchanged. It listens to the existing `ClientState` signals (fx, entity updates, self/inv/npc changes, map enter). That is the same information `world_view.gd` and the HUD use, so they need no audio code.
+  - Code outside the new files: 10 lines across `game_client.gd`, `ui_kit.gd`, `game_window.gd`, `windows.gd` and `game_hud.gd`.
+- **Data-driven.** `resources/data/audio.json` holds:
+  - ids, files, buses, gains and anti-spam gaps;
+  - music and ambient beds per area; `map_areas` overrides a map's `area_type` for biomes (snow, desert), so the map format is unchanged;
+  - footsteps per ground tile, hit sounds per weapon category, creature sizes per bestiary class.
+
+  Missing ids or files are warned once and skipped.
+- **Mobile budget.**
+  - Voices: 8 positional voices and 4 flat voices, with voice stealing. Each id has a minimum gap (per entity for footsteps and hurts), and nothing is played beyond 22 tiles.
+  - Sizes: SFX are short 22 kHz mono WAVs that Godot imports as QOA (~0.23 MB in an export). Music and beds are 22 kHz mono OGG (~1.25 MB).
+- **Settings.** Buses Master / Music / SFX / Ambient / UI are created at runtime. Volumes and mute are saved in the UI prefs file (`[audio]`). Menu > Sound uses large −/+ buttons (touch friendly), in the UiKit style.
+- **Music.** Crossfaded by area. The boss theme plays while a boss is on screen (plus 5 s). A water bed swells near water and the fountain. A heartbeat plays below 25 % health.
+- Proof, tests and sizes: docs/AUDIO.md, `tests/unit/test_audio.gd`, `docs/audio/`.

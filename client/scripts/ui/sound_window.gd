@@ -8,7 +8,7 @@ const ROWS := [["Master", "Master"], ["Music", "Music"], ["Effects", "SFX"], ["A
 const STEP := 0.1
 
 func _init(p_gc: Node) -> void:
-	super(p_gc, "Sound", Vector2(190, 168 if UiKit.text_boost == 0 else 236), "sound")
+	super(p_gc, "Sound", Vector2(200, 196 if UiKit.text_boost == 0 else 270), "sound")
 	refresh()
 
 func refresh() -> void:

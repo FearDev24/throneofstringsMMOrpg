@@ -270,7 +270,8 @@ def render_song(sid):
     lead = echo(buf["lead"], step * 3, feedback=song["echo"], taps=3, wrap=True)
     harm = echo(buf["harm"], step * 3, feedback=song["echo"] * 0.8, taps=2, wrap=True)
     out = lead * 1.0 + harm + buf["bass"] + buf["drums"]
-    return normalize(out, -3.0)
+    # naive pulse waves alias above a few kHz at 22 kHz: a gentle low-pass keeps them warm
+    return normalize(lowpass(out, 6000), -3.0)
 
 
 # ---- ambient beds -----------------------------------------------------------------------

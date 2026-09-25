@@ -21,6 +21,7 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 | test_progression | exponential skill curve, vocation rates, correct skill trains / wrong one does not, no tries for invalid targets, magic level only from spent mana, shielding from blocking, dummy charges/ticks, cancel on move/spell, charges exhausted, offline rules (<10 min, 12 h cap, counter), full offline cycle, invalid offline requests, stamina multipliers/regen/drain, level-up vitals |
 | test_party | invite/accept/decline/leave/kick/pass/disband, leader succession, party channel, 2/3 level rule (exact = valid, below = invalid), 30 vs 31 tiles, 120 s contribution window + automatic reactivation, battle-locked leader cannot enable, vocation bonuses, equal split + individual stamina, bonus threshold, shared kill to all members, damage-based XP without shared, follow (party only, manual cancel, map change), party list payload |
 | test_rpg | stacking/capacity, training charges, equipment rules (vocation, level, two-handed, ammo merge), shop buy/sell validation incl. range, NPC dialog, kill/collect/reach quests, depot storage, boss loot |
+| test_audio | every file in resources/data/audio.json exists and loads, every sound id the AudioService uses is cataloged, every map has music + ambient beds (snow/desert overrides), footsteps per ground, unknown ids and missing files are skipped gracefully, anti-spam gap and voice pool, buses route to Master, volume/mute prefs round-trip without touching other prefs |
 | test_animation | every spell/rune has an effect whose sheets exist, distinct looks for distinct incantations, element identity from words, palette-only effect colours, 8-frame vocation sheets with valid pose frames and no bob, mage frames 0-2 unchanged (hash) |
 | test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
 
@@ -59,6 +60,8 @@ XP, loot, skills, state) comes from the server and is observed by the clients.
 - Android: debug APK in the emulator with `dev_autologin.cfg` (see docs/ANDROID_BUILD.md) and
   `adb exec-out screencap`.
 
+- Audio proof (Linux, xvfb, Dummy audio driver): `python3 tools/audio/audio_proof.py` plays a scripted session and
+  writes the log of every sound played to `docs/audio/session_audio.log` (docs/AUDIO.md).
 - Animation proof (Linux, xvfb): `python3 tools/anim_proof.py` records scripted real runs and writes
   frame strips + GIFs to `docs/art_screens/animations/` (docs/ANIMATION.md §6).
 

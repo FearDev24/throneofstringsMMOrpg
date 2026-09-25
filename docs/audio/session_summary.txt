@@ -1,0 +1,48 @@
+154 events: amb 11, music 9, sfx 134
+
+birds            2
+block            2
+boss             1
+cast_energy      1
+cast_fire        2
+cave             1
+coin             1
+conjure          1
+crowd            3
+death_medium     1
+death_small      3
+desert           1
+door             1
+drips            1
+equip            1
+forest           2
+heal             1
+heartbeat        2
+hit_bite         2
+hit_claw         10
+hurt_medium      6
+hurt_small       12
+impact_energy    1
+impact_fire      3
+level_up         1
+loot             5
+player_death     1
+player_hurt      12
+portal           9
+potion           2
+rune_throw       1
+skill_up         1
+snow             1
+step_dirt        9
+step_grass       3
+step_sand        5
+step_stone       20
+step_wood        5
+town             3
+ui_open          4
+wand_fire        6
+water            1
+wind             3
+wind_cold        1
+
+client audio warnings / script errors: 0

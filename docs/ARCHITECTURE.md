@@ -64,6 +64,8 @@ Server code is loaded with `load()` so client exports exclude `server/`.
   `flip_h` for LEFT, UP/DOWN keep the last horizontal facing.
 - **GameHud**: layout for 640×360 landscape (integer-scaled), multi-touch `Fe4rJoystick` and
   `TouchButton`s, Battle List, Party List, chat, minimap, windows (`Windows.*`).
+- **AudioService** (D-043, docs/AUDIO.md): client-only sound layer fed by ClientState signals
+  (effects, footsteps, area music and ambient beds, boss theme); buses and volumes in the UI prefs.
 - **AssetRegistry**: final art → placeholder → generic placeholder → magenta (never crashes).
 
 ## Data flow of an attack

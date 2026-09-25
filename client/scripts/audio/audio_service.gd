@@ -57,6 +57,7 @@ var _map_enter_ms := 0
 var _prev_inv := {}
 var _prev_npc := ""
 var _spell_ms := {}                  # caster id -> msec of its last spell fx (potion vs heal spell)
+var _shot_ms := {}                   # shooter id -> msec of its last shot (its hit is not a melee blow)
 var _log: FileAccess = null
 
 func _init() -> void:
@@ -509,8 +510,12 @@ func _on_fx(msg: Dictionary) -> void:
 	var el := str(msg.get("el", "physical"))
 	if el == "":
 		el = "physical"
+	var sid := int(msg.get("src", 0))
+	# adjacent attacker, and not a shot or spell landing point-blank (their own sounds cover it)
+	var now := Time.get_ticks_msec()
 	var melee := not src.is_empty() and not dst.is_empty() and src != dst and str(src.get("k", "")) in ["p", "m"] \
-		and GridUtil.dist(Vector2i(int(src["x"]), int(src["y"])), Vector2i(int(dst["x"]), int(dst["y"]))) <= 1
+		and GridUtil.dist(Vector2i(int(src["x"]), int(src["y"])), Vector2i(int(dst["x"]), int(dst["y"]))) <= 1 \
+		and now - int(_shot_ms.get(sid, -10000)) > 250 and now - int(_spell_ms.get(sid, -10000)) > 400
 	match t:
 		"hit":
 			if int(msg.get("amount", 0)) <= 0:
@@ -529,14 +534,14 @@ func _on_fx(msg: Dictionary) -> void:
 		"block":
 			_at("block", dst)
 		"shot":
+			_shot_ms[sid] = now
 			var ranged := "bow_shot" if str(src.get("k", "")) == "p" else "throw"
 			_at(ranged if el == "physical" else "wand_" + el, src)
 		"spell", "aoe":
 			_on_spell(msg, src, dst, el)
 		"heal", "mana":
 			# a heal with no spell from that caster just before is a potion
-			var sid := int(msg.get("src", 0))
-			if sid == int(msg.get("dst", 0)) and Time.get_ticks_msec() - int(_spell_ms.get(sid, -10000)) > 400:
+			if sid == int(msg.get("dst", 0)) and now - int(_spell_ms.get(sid, -10000)) > 400:
 				_at("potion", dst)
 		"mana_hit":
 			_at("mana_shield", dst)
