@@ -121,7 +121,8 @@ func apply(msg: Dictionary) -> void:
 			npc = {} if msg.get("close", false) else msg
 			changed.emit("npc")
 		Proto.S_BESTIARY:
-			bestiary = {"entries": msg.get("entries", []), "charm_points": int(msg.get("charm_points", 0))}
+			bestiary = {"entries": msg.get("entries", []), "charm_points": int(msg.get("charm_points", 0)),
+				"charms": msg.get("charms", {}) if msg.get("charms") is Dictionary else {}}
 			changed.emit("bestiary")
 		Proto.S_QUESTS:
 			quests = msg.get("quests", [])

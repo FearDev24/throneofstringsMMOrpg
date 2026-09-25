@@ -492,10 +492,12 @@ class QuestWindow extends GameWindow:
 # ------------------------------------------------------------------------------ bestiary
 ## Every creature, with kills and three stages; each stage unlocks more of its entry:
 ## 1) health, XP and speed; 2) weaknesses, resistances, armour; 3) loot, where it lives and
-## the charm points it gave.
+## the charm points it gave. The Charms tab (CharmsPanel, D-043) spends those points.
 class BestiaryWindow extends GameWindow:
 	const EL_NAMES := ["physical", "fire", "ice", "energy", "earth", "death", "holy"]
 	var sel := ""
+	var tab := "creatures"
+	var charms_panel := CharmsPanel.new()
 	var _acc := 0.0
 	func _init(p_gc: Node) -> void:
 		super(p_gc, "Bestiary", Vector2(260, 260), "bestiary")
@@ -510,6 +512,17 @@ class BestiaryWindow extends GameWindow:
 		if w == "bestiary": refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
+		var tabs: Array = []
+		for e in [["creatures", "Creatures"], ["charms", "Charms"]]:
+			var id: String = e[0]
+			var tb := UiKit.button(e[1], func(): tab = id; refresh(), 64, 14)
+			tb.toggle_mode = true
+			tb.set_pressed_no_signal(tab == id)
+			tabs.append(tb)
+		row(tabs)
+		if tab == "charms":
+			charms_panel.build(self)
+			return
 		var b := state().bestiary
 		var entries: Array = b.get("entries", [])
 		text("Charm points: %d" % int(b.get("charm_points", 0)), 8, UiKit.C_ACCENT)
