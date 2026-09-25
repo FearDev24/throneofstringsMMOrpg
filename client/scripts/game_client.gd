@@ -11,6 +11,7 @@ var ui: CanvasLayer
 var ui_root: Control
 var world: WorldView
 var hud: GameHud
+var audio: AudioService          # client-only sound layer (D-043)
 var screen: Control = null
 var creds := {}
 var _pending := ""               # "login" | "register"
@@ -68,6 +69,9 @@ func _ready() -> void:
 	state.login_ok.connect(_on_login_ok)
 	state.characters_changed.connect(_on_characters_changed)
 	state.logged_out.connect(_on_logged_out)
+	audio = AudioService.new()
+	add_child(audio)
+	audio.setup(self)
 	var uc := ConfigFile.new()
 	if uc.load(UI_PREFS) == OK:
 		hud_pref = str(uc.get_value("ui", "hud", ""))

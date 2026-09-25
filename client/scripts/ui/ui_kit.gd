@@ -151,6 +151,7 @@ static func button(text: String, cb: Callable, min_w := 0, min_h := 16) -> Butto
 	b.text = text
 	b.custom_minimum_size = Vector2(min_w, min_h)
 	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): AudioService.ui("ui_click"))
 	b.pressed.connect(cb)
 	return b
 

@@ -552,6 +552,7 @@ func open_window(id: String, arg = null) -> void:
 		"hotkey": w = Windows.HotkeyWindow.new(gc, int(arg))
 		"tracker": w = Windows.QuestTrackerWindow.new(gc)
 		"bestiary": w = Windows.BestiaryWindow.new(gc)
+		"sound": w = SoundWindow.new(gc)
 		_: return
 	if id != "menu" and windows.has("menu"):
 		close_window(windows["menu"])

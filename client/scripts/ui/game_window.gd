@@ -39,6 +39,7 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
+	AudioService.ui("ui_open")
 
 ## Drag the window by its title bar (kept inside the screen).
 func _on_title_input(event: InputEvent) -> void:
@@ -95,6 +96,7 @@ func on_state_changed(_what: String) -> void:
 	pass
 
 func close() -> void:
+	AudioService.ui("ui_close")
 	gc.hud.close_window(self)
 
 func row(children: Array) -> HBoxContainer:
