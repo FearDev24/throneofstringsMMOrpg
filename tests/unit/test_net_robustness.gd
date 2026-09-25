@@ -156,3 +156,33 @@ func test_deeply_nested_packet_is_harmless() -> void:
 	_send({"t": Proto.C_PING, "c": 4})
 	assert_true(_pump_until(func(): return got.any(func(m): return m["t"] == Proto.S_PONG and int(m["c"]) == 4), 2000), "still answers")
 	_finish()
+
+func test_reconnect_over_the_network_resumes() -> void:
+	_send({"t": Proto.C_HELLO, "v": Proto.VERSION})
+	_send({"t": Proto.C_REGISTER, "account": "roamer", "password": "secret123"})
+	_send({"t": Proto.C_LOGIN, "account": "roamer", "password": "secret123"})
+	_pump_until(func(): return _has(Proto.S_LOGIN_OK), 3000)
+	_send({"t": Proto.C_CREATE_CHAR, "name": "Roamer", "vocation": "mage"})
+	_send({"t": Proto.C_ENTER, "name": "Roamer"})
+	assert_true(_pump_until(func(): return _has(Proto.S_ENTER_OK), 3000), "in game")
+	var p: ServerPlayer = tw.gs.world.find_player_by_name("Roamer")
+	p.hunt.xp = 777
+	p.cooldowns["g:attack"] = tw.gs.now_ms + 60000
+	client.close()                          # the phone loses its connection
+	assert_true(_pump_until(func(): return tw.gs.sessions.is_empty(), 5000), "server saw the drop")
+	assert_eq(tw.gs.world.players.size(), 0, "not in battle: left the world")
+	client = ENetMultiplayerPeer.new()
+	client.create_client("127.0.0.1", _port)
+	client.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
+	got = []
+	_pump_until(func(): return client.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED, 3000)
+	_send({"t": Proto.C_HELLO, "v": Proto.VERSION})
+	_send({"t": Proto.C_LOGIN, "account": "roamer", "password": "secret123"})
+	_pump_until(func(): return _has(Proto.S_LOGIN_OK), 3000)
+	_send({"t": Proto.C_ENTER, "name": "Roamer"})
+	assert_true(_pump_until(func(): return _has(Proto.S_ENTER_OK), 3000), "back in game")
+	var p2: ServerPlayer = tw.gs.world.find_player_by_name("Roamer")
+	assert_eq(p2.hunt.xp, 777, "hunt analyzer resumed")
+	var enter: Dictionary = got.filter(func(m): return m["t"] == Proto.S_ENTER_OK)[0]
+	assert_true(enter["self"]["cooldowns"].has("g:attack"), "the client sees the cooldown still running")
+	_finish()
