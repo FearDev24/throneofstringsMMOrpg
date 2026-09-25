@@ -48,6 +48,7 @@ The bestiary can award 343 points in total. All thirteen charms together cost 48
   - `ExperienceService` / `SharedExperienceService` → Scholar;
   - `LootService.create_corpse` → Magpie.
   - A proc's own damage or heal never triggers another proc. A sigil can land the killing blow; the kill counts once.
+  - A creature killed by its own blow coming back (Mirror Ward) stops acting at once. `MonsterAIService` checks this before its abilities.
 - **Feedback:** `fx {type: "charm", src: player, dst: creature or player, amount, charm, el}`, sent to the map.
 - **Persistence:** the character gains `charms_unlocked` (array) and `charms` ({charm: monster}).
   - Saves from before charms load with none.
@@ -83,12 +84,12 @@ Contact sheet: `docs/art_screens/charms/charm_icons.png`.
 `docs/art_screens/charms/`: the Bestiary creatures tab, the Charms tab, the bind picker, a bound charm, the removal confirmation, and Cinder Sigil and Rime Sigil procs in combat. All come from a real client against a local server under xvfb.
 
 ## Tests
-- `tests/unit/test_charms.gd` (20 tests):
+- `tests/unit/test_charms.gd` (21 tests):
   - data and icons;
   - unlock, bind and remove rules;
   - the removal cost scaling;
   - cheating attempts (client-sent costs, bad types, huge or unknown ids, made-up messages, bursts, intents before entering the world);
-  - each proc kind, including the sigil proc rate over 3000 hits and a sigil kill counting once;
+  - each proc kind, including the sigil proc rate over 3000 hits, a sigil kill counting once, and a Mirror Ward kill during the creature's own turn;
   - persistence, including old and tampered saves.
 - The integration test binds Mirror Ward over the real network and checks it again after the server restart (`52c`).
 

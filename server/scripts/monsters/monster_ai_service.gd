@@ -72,6 +72,8 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 						r = gs.world.step_toward(mon, t2.pos, maxi(1, stop), true, _occupied(map, mon))
 					if r != WorldService.StepResult.MOVED:
 						mon.next_move_at = now + 250
+			if not mon.is_alive():
+				return   # a hit thrown back (Mirror Ward charm) can kill it during its own attack
 			_abilities(mon, map)
 		ServerMonster.State.RETURN:
 			if GridUtil.dist(mon.pos, mon.spawn_pos) <= 1:
@@ -212,6 +214,8 @@ func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 		var el := str(a.get("element", "physical"))
 		gs.fx(mon.map_id, "aoe", mon.id, 0, 0, {"x": mon.pos.x, "y": mon.pos.y, "r": radius, "el": el, "name": str(a.get("name", ""))})
 		for p in map.players.values():
+			if not mon.is_alive():
+				return
 			if p.is_alive() and GridUtil.dist(p.pos, mon.pos) <= radius and not map.is_pz(p.pos):
 				var dmg := gs.rng.randi_range(int(a["damage"][0]), int(a["damage"][1]))
 				var res := CombatFormula.vs_player(gs.rng, dmg, el, false, 0, 0, gs.combat.total_armor(p), gs.data.combat)

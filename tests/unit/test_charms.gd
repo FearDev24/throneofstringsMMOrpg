@@ -279,6 +279,23 @@ func test_mirror_ward_throws_the_hit_back() -> void:
 	assert_eq(m.hp, m.def.hp - back, "it takes the hit back")
 	assert_true(m.damage_by_player.has(p.id), "counts as your damage (XP, loot, bestiary)")
 
+func test_mirror_ward_kill_during_the_creatures_own_turn() -> void:
+	var p := _hunter()
+	_bind(p, "mirror_ward", "orc_chief")
+	var m := tw.spawn_monster("orc_chief", "greenwood", Vector2i(62, 9))
+	m.hp = 1
+	var c: CharmDefs.CharmDefinition = tw.gs.data.charms["mirror_ward"]
+	c.chance = 1.0
+	var t0 := tw.gs.now_ms
+	while m.is_alive() and tw.gs.now_ms - t0 < 10000:
+		tw.advance(50)
+	c.chance = 0.06
+	assert_false(m.is_alive(), "its own blow came back and killed it")
+	assert_eq(int(p.bestiary["orc_chief"]), int(BestiaryService.class_of(m.def)["stages"][2]) + 1, "counted as one kill for the player")
+	assert_true(p.is_alive(), "the player survives")
+	tw.advance(8000)
+	assert_true(tw.gs.world.get_creature(m.id) == null, "gone from the world; nothing acts for it afterwards")
+
 func test_last_breath_heals_only_when_low() -> void:
 	var p := _hunter()
 	_bind(p, "last_breath", "orc")
