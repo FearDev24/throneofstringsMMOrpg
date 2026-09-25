@@ -153,6 +153,8 @@ func quick_loot(p: ServerPlayer) -> Dictionary:
 		if c.gold == 0 and c.items.is_empty():
 			continue
 		var got := _take(p, c, -1)
+		if p.open_corpse_id == c.id:
+			_send_corpse(p, c)          # an open loot window shows what is left
 		total["gold"] += int(got.get("gold", 0))
 		total["items"].append_array(got.get("items", []))
 		total["corpses"] += 1

@@ -183,7 +183,8 @@ func setup(p_gc: Node) -> void:
 		menu_grid.add_theme_constant_override("v_separation", 2)
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
-				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"]]:
+				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
+				["Help", "codex"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -194,6 +195,7 @@ func setup(p_gc: Node) -> void:
 					toggle_window(id), 0, 15)
 			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.set_meta("window", id)          # tutorial hints find it (HintAnchors)
 			menu_grid.add_child(b)
 		btn_menu.visible = false
 		btn_bl.visible = false
@@ -552,6 +554,7 @@ func open_window(id: String, arg = null) -> void:
 		"hotkey": w = Windows.HotkeyWindow.new(gc, int(arg))
 		"tracker": w = Windows.QuestTrackerWindow.new(gc)
 		"bestiary": w = Windows.BestiaryWindow.new(gc)
+		"codex": w = CodexWindow.new(gc)
 		_: return
 	if id != "menu" and windows.has("menu"):
 		close_window(windows["menu"])
@@ -1038,12 +1041,17 @@ func on_tile_tapped(t: Vector2i) -> void:
 	if Input.is_key_pressed(KEY_SHIFT):
 		look_at_tile(t)
 		return
-	var views: Array = gc.world.entities_near(t, 1)
+	# the tapped tile itself first, then its neighbours (sprites are tiny): tapping remains
+	# next to a monster opens the remains instead of attacking the neighbour
 	var best: EntityView = null
-	for pri in ["m", "n", "o", "c", "p"]:
-		for v in views:
-			if v.kind == pri and v.id != state.player_id:
-				best = v
+	for tol in [0, 1]:
+		var views: Array = gc.world.entities_near(t, tol)
+		for pri in ["m", "n", "o", "c", "p"]:
+			for v in views:
+				if v.kind == pri and v.id != state.player_id:
+					best = v
+					break
+			if best:
 				break
 		if best:
 			break
@@ -1297,6 +1305,7 @@ func handle_key(event: InputEventKey) -> bool:
 		KEY_H: toggle_window("analyzer")
 		KEY_P: toggle_window("party")
 		KEY_M: toggle_window("menu")
+		KEY_G: toggle_window("codex")
 		KEY_F3: toggle_debug()
 		KEY_ENTER: chat.input.grab_focus()
 		_: return false

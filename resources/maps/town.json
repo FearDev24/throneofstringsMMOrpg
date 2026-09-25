@@ -155,7 +155,7 @@
       ],
       "radius": 2,
       "count": 3,
-      "respawn_seconds": 8,
+      "respawn_seconds": 20,
       "block_radius": 0
     }
   ],

@@ -143,7 +143,10 @@ func _schedule_shots(spec: String) -> void:
 			print("screenshot saved: ", path))
 
 ## Dev: --say="text@sec|text@sec" sends chat lines (admin commands, spell words);
-## "!<window>" toggles a HUD window (e.g. !spellbook); "!target" targets the nearest monster.
+## "!<window>" toggles a HUD window (e.g. !spellbook); "!target" targets the nearest monster;
+## "!tile x,y" taps a map tile (walk there, or talk to / attack / open what stands on it);
+## "!type text" types into the focused field. "!tap", "!key" and "!type" also work before
+## entering the game (login and character screens).
 func _schedule_says(spec: String) -> void:
 	for part in spec.split("|"):
 		var at := part.rfind("@")
@@ -151,7 +154,16 @@ func _schedule_says(spec: String) -> void:
 			continue
 		var line := part.substr(0, at)
 		get_tree().create_timer(float(part.substr(at + 1))).timeout.connect(func():
-			if not state.in_game:
+			# taps and typing also work on the login / character screens
+			if line.begins_with("!type "):
+				_dev_type(line.substr(6))
+				return
+			if not state.in_game and not (line.begins_with("!tap ") or line.begins_with("!key ")):
+				return
+			if not state.in_game and line.begins_with("!tap "):
+				var q0 := line.substr(5).split(",")
+				_dev_mouse(Vector2(float(q0[0]), float(q0[1])), true)
+				_dev_mouse(Vector2(float(q0[0]), float(q0[1])), false)
 				return
 			if line == "!target":
 				hud.target_next()
@@ -191,6 +203,23 @@ func _schedule_says(spec: String) -> void:
 				Input.parse_input_event(mm)
 			elif line.begins_with("!key "):
 				_dev_key(line.substr(5))
+			elif line.begins_with("!tile "):
+				# the same as tapping that map tile: walk there, or talk / attack / open what is on it.
+				# "!tile corpse" / "!tile npc:guide" / "!tile monster:<id>": the nearest one's tile
+				var arg := line.substr(6)
+				if arg.contains(","):
+					var q4 := arg.split(",")
+					hud.on_tile_tapped(Vector2i(int(q4[0]), int(q4[1])))
+				else:
+					var kinds := {"corpse": "c", "npc": "n", "monster": "m"}
+					var kd := arg.get_slice(":", 0)
+					var nm := ""
+					if kd == "npc": nm = GameData.get_instance().npcs[arg.get_slice(":", 1)].name
+					elif kd == "monster": nm = GameData.get_instance().monsters[arg.get_slice(":", 1)].name
+					var eid := HintAnchors.nearest(hud, kinds.get(kd, "c"), nm)
+					if eid != 0:
+						var e: Dictionary = state.entities[eid]
+						hud.on_tile_tapped(Vector2i(int(e["x"]), int(e["y"])))
 			elif line.begins_with("!tap "):
 				var q := line.substr(5).split(",")
 				_dev_mouse(Vector2(float(q[0]), float(q[1])), true)
@@ -230,6 +259,17 @@ func _dev_mouse(at: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void
 	mb.pressed = pressed
 	mb.button_mask = (1 << (button - 1)) if pressed else 0
 	Input.parse_input_event(mb)
+
+## Dev: "!type text" types into the focused field, one key event per character.
+func _dev_type(text: String) -> void:
+	for ch in text:
+		var k := InputEventKey.new()
+		k.unicode = ch.unicode_at(0)
+		k.pressed = true
+		Input.parse_input_event(k)
+		var up := k.duplicate()
+		up.pressed = false
+		Input.parse_input_event(up)
 
 ## Dev: "!key F5" presses and releases a key through the input pipeline.
 ## "!key X" taps a key; "!key down X" / "!key up X" hold and release it (walking needs a held key).
@@ -308,6 +348,10 @@ func _build_hud() -> void:
 	hud.pc = pc_layout
 	ui_root.add_child(hud)
 	hud.setup(self)
+	# guided start and first-time tips, over the HUD in both layouts (docs/ONBOARDING.md)
+	var tut := TutorialHud.new()
+	hud.add_child(tut)
+	tut.setup(self)
 	_place_world()
 
 ## Mobile: the world renders straight into the window. PC: into a SubViewport shown in a
