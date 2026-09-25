@@ -216,3 +216,12 @@ ul.plain li { padding: 4px 0; border-bottom: 1px solid #2c2430; }
 .calc label { display: flex; flex-direction: column; font-size: .82em; color: var(--muted); }
 .calc input { font: inherit; width: 90px; color: var(--text); background: var(--slot-dark); border: 1px solid #8a6f30; padding: 4px 6px; }
 .calc output { font-family: var(--font-pixel); font-size: 1.2em; color: #fbf236; padding: 4px 0; }
+h1 .tag { font-size: .42em; vertical-align: middle; font-family: var(--font-body); }
+.cols.side > .showcase { align-items: center; align-content: center; }
+@media (max-width: 700px) {
+  .top { position: static; }
+  h1 { font-size: 1.6rem; }
+  .filters { gap: 6px 8px; }
+  .filters select, .filters input { min-width: 0; max-width: 150px; }
+}
+.toc ol { columns: 3 200px; column-gap: 24px; }

@@ -369,7 +369,7 @@ def markdown(text: str) -> str:
 
 # ---- site -------------------------------------------------------------------------------
 class Site:
-    def __init__(self, root: str, out: str, quiet: bool = False):
+    def __init__(self, root: str, out: str, quiet: bool = False, copy_screens: bool = False):
         self.root, self.out, self.quiet = os.path.abspath(root), os.path.abspath(out), quiet
         self.d = Data(self.root)
         self.art = Art(os.path.join(self.root, "assets"))
@@ -378,7 +378,9 @@ class Site:
         self.warnings: list = []
         self.images: set = set()
         self.git = self._git_info()
-        self.inside_repo = os.path.commonpath([self.out, self.root]) == self.root
+        # Inside the repository the gallery links to docs/ screenshots instead of copying them;
+        # anywhere else (or with --copy-screens, used for GitHub Pages) they are copied.
+        self.inside_repo = os.path.commonpath([self.out, self.root]) == self.root and not copy_screens
 
     def log(self, msg: str):
         if not self.quiet:
@@ -407,7 +409,7 @@ class Site:
         if len(head) == 2:
             info["head"], info["head_date"] = head
         # first commit where each decision heading appeared
-        patch = self._git("log", "--reverse", "--date=short", "--format=@@COMMIT %ad", "-p", "--no-color",
+        patch = self._git("log", "--reverse", "--date=short", "--format=@@COMMIT %ad", "-p", "--diff-merges=first-parent", "--no-color",
                           "--", "docs/DECISIONS.md")
         date = ""
         for line in patch.splitlines():
@@ -417,6 +419,13 @@ class Site:
                 m = re.match(r"\+## (D-\d+)", line)
                 if m and m.group(1) not in info["decision_dates"]:
                     info["decision_dates"][m.group(1)] = date
+        info["lore_dates"] = {}
+        added = self._git("log", "--reverse", "--diff-filter=A", "--date=short", "--format=@@COMMIT %ad", "--name-only", "--", "docs/lore")
+        for line in added.splitlines():
+            if line.startswith("@@COMMIT "):
+                date = line[9:].strip()
+            elif line.strip().startswith("docs/lore/"):
+                info["lore_dates"].setdefault(os.path.basename(line.strip()), date)
         tags = self._git("tag", "-l", "--sort=-creatordate", "--format=%(refname:short)%09%(creatordate:short)%09%(subject)")
         for line in tags.splitlines():
             p = line.split("\t", 2)
@@ -585,8 +594,9 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 f.write(self.layout(path, title, body, section, desc))
         with open(os.path.join(self.out, "js", "search-index.js"), "w", encoding="utf-8", newline="\n") as f:
             f.write("window.WIKI_INDEX = " + json.dumps(self.search, ensure_ascii=False, separators=(",", ":")) + ";\n")
-        with open(os.path.join(self.out, ".nojekyll"), "w") as f:
-            f.write("")
+        for marker in (".nojekyll", ".gdignore"):          # Pages: no Jekyll; Godot: do not import the wiki's PNGs
+            with open(os.path.join(self.out, marker), "w") as f:
+                f.write("")
         stats = {
             "pages": len(self.pages), "monsters": len(self.d.monsters), "items": len(self.d.items),
             "spells": len(self.d.spells), "maps": len(self.d.maps), "npcs": len(self.d.npcs),
@@ -809,7 +819,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         g = lt.get("gold", [0, 0])
         if lt.get("gold_chance", 0) > 0 and g[1] > 0:
             rows.append(f'<td>Moedas de ouro</td><td class="num" data-v="{lt["gold_chance"]}">{fpct(lt["gold_chance"])}</td>'
-                        f'<td class="num">{frange(g[0], g[1])}</td><td class="num">1</td>')
+                        f'<td class="num">{frange(g[0], g[1])}</td><td class="num">—</td>')
         for e in sorted(lt.get("entries", []), key=lambda e: -e.get("chance", 0)):
             it = d.items.get(e["item"], {})
             rows.append(f'<td>{self.a_item(e["item"])}</td><td class="num" data-v="{e.get("chance", 0)}">{fpct(e.get("chance", 0))}</td>'
@@ -984,8 +994,8 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <section class="frame"><h2>Mecânicas</h2><ul>{''.join(mech)}</ul>
 {''.join(f'<p class="small muted">Área de {esc(a.get("name", ""))}:</p>' + self.square_area(int(a.get("radius", 1)), a.get("element", "physical")) for a in abil)}</section>
 <section class="frame"><h2>Como enfrentar</h2>
-<ul><li>Fraquezas: {' '.join(f'{self.el(e)} {fpct(-float(res[e]), True)}' for e in weak) or 'nenhuma'}.</li>
-<li>Resistências: {' '.join(f'{self.el(e)} {"imune" if float(res[e]) >= 1 else fpct(-float(res[e]))}' for e in strong) or 'nenhuma'}.</li>
+<ul><li>Fraquezas: {' '.join(f'{self.el(e)} recebe {fpct(1 - float(res[e]))}' for e in weak) or 'nenhuma'}.</li>
+<li>Resistências: {' '.join(f'{self.el(e)} {"imune" if float(res[e]) >= 1 else "recebe " + fpct(1 - float(res[e]))}' for e in strong) or 'nenhuma'}.</li>
 {''.join(spells_vs)}</ul>{route}
 <p class="small muted">Dicas geradas a partir dos dados da criatura (elementos e habilidades), não de uma estratégia oficial.</p></section>
 <section class="frame"><h2>Espólio</h2>{self.loot_table_html(mid)}</section>
@@ -1707,13 +1717,13 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li>A mochila tem {c['player_inventory_slots']} espaços e o depósito {c['storage_slots']}.</li></ul>"""))
         pz_tiles = [x["id"] for x in d.tiles if x.get("pz")]
         sec.append(("morte", f"""<ul><li>Ao morrer você perde {fpct(c['death_xp_loss_ratio'])} da sua experiência total (pode até cair de nível) e volta em {self.a_map(d.character.get('home_map', 'town'))} com vida e mana cheias. Reforços ativos acabam. Você não perde itens.</li>
-<li><strong>Zona de proteção (PZ):</strong> a cidade, o templo, os jardins e as casas são protegidos. Criaturas não entram, ataques em área não atingem quem está lá e runas não podem ser usadas dentro. Ao entrar numa área de caça o personagem mostra o ícone de combate enquanto estiver lutando.</li>
+<li><strong>Zona de proteção (PZ):</strong> a cidade, o templo, os jardins e as casas são protegidos. Criaturas não entram, ataques em área não atingem quem está lá e runas não podem ser usadas dentro.</li>
 <li>Se você cair em combate, o personagem fica no mundo até o combate acabar ({fms(c['logout_linger_ms'])}); entrar de novo retoma o mesmo personagem.</li></ul>
 <p class="small muted">Pisos protegidos no jogo: {len(pz_tiles)} tipos de chão (pedras da cidade, templo, madeira, jardins, escadas, grades e escadas do esgoto).</p>"""))
         nav = "<ol>" + "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for a, t in toc) + "</ol>"
         titles = dict(toc)
         body = (f'<h1>Mecânicas</h1><p class="lead">Como o jogo funciona por dentro, explicado para jogadores. Todos os números vêm dos arquivos de configuração e do código do servidor.</p>'
-                f'<section class="frame"><h2>Índice</h2>{nav}</section>'
+                f'<section class="frame toc"><h2>Índice</h2>{nav}</section>'
                 + "".join(f'<section class="frame" id="{a}"><h2>{esc(titles[a])}</h2>{h}</section>' for a, h in sec))
         self.add("mecanicas/index.html", "Mecânicas", body, "mecanicas/index.html", "Mecânicas",
                  " ".join(t for _, t in toc))
@@ -1783,6 +1793,12 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 
     def page_changelog(self):
         entries = self.changelog_entries()
+        for fn in self.lore_chapters():
+            dt = self.git.get("lore_dates", {}).get(fn)
+            if dt:
+                slug = slugify(os.path.splitext(fn)[0])
+                entries.append({"id": "lore-" + slug, "date": dt, "title": "Novo capítulo da História",
+                                "text": self.chapter_title(fn), "href": f"{R}historia/{slug}.html"})
         by_date = OrderedDict()
         for e in entries:
             by_date.setdefault(e["date"] or "sem data", []).append(e)
@@ -1795,7 +1811,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             es = by_date.get(dt, [])
             vis = [e for e in es if not e.get("hidden")]
             hidden = [e for e in es if e.get("hidden")]
-            li = "".join(f'<li><strong>{esc(e["title"])}</strong>{" — " + esc(e["text"]) if e.get("text") else ""}</li>' for e in vis)
+            li = "".join(f'<li><strong>{esc(e["title"])}</strong>' + (f' — <a href="{e["href"]}">{esc(e["text"])}</a>' if e.get("href") else (" — " + esc(e["text"]) if e.get("text") else "")) + "</li>" for e in vis)
             if hidden:
                 li += f'<li class="muted">{len(hidden)} melhoria(s) interna(s) no servidor e nas ferramentas.</li>'
             cm = commits_by.get(dt, [])
@@ -1856,7 +1872,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         d = self.d
         first = [q for q in d.quests.values() if not q.get("level_req")]
         starters = sorted(d.monsters.values(), key=lambda m: m["xp"])[:3]
-        latest = "".join(f'<li><strong>{esc(e["title"])}</strong> — {esc(e.get("text", ""))}</li>' for e in getattr(self, "latest", []))
+        latest = "".join(f'<li><strong>{esc(e["title"])}</strong> — ' + (f'<a href="{e["href"]}">{esc(e["text"])}</a>' if e.get("href") else esc(e.get("text", ""))) + "</li>" for e in getattr(self, "latest", []))
         counts = [("criaturas/index.html", "Criaturas", len(d.monsters)), ("chefes/index.html", "Chefes", sum(1 for m in d.monsters.values() if m.get("is_boss"))),
                   ("itens/index.html", "Itens", len(d.items)), ("magias/index.html", "Magias e runas", len(d.spells)),
                   ("mapas/index.html", "Mapas", len(d.maps)), ("npcs/index.html", "NPCs", len(d.npcs)), ("missoes/index.html", "Missões", len(d.quests))]
@@ -1886,10 +1902,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Gera a wiki de Throne of Strings a partir dos dados do jogo.")
     ap.add_argument("--root", default=REPO, help="raiz do repositório do jogo (padrão: detectada)")
     ap.add_argument("--out", default=None, help="pasta de saída (padrão: <root>/wiki)")
+    ap.add_argument("--copy-screens", action="store_true",
+                    help="copia as screenshots de docs/ para a saída (para publicar só a pasta gerada, ex.: GitHub Pages)")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
     out = a.out or os.path.join(a.root, "wiki")
-    Site(a.root, out, a.quiet).build()
+    Site(a.root, out, a.quiet, a.copy_screens).build()
     return 0
 
 
