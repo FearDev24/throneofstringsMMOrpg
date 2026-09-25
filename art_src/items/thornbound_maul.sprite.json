@@ -1,0 +1,37 @@
+{
+  "id": "thornbound_maul",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'maul' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber",
+    "L": "db_tan",
+    "M": "db_brown",
+    "N": "db_umber",
+    "K": "db_green"
+  },
+  "frames": [
+    [
+      "................",
+      "........K..K....",
+      ".......WWWWWE...",
+      "......KWEWEWEK..",
+      ".......WEEEEF...",
+      "......KEFFFFFK..",
+      ".......FFWFF....",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...LMF..........",
+      "...MN...........",
+      "................",
+      "................"
+    ]
+  ]
+}

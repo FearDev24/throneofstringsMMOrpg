@@ -1,0 +1,40 @@
+{
+  "id": "gravewarden_blade",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'longsword_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "C": "db_mauve",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_cyan",
+    "H": "db_navy",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "............AAS.",
+      "...........ABYA.",
+      "..........ABYC..",
+      ".........ABYC...",
+      "........ABYC....",
+      ".......ABYC.....",
+      "......ABYC......",
+      ".YZ..ABYC.......",
+      "..YZZBYC........",
+      "...ZGZC.........",
+      "..ZZHZZ.........",
+      ".Z..FEZY........",
+      "...FEF.ZY.......",
+      "..GHF...........",
+      "................"
+    ]
+  ]
+}

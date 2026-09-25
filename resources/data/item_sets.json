@@ -1,0 +1,17 @@
+{
+  "_notes": "Small gear sets (D-043). Wearing `pieces` items of a set grants its bonus stats (the bonuses stack per tier). The server computes them from the worn equipment only (shared/util/item_sets.gd). Stats: armor, speed (fraction), melee_skill, shielding_skill, magic_skill, hp_regen, mana_regen, weapon_damage_pct, distance_damage_pct.",
+  "item_sets": [
+    {"id": "dunestrider", "name": "Dunestrider", "items": ["sandveil_hood", "dunewalker_mail", "sandstrider_boots"], "bonuses": [
+      {"pieces": 2, "stats": {"speed": 0.05}},
+      {"pieces": 3, "stats": {"distance_damage_pct": 0.05}}
+    ]},
+    {"id": "mirewoven", "name": "Mirewoven Regalia", "items": ["mirewoven_robe", "bog_opal_ring", "mireheart_amulet"], "bonuses": [
+      {"pieces": 2, "stats": {"mana_regen": 2}},
+      {"pieces": 3, "stats": {"magic_skill": 2}}
+    ]},
+    {"id": "rimeguard", "name": "Rimeguard", "items": ["frostforged_helm", "rimetread_boots", "rimeguard_shield"], "bonuses": [
+      {"pieces": 2, "stats": {"armor": 2}},
+      {"pieces": 3, "stats": {"shielding_skill": 3}}
+    ]}
+  ]
+}

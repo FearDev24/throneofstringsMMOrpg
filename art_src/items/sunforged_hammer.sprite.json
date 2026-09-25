@@ -1,0 +1,40 @@
+{
+  "id": "sunforged_hammer",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'hammer_sun_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_peach",
+    "B": "db_tan",
+    "C": "db_brown",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "G": "db_orange",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".......ASB......",
+      "......AABBB.....",
+      ".....AABBBBC....",
+      "....ZYZGZZZZ....",
+      "....CBGSGBCW....",
+      ".....CCGC.WE....",
+      ".........WEF....",
+      "........ZYF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....ZYF........",
+      "....ZZF.........",
+      "....ZY..........",
+      "................",
+      "................"
+    ]
+  ]
+}

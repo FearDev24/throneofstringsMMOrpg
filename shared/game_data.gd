@@ -15,6 +15,7 @@ var skills := {}                    # id -> Defs.SkillDefinition
 var vocations := {}                 # id -> Defs.VocationDefinition
 var vocation_order: Array = []
 var items := {}                     # id -> Defs.ItemDefinition
+var item_sets := {}                 # id -> Defs.ItemSetDefinition (item_sets.json)
 var monsters := {}
 var loot_tables := {}
 var spells := {}
@@ -50,6 +51,11 @@ func load_all() -> void:
 	for d in _list("vocations.json", "vocations"):
 		vocation_order.append(str(d.get("id", "")))
 	items = _index("items.json", "items", Defs.ItemDefinition)
+	item_sets = _index("item_sets.json", "item_sets", Defs.ItemSetDefinition)
+	for st in item_sets.values():
+		for iid in st.items:
+			if items.has(str(iid)):
+				items[str(iid)].set_id = st.id
 	monsters = _index("monsters.json", "monsters", Defs.MonsterDefinition)
 	loot_tables = _index("loot_tables.json", "loot_tables", Defs.LootTableDefinition)
 	spells = _index("spells.json", "spells", Defs.SpellDefinition)
@@ -151,6 +157,7 @@ func validate() -> Array[String]:
 	for it in items.values():
 		if it.training and not skills.has(it.training.training_skill):
 			errs.append("item %s: unknown training skill" % it.id)
+	errs.append_array(ItemSets.validate(self))
 	for m in maps.values():
 		if m.rows.size() != m.height: errs.append("map %s: row count %d != height %d" % [m.id, m.rows.size(), m.height])
 		for y in m.rows.size():

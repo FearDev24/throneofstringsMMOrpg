@@ -1,0 +1,40 @@
+{
+  "id": "glacial_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'rod_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "S": "db_white",
+    "G": "db_ice",
+    "H": "db_sky",
+    "L": "db_white",
+    "M": "db_ice"
+  },
+  "frames": [
+    [
+      "................",
+      "..........GG....",
+      ".........GSHG...",
+      "........ZGHHZ...",
+      "........ZYZZ.L..",
+      ".........WZLM...",
+      "........WEF.....",
+      ".......WYFL.....",
+      "......WEFLM.....",
+      ".....WEF........",
+      "...L.YF.........",
+      "...MWEF.........",
+      "...ZZ...........",
+      "...ZY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "wardens_bulwark",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'tower_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_ice",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...ZYYYYYYYZ....",
+      "...YAAAAAAAZ....",
+      "...YABBYBBBZ....",
+      "...YABYGYBBZ....",
+      "...YAYGSGYBZ....",
+      "...YABYGYBBZ....",
+      "...YABBYBBBZ....",
+      "...YABBBBBBZ....",
+      "...YABBBBBBZ....",
+      "...YABBBBBBZ....",
+      "...ZYBBBBBYZ....",
+      "....ZYYYYYZ.....",
+      "......ZZZ.......",
+      "................",
+      "................"
+    ]
+  ]
+}

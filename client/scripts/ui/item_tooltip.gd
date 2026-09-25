@@ -7,6 +7,11 @@ const TYPE_NAME := {"weapon": "Weapon", "armor": "Armor", "shield": "Shield", "a
 	"rune": "Rune"}
 const SLOT_NAME := {"head": "Helmet", "body": "Body armor", "legs": "Legs", "feet": "Boots",
 	"neck": "Amulet", "ring": "Ring", "shield": "Shield"}
+const C_SET := Color(0.55, 0.9, 0.75)
+
+## The player's worn equipment (slot -> stack), kept by GameClient. Only used to show which
+## set pieces and bonuses are active; the server decides the real bonus.
+static var worn: Dictionary = {}
 
 static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	var tier := 0
@@ -44,6 +49,8 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	vb.add_child(UiKit.label("%s  ·  %s" % [d.rarity.capitalize(), kind], 7, Color(rc, 0.85) if tier >= 1 else UiKit.C_MUTED))
 	for line in stat_lines(d, st):
 		vb.add_child(UiKit.label(line, 7, UiKit.C_TEXT))
+	if d.set_id != "":
+		_add_set(vb, d)
 	if d.description != "":
 		var dl := UiKit.label(d.description, 7, UiKit.C_MUTED)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -59,6 +66,33 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	if d.value > 0:
 		vb.add_child(UiKit.label("Sells for %s gold" % UiKit.fmt_num(d.value), 7, UiKit.C_ACCENT))
 	return panel
+
+## Set block: the set name with how many pieces are worn, each piece (worn ones lit) and
+## each bonus tier (reached ones lit).
+static func _add_set(vb: VBoxContainer, d: Defs.ItemDefinition) -> void:
+	var gd := GameData.get_instance()
+	var set_def: Defs.ItemSetDefinition = gd.item_sets.get(d.set_id)
+	if set_def == null:
+		return
+	var n := ItemSets.pieces_worn(set_def, worn)
+	vb.add_child(UiKit.label("%s set  (%d/%d)" % [set_def.name, n, set_def.items.size()], 7, C_SET))
+	for iid in set_def.items:
+		var pd := gd.item(str(iid))
+		var on := _is_worn(str(iid))
+		vb.add_child(UiKit.label("  " + (pd.name if pd else str(iid)), 7, C_SET if on else UiKit.C_MUTED))
+	for b in set_def.bonuses:
+		var parts: Array = []
+		var stats: Dictionary = b.get("stats", {})
+		for k in stats:
+			parts.append(ItemSets.describe(str(k), float(stats[k])))
+		var reached := n >= int(b.get("pieces", 99))
+		vb.add_child(UiKit.label("(%d) %s" % [int(b.get("pieces", 0)), ", ".join(parts)], 7, UiKit.C_GOOD if reached else UiKit.C_MUTED))
+
+static func _is_worn(iid: String) -> bool:
+	for st in worn.values():
+		if st is Dictionary and str(st.get("id", "")) == iid:
+			return true
+	return false
 
 static func stat_lines(d: Defs.ItemDefinition, st: Dictionary) -> Array:
 	var out: Array = []

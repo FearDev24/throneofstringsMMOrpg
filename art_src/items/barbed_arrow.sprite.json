@@ -1,0 +1,37 @@
+{
+  "id": "barbed_arrow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'arrows' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "W": "db_brown",
+    "E": "db_umber",
+    "L": "db_lime",
+    "M": "db_green"
+  },
+  "frames": [
+    [
+      "................",
+      ".........AA.AA..",
+      "........ABAABA..",
+      ".......WBCWBC...",
+      "......WE.WE.....",
+      ".....WE.WE......",
+      "....WE.WE.......",
+      "...WE.WE........",
+      "..LLELLE........",
+      "..LMELME........",
+      "...M..M.........",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

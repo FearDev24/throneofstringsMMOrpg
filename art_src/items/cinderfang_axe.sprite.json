@@ -1,0 +1,40 @@
+{
+  "id": "cinderfang_axe",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'axe_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_orange",
+    "H": "db_crimson"
+  },
+  "frames": [
+    [
+      "................",
+      ".........GAA....",
+      "........GAAAB...",
+      ".......GAABBBA..",
+      ".......HBBZYBA..",
+      "........HCZWBB..",
+      ".........WEFC...",
+      "........ZYF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....ZYF.........",
+      "...WEF..........",
+      "...ZZ...........",
+      "................",
+      "................"
+    ]
+  ]
+}

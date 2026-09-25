@@ -1,0 +1,35 @@
+{
+  "id": "dunewalker_mail",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'scale_mail' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_peach",
+    "M": "db_tan",
+    "N": "db_brown",
+    "Y": "db_yellow",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "...LLL....LLL...",
+      "..LMMMLLLLMMMN..",
+      "..LMNMNMNMNMMN..",
+      "..LNMNMNMNMNMN..",
+      "..LMNMNMNMNMMN..",
+      "...NLMNMNMNNN...",
+      "....LNMNMNMN....",
+      "....LMNMNMNN....",
+      "....ZYZZZZYZ....",
+      "....LMMMMMMN....",
+      "....NNNNNNNN....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

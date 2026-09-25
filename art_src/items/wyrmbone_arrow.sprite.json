@@ -1,0 +1,38 @@
+{
+  "id": "wyrmbone_arrow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'arrows_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_ice",
+    "C": "db_sky",
+    "W": "db_ice",
+    "E": "db_steel",
+    "L": "db_sky",
+    "M": "db_blue",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".........SA.SA..",
+      "........ABAABA..",
+      ".......WBCWBC...",
+      "......WE.WE.....",
+      ".....WE.WE......",
+      "....WE.WE.......",
+      "...WE.WE........",
+      "..LLELLE........",
+      "..LMELME........",
+      "...M..M.........",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "tempest_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'rod_orb_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "S": "db_white",
+    "G": "db_sky",
+    "H": "db_indigo"
+  },
+  "frames": [
+    [
+      "................",
+      "..........SGG...",
+      ".........GGGHH..",
+      ".........GGHHH..",
+      "..........HHH...",
+      ".........ZYZZ...",
+      "........ZYZ.....",
+      "........WZ......",
+      ".......WEF......",
+      "......WYF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WYF..........",
+      "...ZZ...........",
+      "...ZY...........",
+      "................"
+    ]
+  ]
+}

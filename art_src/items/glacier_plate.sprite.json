@@ -1,0 +1,38 @@
+{
+  "id": "glacier_plate",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'plate_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_ice",
+    "C": "db_steel",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_sky",
+    "H": "db_blue",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "..AAB......AAB..",
+      ".ABBBCAAAACBBBC.",
+      ".ABBCABBBBBCBBC.",
+      "..CCABBGHBBBCC..",
+      "....ABBHHBBC....",
+      "....ABSBBBBC....",
+      "....ZYZZZZYZ....",
+      "....ABBBBBBC....",
+      "....ABBBBBBC....",
+      "....CCCCCCCC....",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

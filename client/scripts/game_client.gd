@@ -68,6 +68,8 @@ func _ready() -> void:
 	state.login_ok.connect(_on_login_ok)
 	state.characters_changed.connect(_on_characters_changed)
 	state.logged_out.connect(_on_logged_out)
+	# the item card shows which set bonuses the worn equipment reaches (display only)
+	state.changed.connect(func(what: String): if what == "inv": ItemTooltip.worn = state.inv.get("eq", {}))
 	var uc := ConfigFile.new()
 	if uc.load(UI_PREFS) == OK:
 		hud_pref = str(uc.get_value("ui", "hud", ""))

@@ -1,0 +1,37 @@
+{
+  "id": "sunsteel_arrow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'arrows' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_yellow",
+    "B": "db_orange",
+    "C": "db_bronze",
+    "W": "db_tan",
+    "E": "db_brown",
+    "L": "db_white",
+    "M": "db_peach"
+  },
+  "frames": [
+    [
+      "................",
+      ".........AA.AA..",
+      "........ABAABA..",
+      ".......WBCWBC...",
+      "......WE.WE.....",
+      ".....WE.WE......",
+      "....WE.WE.......",
+      "...WE.WE........",
+      "..LLELLE........",
+      "..LMELME........",
+      "...M..M.........",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

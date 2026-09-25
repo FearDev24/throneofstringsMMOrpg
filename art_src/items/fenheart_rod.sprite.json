@@ -1,0 +1,40 @@
+{
+  "id": "fenheart_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'rod_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_lime",
+    "H": "db_green",
+    "L": "db_lime",
+    "M": "db_olive",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".........L.L....",
+      "........LMGGL...",
+      ".......WLGSGHW..",
+      "........WGGHHE..",
+      "........EHHHE...",
+      ".........EWEY...",
+      "........ZYZE....",
+      ".......WEZ......",
+      "......WEF.......",
+      ".....ZYF........",
+      "....WEF.L.......",
+      "...WEFLM........",
+      "..ZYF...........",
+      "..GH............",
+      "................"
+    ]
+  ]
+}

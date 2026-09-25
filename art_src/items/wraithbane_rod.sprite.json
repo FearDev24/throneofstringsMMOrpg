@@ -1,0 +1,38 @@
+{
+  "id": "wraithbane_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'rod_sun_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_peach",
+    "E": "db_tan",
+    "F": "db_brown",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_white",
+    "H": "db_ice",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".........Y..Y...",
+      "..........YY....",
+      "........YZGGZY..",
+      ".........ZGSZ...",
+      "........YZHHZY..",
+      "..........YY....",
+      ".........Y.ZY...",
+      "........WEZ.....",
+      ".......WYF......",
+      "......WEF.......",
+      ".....WYF........",
+      "....WEF.........",
+      "...ZZ...........",
+      "...GY...........",
+      "................"
+    ]
+  ]
+}

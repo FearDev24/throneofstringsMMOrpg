@@ -1,0 +1,33 @@
+{
+  "id": "sandstrider_boots",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'boots' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_peach",
+    "M": "db_tan",
+    "N": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "...LLL...LLL....",
+      "...LMN...LMN....",
+      "...LMN...LMN....",
+      "...LMN...LMN....",
+      "...LMN...LMN....",
+      "...LMMN..LMMN...",
+      "...LMMMN.LMMMN..",
+      "...NNNNN.NNNNN..",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

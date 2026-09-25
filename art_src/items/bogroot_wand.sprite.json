@@ -1,0 +1,38 @@
+{
+  "id": "bogroot_wand",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'wand_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "S": "db_white",
+    "G": "db_lime",
+    "H": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "...........Y....",
+      "..........GSG...",
+      ".........GHHHGY.",
+      "........YGHHHG..",
+      "..........HHGZ..",
+      ".........ZYHZ...",
+      "........ZYZ.....",
+      ".......WEZ......",
+      "......WYF.......",
+      ".....WEF........",
+      "....WYF.........",
+      "...WEF..........",
+      "...ZF...........",
+      "...Y............",
+      "................"
+    ]
+  ]
+}

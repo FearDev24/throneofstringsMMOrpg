@@ -1,0 +1,34 @@
+{
+  "id": "bogiron_greaves",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'legs' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_steel",
+    "M": "db_slate",
+    "N": "db_charcoal",
+    "Z": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "....LLLLLLLN....",
+      "....LMMZZMMN....",
+      "....LMMMMMMN....",
+      "....LMMNLMMN....",
+      "....LMMNLMMN....",
+      "....LMMNLMMN....",
+      "....LMMNLMMN....",
+      "....LMMNLMMN....",
+      "....LMMNLMMN....",
+      "....NNN.NNNN....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

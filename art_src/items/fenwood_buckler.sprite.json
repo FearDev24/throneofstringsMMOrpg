@@ -1,0 +1,36 @@
+{
+  "id": "fenwood_buckler",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'buckler' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_moss",
+    "E": "db_olive",
+    "F": "db_darkolive",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "......EEEE......",
+      "....EEWWWWEE....",
+      "...EWWWEEWWFE...",
+      "...EWWEAAEWFE...",
+      "..EWWEABBCEWFE..",
+      "..EWWEABBCEWFE..",
+      "...EWWECCEWFE...",
+      "...EFWWEEWWFE...",
+      "....EEFFFFEE....",
+      "......EEEE......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

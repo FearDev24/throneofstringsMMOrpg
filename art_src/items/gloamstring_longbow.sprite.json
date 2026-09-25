@@ -1,0 +1,37 @@
+{
+  "id": "gloamstring_longbow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'longbow_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_purple",
+    "E": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_pink",
+    "H": "db_purple",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "....SYYE........",
+      "...YW..GE.......",
+      "...W...G.E......",
+      "..WE...G..E.....",
+      "..WE....G.E.....",
+      "..W.....G..E....",
+      ".YGZ....G..E....",
+      ".ZHY....G..E....",
+      "..W.....G..E....",
+      "..WE....G.E.....",
+      "..WE...G..E.....",
+      "...W...G.E......",
+      "...YW..GE.......",
+      "....SYYE........",
+      "................"
+    ]
+  ]
+}
