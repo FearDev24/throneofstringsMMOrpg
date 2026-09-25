@@ -58,6 +58,7 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 | Quests (kill/collect/reach) | DONE | U I A |
 | 4 vocations, 63 class spells with classic-MMO mechanics and Throne of Strings names/incantations (target, wave, beam, circle, front, heals, heal over time, haste, mana ward, damage reduction/increase, taunt, conjure arrows, party buffs); 6-slot spell bar + Spellbook; cast by typing words | DONE | U I |
 | Depot storage | DONE | U I |
+| Bestiary charms: 13 charms, unlock/bind/remove, server-side procs, Charms tab, proc feedback (docs/CHARMS.md, D-043) | DONE | U I V |
 
 ## Phase 8 — Mobile UX — DONE
 | Multi-touch joystick + action buttons, tap-to-walk / tap-to-interact | DONE | A (touch input on emulator) |

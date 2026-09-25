@@ -23,13 +23,15 @@ static func play(wv: WorldView, msg: Dictionary, dst: EntityView) -> void:
 	var el := str(msg.get("el", c.element))
 	var col := color(el)
 	var at: Vector2 = dst.visual_center()
-	wv._float(at + Vector2(0, -12), c.name, col, 0.9)
+	var h := float(dst._sprite_h)
+	# the name goes above the creature's name plate, the medallion beside it (bosses are 32 px)
+	wv._float(at + Vector2(0, -h / 2.0 - 14.0), c.name, col, 0.9)
 	if c.kind == "sigil":
 		wv._anim(at, "hit_" + el, 0.35)
 	elif c.kind == "dodge":
-		wv._float(at + Vector2(0, -4), "dodge", col, 0.7)
+		wv._float(at, "dodge", col, 0.7)
 	wv._fx_light(at, col, 2.0, 0.8, 0.4)
-	_medallion(wv, at + Vector2(0, -20), cid)
+	_medallion(wv, at + Vector2(h / 2.0 + 10.0, -2.0), cid)
 
 ## The charm icon flashes in place (no drifting: the art stays on the pixel grid).
 static func _medallion(wv: WorldView, pos: Vector2, cid: String) -> void:

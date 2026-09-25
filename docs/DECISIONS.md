@@ -261,3 +261,24 @@ Richer motion without changing the game's visual language (full spec: docs/ANIMA
   - Built for mobile.
 - **Protocol:** no change. Everything reads the existing `fx` messages. The server ignores all of it.
 - **Proof:** `tools/anim_proof.py` records real client + server runs under xvfb. `tools/anim_strip.py` turns the timed screenshots into strips and GIFs in `docs/art_screens/animations/`.
+
+## D-043 — Charms finish the bestiary (branch `cloud/charms`)
+Charm points (D-036) now buy charms. Full spec: docs/CHARMS.md.
+- **Unlock and bind:** 13 original charms in `resources/data/charms.json`:
+  - six elemental sigils;
+  - Fleetfoot (dodge) and Mirror Ward (throws a hit back);
+  - Last Breath (heal when low);
+  - Wellspring and Bloodthread (mana and life leech);
+  - Magpie (gold and loot) and Scholar (XP).
+
+  A charm is unlocked with points, then bound to one creature whose bestiary entry is complete. A creature holds one charm. Unbinding costs `100 + 20 × level` gold and keeps the charm unlocked. Moving a charm always goes through a paid removal.
+- **Server only:** `CharmService` validates `charm_unlock`, `charm_assign` and `charm_remove`, with typed readers, a 250 ms throttle and anticheat logging.
+  - It rolls every proc inside the existing combat, XP and loot code paths.
+  - A proc never chains into another proc.
+  - Changes are saved at once.
+- **Compatible:** the three new intents are additive. `S_BESTIARY` gains an optional `charms` field, and a new `fx` type `charm` is ignored by older clients. Saves without charms load unchanged.
+- **Merge-friendly:**
+  - New code lives in new files: `charm_defs.gd`, `charm_service.gd`, `charms_panel.gd`, `charm_fx.gd`, `charm_art.py`.
+  - The shared hot files get a few lines each: one match case in `world_view.gd`, a tab row in `BestiaryWindow`, and hook lines in the combat, XP and loot services.
+- **Art:** 16x16 bronze medallions from `tools/art/charm_art.py`, DawnBringer-32 only, lit from the top-left, with a recessed face for depth.
+- **Feedback:** the charm's name floats in its element colour, its medallion flashes beside the creature, and sigils add element sparks. Nothing bobs or drifts.

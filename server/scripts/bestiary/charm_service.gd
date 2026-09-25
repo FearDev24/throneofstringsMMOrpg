@@ -7,6 +7,7 @@ extends RefCounted
 
 var gs: GameServer
 var _busy := false   # a proc's own damage/heal must not trigger more procs
+var force_procs := false   # dev only (/charmluck): every charm procs, for screenshots and manual tests
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -127,7 +128,7 @@ func payload(p: ServerPlayer) -> Dictionary:
 func _ready_now(p: ServerPlayer, c: CharmDefs.CharmDefinition) -> bool:
 	if c.cooldown_ms > 0 and gs.now_ms < int(p.charm_ready.get(c.id, 0)):
 		return false
-	if gs.rng.randf() >= c.chance:
+	if gs.rng.randf() >= c.chance and not force_procs:
 		return false
 	if c.cooldown_ms > 0:
 		p.charm_ready[c.id] = gs.now_ms + c.cooldown_ms
@@ -210,6 +211,9 @@ func loot_bonus(p: ServerPlayer, monster_id: String) -> Dictionary:
 
 # ---- admin (dev only; AdminService checks the rights) ---------------------------------
 func admin(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
+	if cmd == "charmluck":
+		force_procs = not force_procs
+		return "Charms always proc: %s" % ("on" if force_procs else "off")
 	if cmd == "charmpts":
 		p.charm_points = clampi(int(a[0]) if a.size() > 0 and a[0].is_valid_int() else 500, 0, 100000)
 		gs.bestiary.send(p)

@@ -22,6 +22,7 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 | test_party | invite/accept/decline/leave/kick/pass/disband, leader succession, party channel, 2/3 level rule (exact = valid, below = invalid), 30 vs 31 tiles, 120 s contribution window + automatic reactivation, battle-locked leader cannot enable, vocation bonuses, equal split + individual stamina, bonus threshold, shared kill to all members, damage-based XP without shared, follow (party only, manual cancel, map change), party list payload |
 | test_rpg | stacking/capacity, training charges, equipment rules (vocation, level, two-handed, ammo merge), shop buy/sell validation incl. range, NPC dialog, kill/collect/reach quests, depot storage, boss loot |
 | test_animation | every spell/rune has an effect whose sheets exist, distinct looks for distinct incantations, element identity from words, palette-only effect colours, 8-frame vocation sheets with valid pose frames and no bob, mage frames 0-2 unchanged (hash) |
+| test_charms | charms.json valid + every kind and sigil element + 16x16 palette-only icons, unlock spends points / twice / not enough, bind needs unlock + completed creature, one charm per creature and one creature per charm, removal gold by level (refused without gold, frees the charm, no refund), cheating (client-sent cost/points, bad types, huge/unknown ids, made-up messages, burst throttle, before entering the world), sigil damage and element modifier, proc rate over 3000 hits, sigil kill counts once, Fleetfoot, Mirror Ward, Last Breath + its rest, leeches, Scholar XP, Magpie gold, persistence incl. old and tampered saves |
 | test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
 
 ## 2. End-to-end integration (real processes, real network) — `tests/integration/`
@@ -39,8 +40,8 @@ respawn of a zone monster, quest completion, selling loot, depot storage, traini
 (charges, skill, cancellation), offline training → logout → login → server-computed progress,
 second client, party invite/accept/list, Shared XP enable → ACTIVE → **equal split verified**,
 follow, Party Hunt Analyzer, cave, dungeon, 32×32 boss fight and loot, disconnect-while-in-battle
-+ reconnection, logout after battle lock, **server process restart** and persistence of level,
-skills, gold, inventory and quests.
++ reconnection, charm unlock + bind, logout after battle lock, **server process restart** and persistence of level,
+skills, gold, inventory, quests and charms.
 
 Admin chat commands are used only for travel and levelling speed-ups; every result (damage,
 XP, loot, skills, state) comes from the server and is observed by the clients.

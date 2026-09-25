@@ -67,4 +67,4 @@ resources/data/*.json   all content & balance      resources/maps/*.json   maps 
 assets/   art (final art in assets/<category>/, generated placeholders in assets/placeholders/)
 tests/    unit + integration        tools/   dev tools & scripts        docs/   documentation
 ```
-Docs: ARCHITECTURE · NETWORK_PROTOCOL · DATA_FORMATS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS.
+Docs: ARCHITECTURE · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS.

@@ -14,6 +14,7 @@ cross-reference; the server refuses to start on errors and `tests/unit/test_data
 | `monsters.json` | MonsterDefinition | sprite, size (16/32), hp, xp, step_ms, attack [min,max], attack_range, attack_interval_ms, defense, armor, resistances {element: fraction}, aggro_radius, leash_radius, loot_table, abilities [{type:"aoe", radius, damage, interval_ms}], is_boss |
 | `loot_tables.json` | LootTableDefinition | gold [min,max], gold_chance, entries [{item, chance, min, max}] |
 | `spells.json` | SpellDefinition | name, short, **words** (incantation), vocations, level_req, mana, cooldown_ms, group (attack/heal/support), group_cooldown_ms, type (target_damage, wave, front, beam, circle, self_heal, target_heal, party_heal, heal_over_time, buff, party_buff, taunt, conjure), range_tiles, radius (circle/taunt/party), widths (wave/front: tiles wide per step), length (beam), tick_ms + duration_ms (heal_over_time), conjure {item, count}, element (physical, fire, ice, energy, earth, holy, death), formula (magic/weapon), base, level_factor, skill_factor, buff {stat, amount, duration_ms}. Buff stats: speed, damage_taken_pct, weapon_damage_pct, distance_damage_pct, mana_shield, melee_skill, shielding_skill, magic_skill, hp_regen. A vocation's spell list is derived from `vocations` when its `spells` is empty. |
+| `charms.json` | CharmDefs.CharmDefinition (+ CharmRules) | id, name, kind (sigil, dodge, mirror, last_breath, mana_leech, life_leech, magpie, scholar), element, cost (charm points), chance, pct, hp_below, cooldown_ms, item_mult, text; `rules {remove_gold_base, remove_gold_per_level, action_cooldown_ms}` (docs/CHARMS.md) |
 | `quests.json` | QuestDefinition | giver (npc id), level_req, objectives [{type: kill/collect/reach, …}], rewards {xp, gold, items}, repeatable |
 | `npcs.json` | NpcDefinition | greeting, topics {keyword: text}, sells [item ids], buys [item ids], quests, talk_range, wander_radius (tiles the NPC strolls around its spawn; 0 = stands still) |
 | `config_combat.json` | CombatConfig | attack interval, damage factors, rolls, battle lock, PZ/loot/corpse timers, respawn block radius, inventory/storage slots, XP curve |
@@ -49,4 +50,5 @@ Area types: town, hunt, cave, dungeon, boss. PZ comes from tile flags (`_ + = S`
 `characters/<name>.json`: name, account, vocation, level, xp, hp, mana, skills {id: {level, tries}},
 inventory, equipment, gold, storage, quests, map, x, y, stamina_minutes,
 offline_training {skill, started_at, minutes_available, counter_updated_at}, last_logout_at,
-created_at, deaths, fight_mode, version.
+created_at, deaths, fight_mode, bestiary {monster: kills}, charm_points, charms_unlocked [charm ids],
+charms {charm: monster} (both optional; older saves load with none), version.

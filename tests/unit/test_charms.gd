@@ -184,6 +184,9 @@ func test_cheating_attempts_change_nothing() -> void:
 	tw.send(p, {"t": "charm_give", "charm": "grave_sigil"})
 	tw.send(p, {"t": "charm_points_set", "n": 9999})
 	assert_false(p.charms_unlocked.has("grave_sigil"), "made-up messages are ignored")
+	tw.advance(500)
+	tw.send(p, {"t": Proto.C_CHAT, "ch": "local", "text": "/charmluck"})
+	assert_false(tw.gs.charms.force_procs, "a player cannot switch on the dev proc toggle")
 	assert_eq(p.charm_points, 1000 - tw.gs.data.charms["scholar"].cost)
 
 func test_charm_intents_are_rate_limited() -> void:
