@@ -252,6 +252,13 @@ func run() -> void:
 		"rtt_p95_ms": int(rtt_all[int(rtt_all.size() * 0.95)]) if not rtt_all.is_empty() else -1,
 		"worker_loop_fps_min": snappedf(minof(loop_fps, "v"), 0.1),
 	}
+	var steps := {}
+	for l in srv:
+		for k in l.get("steps", {}):
+			steps[k] = float(steps.get(k, 0.0)) + float(l["steps"][k]) / srv.size()
+	for k in steps:
+		steps[k] = int(steps[k])
+	res["server_tick_steps_us"] = steps
 	if with_client:
 		res["client_fps_avg"] = snappedf(mean(cli, "fps"), 0.1)
 		res["client_fps_min"] = snappedf(minof(cli, "fps"), 0.1)

@@ -4,7 +4,10 @@ extends RefCounted
 ## Every message is a Dictionary with key "t" (type). Clients send INTENTS only.
 ## See docs/NETWORK_PROTOCOL.md.
 
-const VERSION := 1
+## v2 (D-043): partial `ent_upd` entries and partial `self` (see docs/NETWORK_PROTOCOL.md).
+## The server still accepts v1 clients (full states); `hello_ok.v` is the version in use.
+const VERSION := 2
+const MIN_VERSION := 1
 const MAX_PACKET_BYTES := 8192
 
 # ---- client -> server --------------------------------------------------------

@@ -18,6 +18,7 @@ class Session extends RefCounted:
 	var window_count := 0
 	var login_failures := 0
 	var last_chat_ms := 0
+	var proto := 1                 # protocol version agreed in hello (2 = partial updates)
 
 const ST_ANY := 0
 const ST_AUTHED := 1
@@ -31,10 +32,12 @@ var now_ms := 0
 var unix_offset := 0
 var persistence: PersistenceService
 var outbox: Callable = Callable()       # func(session_id: int, msg: Dictionary)
+var outbox_many: Callable = Callable()  # optional func(session_ids: Array, msg): encodes once
 var disconnect_cb: Callable = Callable() # func(session_id: int)
 var sessions := {}                      # session id -> Session
 
 var world: WorldService
+var interest: InterestService
 var auth: AuthService
 var player_sessions: PlayerSessionService
 var combat: CombatService
@@ -64,6 +67,10 @@ var _routes := {}
 var _last_tick_ms := 0
 var tick_count := 0
 var last_tick_cost_us := 0
+## Opt-in per-step tick profile (ServerHost --perf-log): step name -> accumulated us.
+var profiling := false
+var profile := {}
+var _prof_t := 0
 
 func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: PersistenceService, p_log: ServerLog) -> void:
 	data = p_data
@@ -72,6 +79,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	log = p_log
 	rng.randomize()
 	world = WorldService.new(self)
+	interest = InterestService.new(self)
 	auth = AuthService.new(self)
 	player_sessions = PlayerSessionService.new(self)
 	skills = SkillProgressionService.new(self)
@@ -118,18 +126,34 @@ func notice(p: ServerPlayer, text: String, kind := "info") -> void:
 func system_msg(p: ServerPlayer, text: String) -> void:
 	send(p, {"t": Proto.S_MSG, "ch": "system", "from": "", "text": text})
 
+## Same message to several players (the network layer encodes it once).
+func send_many(players: Array, msg: Dictionary) -> void:
+	if not outbox_many.is_valid():
+		for p in players:
+			send(p, msg)
+		return
+	var sids: Array = []
+	for p in players:
+		if p != null and p.has_session():
+			sids.append(p.session_id)
+	if not sids.is_empty():
+		outbox_many.call(sids, msg)
+
 func broadcast_map(map_id: String, msg: Dictionary, except_id := 0) -> void:
 	var m := world.get_map(map_id)
 	if m == null:
 		return
+	var to: Array = []
 	for p in m.players.values():
 		if p.id != except_id:
-			send(p, msg)
+			to.append(p)
+	send_many(to, msg)
 
+## Effects go only to the players who can see them (InterestService.broadcast_fx).
 func fx(map_id: String, fx_type: String, src: int, dst: int, amount := 0, extra := {}) -> void:
 	var msg := {"t": Proto.S_FX, "type": fx_type, "src": src, "dst": dst, "amount": amount}
 	msg.merge(extra)
-	broadcast_map(map_id, msg)
+	interest.broadcast_fx(map_id, msg)
 
 func self_payload(p: ServerPlayer) -> Dictionary:
 	var s := p.self_state(data, now_ms)
@@ -282,19 +306,32 @@ func tick(p_now_ms: int) -> void:
 	var dt := p_now_ms - now_ms if tick_count > 0 else 0
 	now_ms = p_now_ms
 	tick_count += 1
+	_prof_t = t0
 	world.tick_players()
+	_prof("players")
 	monster_ai.tick()
+	_prof("monster_ai")
 	npcs.tick()
 	combat.tick()
+	_prof("combat")
 	spells.tick_fields()
+	_prof("fields")
 	training.tick()
 	stamina.tick(dt)
 	spawns.tick()
 	loot.tick()
 	party.tick()
 	player_sessions.tick()
+	_prof("other")
 	world.flush()
+	_prof("replication")
 	last_tick_cost_us = Time.get_ticks_usec() - t0
+
+func _prof(step: String) -> void:
+	if profiling:
+		var t := Time.get_ticks_usec()
+		profile[step] = int(profile.get(step, 0)) + t - _prof_t
+		_prof_t = t
 
 func shutdown() -> void:
 	player_sessions.save_all(true)
@@ -303,10 +340,11 @@ func shutdown() -> void:
 ## Breaks service <-> server reference cycles so everything can be freed.
 func dispose() -> void:
 	outbox = Callable()
+	outbox_many = Callable()
 	disconnect_cb = Callable()
 	_routes.clear()
 	sessions.clear()
-	for prop in ["world", "auth", "player_sessions", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
+	for prop in ["world", "interest", "auth", "player_sessions", "combat", "targets", "spells", "monster_ai", "spawns", "loot",
 			"hunt", "stamina", "skills", "experience", "training", "offline_training", "party", "shared_xp",
 			"inventory", "equipment", "storage", "npcs", "quests", "bestiary", "chat", "admin"]:
 		set(prop, null)

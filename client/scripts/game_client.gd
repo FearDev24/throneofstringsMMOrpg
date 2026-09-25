@@ -25,6 +25,7 @@ var cli_host := ""                # --host / --port override saved prefs on the 
 var cli_port := 0
 var _auto_session := false        # dev --auto sessions never overwrite the player's prefs
 var _connect_deadline := 0
+var _hello_v := Proto.VERSION      # protocol version offered in hello (steps down on a v1 server)
 
 const PREFS := "user://client_prefs.cfg"
 const UI_PREFS := "user://ui_prefs.cfg"
@@ -510,7 +511,8 @@ func start_session(host: String, port: int, account: String, password: String, r
 
 func _on_connected() -> void:
 	_connect_deadline = 0
-	send({"t": Proto.C_HELLO, "v": Proto.VERSION})
+	_hello_v = Proto.VERSION
+	send({"t": Proto.C_HELLO, "v": _hello_v})
 
 func _on_message(msg: Dictionary) -> void:
 	var t := str(msg.get("t", ""))
@@ -527,6 +529,11 @@ func _on_message(msg: Dictionary) -> void:
 		_on_enter_ok()
 
 func _on_error(code: String, text: String) -> void:
+	if code == "version" and _hello_v > Proto.MIN_VERSION:
+		# an older server: speak its version (v1 = full states, no partial updates)
+		_hello_v -= 1
+		send({"t": Proto.C_HELLO, "v": _hello_v})
+		return
 	if code == "account_taken" and _pending == "register":
 		_pending = "login"
 		send({"t": Proto.C_LOGIN, "account": creds["account"], "password": creds["password"]})

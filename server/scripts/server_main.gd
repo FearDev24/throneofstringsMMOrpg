@@ -67,6 +67,8 @@ func start() -> bool:
 		if not perf.open(str(options["perf_log"])):
 			log.warn("core", "cannot open perf log %s" % options["perf_log"])
 			perf = null
+		else:
+			gs.profiling = true
 	_clock_ms = Time.get_ticks_msec()
 	gs.tick(_clock_ms)
 	log.info("net", "listening on UDP port %d; data dir %s" % [cfg.port, ProjectSettings.globalize_path(cfg.data_dir)])
@@ -90,6 +92,8 @@ func _process(delta: float) -> void:
 		if perf:
 			perf.add_tick(gs.last_tick_cost_us)
 		guard += 1
+	if guard > 0:
+		net.flush()
 	if guard >= 5:
 		_acc_ms = 0.0   # overloaded: drop backlog instead of spiralling
 	if perf:

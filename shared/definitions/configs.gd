@@ -112,6 +112,16 @@ class ServerConfig:
 	var backups_to_keep := 5
 	var motd := "Welcome to Throne of Strings."
 	var log_file := "user://logs/server.log"
+	## Area of interest (docs/PERFORMANCE.md): a client only hears about creatures, corpses
+	## and fields inside this box around its character. The default covers the screen and the
+	## largest minimap view, so nothing visible changes. Entities leave the box only past the
+	## margin, so one step back and forth at the edge does not spam enter/leave.
+	var aoi_half_w := 37
+	var aoi_half_h := 28
+	var aoi_margin := 3
+	## Reconnect: a character that dropped its connection keeps its runtime state (Hunt
+	## Analyzer, cooldowns, buffs, target) for this long, so logging back in resumes it.
+	var resume_window_ms := 120000
 
 static func make(cls, d) -> Object:
 	var o: Object = cls.new()

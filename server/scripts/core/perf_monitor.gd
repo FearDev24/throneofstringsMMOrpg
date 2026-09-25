@@ -50,6 +50,7 @@ func maybe_flush(gs: GameServer, net: ServerNet) -> void:
 		"pk_out": net.packets_out - _last_pk_out, "pk_in": net.packets_in - _last_pk_in,
 		"players": gs.world.players.size(), "sessions": gs.sessions.size(),
 		"wire_out": _wire_out(net),
+		"steps": _steps(gs),
 	}
 	_last_out = net.bytes_out
 	_last_in = net.bytes_in
@@ -59,6 +60,15 @@ func maybe_flush(gs: GameServer, net: ServerNet) -> void:
 	_polls.clear()
 	_file.store_line(JSON.stringify(line))
 	_file.flush()
+
+## Average cost of each tick step over the last second (us), from GameServer.profile.
+func _steps(gs: GameServer) -> Dictionary:
+	var out := {}
+	var n := maxi(1, _ticks.size())
+	for k in gs.profile:
+		out[k] = int(gs.profile[k]) / n
+	gs.profile.clear()
+	return out
 
 ## Bytes ENet really sent in the last second (after compression, with protocol overhead).
 static func _wire_out(net: ServerNet) -> int:

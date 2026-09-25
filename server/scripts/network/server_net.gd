@@ -2,6 +2,11 @@ class_name ServerNet
 extends RefCounted
 ## ENet transport for the server. Raw packets (no scene RPC): each packet is one
 ## var_to_bytes(Dictionary) message (objects never decoded). Session id == ENet peer id.
+##
+## Outgoing packets are queued on the peer (ENetPacketPeer.send, ~15x cheaper than
+## ENetMultiplayerPeer.put_packet, which sends a datagram per call) and leave together on
+## flush(): once after the intents of a poll and once after the simulation ticks. They use
+## the channel put_packet uses for reliable packets, so clients see no difference.
 
 var peer: ENetMultiplayerPeer
 var gs: GameServer
@@ -9,6 +14,7 @@ var bytes_in := 0
 var bytes_out := 0
 var packets_in := 0
 var packets_out := 0
+const CH_RELIABLE := 1          # ENet channel of ENetMultiplayerPeer's reliable transfer channel 0
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -23,7 +29,11 @@ func start(port: int, max_clients: int) -> Error:
 	peer.peer_connected.connect(_on_connected)
 	peer.peer_disconnected.connect(_on_disconnected)
 	gs.outbox = send
-	gs.disconnect_cb = func(sid: int): if peer: peer.disconnect_peer(sid)
+	gs.outbox_many = send_many
+	gs.disconnect_cb = func(sid: int):
+		if peer:
+			flush()                 # the kick reason goes out before the disconnect
+			peer.disconnect_peer(sid)
 	return OK
 
 func _on_connected(id: int) -> void:
@@ -53,15 +63,33 @@ func poll() -> void:
 			gs.log.rate_limited(ServerLog.Level.WARN, "badpkt%d" % sender, "anticheat", "undecodable packet from %d" % sender)
 			continue
 		gs.handle_message(sender, msg)
+	flush()
 
 func send(sid: int, msg: Dictionary) -> void:
 	if peer == null:
 		return
-	var bytes := Proto.encode(msg)
+	_put(sid, Proto.encode(msg))
+
+func _put(sid: int, bytes: PackedByteArray) -> void:
+	var pp := peer.get_peer(sid)
+	if pp == null:
+		return
 	bytes_out += bytes.size()
 	packets_out += 1
-	peer.set_target_peer(sid)
-	peer.put_packet(bytes)
+	pp.send(CH_RELIABLE, bytes, ENetPacketPeer.FLAG_RELIABLE)
+
+## Sends every queued packet now.
+func flush() -> void:
+	if peer != null and peer.host != null:
+		peer.host.flush()
+
+## One message to several sessions: encoded once (fx, broadcasts).
+func send_many(sids: Array, msg: Dictionary) -> void:
+	if peer == null:
+		return
+	var bytes := Proto.encode(msg)
+	for sid in sids:
+		_put(sid, bytes)
 
 func stop() -> void:
 	if peer:

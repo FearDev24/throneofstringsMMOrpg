@@ -55,8 +55,14 @@ func set_level(p: ServerPlayer, skill_id: String, level: int) -> void:
 		p.skills[skill_id] = {"level": maxi(0, level), "tries": 0.0}
 		p.dirty_self = true
 
+## {skill: {level, pct}} for the self payload. Rebuilt only when the skills changed: the
+## payload is built after every step, the skills rarely change (docs/PERFORMANCE.md).
 func summary(p: ServerPlayer) -> Dictionary:
+	if not p.skills_summary.is_empty() and p.skills == p.skills_summary_of:
+		return p.skills_summary
 	var out := {}
 	for sid in p.skills:
 		out[sid] = {"level": int(p.skills[sid]["level"]), "pct": percent(p, sid)}
+	p.skills_summary = out
+	p.skills_summary_of = p.skills.duplicate(true)
 	return out

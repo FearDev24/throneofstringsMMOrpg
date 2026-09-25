@@ -199,11 +199,14 @@ func _on_player_moved(p: ServerPlayer) -> void:
 
 ## Path-following toward `goal` until within `stop_range` (Chebyshev). Used by chase,
 ## follow and monster AI. Recomputes the path when stale; sidesteps dynamic blockers.
-func step_toward(c: Creature, goal: Vector2i, stop_range: int, for_monster: bool, avoid: Array = []) -> int:
+## `avoid_fn` (optional) returns more tiles to avoid; it only runs when a path is computed.
+func step_toward(c: Creature, goal: Vector2i, stop_range: int, for_monster: bool, avoid: Array = [], avoid_fn := Callable()) -> int:
 	if GridUtil.dist(c.pos, goal) <= stop_range:
 		return StepResult.ARRIVED
 	var m := get_map(c.map_id)
 	if c.path.is_empty() or c.path_goal != goal or gs.now_ms - c.path_at > gs.data.combat.chase_repath_ms:
+		if avoid_fn.is_valid():
+			avoid = avoid + avoid_fn.call()
 		if for_monster and c is ServerMonster and not m.fields_at.is_empty():
 			var blocked: Array = []
 			for q in m.fields_at:
@@ -351,7 +354,7 @@ func change_map(p: ServerPlayer, map_id: String, pos: Vector2i) -> void:
 	dest.add_creature(p)
 	p.next_move_at = gs.now_ms + 200
 	p.dirty_self = true
-	gs.send(p, {"t": Proto.S_MAP_ENTER, "map": map_id, "x": p.pos.x, "y": p.pos.y, "entities": snapshot(map_id)})
+	gs.send(p, {"t": Proto.S_MAP_ENTER, "map": map_id, "x": p.pos.x, "y": p.pos.y, "entities": gs.interest.snapshot(p)})
 	gs.quests.on_map_enter(p, map_id)
 	gs.log.debug("world", "%s -> %s %s" % [p.name, map_id, p.pos])
 
@@ -371,32 +374,7 @@ func snapshot(map_id: String) -> Array:
 	return out
 
 # ---- replication ------------------------------------------------------------------
+## Once per tick: dirty entities, removals, `self` and `inv` go out to the players who can
+## see them (area of interest and partial updates: InterestService).
 func flush() -> void:
-	for m in maps.values():
-		if m.players.is_empty():
-			m.net_dirty.clear()
-			m.net_removed.clear()
-			continue
-		if not m.net_removed.is_empty():
-			gs.broadcast_map(m.id, {"t": Proto.S_ENT_RM, "ids": m.net_removed.duplicate()})
-			m.net_removed.clear()
-		if not m.net_dirty.is_empty():
-			var list: Array = []
-			for eid in m.net_dirty:
-				var e = m.creatures.get(eid)
-				if e == null:
-					e = m.corpses.get(eid)
-				if e == null:
-					e = m.fields.get(eid)
-				if e != null:
-					list.append(e.net_state())
-			m.net_dirty.clear()
-			if not list.is_empty():
-				gs.broadcast_map(m.id, {"t": Proto.S_ENT_UPD, "list": list})
-	for p in players.values():
-		if p.dirty_self:
-			p.dirty_self = false
-			gs.send(p, {"t": Proto.S_SELF, "self": gs.self_payload(p)})
-		if p.dirty_inv:
-			p.dirty_inv = false
-			gs.send(p, gs.inv_payload(p))
+	gs.interest.flush()

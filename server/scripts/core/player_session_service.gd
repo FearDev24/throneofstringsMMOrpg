@@ -11,11 +11,14 @@ func _init(p_gs: GameServer) -> void:
 
 func handle_hello(s: GameServer.Session, m: Dictionary) -> void:
 	var v := Proto.get_int(m, "v", -1)
-	if v != Proto.VERSION:
+	if v < Proto.MIN_VERSION or v > Proto.VERSION:
 		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "version", "text": "Client version mismatch (server %d, client %d)." % [Proto.VERSION, v]})
 		return
 	s.greeted = true
-	gs.send_session(s.id, {"t": Proto.S_HELLO_OK, "server": gs.cfg.server_name, "motd": gs.cfg.motd, "v": Proto.VERSION, "dev": gs.cfg.dev_mode})
+	s.proto = v
+	# "tick": the simulation step, so clients can time interpolation and prediction to it
+	gs.send_session(s.id, {"t": Proto.S_HELLO_OK, "server": gs.cfg.server_name, "motd": gs.cfg.motd, "v": v, "dev": gs.cfg.dev_mode,
+		"tick": gs.cfg.tick_ms})
 
 func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	var name := Proto.get_str(m, "name", 32).strip_edges()
@@ -78,8 +81,10 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	save_player(p)
 
 func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
+	var self_state := gs.self_payload(p)
+	gs.interest.set_self_base(p, self_state)
 	gs.send(p, {"t": Proto.S_ENTER_OK, "player_id": p.id, "map": p.map_id, "x": p.pos.x, "y": p.pos.y,
-		"self": gs.self_payload(p), "entities": gs.world.snapshot(p.map_id)})
+		"self": self_state, "entities": gs.interest.snapshot(p)})
 	gs.send(p, gs.inv_payload(p))
 	gs.quests.send_log(p)
 	gs.party.send_party_state_to(p)

@@ -64,12 +64,12 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 						# around other creatures instead of queueing behind them.
 						var slot := _pick_slot(mon, t2, map)
 						if slot.x >= 0:
-							r = gs.world.step_toward(mon, slot, 0, true, _occupied(map, mon))
+							r = gs.world.step_toward(mon, slot, 0, true, [], _occupied.bind(map, mon))
 						else:
 							r = gs.world.step_toward(mon, t2.pos, 1, true)
 					else:
 						var stop := d.attack_range if (dist <= d.attack_range or los) else 1
-						r = gs.world.step_toward(mon, t2.pos, maxi(1, stop), true, _occupied(map, mon))
+						r = gs.world.step_toward(mon, t2.pos, maxi(1, stop), true, [], _occupied.bind(map, mon))
 					if r != WorldService.StepResult.MOVED:
 						mon.next_move_at = now + 250
 			_abilities(mon, map)
@@ -84,6 +84,7 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 						_arrive_home(mon)
 
 ## Tiles occupied by other living creatures (players included) — avoided by pathfinding.
+## Passed to step_toward as a callable: only built when a path is recomputed.
 func _occupied(map: MapInstance, self_mon: Creature) -> Array:
 	var out: Array = []
 	for c in map.creatures.values():

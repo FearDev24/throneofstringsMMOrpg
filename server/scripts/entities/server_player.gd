@@ -60,6 +60,8 @@ var open_corpse_id := 0
 var storage_obj_id := 0
 var online_since_ms := 0
 var last_saved_at := 0
+var skills_summary := {}            # SkillProgressionService.summary cache (never mutated once built)
+var skills_summary_of := {}         # copy of `skills` it was built from
 
 func _init() -> void:
 	kind = Kind.PLAYER

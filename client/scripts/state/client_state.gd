@@ -23,6 +23,8 @@ signal characters_changed
 const CHAT_MAX := 80
 
 var server_info := {}
+var proto := 1                     # protocol version in use (hello_ok.v); 2 = partial updates
+var tick_ms := 50                  # server simulation step (hello_ok.tick)
 var account := ""
 var is_admin := false
 var characters: Array = []
@@ -61,6 +63,8 @@ func apply(msg: Dictionary) -> void:
 	match str(msg.get("t", "")):
 		Proto.S_HELLO_OK:
 			server_info = msg
+			proto = int(msg.get("v", 1))
+			tick_ms = clampi(int(msg.get("tick", 50)), 10, 1000)
 			changed.emit("server")
 		Proto.S_ERROR:
 			error.emit(str(msg.get("code", "")), str(msg.get("text", "")))
@@ -93,7 +97,13 @@ func apply(msg: Dictionary) -> void:
 					seen_at.erase(iid)
 					entity_removed.emit(iid)
 		Proto.S_SELF:
-			me = msg.get("self", {})
+			if bool(msg.get("p", false)):
+				# v2 partial self: only the changed fields
+				var merged := me.duplicate()
+				merged.merge(msg.get("self", {}), true)
+				me = merged
+			else:
+				me = msg.get("self", {})
 			changed.emit("self")
 		Proto.S_INV:
 			inv = msg
@@ -180,9 +190,20 @@ func _upsert(e: Dictionary) -> void:
 	var id := int(e["id"])
 	if entities.has(id):
 		var old: Dictionary = entities[id]
+		if proto >= 2:
+			# v2: only the changed fields (null = field removed); a new dict keeps `old` intact
+			var merged := old.duplicate()
+			for k in e:
+				if e[k] == null:
+					merged.erase(k)
+				else:
+					merged[k] = e[k]
+			e = merged
 		entities[id] = e
 		entity_updated.emit(e, old)
 	else:
+		if not e.has("k") or not e.has("x") or not e.has("y"):
+			return                  # a partial update for something we never saw: ignore
 		entities[id] = e
 		seen_at[id] = Time.get_ticks_msec()
 		entity_added.emit(e)
