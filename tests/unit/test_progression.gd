@@ -205,7 +205,8 @@ func test_training_gear_follows_the_vocation() -> void:
 	var gd := tw.gs.data
 	for pair in [["warrior", "training_sword", true], ["warrior", "training_wand", false], ["archer", "training_bow", true],
 			["archer", "training_wand", true], ["archer", "training_axe", false], ["mage", "training_wand", true],
-			["mage", "training_bow", false], ["cleric", "training_wand", true], ["cleric", "training_club", false]]:
+			["mage", "training_bow", false], ["cleric", "training_wand", true], ["cleric", "training_club", false],
+			["warrior", "training_shield", true], ["archer", "training_shield", false], ["mage", "training_shield", false]]:
 		assert_eq(gd.item(pair[1]).allowed_for(pair[0]), pair[2], "%s / %s" % [pair[0], pair[1]])
 	# the server refuses to start training with another vocation's gear
 	var p := tw.spawn_player("Mage Trainee", "mage", "town", Vector2i(-1, -1), 8)
