@@ -79,3 +79,16 @@ func test_normal_player_has_no_gm_powers() -> void:
 	_say(p, "/god")
 	assert_false(p.is_admin, "no admin")
 	assert_false(p.gm_on("god"), "gm_on is always false for players")
+
+func test_toggles_reach_the_client_in_partial_updates() -> void:
+	var p := _gm("Adm Sync", "warrior", 30)
+	tw.gs.sessions[p.session_id].proto = 2          # v2 clients get only the changed fields
+	tw.advance(200)
+	tw.sent[p.session_id] = []
+	_say(p, "/nocd on")
+	tw.advance(200)
+	var got := false
+	for m in tw.sent.get(p.session_id, []):
+		if m["t"] == Proto.S_SELF and m["self"].has("gm") and bool(m["self"]["gm"].get("nocd", false)):
+			got = true
+	assert_true(got, "the /nocd toggle is sent to the client")
