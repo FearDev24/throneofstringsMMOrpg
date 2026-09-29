@@ -13,6 +13,7 @@ static func make() -> TestWorld:
 	cfg.password_iterations = 10
 	cfg.dev_mode = true
 	cfg.admin_accounts = ["admin"]
+	cfg.gm_insecure_test = true             # unit tests use the test-server GM path
 	var log := ServerLog.new()
 	log.to_console = false
 	tw.gs = GameServer.new(GameData.get_instance(), cfg, PersistenceService.new(PersistenceService.MemoryBackend.new(), log), log)

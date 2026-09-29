@@ -102,7 +102,10 @@ class ServerConfig:
 	var tick_ms := 50
 	var data_dir := "user://server_data"
 	var dev_mode := true
-	var admin_accounts := ["admin"]
+	## GM accounts live in <data_dir>/security/gm.json (tools/gm_setup.gd), never here.
+	## admin_accounts only counts on throw-away test servers started with --gm-insecure-test.
+	var admin_accounts := []
+	var gm_insecure_test := false
 	var password_iterations := 20000
 	var autosave_interval_ms := 60000
 	var max_msgs_per_second := 40

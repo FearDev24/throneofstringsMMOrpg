@@ -4,6 +4,7 @@ extends RefCounted
 ## is authoritative. UI listens to `changed(what)` and the entity signals.
 
 signal changed(what: String)
+signal gm_msg(msg: Dictionary)          # S_GM_CHALLENGE / S_GM_RESULT (GmAuthWindow)
 signal entity_added(e: Dictionary)
 signal entity_updated(e: Dictionary, old: Dictionary)
 signal entity_removed(id: int)
@@ -27,6 +28,7 @@ var proto := 1                     # protocol version in use (hello_ok.v); 2 = p
 var tick_ms := 50                  # server simulation step (hello_ok.tick)
 var account := ""
 var is_admin := false
+var gm_capable := false              # a GM account: powers still need the device + phone unlock
 var characters: Array = []
 var vocations: Array = []
 var in_game := false
@@ -74,6 +76,7 @@ func apply(msg: Dictionary) -> void:
 			characters = msg.get("characters", [])
 			vocations = msg.get("vocations", [])
 			is_admin = bool(msg.get("admin", false))
+			gm_capable = bool(msg.get("gm", false)) or is_admin
 			login_ok.emit(msg)
 		Proto.S_CHAR_LIST:
 			characters = msg.get("characters", [])
@@ -105,7 +108,11 @@ func apply(msg: Dictionary) -> void:
 				me = merged
 			else:
 				me = msg.get("self", {})
+			if me.has("admin"):
+				is_admin = bool(me["admin"])
 			changed.emit("self")
+		Proto.S_GM_CHALLENGE, Proto.S_GM_RESULT:
+			gm_msg.emit(msg)
 		Proto.S_INV:
 			inv = msg
 			changed.emit("inv")

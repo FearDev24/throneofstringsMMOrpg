@@ -17,11 +17,13 @@ class Session extends RefCounted:
 	var window_start_ms := 0
 	var window_count := 0
 	var login_failures := 0
+	var gm_ok := false             # GM powers unlocked on this connection (GmSecurity)
 	var last_chat_ms := 0
 	var proto := 1                 # protocol version agreed in hello (2 = partial updates)
 
 const ST_ANY := 0
 const ST_AUTHED := 1
+const ST_LOGGED := 3             # logged in: on the character list or in game
 const ST_GAME := 2
 
 var data: GameData
@@ -39,6 +41,7 @@ var sessions := {}                      # session id -> Session
 var world: WorldService
 var interest: InterestService
 var auth: AuthService
+var security: GmSecurity
 var player_sessions: PlayerSessionService
 var resume: ResumeService
 var combat: CombatService
@@ -84,6 +87,8 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	world = WorldService.new(self)
 	interest = InterestService.new(self)
 	auth = AuthService.new(self)
+	security = GmSecurity.new(self)
+	security.reload()
 	player_sessions = PlayerSessionService.new(self)
 	resume = ResumeService.new(self)
 	skills = SkillProgressionService.new(self)
@@ -225,6 +230,9 @@ func _register_routes() -> void:
 	_route(Proto.C_PING, ST_ANY, func(s, m): send_session(s.id, {"t": Proto.S_PONG, "c": Proto.get_int(m, "c"), "srv": now_ms}))
 	_route(Proto.C_REGISTER, ST_ANY, auth.handle_register)
 	_route(Proto.C_LOGIN, ST_ANY, auth.handle_login)
+	_route(Proto.C_GM_CHALLENGE, ST_LOGGED, security.handle_challenge)
+	_route(Proto.C_GM_UNLOCK, ST_LOGGED, security.handle_unlock)
+	_route(Proto.C_GM_PAIR, ST_LOGGED, security.handle_pair)
 	_route(Proto.C_CREATE_CHAR, ST_AUTHED, auth.handle_create_character)
 	_route(Proto.C_ENTER, ST_AUTHED, player_sessions.handle_enter)
 	_route(Proto.C_LOGOUT, ST_GAME, func(s, _m): player_sessions.request_logout(s.player))
@@ -304,6 +312,9 @@ func handle_message(sid: int, msg) -> void:
 		return
 	if need == ST_AUTHED and (s.account == "" or s.player != null):
 		send_session(sid, {"t": Proto.S_ERROR, "code": "bad_state", "text": "Not available now."})
+		return
+	if need == ST_LOGGED and s.account == "":
+		send_session(sid, {"t": Proto.S_ERROR, "code": "bad_state", "text": "Not logged in."})
 		return
 	if need == ST_GAME and s.player == null:
 		send_session(sid, {"t": Proto.S_ERROR, "code": "bad_state", "text": "Not in game."})

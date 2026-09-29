@@ -452,3 +452,18 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - a reference of every command.
 - **Test copy:** in-game tests use a copy of Adm Leo on a throw-away test server, never the real
   save. See docs/GM.md.
+
+## D-051 — GM accounts are locked by an authorized computer + a phone code
+- **Unlock:**
+  - A GM account's password gives no power.
+  - Powers need a signature from an authorized computer (its RSA private key never leaves it
+    and is encrypted with the owner's passphrase) plus a one-time TOTP code from the owner's
+    phone.
+  - A new computer needs the phone code or the 12 recovery words.
+- **Where the secrets live:** only in the server's data folder (tools/gm_setup.gd).
+- **Layer 1:**
+  - reserved account and staff names;
+  - lockouts per account and address;
+  - an audit log of every GM action.
+- **Test servers:** throw-away test servers opt out with `--gm-insecure-test`.
+- See docs/SECURITY.md.

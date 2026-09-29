@@ -64,7 +64,7 @@ func start_server() -> void:
 	if data_dir == "":
 		data_dir = OS.get_user_data_dir() + "/it_data_%d" % Time.get_ticks_msec()
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--server",
-		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--iterations=2000", "--quiet"]
+		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--iterations=2000", "--quiet", "--gm-insecure-test"]
 	server_pid = OS.create_process(OS.get_executable_path(), args, false)
 
 func stop_server() -> void:
@@ -163,6 +163,8 @@ func run() -> void:
 	var gold0 := int(A.state.inv.get("gold", 0))
 	A.send({"t": Proto.C_SHOP_BUY, "npc": int(brom["id"]), "item": "health_potion", "count": 2})
 	check("09 buy supplies", await wait_until(func(): return item_count(A, "health_potion") == pots + 2, 5.0), "gold %d -> %d" % [gold0, int(A.state.inv.get("gold", 0))])
+	await admin(A, "/god off")        # the test measures real damage: no GM god mode
+	await admin(A, "/allspells off")
 	await admin(A, "/gold 2000")
 	await tp(A, "town", 42, 13)
 	var hilda := A.find_entity("n", "Hilda")

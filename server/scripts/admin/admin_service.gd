@@ -1,7 +1,8 @@
 class_name AdminService
 extends RefCounted
 ## Development/admin commands, typed in chat as "/command args".
-## Only available when server dev_mode is on AND the account is in admin_accounts.
+## Only for a character whose GM powers were unlocked (GmSecurity: authorized computer +
+## phone code, or a throw-away test server). Every command is written to the GM audit log.
 ## Arguments are parsed as plain data — never evaluated as code.
 
 var gs: GameServer
@@ -12,7 +13,7 @@ func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
 func handle(p: ServerPlayer, line: String) -> void:
-	if not (gs.cfg.dev_mode and p.is_admin):
+	if not p.is_admin:
 		gs.notice(p, "Unknown command.", "error")
 		gs.anticheat(p, "non-admin command attempt: %s" % line.substr(0, 40))
 		return
@@ -21,7 +22,8 @@ func handle(p: ServerPlayer, line: String) -> void:
 		return
 	var cmd := parts[0].to_lower()
 	var a := parts.slice(1)
-	gs.log.info("admin", "%s: %s" % [p.name, line])
+	var sess: GameServer.Session = gs.sessions.get(p.session_id)
+	gs.security.audit("%s/%s" % [p.account, p.name], sess.address if sess else "", line.left(120))
 	var out := _run(p, cmd, a)
 	if out != "":
 		gs.system_msg(p, out)

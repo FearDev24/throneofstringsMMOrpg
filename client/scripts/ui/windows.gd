@@ -5,7 +5,7 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, (292 if UiKit.text_boost == 0 else 388) + (22 if p_gc.state.is_admin else 0)), "menu")
+		super(p_gc, "Menu", Vector2(170, (292 if UiKit.text_boost == 0 else 388) + (22 if p_gc.state.gm_capable else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -23,7 +23,7 @@ class MenuWindow extends GameWindow:
 				["Help & Codex", func(): h.open_window("codex")],
 				["GM Panel", func(): h.open_window("admin")],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
-			if e[0] == "GM Panel" and not state().is_admin:
+			if e[0] == "GM Panel" and not state().gm_capable:
 				continue
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			body.add_child(b)

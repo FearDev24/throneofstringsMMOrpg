@@ -23,7 +23,7 @@ func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 		_err(s, "bad_account", "Account: 3-20 characters, letters, digits or _."); return
 	if pw.length() < 6 or pw.length() > 64:
 		_err(s, "bad_password", "Password must have 6 to 64 characters."); return
-	if gs.persistence.account_exists(acc):
+	if gs.persistence.account_exists(acc) or gs.security.reserved_account(acc):
 		_err(s, "account_taken", "Account already exists."); return
 	var doc := {"name": acc, "password": PasswordHasher.hash_password(pw, gs.cfg.password_iterations),
 		"created_at": gs.unix_time(), "characters": []}
@@ -39,8 +39,17 @@ func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 		_err(s, "bad_state", "Already in game."); return
 	var acc := Proto.get_str(m, "account", 32).strip_edges().to_lower()
 	var pw := Proto.get_str(m, "password", 128)
+	# Lockouts per account and per address (a new connection does not reset them).
+	var keys := ["acc:" + acc, "ip:" + s.address]
+	var wait := gs.security.locked_for(keys)
+	if wait > 0:
+		_err(s, "locked", "Too many failed logins. Try again in %d s." % wait)
+		return
 	var doc = gs.persistence.load_account(acc)
 	if doc == null or not PasswordHasher.verify(pw, doc.get("password", {})):
+		gs.security.login_failed(keys)
+		if gs.security.is_gm_account(acc):
+			gs.security.audit(acc, s.address, "failed login on a GM account")
 		s.login_failures += 1
 		gs.log.warn("auth", "failed login account=%s session=%d (%d)" % [acc, s.id, s.login_failures])
 		_err(s, "bad_login", "Invalid account or password.")
@@ -55,12 +64,18 @@ func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 	s.account = acc
 	s.account_doc = doc
 	s.login_failures = 0
+	gs.security.login_ok("acc:" + acc)
+	gs.security.reload()
+	s.gm_ok = gs.security.insecure_admin(acc)
+	if gs.security.is_gm_account(acc):
+		gs.security.audit(acc, s.address, "login (GM account, powers %s)" % ("on: test server" if s.gm_ok else "locked until unlock"))
 	gs.log.info("auth", "login account=%s session=%d" % [acc, s.id])
 	gs.send_session(s.id, {"t": Proto.S_LOGIN_OK, "account": acc, "characters": character_list(doc),
-		"vocations": _vocation_list(), "admin": is_admin_account(acc)})
+		"vocations": _vocation_list(), "admin": s.gm_ok, "gm": gs.security.is_gm_account(acc)})
 
+## GM powers come only from GmSecurity (device + phone unlock, or a test server).
 func is_admin_account(acc: String) -> bool:
-	return gs.cfg.dev_mode and gs.cfg.admin_accounts.has(acc)
+	return gs.security.insecure_admin(acc)
 
 func character_list(doc: Dictionary) -> Array:
 	var out: Array = []
@@ -91,7 +106,7 @@ func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
 	var chars: Array = s.account_doc.get("characters", [])
 	if chars.size() >= cdef.max_characters_per_account:
 		_err(s, "too_many", "Character limit reached."); return
-	if gs.persistence.character_exists(name):
+	if gs.persistence.character_exists(name) or gs.security.reserved_character(name):
 		_err(s, "name_taken", "That name is taken."); return
 	var rec := new_character_record(name, s.account, voc_id)
 	if not gs.persistence.save_character(name, rec):

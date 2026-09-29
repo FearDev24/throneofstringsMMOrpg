@@ -1,7 +1,8 @@
 # Game Master (GM) account
 
-Accounts listed in `admin_accounts` (`resources/data/server_config.json`: `admin`, `dev`) are game
-masters, and only on a server running in dev mode. The owner's character **Adm Leo** is on the
+GM accounts are protected by docs/SECURITY.md: the password alone gives nothing. Powers are
+unlocked in game with an authorized computer + the phone code (GM button). Throw-away test
+servers (`--gm-insecure-test`) keep the old behaviour for the accounts in `admin_accounts`. The owner's character **Adm Leo** is on the
 `admin` account. The model is the classic GM/God account: the character is unblocked for testing,
 and every power is checked on the server. A normal player's flags, even forged ones, do nothing.
 

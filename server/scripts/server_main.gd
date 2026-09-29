@@ -22,6 +22,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		if a.begins_with("--port="): o["port"] = int(a.get_slice("=", 1))
 		elif a.begins_with("--data-dir="): o["data_dir"] = a.get_slice("=", 1)
 		elif a == "--no-dev": o["dev_mode"] = false
+		elif a == "--gm-insecure-test": o["gm_insecure_test"] = true   # throw-away test servers only
 		elif a == "--no-backup": o["backup_on_start"] = false
 		elif a == "--quiet": o["quiet"] = true
 		elif a.begins_with("--iterations="): o["password_iterations"] = int(a.get_slice("=", 1))
