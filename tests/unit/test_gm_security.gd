@@ -65,6 +65,13 @@ func test_recovery_words_list_and_phrase() -> void:
 	var ph := RecoveryWords.generate()
 	assert_eq(RecoveryWords.normalize(ph.to_upper() + "  "), ph, "normalized")
 	assert_eq(RecoveryWords.normalize("bada bada"), "", "12 words needed")
+	assert_eq(RecoveryWords.normalize(ph.replace(" ", "")), ph, "typed all together")
+	var numbered := ""
+	var ws := ph.split(" ")
+	for i in ws.size():
+		numbered += "%d. %s
+" % [i + 1, ws[i]]
+	assert_eq(RecoveryWords.normalize(numbered), ph, "copied with the numbering")
 
 func test_reserved_accounts_and_staff_names_blocked() -> void:
 	var s := _session()
@@ -178,10 +185,16 @@ func test_pair_with_recovery_words_and_normal_accounts_cannot_pair() -> void:
 func test_keystore_encrypts_the_private_key() -> void:
 	GmKeyStore.path = "user://test_gm_device_%d.json" % Time.get_ticks_usec()   # never the real key file
 	var pub := GmKeyStore.create("minha frase secreta")
+	assert_false(GmKeyStore.exists(), "a new key waits as pending until the server accepts it")
+	GmKeyStore.set_device_id("abc123")
 	var raw := FileAccess.get_file_as_string(GmKeyStore.path)
 	assert_false(raw.contains("PRIVATE KEY"), "the private key is not stored in the clear")
 	var sig := GmKeyStore.sign("minha frase secreta", "hello")
 	assert_true(GmSecurity.verify_signature(pub, "hello", Marshalls.base64_to_raw(sig)), "signs with the right passphrase")
 	assert_eq(GmKeyStore.sign("frase errada", "hello"), "", "wrong passphrase: no signature")
+	# a second authorization that fails keeps the working key
+	GmKeyStore.create("outra frase qualquer")
+	GmKeyStore.discard_pending()
+	assert_ne(GmKeyStore.sign("minha frase secreta", "hello"), "", "the working key is untouched")
 	GmKeyStore.forget()
 	GmKeyStore.path = "user://gm_device.json"

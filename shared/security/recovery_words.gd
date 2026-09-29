@@ -33,9 +33,23 @@ static func generate() -> String:
 		out.append(w[((bytes[2 * i] << 8) | bytes[2 * i + 1]) % 2048])
 	return " ".join(out)
 
-## Lower case, single spaces; "" when it is not 12 words from the list.
+## Lower case, single spaces; "" when it is not 12 words from the list. Accepts the words with
+## or without spaces, commas, line breaks or the "1." numbering from the setup window: every
+## word has exactly 4 letters, so 48 letters in a row split back into the 12 words.
 static func normalize(phrase: String) -> String:
-	var parts := phrase.to_lower().strip_edges().split(" ", false)
+	var letters := ""
+	var spaced := ""
+	for ch in phrase.to_lower():
+		if ch >= "a" and ch <= "z":
+			letters += ch
+			spaced += ch
+		else:
+			spaced += " "
+	var parts := spaced.split(" ", false)
+	if parts.size() != COUNT and letters.length() == COUNT * 4:
+		parts = PackedStringArray()
+		for i in COUNT:
+			parts.append(letters.substr(i * 4, 4))
 	if parts.size() != COUNT:
 		return ""
 	var w := words()

@@ -14,6 +14,7 @@ var words_e: LineEdit
 var status: Label
 var _pending_pass := ""
 var _pending_code := ""
+var force_pair := false            # "Autorizar de novo": show the form, keep the current key until it succeeds
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "GM Security", Vector2(300, 250) if UiKit.text_boost == 0 else Vector2(430, 380), "admin")
@@ -30,14 +31,14 @@ func _field(ph: String, secret := false) -> LineEdit:
 
 func refresh() -> void:
 	UiKit.clear(body)
-	if GmKeyStore.exists() and str(GmKeyStore.info().get("device", "")) != "":
+	if not force_pair and GmKeyStore.exists() and str(GmKeyStore.info().get("device", "")) != "":
 		text("Desbloquear poderes de GM", 9, UiKit.C_ACCENT)
 		text("Este computador está autorizado. Digite a sua frase de proteção e o código de 6 dígitos do app autenticador do celular.", 7, UiKit.C_MUTED)
 		pass_e = _field("frase de proteção deste computador", true)
 		code_e = _field("código do celular (6 dígitos)")
 		row([UiKit.button("Desbloquear", _unlock, 110, 18)])
 		text("Perdeu o acesso? Autorize de novo com o celular ou com as 12 palavras.", 7, UiKit.C_MUTED)
-		row([UiKit.button("Autorizar de novo", func(): GmKeyStore.forget(); refresh(), 120, 16)])
+		row([UiKit.button("Autorizar de novo", func(): force_pair = true; refresh(), 120, 16)])
 	else:
 		text("Autorizar este computador como GM", 9, UiKit.C_ACCENT)
 		text("Cria uma chave só deste computador (protegida pela sua frase). Confirme com o código do celular OU com as 12 palavras de recuperação.", 7, UiKit.C_MUTED)
@@ -47,6 +48,9 @@ func refresh() -> void:
 		code_e = _field("código do celular (6 dígitos)")
 		words_e = _field("ou as 12 palavras de recuperação")
 		row([UiKit.button("Autorizar", _pair, 110, 18)])
+		text("O código do celular muda a cada 30 s: digite o que está na tela agora. As 12 palavras podem ir com ou sem espaço.", 7, UiKit.C_MUTED)
+		if force_pair:
+			row([UiKit.button("Voltar", func(): force_pair = false; refresh(), 60, 16)])
 	status = text("", 8, UiKit.C_MUTED)
 
 func _say(t: String, bad := false) -> void:
@@ -60,6 +64,10 @@ func _pair() -> void:
 		_say("A frase precisa ter 10+ caracteres e ser igual nas duas vezes.", true); return
 	if code_e.text.strip_edges() == "" and words_e.text.strip_edges() == "":
 		_say("Digite o código do celular ou as 12 palavras.", true); return
+	if words_e.text.strip_edges() != "" and RecoveryWords.normalize(words_e.text) == "":
+		_say("As 12 palavras não conferem com a lista (verifique a grafia).", true); return
+	if code_e.text.strip_edges() != "" and words_e.text.strip_edges() == "" and code_e.text.strip_edges().length() != 6:
+		_say("O código do celular tem 6 dígitos.", true); return
 	_say("Criando a chave deste computador...")
 	var pub := GmKeyStore.create(pw)
 	send({"t": Proto.C_GM_PAIR, "pub": pub, "name": name_e.text.strip_edges().left(40),
@@ -95,6 +103,7 @@ func _on_gm_msg(msg: Dictionary) -> void:
 	if bool(msg.get("ok", false)):
 		if msg.has("device"):
 			GmKeyStore.set_device_id(str(msg["device"]))
+			force_pair = false
 			_say("Computador autorizado! Agora desbloqueie com a frase e um código novo.")
 			refresh()
 			_say("Computador autorizado! Agora desbloqueie com a frase e um código novo.")
@@ -105,6 +114,5 @@ func _on_gm_msg(msg: Dictionary) -> void:
 			close()
 			hud.open_window("admin")
 	else:
-		if not GmKeyStore.info().get("device", ""):
-			GmKeyStore.forget()          # a failed pairing leaves no half-made key behind
+		GmKeyStore.discard_pending()     # a failed authorization leaves the working key as it was
 		_say(str(msg.get("text", "Não autorizado.")), true)

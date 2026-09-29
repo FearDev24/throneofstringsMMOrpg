@@ -17,7 +17,17 @@ static func info() -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return d if d is Dictionary else {}
 
-## Makes a new key pair and saves the private half encrypted. Returns the public PEM.
+## A new key pair waits here until the server accepts it, so a failed authorization never
+## touches the key that already works.
+static func pending_path() -> String:
+	return path + ".pending"
+
+static func discard_pending() -> void:
+	if FileAccess.file_exists(pending_path()):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(pending_path()))
+
+## Makes a new key pair and saves the private half encrypted (as pending until the server
+## accepts it: set_device_id). Returns the public PEM.
 static func create(passphrase: String) -> String:
 	var crypto := Crypto.new()
 	var key := crypto.generate_rsa(2048)
@@ -27,13 +37,17 @@ static func create(passphrase: String) -> String:
 	var ct := _aes(true, _derive(passphrase, salt), iv, _pad(pem.to_utf8_buffer()))
 	var d := {"v": 1, "device": "", "pub": key.save_to_string(true), "salt": Marshalls.raw_to_base64(salt),
 		"iv": Marshalls.raw_to_base64(iv), "key": Marshalls.raw_to_base64(ct), "iter": ITERATIONS}
-	_write(d)
+	_write(d, pending_path())
 	return str(d["pub"])
 
+## The server accepted the pending key: it becomes this computer's key.
 static func set_device_id(id: String) -> void:
-	var d := info()
+	var d = JSON.parse_string(FileAccess.get_file_as_string(pending_path())) if FileAccess.file_exists(pending_path()) else info()
+	if not d is Dictionary:
+		return
 	d["device"] = id
 	_write(d)
+	discard_pending()
 
 static func forget() -> void:
 	if exists():
@@ -79,8 +93,8 @@ static func _unpad(b: PackedByteArray) -> PackedByteArray:
 		return PackedByteArray()
 	return b.slice(0, b.size() - n)
 
-static func _write(d: Dictionary) -> void:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+static func _write(d: Dictionary, to := "") -> void:
+	var f := FileAccess.open(to if to != "" else path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
 		f.close()
