@@ -12,7 +12,7 @@ extends Node
 
 const DATA := "res://resources/data/audio.json"
 const BUSES := ["Music", "SFX", "Ambient", "UI"]
-const DEFAULT_VOLUME := {"Master": 0.8, "Music": 0.5, "SFX": 0.8, "Ambient": 0.6, "UI": 0.7}
+const DEFAULT_VOLUME := {"Master": 0.1, "Music": 0.1, "SFX": 0.1, "Ambient": 0.2, "UI": 0.3}   # the owner's chosen mix
 const PREFS_SECTION := "audio"
 const TS := 16
 ## Mobile budget: few simultaneous voices. When all are busy, the oldest world voice is

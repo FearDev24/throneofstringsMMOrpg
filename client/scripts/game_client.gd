@@ -28,7 +28,7 @@ var _auto_session := false        # dev --auto sessions never overwrite the play
 var _connect_deadline := 0
 var _hello_v := Proto.VERSION      # protocol version offered in hello (steps down on a v1 server)
 ## Own-character movement prediction (docs/PERFORMANCE.md): ui_prefs [net] predict, --no-predict.
-var predict_moves := true
+var predict_moves := false       # off: prediction made the own character drift (tile moves stay server-paced)
 
 const PREFS := "user://client_prefs.cfg"
 const UI_PREFS := "user://ui_prefs.cfg"
@@ -82,7 +82,7 @@ func _ready() -> void:
 		hud_pref = str(uc.get_value("ui", "hud", ""))
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
-		predict_moves = bool(uc.get_value("net", "predict", true))
+		predict_moves = bool(uc.get_value("net", "predict", false))
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
 	get_window().size_changed.connect(_on_window_resized)
@@ -159,6 +159,16 @@ func _schedule_shots(spec: String) -> void:
 			img.save_png(path)
 			print("screenshot saved: ", path))
 
+## Dev: "!trace <sec>" prints the own character's drawn position every frame (movement checks).
+var _trace_until := 0
+
+func _trace_step() -> void:
+	if _trace_until == 0 or Time.get_ticks_msec() > _trace_until or world == null:
+		return
+	var v = world.views.get(state.player_id)
+	if v:
+		print("TRACE %d %.1f %.1f %s" % [Time.get_ticks_msec(), v.position.x, v.position.y, v.tile])
+
 ## Dev: --say="text@sec|text@sec" sends chat lines (admin commands, spell words);
 ## "!<window>" toggles a HUD window (e.g. !spellbook); "!target" targets the nearest monster;
 ## "!tile x,y" taps a map tile (walk there, or talk to / attack / open what stands on it);
@@ -183,7 +193,9 @@ func _schedule_says(spec: String) -> void:
 				_dev_mouse(Vector2(float(q0[0]), float(q0[1])), true)
 				_dev_mouse(Vector2(float(q0[0]), float(q0[1])), false)
 				return
-			if line == "!target":
+			if line.begins_with("!trace "):
+				_trace_until = Time.get_ticks_msec() + int(float(line.substr(7)) * 1000.0)
+			elif line == "!target":
 				hud.target_next()
 			elif line == "!dumpdock":
 				print("DOCK scroll=", hud.dock_scroll.position, hud.dock_scroll.size, " dock=", hud.dock.size, " vs=", hud.get_viewport_rect().size)
@@ -525,6 +537,7 @@ func _save_prefs() -> void:
 
 func _process(delta: float) -> void:
 	net.poll()
+	_trace_step()
 	# PC layout: follow the real window size every frame (fullscreen / maximize transitions
 	# report their final size late), so the layout always fills the window unstretched.
 	var ws := get_window().size
