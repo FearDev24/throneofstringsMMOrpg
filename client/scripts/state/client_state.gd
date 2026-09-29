@@ -113,7 +113,7 @@ func apply(msg: Dictionary) -> void:
 			if me.has("admin"):
 				is_admin = bool(me["admin"])
 			changed.emit("self")
-		Proto.S_GM_CHALLENGE, Proto.S_GM_RESULT:
+		Proto.S_GM_CHALLENGE, Proto.S_GM_RESULT, Proto.S_GM_OWNER:
 			gm_msg.emit(msg)
 		Proto.S_INV:
 			inv = msg

@@ -60,6 +60,9 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	if s.gm_ok:        # GM powers unlocked on this connection (docs/SECURITY.md)
 		p.gm = GmSecurity.default_powers()
 		p.is_admin = true
+		p.gm["owner"] = s.account == gs.security.owner()
+	elif gs.security.apply_grant(p):       # time-limited GM given by the owner
+		gs.security.audit(p.account, s.address, "login with granted GM: %s" % p.name)
 	p.online_since_ms = gs.now_ms
 	p.last_saved_at = gs.now_ms
 	gs.skills.ensure_skills(p)

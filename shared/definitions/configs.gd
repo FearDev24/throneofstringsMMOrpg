@@ -102,7 +102,7 @@ class ServerConfig:
 	var tick_ms := 50
 	var data_dir := "user://server_data"
 	var dev_mode := true
-	## GM accounts live in <data_dir>/security/gm.json (tools/gm_setup.gd), never here.
+	## GM accounts live in <data_dir>/security/gm.json (owner tab of the GM panel), never here.
 	## admin_accounts only counts on throw-away test servers started with --gm-insecure-test.
 	var admin_accounts := []
 	var gm_insecure_test := false

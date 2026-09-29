@@ -60,8 +60,16 @@ var map_sel := ""
 var create_kind := "item"
 var filter := ""
 
+## Owner tab state (the new phone key and words are shown once, then forgotten)
+var grant_list: Array = []
+var device_list: Array = []
+var owner_note := ""
+var shown_secret := ""
+var shown_words := ""
+
 func _init(p_gc: Node) -> void:
 	super(p_gc, "GM Panel", Vector2(330, 300) if UiKit.text_boost == 0 else Vector2(460, 440), "admin")
+	state().gm_msg.connect(_on_gm_msg)
 	map_sel = str(state().me.get("map", "town"))
 	refresh()
 
@@ -77,9 +85,16 @@ func refresh() -> void:
 	var bar := HFlowContainer.new()
 	bar.add_theme_constant_override("h_separation", 2)
 	bar.custom_minimum_size.x = custom_minimum_size.x - 20
-	for t in TABS:
+	var tabs: Array = TABS.duplicate()
+	if state().gm_on("owner"):
+		tabs.append(["owner", "Dono"])
+	for t in tabs:
 		var id: String = t[0]
-		var b := UiKit.button(t[1], func(): tab = id; filter = ""; refresh(), 0, 15)
+		var b := UiKit.button(t[1], func():
+			tab = id; filter = ""
+			if id == "owner":
+				send({"t": Proto.C_GM_OWNER, "op": "list"})
+			refresh(), 0, 15)
 		if id == tab:
 			b.add_theme_color_override("font_color", UiKit.C_ACCENT)
 		bar.add_child(b)
@@ -92,6 +107,7 @@ func refresh() -> void:
 		"teleport": _teleport()
 		"create": _create()
 		"commands": _commands()
+		"owner": _owner()
 
 func _powers() -> void:
 	var me := state().me
@@ -252,3 +268,91 @@ func _commands() -> void:
 		row([nl, b])
 		var d := text("    " + str(c[1]), 7, UiKit.C_TEXT)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+# ---- owner (only the owner's unlocked session; the server checks every request) -----------
+func _on_gm_msg(msg: Dictionary) -> void:
+	if str(msg.get("t", "")) != Proto.S_GM_OWNER or not is_inside_tree():
+		return
+	grant_list = msg.get("grants", grant_list)
+	device_list = msg.get("devices", device_list)
+	owner_note = str(msg.get("text", ""))
+	if msg.has("new_secret"):
+		shown_secret = str(msg["new_secret"])
+		shown_words = str(msg["new_words"])
+	if tab == "owner":
+		refresh()
+
+func _owner() -> void:
+	if shown_secret != "":
+		text("NOVA CHAVE DO CELULAR E NOVAS 12 PALAVRAS (mostradas só agora):", 8, UiKit.C_BAD)
+		text("1) No autenticador, apague a entrada antiga e adicione esta chave (baseada no tempo):", 7, UiKit.C_MUTED)
+		var groups: PackedStringArray = []
+		for i in range(0, shown_secret.length(), 4):
+			groups.append(shown_secret.substr(i, 4))
+		text(" ".join(groups), 9, UiKit.C_ACCENT)
+		text("2) Escreva as 12 palavras no papel:", 7, UiKit.C_MUTED)
+		var ws := shown_words.split(" ")
+		var line := ""
+		for i in ws.size():
+			line += "%d. %s   " % [i + 1, ws[i]]
+			if i % 4 == 3:
+				text(line, 8, UiKit.C_TEXT)
+				line = ""
+		row([UiKit.button("Já anotei tudo (apagar da tela)", func():
+			shown_secret = ""; shown_words = ""; refresh(), 220, 18)])
+		return
+	text("Só a sua conta vê esta aba. Tudo aqui pede um código NOVO do seu celular.", 7, UiKit.C_MUTED)
+	text("Dar GM a um personagem", 9, UiKit.C_ACCENT)
+	var name_e := LineEdit.new()
+	name_e.placeholder_text = "nome do personagem"
+	name_e.custom_minimum_size = Vector2(200, 16)
+	body.add_child(name_e)
+	var code_e := LineEdit.new()
+	code_e.placeholder_text = "código do celular (6 dígitos)"
+	code_e.custom_minimum_size = Vector2(200, 16)
+	body.add_child(code_e)
+	var durs: Array = [UiKit.label("Por:", 8)]
+	for d in [[60, "1 hora"], [360, "6 horas"], [1440, "1 dia"], [10080, "7 dias"], [43200, "30 dias"]]:
+		var mins: int = d[0]
+		durs.append(UiKit.button(d[1], func():
+			send({"t": Proto.C_GM_OWNER, "op": "grant", "name": name_e.text.strip_edges(), "minutes": mins, "totp": code_e.text.strip_edges()}), 0, 16))
+	row(durs)
+	if owner_note != "":
+		text(owner_note, 8, UiKit.C_GOOD)
+	text("GMs ativos", 9, UiKit.C_ACCENT)
+	if grant_list.is_empty():
+		text("Nenhum.", 7, UiKit.C_MUTED)
+	for g in grant_list:
+		var left := int(g.get("left", 0))
+		var gname := str(g.get("name", ""))
+		var lbl := UiKit.label("%s  (conta %s) — falta %s" % [gname, str(g.get("account", "")), _left(left)], 8)
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row([lbl, UiKit.button("Revogar", func(): send({"t": Proto.C_GM_OWNER, "op": "revoke", "name": gname}), 60, 15)])
+	text("Seus computadores autorizados", 9, UiKit.C_ACCENT)
+	var mine := str(GmKeyStore.info().get("device", ""))
+	for dv in device_list:
+		var did := str(dv.get("id", ""))
+		var dl := UiKit.label("%s%s" % [str(dv.get("name", "")), "  (este)" if did == mine else ""], 8)
+		dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row([dl, UiKit.button("Remover", func(): send({"t": Proto.C_GM_OWNER, "op": "revoke_device", "id": did}), 60, 15)])
+	text("Trocar a chave do celular e as 12 palavras", 9, UiKit.C_ACCENT)
+	text("Use se perder o celular ou desconfiar de algo. Pede o código atual OU as 12 palavras.", 7, UiKit.C_MUTED)
+	var rc := LineEdit.new()
+	rc.placeholder_text = "código atual do celular"
+	rc.custom_minimum_size = Vector2(200, 16)
+	body.add_child(rc)
+	var rw := LineEdit.new()
+	rw.placeholder_text = "ou as 12 palavras"
+	rw.secret = true
+	rw.custom_minimum_size = Vector2(200, 16)
+	body.add_child(rw)
+	row([UiKit.button("Gerar nova chave e novas palavras", func():
+		send({"t": Proto.C_GM_OWNER, "op": "rotate", "totp": rc.text.strip_edges(), "words": rw.text.strip_edges()})
+		rw.text = "", 230, 16)])
+
+static func _left(sec: int) -> String:
+	if sec >= 86400:
+		return "%d d %d h" % [sec / 86400, (sec % 86400) / 3600]
+	if sec >= 3600:
+		return "%d h %d min" % [sec / 3600, (sec % 3600) / 60]
+	return "%d min" % maxi(1, sec / 60)

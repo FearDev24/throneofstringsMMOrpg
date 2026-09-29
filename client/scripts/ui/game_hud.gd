@@ -674,6 +674,10 @@ func _on_state_changed(what: String) -> void:
 	match what:
 		"self":
 			_refresh_spells()
+			# a character the owner made GM for a while sees its GM button without the secret command
+			if gm_btn and not gm_btn.visible and state.is_admin and state.gm_on("granted_until"):
+				gm_btn.visible = true
+				_layout()
 			var cds: Dictionary = state.me.get("cooldowns", {})
 			var now := Time.get_ticks_msec()
 			_cd_end.clear()

@@ -460,10 +460,22 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
     and is encrypted with the owner's passphrase) plus a one-time TOTP code from the owner's
     phone.
   - A new computer needs the phone code or the 12 recovery words.
-- **Where the secrets live:** only in the server's data folder (tools/gm_setup.gd).
+- **Where the secrets live:** only in the server's data folder (managed in the GM panel's owner tab).
 - **Layer 1:**
   - reserved account and staff names;
   - lockouts per account and address;
   - an audit log of every GM action.
 - **Test servers:** throw-away test servers opt out with `--gm-insecure-test`.
+- See docs/SECURITY.md.
+
+## D-052 — The owner manages GM in game; no setup program
+- **Removed:** the setup program and its shortcut.
+- **The owner account's secrets:** the phone secret and the 12 words are the owner account's
+  alone.
+- **The owner tab** (only the owner's unlocked session, fresh phone code):
+  - time-limited GM for a character (1 h to 30 days);
+  - revoke;
+  - authorized computers;
+  - replacing the phone key and the words.
+- **Granted GMs:** never see or use the owner tab, and their powers end on their own.
 - See docs/SECURITY.md.

@@ -8,8 +8,11 @@ extends RefCounted
 ##       keeps only public keys), and
 ##   (b) the 6-digit code of the owner's phone authenticator app (TOTP).
 ##   Authorizing a new computer needs the phone code or the 12-word recovery phrase.
-## The GM list, the TOTP secret, the phrase hash and the device keys live in the server's data
-## folder (security/gm.json), written by tools/gm_setup.gd, never in the repository.
+## The phone secret and the 12 words belong to the OWNER account (doc.owner) and to no one
+## else. The owner manages everything in game, in the GM panel's owner tab: time-limited GM for
+## a character, revoking it, and new phone secret + words. Every owner action needs the owner's
+## unlocked session (authorized computer + phone code) and a FRESH phone code (or the 12 words).
+## All of it lives in the server's data folder (security/gm.json), never in the repository.
 
 var gs: GameServer
 var doc := {"accounts": {}}
@@ -178,7 +181,7 @@ func _check_words(acc: String, phrase: String) -> bool:
 
 ## Step 1 of an unlock: a fresh random value for the authorized computer to sign.
 func handle_challenge(s: GameServer.Session, _m: Dictionary) -> void:
-	reload()                     # tools/gm_setup.gd may have changed it while the server runs
+	reload()                     # another session may have changed it
 	if not doc["accounts"].has(s.account):
 		_result(s, false, "Not authorized."); return
 	var nonce := Crypto.new().generate_random_bytes(32).hex_encode()
@@ -241,7 +244,7 @@ func handle_pair(s: GameServer.Session, m: Dictionary) -> void:
 	var e := _entry(acc)
 	var devices: Array = e.get("devices", [])
 	if devices.size() >= 5:
-		_result(s, false, "Device limit reached (5). Revoke one with tools/gm_setup."); return
+		_result(s, false, "Device limit reached (5). Remove one in the GM panel's owner tab."); return
 	var id := Crypto.new().generate_random_bytes(6).hex_encode()
 	devices.append({"id": id, "name": Proto.get_str(m, "name", 40).strip_edges().left(40), "pub": pub,
 		"added_at": gs.unix_time(), "last_used": 0})
@@ -270,5 +273,142 @@ func grant(p: ServerPlayer) -> void:
 	p.is_admin = true
 	if p.gm.is_empty():
 		p.gm = default_powers()
+	p.gm["owner"] = p.account == owner()
 	p.dirty_self = true
 	gs.world.mark_dirty(p)
+
+# ---- owner: time-limited GM for other characters -------------------------------------------
+const GRANT_MINUTES := [60, 360, 1440, 10080, 43200]    # 1 h, 6 h, 1 day, 7 days, 30 days
+
+func grants() -> Dictionary:
+	if not doc.get("grants") is Dictionary:
+		doc["grants"] = {}
+	return doc["grants"]
+
+## The unexpired grant of a character ({} when none).
+func active_grant(char_name: String) -> Dictionary:
+	var g: Dictionary = grants().get(char_name.to_lower(), {})
+	return g if not g.is_empty() and int(g.get("until", 0)) > gs.unix_time() else {}
+
+## Powers of a character granted GM by the owner: the usual powers, never the owner's tab.
+func apply_grant(p: ServerPlayer) -> bool:
+	var g := active_grant(p.name)
+	if g.is_empty() or str(g.get("account", "")) != p.account:
+		return false
+	p.is_admin = true
+	p.gm = default_powers()
+	p.gm["granted_until"] = int(g["until"])
+	p.dirty_self = true
+	return true
+
+func _is_owner_session(s: GameServer.Session) -> bool:
+	return s.gm_ok and owner() != "" and s.account == owner()
+
+## Owner requests: {op: list | grant {name, minutes, totp} | revoke {name} | rotate {totp | words}}.
+func handle_owner(s: GameServer.Session, m: Dictionary) -> void:
+	reload()
+	if not _is_owner_session(s):
+		audit(s.account, s.address, "owner request REFUSED (not the owner's unlocked session)")
+		gs.send_session(s.id, {"t": Proto.S_GM_OWNER, "ok": false, "text": "Not authorized."})
+		return
+	var op := Proto.get_str(m, "op", 16)
+	match op:
+		"grant":
+			var name := Proto.get_str(m, "name", 32).strip_edges()
+			var minutes := Proto.get_int(m, "minutes")
+			var rec = gs.persistence.load_character(name)
+			if not GRANT_MINUTES.has(minutes):
+				_owner_reply(s, false, "Choose a duration."); return
+			if not rec is Dictionary:
+				_owner_reply(s, false, "Character '%s' not found." % name); return
+			if str(rec.get("account", "")) == owner():
+				_owner_reply(s, false, "Your own characters are already GM."); return
+			if not _check_totp(s.account, Proto.get_str(m, "totp", 12)):
+				audit(s.account, s.address, "grant FAILED (%s): %s" % [name, last_totp_note])
+				_owner_reply(s, false, "Phone code not accepted: " + last_totp_note); return
+			var until := gs.unix_time() + minutes * 60
+			grants()[str(rec["name"]).to_lower()] = {"name": str(rec["name"]), "account": str(rec.get("account", "")),
+				"until": until, "at": gs.unix_time(), "by": s.account}
+			save()
+			audit(s.account, s.address, "GM granted to %s (%s) for %d min" % [rec["name"], rec.get("account", ""), minutes])
+			var online := gs.world.find_player_by_name(str(rec["name"]))
+			if online and apply_grant(online):
+				gs.world.mark_dirty(online)
+				gs.notice(online, "You are a game master until %s." % Time.get_datetime_string_from_unix_time(until).replace("T", " "), "info")
+			_owner_reply(s, true, "%s is GM for %s." % [rec["name"], _dur(minutes)])
+		"revoke":
+			var name2 := Proto.get_str(m, "name", 32).strip_edges().to_lower()
+			if grants().erase(name2):
+				save()
+				audit(s.account, s.address, "GM revoked from %s" % name2)
+				var on2 := gs.world.find_player_by_name(name2)
+				if on2 and on2.account != owner():
+					_drop_powers(on2, "Your game master powers were removed.")
+			_owner_reply(s, true, "Revoked.")
+		"rotate":
+			var ok := _check_totp(s.account, Proto.get_str(m, "totp", 12)) or _check_words(s.account, Proto.get_str(m, "words", 400))
+			if not ok:
+				audit(s.account, s.address, "rotate FAILED")
+				_owner_reply(s, false, "Give your current phone code or your 12 words."); return
+			var e := _entry(owner())
+			var secret := Totp.new_secret()
+			var words := RecoveryWords.generate()
+			e["totp"] = secret
+			e["recovery"] = PasswordHasher.hash_password(words, 20000)
+			e["rotated_at"] = gs.unix_time()
+			_last_step.erase("owner")
+			save()
+			audit(s.account, s.address, "owner phone secret and recovery words REPLACED")
+			# shown once, only to this session; never logged or stored in clear
+			gs.send_session(s.id, {"t": Proto.S_GM_OWNER, "ok": true, "text": "New phone key and words.",
+				"new_secret": secret, "new_words": words, "grants": _grant_list()})
+		"revoke_device":
+			var did := Proto.get_str(m, "id", 32)
+			var e2 := _entry(owner())
+			var keep: Array = []
+			for dv in e2.get("devices", []):
+				if str(dv.get("id", "")) != did:
+					keep.append(dv)
+			e2["devices"] = keep
+			save()
+			audit(s.account, s.address, "owner removed computer %s" % did)
+			_owner_reply(s, true, "Computer removed.")
+		_:
+			_owner_reply(s, true, "")
+
+func _owner_reply(s: GameServer.Session, ok: bool, text: String) -> void:
+	var devs: Array = []
+	for dv in _entry(owner()).get("devices", []):
+		devs.append({"id": dv.get("id", ""), "name": dv.get("name", ""), "last_used": int(dv.get("last_used", 0))})
+	gs.send_session(s.id, {"t": Proto.S_GM_OWNER, "ok": ok, "text": text, "grants": _grant_list(), "devices": devs, "now": gs.unix_time()})
+
+func _grant_list() -> Array:
+	var out: Array = []
+	var now := gs.unix_time()
+	for k in grants():
+		var g: Dictionary = grants()[k]
+		if int(g.get("until", 0)) > now:
+			out.append({"name": g.get("name", k), "account": g.get("account", ""), "left": int(g["until"]) - now})
+	return out
+
+static func _dur(minutes: int) -> String:
+	return {60: "1 hour", 360: "6 hours", 1440: "1 day", 10080: "7 days", 43200: "30 days"}.get(minutes, "%d min" % minutes)
+
+func _drop_powers(p: ServerPlayer, why: String) -> void:
+	p.is_admin = false
+	p.gm = {}
+	p.dirty_self = true
+	gs.world.mark_dirty(p)
+	gs.notice(p, why, "info")
+
+## Grants run out on their own: checked every few seconds.
+var _next_grant_check := 0
+func tick() -> void:
+	if gs.now_ms < _next_grant_check:
+		return
+	_next_grant_check = gs.now_ms + 5000
+	var now := gs.unix_time()
+	for p in gs.world.players.values():
+		if p.is_admin and p.gm.has("granted_until") and int(p.gm["granted_until"]) <= now:
+			_drop_powers(p, "Your game master time is over.")
+			audit(p.account, "", "GM time over for %s" % p.name)

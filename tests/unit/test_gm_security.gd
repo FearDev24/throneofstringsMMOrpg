@@ -21,7 +21,7 @@ func _last(s: int, t: String):
 		if m["t"] == t: out = m
 	return out
 
-## A GM account with a phone secret and recovery words, as tools/gm_setup.gd makes it.
+## A GM account with a phone secret and recovery words, as the owner setupgd makes it.
 func _make_gm(acc := "boss", pw := "bosspass1") -> Dictionary:
 	var s := _session()
 	tw.gs.handle_message(s, {"t": Proto.C_REGISTER, "account": acc, "password": pw})
@@ -227,3 +227,73 @@ func test_wrong_clock_is_reported_in_the_audit() -> void:
 	tw.gs.handle_message(s, {"t": Proto.C_GM_PAIR, "pub": key.save_to_string(true), "name": "pc", "totp": _code(g["secret"], 6)})
 	assert_false(bool(_last(s, Proto.S_GM_RESULT)["ok"]))
 	assert_true(tw.gs.security.audit_lines.any(func(l): return str(l).contains("clock is off")), "the audit says the phone clock is off")
+
+## The owner, unlocked (authorized computer + phone code), in game.
+func _owner_session(g: Dictionary) -> int:
+	var s := _login(g["acc"], g["pw"])
+	_enter(s)
+	var key := Crypto.new().generate_rsa(2048)
+	tw.gs.handle_message(s, {"t": Proto.C_GM_PAIR, "pub": key.save_to_string(true), "name": "pc", "totp": _code(g["secret"])})
+	var dev := str(_last(s, Proto.S_GM_RESULT)["device"])
+	tw.gs.unix_offset += 30
+	tw.gs.handle_message(s, {"t": Proto.C_GM_CHALLENGE})
+	var n := str(_last(s, Proto.S_GM_CHALLENGE)["nonce"])
+	tw.gs.handle_message(s, {"t": Proto.C_GM_UNLOCK, "device": dev, "sig": _sign(key, g["acc"], n), "totp": _code(g["secret"])})
+	tw.gs.unix_offset += 30
+	return s
+
+func _player(acc: String, char_name: String) -> Array:
+	var s0 := _session()
+	tw.gs.handle_message(s0, {"t": Proto.C_REGISTER, "account": acc, "password": "pass12345"})
+	var s := _login(acc, "pass12345")
+	return [s, _enter(s, char_name)]
+
+func test_owner_grants_time_limited_gm_by_character_name() -> void:
+	var g := _make_gm()
+	var os := _owner_session(g)
+	assert_true(tw.gs.sessions[os].player.gm_on("owner"), "the owner's powers carry the owner flag")
+	var pl := _player("friend", "Friend Guy")
+	var p: ServerPlayer = pl[1]
+	# a wrong code is refused
+	tw.gs.handle_message(os, {"t": Proto.C_GM_OWNER, "op": "grant", "name": "Friend Guy", "minutes": 60, "totp": "000000"})
+	assert_false(bool(_last(os, Proto.S_GM_OWNER)["ok"]))
+	assert_false(p.is_admin)
+	tw.gs.handle_message(os, {"t": Proto.C_GM_OWNER, "op": "grant", "name": "Friend Guy", "minutes": 60, "totp": _code(g["secret"])})
+	assert_true(bool(_last(os, Proto.S_GM_OWNER)["ok"]), "granted with a fresh code")
+	assert_true(p.is_admin, "the online character is GM at once")
+	assert_false(p.gm_on("owner"), "but never the owner")
+	# the granted GM cannot grant anyone
+	tw.gs.handle_message(pl[0], {"t": Proto.C_GM_OWNER, "op": "grant", "name": "Friend Guy", "minutes": 43200, "totp": _code(g["secret"])})
+	assert_false(bool(_last(pl[0], Proto.S_GM_OWNER)["ok"]), "only the owner's session can grant")
+	# time runs out
+	tw.gs.unix_offset += 3601
+	tw.advance(6000)
+	assert_false(p.is_admin, "powers end when the time is over")
+
+func test_owner_revokes_and_normal_accounts_cannot_use_the_owner_tab() -> void:
+	var g := _make_gm()
+	var os := _owner_session(g)
+	var pl := _player("friend2", "Other Guy")
+	tw.gs.handle_message(os, {"t": Proto.C_GM_OWNER, "op": "grant", "name": "Other Guy", "minutes": 1440, "totp": _code(g["secret"])})
+	assert_true(pl[1].is_admin)
+	tw.gs.handle_message(os, {"t": Proto.C_GM_OWNER, "op": "revoke", "name": "Other Guy"})
+	assert_false(pl[1].is_admin, "revoked at once")
+	var pl2 := _player("sneaky2", "Sneaky Guy")
+	tw.gs.handle_message(pl2[0], {"t": Proto.C_GM_OWNER, "op": "list"})
+	assert_false(bool(_last(pl2[0], Proto.S_GM_OWNER)["ok"]), "a normal account gets nothing")
+	# the owner account logged in but NOT unlocked cannot use it either
+	var s3 := _login(g["acc"], g["pw"])
+	tw.gs.handle_message(s3, {"t": Proto.C_GM_OWNER, "op": "list"})
+	assert_false(bool(_last(s3, Proto.S_GM_OWNER)["ok"]), "the owner's password alone gives no owner tab")
+
+func test_owner_rotates_phone_key_and_words() -> void:
+	var g := _make_gm()
+	var os := _owner_session(g)
+	tw.gs.handle_message(os, {"t": Proto.C_GM_OWNER, "op": "rotate", "totp": "111111"})
+	assert_false(bool(_last(os, Proto.S_GM_OWNER)["ok"]), "needs the current code or words")
+	tw.gs.handle_message(os, {"t": Proto.C_GM_OWNER, "op": "rotate", "words": str(g["words"])})
+	var r = _last(os, Proto.S_GM_OWNER)
+	assert_true(bool(r["ok"]) and str(r.get("new_secret", "")) != "", "new key shown once")
+	assert_ne(str(r["new_secret"]), str(g["secret"]))
+	assert_eq(str(r["new_words"]).split(" ").size(), 12)
+	assert_false(tw.gs.security.audit_lines.any(func(l): return str(l).contains(str(r["new_secret"]))), "the new key is never logged")

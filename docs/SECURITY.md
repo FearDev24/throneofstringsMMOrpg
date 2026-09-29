@@ -43,20 +43,27 @@ things only the owner has**:
   repository.
 
 ### One owner
-- **One-time secrets:** there is ONE owner (the `admin` account). Their phone secret and 12
-  recovery words are made once, by `tools/gm_setup --init`. Running it again refuses while an
-  owner exists, so no program can mint GM secrets or accounts.
-- **Every GM change needs the owner:** `--rotate` (new secrets), `--grant=<account>` (a new
-  GM) and `--revoke-gm` ask for the owner's current phone code or 12 words, typed in the setup
-  window.
-- **Other GMs:**
-  - They authorize their computer and unlock with the **owner's** phone code, so the owner
-    approves every session.
-  - The 12 words work only for the owner's own account.
-- **Wrong codes:** when a code fails only because the phone's clock is off, the audit log says
-  so (the code itself is never logged).
-- **The limit:** whoever controls the server machine (its files) controls everything. Protect
-  that machine: a Windows password, no shared use, and later a dedicated server.
+- **The owner's secrets:** the phone secret and the 12 recovery words belong to the OWNER account
+  (`admin`, the owner's Adm Leo) and to no one else. They were made once. **No setup program
+  exists on the computer any more.** Nothing can mint GM accounts or secrets.
+- **The owner tab** of the GM panel is shown and accepted only for the owner's unlocked session
+  (authorized computer + phone code; the server checks every request). There the owner can:
+  - **give GM to a character by name**, for 1 hour, 6 hours, 1 day, 7 days or 30 days, with a
+    FRESH phone code;
+  - see the active GMs and the time left, and revoke them at once;
+  - see and remove the authorized computers;
+  - **replace the phone key and the 12 words**, with the current code OR the words. The new ones
+    are shown once, on screen only. They are never logged or stored in clear.
+- **Granted GMs:**
+  - They get the usual powers until the time ends, and see their GM button without the secret
+    command.
+  - They never see or use the owner tab, and cannot grant anyone.
+  - Their powers end on their own, checked every 5 seconds.
+- **Audit:** every grant, revoke, rotation and refused request goes to the audit log.
+- **Wrong codes:** when a code fails only because the phone's clock is off, the audit says so.
+- **The limit:** whoever controls the server machine (its files) controls everything. Protect it
+  with a Windows password, no shared use, and later a dedicated server. A new server gets the
+  owner by copying `security/gm.json` from the old one.
 
 ### Hidden GM button
 - The GM button and the Menu entry are hidden for everyone, even the GM account, until the owner
@@ -67,25 +74,10 @@ things only the owner has**:
   saved as a hash on that computer.
 - It only keeps GM things out of players' sight. The protection is still the unlock above.
 
-### Owner's setup (once)
-1. On the server machine, run `tools\gm_setup.ps1`, or the desktop shortcut
-   "Throne of Strings - Configurar GM".
-   - It shows the phone key and the 12 words **once**.
-   - In the authenticator app, choose "Enter a setup key" and type the key.
-   - Write the 12 words on paper and keep them offline.
-2. In the game: log in as Adm Leo → **GM** → "Autorizar este computador":
-   - give it a name and a passphrase (10+ characters);
-   - enter the phone code.
-3. After that, every session: **GM** → passphrase + phone code → powers unlocked.
-
-### Managing computers
-Use `tools\gm_setup.ps1` with one of these:
-- `-Action list`: see the authorized computers.
-- `-Action revoke -Id <id>`: remove one.
-- `-Action revoke-all`: remove all of them.
-- `-Action init`: new phone secret and new words, for example if the phone is lost.
-
-The server re-reads the file on every GM request, so there is no restart.
+### Everyday use
+1. Type the secret command in chat. The GM button appears.
+2. GM → passphrase + phone code → Desbloquear.
+3. GM panel → **Dono** tab for the owner tools.
 
 ### Tests (Claude)
 - Automated tests and in-game checks run on **throw-away** servers started with
