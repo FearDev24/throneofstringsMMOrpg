@@ -1,0 +1,35 @@
+{
+  "id": "scarab_shield",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'shield_scarab_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_cyan",
+    "H": "db_teal",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "....ZYYYYYYZ....",
+      "...ZGGGHGGGHZ...",
+      "...YGSGGHGGHZ...",
+      "...YGGGGHGGHZ...",
+      "...YGGGGHGGHZ...",
+      "...ZGGYZHZYHZ...",
+      "....ZGGGHGGHZ...",
+      "....ZHGGHGHHZ...",
+      ".....ZHGHGHZ....",
+      "......ZHHHZ.....",
+      ".......ZZZ......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

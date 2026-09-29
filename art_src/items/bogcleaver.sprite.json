@@ -1,0 +1,38 @@
+{
+  "id": "bogcleaver",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'cleaver' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_moss",
+    "Z": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "......AAAAA.....",
+      ".....ABBBBBA....",
+      ".....ABBBBBC....",
+      ".....ABBBBWC....",
+      "......CCCWEC....",
+      ".........WEF....",
+      "........WEF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...ZZF..........",
+      "...ZY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -85,6 +85,8 @@ Item icons come from `tools/art/item_art.py`. Brom buys all of them.
 | wyrm_scale | rare | Hoarfrost Wyrm |
 | mire_pearl | epic | Mire Matriarch |
 
+Creatures and bosses also drop the regional gear (rare to legendary), listed in docs/ITEMS.md.
+
 ## Adding a creature
 1. Draw it in `tools/art/monster_art.py` (a function per pose, `sprite(...)`, plus `corpse(...)`).
    Preview it with `python tools/art/monster_art.py <id> corpse_<id> --preview out.png`.

@@ -1,0 +1,41 @@
+{
+  "id": "ossuary_cleaver",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'cleaver_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "B": "db_slate",
+    "C": "db_charcoal",
+    "W": "db_white",
+    "E": "db_ice",
+    "F": "db_steel",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_pink",
+    "H": "db_purple",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "......SAAAA.....",
+      ".....ABBBBBA....",
+      ".....ABGBGBC....",
+      ".....ABBHBBC....",
+      ".....ABBBBWC....",
+      "......CCZYEC....",
+      ".........WEF....",
+      "........ZYF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....ZYF........",
+      "....WEF.........",
+      "...GZF..........",
+      "...HY...........",
+      "................"
+    ]
+  ]
+}

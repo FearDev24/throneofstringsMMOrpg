@@ -1,0 +1,37 @@
+{
+  "id": "rimefrost_wand",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'wand' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber",
+    "Y": "db_white",
+    "Z": "db_steel",
+    "G": "db_ice",
+    "H": "db_sky"
+  },
+  "frames": [
+    [
+      "................",
+      "...........G....",
+      "..........GHG...",
+      ".........GHHHG..",
+      "..........HHG...",
+      ".........ZYH....",
+      "........ZYZ.....",
+      ".......WEZ......",
+      "......WEF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...WEF..........",
+      "...EF...........",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

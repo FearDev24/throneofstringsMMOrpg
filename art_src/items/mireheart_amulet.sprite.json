@@ -1,0 +1,38 @@
+{
+  "id": "mireheart_amulet",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'amulet_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_lime",
+    "H": "db_green",
+    "L": "db_lime",
+    "M": "db_green",
+    "N": "db_olive",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...Y........Y...",
+      "...Z........Z...",
+      "....Y......Y....",
+      "....Z......Z....",
+      ".....Y....Y.....",
+      "......ZYYZ......",
+      "...L.ZGGGHZ.L...",
+      "..LMZGSGGHHZML..",
+      "..MNZGGGHHHZNM..",
+      "....ZGGHHHHZ....",
+      ".....ZHHHHZ.....",
+      "......ZYYZ......",
+      ".......ZZ.......",
+      "................"
+    ]
+  ]
+}

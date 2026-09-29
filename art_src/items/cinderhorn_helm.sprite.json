@@ -1,0 +1,40 @@
+{
+  "id": "cinderhorn_helm",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'helm_horned_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "B": "db_slate",
+    "C": "db_charcoal",
+    "W": "db_peach",
+    "E": "db_tan",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_orange",
+    "K": "db_crimson",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".W..........W...",
+      ".WE........EW...",
+      "..WE.AABB.EW....",
+      "...EABBBBBCE....",
+      "...ABBBBBBBBC...",
+      "...ZYZZGZZZZZ...",
+      "...ABKKKKKKBC...",
+      "...ABBBKKBBBC...",
+      "...ABB.KK.BBC...",
+      "...ASB.KK.BBC...",
+      "....BC....BC....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "mirequeen_scepter",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'scepter_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "G": "db_lime",
+    "H": "db_green",
+    "L": "db_lime",
+    "M": "db_green",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "..........Y.Y...",
+      ".........YZYZY..",
+      "........LZGGHZ..",
+      "........MZGSHZ..",
+      ".........ZHHZ...",
+      "..........ZY....",
+      ".........WEZ....",
+      "........WEF.....",
+      ".......ZYF......",
+      "......WEF.......",
+      ".....WEF........",
+      "....ZYF.........",
+      "...WEF..........",
+      "..GZ............",
+      "................"
+    ]
+  ]
+}

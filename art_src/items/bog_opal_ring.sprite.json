@@ -1,0 +1,35 @@
+{
+  "id": "bog_opal_ring",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'ring_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_pink",
+    "H": "db_purple",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......GGH.......",
+      ".....GSGHH......",
+      ".....GGHHH......",
+      "......HHH.......",
+      ".....ZYYYZ......",
+      "....ZY...YZ.....",
+      "....Y.....Z.....",
+      "....Y.....Z.....",
+      "....ZY...YZ.....",
+      ".....ZZZZZ......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

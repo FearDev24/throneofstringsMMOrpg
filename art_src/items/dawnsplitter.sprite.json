@@ -1,0 +1,40 @@
+{
+  "id": "dawnsplitter",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'greatsword_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_peach",
+    "C": "db_tan",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_rose",
+    "H": "db_crimson",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...........SAAA.",
+      "..........AABBA.",
+      ".........AABBYC.",
+      "........AABBYC..",
+      ".......AABBYC...",
+      "......AABBYC....",
+      ".....AABBYC.....",
+      "..Y.AABBYC......",
+      "..ZYABBYC.......",
+      "...ZGYCC........",
+      "..ZYHZZY........",
+      ".Y..ZYZZY.......",
+      "...FEF..Y.......",
+      "..GHF...........",
+      "................"
+    ]
+  ]
+}

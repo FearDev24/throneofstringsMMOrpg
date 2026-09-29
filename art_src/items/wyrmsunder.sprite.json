@@ -1,0 +1,40 @@
+{
+  "id": "wyrmsunder",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'greataxe_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_ice",
+    "C": "db_sky",
+    "W": "db_brown",
+    "E": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_cyan",
+    "H": "db_navy",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "..BAS......SAB..",
+      ".BAAAB.YY.BAAAB.",
+      ".BAGABZGHZBAGAB.",
+      ".BAAHBZYYZBHAAB.",
+      ".CBBBC.WE.CBBBC.",
+      "..CCC..WE..CCC..",
+      ".......WE.......",
+      "......ZYZ.......",
+      ".......WE.......",
+      ".......WE.......",
+      ".......WE.......",
+      "......ZYZ.......",
+      ".......GH.......",
+      "................",
+      "................"
+    ]
+  ]
+}

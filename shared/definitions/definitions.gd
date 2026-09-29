@@ -112,6 +112,7 @@ class ItemDefinition:
 	var rune := ""                 # rune items: id of the rune spell they cast
 	var rarity := "common"         # common|uncommon|rare|epic|legendary (client look only)
 	var fx := ""                   # icon effect in the UI: embers|frost|spark|venom|nature|holy|arcane|bubbles
+	var set_id := ""               # filled by GameData from item_sets.json ("" = no set)
 	static func from_dict(d: Dictionary) -> ItemDefinition:
 		var o := ItemDefinition.new(); DefUtil.fill(o, d)
 		if d.get("weapon") is Dictionary: o.weapon = WeaponDefinition.from_dict(d["weapon"])
@@ -126,6 +127,15 @@ class ItemDefinition:
 		return ""
 	func allowed_for(voc_id: String) -> bool:
 		return vocations.is_empty() or vocations.has(voc_id)
+
+## A small gear set (item_sets.json, D-043): wearing `pieces` of its items grants `stats`.
+class ItemSetDefinition:
+	var id := ""
+	var name := ""
+	var items := []                # item ids, one per equipment slot
+	var bonuses := []              # [{pieces, stats {stat: amount}}], ascending pieces
+	static func from_dict(d: Dictionary) -> ItemSetDefinition:
+		var o := ItemSetDefinition.new(); DefUtil.fill(o, d); return o
 
 class LootTableDefinition:
 	var id := ""

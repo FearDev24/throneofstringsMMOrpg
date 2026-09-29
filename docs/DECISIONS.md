@@ -308,3 +308,30 @@ docs/PERFORMANCE.md.
   from the world, as before. Its unsaved runtime state (hunt, cooldowns, buffs, heals over time,
   target) is restored if it comes back within 2 minutes. That also closes "relog to reset
   cooldowns". A real logout starts over, as before.
+
+## D-043 — Gear for levels 1-100: regional items, curves and small sets (branch `cloud/items`)
+Items carry the game's charm (D-037), so every level range and region now has gear to chase (docs/ITEMS.md).
+- **Catalogue:** 57 original items, levels 15-95:
+  - swords, axes, clubs, bows and arrows;
+  - a mage wand and a cleric rod per element;
+  - shields, helmets, body armour, legs, boots, amulets and rings.
+  Each has a region (frost, desert, swamp, dungeon, cave), a rarity and an `fx` where it fits.
+- **Coverage:** every vocation has gear for each weapon family and slot it uses at most 25 levels apart, up to level 75 or more (arrows: 65).
+- **Where items come from:**
+  - Shops sell only common and uncommon: the 15-25 regional shop tier, from Hilda and Brom.
+  - Rare items drop from biome creatures (1% or less), epic items very rarely (0.2% or less).
+  - Legendaries drop only from the three bosses (0.8-1.2%).
+- **Re-tiered gear:** the level-8 shop gear and the two shop runes change from rare/epic to uncommon. They are entry gear on a 1-100 curve, and shops must not sell rare+. Their fine icons stay. No id, field or protocol message changes.
+- **Balance:** linear curves fitted to the existing gear, per weapon family and armour slot, enforced by `tests/unit/test_items.gd`:
+  - bow + best arrow ≈ melee attack of the same level;
+  - wands stay fixed-damage supplements to spells;
+  - value ≈ `(40 + 28 L) × slot weight × rarity`;
+  - expected loot per kill stays at 0.8 gold per XP or less for creatures and 1.25 or less for bosses, near the roster's old 0.3-1.0.
+- **Art:** new templates in `tools/art/item_art.py`, 16x16, palette only:
+  - plain families for the shop tier;
+  - *fine* versions (gem, gold trim, glint) for rare and epic;
+  - *legend* versions (bigger silhouette, several gems) for legendaries.
+- **Sets (optional feature):** three 3-piece sets in the new `item_sets.json`: Dunestrider, Mirewoven Regalia and Rimeguard.
+  - Each item's set comes from that file, so `items.json` gets no new field.
+  - Bonuses use the existing buff stats, plus mana_regen. The server computes them only from the worn equipment it validated (`ItemSets.bonuses`, through `CombatService.stat_bonus`). Carried or refused pieces give nothing.
+  - The item card shows the pieces worn and the tiers reached. The client keeps the worn equipment only to draw the card.

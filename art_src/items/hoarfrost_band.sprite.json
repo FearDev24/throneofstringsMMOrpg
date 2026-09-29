@@ -1,0 +1,36 @@
+{
+  "id": "hoarfrost_band",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'ring_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_ice",
+    "H": "db_sky",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......GGH.......",
+      ".....GSGHH......",
+      "...A.GGHHH.A....",
+      "....AAHHHAA.....",
+      "...ZYYYYYYYZ....",
+      "..ZYGZ...ZGYZ...",
+      "..YZ.......ZZ...",
+      "..Y.........Z...",
+      "..ZY.......YZ...",
+      "...ZYGZZZGYZ....",
+      "....ZZZZZZZ.....",
+      "................",
+      "................"
+    ]
+  ]
+}

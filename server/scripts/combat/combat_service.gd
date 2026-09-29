@@ -27,16 +27,21 @@ func attack_range(p: ServerPlayer) -> int:
 	return w.weapon.range_tiles if w else 1
 
 func player_step_ms(p: ServerPlayer) -> int:
-	var haste := maxf(0.0, p.buff_amount("speed", gs.now_ms))
+	var haste := maxf(0.0, stat_bonus(p, "speed"))
 	return maxi(70, int(gs.data.combat.player_step_ms / (1.0 + haste)))
+
+## Timed buffs plus the bonuses of the worn item sets (D-043). Both come from server
+## state only: the equipment the server itself validated.
+func stat_bonus(p: ServerPlayer, stat: String) -> float:
+	return p.buff_amount(stat, gs.now_ms) + ItemSets.bonus(p.equipment, gs.data, stat)
 
 ## Skill level including party/support buffs (Rally, Shield Wall, Arcane Chorus).
 func effective_skill(p: ServerPlayer, skill_id: String) -> int:
 	var lvl := p.skill_level(skill_id)
 	match skill_id:
-		"sword", "axe", "club", "distance": lvl += int(p.buff_amount("melee_skill", gs.now_ms))
-		"shielding": lvl += int(p.buff_amount("shielding_skill", gs.now_ms))
-		"magic": lvl += int(p.buff_amount("magic_skill", gs.now_ms))
+		"sword", "axe", "club", "distance": lvl += int(stat_bonus(p, "melee_skill"))
+		"shielding": lvl += int(stat_bonus(p, "shielding_skill"))
+		"magic": lvl += int(stat_bonus(p, "magic_skill"))
 	return lvl
 
 ## Turns the creature toward a tile (used when attacking/casting at a target).
@@ -57,7 +62,7 @@ func total_armor(p: ServerPlayer) -> int:
 		var d := p.equipped_def(slot, gs.data)
 		if d and d.armor:
 			a += d.armor.armor
-	return a + int(p.buff_amount("armor", gs.now_ms))
+	return a + int(stat_bonus(p, "armor"))
 
 func shield_defense(p: ServerPlayer) -> int:
 	var d := p.equipped_def("shield", gs.data)
@@ -99,8 +104,8 @@ func _tick_hots(p: ServerPlayer) -> void:
 func _regen(p: ServerPlayer) -> void:
 	var hp0 := p.hp
 	var mp0 := p.mana
-	p.hp = mini(p.max_hp, p.hp + p.voc.hp_regen + int(p.buff_amount("hp_regen", gs.now_ms)))
-	p.mana = mini(p.max_mana, p.mana + p.voc.mana_regen)
+	p.hp = mini(p.max_hp, p.hp + p.voc.hp_regen + int(stat_bonus(p, "hp_regen")))
+	p.mana = mini(p.max_mana, p.mana + p.voc.mana_regen + int(stat_bonus(p, "mana_regen")))
 	if hp0 != p.hp or mp0 != p.mana:
 		p.dirty_self = true
 		if hp0 != p.hp:
@@ -151,7 +156,7 @@ func basic_attack(p: ServerPlayer, t: Creature) -> bool:
 				_damage_creature(p, t, 0, element, false)
 				return true
 			var raw := CombatFormula.roll_damage(gs.rng, CombatFormula.melee_max(dskill, attack + int(ammo_def.ammo.get("attack", 0)), p.level, c), c)
-			raw = int(raw * (1.0 + p.buff_amount("distance_damage_pct", gs.now_ms)))
+			raw = int(raw * (1.0 + stat_bonus(p, "distance_damage_pct")))
 			res = CombatFormula.vs_monster(gs.rng, mdef, raw, element, true, c) if mdef else {"damage": raw, "blocked": false}
 		"wand":
 			var cost := w.weapon.mana_cost
@@ -169,7 +174,7 @@ func basic_attack(p: ServerPlayer, t: Creature) -> bool:
 			var skill := effective_skill(p, category)
 			gs.skills.add_tries(p, category, c.weapon_tries_per_attack)
 			var raw3 := CombatFormula.roll_damage(gs.rng, CombatFormula.melee_max(skill, attack, p.level, c), c)
-			raw3 = int(raw3 * (1.0 + p.buff_amount("weapon_damage_pct", gs.now_ms)))
+			raw3 = int(raw3 * (1.0 + stat_bonus(p, "weapon_damage_pct")))
 			res = CombatFormula.vs_monster(gs.rng, mdef, raw3, element, true, c) if mdef else {"damage": raw3, "blocked": false}
 	_after_attack(p, t)
 	if res.get("blocked", false):

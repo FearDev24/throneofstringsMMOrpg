@@ -1,0 +1,37 @@
+{
+  "id": "rimeguard_shield",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'kite_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_ice",
+    "C": "db_sky",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_sky",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...ZYYYYYYYYZ...",
+      "...YAAAAAAAAZ...",
+      "...YABBGBBBAC...",
+      "...YABGSGBBBC...",
+      "...YABBGBBBBC...",
+      "...ZABBBBBBBC...",
+      "....YABBBBBC....",
+      "....ZABBBBBC....",
+      ".....YABBBC.....",
+      "......YABC......",
+      ".......ZC.......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

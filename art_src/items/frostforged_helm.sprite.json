@@ -1,0 +1,39 @@
+{
+  "id": "frostforged_helm",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'helm_crest_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_ice",
+    "B": "db_steel",
+    "C": "db_slate",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_ice",
+    "H": "db_sky",
+    "K": "db_night",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".....G.G.G......",
+      ".....GHGHG......",
+      "....AABBBBBC....",
+      "...ABBBBBBBBC...",
+      "...ZYZZZZZZZZ...",
+      "...ABKKKKKKBC...",
+      "...ABBBKKBBBC...",
+      "...ABB.KK.BBC...",
+      "...ASB.KK.BBC...",
+      "....BC....BC....",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

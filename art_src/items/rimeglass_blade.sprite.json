@@ -1,0 +1,38 @@
+{
+  "id": "rimeglass_blade",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'blade_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "G": "db_ice",
+    "H": "db_sky",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "............SA..",
+      "...........AGA..",
+      "..........AGH...",
+      ".........AGH....",
+      "........AGH.....",
+      ".......AGH......",
+      "......AGH.......",
+      "..YZ.AGH........",
+      "...ZZGH.........",
+      "....ZGZ.........",
+      "...ZHZZY........",
+      "..F..ZZ.........",
+      ".FEF............",
+      ".GF.............",
+      "................"
+    ]
+  ]
+}

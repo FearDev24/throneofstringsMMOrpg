@@ -1,0 +1,40 @@
+{
+  "id": "stonejaw_crusher",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'club_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "B": "db_slate",
+    "C": "db_stone",
+    "K": "db_white",
+    "W": "db_tan",
+    "E": "db_brown",
+    "F": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_rose"
+  },
+  "frames": [
+    [
+      "................",
+      "........AAB.....",
+      ".......ABBBC.K..",
+      "......ABBKBBCK..",
+      "......KBBBBKCC..",
+      ".......ABKBBCC..",
+      "......K.CZYZC...",
+      "........WEZ.....",
+      ".......WEF......",
+      "......ZYF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...ZZF..........",
+      "...GY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

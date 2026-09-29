@@ -1,0 +1,35 @@
+{
+  "id": "wyrmscale_armor",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'scale_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_ice",
+    "H": "db_sky",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "..ZYZ......ZYZ..",
+      ".ZGHGZYYYYZGHGZ.",
+      ".YGHGHGHGHGHGHZ.",
+      ".YHGHGHGSGHGHGZ.",
+      "..ZHGHGHGHGHGZ..",
+      "...ZGHGHGHGHZ...",
+      "....YHGHGHGZ....",
+      "....ZYZZGZYZ....",
+      "....YGHGHGHZ....",
+      "....YHGHGHGZ....",
+      "....ZZYZZYZZ....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

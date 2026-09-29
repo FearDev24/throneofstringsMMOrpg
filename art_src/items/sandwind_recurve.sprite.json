@@ -1,0 +1,37 @@
+{
+  "id": "sandwind_recurve",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'recurve_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_peach",
+    "E": "db_tan",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_cyan",
+    "H": "db_teal",
+    "K": "db_ice"
+  },
+  "frames": [
+    [
+      "................",
+      "......YWE.......",
+      ".....W..E.......",
+      "....WE..KE......",
+      "....W....KE.....",
+      ".....W...K.E....",
+      "......W..K.E....",
+      ".....GZ..K.E....",
+      ".....HY..K.E....",
+      "......W..K.E....",
+      ".....W...K.E....",
+      "....W....KE.....",
+      "....WE..KE......",
+      ".....W..E.......",
+      "......YWE.......",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "sunscorched_legplates",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'legs_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_peach",
+    "B": "db_tan",
+    "C": "db_bronze",
+    "Y": "db_orange",
+    "Z": "db_crimson",
+    "G": "db_yellow",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "....ZYZZZZYZ....",
+      "....ABBGBBBC....",
+      "....ABBBBBBC....",
+      "....ABBCABBC....",
+      "....SBBCABBC....",
+      "....ZYZCZYZC....",
+      "....ABBCABBC....",
+      "....ABBCABBC....",
+      "....ABBCABBC....",
+      "....CCC.CCCC....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}
