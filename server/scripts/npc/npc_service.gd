@@ -49,7 +49,8 @@ func _npc_near(p: ServerPlayer, npc_id: int) -> WorldEntities.ServerNpc:
 		return null
 	return n
 
-func talk(p: ServerPlayer, npc_id: int, topic: String) -> void:
+## `say` overrides the reply (quest accept / turn-in lines from quests.json).
+func talk(p: ServerPlayer, npc_id: int, topic: String, say := "") -> void:
 	var n := _npc_near(p, npc_id)
 	if n == null:
 		gs.notice(p, "You are too far away to talk.", "error")
@@ -66,6 +67,12 @@ func talk(p: ServerPlayer, npc_id: int, topic: String) -> void:
 		text = "Take a look at my offers."
 	elif t == "quest":
 		text = "Here is what I need." if not d.quests.is_empty() else "I have no tasks for you."
+	if t != "trade":
+		var said := gs.quests.on_talk(p, d.id, t)
+		if said != "":
+			text = said
+	if say != "":
+		text = say
 	var msg := {"t": Proto.S_NPC, "npc": npc_id, "name": d.name, "text": text, "topics": d.topics.keys(),
 		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d)}
 	if t == "trade":

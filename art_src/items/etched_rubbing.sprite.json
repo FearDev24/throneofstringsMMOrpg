@@ -1,0 +1,34 @@
+{
+  "id": "etched_rubbing",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A charcoal rubbing of the Woven Stone: knot marks on parchment, rolled at the foot.",
+  "palette": {
+    ".": "transparent",
+    "p": "db_peach",
+    "P": "db_tan",
+    "k": "db_charcoal",
+    "d": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...pppppppppP...",
+      "...pkpppppkpP...",
+      "...ppkpppkppP...",
+      "...pppkpkpppP...",
+      "...ppppkppppP...",
+      "...pppkpkpppP...",
+      "...ppkpppkppP...",
+      "...pkpppppkpP...",
+      "...ppkpppkppP...",
+      "...pppkpkpppP...",
+      "..PPPPPPPPPPPd..",
+      "..dddddddddddd..",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -222,9 +222,19 @@ class QuestDefinition:
 	var giver := ""                # npc id
 	var description := ""
 	var level_req := 0
-	var objectives := []           # [{type:"kill",monster,count}|{type:"collect",item,count}|{type:"reach",map}]
+	var objectives := []           # [{type:"kill",monster,count}|{type:"collect",item,count}|{type:"reach",map,pos?,radius?,label?}
+	                               #  |{type:"talk",npc,topic?,text}|{type:"deliver",npc,item,count,text}]
 	var rewards := {}              # {xp, gold, items:[{id,count}]}
 	var repeatable := false
+	var repeat_hours := 0.0        # repeatable quests: wall-clock wait after a turn-in (daily tasks); 0 = none
+	var kind := "side"             # main | side | daily (quest log grouping)
+	var requires := []             # quest ids that must be done first (a chain unlocks step by step)
+	var turn_in := ""              # npc id that takes the quest back; "" = the giver
+	var start_items := []          # [{id,count}] handed over on accept (letters, rubbings to deliver)
+	var accept_text := ""          # what the giver says on accept / the turn-in NPC on completion
+	var complete_text := ""
+	func ender() -> String:
+		return turn_in if turn_in != "" else giver
 	static func from_dict(d: Dictionary) -> QuestDefinition:
 		var o := QuestDefinition.new(); DefUtil.fill(o, d); return o
 

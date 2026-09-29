@@ -62,6 +62,7 @@
     {"id": "snow_rock", "symbol": "A", "walkable": false, "pz": false, "blocks_projectile": true, "color": "9badb7", "ground": "snow", "decor": ["snow_rock"]},
     {"id": "fern", "symbol": "E", "walkable": false, "pz": false, "blocks_projectile": false, "color": "6abe30", "ground": "auto", "decor": ["fern"]},
     {"id": "stalagmite", "symbol": "K", "walkable": false, "pz": false, "blocks_projectile": true, "color": "696a6a", "ground": "auto", "decor": ["stalagmite"]},
-    {"id": "woodpile", "symbol": "h", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["woodpile"]}
+    {"id": "woodpile", "symbol": "h", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["woodpile"]},
+    {"id": "woven_stone", "symbol": "&", "walkable": false, "pz": false, "blocks_projectile": true, "color": "847e87", "ground": "auto", "decor": ["woven_stone"]}
   ]
 }

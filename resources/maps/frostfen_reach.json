@@ -8,7 +8,15 @@
     4,
     23
   ],
-  "npcs": [],
+  "npcs": [
+    {
+      "def": "hermit",
+      "pos": [
+        6,
+        21
+      ]
+    }
+  ],
   "objects": [],
   "teleports": [
     {
@@ -146,7 +154,7 @@
     "NNnnnnnnnniiiiiiiiiiiiinnnnnnnnnnNnnnnNNnnnnnnnnnnnnnnnnnnnnnnnnnnnAnnNN",
     "NNnnnnnnnniiiiiiiiiiiiinnnnNnnnnNnnNnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnNN",
     "NNnNnnnnniiiiiiiiiiiiiiinnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
-    "NNnnnnnnNniiiiiiiiiiiiinnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnNN",
+    "NNnnnnnnNniiiiiiiiiiiiinnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnn&nnnNnnnnnNN",
     "NNnnnnnAnniiiiiiiiiiiiinnnnnnnnnnnnnNnnnnnnnnNnnNnnnnnninnnnnnnNnnnnnnNN",
     "NNnnnnNnnNniiiiiiiiiiinnNnnnnnnnnnnnnnnnnnnnNnnnnnnniiiiiiinnnnnnnnnnnNN",
     "NNnnnnnnnnnnniiiiiiinnNAnnnnnnnnnnnnNnNnNnnnnnnnnnniiiiiiiiinnnnnnnnNnNN",
@@ -156,7 +164,7 @@
     "NNnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnninnnnnnnnnnnnnnNN",
     "NNnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnNnnNnNnNN",
     "NNnnnnnnnnnnnnnnnnnnnnnnnnnnAnnnNnNnnnnnnnnnnnnnnnnnnNnNnnnAnNnnnnnnnnNN",
-    "NNnnnnnnnnnnnnnnnn.,....,,,,..nnnnnnnnnnnnnnnnnnn...,,.,.....,nnnnnnnnNN",
+    "NNnnnnnhnnnnnnnnnn.,....,,,,..nnnnnnnnnnnnnnnnnnn...,,.,.....,nnnnnnnnNN",
     "NNnnnnnnnnnnnnn,,,,,.,....,,,.....nnnnnnnnnnnn,,,...,.,......,.,.nnnnnNN",
     "NN.,.,,,....,.....,.,,,,..,,,,,...,,,..,,,,,,,...,.,,,.,,,......,,,,.,NN",
     "TT>:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::TT",

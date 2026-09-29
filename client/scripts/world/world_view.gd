@@ -689,22 +689,34 @@ func _update_npcs() -> void:
 			continue
 		if GridUtil.dist(me, v.tile) <= 4 and me.x != v.tile.x:
 			v.sprite.flip_h = me.x < v.tile.x
-		var mk := ""
-		for qid in d.quests:
-			var q: Defs.QuestDefinition = gd.quests.get(str(qid))
-			if q == null:
-				continue
-			var t = taken.get(q.id)
-			if t != null and str(t.get("state", "")) == "active" and bool(t.get("complete", false)):
-				mk = "?"
-				break
-			if t == null and level >= q.level_req:
-				mk = "!"
+		var mk := _quest_marker(d, taken, level)
 		if mk == "" and not d.sells.is_empty():
 			mk = "shop"
 		if v.marker != mk:
 			v.marker = mk
 			v.queue_redraw()
+
+## "?" = a quest to hand in here, or a talk/deliver objective aimed at this NPC;
+## "!" = a quest this NPC offers whose chain step (`requires`) is unlocked.
+func _quest_marker(d: Defs.NpcDefinition, taken: Dictionary, level: int) -> String:
+	var mk := ""
+	for q in GameData.get_instance().quests.values():
+		var t = taken.get(q.id)
+		var active: bool = t != null and str(t.get("state", "")) == "active"
+		if active and q.ender() == d.id and bool(t.get("complete", false)):
+			return "?"
+		if active:
+			for o in t.get("objectives", []):
+				if str(o.get("npc", "")) == d.id and int(o.get("cur", 0)) < int(o.get("need", 1)):
+					return "?"
+		if t == null and q.giver == d.id and d.quests.has(q.id) and level >= q.level_req:
+			var unlocked := true
+			for r in q.requires:
+				var rt = taken.get(str(r))
+				unlocked = unlocked and rt != null and str(rt.get("state", "")) == "done"
+			if unlocked:
+				mk = "!"
+	return mk
 
 ## Soft round light in a few pixel-art bands (constant steps, not a smooth blur).
 static func _light_texture() -> Texture2D:

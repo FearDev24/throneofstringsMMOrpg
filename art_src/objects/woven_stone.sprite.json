@@ -1,0 +1,53 @@
+{
+  "id": "woven_stone",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Woven Stone: a carved standing stone found in the Mossy Cave, the Sunscar Wastes and Frostfen Reach (quest landmark, tools/art/quest_art.py). Base on the bottom-center tile.",
+  "palette": {
+    ".": "transparent",
+    "A": "grey_hi",
+    "B": "grey",
+    "C": "grey_lo",
+    "K": "grey_dk",
+    "D": "db_charcoal",
+    "L": "db_steel",
+    "Y": "gold"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".............ABBBBC.............",
+      "...........AAABBBBCCC...........",
+      "..........AAAABBBBCCCK..........",
+      "..........AAAABBBBCCCK..........",
+      "..........AAADBBBBCDCK..........",
+      "..........AADLDBBBDLCK..........",
+      "..........AALALDBDLCCK..........",
+      "..........AAAABLDLCCCK..........",
+      "..........AAYABDLDCCCK..........",
+      "..........AADYDLBLDCCK..........",
+      "..........AALDYBBBLDCK..........",
+      "..........AADLDYBBDLCK..........",
+      "..........AALALDYDLCCK..........",
+      "..........AAAABLDYCCCK..........",
+      "..........AAAABDLYCCCK..........",
+      "..........AADADLYLDCCK..........",
+      "..........AALDLYBBLDCK..........",
+      "..........AADLYBBBDLCK..........",
+      "..........AALYLDBDLCCK..........",
+      "..........AAAABLDLCCCK..........",
+      "..........AAAABDLDCCCK..........",
+      "..........AADADLBLDCCK..........",
+      "..........AAAABBBBCCCK..........",
+      "..........AAAABBBBCCCK..........",
+      ".........BAAAABBBBCCCK..........",
+      "........BBBBBBBBCCCCCCCK........",
+      "................................"
+    ]
+  ]
+}

@@ -471,6 +471,7 @@ class CharacterWindow extends GameWindow:
 
 # ------------------------------------------------------------------------------ quests
 class QuestWindow extends GameWindow:
+	const KIND_PREFIX := {"main": "Main: ", "daily": "Daily: "}
 	func _init(p_gc: Node) -> void:
 		super(p_gc, "Quests", Vector2(250, 200), "quests")
 		send({"t": Proto.C_QUEST_LOG})
@@ -480,12 +481,12 @@ class QuestWindow extends GameWindow:
 	func refresh() -> void:
 		UiKit.clear(body)
 		if state().quests.is_empty():
-			text("No quests yet. Talk to Warden Elsa or Brom in Hollowmere.", 8, UiKit.C_MUTED)
+			text("No quests yet. Look for a gold \"!\" over the people of Hollowmere.", 8, UiKit.C_MUTED)
 		for q in state().quests:
 			var st := str(q.get("state", ""))
 			var col := UiKit.C_GOOD if st == "done" else (UiKit.C_ACCENT if q.get("complete", false) else UiKit.C_TEXT)
 			var tag := "DONE" if st == "done" else ("COMPLETE — return to %s" % q.get("giver", "") if q.get("complete", false) else "active")
-			text("%s  [%s]" % [q.get("name", ""), tag], 8, col)
+			text("%s%s  [%s]" % [KIND_PREFIX.get(str(q.get("kind", "")), ""), q.get("name", ""), tag], 8, col)
 			if st != "done":
 				text(str(q.get("description", "")), 7, UiKit.C_MUTED)
 				for o in q.get("objectives", []):
@@ -805,6 +806,8 @@ class NpcWindow extends GameWindow:
 					row([UiKit.button("Turn in", func(): send({"t": Proto.C_QUEST_TURN_IN, "npc": _npc_id(), "quest": qid}), 60, 15)])
 				elif st == "none":
 					text("Requires level %d." % int(q.get("level_req", 0)), 7, UiKit.C_BAD)
+				elif int(q.get("ready_in", 0)) > 0:
+					text("Available again in %dh %02dm." % [int(q["ready_in"]) / 3600, int(q["ready_in"]) % 3600 / 60], 7, UiKit.C_MUTED)
 	func _fixed(c: Control, w: int) -> Control:
 		c.custom_minimum_size.x = w
 		return c

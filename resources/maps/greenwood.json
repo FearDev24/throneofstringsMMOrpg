@@ -8,7 +8,15 @@
     4,
     31
   ],
-  "npcs": [],
+  "npcs": [
+    {
+      "def": "ranger",
+      "pos": [
+        6,
+        32
+      ]
+    }
+  ],
   "objects": [],
   "teleports": [
     {

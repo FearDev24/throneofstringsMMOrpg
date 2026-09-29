@@ -193,6 +193,7 @@ func _on_player_moved(p: ServerPlayer) -> void:
 	if m.is_pz(p.pos) and p.target_id != 0:
 		gs.targets.clear(p, "pz")
 	p.dirty_self = true
+	gs.quests.on_step(p)
 	if m.teleports.has(p.pos):
 		var tp: Dictionary = m.teleports[p.pos]
 		change_map(p, tp["map"], tp["pos"])
