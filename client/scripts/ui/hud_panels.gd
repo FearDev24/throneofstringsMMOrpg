@@ -204,6 +204,12 @@ class ChatBox extends VBoxContainer:
 	const LOG_CHANNELS := ["system", "loot"]
 	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "loot": "#a0ffa0", "spell": "#ffcc66"}
 
+	## Puts text in the input and focuses it (GM panel: "write this command").
+	func prefill(t: String) -> void:
+		input.text = t
+		input.grab_focus()
+		input.caret_column = t.length()
+
 	func _init(s: ClientState) -> void:
 		state = s
 		add_theme_constant_override("separation", 1)

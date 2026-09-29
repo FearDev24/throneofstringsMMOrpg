@@ -116,7 +116,7 @@ func tile_for_symbol(sym: String) -> Defs.TileDefinition:
 func spell_by_words(voc_id: String, words: String) -> Defs.SpellDefinition:
 	var w := words.strip_edges().to_lower()
 	for sp in spells.values():
-		if sp.words != "" and sp.words == w and sp.vocations.has(voc_id):
+		if sp.words != "" and sp.words == w and (voc_id == "" or sp.vocations.has(voc_id)):
 			return sp
 	return null
 

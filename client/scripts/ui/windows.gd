@@ -5,7 +5,7 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, 292 if UiKit.text_boost == 0 else 388), "menu")
+		super(p_gc, "Menu", Vector2(170, (292 if UiKit.text_boost == 0 else 388) + (22 if p_gc.state.is_admin else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -21,7 +21,10 @@ class MenuWindow extends GameWindow:
 				["Sound", func(): h.open_window("sound")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Help & Codex", func(): h.open_window("codex")],
+				["GM Panel", func(): h.open_window("admin")],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
+			if e[0] == "GM Panel" and not state().is_admin:
+				continue
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			body.add_child(b)
 		if state().is_admin:
@@ -84,9 +87,9 @@ class HotkeyWindow extends GameWindow:
 				if voc == null:
 					return
 				var lvl := int(state().me.get("level", 1))
-				for sid in voc.spells:
+				for sid in state().my_spells():
 					var s: Defs.SpellDefinition = gd.spells[sid]
-					_entry(AssetRegistry.texture("skills", s.id), "%s  (lv %d)" % [s.name, s.level_req], lvl >= s.level_req, {"t": "spell", "id": s.id})
+					_entry(AssetRegistry.texture("skills", s.id), "%s  (lv %d)" % [s.name, s.level_req], lvl >= s.level_req or state().gm_on("all"), {"t": "spell", "id": s.id})
 			"items":
 				for d in gd.items.values():
 					if d.type != "potion" and d.rune == "":
@@ -117,15 +120,15 @@ class SpellbookWindow extends GameWindow:
 	func refresh() -> void:
 		UiKit.clear(body)
 		var gd := GameData.get_instance()
-		var voc: Defs.VocationDefinition = gd.vocations.get(str(state().me.get("voc", "")))
-		if voc == null:
-			return
 		var lvl := int(state().me.get("level", 1))
+		var gm_all := state().gm_on("all")
+		if gm_all:
+			text("GM: every vocation's spells, no level limit.", 7, UiKit.C_GOOD)
 		text("SET places a spell on the bar (tap a slot next). Right-click a bar slot (or Menu > Hotkeys) to put a spell, item or action on it and change its key.", 7, UiKit.C_MUTED)
 		row([UiKit.button("Reset bar", func(): gc.hud.reset_bar(), 70, 14)])
-		for sid in voc.spells:
+		for sid in state().my_spells():
 			var s: Defs.SpellDefinition = gd.spells[sid]
-			var ok := lvl >= s.level_req
+			var ok := lvl >= s.level_req or gm_all
 			var ic := TextureRect.new()
 			ic.texture = AssetRegistry.texture("skills", s.id)
 			ic.custom_minimum_size = Vector2(14, 14)

@@ -57,6 +57,8 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	p.id = gs.world.new_id()
 	p.session_id = s.id
 	p.is_admin = gs.auth.is_admin_account(s.account)
+	if p.is_admin:     # GM account: unblocked for testing (toggle with /god /allspells /nocd /ghost)
+		p.gm = {"god": true, "all": true, "nocd": false, "ghost": false, "speed": 1.0}
 	p.online_since_ms = gs.now_ms
 	p.last_saved_at = gs.now_ms
 	gs.skills.ensure_skills(p)

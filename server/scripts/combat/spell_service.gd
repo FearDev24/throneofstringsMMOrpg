@@ -20,6 +20,8 @@ func try_words(p: ServerPlayer, text: String) -> bool:
 		arg = raw.substr(q + 1).strip_edges().trim_suffix("\"")
 		raw = raw.substr(0, q).strip_edges()
 	var s := gs.data.spell_by_words(p.vocation_id, raw)
+	if s == null and p.gm_on("all"):     # GM: any vocation's words
+		s = gs.data.spell_by_words("", raw)
 	if s == null:
 		return false
 	var tid := 0
@@ -34,18 +36,19 @@ func try_words(p: ServerPlayer, text: String) -> bool:
 
 func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 	var s: Defs.SpellDefinition = gs.data.spells.get(spell_id)
-	if s == null or not s.vocations.has(p.vocation_id):
+	var all := p.gm_on("all")
+	if s == null or not (s.vocations.has(p.vocation_id) or all):
 		gs.anticheat(p, "cast of unknown/forbidden spell '%s'" % spell_id)
 		gs.notice(p, "You cannot use that spell.", "error")
 		return
 	if not p.is_alive():
 		return
-	if p.level < s.level_req:
+	if p.level < s.level_req and not all:
 		gs.notice(p, "You need level %d to cast %s." % [s.level_req, s.name], "error"); return
 	var now := gs.now_ms
-	if now < int(p.cooldowns.get(s.id, 0)) or now < int(p.cooldowns.get("g:" + s.group, 0)):
+	if not p.gm_on("nocd") and (now < int(p.cooldowns.get(s.id, 0)) or now < int(p.cooldowns.get("g:" + s.group, 0))):
 		gs.notice(p, "You are exhausted.", "error"); return
-	if p.mana < s.mana:
+	if p.mana < s.mana and not p.gm_on("god"):
 		gs.notice(p, "You do not have enough mana.", "error"); return
 	var m := gs.world.get_map(p.map_id)
 	if s.aggressive and m.is_pz(p.pos):
@@ -106,7 +109,8 @@ func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 			gs.notice(p, "You have no room for that.", "error"); return
 
 	# ---- pay & cooldown ----------------------------------------------------------------
-	p.mana -= s.mana
+	if not p.gm_on("god"):
+		p.mana -= s.mana
 	gs.skills.add_mana_spent(p, s.mana)
 	p.cooldowns[s.id] = now + s.cooldown_ms
 	p.cooldowns["g:" + s.group] = now + s.group_cooldown_ms
@@ -297,14 +301,15 @@ func use_rune(p: ServerPlayer, item_id: String, target_id: int, tile: Vector2i) 
 		return
 	if gs.inventory.count_item(p, item_id) <= 0:
 		gs.notice(p, "You have no %s." % it.name, "error"); return
-	if not it.allowed_for(p.vocation_id):
+	var all := p.gm_on("all")
+	if not it.allowed_for(p.vocation_id) and not all:
 		gs.notice(p, "Your vocation cannot use the %s." % it.name, "error"); return
-	if p.level < s.level_req:
+	if p.level < s.level_req and not all:
 		gs.notice(p, "You need level %d to use the %s." % [s.level_req, it.name], "error"); return
-	if gs.combat.effective_skill(p, "magic") < s.ml_req:
+	if gs.combat.effective_skill(p, "magic") < s.ml_req and not all:
 		gs.notice(p, "You need magic level %d to use the %s." % [s.ml_req, it.name], "error"); return
 	var now := gs.now_ms
-	if now < int(p.cooldowns.get(s.id, 0)) or now < int(p.cooldowns.get("g:" + s.group, 0)):
+	if not p.gm_on("nocd") and (now < int(p.cooldowns.get(s.id, 0)) or now < int(p.cooldowns.get("g:" + s.group, 0))):
 		gs.notice(p, "You are exhausted.", "error"); return
 	var m := gs.world.get_map(p.map_id)
 	var target: Creature = null

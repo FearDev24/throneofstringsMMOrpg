@@ -225,3 +225,20 @@ func item_count(item_id: String) -> int:
 		if st["id"] == item_id:
 			n += int(st["count"])
 	return n
+
+## GM power `flag` switched on for this admin (sent by the server in the self state).
+func gm_on(flag: String) -> bool:
+	var g = me.get("gm", {})
+	return g is Dictionary and bool(g.get(flag, false))
+
+## Spells this character can use: its vocation's, or every vocation's for a GM with "all".
+func my_spells() -> Array:
+	var gd := GameData.get_instance()
+	var voc: Defs.VocationDefinition = gd.vocations.get(str(me.get("voc", "")))
+	var out: Array = voc.spells.duplicate() if voc else []
+	if gm_on("all"):
+		for v in gd.vocations.values():
+			for sid in v.spells:
+				if not out.has(sid):
+					out.append(sid)
+	return out

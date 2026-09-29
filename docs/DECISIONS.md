@@ -436,3 +436,19 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - no remote scripts or styles are loaded other than Google Fonts;
   - rebuilding gives identical files.
 - **Screenshots:** desktop and phone screenshots are in `docs/wiki_screens/` (`tools/wiki/screenshots.cjs`).
+
+## D-050 — GM account for testing (Adm Leo)
+- **Classic GM/God model:** admin accounts on a dev server get powers the server checks itself:
+  - god (no damage; HP and mana never run out; free spells);
+  - every vocation's spells and runes with no level limit;
+  - optional no cooldowns;
+  - ghost (monsters ignore you);
+  - a speed multiplier.
+- **GM commands:** `/goto`, `/a`, `/t`, `/c`, `/kill`, `/clean`, `/bc`, `/kick`, `/save`, `/pos`, `/full`.
+- **GM panel:**
+  - toggles for every power;
+  - teleport to every map, spawn, boss, NPC and portal (built from the data);
+  - item and creature creation;
+  - a reference of every command.
+- **Test copy:** in-game tests use a copy of Adm Leo on a throw-away test server, never the real
+  save. See docs/GM.md.

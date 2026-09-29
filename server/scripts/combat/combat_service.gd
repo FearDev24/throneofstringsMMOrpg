@@ -28,7 +28,8 @@ func attack_range(p: ServerPlayer) -> int:
 
 func player_step_ms(p: ServerPlayer) -> int:
 	var haste := maxf(0.0, stat_bonus(p, "speed"))
-	return maxi(70, int(gs.data.combat.player_step_ms / (1.0 + haste)))
+	var gm_speed := float(p.gm.get("speed", 1.0)) if p.is_admin else 1.0
+	return maxi(40, int(gs.data.combat.player_step_ms / (1.0 + haste) / maxf(0.25, gm_speed)))
 
 ## Timed buffs plus the bonuses of the worn item sets (D-044). Both come from server
 ## state only: the equipment the server itself validated.
@@ -104,6 +105,9 @@ func _tick_hots(p: ServerPlayer) -> void:
 func _regen(p: ServerPlayer) -> void:
 	var hp0 := p.hp
 	var mp0 := p.mana
+	if p.gm_on("god"):                 # GM: HP and mana never run out
+		p.hp = p.max_hp
+		p.mana = p.max_mana
 	p.hp = mini(p.max_hp, p.hp + p.voc.hp_regen + int(stat_bonus(p, "hp_regen")))
 	p.mana = mini(p.max_mana, p.mana + p.voc.mana_regen + int(stat_bonus(p, "mana_regen")))
 	if hp0 != p.hp or mp0 != p.mana:
@@ -218,6 +222,9 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 
 func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "physical", _melee := true) -> void:
 	if not p.is_alive():
+		return
+	if p.gm_on("god"):                 # GM: never takes damage
+		gs.fx(p.map_id, "block", src.id if src else 0, p.id)
 		return
 	mark_battle(p)
 	gs.training.cancel(p, "attacked")

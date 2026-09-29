@@ -25,6 +25,11 @@ var tutorial := {}                  # {step, skipped, tips} (TutorialService, do
 
 # ---- runtime (never persisted) -----------------------------------------------
 var is_admin := false
+## GM powers (admin accounts only, dev servers only; AdminService toggles them):
+## god = takes no damage, HP and mana never run out, spells cost nothing;
+## all = every vocation's spells and runes, no level / magic level / vocation limits;
+## nocd = no cooldowns or exhaust; ghost = monsters ignore you; speed = step speed multiplier.
+var gm := {}
 var session_id := -1
 var move_dir := 0
 var target_id := 0
@@ -111,7 +116,7 @@ func self_state(data: GameData, now_ms: int) -> Dictionary:
 		"stamina": int(stamina_minutes), "gold": gold, "fight_mode": fight_mode,
 		"battle": is_battle_locked(now_ms), "party_id": party_id,
 		"offline_min": int(offline_training.get("minutes_available", 0)),
-		"map": map_id, "x": pos.x, "y": pos.y, "admin": is_admin,
+		"map": map_id, "x": pos.x, "y": pos.y, "admin": is_admin, "gm": gm,
 	}
 
 func to_record() -> Dictionary:
@@ -204,3 +209,7 @@ static func _int_skills(d) -> Dictionary:
 			if v is Dictionary:
 				out[str(k)] = {"level": int(v.get("level", 0)), "tries": float(v.get("tries", 0.0))}
 	return out
+
+## True when this admin has GM power `flag` switched on (always false for players).
+func gm_on(flag: String) -> bool:
+	return is_admin and bool(gm.get(flag, false))

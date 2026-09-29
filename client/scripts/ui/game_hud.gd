@@ -184,7 +184,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"]]:
+				["Help", "codex"]] + ([["GM", "admin"]] if gc.state.is_admin else []):
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -556,6 +556,7 @@ func open_window(id: String, arg = null) -> void:
 		"bestiary": w = Windows.BestiaryWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
+		"admin": w = AdminWindow.new(gc)
 		_: return
 	if id != "menu" and windows.has("menu"):
 		close_window(windows["menu"])
@@ -708,7 +709,7 @@ func _full_bar(voc: Defs.VocationDefinition) -> Array:
 		out.append({"t": "", "id": ""})
 	for i in out.size():
 		var e: Dictionary = out[i]
-		var bad: bool = (e["t"] == "spell" and (voc == null or not voc.spells.has(e["id"]))) \
+		var bad: bool = (e["t"] == "spell" and (voc == null or not (voc.spells.has(e["id"]) or state.my_spells().has(e["id"])))) \
 			or (e["t"] == "item" and GameData.get_instance().item(e["id"]) == null) \
 			or (e["t"] == "action" and not ACTIONS.has(e["id"]))
 		if bad:
@@ -1175,7 +1176,9 @@ func _process(delta: float) -> void:
 				var sd: Defs.SpellDefinition = GameData.get_instance().spells[sl["id"]]
 				var left := maxi(int(_cd_end.get(sd.id, 0)) - now, int(_cd_end.get("g:" + sd.group, 0)) - now)
 				b.set_cooldown(float(maxi(0, left)) / maxf(1.0, float(sd.cooldown_ms)))
-				b.disabled = int(state.me.get("mana", 0)) < sd.mana or int(state.me.get("level", 1)) < sd.level_req
+				b.disabled = (int(state.me.get("mana", 0)) < sd.mana and not state.gm_on("god")) 					or (int(state.me.get("level", 1)) < sd.level_req and not state.gm_on("all"))
+				if state.gm_on("nocd"):
+					b.set_cooldown(0.0)
 			"item":
 				var n := state.item_count(sl["id"])
 				_badge(b, str(n))

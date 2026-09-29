@@ -32,7 +32,100 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /save | /pos | /full"
+		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
+		"god", "allspells", "nocd", "ghost":
+			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
+			var on := not bool(p.gm.get(flag, false))
+			if a.size() > 0:
+				on = a[0].to_lower() in ["on", "1", "true", "sim"]
+			p.gm[flag] = on
+			if flag == "god" and on:
+				p.hp = p.max_hp; p.mana = p.max_mana
+			if flag == "nocd" and on:
+				p.cooldowns.clear()
+			p.dirty_self = true
+			gs.world.mark_dirty(p)
+			return "%s: %s" % [cmd, "ON" if on else "OFF"]
+		"speed":
+			var x := clampf(float(a[0]) if a.size() > 0 and a[0].is_valid_float() else 1.0, 0.25, 4.0)
+			p.gm["speed"] = x
+			p.dirty_self = true
+			return "Speed x%.2f (step %d ms)." % [x, gs.combat.player_step_ms(p)]
+		"goto":
+			if a.size() >= 2 and a[0].is_valid_int():
+				var mid := p.map_id if a.size() < 3 else a[2]
+				if not gs.world.maps.has(mid):
+					return "Unknown map."
+				var q := Vector2i(_i(a, 0), _i(a, 1))
+				gs.world.change_map(p, mid, q)
+				return "Moved to %s %s." % [mid, p.pos]
+			var who := gs.world.find_player_by_name(" ".join(a))
+			if who == null:
+				return "Usage: /goto x y [map]  or  /goto <player>"
+			gs.world.change_map(p, who.map_id, who.pos)
+			return "Moved to %s." % who.name
+		"a":
+			var n := clampi(_i(a, 0, 1), -50, 50)
+			var m := gs.world.get_map(p.map_id)
+			var dest := p.pos
+			for i in absi(n):          # jump over walls, stop at the map edge
+				var nx := dest + p.look_dir * signi(n)
+				if nx.x < 0 or nx.y < 0 or nx.x >= m.def.width or nx.y >= m.def.height:
+					break
+				dest = nx
+			gs.world.change_map(p, p.map_id, dest)
+			return "Jumped to %s." % p.pos
+		"t":
+			var town := gs.world.get_map("town")
+			gs.world.change_map(p, "town", town.def.spawn_point)
+			return "Back to the temple."
+		"c":
+			var who2 := gs.world.find_player_by_name(" ".join(a))
+			if who2 == null:
+				return "Player not found."
+			gs.world.change_map(who2, p.map_id, p.pos)
+			gs.system_msg(who2, "You were summoned by %s." % p.name)
+			return "Brought %s." % who2.name
+		"kill":
+			var r := clampi(_i(a, 0, 0), 0, 15)
+			var killed := 0
+			var mm := gs.world.get_map(p.map_id)
+			for c in mm.creatures.values():
+				if c is ServerMonster and c.is_alive() and (c.id == p.target_id if r == 0 else GridUtil.dist(c.pos, p.pos) <= r):
+					gs.combat.damage_monster(p, c, c.hp, "physical")
+					killed += 1
+			return "Killed %d." % killed if killed > 0 else "No target (use /kill <radius> for an area)."
+		"clean":
+			var mc := gs.world.get_map(p.map_id)
+			var nc := 0
+			for c in mc.corpses.values():
+				gs.world.remove_corpse(c)
+				nc += 1
+			return "Removed %d corpses." % nc
+		"bc":
+			var text := " ".join(a).strip_edges().left(200)
+			if text == "":
+				return "Usage: /bc <text>"
+			for pl in gs.world.players.values():
+				gs.notice(pl, "%s: %s" % [p.name, text], "info")
+				gs.system_msg(pl, "[Broadcast] %s: %s" % [p.name, text])
+			return ""
+		"kick":
+			var who3 := gs.world.find_player_by_name(" ".join(a))
+			if who3 == null or who3 == p:
+				return "Player not found."
+			gs.kick(who3.session_id, "Kicked by a game master.")
+			return "Kicked %s." % who3.name
+		"save":
+			gs.player_sessions.save_all(false)
+			return "All players saved."
+		"pos":
+			return "%s %d %d" % [p.map_id, p.pos.x, p.pos.y]
+		"full":
+			p.hp = p.max_hp; p.mana = p.max_mana; p.cooldowns.clear()
+			p.dirty_self = true; gs.world.mark_dirty(p)
+			return "Full HP and mana, cooldowns reset."
 		"spawn":
 			if a.is_empty() or not gs.data.monsters.has(a[0]):
 				return "Monsters: " + ", ".join(PackedStringArray(gs.data.monsters.keys()))
