@@ -20,6 +20,8 @@ func start(p: ServerPlayer, obj_id: int, inv_index: int) -> void:
 	var d := gs.data.item(str(st["id"]))
 	if d == null or d.training == null:
 		gs.notice(p, "You need a training item.", "error"); return
+	if not d.allowed_for(p.vocation_id):
+		gs.notice(p, "Your vocation cannot train with the %s." % d.name, "error"); return
 	if int(st.get("charges", 0)) <= 0:
 		gs.notice(p, "This training item has no charges left.", "error"); return
 	if GridUtil.dist(o.pos, p.pos) > d.training.range_tiles:

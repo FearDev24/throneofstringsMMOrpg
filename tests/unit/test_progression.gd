@@ -200,3 +200,20 @@ func test_level_up_increases_vitals() -> void:
 	tw.gs.experience.gain_xp(p, tw.gs.data.xp_for_level(3))
 	assert_eq(p.level, 3)
 	assert_eq(p.max_hp, hp0 + 2 * 15)
+
+func test_training_gear_follows_the_vocation() -> void:
+	var gd := tw.gs.data
+	for pair in [["warrior", "training_sword", true], ["warrior", "training_wand", false], ["archer", "training_bow", true],
+			["archer", "training_wand", true], ["archer", "training_axe", false], ["mage", "training_wand", true],
+			["mage", "training_bow", false], ["cleric", "training_wand", true], ["cleric", "training_club", false]]:
+		assert_eq(gd.item(pair[1]).allowed_for(pair[0]), pair[2], "%s / %s" % [pair[0], pair[1]])
+	# the server refuses to start training with another vocation's gear
+	var p := tw.spawn_player("Mage Trainee", "mage", "town", Vector2i(-1, -1), 8)
+	tw.gs.inventory.add_item(p, "training_sword", 1)
+	var dummy: WorldEntities.WorldObject = null
+	for o in tw.gs.world.objects.values():
+		if o.type == "training_dummy" and o.map_id == "town":
+			dummy = o
+	tw.gs.world.change_map(p, "town", dummy.pos + Vector2i(1, 0))
+	tw.gs.training.start(p, dummy.id, 0)
+	assert_true(p.training.is_empty(), "a mage cannot train with a sword")

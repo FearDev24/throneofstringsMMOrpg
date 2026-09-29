@@ -783,8 +783,12 @@ class NpcWindow extends GameWindow:
 			text("Your gold: %s" % UiKit.fmt_num(int(state().inv.get("gold", 0))), 8, UiKit.C_ACCENT)
 			if not shop.get("sells", []).is_empty():
 				text("Buy", 8, UiKit.C_MUTED)
+				var myvoc := str(state().me.get("voc", ""))
 				for it in shop["sells"]:
 					var iid := str(it["id"])
+					var idef := GameData.get_instance().item(iid)
+					if idef and idef.type == "training" and not idef.allowed_for(myvoc) and not state().gm_on("all"):
+						continue                     # training gear of another vocation's specialty
 					row([UiKit.icon(AssetRegistry.texture("items", iid), 14), _fixed(UiKit.label("%s %s" % [it["name"], ("(lv%d)" % int(it["level"])) if int(it.get("level", 0)) > 0 else ""], 7), 120),
 						_fixed(UiKit.label("%d g" % int(it["price"]), 7, UiKit.C_ACCENT), 36),
 						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 1}), 24, 13),
@@ -949,7 +953,13 @@ class TrainingWindow extends GameWindow:
 		UiKit.clear(body)
 		var t := state().training
 		if not t.is_empty():
-			text("Training %s — %d charges left" % [str(t.get("skill", "")).capitalize(), int(t.get("charges", 0))], 8, UiKit.C_ACCENT)
+			var sk := str(t.get("skill", ""))
+			var sd = GameData.get_instance().skills.get(sk)
+			text("Training: %s %d" % [sd.name if sd else sk.capitalize(), int(t.get("level", 0))], 8, UiKit.C_ACCENT)
+			var bar := UiKit.bar(Color(0.5, 0.8, 1), 150, 7)
+			bar.value = int(t.get("pct", 0))
+			row([bar, UiKit.label("%d%%" % int(t.get("pct", 0)), 7, UiKit.C_TEXT)])
+			text("%d charges left" % int(t.get("charges", 0)), 7, UiKit.C_MUTED)
 			row([UiKit.button("Stop", func(): send({"t": Proto.C_TRAIN_STOP}), 60, 16)])
 			text("Moving, casting or attacking also stops training.", 7, UiKit.C_MUTED)
 			return

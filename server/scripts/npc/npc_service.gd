@@ -99,6 +99,8 @@ func buy(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 		gs.anticheat(p, "buy item not sold by npc: %s" % item_id)
 		gs.notice(p, "That is not for sale here.", "error"); return
 	var it := gs.data.item(item_id)
+	if it.type == "training" and not it.allowed_for(p.vocation_id):
+		gs.notice(p, "Your vocation cannot train with the %s." % it.name, "error"); return
 	count = clampi(count, 1, 100)
 	var total := it.price * count
 	if p.gold < total:
