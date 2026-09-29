@@ -5,7 +5,7 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, 272 if UiKit.text_boost == 0 else 364), "menu")
+		super(p_gc, "Menu", Vector2(170, 292 if UiKit.text_boost == 0 else 388), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -18,6 +18,7 @@ class MenuWindow extends GameWindow:
 					func(): close(); gc.set_hud_pref("mobile" if gc.pc_layout else "pc")],
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
+				["Sound", func(): h.open_window("sound")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Help & Codex", func(): h.open_window("codex")],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:

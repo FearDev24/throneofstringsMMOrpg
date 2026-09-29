@@ -1,0 +1,158 @@
+# Audio proof session (tools/audio/audio_proof.py): real client + real server, xvfb, Dummy audio driver.
+# Columns: seconds since the first sound, kind (sfx / music / amb), id, bus, file.
+# Scripted timeline: !tap 745,383@3.9 | !key down Down@4.6 | !key up Down@6.4 | /tp town 31 22@7.2 | !tap 640,282@8.2 | !tap 896,153@9.4 | !menu@10.0 | !menu@10.8 | !sound@11.4 | !sound@13.4 | /give leather_helmet 1@13.8 | !inventory@14.6 | !drag 297,254>93,210@15.4 | !inventory@16.4 | /give health_potion 5@17.0 | /tp greenwood 20 31@17.6 | !key down Right@18.6 | !key up Right@19.6 | /spawn orc 3@20.4 | !target@20.9 | !key F1@30.0 | !key F1@32.5 | /level 80@35.4 | /heal@36.0 | /skill magic 30@36.6 | /freeze@37.2 | /tp greenwood 20 31@37.8 | /give rune_ember_burst 2@38.4 | /give blank_rune 2@39.0 | /spawn rat 3@39.6 | !target@40.1 | ist pyra@40.6 | /spawn rat 3@42.4 | !target@42.9 | !rune rune_ember_burst@43.4 | /spawn rat 3@45.0 | !target@45.5 | unda pyra@46.0 | radi vol dur@48.2 | vaen mor@48.8 | fabra runa pyra@49.6 | !key F@50.6 | /freeze@51.0 | /xp 400000@51.8 | /tp frostfen_reach@53.5 | !key down Right@54.5 | !key up Right@55.6 | /tp sunscar_wastes@57.5 | !key down Right@58.5 | !key up Right@59.6 | /tp mossy_cave@61.5 | !key down Right@62.5 | !key up Right@63.6 | /freeze@65.0 | /tp orc_lair@65.5 | /tp town@73.0
+
+   0.00  music  town             res://assets/audio/music/town.ogg
+   0.00  amb    crowd            res://assets/audio/ambient/crowd.ogg
+   0.00  amb    wind             res://assets/audio/ambient/wind.ogg
+   3.67  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   4.03  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   4.27  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   4.51  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   4.77  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   6.94  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+   7.09  amb    water            res://assets/audio/ambient/water.ogg
+   7.96  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   8.21  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+   9.17  sfx    step_grass       SFX     res://assets/audio/sfx/step_grass.wav
+   9.52  sfx    step_grass       SFX     res://assets/audio/sfx/step_grass.wav
+   9.69  sfx    ui_open          UI      res://assets/audio/sfx/ui_open.wav
+   9.77  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  10.03  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  10.36  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  10.73  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  10.96  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  11.09  sfx    ui_open          UI      res://assets/audio/sfx/ui_open.wav
+  11.22  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  11.46  sfx    step_grass       SFX     res://assets/audio/sfx/step_grass.wav
+  11.80  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  12.08  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  12.38  sfx    step_wood        SFX     res://assets/audio/sfx/step_wood.wav
+  12.38  sfx    door             SFX     res://assets/audio/sfx/door.wav
+  12.58  sfx    step_wood        SFX     res://assets/audio/sfx/step_wood.wav
+  12.83  sfx    step_wood        SFX     res://assets/audio/sfx/step_wood.wav
+  13.07  sfx    step_wood        SFX     res://assets/audio/sfx/step_wood.wav
+  13.31  sfx    step_wood        SFX     res://assets/audio/sfx/step_wood.wav
+  13.51  sfx    loot             UI      res://assets/audio/sfx/loot.wav
+  14.28  sfx    ui_open          UI      res://assets/audio/sfx/ui_open.wav
+  15.53  sfx    equip            UI      res://assets/audio/sfx/equip.wav
+  16.71  sfx    loot             UI      res://assets/audio/sfx/loot.wav
+  17.34  music  forest           res://assets/audio/music/forest.ogg
+  17.34  amb    birds            res://assets/audio/ambient/birds.ogg
+  17.35  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  18.47  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  18.71  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  18.96  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  19.21  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  20.37  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  20.37  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  20.52  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  20.52  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  20.72  sfx    wand_fire        SFX     res://assets/audio/sfx/wand_fire.wav
+  20.73  sfx    hurt_medium      SFX     res://assets/audio/sfx/hurt_medium.wav
+  22.31  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  22.31  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  22.47  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  22.47  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  22.61  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  22.61  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  22.71  sfx    wand_fire        SFX     res://assets/audio/sfx/wand_fire.wav
+  22.71  sfx    hurt_medium      SFX     res://assets/audio/sfx/hurt_medium.wav
+  24.43  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  24.43  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  24.57  sfx    block            SFX     res://assets/audio/sfx/block.wav
+  24.71  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  24.71  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  24.71  sfx    wand_fire        SFX     res://assets/audio/sfx/wand_fire.wav
+  24.71  sfx    hurt_medium      SFX     res://assets/audio/sfx/hurt_medium.wav
+  24.94  sfx    heartbeat        UI      res://assets/audio/sfx/heartbeat.wav
+  26.01  sfx    heartbeat        UI      res://assets/audio/sfx/heartbeat.wav
+  26.51  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  26.51  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  26.67  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  26.67  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  26.68  sfx    player_death     UI      res://assets/audio/sfx/player_death.wav
+  26.68  music  town             res://assets/audio/music/town.ogg
+  26.68  amb    crowd            res://assets/audio/ambient/crowd.ogg
+  26.68  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  26.73  sfx    ui_open          UI      res://assets/audio/sfx/ui_open.wav
+  29.92  sfx    potion           UI      res://assets/audio/sfx/potion.wav
+  32.43  sfx    potion           UI      res://assets/audio/sfx/potion.wav
+  37.72  music  forest           res://assets/audio/music/forest.ogg
+  37.72  amb    birds            res://assets/audio/ambient/birds.ogg
+  37.73  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  38.38  sfx    loot             UI      res://assets/audio/sfx/loot.wav
+  38.98  sfx    loot             UI      res://assets/audio/sfx/loot.wav
+  40.06  sfx    wand_fire        SFX     res://assets/audio/sfx/wand_fire.wav
+  40.06  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  40.56  sfx    cast_fire        SFX     res://assets/audio/sfx/cast_fire.wav
+  40.56  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  40.56  sfx    death_small      SFX     res://assets/audio/sfx/death_small.wav
+  40.71  sfx    impact_fire      SFX     res://assets/audio/sfx/impact_fire.wav
+  42.88  sfx    wand_fire        SFX     res://assets/audio/sfx/wand_fire.wav
+  42.88  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  43.36  sfx    rune_throw       SFX     res://assets/audio/sfx/rune_throw.wav
+  43.36  sfx    hurt_medium      SFX     res://assets/audio/sfx/hurt_medium.wav
+  43.36  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  43.36  sfx    death_small      SFX     res://assets/audio/sfx/death_small.wav
+  43.36  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  43.36  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  43.36  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  43.36  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  43.62  sfx    impact_fire      SFX     res://assets/audio/sfx/impact_fire.wav
+  45.47  sfx    wand_fire        SFX     res://assets/audio/sfx/wand_fire.wav
+  45.47  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  45.95  sfx    cast_fire        SFX     res://assets/audio/sfx/cast_fire.wav
+  45.95  sfx    hurt_medium      SFX     res://assets/audio/sfx/hurt_medium.wav
+  45.95  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  45.95  sfx    death_small      SFX     res://assets/audio/sfx/death_small.wav
+  45.95  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  45.95  sfx    hurt_small       SFX     res://assets/audio/sfx/hurt_small.wav
+  46.09  sfx    impact_fire      SFX     res://assets/audio/sfx/impact_fire.wav
+  48.17  sfx    cast_energy      SFX     res://assets/audio/sfx/cast_energy.wav
+  48.17  sfx    skill_up         UI      res://assets/audio/sfx/skill_up.wav
+  48.17  sfx    hurt_medium      SFX     res://assets/audio/sfx/hurt_medium.wav
+  48.17  sfx    death_medium     SFX     res://assets/audio/sfx/death_medium.wav
+  48.32  sfx    impact_energy    SFX     res://assets/audio/sfx/impact_energy.wav
+  48.75  sfx    heal             SFX     res://assets/audio/sfx/heal.wav
+  49.55  sfx    conjure          SFX     res://assets/audio/sfx/conjure.wav
+  49.59  sfx    loot             UI      res://assets/audio/sfx/loot.wav
+  50.62  sfx    coin             UI      res://assets/audio/sfx/coin.wav
+  51.74  sfx    level_up         UI      res://assets/audio/sfx/level_up.wav
+  52.01  sfx    block            SFX     res://assets/audio/sfx/block.wav
+  52.55  sfx    hit_claw         SFX     res://assets/audio/sfx/hit_claw.wav
+  52.55  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  53.59  music  snow             res://assets/audio/music/snow.ogg
+  53.59  amb    wind_cold        res://assets/audio/ambient/wind_cold.ogg
+  53.59  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  54.66  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  54.94  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  55.05  sfx    hit_bite         SFX     res://assets/audio/sfx/hit_bite.wav
+  55.05  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  55.15  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  55.42  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  55.65  sfx    step_dirt        SFX     res://assets/audio/sfx/step_dirt.wav
+  57.15  sfx    hit_bite         SFX     res://assets/audio/sfx/hit_bite.wav
+  57.15  sfx    player_hurt      SFX     res://assets/audio/sfx/player_hurt.wav
+  57.65  music  desert           res://assets/audio/music/desert.ogg
+  57.65  amb    wind             res://assets/audio/ambient/wind.ogg
+  57.65  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  58.66  sfx    step_sand        SFX     res://assets/audio/sfx/step_sand.wav
+  58.91  sfx    step_sand        SFX     res://assets/audio/sfx/step_sand.wav
+  59.17  sfx    step_sand        SFX     res://assets/audio/sfx/step_sand.wav
+  59.41  sfx    step_sand        SFX     res://assets/audio/sfx/step_sand.wav
+  59.67  sfx    step_sand        SFX     res://assets/audio/sfx/step_sand.wav
+  61.62  music  cave             res://assets/audio/music/cave.ogg
+  61.62  amb    drips            res://assets/audio/ambient/drips.ogg
+  61.62  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  62.67  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  62.91  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  63.17  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  63.40  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  63.68  sfx    step_stone       SFX     res://assets/audio/sfx/step_stone.wav
+  65.62  music  boss             res://assets/audio/music/boss.ogg
+  65.62  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  73.10  amb    crowd            res://assets/audio/ambient/crowd.ogg
+  73.10  amb    wind             res://assets/audio/ambient/wind.ogg
+  73.10  sfx    portal           SFX     res://assets/audio/sfx/portal.wav
+  78.24  music  town             res://assets/audio/music/town.ogg

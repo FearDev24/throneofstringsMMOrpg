@@ -11,6 +11,7 @@ var ui: CanvasLayer
 var ui_root: Control
 var world: WorldView
 var hud: GameHud
+var audio: AudioService          # client-only sound layer (D-043)
 var screen: Control = null
 var creds := {}
 var _pending := ""               # "login" | "register"
@@ -73,6 +74,9 @@ func _ready() -> void:
 	state.logged_out.connect(_on_logged_out)
 	# the item card shows which set bonuses the worn equipment reaches (display only)
 	state.changed.connect(func(what: String): if what == "inv": ItemTooltip.worn = state.inv.get("eq", {}))
+	audio = AudioService.new()
+	add_child(audio)
+	audio.setup(self)
 	var uc := ConfigFile.new()
 	if uc.load(UI_PREFS) == OK:
 		hud_pref = str(uc.get_value("ui", "hud", ""))
