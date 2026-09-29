@@ -1,6 +1,6 @@
 class_name CharmFx
 extends RefCounted
-## Feedback for a charm proc (the server's "charm" fx, D-043): the charm's medallion pops
+## Feedback for a charm proc (the server's "charm" fx, D-045): the charm's medallion pops
 ## over the creature it marks, its name floats in the charm's colour, and sigils add their
 ## element's impact sparks and light. Only shows what the server decided.
 

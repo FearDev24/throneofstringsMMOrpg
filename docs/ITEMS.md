@@ -2,7 +2,7 @@
 
 Items are where the game shines (D-037): rarity frames, glow, light sweep, icon effects and item
 cards. This page covers the gear catalogue, the balance curves it follows, how items drop and sell,
-and the item sets. Decision: D-043 (branch `cloud/items`).
+and the item sets. Decision: D-044 (branch `cloud/items`).
 
 ## Tiers at a glance
 Every vocation finds gear for each weapon family and slot it uses at most 25 levels apart, from level 0

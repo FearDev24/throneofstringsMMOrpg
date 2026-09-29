@@ -1,4 +1,4 @@
-"""Sound effects generator (D-043, docs/AUDIO.md): renders every SFX of the game as a
+"""Sound effects generator (D-048, docs/AUDIO.md): renders every SFX of the game as a
 short 16-bit mono WAV into assets/audio/sfx/.
 
 All sounds are ORIGINAL: each one is a recipe of oscillators, noise, pitch slides,

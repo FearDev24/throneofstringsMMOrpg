@@ -128,7 +128,7 @@ class ItemDefinition:
 	func allowed_for(voc_id: String) -> bool:
 		return vocations.is_empty() or vocations.has(voc_id)
 
-## A small gear set (item_sets.json, D-043): wearing `pieces` of its items grants `stats`.
+## A small gear set (item_sets.json, D-044): wearing `pieces` of its items grants `stats`.
 class ItemSetDefinition:
 	var id := ""
 	var name := ""

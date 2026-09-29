@@ -335,7 +335,7 @@ class InventoryWindow extends GameWindow:
 			var d := GameData.get_instance().item(str(eq[sname].get("id", "")))
 			if d and d.armor:
 				out += Vector2i(d.armor.armor, d.armor.defense)
-		# worn set bonuses, same math as the server (D-043)
+		# worn set bonuses, same math as the server (D-044)
 		out.x += int(ItemSets.bonus(eq, GameData.get_instance(), "armor"))
 		return out
 
@@ -497,7 +497,7 @@ class QuestWindow extends GameWindow:
 # ------------------------------------------------------------------------------ bestiary
 ## Every creature, with kills and three stages; each stage unlocks more of its entry:
 ## 1) health, XP and speed; 2) weaknesses, resistances, armour; 3) loot, where it lives and
-## the charm points it gave. The Charms tab (CharmsPanel, D-043) spends those points.
+## the charm points it gave. The Charms tab (CharmsPanel, D-045) spends those points.
 class BestiaryWindow extends GameWindow:
 	const EL_NAMES := ["physical", "fire", "ice", "energy", "earth", "death", "holy"]
 	var sel := ""

@@ -1,6 +1,6 @@
 class_name ItemSets
 extends RefCounted
-## Set bonuses (D-043), computed only from the worn equipment, so the server never needs
+## Set bonuses (D-044), computed only from the worn equipment, so the server never needs
 ## a client's word for them. The client uses the same math to show which bonuses are active.
 
 const STATS := ["armor", "speed", "melee_skill", "shielding_skill", "magic_skill", "hp_regen", "mana_regen",

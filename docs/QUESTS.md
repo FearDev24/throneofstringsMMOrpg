@@ -1,4 +1,4 @@
-# Throne of Strings — Quests (D-043)
+# Throne of Strings — Quests (D-046)
 
 25 quests: the 4 originals plus 21 built on the lore (`docs/lore/`). The story is told in **hints** only
 (docs/lore/README.md): no NPC explains the world's origin. Invented connective details are listed for the

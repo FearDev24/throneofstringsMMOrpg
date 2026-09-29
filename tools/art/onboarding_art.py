@@ -1,4 +1,4 @@
-"""Onboarding art (D-043, docs/ONBOARDING.md): Guide Wren (NPC), the Straw Dummy of the
+"""Onboarding art (D-047, docs/ONBOARDING.md): Guide Wren (NPC), the Straw Dummy of the
 Hollowmere practice yard (7-frame creature sheet + corpse) and the Recruit Cap icon.
 Hand-drawn 16x16 grids in the style of the town NPCs (chibi, 3/4 view turned right,
 signature item vertical on the right, light from the top-left), DawnBringer-32 names only,

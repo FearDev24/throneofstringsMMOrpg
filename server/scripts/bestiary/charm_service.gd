@@ -1,6 +1,6 @@
 class_name CharmService
 extends RefCounted
-## Bestiary charms (D-043, docs/CHARMS.md). A player unlocks a charm with charm points,
+## Bestiary charms (D-045, docs/CHARMS.md). A player unlocks a charm with charm points,
 ## then binds it to ONE creature whose bestiary entry is complete; a creature holds one
 ## charm. Unbinding costs gold that grows with the level. Every intent is validated here
 ## and every proc is rolled here; the client only asks and shows the "charm" fx.

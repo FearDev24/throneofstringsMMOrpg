@@ -1,6 +1,6 @@
 class_name CharmsPanel
 extends RefCounted
-## The "Charms" tab of the Bestiary window (D-043). Lists every charm with its medallion,
+## The "Charms" tab of the Bestiary window (D-045). Lists every charm with its medallion,
 ## cost and the creature it marks. Unlock / Bind / Remove only send intents; the server
 ## answers with a fresh bestiary message and this panel redraws from it.
 

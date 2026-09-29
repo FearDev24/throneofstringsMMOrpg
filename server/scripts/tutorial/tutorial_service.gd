@@ -1,6 +1,6 @@
 class_name TutorialService
 extends RefCounted
-## Guided start in Hollowmere (docs/ONBOARDING.md, D-043). The server owns the tutorial:
+## Guided start in Hollowmere (docs/ONBOARDING.md, D-047). The server owns the tutorial:
 ## every step is checked against the real character (it walked away from where the step
 ## began, killed a straw dummy, holds or wears the practice item, started a cooldown) or
 ## against a real intent the server already handles (talking to the guide, opening the

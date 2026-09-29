@@ -1,4 +1,4 @@
-# Notas das quests para revisão do dono (D-043, branch `cloud/quests`)
+# Notas das quests para revisão do dono (D-046, branch `cloud/quests`)
 
 As quests e os NPCs novos foram construídos sobre `01_origem_do_universo.md`. A história interna do
 mundo ainda não foi escrita, então as quests **só dão pistas**, como o README pede: ruínas

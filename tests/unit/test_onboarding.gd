@@ -1,5 +1,5 @@
 extends TestCase
-## Guided start (docs/ONBOARDING.md, D-043): the server-side tutorial state machine walked
+## Guided start (docs/ONBOARDING.md, D-047): the server-side tutorial state machine walked
 ## through real intents, its persistence (new, saved and pre-onboarding characters), what a
 ## client can and cannot do to it, first-time tips and the practice yard's straw dummies.
 
@@ -174,6 +174,10 @@ func test_steps_cannot_be_faked_or_skipped_ahead() -> void:
 	assert_eq(_step(p), "move")
 	assert_eq(p.tutorial["tips"], [], "unknown tip not stored")
 	# the guaranteed cap is only for someone at the fight/loot step who has none
+	# (the dummy's own 5 % cap drop is switched off so only the tutorial's cap is counted)
+	for e in tw.gs.data.loot_tables["straw_dummy"].entries:
+		if str(e["item"]) == "recruit_cap":
+			e["chance"] = 0.0
 	p.tutorial["step"] = "attack"
 	tw.gs.inventory.add_item(p, "recruit_cap", 1)
 	_kill_dummy(p)

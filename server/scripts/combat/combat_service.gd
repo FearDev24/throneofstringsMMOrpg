@@ -30,7 +30,7 @@ func player_step_ms(p: ServerPlayer) -> int:
 	var haste := maxf(0.0, stat_bonus(p, "speed"))
 	return maxi(70, int(gs.data.combat.player_step_ms / (1.0 + haste)))
 
-## Timed buffs plus the bonuses of the worn item sets (D-043). Both come from server
+## Timed buffs plus the bonuses of the worn item sets (D-044). Both come from server
 ## state only: the equipment the server itself validated.
 func stat_bonus(p: ServerPlayer, stat: String) -> float:
 	return p.buff_amount(stat, gs.now_ms) + ItemSets.bonus(p.equipment, gs.data, stat)
@@ -214,14 +214,14 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 	gs.fx(m.map_id, "hit", att.id, m.id, amount, {"el": element})
 	if m.hp <= 0:
 		_monster_killed(m, att)
-	gs.charms.after_player_hit(att, m, amount)   # leech, sigil (D-043)
+	gs.charms.after_player_hit(att, m, amount)   # leech, sigil (D-045)
 
 func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "physical", _melee := true) -> void:
 	if not p.is_alive():
 		return
 	mark_battle(p)
 	gs.training.cancel(p, "attacked")
-	if gs.charms.try_dodge(p, src, amount):      # Fleetfoot (D-043)
+	if gs.charms.try_dodge(p, src, amount):      # Fleetfoot (D-045)
 		return
 	# Protective / risky buffs change incoming damage (Iron Bastion -35%).
 	var taken_pct := p.buff_amount("damage_taken_pct", gs.now_ms)
@@ -249,7 +249,7 @@ func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "phys
 	if p.hp <= 0:
 		_player_died(p, src)
 		return
-	gs.charms.after_player_hurt(p, src, amount, element)   # mirror, last breath (D-043)
+	gs.charms.after_player_hurt(p, src, amount, element)   # mirror, last breath (D-045)
 
 func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
 	if not target.is_alive():

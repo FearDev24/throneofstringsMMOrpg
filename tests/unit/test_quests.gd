@@ -1,5 +1,5 @@
 extends TestCase
-## Quest content (D-043): every quest points at real, reachable content; the main chain is a
+## Quest content (D-046): every quest points at real, reachable content; the main chain is a
 ## single line ending at a boss and a scripted player completes it through the real intents;
 ## talk / deliver / positional reach objectives; chains, dailies, rewards granted once.
 
@@ -147,7 +147,14 @@ func test_dailies_are_repeatable_with_a_cooldown() -> void:
 ## Travels next to an NPC (like /tp), then walks up to it with the real walk_to intent.
 func _go_to_npc(p: ServerPlayer, def_id: String) -> WorldEntities.ServerNpc:
 	var n := _npc(def_id)
-	tw.gs.world.change_map(p, n.map_id, n.pos + Vector2i(0, 3))
+	# NPCs wander: start on the first free tile near where the NPC stands right now
+	var m := tw.gs.world.get_map(n.map_id)
+	var start := n.pos + Vector2i(0, 3)
+	for off in [Vector2i(0, 2), Vector2i(0, -2), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 3), Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, -3)]:
+		if m.is_walkable(n.pos + off):
+			start = n.pos + off
+			break
+	tw.gs.world.change_map(p, n.map_id, start)
 	tw.advance(400)
 	tw.send(p, {"t": Proto.C_WALK_TO, "x": n.pos.x, "y": n.pos.y, "r": 1})
 	tw.advance(3000)

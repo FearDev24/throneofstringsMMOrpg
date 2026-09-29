@@ -1,4 +1,4 @@
-"""Music and ambience generator (D-043, docs/AUDIO.md): a tiny chiptune tracker that
+"""Music and ambience generator (D-048, docs/AUDIO.md): a tiny chiptune tracker that
 composes and renders the game's loopable tracks into assets/audio/music/*.ogg and the
 ambient beds into assets/audio/ambient/*.ogg.
 

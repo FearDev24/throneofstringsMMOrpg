@@ -1,4 +1,4 @@
-"""Charm icons: 16x16 bronze medallions (art_src/charms) for the bestiary charms (D-043,
+"""Charm icons: 16x16 bronze medallions (art_src/charms) for the bestiary charms (D-045,
 resources/data/charms.json). A charm hangs from a small bail; the rim is lit from the
 top-left, the recessed face is dark and its lower-right lip catches the light, and the
 motif sits raised on it with a dark outline. Colours are DawnBringer-32 only. Export with

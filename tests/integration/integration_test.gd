@@ -457,7 +457,7 @@ func run() -> void:
 	check("reconnect: login again", await connect_bot(A, "admin", false))
 	check("reconnect: re-attached to lingering character", await enter(A, "Alda Stone") and A.state.map_id == "orc_lair")
 
-	# charms (D-043): unlock and bind over the real network; checked again after the restart
+	# charms (D-045): unlock and bind over the real network; checked again after the restart
 	await admin(A, "/bestiary orc_chief")
 	await admin(A, "/charmpts 100")
 	A.send({"t": Proto.C_CHARM_UNLOCK, "charm": "mirror_ward"})

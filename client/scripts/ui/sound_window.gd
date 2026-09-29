@@ -1,6 +1,6 @@
 class_name SoundWindow
 extends GameWindow
-## Menu > Sound (D-043): one row per bus (Master, Music, Effects, Ambience, Interface) with
+## Menu > Sound (D-048): one row per bus (Master, Music, Effects, Ambience, Interface) with
 ## big -/+ buttons and a bar (easy on a phone, no thin slider), plus a mute toggle.
 ## Changes apply at once and are saved in the client's UI prefs.
 

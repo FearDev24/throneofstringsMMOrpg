@@ -1,4 +1,4 @@
-"""Quest content art (D-043): the five new NPCs, three quest item icons and the Woven Stone decor.
+"""Quest content art (D-046): the five new NPCs, three quest item icons and the Woven Stone decor.
 
 Writes the usual art_src/**/*.sprite.json text grids (hand-editable), then forge them with
 `godot --headless --path . --script res://tools/sprite_forge.gd -- all`.

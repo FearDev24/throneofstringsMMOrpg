@@ -1,4 +1,4 @@
-"""Audio proof run (D-043, docs/AUDIO.md): the real client against the real server under
+"""Audio proof run (D-048, docs/AUDIO.md): the real client against the real server under
 xvfb with Godot's Dummy audio driver. The client is started with --audio-log=<file>, so
 the AudioService writes every sound, music track and ambient bed it starts. A scripted
 session (--say timeline, like tools/anim_proof.py) walks through town, a door, an NPC,

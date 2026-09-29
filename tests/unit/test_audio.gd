@@ -1,5 +1,5 @@
 extends TestCase
-## Client audio (D-043, docs/AUDIO.md): the catalog in resources/data/audio.json points at
+## Client audio (D-048, docs/AUDIO.md): the catalog in resources/data/audio.json points at
 ## files that exist and load, every sound the service asks for is in the catalog, every map
 ## gets music, missing sounds are skipped without errors, and volume prefs round-trip.
 

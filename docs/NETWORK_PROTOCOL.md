@@ -66,7 +66,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | chat | ch (local \| party), text | "/cmd" = admin command (dev + admin only). A local line equal to a spell's words casts it (same validation as `cast`); `words "Name` targets a player |
 | analyzer_get / analyzer_reset | party | |
 | bestiary_get | – | → bestiary |
-| charm_unlock / charm_assign / charm_remove | charm / charm, monster / charm | D-043, docs/CHARMS.md: points, completed creature, one charm per creature, removal costs gold; 250 ms throttle |
+| charm_unlock / charm_assign / charm_remove | charm / charm, monster / charm | D-045, docs/CHARMS.md: points, completed creature, one charm per creature, removal costs gold; 250 ms throttle |
 | tutorial | op (skip \| restart \| tip), id (tip) | guided start (docs/ONBOARDING.md): no op completes a step, the server checks steps itself; `tip` = a known first-time tip was shown |
 
 ## Server → Client

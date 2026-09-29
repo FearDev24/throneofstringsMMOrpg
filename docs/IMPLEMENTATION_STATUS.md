@@ -58,7 +58,7 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 | Quests (kill/collect/reach) | DONE | U I A |
 | 4 vocations, 63 class spells with classic-MMO mechanics and Throne of Strings names/incantations (target, wave, beam, circle, front, heals, heal over time, haste, mana ward, damage reduction/increase, taunt, conjure arrows, party buffs); 6-slot spell bar + Spellbook; cast by typing words | DONE | U I |
 | Depot storage | DONE | U I |
-| Bestiary charms: 13 charms, unlock/bind/remove, server-side procs, Charms tab, proc feedback (docs/CHARMS.md, D-043) | DONE | U I V |
+| Bestiary charms: 13 charms, unlock/bind/remove, server-side procs, Charms tab, proc feedback (docs/CHARMS.md, D-045) | DONE | U I V |
 
 ## Phase 8 — Mobile UX — DONE
 | Multi-touch joystick + action buttons, tap-to-walk / tap-to-interact | DONE | A (touch input on emulator) |
@@ -71,7 +71,7 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 | Rat, Wolf, Goblin, Skeleton, Orc, Orc Chief (32×32 boss with AoE) | DONE | U I |
 | 14 new creatures (forest, swamp, cave, snow, desert, dungeon) incl. Mire Matriarch and Hoarfrost Wyrm (32×32 bosses); Frostfen Reach and Sunscar Wastes hunts (docs/MONSTERS.md, D-041) | DONE | U |
 | Merchant, Blacksmith, Trainer, Quest NPC; 4 quests | DONE | U I A |
-| 57 regional items (levels 15-95, every vocation and slot, common to legendary, fine/legend icons), balance curves, drops by rarity, 3 item sets with server-side bonuses (docs/ITEMS.md, D-043) | DONE | U V |
+| 57 regional items (levels 15-95, every vocation and slot, common to legendary, fine/legend icons), balance curves, drops by rarity, 3 item sets with server-side bonuses (docs/ITEMS.md, D-044) | DONE | U V |
 | Full 52-step flow of the master spec | DONE | I (60 checks) |
 
 ## Phase 10 — Hardening — DONE (with documented limits)
@@ -91,7 +91,7 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 - PvP disabled (`pvp_enabled=false`); no player-to-player trade/drop.
 - Final art: 98 of 99 assets are placeholders (see ASSET_TODO.md).
 
-## Onboarding (D-043, docs/ONBOARDING.md) — DONE
+## Onboarding (D-047, docs/ONBOARDING.md) — DONE
 | System | State | Verified |
 |---|---|---|
 | Character creation: vocation cards (sprite, role, strengths, signature spells), live name rules | DONE | U V |

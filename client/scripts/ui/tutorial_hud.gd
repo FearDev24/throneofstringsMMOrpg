@@ -1,6 +1,6 @@
 class_name TutorialHud
 extends Control
-## Guided-start overlay (docs/ONBOARDING.md, D-043), built on top of the HUD in both layouts:
+## Guided-start overlay (docs/ONBOARDING.md, D-047), built on top of the HUD in both layouts:
 ##  - a card with the current tutorial step (what to do, how, on this layout) and Skip;
 ##  - gold corner brackets on the real control or map spot the step talks about, or a
 ##    compass arrow around the character when that spot is off screen;

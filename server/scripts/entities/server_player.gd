@@ -155,7 +155,7 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		for k in bst:
 			p.bestiary[str(k)] = int(bst[k])
 	p.charm_points = int(r.get("charm_points", 0))
-	# charms (D-043): absent in older saves; unknown ids are ignored by CharmService
+	# charms (D-045): absent in older saves; unknown ids are ignored by CharmService
 	var cu = r.get("charms_unlocked", [])
 	if cu is Array:
 		for c in cu:

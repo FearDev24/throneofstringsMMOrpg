@@ -10,7 +10,7 @@ var _next_check := 0
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
-## `item_mult` scales every item chance (Magpie charm, D-043).
+## `item_mult` scales every item chance (Magpie charm, D-045).
 func roll(table_id: String, item_mult := 1.0) -> Dictionary:
 	var out := {"gold": 0, "items": []}
 	var lt: Defs.LootTableDefinition = gs.data.loot_tables.get(table_id)

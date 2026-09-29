@@ -309,7 +309,7 @@ docs/PERFORMANCE.md.
   target) is restored if it comes back within 2 minutes. That also closes "relog to reset
   cooldowns". A real logout starts over, as before.
 
-## D-043 — Gear for levels 1-100: regional items, curves and small sets (branch `cloud/items`)
+## D-044 — Gear for levels 1-100: regional items, curves and small sets (branch `cloud/items`)
 Items carry the game's charm (D-037), so every level range and region now has gear to chase (docs/ITEMS.md).
 - **Catalogue:** 57 original items, levels 15-95:
   - swords, axes, clubs, bows and arrows;
@@ -336,7 +336,7 @@ Items carry the game's charm (D-037), so every level range and region now has ge
   - Bonuses use the existing buff stats, plus mana_regen. The server computes them only from the worn equipment it validated (`ItemSets.bonuses`, through `CombatService.stat_bonus`). Carried or refused pieces give nothing.
   - The item card shows the pieces worn and the tiers reached. The client keeps the worn equipment only to draw the card.
 
-## D-043 — Charms finish the bestiary (branch `cloud/charms`)
+## D-045 — Charms finish the bestiary (branch `cloud/charms`)
 Charm points (D-036) now buy charms. Full spec: docs/CHARMS.md.
 - **Unlock and bind:** 13 original charms in `resources/data/charms.json`:
   - six elemental sigils;
@@ -357,7 +357,7 @@ Charm points (D-036) now buy charms. Full spec: docs/CHARMS.md.
 - **Art:** 16x16 bronze medallions from `tools/art/charm_art.py`, DawnBringer-32 only, lit from the top-left, with a recessed face for depth.
 - **Feedback:** the charm's name floats in its element colour, its medallion flashes beside the creature, and sigils add element sparks. Nothing bobs or drifts.
 
-## D-043 — Quests give the world a story and a reason to explore (branch `cloud/quests`)
+## D-046 — Quests give the world a story and a reason to explore (branch `cloud/quests`)
 Content built on the owner's lore (`docs/lore/`), with the story told in hints only: impossible ruins, creatures
 nobody's grandmother knew, chronicles that disagree, an object of unknown origin. Nobody explains the cosmology.
 Full list: docs/QUESTS.md. Connective details not in the lore yet: docs/lore/QUEST_NOTES.md (for the owner to review).
@@ -382,7 +382,7 @@ Full list: docs/QUESTS.md. Connective details not in the lore yet: docs/lore/QUE
   *Crown of Ash* sits at 1.2×), gold never above XP, level requirements rise along the chain.
 - **Dev:** admin `/quest <id> [done|reset]` for testing and screenshots.
 
-## D-043 — Onboarding: a server-checked guided start, first-time tips and a codex (branch `cloud/onboarding`)
+## D-047 — Onboarding: a server-checked guided start, first-time tips and a codex (branch `cloud/onboarding`)
 Goal: a new player (phone or PC) understands the game in the first 10 minutes. Full spec: docs/ONBOARDING.md.
 - **The server owns the tutorial.** `TutorialService` checks each of the 7 steps against the real character (moved 3 tiles, talked to Guide Wren, beat a straw dummy, holds and then wears the Recruit Cap, started a potion or spell cooldown, opened the bestiary). A client can only skip, restart or mark a tip as read; no message completes a step. Progress (`tutorial {step, skipped, tips}`) is saved with the character; saves from before this change load as finished with every tip read, so existing players never see it.
 - **Real game, not a sandbox.** Every step uses the normal intents, windows and buttons. The fight happens in a practice yard outside the east gate with a new harmless, **stationary** (new monster flag), non-aggressive creature, the Straw Dummy, on the same XP/damage curve as the roster. A tutorial player without the cap always finds one on the dummy, so no step depends on luck.
@@ -394,7 +394,7 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Protocol:** new `tutorial` intent and message only; nothing renamed or removed. HUD switching stays manual.
 - **Proof:** `tools/onboarding_proof.py` plays a brand-new account through the whole tutorial on the real server and client, in the Mobile HUD and the PC HUD, plus the tips (`docs/art_screens/onboarding/`).
 
-## D-043 — Audio: generated retro sounds, heard through the events the client already has (branch `cloud/audio`)
+## D-048 — Audio: generated retro sounds, heard through the events the client already has (branch `cloud/audio`)
 - **Original and generated.** Every sound is produced by our own scripts in `tools/audio/`:
   - `sfx_gen.py`: 72 sfxr-style effects;
   - `music_gen.py`: a small chiptune tracker for 6 loopable tracks, plus 6 ambient beds.
@@ -415,7 +415,7 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Music.** Crossfaded by area. The boss theme plays while a boss is on screen (plus 5 s). A water bed swells near water and the fountain. A heartbeat plays below 25 % health.
 - Proof, tests and sizes: docs/AUDIO.md, `tests/unit/test_audio.gd`, `docs/audio/`.
 
-## D-043 — Player wiki generated from the game data (branch `cloud/wiki`)
+## D-049 — Player wiki generated from the game data (branch `cloud/wiki`)
 - **What:** a player wiki in Brazilian Portuguese, in `wiki/`, built by `tools/wiki/build_wiki.py` from the game's own files. Nobody edits the pages by hand, so the wiki never drifts from the game. In-game names stay exactly as in the game, and in-game texts (descriptions, NPC lines) are quoted in English as the game shows them.
 - **Sections:** Início, História, Atualizações, Vocações, Magias e Runas, Criaturas, Chefes, Itens, Mapas, NPCs, Missões, Mecânicas, Screenshots. There is one page per creature, boss, item, spell/rune, vocation, map, NPC, quest and lore chapter, and every page cross-links to the others.
 - **Data-driven:**

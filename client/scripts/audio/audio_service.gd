@@ -1,6 +1,6 @@
 class_name AudioService
 extends Node
-## Client-only sound layer (D-043, docs/AUDIO.md). Owned by GameClient; the server never
+## Client-only sound layer (D-048, docs/AUDIO.md). Owned by GameClient; the server never
 ## loads it. It only LISTENS to what the client already has (ClientState signals, the map
 ## definition), so the world view and the HUD need no audio code:
 ##   fx messages -> hits, shots, spells, deaths, level ups ...

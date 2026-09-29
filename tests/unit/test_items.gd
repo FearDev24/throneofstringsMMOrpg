@@ -1,5 +1,5 @@
 extends TestCase
-## Items (D-043): every item has an icon, a known rarity/fx and a source; gear stays on the
+## Items (D-044): every item has an icon, a known rarity/fx and a source; gear stays on the
 ## balance curves; each vocation has gear every <= 25 levels up to the top; rare+ only drop;
 ## the loot economy stays in proportion to XP; set bonuses apply and unapply on the server.
 
@@ -64,7 +64,7 @@ func test_icons_are_16px_palette_only() -> void:
 		pal[Color(str(pj["colors"][k])).to_html(false)] = true
 	for d in _data().items.values():
 		if d.level_req < 15 or (not _is_gear(d) and d.type != "ammo"):
-			continue   # the new regional gear (D-043); older icons are checked by their own branches
+			continue   # the new regional gear (D-044); older icons are checked by their own branches
 		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/items/%s.png" % d.icon))
 		assert_eq(img.get_size(), Vector2i(16, 16), "%s is 16x16" % d.id)
 		var outline := Color(str(pj["colors"]["outline"])).to_html(false)
@@ -92,6 +92,13 @@ func test_rarity_and_fx_are_valid() -> void:
 			assert_ne(d.rarity, "common", "%s: new gear is at least uncommon" % d.id)
 	assert_ge(n_new, 50, "the regional gear is in")
 
+func _quest_rewards() -> Dictionary:
+	var out := {}
+	for q in _data().quests.values():
+		for r in q.rewards.get("items", []):
+			out[str(r["id"])] = true
+	return out
+
 func test_every_item_has_a_source() -> void:
 	var src := {}
 	for it in _sold():
@@ -100,6 +107,8 @@ func test_every_item_has_a_source() -> void:
 		src[it] = true
 	for q in _data().quests.values():
 		for r in q.rewards.get("items", []):
+			src[str(r["id"])] = true
+		for r in q.start_items:          # handed over when the quest is accepted (letters, rubbings)
 			src[str(r["id"])] = true
 	for v in _data().vocations.values():
 		for slot in v.start_equipment:
@@ -121,7 +130,7 @@ func test_shops_sell_only_common_and_uncommon() -> void:
 	var dropped := _dropped()
 	for d in _data().items.values():
 		if _is_gear(d) and RARITY_MULT[d.rarity] > 1.0:
-			assert_true(dropped.has(d.id), "%s (%s) drops somewhere" % [d.id, d.rarity])
+			assert_true(dropped.has(d.id) or _quest_rewards().has(d.id), "%s (%s) drops somewhere or is a quest reward" % [d.id, d.rarity])
 			assert_eq(d.price, 0, "%s is never sold, so it has no shop price" % d.id)
 
 func test_gear_stays_on_the_balance_curves() -> void:
@@ -163,6 +172,8 @@ func test_values_follow_level_and_rarity() -> void:
 	for d in _data().items.values():
 		if not _is_gear(d):
 			continue
+		if d.value == 0 and d.price == 0:
+			continue                     # untradeable starter gear (the tutorial's Recruit Cap)
 		var slot: String = "weapon" if d.weapon else d.armor.slot
 		var expect: float = (40.0 + 28.0 * d.level_req) * float(SLOT_W[slot]) * float(RARITY_MULT[d.rarity])
 		_in(d.value, Vector2(0.1 * expect, 2.0 * expect), d.id + " value")

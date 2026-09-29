@@ -11,7 +11,7 @@ var ui: CanvasLayer
 var ui_root: Control
 var world: WorldView
 var hud: GameHud
-var audio: AudioService          # client-only sound layer (D-043)
+var audio: AudioService          # client-only sound layer (D-048)
 var screen: Control = null
 var creds := {}
 var _pending := ""               # "login" | "register"

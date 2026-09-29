@@ -49,7 +49,7 @@ has all 7 elements.
 | Scorchback | hard | 16 | 300 / 180 | 34 fire | ice -30% | fire +80% | Cinder Breath (fire r1) | Sunscar Wastes |
 | Mire Matriarch | boss | 32 | 1800 / 1300 | 50 physical | ice -20%, energy -30% | earth +80% | Bog Belch (earth r2) | Frostfen Reach (fen) |
 | Hoarfrost Wyrm | boss | 32 | 2400 / 1800 | 60 physical | fire -30% | immune ice | Frost Breath (ice r2) | Frostfen Reach (snow) |
-| Straw Dummy | harmless | 16 | 12 / 4 | 3 physical (only strikes back; stationary, not aggressive) | fire -50% | death +30% | - | Hollowmere practice yard (D-043, docs/ONBOARDING.md) |
+| Straw Dummy | harmless | 16 | 12 / 4 | 3 physical (only strikes back; stationary, not aggressive) | fire -50% | death +30% | - | Hollowmere practice yard (D-047, docs/ONBOARDING.md) |
 
 `walks_on_fields` is set where it fits the creature:
 - skeleton, bog lurker, ashen ghoul, mire toad, thornling, sandcoil and mire matriarch cross earth fields;

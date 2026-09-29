@@ -1,5 +1,5 @@
 extends TestCase
-## Charms (D-043): unlock with charm points, bind to a completed creature, remove for gold,
+## Charms (D-045): unlock with charm points, bind to a completed creature, remove for gold,
 ## server-side procs, persistence and cheating attempts. Intents go through the real router.
 
 var tw: TestWorld

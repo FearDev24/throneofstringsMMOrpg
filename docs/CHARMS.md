@@ -1,4 +1,4 @@
-# Throne of Strings — Charms (D-043)
+# Throne of Strings — Charms (D-045)
 
 Charms finish the bestiary. Completing a creature's entry gives charm points (D-036). Charms turn those points into small bonuses against the creatures you hunt most.
 

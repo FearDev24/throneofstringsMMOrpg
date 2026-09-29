@@ -779,7 +779,7 @@ T["chain_fine"] = [
     "................",
     "................"]
 
-# ---- regional gear (cloud/items, D-043). Plain families for the shop tier; "fine" (gems,
+# ---- regional gear (cloud/items, D-044). Plain families for the shop tier; "fine" (gems,
 # gold trim, a glint) for rare and epic; "legend" (bigger silhouette, several gems and
 # glints) for legendaries, so the rarity reads from the icon itself.
 T["scimitar"] = [
@@ -1577,7 +1577,7 @@ ITEMS = {
     "mire_pearl": ("pearl", P(GOLD, {"G": "db_ice", "H": "db_cyan", "S": "db_white"})),
     "coil_venom": ("essence", P({"G": "db_lime", "H": "db_green", "K": "db_olive", "S": "db_white"})),
     "ember_scale": ("scale", P({"G": "db_yellow", "H": "db_orange", "K": "db_umber", "S": "db_white"})),
-    # ---- regional gear (D-043)
+    # ---- regional gear (D-044)
     "dunestrider_scimitar": ("scimitar", P(STEEL, DARKWOOD, GOLD)),
     "rimeglass_blade": ("blade_fine", P({"A": "db_white", "G": "db_ice", "H": "db_sky"}, DARKWOOD, GOLD, SHINE)),
     "gravewarden_blade": ("longsword_fine", P(STEEL, DARKWOOD, GOLD, {"G": "db_cyan", "H": "db_navy"}, SHINE)),

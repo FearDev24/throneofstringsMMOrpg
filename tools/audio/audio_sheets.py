@@ -1,4 +1,4 @@
-"""Review sheets for the generated audio (D-043): waveform + spectrogram of every sound.
+"""Review sheets for the generated audio (D-048): waveform + spectrogram of every sound.
 
     python3 tools/audio/audio_sheets.py      # -> docs/audio/sfx_sheet_*.png, music_sheet.png, ambient_sheet.png
 
