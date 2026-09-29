@@ -1,20 +1,25 @@
-# GM security setup for the owner (docs/SECURITY.md). Run it yourself, on the server machine,
-# in a window nobody else can see: it shows the phone secret and the 12 recovery words ONCE.
-#   .\tools\gm_setup.ps1                     make 'admin' a GM (new phone secret + 12 words)
-#   .\tools\gm_setup.ps1 -Action list        authorized computers
-#   .\tools\gm_setup.ps1 -Action revoke -Id <id>
-#   .\tools\gm_setup.ps1 -Action revoke-all
-param([string]$Account = "admin", [string]$Action = "init", [string]$Id = "", [string]$DataDir = "")
+# GM security for the owner (docs/SECURITY.md). Run it yourself, on the server machine, where
+# nobody else can see the screen.
+#   .\tools\gm_setup.ps1                          create the owner ONCE (phone key + 12 words)
+#   .\tools\gm_setup.ps1 -Action list             owner, GMs and authorized computers
+#   .\tools\gm_setup.ps1 -Action rotate           new phone key + words (asks your code or words)
+#   .\tools\gm_setup.ps1 -Action grant -Target <account>      make an account GM (asks your code)
+#   .\tools\gm_setup.ps1 -Action revoke-gm -Target <account>  remove a GM (asks your code)
+#   .\tools\gm_setup.ps1 -Action revoke -Target <device id>   remove one computer
+#   .\tools\gm_setup.ps1 -Action revoke-all [-Target <account>]
+param([string]$Action = "init", [string]$Target = "", [string]$DataDir = "")
 . "$PSScriptRoot\_godot.ps1"
-$a = @("--headless", "--path", $Fe4rRoot, "--script", "res://tools/gm_setup.gd", "--", "--account=$Account")
+$a = @("--headless", "--path", $Fe4rRoot, "--script", "res://tools/gm_setup.gd", "--")
 switch ($Action) {
     "init"       { $a += "--init" }
     "list"       { $a += "--list" }
-    "revoke"     { $a += "--revoke=$Id" }
-    "revoke-all" { $a += "--revoke-all" }
-    "remove"     { $a += "--remove" }
+    "rotate"     { $a += "--rotate" }
+    "grant"      { $a += "--grant=$Target" }
+    "revoke-gm"  { $a += "--revoke-gm=$Target" }
+    "revoke"     { $a += "--revoke=$Target" }
+    "revoke-all" { $a += "--revoke-all"; if ($Target) { $a += "--account=$Target" } }
 }
 if ($DataDir) { $a += "--data-dir=$DataDir" }
-& $Godot @a 2>$null | Where-Object { $_ -notmatch "^Godot Engine" }
+& $Godot @a 2>$null   # not piped: the window must pass your typed code straight to the tool
 Write-Host ""
-Read-Host "Press Enter to close (the words disappear with this window)"
+Read-Host "Press Enter to close"

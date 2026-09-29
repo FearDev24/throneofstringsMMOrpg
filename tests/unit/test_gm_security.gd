@@ -28,6 +28,7 @@ func _make_gm(acc := "boss", pw := "bosspass1") -> Dictionary:
 	var secret := Totp.new_secret()
 	var words := RecoveryWords.generate()
 	tw.gs.security.doc["accounts"][acc] = {"totp": secret, "recovery": PasswordHasher.hash_password(words, 10), "devices": []}
+	tw.gs.security.doc["owner"] = acc
 	tw.gs.security.save()
 	return {"secret": secret, "words": words, "acc": acc, "pw": pw}
 
@@ -198,3 +199,31 @@ func test_keystore_encrypts_the_private_key() -> void:
 	assert_ne(GmKeyStore.sign("minha frase secreta", "hello"), "", "the working key is untouched")
 	GmKeyStore.forget()
 	GmKeyStore.path = "user://gm_device.json"
+
+func test_granted_gm_needs_the_owners_phone_code() -> void:
+	var g := _make_gm()
+	var s0 := _session()
+	tw.gs.handle_message(s0, {"t": Proto.C_REGISTER, "account": "helper", "password": "helper123"})
+	tw.gs.security.doc["accounts"]["helper"] = {"devices": []}      # granted by the owner (tools/gm_setup --grant)
+	tw.gs.security.save()
+	var s := _login("helper", "helper123")
+	var p := _enter(s, "Helper Hank")
+	var key := Crypto.new().generate_rsa(2048)
+	tw.gs.handle_message(s, {"t": Proto.C_GM_PAIR, "pub": key.save_to_string(true), "name": "pc", "words": str(g["words"])})
+	assert_false(bool(_last(s, Proto.S_GM_RESULT)["ok"]), "the owner's words are not for other GMs")
+	tw.gs.handle_message(s, {"t": Proto.C_GM_PAIR, "pub": key.save_to_string(true), "name": "pc", "totp": _code(g["secret"])})
+	var r = _last(s, Proto.S_GM_RESULT)
+	assert_true(bool(r["ok"]), "paired with the OWNER's code")
+	tw.gs.unix_offset += 30
+	tw.gs.handle_message(s, {"t": Proto.C_GM_CHALLENGE})
+	var n := str(_last(s, Proto.S_GM_CHALLENGE)["nonce"])
+	tw.gs.handle_message(s, {"t": Proto.C_GM_UNLOCK, "device": str(r["device"]), "sig": _sign(key, "helper", n), "totp": _code(g["secret"])})
+	assert_true(p.is_admin, "unlocked only with the owner's approval (code)")
+
+func test_wrong_clock_is_reported_in_the_audit() -> void:
+	var g := _make_gm()
+	var s := _login(g["acc"], g["pw"])
+	var key := Crypto.new().generate_rsa(2048)
+	tw.gs.handle_message(s, {"t": Proto.C_GM_PAIR, "pub": key.save_to_string(true), "name": "pc", "totp": _code(g["secret"], 6)})
+	assert_false(bool(_last(s, Proto.S_GM_RESULT)["ok"]))
+	assert_true(tw.gs.security.audit_lines.any(func(l): return str(l).contains("clock is off")), "the audit says the phone clock is off")

@@ -42,6 +42,13 @@ func reload() -> void:
 	doc = d if d is Dictionary else {"accounts": {}}
 	if not doc.get("accounts") is Dictionary:
 		doc["accounts"] = {}
+	# One owner (docs/SECURITY.md): the only phone secret and recovery words. Older files had a
+	# single account with its own secret: that account is the owner.
+	if str(doc.get("owner", "")) == "":
+		for acc in doc["accounts"]:
+			if str(doc["accounts"][acc].get("totp", "")) != "":
+				doc["owner"] = acc
+				break
 
 func save() -> bool:
 	return gs.persistence.backend.save_doc("security", "gm", doc)
@@ -134,21 +141,40 @@ func _result(s: GameServer.Session, ok: bool, text: String, extra := {}) -> void
 func _entry(acc: String) -> Dictionary:
 	return doc["accounts"].get(acc, {})
 
-## A phone code is accepted once (replays of a seen code fail).
-func _check_totp(acc: String, code: String) -> bool:
-	var e := _entry(acc)
-	if str(e.get("totp", "")) == "":
+func owner() -> String:
+	return str(doc.get("owner", ""))
+
+## Every GM action is approved by the OWNER's phone: one secret, one authenticator. A code is
+## accepted once (replays fail). When a code is wrong only because the phone's clock is off,
+## the audit says so (the code itself is never logged).
+var last_totp_note := ""
+func _check_totp(_acc: String, code: String) -> bool:
+	last_totp_note = ""
+	var secret := str(_entry(owner()).get("totp", ""))
+	if secret == "":
+		last_totp_note = "no owner phone secret (run the GM setup)"
 		return false
-	var step := Totp.match_step(str(e["totp"]), code, gs.unix_time())
-	if step < 0 or step <= int(_last_step.get(acc, -1)):
+	var now := gs.unix_time()
+	var step := Totp.match_step(secret, code, now)
+	if step >= 0 and step <= int(_last_step.get("owner", -1)):
+		last_totp_note = "code already used"
 		return false
-	_last_step[acc] = step
+	if step < 0:
+		var c := code.strip_edges()
+		for d in range(-40, 41):
+			if c.length() == Totp.DIGITS and Totp.code_at(secret, now / Totp.PERIOD + d) == c:
+				last_totp_note = "phone clock is off by about %d s (set the phone to automatic time)" % (d * Totp.PERIOD)
+				break
+		if last_totp_note == "":
+			last_totp_note = "code does not match the owner's authenticator entry"
+		return false
+	_last_step["owner"] = step
 	return true
 
 func _check_words(acc: String, phrase: String) -> bool:
 	var norm := RecoveryWords.normalize(phrase)
-	var h = _entry(acc).get("recovery")
-	return norm != "" and h is Dictionary and PasswordHasher.verify(norm, h)
+	var h = _entry(owner()).get("recovery")
+	return acc == owner() and norm != "" and h is Dictionary and PasswordHasher.verify(norm, h)
 
 ## Step 1 of an unlock: a fresh random value for the authorized computer to sign.
 func handle_challenge(s: GameServer.Session, _m: Dictionary) -> void:
@@ -183,7 +209,7 @@ func handle_unlock(s: GameServer.Session, m: Dictionary) -> void:
 	if not verify_signature(str(dev["pub"]), SIGN_PREFIX + acc + "|" + str(ch["nonce"]), sig):
 		_gm_failed(s, "bad signature from device %s" % dev_id); return
 	if not _check_totp(acc, Proto.get_str(m, "totp", 12)):
-		_gm_failed(s, "bad phone code (device %s)" % dev_id); return
+		_gm_failed(s, "phone code: %s (device %s)" % [last_totp_note, dev_id]); return
 	_gm_fails.erase(acc)
 	dev["last_used"] = gs.unix_time()
 	save()
@@ -211,7 +237,7 @@ func handle_pair(s: GameServer.Session, m: Dictionary) -> void:
 	elif _check_totp(acc, Proto.get_str(m, "totp", 12)):
 		by = "phone code"
 	else:
-		_gm_failed(s, "pair: bad phone code / phrase"); return
+		_gm_failed(s, "pair: %s" % ("recovery words do not match" if words != "" else "phone code: " + last_totp_note)); return
 	var e := _entry(acc)
 	var devices: Array = e.get("devices", [])
 	if devices.size() >= 5:

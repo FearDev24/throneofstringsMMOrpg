@@ -42,6 +42,22 @@ things only the owner has**:
   list, the phone secret, the hash of the words and the public keys. It is never in the
   repository.
 
+### One owner
+- **One-time secrets:** there is ONE owner (the `admin` account). Their phone secret and 12
+  recovery words are made once, by `tools/gm_setup --init`. Running it again refuses while an
+  owner exists, so no program can mint GM secrets or accounts.
+- **Every GM change needs the owner:** `--rotate` (new secrets), `--grant=<account>` (a new
+  GM) and `--revoke-gm` ask for the owner's current phone code or 12 words, typed in the setup
+  window.
+- **Other GMs:**
+  - They authorize their computer and unlock with the **owner's** phone code, so the owner
+    approves every session.
+  - The 12 words work only for the owner's own account.
+- **Wrong codes:** when a code fails only because the phone's clock is off, the audit log says
+  so (the code itself is never logged).
+- **The limit:** whoever controls the server machine (its files) controls everything. Protect
+  that machine: a Windows password, no shared use, and later a dedicated server.
+
 ### Hidden GM button
 - The GM button and the Menu entry are hidden for everyone, even the GM account, until the owner
   types the secret command in chat.
