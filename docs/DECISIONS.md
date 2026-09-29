@@ -414,3 +414,25 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Settings.** Buses Master / Music / SFX / Ambient / UI are created at runtime. Volumes and mute are saved in the UI prefs file (`[audio]`). Menu > Sound uses large −/+ buttons (touch friendly), in the UiKit style.
 - **Music.** Crossfaded by area. The boss theme plays while a boss is on screen (plus 5 s). A water bed swells near water and the fountain. A heartbeat plays below 25 % health.
 - Proof, tests and sizes: docs/AUDIO.md, `tests/unit/test_audio.gd`, `docs/audio/`.
+
+## D-043 — Player wiki generated from the game data (branch `cloud/wiki`)
+- **What:** a player wiki in Brazilian Portuguese, in `wiki/`, built by `tools/wiki/build_wiki.py` from the game's own files. Nobody edits the pages by hand, so the wiki never drifts from the game. In-game names stay exactly as in the game, and in-game texts (descriptions, NPC lines) are quoted in English as the game shows them.
+- **Sections:** Início, História, Atualizações, Vocações, Magias e Runas, Criaturas, Chefes, Itens, Mapas, NPCs, Missões, Mecânicas, Screenshots. There is one page per creature, boss, item, spell/rune, vocation, map, NPC, quest and lore chapter, and every page cross-links to the others.
+- **Data-driven:**
+  - map overviews render the real tile art with the client's variant hash, wall faces, decor, roofs and NPCs;
+  - creature pages have idle/walk GIFs from the sheets, a coloured elemental chart, fields, bestiary stages, loot with chances and mini maps of the spawns;
+  - spell pages draw their SQM area from `areas.json` and have a damage calculator;
+  - quest pages hold a spoiler-hidden solution built from spawns, drops and a portal route.
+  - A few rules live only in code (bestiary stages, combo, rune range, field conditions). The generator reads those constants from the `.gd` files.
+- **Story:** the História section renders the owner's `docs/lore/NN_*.md` and nothing else. With no chapters it shows an "Em breve" page. The wiki never invents lore.
+- **Changelog:** built from this file. `tools/wiki/changelog_pt.json` holds one short player-facing line per entry (`null` = internal only). Dates, new lore chapters and the per-day commit log come from git.
+- **No dependencies:** only the Python standard library. PNG, GIF and map rendering are in pure Python, and a full build takes about 5 s. The site works from disk and on GitHub Pages. The only remote resource is Google Fonts, and there are no trackers.
+- **Godot:** the generator writes `wiki/.gdignore`, so Godot never imports the wiki images.
+- **Publishing:** `.github/workflows/wiki.yml` tests, builds and deploys to GitHub Pages on pushes to `main`. It only runs once the owner enables Pages.
+- **Tests:** `tools/wiki/test_build_wiki.py` builds into a temp dir and checks:
+  - every monster, item, spell, map, NPC, quest and vocation has a page;
+  - no internal link or anchor is broken;
+  - the lore is the owner's text;
+  - no remote scripts or styles are loaded other than Google Fonts;
+  - rebuilding gives identical files.
+- **Screenshots:** desktop and phone screenshots are in `docs/wiki_screens/` (`tools/wiki/screenshots.cjs`).
