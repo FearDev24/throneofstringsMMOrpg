@@ -35,6 +35,7 @@
     {"id": "wooden_shield","name": "Wooden Shield","type": "shield", "price": 60,  "value": 15,  "armor": {"slot": "shield", "defense": 8}},
     {"id": "iron_shield",  "name": "Iron Shield", "rarity": "uncommon",  "type": "shield", "price": 500, "value": 120, "level_req": 5, "armor": {"slot": "shield", "defense": 14}},
 
+    {"id": "recruit_cap",   "name": "Recruit Cap",   "type": "armor", "price": 0,   "value": 0,   "armor": {"slot": "head", "armor": 1}, "description": "A padded cap Hollowmere gives its new recruits."},
     {"id": "leather_helmet","name": "Leather Helmet","type": "armor", "price": 40,  "value": 8,   "armor": {"slot": "head", "armor": 1}},
     {"id": "leather_armor", "name": "Leather Armor", "type": "armor", "price": 60,  "value": 15,  "armor": {"slot": "body", "armor": 3}},
     {"id": "leather_legs",  "name": "Leather Legs",  "type": "armor", "price": 40,  "value": 8,   "armor": {"slot": "legs", "armor": 1}},

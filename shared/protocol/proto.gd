@@ -61,6 +61,7 @@ const C_FRIENDLY_TARGET := "friendly_target" # {id}
 const C_CHAT := "chat"                   # {ch, text}
 const C_ANALYZER_GET := "analyzer_get"   # {party: bool}
 const C_ANALYZER_RESET := "analyzer_reset"
+const C_TUTORIAL := "tutorial"           # {op: "skip" | "restart" | "tip", id?} (docs/ONBOARDING.md)
 
 # ---- server -> client --------------------------------------------------------
 const S_HELLO_OK := "hello_ok"
@@ -94,6 +95,7 @@ const S_OFFLINE_REPORT := "offline_report"
 const S_LOGGED_OUT := "logged_out"
 const S_PONG := "pong"
 const S_DEATH := "death"
+const S_TUTORIAL := "tutorial"           # {step, index, count, done, skipped, tips: [ids]}
 
 static func encode(msg: Dictionary) -> PackedByteArray:
 	return var_to_bytes(msg)

@@ -57,6 +57,13 @@
         36,
         34
       ]
+    },
+    {
+      "def": "guide",
+      "pos": [
+        20,
+        11
+      ]
     }
   ],
   "objects": [
@@ -159,7 +166,20 @@
       ]
     }
   ],
-  "spawns": [],
+  "spawns": [
+    {
+      "id": "town_practice_yard",
+      "monster": "straw_dummy",
+      "center": [
+        59,
+        32
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 20,
+      "block_radius": 0
+    }
+  ],
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTBBBBBBTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTBBBBBBTTT",

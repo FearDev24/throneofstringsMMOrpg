@@ -72,38 +72,46 @@ class CharacterScreen extends PanelContainer:
 	var gc: Node
 	var list_box: VBoxContainer
 	var name_edit: LineEdit
+	var name_hint: Label
+	var create_btn: Button
 	var voc := "warrior"
 	var voc_btns := {}
-	var voc_desc: Label
+	var card: VocationCard
 	var status: Label
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
-		custom_minimum_size = Vector2(420, 250)
+		custom_minimum_size = Vector2(470, 270)
 		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
 		add_child(h)
 		var left := VBoxContainer.new()
-		left.custom_minimum_size.x = 180
+		left.custom_minimum_size.x = 170
 		h.add_child(left)
 		left.add_child(UiKit.label("Your characters", 10, UiKit.C_ACCENT))
 		list_box = VBoxContainer.new()
 		left.add_child(list_box)
 		left.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
 		var right := VBoxContainer.new()
-		right.custom_minimum_size.x = 230
+		right.custom_minimum_size.x = 280
 		h.add_child(right)
 		right.add_child(UiKit.label("Create character", 10, UiKit.C_ACCENT))
+		var cd := GameData.get_instance().character
 		name_edit = LineEdit.new()
-		name_edit.placeholder_text = "Name"
-		name_edit.max_length = 16
+		name_edit.placeholder_text = "Name (%d-%d letters)" % [cd.name_min, cd.name_max]
+		name_edit.max_length = cd.name_max
 		name_edit.custom_minimum_size = Vector2(200, 16)
+		name_edit.text_changed.connect(func(_t): _check_name())
+		name_edit.text_submitted.connect(func(_t): if not create_btn.disabled: _create())
 		right.add_child(name_edit)
+		name_hint = UiKit.label("", 7, UiKit.C_MUTED)
+		right.add_child(name_hint)
 		var vb := HBoxContainer.new()
 		right.add_child(vb)
 		for v in gc.state.vocations:
 			var vid := str(v["id"])
 			var b := Button.new()
 			b.focus_mode = Control.FOCUS_NONE
-			b.custom_minimum_size = Vector2(50, 38)
+			b.custom_minimum_size = Vector2(62, 34)
 			b.icon = UiKit.frame_tex("characters", vid)
 			b.expand_icon = true
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -113,24 +121,59 @@ class CharacterScreen extends PanelContainer:
 			b.pressed.connect(func(): _pick(vid))
 			vb.add_child(b)
 			voc_btns[vid] = b
-		voc_desc = UiKit.label("", 7, UiKit.C_MUTED)
-		voc_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		voc_desc.custom_minimum_size = Vector2(220, 36)
-		right.add_child(voc_desc)
-		right.add_child(UiKit.button("Create", _create, 80, 18))
+		card = VocationCard.new()
+		card.custom_minimum_size.x = 270
+		right.add_child(card)
+		create_btn = UiKit.button("Create", _create, 80, 18)
+		right.add_child(create_btn)
 		status = UiKit.label("", 8, UiKit.C_BAD)
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		status.custom_minimum_size.x = 220
+		status.custom_minimum_size.x = 270
 		right.add_child(status)
 		_pick("warrior")
+		_check_name()
 		refresh()
 	func _pick(v: String) -> void:
 		voc = v
 		for k in voc_btns:
 			voc_btns[k].modulate = Color(1, 0.85, 0.5) if k == v else Color(0.7, 0.7, 0.7)
-		for d in gc.state.vocations:
-			if str(d["id"]) == v:
-				voc_desc.text = str(d.get("description", ""))
+		card.show_vocation(v)
+
+	## What is wrong with a name, by the same rules the server applies
+	## (config_character.json); "" = acceptable. The server still decides.
+	static func name_problem(raw: String) -> String:
+		var cd := GameData.get_instance().character
+		var n := raw.strip_edges()
+		while n.contains("  "):
+			n = n.replace("  ", " ")
+		if n.is_empty():
+			return "Choose a name: %d to %d letters." % [cd.name_min, cd.name_max]
+		if n.length() < cd.name_min:
+			return "Too short: at least %d letters." % cd.name_min
+		if n.length() > cd.name_max:
+			return "Too long: at most %d characters." % cd.name_max
+		var re := RegEx.new()
+		re.compile(cd.name_regex)
+		if re.search(n) == null:
+			return "Letters only, with single spaces between words."
+		return ""
+
+	## The name as the server will save it (spaces tidied, words capitalized).
+	static func final_name(raw: String) -> String:
+		var n := raw.strip_edges()
+		while n.contains("  "):
+			n = n.replace("  ", " ")
+		return n.capitalize()
+
+	func _check_name() -> void:
+		var why := name_problem(name_edit.text)
+		var empty := name_edit.text.strip_edges().is_empty()
+		if why == "":
+			name_hint.text = "You will be known as %s." % final_name(name_edit.text)
+		else:
+			name_hint.text = why
+		name_hint.add_theme_color_override("font_color", UiKit.C_GOOD if why == "" else (UiKit.C_MUTED if empty else UiKit.C_BAD))
+		create_btn.disabled = why != ""
 	func _create() -> void:
 		gc.send({"t": Proto.C_CREATE_CHAR, "name": name_edit.text.strip_edges(), "vocation": voc})
 	func refresh() -> void:
@@ -139,7 +182,7 @@ class CharacterScreen extends PanelContainer:
 			list_box.add_child(UiKit.label("No characters yet.", 8, UiKit.C_MUTED))
 		for c in gc.state.characters:
 			var n := str(c["name"])
-			var b := UiKit.button("%s  L%d %s" % [n, int(c.get("level", 1)), str(c.get("vocation", "")).capitalize()], func(): gc.enter_world(n), 170, 20)
+			var b := UiKit.button("%s  L%d %s" % [n, int(c.get("level", 1)), str(c.get("vocation", "")).capitalize()], func(): gc.enter_world(n), 165, 20)
 			b.icon = UiKit.frame_tex("characters", str(c.get("vocation", "")))
 			b.expand_icon = false
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT

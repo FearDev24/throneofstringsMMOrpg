@@ -46,6 +46,7 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	var r := roll(m.def.loot_table, float(bonus["item_mult"]))
 	c.gold = int(round(int(r["gold"]) * float(bonus["gold_mult"])))
 	c.items = r["items"]
+	gs.tutorial.add_practice_loot(m, c.items)
 	if top:
 		var members := gs.party.online_members(top)
 		if members.is_empty():
@@ -155,6 +156,8 @@ func quick_loot(p: ServerPlayer) -> Dictionary:
 		if c.gold == 0 and c.items.is_empty():
 			continue
 		var got := _take(p, c, -1)
+		if p.open_corpse_id == c.id:
+			_send_corpse(p, c)          # an open loot window shows what is left
 		total["gold"] += int(got.get("gold", 0))
 		total["items"].append_array(got.get("items", []))
 		total["corpses"] += 1

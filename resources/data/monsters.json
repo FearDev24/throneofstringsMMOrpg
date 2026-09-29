@@ -99,6 +99,11 @@
      "defense": 16, "armor": 10, "resistances": {"physical": 0.15, "fire": -0.3, "ice": 1.0, "energy": 0.1, "earth": 0.2, "death": 0.0, "holy": 0.0},
      "aggro_radius": 8, "leash_radius": 10, "loot_table": "hoarfrost_wyrm",
      "description": "An ancient ice drake nesting above the snowline. Immune to ice, its scales crack under fire.",
-     "abilities": [{"type": "aoe", "name": "Frost Breath", "radius": 2, "damage": [25, 50], "interval_ms": 7000, "element": "ice"}]}
+     "abilities": [{"type": "aoe", "name": "Frost Breath", "radius": 2, "damage": [25, 50], "interval_ms": 7000, "element": "ice"}]},
+    {"id": "straw_dummy", "name": "Straw Dummy", "sprite": "straw_dummy", "size": 16, "bestiary_class": "harmless",
+     "hp": 12, "xp": 4, "step_ms": 1000, "attack": [0, 3], "attack_range": 1, "attack_interval_ms": 2500, "attack_element": "physical",
+     "defense": 0, "armor": 0, "resistances": {"physical": 0.0, "fire": -0.5, "ice": 0.0, "energy": 0.0, "earth": 0.0, "death": 0.3, "holy": 0.0},
+     "aggro_radius": 0, "leash_radius": 3, "loot_table": "straw_dummy", "aggressive": false, "stationary": true,
+     "description": "A straw sack on a post in Hollowmere's practice yard. It never starts a fight, but its swinging arm can bruise you. Straw burns well."}
   ]
 }

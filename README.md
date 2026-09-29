@@ -44,6 +44,10 @@ login screen. Paint tiles, place portals, spawns, NPCs, decor and roofs, and tes
 | Stand / Chase | CHASE button | X |
 | Stop attacking / following | STOP | Esc |
 | Windows | MENU | I, K, J, H, P, M; F3 debug |
+| Help & Codex (controls, spells, runes, elements, bestiary, tutorial) | MENU → Help & Codex | G, or the Help button |
+
+New characters start with a short guided tutorial in Hollowmere (skippable) and get first-time
+tips; see `docs/ONBOARDING.md`.
 
 ## Tests
 ```powershell
@@ -67,4 +71,4 @@ resources/data/*.json   all content & balance      resources/maps/*.json   maps 
 assets/   art (final art in assets/<category>/, generated placeholders in assets/placeholders/)
 tests/    unit + integration        tools/   dev tools & scripts        docs/   documentation
 ```
-Docs: ARCHITECTURE · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS.
+Docs: ARCHITECTURE · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS · ONBOARDING.

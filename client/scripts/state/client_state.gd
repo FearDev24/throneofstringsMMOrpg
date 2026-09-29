@@ -51,6 +51,7 @@ var corpse := {}
 var npc := {}
 var chat_log: Array = []
 var last_report := {}
+var tutorial := {}                 # {step, index, count, done, skipped, tips} (docs/ONBOARDING.md)
 
 func me_entity() -> Dictionary:
 	return entities.get(player_id, {})
@@ -169,6 +170,9 @@ func apply(msg: Dictionary) -> void:
 			logged_out.emit(msg)
 		Proto.S_DEATH:
 			died.emit(msg)
+		Proto.S_TUTORIAL:
+			tutorial = msg
+			changed.emit("tutorial")
 
 func _reset_world() -> void:
 	for id in entities.keys():

@@ -27,6 +27,8 @@ message. Intents are sent through the real router (`handle_message`), exactly li
 | test_net_robustness | over a REAL ENet connection: oversized packet kicks (and the client gets the reason), garbage / non-Dictionary / object-carrying packets dropped, flood kick after the rate limit, intents before the handshake or without a character, badly typed fields change nothing, deeply nested packet, reconnect after a drop resumes the session |
 | test_charms | charms.json valid + every kind and sigil element + 16x16 palette-only icons, unlock spends points / twice / not enough, bind needs unlock + completed creature, one charm per creature and one creature per charm, removal gold by level (refused without gold, frees the charm, no refund), cheating (client-sent cost/points, bad types, huge/unknown ids, made-up messages, burst throttle, before entering the world), sigil damage and element modifier, proc rate over 3000 hits, sigil kill counts once, Fleetfoot, Mirror Ward, Last Breath + its rest, leeches, Scholar XP, Magpie gold, persistence incl. old and tampered saves |
 | test_quests | every quest references real, reachable content (givers and targets placed, monsters spawn, items drop or are sold, `reach` spots walkable), balance, main chain is one line of 5-7 steps ending at a boss, a scripted player completes the main chain and every side quest through the real intents (walk_to, npc_talk, accept, kills, quick loot, turn-in), rewards granted once, daily cooldown, locked chain steps, talk range, deliver + restore of lost items, old saves |
+| test_onboarding | onboarding data complete (guide, yard spawn, cap, vocation cards), new/old/damaged saves, the whole 7-step tutorial through real intents, steps cannot be faked or done out of order, skip/restart/tips saved, progress kept across logout via the real login flow, straw dummies never walk or start a fight |
+| test_onboarding_hud | the real GameHud built in the Mobile (1280x720) and PC (1920x1080) layout: every tutorial/tip hint anchor is on screen in both, Menu and backpack anchors follow the open windows, tips show once and are reported, Skip needs a confirmation, client name rules agree with the server |
 | test_security | PBKDF2 test vectors, no plaintext passwords, handshake/version, register→create→enter→logout→reload persistence, cannot enter another account's character, brute-force kick, logout blocked in battle, linger + reconnect, intents before login rejected, fake `deal_damage`/`give_gold` ignored, flood kick, server-controlled speed, admin commands restricted, atomic JSON backend with `.bak` recovery |
 
 ## 2. End-to-end integration (real processes, real network) — `tests/integration/`
@@ -66,6 +68,12 @@ XP, loot, skills, state) comes from the server and is observed by the clients.
 
 - Animation proof (Linux, xvfb): `python3 tools/anim_proof.py` records scripted real runs and writes
   frame strips + GIFs to `docs/art_screens/animations/` (docs/ANIMATION.md §6).
+- Onboarding proof (Linux, xvfb): `python3 tools/onboarding_proof.py` — a brand-new account creates
+  its character and plays the whole tutorial in the Mobile HUD and in the PC HUD, plus the first-time
+  tips; screenshots in `docs/art_screens/onboarding/` (docs/ONBOARDING.md §7). Extra dev actions:
+  `!tile x,y` / `!tile <anchor>`, `!type text`, `!gotit`; `!tap`, `!key`, `!type` also work before
+  entering the game.
+- The unit runner starts the tests on its first frame, so a test can build and lay out real UI.
 
 ## 4. Load test (docs/PERFORMANCE.md)
 ```bash

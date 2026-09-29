@@ -1,0 +1,36 @@
+{
+  "id": "recruit_cap",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Recruit Cap (tools/art/onboarding_art.py): quilted green cloth cap (dark seams, a top button) with a cream band and a short brim.",
+  "palette": {
+    ".": "transparent",
+    "g": "db_lime",
+    "G": "db_green",
+    "O": "db_olive",
+    "t": "db_peach",
+    "n": "db_tan",
+    "k": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".......kk.......",
+      ".....gggGGG.....",
+      "....gGGOGGOGO...",
+      "...gGGGOGGOGGO..",
+      "...gGGGOGGOGGO..",
+      "...GGGGOGGOGOO..",
+      "..ttttttttttnn..",
+      "...nnnnnnnnkkkk.",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

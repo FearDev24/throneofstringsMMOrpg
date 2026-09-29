@@ -21,6 +21,7 @@ var created_at := 0
 var deaths := 0
 var fight_mode := "chase"
 var dev_offline_bonus_minutes := 0  # admin-only: simulates extra offline time on next login
+var tutorial := {}                  # {step, skipped, tips} (TutorialService, docs/ONBOARDING.md)
 
 # ---- runtime (never persisted) -----------------------------------------------
 var is_admin := false
@@ -125,7 +126,7 @@ func to_record() -> Dictionary:
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
 		"created_at": created_at, "deaths": deaths, "fight_mode": fight_mode,
 		"dev_offline_bonus_minutes": dev_offline_bonus_minutes, "facing_left": facing_left,
-		"version": 1,
+		"tutorial": tutorial.duplicate(true), "version": 1,
 	}
 
 static func from_record(r: Dictionary) -> ServerPlayer:
@@ -178,6 +179,7 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	p.fight_mode = str(r.get("fight_mode", "chase"))
 	p.dev_offline_bonus_minutes = int(r.get("dev_offline_bonus_minutes", 0))
 	p.facing_left = bool(r.get("facing_left", false))
+	p.tutorial = TutorialService.normalized(r.get("tutorial"))
 	return p
 
 static func _int_stack(s: Dictionary) -> Dictionary:
