@@ -108,7 +108,10 @@ func setup(p_gc: Node) -> void:
 	battle_list = HudPanels.BattleList.new(state); add_child(battle_list)
 	battle_list.entry_tapped.connect(_on_entity_chosen)
 	chat = HudPanels.ChatBox.new(state); add_child(chat)
-	chat.send_text.connect(func(ch, t): gc.send({"t": Proto.C_CHAT, "ch": ch, "text": t}))
+	chat.send_text.connect(func(ch, t):
+		if _gm_reveal(t):
+			return                         # the secret command never leaves this computer
+		gc.send({"t": Proto.C_CHAT, "ch": ch, "text": t}))
 	joystick = Fe4rJoystick.new(); add_child(joystick)
 	joystick.dir_changed.connect(func(d): _joy_dir = d; _push_dir())
 	btn_menu = _tb("", 22, false, func(): toggle_window("menu"))
@@ -184,7 +187,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"]] + ([["GM", "admin"]] if gc.state.gm_capable else []):
+				["Help", "codex"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -197,6 +200,9 @@ func setup(p_gc: Node) -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.set_meta("window", id)          # tutorial hints find it (HintAnchors)
 			menu_grid.add_child(b)
+			if id == "admin":
+				gm_btn = b
+				b.visible = gc.state.gm_revealed
 		btn_menu.visible = false
 		btn_bl.visible = false
 		zoom_box = HBoxContainer.new()
@@ -602,6 +608,35 @@ func _show_message(title: String, lines: Array) -> void:
 	window_layer.add_child(w)
 	_center(w)
 	call_deferred("_center", w)
+
+## GM button, hidden for everyone (even the GM account) until the owner types the secret
+## command in chat. Only its SHA-256 is in the client; the owner can change it in the GM panel
+## (saved as a hash in the UI prefs). Typing it is never sent to the server or shown in chat,
+## and for any other account nothing happens. The real protection is on the server
+## (docs/SECURITY.md); this only keeps GM things out of players' sight.
+const GM_REVEAL_DEFAULT := "b2a863c151d0f32164d754d96050ae8184430558db00312f2a8dc6cae40c256e"
+var gm_btn: Button
+
+func gm_reveal_hash() -> String:
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	return str(uc.get_value("gm", "reveal", GM_REVEAL_DEFAULT))
+
+func set_gm_reveal(command: String) -> void:
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	uc.set_value("gm", "reveal", command.strip_edges().to_lower().sha256_text())
+	uc.save(gc.UI_PREFS)
+
+func _gm_reveal(t: String) -> bool:
+	if t.strip_edges().to_lower().sha256_text() != gm_reveal_hash():
+		return false
+	if gc.state.gm_capable:
+		gc.state.gm_revealed = true
+		if gm_btn:
+			gm_btn.visible = true
+			_layout()                        # the menu grid grew a row: move the panels below it
+	return true
 
 func notify(text: String, kind := "info") -> void:
 	toast.text = text

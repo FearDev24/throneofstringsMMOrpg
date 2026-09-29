@@ -29,6 +29,7 @@ var tick_ms := 50                  # server simulation step (hello_ok.tick)
 var account := ""
 var is_admin := false
 var gm_capable := false              # a GM account: powers still need the device + phone unlock
+var gm_revealed := false             # the GM button shows only after the owner's secret chat command
 var characters: Array = []
 var vocations: Array = []
 var in_game := false
@@ -77,6 +78,7 @@ func apply(msg: Dictionary) -> void:
 			vocations = msg.get("vocations", [])
 			is_admin = bool(msg.get("admin", false))
 			gm_capable = bool(msg.get("gm", false)) or is_admin
+			gm_revealed = false
 			login_ok.emit(msg)
 		Proto.S_CHAR_LIST:
 			characters = msg.get("characters", [])

@@ -118,6 +118,20 @@ func _powers() -> void:
 	row([UiKit.button("Congelar IA", func(): run("/freeze"), 90, 16),
 		UiKit.button("Respawn", func(): run("/respawn"), 70, 16),
 		UiKit.button("Posição", func(): run("/pos"), 70, 16)])
+	text("Comando secreto que mostra o botão GM (fica só neste computador):", 7, UiKit.C_MUTED)
+	var ne := LineEdit.new()
+	ne.placeholder_text = "novo comando secreto (ex.: /minhapalavra)"
+	ne.secret = true
+	ne.custom_minimum_size = Vector2(200, 16)
+	var st := UiKit.label("", 7, UiKit.C_GOOD)
+	row([ne, UiKit.button("Salvar", func():
+		if ne.text.strip_edges().length() < 6:
+			st.text = "Use 6+ caracteres."
+			return
+		gc.hud.set_gm_reveal(ne.text)
+		ne.text = ""
+		st.text = "Comando secreto trocado.", 60, 16)])
+	body.add_child(st)
 
 ## Every teleport target of a map: entrance, creature spawns (bosses marked), NPCs, portals.
 static func destinations(m: Defs.MapDefinition) -> Array:

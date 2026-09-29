@@ -42,6 +42,15 @@ things only the owner has**:
   list, the phone secret, the hash of the words and the public keys. It is never in the
   repository.
 
+### Hidden GM button
+- The GM button and the Menu entry are hidden for everyone, even the GM account, until the owner
+  types the secret command in chat.
+- The command never goes to the server and never shows in chat. For any other account nothing
+  happens.
+- The client keeps only its SHA-256. The owner can change it in GM Panel > Poderes; the new one is
+  saved as a hash on that computer.
+- It only keeps GM things out of players' sight. The protection is still the unlock above.
+
 ### Owner's setup (once)
 1. On the server machine, run `tools\gm_setup.ps1`, or the desktop shortcut
    "Throne of Strings - Configurar GM".
@@ -67,6 +76,8 @@ The server re-reads the file on every GM request, so there is no restart.
   `--gm-insecure-test`. There the accounts in `admin_accounts` are GMs at login, as before.
 - The owner's real server never uses that flag.
 - Tests use test keys and test secrets only; the real ones never enter the project.
+- Test clients are started with `--gm-keyfile=<scratch file>`, so they never touch the
+  owner's key file (`user://gm_device.json`).
 
 ## Layer 3 (before the server goes public): pending
 - Transport encryption (DTLS).

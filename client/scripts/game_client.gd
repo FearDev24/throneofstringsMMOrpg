@@ -110,6 +110,9 @@ func _parse_cli() -> void:
 			_schedule_shots(a.get_slice("=", 1))
 		elif a.begins_with("--say="):
 			_schedule_says(a.substr(6))
+		elif a.begins_with("--gm-keyfile="):
+			# test clients keep their GM key elsewhere, never in the owner's user:// key file
+			GmKeyStore.path = a.get_slice("=", 1)
 		elif a == "--no-predict":
 			predict_moves = false
 		elif a.begins_with("--perf-log="):
