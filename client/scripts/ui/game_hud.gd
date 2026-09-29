@@ -614,7 +614,7 @@ func _show_message(title: String, lines: Array) -> void:
 ## (saved as a hash in the UI prefs). Typing it is never sent to the server or shown in chat,
 ## and for any other account nothing happens. The real protection is on the server
 ## (docs/SECURITY.md); this only keeps GM things out of players' sight.
-const GM_REVEAL_DEFAULT := "b2a863c151d0f32164d754d96050ae8184430558db00312f2a8dc6cae40c256e"
+const GM_REVEAL_DEFAULT := "91ccb194b575a3d9e0b765e84d89c8b52ed2db74a8d21e1da15e411f5d093135"
 var gm_btn: Button
 
 func gm_reveal_hash() -> String:
