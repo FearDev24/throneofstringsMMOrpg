@@ -88,7 +88,7 @@ func vocation_bonus(members: Array) -> float:
 	return gs.data.party.vocation_bonus(vocs.size())
 
 ## share: this party's share of the monster XP; base_xp: monster base XP (bonus threshold).
-func distribute(pt: PartyService.Party, share: float, base_xp: int) -> void:
+func distribute(pt: PartyService.Party, share: float, base_xp: int, monster_id := "") -> void:
 	var members: Array = []
 	for n in pt.members:
 		var mp := gs.party.member_player(pt, n)
@@ -100,4 +100,4 @@ func distribute(pt: PartyService.Party, share: float, base_xp: int) -> void:
 	var each := share * bonus / members.size()
 	for mp in members:
 		# Personal multipliers (stamina) only affect the member's own portion.
-		gs.experience.gain_xp(mp, int(round(each * gs.stamina.xp_multiplier(mp))))
+		gs.experience.gain_xp(mp, int(round(each * gs.stamina.xp_multiplier(mp) * gs.charms.xp_multiplier(mp, monster_id))))

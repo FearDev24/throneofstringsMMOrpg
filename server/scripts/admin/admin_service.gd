@@ -6,7 +6,7 @@ extends RefCounted
 
 var gs: GameServer
 
-const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player>"
+const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck"
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -120,6 +120,8 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			for pl in gs.world.players.values():
 				names.append("%s(%d,%s)" % [pl.name, pl.level, pl.map_id])
 			return "Online: " + ", ".join(names)
+		"bestiary", "charmpts", "charmluck":
+			return gs.charms.admin(p, cmd, a)
 		"partytest":
 			var t2 := gs.world.find_player_by_name(" ".join(a))
 			if t2 == null:

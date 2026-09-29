@@ -20,6 +20,8 @@ var monsters := {}
 var loot_tables := {}
 var spells := {}
 var areas := {}                     # name -> {grid, front?, diag?, wall?} (areas.json, classic SQMs)
+var charms := {}                    # id -> CharmDefs.CharmDefinition (charms.json)
+var charm_rules: CharmDefs.CharmRules
 var quests := {}
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
@@ -73,6 +75,7 @@ func load_all() -> void:
 			for sp in mine:
 				v.spells.append(sp.id)
 	quests = _index("quests.json", "quests", Defs.QuestDefinition)
+	charm_rules = CharmDefs.load_into(charms, DATA_DIR + "charms.json")
 	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
 	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
 	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))
@@ -170,5 +173,6 @@ func validate() -> Array[String]:
 			if not npcs.has(str(n.get("def", ""))): errs.append("map %s: unknown npc %s" % [m.id, n])
 		for t in m.teleports:
 			if not maps.has(str(t.get("to_map", ""))): errs.append("map %s: teleport to unknown map %s" % [m.id, t])
+	errs.append_array(CharmDefs.validate(charms))
 	if not maps.has(character.start_map): errs.append("start map missing: %s" % character.start_map)
 	return errs

@@ -10,7 +10,8 @@ var _next_check := 0
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
-func roll(table_id: String) -> Dictionary:
+## `item_mult` scales every item chance (Magpie charm, D-043).
+func roll(table_id: String, item_mult := 1.0) -> Dictionary:
 	var out := {"gold": 0, "items": []}
 	var lt: Defs.LootTableDefinition = gs.data.loot_tables.get(table_id)
 	if lt == null:
@@ -18,7 +19,7 @@ func roll(table_id: String) -> Dictionary:
 	if gs.rng.randf() < lt.gold_chance:
 		out["gold"] = gs.rng.randi_range(int(lt.gold[0]), int(lt.gold[1]))
 	for e in lt.entries:
-		if gs.rng.randf() < float(e.get("chance", 0.0)):
+		if gs.rng.randf() < float(e.get("chance", 0.0)) * item_mult:
 			out["items"].append({"id": str(e["item"]), "count": gs.rng.randi_range(int(e.get("min", 1)), int(e.get("max", 1)))})
 	return out
 
@@ -30,9 +31,6 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	c.monster_id = m.def.id
 	c.monster_name = m.def.name
 	c.size_px = m.def.size
-	var r := roll(m.def.loot_table)
-	c.gold = int(r["gold"])
-	c.items = r["items"]
 	c.expire_at = gs.now_ms + gs.data.combat.corpse_lifetime_ms
 	c.owner_until = gs.now_ms + gs.data.combat.loot_owner_window_ms
 	# Owner = top damage dealer (and their whole party).
@@ -43,6 +41,11 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 		if p and int(m.damage_by_player[pid]) > top_dmg:
 			top = p
 			top_dmg = int(m.damage_by_player[pid])
+	# the owner's Magpie charm on this creature fills the corpse a little more
+	var bonus := gs.charms.loot_bonus(top, m.def.id)
+	var r := roll(m.def.loot_table, float(bonus["item_mult"]))
+	c.gold = int(round(int(r["gold"]) * float(bonus["gold_mult"])))
+	c.items = r["items"]
 	if top:
 		var members := gs.party.online_members(top)
 		if members.is_empty():

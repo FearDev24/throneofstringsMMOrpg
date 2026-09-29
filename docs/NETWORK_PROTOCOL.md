@@ -65,6 +65,8 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | friendly_target | id | heal target |
 | chat | ch (local \| party), text | "/cmd" = admin command (dev + admin only). A local line equal to a spell's words casts it (same validation as `cast`); `words "Name` targets a player |
 | analyzer_get / analyzer_reset | party | |
+| bestiary_get | – | → bestiary |
+| charm_unlock / charm_assign / charm_remove | charm / charm, monster / charm | D-043, docs/CHARMS.md: points, completed creature, one charm per creature, removal costs gold; 250 ms throttle |
 
 ## Server → Client
 | t | payload |
@@ -79,7 +81,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | ent_rm | ids: removed, or left the client's area of interest |
 | self | private state: level, xp, hp/mana, stamina, skills {level, pct}, cooldowns, buffs, gold, fight_mode, battle, party_id, offline_min. v2: `p: true` = only the changed fields, merge them into the last `self`. |
 | inv | items, eq, gold, slots |
-| fx | (only to the clients that can see it) type (hit, miss, block, heal, mana, mana_hit, shot, spell, aoe, buff, death, level_up, skill_up, train, quest), src, dst, amount, el, …; area spells add `tiles` = flat [x0, y0, x1, y1, …] |
+| fx | (only to the clients that can see it) type (hit, miss, block, heal, mana, mana_hit, shot, spell, aoe, buff, death, level_up, skill_up, train, quest, charm), src, dst, amount, el, …; `charm` adds `charm` (id); area spells add `tiles` = flat [x0, y0, x1, y1, …] |
 | msg | ch (system, local, party, loot, spell), from, text; `spell` also carries id (caster) — incantation said aloud |
 | notice | text, kind (info, error, trade, loot) |
 | target / follow | id (0 = cleared, with reason) |
@@ -92,6 +94,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | party_list | per-member name, voc, level, hp%, mp%, dist, online, eligible, reason |
 | party_invite | from, name |
 | analyzer | personal, party? {members, total} |
+| bestiary | entries [{id, kills, stages, stage, charms}], charm_points, charms {unlocked, assigned {charm: monster}, remove_cost} |
 | offline_report | report {training, stamina_gained} |
 | logged_out | reason, characters |
 | death | xp_lost, killer |

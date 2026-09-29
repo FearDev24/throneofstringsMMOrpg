@@ -34,6 +34,10 @@ var next_attack_at := 0
 var battle_lock_until := 0
 var bestiary := {}                  # monster id -> kills (BestiaryService)
 var charm_points := 0
+var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
+var charms := {}                    # charm id -> monster id it is bound to
+var charm_ready := {}               # charm id -> ms when it may proc again (runtime)
+var charm_action_at := 0            # last unlock/assign/remove intent (runtime throttle)
 var cooldowns := {}                 # key -> ready_at ms
 ## Attack combo (runtime): a DIFFERENT attack spell within COMBO_WINDOW_MS of the last one
 ## adds a link (+5% damage each, up to x4); repeating a spell or waiting resets it.
@@ -116,6 +120,7 @@ func to_record() -> Dictionary:
 		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
 		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
+		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
 		"created_at": created_at, "deaths": deaths, "fight_mode": fight_mode,
@@ -149,6 +154,17 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		for k in bst:
 			p.bestiary[str(k)] = int(bst[k])
 	p.charm_points = int(r.get("charm_points", 0))
+	# charms (D-043): absent in older saves; unknown ids are ignored by CharmService
+	var cu = r.get("charms_unlocked", [])
+	if cu is Array:
+		for c in cu:
+			if c is String and not p.charms_unlocked.has(c):
+				p.charms_unlocked.append(c)
+	var ca = r.get("charms", {})
+	if ca is Dictionary:
+		for c in ca:
+			if ca[c] is String and p.charms_unlocked.has(str(c)):
+				p.charms[str(c)] = ca[c]
 	p.map_id = str(r.get("map", "town"))
 	p.pos = Vector2i(int(r.get("x", 0)), int(r.get("y", 0)))
 	p.stamina_minutes = float(r.get("stamina_minutes", 2520.0))

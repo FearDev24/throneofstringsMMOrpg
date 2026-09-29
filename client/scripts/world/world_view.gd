@@ -1215,6 +1215,8 @@ func show_fx(msg: Dictionary) -> void:
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -10), "BOUND", Color(0.55, 0.75, 1.0), 1.0)
 				_anim(dst.visual_center(), "fx_ice", 0.4)
+		"charm":
+			CharmFx.play(self, msg, dst)      # bestiary charm proc (D-043)
 		"combo":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -14), "COMBO x%d" % int(msg.get("amount", 2)), Color(1, 0.6, 0.2).lerp(Color(1, 0.25, 0.2), (int(msg.get("amount", 2)) - 2) / 2.0), 0.9)

@@ -457,6 +457,15 @@ func run() -> void:
 	check("reconnect: login again", await connect_bot(A, "admin", false))
 	check("reconnect: re-attached to lingering character", await enter(A, "Alda Stone") and A.state.map_id == "orc_lair")
 
+	# charms (D-043): unlock and bind over the real network; checked again after the restart
+	await admin(A, "/bestiary orc_chief")
+	await admin(A, "/charmpts 100")
+	A.send({"t": Proto.C_CHARM_UNLOCK, "charm": "mirror_ward"})
+	await wait_s(0.4)
+	A.send({"t": Proto.C_CHARM_ASSIGN, "charm": "mirror_ward", "monster": "orc_chief"})
+	await wait_until(func(): return A.state.bestiary.get("charms", {}).get("assigned", {}).get("mirror_ward", "") == "orc_chief", 5.0)
+	check("charm unlocked and bound to a completed creature", A.state.bestiary.get("charms", {}).get("assigned", {}).get("mirror_ward", "") == "orc_chief")
+
 	# 50-52: logout, server restart, relog, persistence
 	var snap := {"level": int(A.me().get("level", 0)), "sword": A.skill("sword"), "gold": int(A.state.inv.get("gold", 0)),
 		"signet": item_count(A, "chief_signet"), "storage": 0}
@@ -489,6 +498,10 @@ func run() -> void:
 	for q in A.state.quests:
 		if q["id"] == "rat_problem" and q["state"] == "done": qdone = true
 	check("52b persistence: quests", qdone)
+	A.send({"t": Proto.C_BESTIARY_GET})
+	await wait_until(func(): return not A.state.bestiary.is_empty(), 3.0)
+	var ch: Dictionary = A.state.bestiary.get("charms", {})
+	check("52c persistence: charms", ch.get("unlocked", []).has("mirror_ward") and ch.get("assigned", {}).get("mirror_ward", "") == "orc_chief", str(ch))
 	A.net.close()
 	stop_server()
 
