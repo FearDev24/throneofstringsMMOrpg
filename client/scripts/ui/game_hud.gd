@@ -1270,6 +1270,17 @@ func _process(delta: float) -> void:
 			debug_label.text = "FPS %d  ping %dms  ents %d  %s %d,%d\nnet in %dKB out %dKB  target %d  follow %d" % [Engine.get_frames_per_second(), gc.net.last_rtt_ms, state.entities.size(), state.map_id, me.x, me.y, gc.net.bytes_in / 1024, gc.net.bytes_out / 1024, state.target_id, state.follow_id]
 
 # ---- movement input -------------------------------------------------------------------
+## The window lost focus (Alt+Tab, a click outside): releases never arrive, so let go of
+## every direction key, or the character would keep walking.
+func release_all_keys() -> void:
+	_held.clear()
+	_kb_dir = 0
+	_push_dir()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		release_all_keys()
+
 ## After a reconnect the new session stands still: send the direction still held again.
 func resync_input() -> void:
 	_sent_dir = 0
@@ -1305,20 +1316,27 @@ func handle_key(event: InputEventKey) -> bool:
 		_end_aim()
 		notify("Rune put away.")
 		return true
-	if chat.input.has_focus():
-		if event.pressed and event.keycode == KEY_ESCAPE:
-			chat.input.release_focus()
-			return true
-		return false
 	# Straight: WASD / arrows / numpad 8-6-2-4. Diagonals: Q E Z C / numpad 7-9-1-3.
 	var dir_keys := {KEY_W: 1, KEY_UP: 1, KEY_KP_8: 1, KEY_D: 2, KEY_RIGHT: 2, KEY_KP_6: 2,
 		KEY_S: 3, KEY_DOWN: 3, KEY_KP_2: 3, KEY_A: 4, KEY_LEFT: 4, KEY_KP_4: 4,
 		KEY_E: 5, KEY_KP_9: 5, KEY_C: 6, KEY_KP_3: 6, KEY_Z: 7, KEY_KP_1: 7, KEY_Q: 8, KEY_KP_7: 8}
+	if chat.input.has_focus():
+		# typing: a walking key let go while the chat has focus must still stop the walk
+		if not event.pressed and dir_keys.has(event.keycode) and _held.has(dir_keys[event.keycode]):
+			_held.erase(dir_keys[event.keycode])
+			_kb_dir = _held[_held.size() - 1] if not _held.is_empty() else 0
+			_push_dir()
+		if event.pressed and event.keycode == KEY_ESCAPE:
+			chat.input.release_focus()
+			return true
+		return false
 	if dir_keys.has(event.keycode):
 		var d: int = dir_keys[event.keycode]
-		# Shift + straight direction: turn in place (classic), e.g. to aim a wave
-		if event.shift_pressed and d <= 4:
-			if event.pressed and not event.echo:
+		# Shift + straight direction: turn in place (classic), e.g. to aim a wave. Only the
+		# PRESS turns; a release always counts below, or a key let go while Shift is down
+		# would stay "held" and the character would keep walking.
+		if event.shift_pressed and d <= 4 and event.pressed:
+			if not event.echo:
 				gc.send({"t": Proto.C_TURN, "d": d})
 			return true
 		if event.pressed and not event.echo:
