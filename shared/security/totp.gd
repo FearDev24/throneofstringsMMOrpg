@@ -67,5 +67,5 @@ static func match_step(secret_b32: String, code: String, unix_now: int) -> int:
 	return -1
 
 ## The link phone apps turn into an entry (also what a QR code would hold).
-static func otpauth_uri(secret_b32: String, account: String, issuer := "Throne of Strings") -> String:
+static func otpauth_uri(secret_b32: String, account: String, issuer := "Strings") -> String:
 	return "otpauth://totp/%s:%s?secret=%s&issuer=%s&digits=6&period=30" % [issuer.uri_encode(), account.uri_encode(), secret_b32, issuer.uri_encode()]

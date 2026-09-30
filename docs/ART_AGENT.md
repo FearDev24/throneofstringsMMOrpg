@@ -1,4 +1,4 @@
-# Throne of Strings — Pixel Art Agent
+# Strings — Pixel Art Agent
 
 An agent that creates original art for the project in the "chunky outlined 16×16" style
 (dark outline, 3‑step shading, strong silhouettes, bright eyes).
@@ -7,7 +7,7 @@ An agent that creates original art for the project in the "chunky outlined 16×1
 | File | Role |
 |---|---|
 | `.claude/agents/pixel-artist.md` | Claude Code subagent: style guide, hard rules, workflow, quality checklist |
-| `art_src/palette.json` | Throne of Strings master palette (original), 3‑step ramps per material |
+| `art_src/palette.json` | Strings master palette (original), 3‑step ramps per material |
 | `art_src/<category>/<id>.sprite.json` | editable sprite sources: pixel grids as text + palette |
 | `tools/sprite_forge.gd` | validates grids, adds the outline, exports `assets/<category>/<id>.png`, writes previews |
 | `build/art_preview/<id>.png` | 8× frames + 3× in-game previews on grass / stone / dungeon |

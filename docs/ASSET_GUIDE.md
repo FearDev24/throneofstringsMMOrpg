@@ -1,4 +1,4 @@
-# Throne of Strings — Asset Guide
+# Strings — Asset Guide
 
 ## How assets are resolved (`client/scripts/asset_registry.gd`)
 For `(category, id)` the client loads the first that exists:

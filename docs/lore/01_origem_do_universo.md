@@ -1,4 +1,4 @@
-# THRONE OF STRINGS — HISTÓRIA BASE DO UNIVERSO
+# STRINGS — HISTÓRIA BASE DO UNIVERSO
 
 Antes da existência dos mundos, estrelas, povos ou qualquer forma de vida conhecida, existia apenas a **Escuridão**.
 
@@ -186,7 +186,7 @@ Magias criadas sob leis diferentes passaram a coexistir.
 
 O resultado foi um mundo gigantesco e imprevisível, construído como uma enorme tapeçaria de pedaços roubados de incontáveis realidades.
 
-**Esse mundo é o mundo onde se passa Throne of Strings.**
+**Esse mundo é o mundo onde se passa Strings.**
 
 Os habitantes desse mundo, em sua grande maioria, desconhecem sua verdadeira origem.
 
@@ -232,7 +232,7 @@ Por trás do Tecelão existe o Caos.
 
 E muito além disso existe o verdadeiro **Trono das Cordas**.
 
-Esta é a base cosmológica e narrativa do universo de **Throne of Strings**.
+Esta é a base cosmológica e narrativa do universo de **Strings**.
 
 A partir deste ponto, a história ainda está em desenvolvimento.
 

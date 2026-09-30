@@ -123,7 +123,7 @@ func _ready() -> void:
 		var scr := DisplayServer.screen_get_usable_rect()
 		win.size = Vector2i(mini(1600, scr.size.x - 40), mini(900, scr.size.y - 60))
 		win.position = scr.position + (scr.size - win.size) / 2
-	win.title = "Throne of Strings - Map Editor"
+	win.title = "Strings - Map Editor"
 	RenderingServer.set_default_clear_color(Color(0.05, 0.05, 0.07))
 	UiKit.text_boost = 3        # PC text size (the UI runs at 1x)
 	EntityView.names_in_ui = false
@@ -1142,7 +1142,7 @@ func _refresh_title() -> void:
 		return
 	title_label.text = "%s — %s  (%dx%d, %s)%s" % [model.map_id(), model.data.get("name", ""), model.width(), model.height(),
 		model.data.get("area_type", ""), "  *unsaved*" if model.dirty else ""]
-	get_window().title = "%s%s - Throne of Strings Map Editor" % ["*" if model.dirty else "", model.map_id()]
+	get_window().title = "%s%s - Strings Map Editor" % ["*" if model.dirty else "", model.map_id()]
 
 func _refresh_swatches() -> void:
 	for b in tile_buttons.values():

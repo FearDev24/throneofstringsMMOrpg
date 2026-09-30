@@ -1,4 +1,4 @@
-# Throne of Strings — Reusable Tile Kit (biomes and maps)
+# Strings — Reusable Tile Kit (biomes and maps)
 
 Maps are ASCII rows (`resources/maps/<id>.json`); every character is a tile from
 `resources/data/tiles.json`. The client blends terrains, draws depth and animations by

@@ -14,7 +14,7 @@ Sources:
 [TibiaQA – Loot highlight](https://www.tibiaqa.com/33857/how-it-works-the-loot-highlight-feature).
 All implementations are original (our own names, art and code); only the ideas are used.
 
-| Idea (community favourite) | Kind | Status in Throne of Strings |
+| Idea (community favourite) | Kind | Status in Strings |
 |---|---|---|
 | Quick loot (loot nearby corpses in one action) | QoL | Already had it (F / loot button) |
 | Hunting session / loot / supply / XP analyser | QoL | Already had it (Hunt Analyzer). Added: "Next level in ~X at this pace" |

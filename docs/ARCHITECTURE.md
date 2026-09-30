@@ -1,4 +1,4 @@
-# Throne of Strings — Architecture
+# Strings — Architecture
 
 ## Overview
 ```

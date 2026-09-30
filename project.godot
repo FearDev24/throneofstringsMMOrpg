@@ -1,11 +1,11 @@
-; Throne of Strings — MMORPG mobile top-down (Godot 4.x / GDScript)
+; Strings — MMORPG mobile top-down (Godot 4.x / GDScript)
 ; Engine configuration. Gameplay tuning lives in res://resources/data/*.json.
 config_version=5
 
 [application]
 
-config/name="Throne of Strings"
-config/description="Throne of Strings — mobile top-down MMORPG"
+config/name="Strings"
+config/description="Strings — mobile top-down MMORPG"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/ui/icon.png"

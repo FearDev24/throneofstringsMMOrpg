@@ -96,7 +96,7 @@ class TrainingConfig:
 ## Server runtime settings (not balance). Loaded from resources/data/server_config.json,
 ## overridable from the command line.
 class ServerConfig:
-	var server_name := "Throne of Strings Dev Server"
+	var server_name := "Strings Dev Server"
 	var port := 7878
 	var max_clients := 64
 	var tick_ms := 50
@@ -113,7 +113,7 @@ class ServerConfig:
 	var max_login_failures := 5
 	var backup_on_start := true
 	var backups_to_keep := 5
-	var motd := "Welcome to Throne of Strings."
+	var motd := "Welcome to Strings."
 	var log_file := "user://logs/server.log"
 	## Area of interest (docs/PERFORMANCE.md): a client only hears about creatures, corpses
 	## and fields inside this box around its character. The default covers the screen and the

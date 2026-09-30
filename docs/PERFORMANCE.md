@@ -1,4 +1,4 @@
-# Throne of Strings — Performance
+# Strings — Performance
 
 How the game is measured under load, and what was changed to keep it smooth with many
 players and on weak phones (branch `cloud/netperf`, D-043).

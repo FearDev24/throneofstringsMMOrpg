@@ -1,4 +1,4 @@
-# Throne of Strings — Monster roster
+# Strings — Monster roster
 
 20 creatures (6 original + 14 new), all original designs drawn with `tools/art/monster_art.py`
 in the DawnBringer-32 palette (`art_src/palette.json`), matching the anchor mage: 1-px auto

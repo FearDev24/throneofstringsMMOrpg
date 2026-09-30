@@ -1,4 +1,4 @@
-# Throne of Strings — Running a Local Server
+# Strings — Running a Local Server
 
 ## Start
 ```powershell
@@ -19,7 +19,7 @@ Settings live in `resources/data/server_config.json` (CLI flags override them).
   `resume_window_ms` (docs/NETWORK_PROTOCOL.md).
 
 - **Data** (accounts, characters): `data_dir` (default `user://server_data`, which on Windows is
-  `%APPDATA%\Godot\app_userdata\Throne of Strings\server_data`). One JSON per record, atomic writes, `.bak` copy.
+  `%APPDATA%\Godot\app_userdata\Strings\server_data`). One JSON per record, atomic writes, `.bak` copy.
 - **Backups**: on every start the data dir is copied to `<data_dir>_backups/<timestamp>/`
   (last `backups_to_keep` kept).
 - **Logs**: console + `user://logs/server.log` (connect/disconnect, login, invalid actions

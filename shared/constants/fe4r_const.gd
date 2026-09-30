@@ -3,7 +3,7 @@ extends RefCounted
 ## Engine-level constants shared by client and server.
 ## Gameplay/balance numbers do NOT belong here — they live in resources/data/*.json.
 
-const GAME_NAME := "Throne of Strings"
+const GAME_NAME := "Strings"
 const TILE_SIZE := 16
 const VIRTUAL_W := 640
 const VIRTUAL_H := 360

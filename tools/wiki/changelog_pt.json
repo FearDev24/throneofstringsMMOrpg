@@ -29,7 +29,7 @@
   "D-027": {"title": "Terreno com bordas e árvores grandes", "text": "Grama, terra, areia e água se misturam nas bordas, e árvores e pedras grandes decoram os mapas."},
   "D-028": {"title": "Profundidade", "text": "Personagens passam por trás de árvores, casas e muralhas, que ficam semitransparentes quando você está atrás delas."},
   "D-029": {"title": "Portais animados", "text": "Os portais entre mapas agora giram como redemoinhos e as rochas ganharam arte nova."},
-  "D-030": {"title": "O jogo agora se chama Throne of Strings", "text": "Novo nome em tudo o que o jogador vê: janela, app e servidor."},
+  "D-030": {"title": "O jogo agora se chama Strings", "text": "Novo nome em tudo o que o jogador vê: janela, app e servidor."},
   "D-031": {"title": "NPCs com vida", "text": "Os NPCs passeiam perto do seu posto, param para conversar e mostram '!' quando têm missão."},
   "D-032": {"title": "Interface de celular ou de PC", "text": "Você escolhe entre a interface de celular (joystick) e a de PC (painéis laterais) no menu."},
   "D-033": {"title": "Tela cheia no PC", "text": "No PC a interface ocupa a tela inteira e você ajusta o tamanho do mapa com os botões Map -/+ ou Ctrl + roda do mouse."},
@@ -52,5 +52,6 @@
   "D-050": null,
   "D-051": null,
   "D-052": null,
-  "D-053": {"title": "Virar sem andar", "text": "Segure Shift e aperte uma direção (no celular, use o botão TURN) para virar sem sair do lugar e mirar ondas e raios. Uma setinha dourada mostra para onde você está virado."}
+  "D-053": {"title": "Virar sem andar", "text": "Segure Shift e aperte uma direção (no celular, use o botão TURN) para virar sem sair do lugar e mirar ondas e raios. Uma setinha dourada mostra para onde você está virado."},
+  "D-054": {"title": "O jogo agora se chama Strings", "text": "O mundo do jogo é uma das cordas do Deus das Cordas, e o nome passou a contar isso: Throne of Strings agora é Strings."}
 }

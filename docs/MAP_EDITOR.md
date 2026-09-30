@@ -1,4 +1,4 @@
-# Throne of Strings — Map Editor
+# Strings — Map Editor
 
 A PC dev tool for creating and editing the game's maps without touching code or JSON.
 It draws the map with the game's own renderer (`WorldView`: terrain borders, art variants, wall

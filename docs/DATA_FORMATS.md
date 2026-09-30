@@ -1,4 +1,4 @@
-# Throne of Strings — Data Formats
+# Strings — Data Formats
 
 All content is JSON under `resources/`. `GameData` loads it into typed classes
 (`shared/definitions/definitions.gd`, `configs.gd`). `GameData.validate()` checks every

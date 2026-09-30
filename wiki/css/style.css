@@ -1,4 +1,4 @@
-/* Throne of Strings wiki. Colours come from client/scripts/ui/ui_kit.gd (C_BG, C_BORDER,
+/* Strings wiki. Colours come from client/scripts/ui/ui_kit.gd (C_BG, C_BORDER,
    C_TEXT, C_ACCENT, C_FRAME_GOLD...) and item_slot.gd (rarity colours). */
 :root {
   --bg: #120f17;          /* C_BG */

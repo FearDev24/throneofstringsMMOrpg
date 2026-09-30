@@ -1,4 +1,4 @@
-# Throne of Strings wiki generator
+# Strings wiki generator
 
 `build_wiki.py` builds the player wiki (Brazilian Portuguese) from the game's own files, so it
 never goes out of date. In-game names (items, monsters, spells, maps, NPCs) stay exactly as in

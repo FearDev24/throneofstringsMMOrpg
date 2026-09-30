@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Throne of Strings player wiki (pt-BR) from the game's own data.
+"""Builds the Strings player wiki (pt-BR) from the game's own data.
 
     python3 tools/wiki/build_wiki.py            # -> wiki/
     python3 tools/wiki/build_wiki.py --out DIR  # anywhere else (screenshots are copied)
@@ -529,8 +529,8 @@ class Site:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} · Throne of Strings Wiki</title>
-<meta name="description" content="{esc(desc or title + ' — wiki de Throne of Strings')}">
+<title>{esc(title)} · Strings Wiki</title>
+<meta name="description" content="{esc(desc or title + ' — wiki de Strings')}">
 <link rel="icon" href="{R}img/ui/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -539,7 +539,7 @@ class Site:
 </head>
 <body>
 <header class="top"><div class="top-inner">
-<a class="brand" href="{R}index.html"><img class="px" src="{R}img/ui/icon.png" alt="" width="32" height="32"><span>Throne of Strings <small>Wiki</small></span></a>
+<a class="brand" href="{R}index.html"><img class="px" src="{R}img/ui/icon.png" alt="" width="32" height="32"><span>Strings <small>Wiki</small></span></a>
 <div class="search"><input id="q" type="search" placeholder="Buscar criatura, item, magia, mapa…" autocomplete="off" aria-label="Buscar na wiki"><div id="q-results" class="search-results"></div></div>
 </div>
 <nav class="sections" aria-label="Seções"><ul>{nav}</ul></nav>
@@ -548,7 +548,7 @@ class Site:
 {crumbs}
 {body}
 </main>
-<footer>Throne of Strings Wiki · gerada automaticamente a partir dos dados do jogo por <code>tools/wiki/build_wiki.py</code>.{ver}<br>
+<footer>Strings Wiki · gerada automaticamente a partir dos dados do jogo por <code>tools/wiki/build_wiki.py</code>.{ver}<br>
 Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</footer>
 <script src="{R}js/search-index.js"></script>
 <script src="{R}js/wiki.js"></script>
@@ -945,7 +945,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         body = (f'<h1>Criaturas</h1><p class="lead">O bestiário completo: {len(d.monsters)} criaturas, com atributos, elementos, espólio e locais. '
                 f'Clique no cabeçalho de uma coluna para ordenar. As criaturas não têm nível: use a vida (HP) e a experiência (XP) para comparar a dificuldade.</p>'
                 f'{filt}{self.table(head, rows, "tbl-criaturas")}')
-        self.add("criaturas/index.html", "Criaturas", body, "criaturas/index.html", desc="Bestiário de Throne of Strings.")
+        self.add("criaturas/index.html", "Criaturas", body, "criaturas/index.html", desc="Bestiário de Strings.")
 
     def page_bosses(self):
         d = self.d
@@ -1761,7 +1761,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             self.add(f"historia/{slug}.html", title, body, "historia/index.html", "História")
             items.append(f'<li><a href="{R}historia/{slug}.html">{esc(title)}</a></li>')
         if not items:
-            self.add("historia/em-breve.html", "Em breve", '<h1>Em breve</h1><p class="lead">A história de Throne of Strings está sendo escrita pelo criador do jogo e aparecerá aqui.</p>',
+            self.add("historia/em-breve.html", "Em breve", '<h1>Em breve</h1><p class="lead">A história de Strings está sendo escrita pelo criador do jogo e aparecerá aqui.</p>',
                      "historia/index.html", "História")
             items.append(f'<li><a href="{R}historia/em-breve.html">Em breve</a></li>')
         body = (f'<h1>História</h1><p class="lead">A história do mundo, escrita pelo criador do jogo. Os capítulos aparecem aqui assim que são publicados; nada nesta seção é inventado pela wiki.</p>'
@@ -1881,7 +1881,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         hero_img = f'<img class="shot px" src="{R}img/ui/login_bg.png" alt="Cena do jogo">' if "img/ui/login_bg.png" in self.images else ""
         home = d.character.get("home_map", "town")
         hunts = [mid for mid in d.maps if any(t == mid for _, t, _ in d.links.get(home, [])) and d.map_monsters.get(mid)]
-        body = f"""<div class="hero"><div><h1>Throne of Strings</h1>
+        body = f"""<div class="hero"><div><h1>Strings</h1>
 <p class="lead">Um MMORPG 2D em pixel art, visto de cima, para celular (Android) e PC. Você caça criaturas em tempo real, evolui habilidades pelo uso, forma grupos com experiência compartilhada e explora um mundo costurado a partir de fragmentos de outras realidades.</p>
 <p>O servidor decide tudo o que acontece no mundo (o jogo só envia suas intenções), então todos veem a mesma coisa e ninguém trapaceia na velocidade ou no dano.</p>
 <p><a href="{R}historia/index.html">Leia a história do universo →</a></p></div><div>{hero_img}</div></div>
@@ -1896,11 +1896,11 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <section class="frame"><h2>Vocações</h2><div class="grid wide">{''.join(getattr(self, 'voc_cards', []))}</div></section>
 <div class="cols"><section class="frame"><h2>Últimas atualizações</h2><ul>{latest}</ul><p><a href="{R}atualizacoes.html">Todas as atualizações →</a></p></section>
 <section class="frame"><h2>Nesta wiki</h2><div class="grid">{count_cards}</div></section></div>"""
-        self.add("index.html", "Início", body, "index.html", "Página", "inicio home", "Wiki oficial de Throne of Strings, gerada a partir dos dados do jogo.")
+        self.add("index.html", "Início", body, "index.html", "Página", "inicio home", "Wiki oficial de Strings, gerada a partir dos dados do jogo.")
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Gera a wiki de Throne of Strings a partir dos dados do jogo.")
+    ap = argparse.ArgumentParser(description="Gera a wiki de Strings a partir dos dados do jogo.")
     ap.add_argument("--root", default=REPO, help="raiz do repositório do jogo (padrão: detectada)")
     ap.add_argument("--out", default=None, help="pasta de saída (padrão: <root>/wiki)")
     ap.add_argument("--copy-screens", action="store_true",

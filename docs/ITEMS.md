@@ -1,4 +1,4 @@
-# Throne of Strings — Items
+# Strings — Items
 
 Items are where the game shines (D-037): rarity frames, glow, light sweep, icon effects and item
 cards. This page covers the gear catalogue, the balance curves it follows, how items drop and sell,

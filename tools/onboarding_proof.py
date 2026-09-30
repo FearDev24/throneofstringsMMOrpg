@@ -29,7 +29,7 @@ GODOT = os.environ.get("GODOT", "godot")
 OUT = os.environ.get("OUT", os.path.join(ROOT, "docs", "art_screens", "onboarding"))
 TMP = os.environ.get("TMP_SHOTS", "/tmp/onboarding_proof")
 PORT = 17990
-USER_DIR = os.path.expanduser("~/.local/share/godot/app_userdata/Throne of Strings")
+USER_DIR = os.path.expanduser("~/.local/share/godot/app_userdata/Strings")
 
 # ---- mobile HUD, 1280x720 (2x): new mage, taps only ------------------------------------
 MOBILE = {

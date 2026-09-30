@@ -1,4 +1,4 @@
-# Throne of Strings — Onboarding (the first 10 minutes)
+# Strings — Onboarding (the first 10 minutes)
 
 Goal: a new player, on a phone or a PC, understands the game in the first 10 minutes and wants
 to stay. Decision: D-047 (branch `cloud/onboarding`). Screenshots: `docs/art_screens/onboarding/`.

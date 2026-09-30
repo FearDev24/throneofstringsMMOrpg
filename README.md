@@ -1,4 +1,4 @@
-# Throne of Strings
+# Strings
 
 Mobile top-down MMORPG (Android, landscape) built with **Godot 4.7 / GDScript**.
 Target-based combat in rounds, continuous hunts, skills that grow by use, training dummies,

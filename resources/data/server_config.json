@@ -1,5 +1,5 @@
 {
-  "server_name": "Throne of Strings Dev Server",
+  "server_name": "Strings Dev Server",
   "port": 7878,
   "max_clients": 64,
   "tick_ms": 50,
@@ -13,7 +13,7 @@
   "max_login_failures": 5,
   "backup_on_start": true,
   "backups_to_keep": 5,
-  "motd": "Welcome to Throne of Strings. Hunt well.",
+  "motd": "Welcome to Strings. Hunt well.",
   "aoi_half_w": 37,
   "aoi_half_h": 28,
   "aoi_margin": 3,

@@ -1,4 +1,4 @@
-# Throne of Strings — Android Build
+# Strings — Android Build
 
 ## Prerequisites (already configured on the dev machine)
 - Godot 4.7.1 export templates (`%APPDATA%\Godot\export_templates\4.7.1.stable`)
@@ -18,7 +18,7 @@ renderer, excludes `server/`, `tests/`, `tools/`, `docs/`, `assets/source/` (ser
 
 ## Running on a phone
 1. Start the server on the PC (`.\tools\run_server.ps1`) and allow UDP 7878 in the firewall.
-2. Install the APK, open Throne of Strings, set **Server** to the PC's LAN IP, register, create a character.
+2. Install the APK, open Strings, set **Server** to the PC's LAN IP, register, create a character.
 
 ## Emulator
 The AVD `AnimaBots_API35` (x86_64) works. Inside the emulator the host PC is **10.0.2.2**.

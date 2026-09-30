@@ -1,4 +1,4 @@
-# Throne of Strings — Art Standard (immutable rules)
+# Strings — Art Standard (immutable rules)
 
 ## Scale
 | Asset | Real pixel size |

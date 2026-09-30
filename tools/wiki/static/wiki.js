@@ -1,4 +1,4 @@
-/* Throne of Strings wiki: search, table filters/sorting, map marker toggle, spell calculator.
+/* Strings wiki: search, table filters/sorting, map marker toggle, spell calculator.
    No libraries, no network: works from file:// and on GitHub Pages. */
 (function () {
   "use strict";

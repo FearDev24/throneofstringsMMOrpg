@@ -1,4 +1,4 @@
-# Throne of Strings — Animations and Effects
+# Strings — Animations and Effects
 
 This covers everything that moves on the client for a character, a spell, a hit or the scenery.
 All of it is client-side presentation only:

@@ -1,4 +1,4 @@
-# Throne of Strings — Testing
+# Strings — Testing
 
 Every check below exercises real code paths. No mocks of game rules; the only substitutes are
 an in-memory persistence backend and a controllable clock in unit tests.

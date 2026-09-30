@@ -1,4 +1,4 @@
-# Throne of Strings — Architecture Decision Log
+# Strings — Architecture Decision Log
 
 Each entry: context → decision → consequence. Newest at the bottom.
 
@@ -82,9 +82,9 @@ Each entry: context → decision → consequence. Newest at the bottom.
 - Reported by the user: melee monsters lined up behind each other. Now each melee monster chooses a free tile adjacent to its target (8 slots, closest first, reserved for 900 ms) and paths around other creatures (they are temporary A* obstacles). Proven by `tests/unit/test_surround.gd`: with the old logic 4 wolves ended in a line (1 adjacent); with the new logic all 4 wolves and 6 of 6 rats close the box.
 - The 1-px idle/walk bob was turned off on request (it made characters look like they were floating). `idle_bob_ms` / `walk_bob_px` stay in `sprites.json` (0 = off).
 
-## D-023 Class spells: classic mechanics, Throne of Strings names (user request)
+## D-023 Class spells: classic mechanics, Strings names (user request)
 - The user asked for class spells "identical to Tibia". Research source: TibiaVault spell list (tibiavault.com/spells) and TibiaMobile. The **mechanics** mirror the classic kits: the same spell kinds, area shapes (waves 1-3-3 / 1-3-3-5-5, beams 5/7, circles r1-r4, front sweep), level requirements, mana costs, cooldowns and attack/heal/support group cooldowns. Knight→Warrior, Paladin→Archer, Sorcerer→Mage, Druid→Cleric.
-- **Names and incantations are Throne of Strings's own** (master document: own identity, no proprietary names). They use a small conlang: vaen = heal, ist = lance, unda = wave, radi = beam, tempes = storm, kor = blow, vas = around, velo = speed, aeg = ward, tul = party, dur = greater, mor = supreme, min = minor; the elements are pyra, gel, vol, terr, sanc, nekr and fer.
+- **Names and incantations are Strings's own** (master document: own identity, no proprietary names). They use a small conlang: vaen = heal, ist = lance, unda = wave, radi = beam, tempes = storm, kor = blow, vas = around, velo = speed, aeg = ward, tul = party, dur = greater, mor = supreme, min = minor; the elements are pyra, gel, vol, terr, sanc, nekr and fer.
 - Rune spells, the Monk vocation and utility spells (light, levitate, invisibility, cures, summons) are out of scope for this round.
 - Waves and beams follow the character's look direction. Attacking or casting at a target turns the character toward it, which makes them usable on a phone. Area tiles need line of sight from the caster and skip PZ.
 - Typing a spell's words in local chat casts it through the same server validation as the button. The words are said aloud (chat channel `spell`, shown above the caster).
@@ -129,11 +129,11 @@ Each entry: context → decision → consequence. Newest at the bottom.
 - Portals are floor-level animated effects: the `portal` tile has `floor_anim: portal_anim` (an 8-frame, 24x24 transparent void vortex from `tools/art/portal_art.py`, played at 9 fps) and `ground: "auto"`. Its ground is the most common walkable neighbour (road, grass or cave floor), so only the swirling circle shows, with no square background. Walkable floor effects are drawn under creatures, and the tall-object depth rule does not apply to them.
 - `rock` is again a cliff tile (seamless Voronoi stone mass with 3 variants, a `rock_face` front and `height_px` 6, from `tools/art/terrain_art.py`). Per-tile boulders are a separate `boulder` tile (`O`) for isolated rocks, so large outcrops no longer look like a grid of boulders.
 
-## D-030 The game is now "Throne of Strings"
+## D-030 The game is now "Strings"
 - Renamed on the user's request (2026-09-24), together with moving to the GitHub repository https://github.com/FearDev24/throneofstringsMMOrpg.
 - Changed: everything the player sees (window/app name, Android app name, package `com.throneofstrings.game`, server name and MOTD) and the docs.
 - Kept on purpose: internal code identifiers (`Fe4rConst`, `Fe4rJoystick`, `fe4r_const.gd`) and the original master spec file name. Renaming them changes nothing for players and risks breaking references.
-- The Godot user-data folder follows the project name. The local server's accounts and characters were copied from `app_userdata/Fe4r` to `app_userdata/Throne of Strings`; the old folder was left untouched.
+- The Godot user-data folder follows the project name. The local server's accounts and characters were copied from `app_userdata/Fe4r` to `app_userdata/Strings`; the old folder was left untouched.
 
 ## D-031 NPC life
 - The server (`NpcService.tick`) moves NPCs: every 3-7 s they take a step around their spawn tile, within `wander_radius` from npcs.json (traders 1, others 2). They never step onto teleports or out of their protection zone, and never through walls or objects. Their step is 400 ms, calmer than players.
@@ -488,3 +488,15 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Facing arrow:** the own character shows a small gold chevron on the side it faces (beside
   the body, under the feet or above the name), because the sprites only have a left and a
   right side.
+
+## D-054 — The game is called Strings
+- **Why:** the world is one of the God of Strings' strings, not his throne. The "Throne of Strings"
+  (Trono das Cordas) stays inside the story, as the god's throne.
+- **Display names:** the Godot project, the window, the server name, the MOTD, the map editor,
+  the authenticator issuer, the desktop shortcuts, the wiki and the docs now say "Strings".
+- **Kept:** internal identifiers stay as they were, so nothing breaks:
+  - the Android package id `com.throneofstrings.game`;
+  - the GM unlock signature prefix;
+  - the repository name.
+- **Data:** the user data folder follows the project name, so it was copied from
+  `app_userdata/Throne of Strings` to `app_userdata/Strings`. The old folder is kept as a backup.

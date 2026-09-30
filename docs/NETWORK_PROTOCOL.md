@@ -1,4 +1,4 @@
-# Throne of Strings — Network Protocol (v2, v1 still accepted)
+# Strings — Network Protocol (v2, v1 still accepted)
 
 Transport: ENet over UDP (default port **7878**), channel 0, reliable, range-coder compression.
 The server queues its packets and sends them together after each poll and each tick. The

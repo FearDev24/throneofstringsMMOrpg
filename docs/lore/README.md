@@ -1,4 +1,4 @@
-# Lore of Throne of Strings
+# Lore of Strings
 
 The story is written by the project owner, in Portuguese. These files are the **source of truth**:
 quests, NPCs, dialogue, item descriptions and the wiki are built on them and must never contradict
@@ -7,7 +7,7 @@ them. Anything a quest or wiki needs that the story does not say yet is listed i
 
 | File | Content | Status |
 |---|---|---|
-| `01_origem_do_universo.md` | The Darkness, the God of Strings and the Throne of Strings, the Weavers, the rift and the Chaos, the Corrupted Weaver, and a world stitched together from stolen fragments | written by the owner |
+| `01_origem_do_universo.md` | The Darkness, the God of Strings and the Strings, the Weavers, the rift and the Chaos, the Corrupted Weaver, and a world stitched together from stolen fragments | written by the owner |
 | `QUEST_NOTES.md` | What the quests (D-046) add on top of the lore: small connective details for the owner to confirm or change | **for review** |
 | *(next)* | The world's internal history: first peoples, kingdoms, wars, religions, the Corrupted Weaver's influence, the main conflict | **not written yet** |
 
