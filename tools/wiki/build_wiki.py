@@ -1832,39 +1832,41 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         self.latest = [e for e in sorted(entries, key=lambda e: (e["date"], e["id"]), reverse=True) if not e.get("hidden")][:6]
 
     # ================================================================ screenshots
+    # The public gallery shows the game as players see it: no development proofs (tile
+    # contact sheets, before/after, animation strips), no internal tools (map editor).
+    # (folder, fnmatch pattern, title), in the order shown.
+    PUBLIC_GALLERY = [
+        ("docs/art_screens/integration", "game_*.png", "Regiões do mundo"),
+        ("docs/art_screens/monsters", "0*.png", "Criaturas nas áreas de caça"),
+        ("docs/art_screens/integration/spells", "*.gif", "Magias em ação"),
+        ("docs/art_screens/items", "game_*.png", "Itens e equipamentos"),
+        ("docs/art_screens/quests", "*.png", "Missões e NPCs"),
+        ("docs/art_screens/charms", "charms_0*.png", "Charms do bestiário"),
+    ]
+
     def page_screens(self):
-        groups = OrderedDict()
-        for base in ("docs/art_screens", "docs/editor_screens"):
-            top = os.path.join(self.root, base)
+        import fnmatch
+        blocks, n = [], 0
+        for i, (g, pattern, title) in enumerate(self.PUBLIC_GALLERY):
+            top = os.path.join(self.root, g)
             if not os.path.isdir(top):
                 continue
-            for dirpath, dirnames, files in sorted(os.walk(top)):
-                dirnames.sort()
-                imgs = sorted(f for f in files if f.lower().endswith((".png", ".gif", ".jpg", ".jpeg", ".webp")))
-                if imgs:
-                    groups[os.path.relpath(dirpath, self.root).replace(os.sep, "/")] = imgs
-        titles = {
-            "docs/art_screens/integration": "O jogo hoje (integração)", "docs/art_screens/monsters": "Criaturas e áreas de caça",
-            "docs/art_screens/animations": "Animações", "docs/editor_screens": "Editor de mapas",
-            "docs/art_screens/terrain_v3": "Terreno v3", "docs/art_screens/tiles": "Terreno e tiles",
-        }
-        order = sorted(groups, key=lambda g: (0 if g in titles else 1, list(titles).index(g) if g in titles else 0, g))
-        blocks, n = [], 0
-        for i, g in enumerate(order):
+            files = sorted(f for f in os.listdir(top) if fnmatch.fnmatch(f, pattern) and os.path.isfile(os.path.join(top, f))
+                           and not f.endswith(("_strip.png", "_zoom.png")))
             figs = []
-            for fn in groups[g]:
+            for fn in files:
                 src_rel = f"{g}/{fn}"
                 if self.inside_repo:
-                    url = os.path.relpath(os.path.join(self.root, src_rel), self.out).replace(os.sep, "/")
-                    url = R + url
+                    url = R + os.path.relpath(os.path.join(self.root, src_rel), self.out).replace(os.sep, "/")
                 else:
                     self.copy_file(os.path.join(self.root, src_rel), f"screens/{src_rel}")
                     url = f"{R}screens/{src_rel}"
-                figs.append(f'<figure><a href="{esc(url)}"><img src="{esc(url)}" loading="lazy" alt="{esc(fn)}"></a><figcaption>{esc(fn)}</figcaption></figure>')
+                cap = os.path.splitext(fn)[0].lstrip("0123456789_").replace("game_", "").replace("_", " ")
+                figs.append(f'<figure><a href="{esc(url)}"><img src="{esc(url)}" loading="lazy" alt="{esc(cap)}"></a><figcaption>{esc(cap)}</figcaption></figure>')
                 n += 1
-            title = titles.get(g, g.replace("docs/", ""))
-            blocks.append(f'<details{" open" if i == 0 else ""}><summary>{esc(title)} ({len(figs)})</summary><div class="gallery">{"".join(figs)}</div></details>')
-        body = (f'<h1>Screenshots</h1><p class="lead">{n} capturas reais do jogo e do editor de mapas, tiradas durante o desenvolvimento. '
+            if figs:
+                blocks.append(f'<details{" open" if i == 0 else ""}><summary>{esc(title)} ({len(figs)})</summary><div class="gallery">{"".join(figs)}</div></details>')
+        body = (f'<h1>Screenshots</h1><p class="lead">{n} capturas reais do jogo. '
                 f'Clique numa imagem para vê-la em tamanho real.</p>{"".join(blocks)}')
         self.add("screenshots.html", "Screenshots", body, "screenshots.html", "Página", "imagens galeria")
 
