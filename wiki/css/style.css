@@ -225,3 +225,8 @@ h1 .tag { font-size: .42em; vertical-align: middle; font-family: var(--font-body
   .filters select, .filters input { min-width: 0; max-width: 150px; }
 }
 .toc ol { columns: 3 200px; column-gap: 24px; }
+
+/* History banner: the owner's Weaver art (it carries its own gold frame) */
+.lore-banner { margin: 0 0 18px; }
+.lore-banner img { display: block; width: 100%; height: auto; border-radius: 3px;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, .6); image-rendering: auto; }

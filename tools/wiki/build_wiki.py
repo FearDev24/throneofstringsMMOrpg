@@ -1742,8 +1742,19 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             pass
         return os.path.splitext(fn)[0]
 
+    ## The History banner: a Weaver writing the world with his strings (art supplied by the
+    ## owner, tools/wiki/static/img/historia_tecelao.webp). Shown on top of every History page.
+    def lore_banner(self) -> str:
+        src = os.path.join(HERE, "static", "img", "historia_tecelao.webp")
+        if not os.path.isfile(src):
+            return ""
+        self.copy_file(src, "img/historia/tecelao.webp")
+        return (f'<figure class="lore-banner"><img src="{R}img/historia/tecelao.webp" width="1983" height="793" '
+                f'alt="O Tecelão, encapuzado, tece com fios dourados e vermelhos os fragmentos do mundo — a cidade, a floresta, o gelo, o deserto e as masmorras — diante do Trono das Cordas"></figure>')
+
     def page_lore(self):
         chs = self.lore_chapters()
+        banner = self.lore_banner()
         items = []
         for i, fn in enumerate(chs):
             slug = slugify(os.path.splitext(fn)[0])
@@ -1757,14 +1768,14 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             if i + 1 < len(chs):
                 nav += f' · <a href="{R}historia/{slugify(os.path.splitext(chs[i + 1])[0])}.html">próximo capítulo →</a>'
             nav += "</p>"
-            body = f'<article class="lore frame">{markdown(text)}</article>{nav}'
+            body = f'{banner}<article class="lore frame">{markdown(text)}</article>{nav}'
             self.add(f"historia/{slug}.html", title, body, "historia/index.html", "História")
             items.append(f'<li><a href="{R}historia/{slug}.html">{esc(title)}</a></li>')
         if not items:
             self.add("historia/em-breve.html", "Em breve", '<h1>Em breve</h1><p class="lead">A história de Strings está sendo escrita pelo criador do jogo e aparecerá aqui.</p>',
                      "historia/index.html", "História")
             items.append(f'<li><a href="{R}historia/em-breve.html">Em breve</a></li>')
-        body = (f'<h1>História</h1><p class="lead">A história do mundo, escrita pelo criador do jogo. Os capítulos aparecem aqui assim que são publicados; nada nesta seção é inventado pela wiki.</p>'
+        body = (f'{banner}<h1>História</h1><p class="lead">A história do mundo, escrita pelo criador do jogo. Os capítulos aparecem aqui assim que são publicados; nada nesta seção é inventado pela wiki.</p>'
                 f'<section class="frame"><h2>Capítulos</h2><ol>{"".join(items)}</ol>'
                 f'<p class="muted">Próximos capítulos: em breve.</p></section>')
         self.add("historia/index.html", "História", body, "historia/index.html")
