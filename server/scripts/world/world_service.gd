@@ -146,6 +146,18 @@ func set_walk_to(p: ServerPlayer, goal: Vector2i, stop_range: int) -> void:
 	p.walk_fail_since = 0
 	p.path.clear()
 
+## Classic "turn in place" (Shift + direction): faces up/right/down/left without stepping,
+## so a wave or beam goes that way. Diagonals are not a facing.
+func turn(p: ServerPlayer, d: int) -> void:
+	if d < 1 or d > 4 or not p.is_alive():
+		return
+	var v := Fe4rConst.dir_vec(d)
+	p.look_dir = v
+	if v.x != 0 and p.facing_left != (v.x < 0):
+		p.facing_left = v.x < 0
+		mark_dirty(p)
+	p.dirty_self = true
+
 func step_ms_for(c: Creature) -> int:
 	if c is ServerPlayer:
 		return gs.combat.player_step_ms(c)
@@ -165,7 +177,10 @@ func try_step(c: Creature, d: int) -> bool:
 	if v.x < 0: c.facing_left = true
 	elif v.x > 0: c.facing_left = false
 	if c is ServerPlayer:
-		c.look_dir = Vector2i(v.x, 0) if v.x != 0 else v
+		var lk := Vector2i(v.x, 0) if v.x != 0 else v
+		if lk != c.look_dir:
+			c.look_dir = lk
+			c.dirty_self = true
 	var to := c.pos + v
 	if m.is_blocked_for(c, to):
 		if was_left != c.facing_left:

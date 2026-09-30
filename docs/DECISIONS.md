@@ -479,3 +479,12 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - replacing the phone key and the words.
 - **Granted GMs:** never see or use the owner tab, and their powers end on their own.
 - See docs/SECURITY.md.
+
+## D-053 — Turn in place and a facing arrow
+- **Turn in place:** Shift + a straight direction (WASD or the arrows) turns the character
+  without moving, as in the classic client (`C_TURN`, server-validated). Waves and beams go
+  where the character faces.
+- **With a target:** the character still turns to the target first.
+- **Facing arrow:** the own character shows a small gold chevron on the side it faces (beside
+  the body, under the feet or above the name), because the sprites only have a left and a
+  right side.

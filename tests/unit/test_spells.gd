@@ -191,3 +191,27 @@ func test_attack_cooldowns_follow_the_tiers() -> void:
 			assert_true(s.cooldown_ms in allowed, "%s cooldown %d is one of the tiers" % [s.id, s.cooldown_ms])
 	assert_eq(sp["sky_wrath"].cooldown_ms, 40000, "area ultimate")
 	assert_eq(sp["supreme_ember_lance"].cooldown_ms, 24000, "supreme strike")
+
+func test_turn_in_place_aims_the_wave() -> void:
+	# Shift + direction (C_TURN): face a side without stepping; the wave goes that way
+	var p := tw.spawn_player("Turner", "mage", "greenwood", Vector2i(6, 31), 18)
+	p.look_dir = Vector2i(1, 0)
+	var before := p.pos
+	tw.send(p, {"t": Proto.C_TURN, "d": Fe4rConst.Dir.LEFT})
+	assert_eq(p.pos, before, "turning does not move")
+	assert_eq(p.look_dir, Vector2i(-1, 0), "faces left")
+	assert_true(p.facing_left, "the sprite flips too")
+	tw.send(p, {"t": Proto.C_TURN, "d": Fe4rConst.Dir.UP_LEFT})
+	assert_eq(p.look_dir, Vector2i(-1, 0), "a diagonal is not a facing")
+	tw.send(p, {"t": Proto.C_TURN, "d": Fe4rConst.Dir.UP})
+	assert_eq(p.look_dir, Vector2i(0, -1))
+	var above := tw.spawn_monster("rat", "greenwood", Vector2i(6, 30))
+	var right := tw.spawn_monster("rat", "greenwood", Vector2i(7, 31))
+	tw.send(p, {"t": Proto.C_CAST, "spell": "flame_wave"})
+	assert_true(_hit(above), "the wave goes where the character turned")
+	assert_false(_hit(right), "not the old direction")
+	tw.advance(200)
+	var lk = null
+	for m in tw.msgs(p, Proto.S_SELF):
+		if m["self"].has("look"): lk = m["self"]["look"]
+	assert_eq(lk, [0, -1], "the client is told the facing (for the arrow)")

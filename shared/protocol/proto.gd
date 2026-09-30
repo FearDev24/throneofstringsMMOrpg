@@ -67,6 +67,7 @@ const C_TUTORIAL := "tutorial"           # {op: "skip" | "restart" | "tip", id?}
 const S_HELLO_OK := "hello_ok"
 const S_ERROR := "error"
 const S_REGISTER_OK := "register_ok"
+const C_TURN := "turn"                   # {d: 1-4} face a direction without moving (Shift + direction; waves go that way)
 const C_GM_CHALLENGE := "gm_challenge"   # {} -> S_GM_CHALLENGE (GM accounts only, docs/SECURITY.md)
 const C_GM_UNLOCK := "gm_unlock"         # {device, sig (base64 of the signed challenge), totp}
 const C_GM_PAIR := "gm_pair"             # {pub (PEM public key), name, totp | words}

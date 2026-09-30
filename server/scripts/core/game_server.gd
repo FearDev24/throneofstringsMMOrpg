@@ -238,6 +238,7 @@ func _register_routes() -> void:
 	_route(Proto.C_ENTER, ST_AUTHED, player_sessions.handle_enter)
 	_route(Proto.C_LOGOUT, ST_GAME, func(s, _m): player_sessions.request_logout(s.player))
 	_route(Proto.C_MOVE, ST_GAME, func(s, m): world.set_move_dir(s.player, Proto.get_int(m, "d")))
+	_route(Proto.C_TURN, ST_GAME, func(s, m): world.turn(s.player, Proto.get_int(m, "d")))
 	_route(Proto.C_WALK_TO, ST_GAME, func(s, m): world.set_walk_to(s.player, Vector2i(Proto.get_int(m, "x", -1), Proto.get_int(m, "y", -1)), Proto.get_int(m, "r")))
 	_route(Proto.C_TARGET, ST_GAME, func(s, m): targets.set_target(s.player, Proto.get_int(m, "id")))
 	_route(Proto.C_FIGHT_MODE, ST_GAME, func(s, m): combat.set_fight_mode(s.player, Proto.get_str(m, "mode", 8)))

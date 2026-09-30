@@ -1316,6 +1316,11 @@ func handle_key(event: InputEventKey) -> bool:
 		KEY_E: 5, KEY_KP_9: 5, KEY_C: 6, KEY_KP_3: 6, KEY_Z: 7, KEY_KP_1: 7, KEY_Q: 8, KEY_KP_7: 8}
 	if dir_keys.has(event.keycode):
 		var d: int = dir_keys[event.keycode]
+		# Shift + straight direction: turn in place (classic), e.g. to aim a wave
+		if event.shift_pressed and d <= 4:
+			if event.pressed and not event.echo:
+				gc.send({"t": Proto.C_TURN, "d": d})
+			return true
 		if event.pressed and not event.echo:
 			_held.erase(d)
 			_held.append(d)

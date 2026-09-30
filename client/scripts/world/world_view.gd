@@ -657,6 +657,14 @@ func _on_removed(id: int) -> void:
 	_dying.erase(id)
 
 func _on_state_changed(what: String) -> void:
+	if what == "self":
+		var sv = views.get(state.player_id)
+		var lk = state.me.get("look", null)
+		if sv and lk is Array and lk.size() == 2:
+			var nl := Vector2i(int(lk[0]), int(lk[1]))
+			if nl != sv.look:
+				sv.look = nl
+				sv.queue_redraw()
 	if what in ["target", "follow", "party", "party_list"]:
 		for v in views.values():
 			_refresh_marks(v)

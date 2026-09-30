@@ -51,8 +51,9 @@ func face(c: Creature, to: Vector2i) -> void:
 	if d == Vector2i.ZERO:
 		return
 	var look := Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
-	if c is ServerPlayer:
+	if c is ServerPlayer and c.look_dir != look:
 		c.look_dir = look
+		c.dirty_self = true
 	if d.x != 0 and c.facing_left != (d.x < 0):
 		c.facing_left = d.x < 0
 		gs.world.mark_dirty(c)

@@ -39,6 +39,7 @@ var targeted := false
 var followed := false
 var friendly := false
 var is_self := false
+var look := Vector2i.ZERO          # own character: the direction it faces (server look_dir)
 var show_name := false
 ## PC layout: the map is zoomed (maybe by a fraction), so names are drawn by the HUD at
 ## screen resolution with an outline instead of here (they would be scaled and blurry).
@@ -304,10 +305,39 @@ func _draw() -> void:
 			draw_rect(Rect2(-bw / 2, y, bw * hp / 100.0, 2), col)
 	if marker != "":
 		_draw_marker(top)
+	if is_self and look != Vector2i.ZERO:
+		_draw_facing(w, top)
 	if show_name and not names_in_ui:
 		var f := ThemeDB.fallback_font
 		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
 		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
+
+## Facing arrow (own character only): the side the character looks at, where waves and beams
+## go. A small gold chevron with a dark outline, beside the body (left/right), under the feet
+## (down) or above the name (up). It does not move.
+func _draw_facing(w: float, top: float) -> void:
+	var c := Vector2.ZERO
+	match look:
+		Vector2i(1, 0): c = Vector2(w / 2 + 3, top + _sprite_h * 0.55)
+		Vector2i(-1, 0): c = Vector2(-w / 2 - 3, top + _sprite_h * 0.55)
+		Vector2i(0, 1): c = Vector2(0, 3)
+		_: c = Vector2(0, top - 14 if show_name and not names_in_ui else top - 7)
+	c = c.round()
+	var dir := Vector2(look)
+	var side := Vector2(-dir.y, dir.x)
+	var fill := Color(1.0, 0.82, 0.35)
+	var dark := Color(0.08, 0.05, 0.03, 0.9)
+	# chevron: tip 2 px ahead, arms 2 px back and 2 px to each side
+	for i in range(-2, 3):
+		var back := absi(i)
+		var p := c + dir * (2 - back) + side * i
+		draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), dark)
+	for i in range(-2, 3):
+		var back2 := absi(i)
+		var q := c + dir * (2 - back2) + side * i
+		draw_rect(Rect2(q, Vector2(1, 1)), fill)
+		if back2 < 2:
+			draw_rect(Rect2(q - dir, Vector2(1, 1)), fill.darkened(0.25))
 
 ## Animated target frame: the thin rectangle stays (a little dimmer) and 3-px corner
 ## brackets step one pixel outward and back, so the target reads at a glance.

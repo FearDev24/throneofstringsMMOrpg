@@ -318,10 +318,14 @@ func _dev_key(name: String) -> void:
 	elif name.begins_with("up "):
 		only = "up"
 		name = name.substr(3)
+	var shift := name.to_lower().begins_with("shift+")     # "!key shift+Left": Shift held
+	if shift:
+		name = name.substr(6)
 	for down in [true, false]:
 		if (only == "down" and not down) or (only == "up" and down):
 			continue
 		var k := InputEventKey.new()
+		k.shift_pressed = shift
 		k.keycode = OS.find_keycode_from_string(name)
 		k.physical_keycode = k.keycode
 		k.pressed = down
