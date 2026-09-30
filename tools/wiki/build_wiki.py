@@ -1816,12 +1816,11 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             li = "".join(f'<li><strong>{esc(e["title"])}</strong>' + (f' — <a href="{e["href"]}">{esc(e["text"])}</a>' if e.get("href") else (" — " + esc(e["text"]) if e.get("text") else "")) + "</li>" for e in vis)
             if hidden:
                 li += f'<li class="muted">{len(hidden)} melhoria(s) interna(s) no servidor e nas ferramentas.</li>'
-            cm = commits_by.get(dt, [])
+            # The public wiki never lists commit messages: they are developer notes and may
+            # describe internal tools (staff and security). Days with only commits say
+            # "Ajustes e correções".
             det = ""
-            if cm:
-                det = (f'<details><summary>Registro técnico do dia ({len(cm)} commit(s), em inglês)</summary><ul class="small muted">'
-                       + "".join(f"<li><code>{esc(h)}</code> {esc(s)}</li>" for h, s in cm) + "</ul></details>")
-            if not li and not det:
+            if not li and not commits_by.get(dt):
                 continue
             label = dt if dt == "sem data" else "/".join(reversed(dt.split("-")))
             blocks.append(f'<section class="frame"><h2>{esc(label)}</h2>{"<ul>" + li + "</ul>" if li else "<p class=muted>Ajustes e correções.</p>"}{det}</section>')

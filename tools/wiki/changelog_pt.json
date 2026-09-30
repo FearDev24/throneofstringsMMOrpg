@@ -3,149 +3,54 @@
   "D-001": null,
   "D-002": null,
   "D-003": null,
-  "D-004": {
-    "title": "Movimento por quadrados (SQM)",
-    "text": "Os personagens andam de quadrado em quadrado e o servidor valida cada passo: ninguém anda mais rápido do que o jogo permite."
-  },
-  "D-005": {
-    "title": "Quem bloqueia quem",
-    "text": "Monstros, NPCs e objetos bloqueiam a passagem; jogadores não bloqueiam outros jogadores, então ninguém tranca a rua da cidade."
-  },
+  "D-004": {"title": "Movimento por quadrados (SQM)", "text": "Os personagens andam de quadrado em quadrado e o servidor valida cada passo: ninguém anda mais rápido do que o jogo permite."},
+  "D-005": {"title": "Quem bloqueia quem", "text": "Monstros, NPCs e objetos bloqueiam a passagem; jogadores não bloqueiam outros jogadores, então ninguém tranca a rua da cidade."},
   "D-006": null,
   "D-007": null,
-  "D-008": {
-    "title": "Contas e personagens salvos com segurança",
-    "text": "Personagens são salvos em cópias de segurança e as senhas nunca ficam guardadas em texto puro."
-  },
-  "D-009": {
-    "title": "Primeiro balanceamento",
-    "text": "Curva de experiência, evolução das habilidades e dano corpo a corpo ganharam seus primeiros valores."
-  },
-  "D-010": {
-    "title": "Varinhas, cetros e arcos",
-    "text": "Magos e clérigos atacam com varinhas e cetros que gastam mana e causam dano elemental; arcos precisam de flechas no espaço de munição."
-  },
-  "D-011": {
-    "title": "Grupos (party)",
-    "text": "Você continua no grupo mesmo se cair a conexão por alguns minutos."
-  },
-  "D-012": {
-    "title": "Experiência compartilhada",
-    "text": "Grupos equilibrados dividem a experiência das caçadas e ganham bônus por ter vocações diferentes."
-  },
-  "D-013": {
-    "title": "Sair do jogo em combate",
-    "text": "Não dá para sair no meio de uma luta; se a conexão cair em combate, o personagem fica no mundo até o combate acabar."
-  },
-  "D-014": {
-    "title": "Treino offline e stamina",
-    "text": "O treino offline e a recuperação de stamina contam o tempo real em que você ficou fora."
-  },
-  "D-015": {
-    "title": "Visão do mapa",
-    "text": "A câmera mostra cerca de 40 quadrados na horizontal com pixel art nítida no celular e no PC."
-  },
-  "D-016": {
-    "title": "Arte final do Mage",
-    "text": "O Mage ganhou a primeira arte final do jogo, que virou a referência de estilo para todo o resto."
-  },
+  "D-008": {"title": "Contas e personagens salvos com segurança", "text": "Personagens são salvos em cópias de segurança e as senhas nunca ficam guardadas em texto puro."},
+  "D-009": {"title": "Primeiro balanceamento", "text": "Curva de experiência, evolução das habilidades e dano corpo a corpo ganharam seus primeiros valores."},
+  "D-010": {"title": "Varinhas, cetros e arcos", "text": "Magos e clérigos atacam com varinhas e cetros que gastam mana e causam dano elemental; arcos precisam de flechas no espaço de munição."},
+  "D-011": {"title": "Grupos (party)", "text": "Você continua no grupo mesmo se cair a conexão por alguns minutos."},
+  "D-012": {"title": "Experiência compartilhada", "text": "Grupos equilibrados dividem a experiência das caçadas e ganham bônus por ter vocações diferentes."},
+  "D-013": {"title": "Sair do jogo em combate", "text": "Não dá para sair no meio de uma luta; se a conexão cair em combate, o personagem fica no mundo até o combate acabar."},
+  "D-014": {"title": "Treino offline e stamina", "text": "O treino offline e a recuperação de stamina contam o tempo real em que você ficou fora."},
+  "D-015": {"title": "Visão do mapa", "text": "A câmera mostra cerca de 40 quadrados na horizontal com pixel art nítida no celular e no PC."},
+  "D-016": {"title": "Arte final do Mage", "text": "O Mage ganhou a primeira arte final do jogo, que virou a referência de estilo para todo o resto."},
   "D-017": null,
-  "D-018": {
-    "title": "Escudos rebalanceados",
-    "text": "Bloquear com escudo continua forte, mas não deixa mais um personagem iniciante imune a tudo."
-  },
-  "D-019": {
-    "title": "Tocar para andar",
-    "text": "No celular, basta tocar num NPC, criatura ou lugar distante: o personagem anda até lá sozinho."
-  },
+  "D-018": {"title": "Escudos rebalanceados", "text": "Bloquear com escudo continua forte, mas não deixa mais um personagem iniciante imune a tudo."},
+  "D-019": {"title": "Tocar para andar", "text": "No celular, basta tocar num NPC, criatura ou lugar distante: o personagem anda até lá sozinho."},
   "D-020": null,
-  "D-021": {
-    "title": "Movimento em diagonal",
-    "text": "Agora é possível andar em 8 direções; o passo em diagonal é um pouco mais lento."
-  },
-  "D-022": {
-    "title": "Monstros cercam o alvo",
-    "text": "Criaturas corpo a corpo cercam você em vez de fazer fila, como numa caçada de verdade."
-  },
-  "D-023": {
-    "title": "Magias das vocações",
-    "text": "Cada vocação ganhou seu kit de magias com palavras próprias (como 'ist pyra'), que também podem ser ditas no chat."
-  },
-  "D-024": {
-    "title": "Ícones e efeitos das magias",
-    "text": "Todas as magias ganharam ícone e efeito visual do seu elemento."
-  },
-  "D-025": {
-    "title": "Muralhas de Hollowmere e esgotos",
-    "text": "Hollowmere ganhou muralhas com escadas para subir, telhados que somem quando você entra nas casas e um esgoto para caçar ratos."
-  },
-  "D-026": {
-    "title": "Nova interface e ícones de itens",
-    "text": "Interface com molduras douradas e ícones de itens desenhados à mão."
-  },
-  "D-027": {
-    "title": "Terreno com bordas e árvores grandes",
-    "text": "Grama, terra, areia e água se misturam nas bordas, e árvores e pedras grandes decoram os mapas."
-  },
-  "D-028": {
-    "title": "Profundidade",
-    "text": "Personagens passam por trás de árvores, casas e muralhas, que ficam semitransparentes quando você está atrás delas."
-  },
-  "D-029": {
-    "title": "Portais animados",
-    "text": "Os portais entre mapas agora giram como redemoinhos e as rochas ganharam arte nova."
-  },
-  "D-030": {
-    "title": "O jogo agora se chama Throne of Strings",
-    "text": "Novo nome em tudo o que o jogador vê: janela, app e servidor."
-  },
-  "D-031": {
-    "title": "NPCs com vida",
-    "text": "Os NPCs passeiam perto do seu posto, param para conversar e mostram '!' quando têm missão."
-  },
-  "D-032": {
-    "title": "Interface de celular ou de PC",
-    "text": "Você escolhe entre a interface de celular (joystick) e a de PC (painéis laterais) no menu."
-  },
-  "D-033": {
-    "title": "Tela cheia no PC",
-    "text": "No PC a interface ocupa a tela inteira e você ajusta o tamanho do mapa com os botões Map -/+ ou Ctrl + roda do mouse."
-  },
-  "D-034": {
-    "title": "Luz nas cavernas",
-    "text": "Cavernas e masmorras ficaram escuras, iluminadas por tochas nas paredes e pela luz do seu personagem."
-  },
-  "D-035": {
-    "title": "Dano, tempos de recarga e combo",
-    "text": "O dano das magias cresce com nível e nível mágico, as magias têm recargas por categoria e alternar magias diferentes gera COMBO (até +15%)."
-  },
-  "D-036": {
-    "title": "Elementos, runas e bestiário",
-    "text": "Criaturas têm fraquezas e resistências elementais, chegaram 14 runas de área, campos e barreiras, e o bestiário revela as criaturas conforme você caça."
-  },
-  "D-037": {
-    "title": "Raridade dos itens",
-    "text": "Itens incomuns, raros e épicos brilham com molduras coloridas, faíscas e efeitos no ícone."
-  },
+  "D-021": {"title": "Movimento em diagonal", "text": "Agora é possível andar em 8 direções; o passo em diagonal é um pouco mais lento."},
+  "D-022": {"title": "Monstros cercam o alvo", "text": "Criaturas corpo a corpo cercam você em vez de fazer fila, como numa caçada de verdade."},
+  "D-023": {"title": "Magias das vocações", "text": "Cada vocação ganhou seu kit de magias com palavras próprias (como 'ist pyra'), que também podem ser ditas no chat."},
+  "D-024": {"title": "Ícones e efeitos das magias", "text": "Todas as magias ganharam ícone e efeito visual do seu elemento."},
+  "D-025": {"title": "Muralhas de Hollowmere e esgotos", "text": "Hollowmere ganhou muralhas com escadas para subir, telhados que somem quando você entra nas casas e um esgoto para caçar ratos."},
+  "D-026": {"title": "Nova interface e ícones de itens", "text": "Interface com molduras douradas e ícones de itens desenhados à mão."},
+  "D-027": {"title": "Terreno com bordas e árvores grandes", "text": "Grama, terra, areia e água se misturam nas bordas, e árvores e pedras grandes decoram os mapas."},
+  "D-028": {"title": "Profundidade", "text": "Personagens passam por trás de árvores, casas e muralhas, que ficam semitransparentes quando você está atrás delas."},
+  "D-029": {"title": "Portais animados", "text": "Os portais entre mapas agora giram como redemoinhos e as rochas ganharam arte nova."},
+  "D-030": {"title": "O jogo agora se chama Throne of Strings", "text": "Novo nome em tudo o que o jogador vê: janela, app e servidor."},
+  "D-031": {"title": "NPCs com vida", "text": "Os NPCs passeiam perto do seu posto, param para conversar e mostram '!' quando têm missão."},
+  "D-032": {"title": "Interface de celular ou de PC", "text": "Você escolhe entre a interface de celular (joystick) e a de PC (painéis laterais) no menu."},
+  "D-033": {"title": "Tela cheia no PC", "text": "No PC a interface ocupa a tela inteira e você ajusta o tamanho do mapa com os botões Map -/+ ou Ctrl + roda do mouse."},
+  "D-034": {"title": "Luz nas cavernas", "text": "Cavernas e masmorras ficaram escuras, iluminadas por tochas nas paredes e pela luz do seu personagem."},
+  "D-035": {"title": "Dano, tempos de recarga e combo", "text": "O dano das magias cresce com nível e nível mágico, as magias têm recargas por categoria e alternar magias diferentes gera COMBO (até +15%)."},
+  "D-036": {"title": "Elementos, runas e bestiário", "text": "Criaturas têm fraquezas e resistências elementais, chegaram 14 runas de área, campos e barreiras, e o bestiário revela as criaturas conforme você caça."},
+  "D-037": {"title": "Raridade dos itens", "text": "Itens incomuns, raros e épicos brilham com molduras coloridas, faíscas e efeitos no ícone."},
   "D-038": null,
-  "D-039": {
-    "title": "Terreno mais rico",
-    "text": "Novas variações de chão, frentes de parede, objetos e água viva nas margens."
-  },
-  "D-040": {
-    "title": "Biomas mais calmos e mais decoração",
-    "text": "Pântanos com água turva, lajes nas masmorras, rochas de neve, samambaias, estalagmites e pilhas de lenha."
-  },
-  "D-041": {
-    "title": "Novas criaturas e novos mapas",
-    "text": "14 criaturas novas, dois chefes novos (Mire Matriarch e Hoarfrost Wyrm) e dois mapas de caça: Frostfen Reach e Sunscar Wastes."
-  },
-  "D-042": {
-    "title": "Animações",
-    "text": "Personagens piscam, atacam e conjuram com poses próprias, cada magia tem sua animação e o cenário ganhou fumaça, folhas e vaga-lumes."
-  },
-  "D-049": {
-    "title": "Wiki do jogo",
-    "text": "Chegou a wiki oficial em português, gerada a partir dos dados do jogo: criaturas, itens, magias, mapas, NPCs e missões sempre atualizados."
-  }
+  "D-039": {"title": "Terreno mais rico", "text": "Novas variações de chão, frentes de parede, objetos e água viva nas margens."},
+  "D-040": {"title": "Biomas mais calmos e mais decoração", "text": "Pântanos com água turva, lajes nas masmorras, rochas de neve, samambaias, estalagmites e pilhas de lenha."},
+  "D-041": {"title": "Novas criaturas e novos mapas", "text": "14 criaturas novas, dois chefes novos (Mire Matriarch e Hoarfrost Wyrm) e dois mapas de caça: Frostfen Reach e Sunscar Wastes."},
+  "D-042": {"title": "Animações", "text": "Personagens piscam, atacam e conjuram com poses próprias, cada magia tem sua animação e o cenário ganhou fumaça, folhas e vaga-lumes."},
+  "D-049": {"title": "Wiki do jogo", "text": "Chegou a wiki oficial em português, gerada a partir dos dados do jogo: criaturas, itens, magias, mapas, NPCs e missões sempre atualizados."},
+  "D-043": {"title": "Jogo mais leve e estável", "text": "O servidor aguenta muito mais jogadores ao mesmo tempo, o jogo fica mais leve em celulares simples e a conexão volta sozinha se cair por alguns segundos."},
+  "D-044": {"title": "Novos equipamentos", "text": "Cerca de 40 itens novos com o tema de cada região — gelo, deserto, pântano e masmorras —, do nível 1 ao 100, com raridades, efeitos e pequenos conjuntos com bônus."},
+  "D-045": {"title": "Charms", "text": "Os pontos do bestiário agora compram charms: dano elemental extra, esquiva, roubo de vida e mana, cura de emergência, mais ouro e mais experiência contra a criatura escolhida."},
+  "D-046": {"title": "Missões e história", "text": "Mais de 15 missões novas, com uma cadeia principal que atravessa as regiões e termina num chefe, missões locais e tarefas diárias, contadas a partir da história do mundo."},
+  "D-047": {"title": "Começo guiado", "text": "Novos jogadores aprendem o jogo com a Guide Wren em Hollowmere, recebem dicas na primeira vez que algo acontece e podem consultar a janela Help & Codex."},
+  "D-048": {"title": "Som e música", "text": "Efeitos sonoros, músicas e sons de ambiente originais, que mudam com a região; os chefes têm tema próprio. O volume se ajusta em Menu > Sound."},
+  "D-050": null,
+  "D-051": null,
+  "D-052": null,
+  "D-053": {"title": "Virar sem andar", "text": "Segure Shift e aperte uma direção (no celular, use o botão TURN) para virar sem sair do lugar e mirar ondas e raios. Uma setinha dourada mostra para onde você está virado."}
 }
