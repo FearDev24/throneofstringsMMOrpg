@@ -170,7 +170,7 @@ func _trace_step() -> void:
 		return
 	var v = world.views.get(state.player_id)
 	if v:
-		print("TRACE %d %.1f %.1f %s" % [Time.get_ticks_msec(), v.position.x, v.position.y, v.tile])
+		print("TRACE %d %.1f %.1f %s look=%s" % [Time.get_ticks_msec(), v.position.x, v.position.y, v.tile, str(state.me.get("look", ""))])
 
 ## Dev: --say="text@sec|text@sec" sends chat lines (admin commands, spell words);
 ## "!<window>" toggles a HUD window (e.g. !spellbook); "!target" targets the nearest monster;

@@ -21,6 +21,10 @@ var btn_hp: TouchButton
 var btn_mp: TouchButton
 var btn_loot: TouchButton
 var btn_use: TouchButton
+## Mobile "turn in place" (the PC's Shift + direction): while TURN is on, the joystick only
+## turns the character (to aim a wave) and never walks. Tap TURN again to walk.
+var btn_turn: TouchButton
+var turn_mode := false
 var btn_menu: TouchButton
 var btn_bl: TouchButton
 var spell_btns: Array = []
@@ -113,7 +117,7 @@ func setup(p_gc: Node) -> void:
 			return                         # the secret command never leaves this computer
 		gc.send({"t": Proto.C_CHAT, "ch": ch, "text": t}))
 	joystick = Fe4rJoystick.new(); add_child(joystick)
-	joystick.dir_changed.connect(func(d): _joy_dir = d; _push_dir())
+	joystick.dir_changed.connect(_on_joy)
 	btn_menu = _tb("", 22, false, func(): toggle_window("menu"))
 	btn_bl = _tb("", 22, false, func(): battle_list.visible = not battle_list.visible)
 	btn_menu.icon = AssetRegistry.texture("ui", "icon_menu")
@@ -138,6 +142,8 @@ func setup(p_gc: Node) -> void:
 	btn_loot = _tb("", 26, true, func(): gc.send({"t": Proto.C_QUICK_LOOT}))
 	btn_loot.tint = Color(0.5, 1, 0.5)
 	btn_loot.icon = AssetRegistry.texture("ui", "icon_loot")
+	btn_turn = _tb("TURN", 24, true, _toggle_turn)
+	btn_turn.tint = Color(1.0, 0.82, 0.35)
 	btn_use = _tb("USE", 26, true, _use_context)
 	btn_use.tint = Color(0.6, 0.85, 1)
 	btn_use.icon = AssetRegistry.texture("ui", "icon_use")
@@ -235,7 +241,7 @@ func setup(p_gc: Node) -> void:
 			b.is_round = false
 			b.custom_minimum_size = Vector2(34, 34)
 			b.size = b.custom_minimum_size
-		for b in [btn_hp, btn_mp, btn_attack, btn_stop, btn_mode, btn_loot, btn_use]:
+		for b in [btn_hp, btn_mp, btn_attack, btn_stop, btn_mode, btn_loot, btn_use, btn_turn]:
 			b.visible = false
 		move_child(world_drop, 0)
 		chat.enable_tabs()
@@ -482,6 +488,7 @@ func _layout() -> void:
 	btn_bl.position = Vector2(W - 102, 30)
 	battle_list.position = Vector2(W - 116, 62)
 	joystick.position = Vector2(6, H - joystick.custom_minimum_size.y - 6)
+	btn_turn.position = Vector2(joystick.position.x + joystick.custom_minimum_size.x - 20, joystick.position.y - 20)
 	var chat_w := clampf(W - joystick.custom_minimum_size.x - 12 - 170, 160, 260)
 	chat.log_label.custom_minimum_size.x = chat_w
 	chat.input.custom_minimum_size.x = chat_w - 70
@@ -1017,6 +1024,23 @@ func _potion(kind: String) -> void:
 			gc.send({"t": Proto.C_USE_ITEM, "item": id})
 			return
 	notify("No %s potions." % ("health" if kind == "hp" else "mana"), "error")
+
+func _on_joy(d: int) -> void:
+	if turn_mode:
+		if d >= 1 and d <= 4:              # straight directions only, like the PC shortcut
+			gc.send({"t": Proto.C_TURN, "d": d})
+		return
+	_joy_dir = d
+	_push_dir()
+
+func _toggle_turn() -> void:
+	turn_mode = not turn_mode
+	btn_turn.active = turn_mode
+	btn_turn.queue_redraw()
+	if turn_mode and _joy_dir != 0:        # stop walking at once
+		_joy_dir = 0
+		_push_dir()
+	notify("Turn: move the stick to face a side (tap TURN again to walk)." if turn_mode else "Walking.")
 
 func _toggle_mode() -> void:
 	var m := "stand" if str(state.me.get("fight_mode", "chase")) == "chase" else "chase"
