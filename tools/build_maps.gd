@@ -146,6 +146,7 @@ func _town() -> Dictionary:
 			{"type": "depot", "pos": [40, 26]},
 			{"type": "depot", "pos": [42, 26]},
 			{"type": "depot", "pos": [44, 26]},
+			{"type": "forge", "pos": [42, 13]},          # Weaver's Anvil (D-056), in the smithy
 		],
 		"teleports": [
 			_tp(Vector2i(61, 21), "greenwood", Vector2i(4, 31)),

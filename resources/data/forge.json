@@ -1,0 +1,39 @@
+{
+  "_notes": "Weaver's Anvil (docs/FORGE.md, D-056). Item tiers like an exaltation forge, with Strings names. Only the equipment slots in tier_slots can hold a tier. An item's class comes from its rarity and caps its tier. Fusion: two copies of the same item at the same tier -> one item one tier higher (chance), paid in soul threads + gold, loom hearts add success or protect. Transfer: moves the tier of one item (tier >= 2) onto another item of the same slot and class at tier 0, losing one tier. Effects: chance tables in percent for tiers 1..10.",
+  "tier_slots": {"weapon": "rend", "body": "sidestep", "head": "quicken", "legs": "ascend", "feet": "amplify"},
+  "class_by_rarity": {"common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 4},
+  "max_tier_by_class": {"1": 1, "2": 2, "3": 3, "4": 10},
+  "threads": {
+    "start_cap": 100, "max_cap": 225,
+    "per_kill": {"harmless": [0.05, 1], "easy": [0.2, 1], "medium": [0.4, 1], "hard": [0.7, 2], "boss": [1.0, 10]}
+  },
+  "fusion": {
+    "threads": 100,
+    "gold_by_class": {"1": 300, "2": 1200, "3": 3000, "4": 6000},
+    "success": 50, "heart_success_bonus": 15, "heart_protect_chance": 50
+  },
+  "transfer": {
+    "threads": 100,
+    "hearts_by_class": {"2": 1, "3": 2, "4": 3},
+    "gold_mult": 3
+  },
+  "convert": {
+    "threads_to_knots": [60, 3],
+    "knots_to_heart": [50, 1],
+    "raise_cap_base": 75
+  },
+  "items": {"knot": "thread_knot", "heart": "loom_heart"},
+  "effects": {
+    "rend":     {"name": "Rend", "slot": "weapon", "chance": [0.5, 1.2, 2.0, 2.9, 3.9, 5.0, 6.2, 7.6, 9.2, 11.0],
+                 "power": 0.6, "text": "%s%% chance to deal 60%% more damage"},
+    "sidestep": {"name": "Sidestep", "slot": "body", "chance": [0.5, 1.2, 2.0, 2.9, 3.9, 5.0, 6.2, 7.6, 9.2, 11.0],
+                 "text": "%s%% chance to avoid a creature's hit"},
+    "quicken":  {"name": "Quicken", "slot": "head", "chance": [2.0, 4.5, 7.0, 9.8, 12.8, 16.0, 19.4, 23.0, 26.8, 30.8],
+                 "interval_ms": 2000, "reduce_ms": 2000, "text": "%s%% chance every 2 s in battle to cut your spell cooldowns by 2 s"},
+    "ascend":   {"name": "Ascend", "slot": "legs", "chance": [0.15, 0.3, 0.5, 0.7, 0.95, 1.2, 1.5, 1.85, 2.25, 2.7],
+                 "duration_ms": 7000, "damage_bonus": 0.15, "damage_taken": -0.15,
+                 "text": "%s%% chance on hit to ascend for 7 s: +15%% damage dealt, -15%% damage taken"},
+    "amplify":  {"name": "Amplify", "slot": "feet", "chance": [2.5, 5.5, 9.0, 13.0, 18.0, 24.0, 31.0, 40.0, 53.0, 71.0],
+                 "text": "the chances of your other tier effects are %s%% higher"}
+  }
+}

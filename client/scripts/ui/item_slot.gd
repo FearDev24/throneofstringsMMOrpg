@@ -209,6 +209,9 @@ func _draw() -> void:
 			label = str(int(stack["charges"]))
 		elif int(stack.get("count", 1)) > 1:
 			label = str(int(stack["count"]))
+		var it := int(stack.get("tier", 0))
+		if it > 0:
+			_draw_tier_badge(f, it)
 		if label != "":
 			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x
 			var p := Vector2(size.x - w - 1.5, size.y - 2)
@@ -224,6 +227,24 @@ func _draw() -> void:
 	if selected:
 		draw_rect(r.grow(-0.5), Color(UiKit.C_ACCENT, 0.7 + 0.3 * sin(_t * 5.0)), false, 1.0)
 		draw_rect(r.grow(-1.5), Color(UiKit.C_ACCENT, 0.25), false, 1.0)
+
+## Item tier (Weaver's Anvil, D-056): a thread-coloured diamond with the tier number in the
+## top-left corner, lit on its upper-left facets.
+const C_TIER := Color(0.95, 0.55, 0.88)
+func _draw_tier_badge(f: Font, t: int) -> void:
+	var s := 4.0 if size.x < 30 else 5.0
+	var c := Vector2(s + 0.5, s + 0.5)
+	var pts := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)])
+	draw_colored_polygon(pts, Color(0.18, 0.06, 0.2, 0.95))
+	var inner := PackedVector2Array([c + Vector2(0, -s + 1), c + Vector2(s - 1, 0), c + Vector2(0, s - 1), c + Vector2(-s + 1, 0)])
+	draw_colored_polygon(inner, C_TIER.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s + 1), c + Vector2(0, 0), c + Vector2(-s + 1, 0)]), C_TIER.lightened(0.2))
+	var txt := str(t)
+	var fs := UiKit.tsz(6)
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var p := Vector2(c.x - w * 0.5, c.y + fs * 0.36)
+	draw_string_outline(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 2, Color(0.12, 0.02, 0.12))
+	draw_string(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1))
 
 func _draw_parts(inner: Rect2) -> void:
 	if _parts.is_empty() or _tex == null:

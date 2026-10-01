@@ -9,7 +9,7 @@ var voc: Defs.VocationDefinition
 var level := 1
 var xp := 0
 var skills := {}                    # skill id -> {"level": int, "tries": float}
-var inventory: Array = []           # [{id, count, charges?}]
+var inventory: Array = []           # [{id, count, charges?, tier?}]
 var equipment := {}                 # slot -> {id, count, charges?}
 var gold := 0
 var storage: Array = []
@@ -42,6 +42,7 @@ var bestiary := {}                  # monster id -> kills (BestiaryService)
 var charm_points := 0
 var bosstiary := {}                 # boss id -> {seen, kills} (BossService)
 var boss_cooldowns := {}            # boss id -> unix time when its lever may be pulled again
+var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
 var charm_ready := {}               # charm id -> ms when it may proc again (runtime)
@@ -70,6 +71,8 @@ var next_regen_at := 0
 var stamina_acc_ms := 0
 var open_corpse_id := 0
 var storage_obj_id := 0
+var forge_obj_id := 0
+var quicken_next_at := 0            # next Quicken roll (helmet tier effect)
 var online_since_ms := 0
 var last_saved_at := 0
 var skills_summary := {}            # SkillProgressionService.summary cache (never mutated once built)
@@ -129,6 +132,7 @@ func to_record() -> Dictionary:
 		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
+		"forge": forge.duplicate(),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -173,6 +177,11 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	if bcd is Dictionary:
 		for k in bcd:
 			p.boss_cooldowns[str(k)] = int(bcd[k])
+	var fg = r.get("forge", {})
+	if fg is Dictionary:
+		for k in ["threads", "cap"]:
+			if fg.has(k):
+				p.forge[k] = maxi(0, int(fg[k]))
 	# charms (D-045): absent in older saves; unknown ids are ignored by CharmService
 	var cu = r.get("charms_unlocked", [])
 	if cu is Array:
@@ -204,6 +213,8 @@ static func _int_stack(s: Dictionary) -> Dictionary:
 	var o := {"id": str(s.get("id", "")), "count": int(s.get("count", 1))}
 	if s.has("charges"):
 		o["charges"] = int(s["charges"])
+	if int(s.get("tier", 0)) > 0:
+		o["tier"] = clampi(int(s["tier"]), 1, 10)
 	return o
 
 static func _int_stacks(a) -> Array:

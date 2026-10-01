@@ -118,8 +118,10 @@ func test_every_item_has_a_source() -> void:
 	for sp in _data().spells.values():
 		if not sp.conjure.is_empty():
 			src[str(sp.conjure.get("item", ""))] = true
+	for k in _data().forge_cfg.get("items", {}).values():   # made at the Weaver's Anvil (D-056)
+		src[str(k)] = true
 	for d in _data().items.values():
-		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit or conjure)" % d.id)
+		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure or anvil)" % d.id)
 
 func test_shops_sell_only_common_and_uncommon() -> void:
 	var sold := _sold()

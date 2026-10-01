@@ -51,6 +51,7 @@ var bestiary: Dictionary = {}        # {entries: [...], charm_points, charms: {u
 var analyzer := {}
 var training := {}
 var storage := {}
+var forge := {}                      # Weaver's Anvil: {threads, cap, max_cap, result} (S_FORGE)
 var corpse := {}
 var npc := {}
 var chat_log: Array = []
@@ -151,6 +152,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_QUESTS:
 			quests = msg.get("quests", [])
 			changed.emit("quests")
+		Proto.S_FORGE:
+			forge = msg
+			changed.emit("forge")
 		Proto.S_STORAGE:
 			storage = msg
 			changed.emit("storage")

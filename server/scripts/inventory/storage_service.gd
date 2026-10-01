@@ -33,7 +33,7 @@ func deposit(p: ServerPlayer, inv_index: int, count: int, obj_id := 0) -> void:
 	var st: Dictionary = p.inventory[inv_index]
 	var n := int(st["count"]) if count <= 0 else mini(count, int(st["count"]))
 	var charges := int(st.get("charges", -1))
-	var left := gs.inventory.add_to_list(p.storage, gs.data.combat.storage_slots, str(st["id"]), n, charges)
+	var left := gs.inventory.add_to_list(p.storage, gs.data.combat.storage_slots, str(st["id"]), n, charges, int(st.get("tier", 0)))
 	var moved := n - left
 	if moved <= 0:
 		gs.notice(p, "Your storage is full.", "error"); return
@@ -51,7 +51,7 @@ func withdraw(p: ServerPlayer, index: int, count: int) -> void:
 		gs.anticheat(p, "withdraw invalid index"); return
 	var st: Dictionary = p.storage[index]
 	var n := int(st["count"]) if count <= 0 else mini(count, int(st["count"]))
-	var left := gs.inventory.add_item(p, str(st["id"]), n, int(st.get("charges", -1)))
+	var left := gs.inventory.add_item(p, str(st["id"]), n, int(st.get("charges", -1)), int(st.get("tier", 0)))
 	var moved := n - left
 	if moved <= 0:
 		gs.notice(p, "Your inventory is full.", "error"); return

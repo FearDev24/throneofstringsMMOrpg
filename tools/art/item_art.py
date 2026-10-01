@@ -1499,6 +1499,41 @@ T["scale_mail_fine"] = [
     "................",
     "................"]
 
+T["thread_knot"] = [
+    "................",
+    "................",
+    "......LLLS......",
+    "....LLMLLMLL....",
+    "...LMLLMMLLMN...",
+    "...LLMMLLMMLN...",
+    "..LMLLMMLLMMLN..",
+    "..LLMLLMMLLMMN..",
+    "..LMMLLMLLMMNN..",
+    "...LLMMLLMMNN...",
+    "...NLLMMLLNNN...",
+    "....NNMMNNN.M...",
+    "......NNN..M....",
+    "...........M....",
+    "..........MM....",
+    "................"]
+T["loom_heart"] = [
+    "................",
+    "................",
+    "..ZZZZ....ZZZZ..",
+    ".ZYGGGZ..ZGGHYZ.",
+    ".ZGSGGGZZGGGHHZ.",
+    ".ZGSLLLLLLLLHHZ.",
+    ".ZGGGGGGGGGGHHZ.",
+    "..ZGLLLLLLLLHZ..",
+    "..ZGGGGGGGGGHZ..",
+    "...ZGLLLLLLHZ...",
+    "....ZGGGGGHZ....",
+    ".....ZGLLHZ.....",
+    "......ZGHZ......",
+    ".......ZZ.......",
+    "................",
+    "................"]
+
 STEEL = {"A": "db_white", "B": "db_steel", "C": "db_mauve"}
 IRON = {"A": "db_ice", "B": "db_steel", "C": "db_slate"}
 RUST = {"A": "db_tan", "B": "db_brown", "C": "db_umber"}
@@ -1635,6 +1670,9 @@ ITEMS = {
     "hoarfrost_band": ("ring_legend", P({"A": "db_white"}, GOLD, {"G": "db_ice", "H": "db_sky"}, SHINE)),
     "mirecrown": ("crown_legend", P(GOLD, {"G": "db_lime", "H": "db_green", "L": "db_lime", "M": "db_green", "N": "db_olive"}, SHINE)),
     "wardens_sabatons": ("boots_legend", P(IRON, GOLD, {"G": "db_cyan"}, SHINE)),
+    # ---- Weaver's Anvil (D-056): soul threads knotted, then woven into a heart
+    "thread_knot": ("thread_knot", P({"L": "db_pink", "M": "db_purple", "N": "db_plum"}, SHINE)),
+    "loom_heart": ("loom_heart", P({"Y": "db_yellow", "Z": "db_bronze", "G": "db_rose", "H": "db_crimson", "L": "db_pink"}, SHINE)),
 }
 
 

@@ -87,6 +87,7 @@ func tick() -> void:
 			_regen(p)
 		if not p.hots.is_empty():
 			_tick_hots(p)
+		gs.forge.tick_player(p)             # Quicken (helmet tier)
 		if p.target_id != 0:
 			_auto_attack(p)
 		if p.battle_lock_until > 0 and now >= p.battle_lock_until:
@@ -204,7 +205,7 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 		return
 	mark_battle(att)
 	att.last_party_contribution_at = gs.now_ms
-	amount = clampi(amount, 0, m.hp)
+	amount = clampi(gs.forge.outgoing(att, m, amount), 0, m.hp)    # Rend / Ascend (item tiers)
 	m.damage_by_player[att.id] = int(m.damage_by_player.get(att.id, 0)) + amount
 	m.last_damage_at[att.id] = gs.now_ms
 	gs.monster_ai.on_attacked(m, att)
@@ -230,6 +231,9 @@ func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "phys
 	mark_battle(p)
 	gs.training.cancel(p, "attacked")
 	if gs.charms.try_dodge(p, src, amount):      # Fleetfoot (D-045)
+		return
+	amount = gs.forge.incoming(p, src, amount)   # Sidestep / Ascend (item tiers)
+	if amount < 0:
 		return
 	# Protective / risky buffs change incoming damage (Iron Bastion -35%).
 	var taken_pct := p.buff_amount("damage_taken_pct", gs.now_ms)
@@ -289,6 +293,7 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		gs.hunt.party_record(p, "kill", 1, m.def.name)
 		gs.quests.on_kill(p, m.def.id)
 		gs.bestiary.on_kill(p, m.def)
+		gs.forge.on_kill(p, m)                     # soul threads
 	gs.bosses.on_kill(m)                       # Bosstiary (before the corpse: the loot bonus counts this kill)
 	gs.loot.create_corpse(m)
 	gs.spawns.on_monster_died(m)

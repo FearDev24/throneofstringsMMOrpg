@@ -1278,6 +1278,27 @@ func show_fx(msg: Dictionary) -> void:
 				_anim(dst.visual_center(), "fx_ice", 0.4)
 		"charm":
 			CharmFx.play(self, msg, dst)      # bestiary charm proc (D-045)
+		"tier":
+			# item tier effect (Weaver's Anvil, D-056): a thread-pink word over the creature
+			var tc := Color(0.95, 0.55, 0.88)
+			match str(msg.get("fx", "")):
+				"rend":
+					if dst: _float(dst.visual_center() + Vector2(0, -12), "REND", tc, 0.9)
+				"sidestep":
+					if dst: _float(dst.visual_center() + Vector2(0, -12), "SIDESTEP", tc, 0.9)
+				"quicken":
+					if dst: _float(dst.visual_center() + Vector2(0, -14), "QUICKEN", Color(0.6, 0.9, 1.0), 0.9)
+				"ascend":
+					if dst:
+						_float(dst.visual_center() + Vector2(0, -14), "ASCEND", tc, 1.3)
+						_ring(dst.visual_center(), 1, tc)
+						_ring(dst.visual_center(), 2, tc.lightened(0.3))
+		"forge":
+			# the anvil rings: sparks on success, a grey puff on a failure
+			if dst:
+				var ok := bool(msg.get("ok", false))
+				_ring(dst.visual_center(), 1, Color(0.95, 0.55, 0.88) if ok else Color(0.6, 0.6, 0.65))
+				_float(dst.visual_center() + Vector2(0, -16), "SUCCESS" if ok else "FAILED", UiKit.C_GOOD if ok else UiKit.C_BAD, 1.1)
 		"combo":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -14), "COMBO x%d" % int(msg.get("amount", 2)), Color(1, 0.6, 0.2).lerp(Color(1, 0.25, 0.2), (int(msg.get("amount", 2)) - 2) / 2.0), 0.9)

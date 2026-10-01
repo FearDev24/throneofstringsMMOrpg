@@ -1,7 +1,7 @@
 class_name InventoryService
 extends RefCounted
 ## Inventory slots, stacking, consumables (supplies) and ammo consumption.
-## Stacks are {id, count, charges?}. Gold is a separate counter on the player.
+## Stacks are {id, count, charges?, tier?} (tier: ForgeService, equipment only). Gold is a separate counter on the player.
 
 var gs: GameServer
 
@@ -15,7 +15,7 @@ func free_slots(p: ServerPlayer) -> int:
 	return maxi(0, slots(p) - p.inventory.size())
 
 ## Generic stack math shared by inventory and storage. Returns count NOT added.
-func add_to_list(list: Array, capacity: int, id: String, count: int, charges := -1) -> int:
+func add_to_list(list: Array, capacity: int, id: String, count: int, charges := -1, tier := 0) -> int:
 	var d := gs.data.item(id)
 	if d == null or count <= 0:
 		return count
@@ -37,6 +37,8 @@ func add_to_list(list: Array, capacity: int, id: String, count: int, charges := 
 			var st2 := {"id": id, "count": 1}
 			if d.training:
 				st2["charges"] = charges if charges >= 0 else d.training.charges
+			if tier > 0:
+				st2["tier"] = tier
 			list.append(st2)
 			left -= 1
 	return left
@@ -45,8 +47,8 @@ func can_fit_list(list: Array, capacity: int, id: String, count: int) -> bool:
 	var copy := list.duplicate(true)
 	return add_to_list(copy, capacity, id, count) == 0
 
-func add_item(p: ServerPlayer, id: String, count: int, charges := -1) -> int:
-	var left := add_to_list(p.inventory, slots(p), id, count, charges)
+func add_item(p: ServerPlayer, id: String, count: int, charges := -1, tier := 0) -> int:
+	var left := add_to_list(p.inventory, slots(p), id, count, charges, tier)
 	if left != count:
 		p.dirty_inv = true
 	return left

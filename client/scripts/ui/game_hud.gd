@@ -568,6 +568,7 @@ func open_window(id: String, arg = null) -> void:
 		"tracker": w = Windows.QuestTrackerWindow.new(gc)
 		"bestiary": w = Windows.BestiaryWindow.new(gc)
 		"bosstiary": w = BosstiaryWindow.new(gc)
+		"forge": w = ForgeWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)
@@ -604,6 +605,8 @@ func close_window(w: GameWindow) -> void:
 		state.storage = {}
 	if w.window_id == "corpse":
 		state.corpse = {}
+	if w.window_id == "forge":
+		state.forge.erase("result")
 	w.queue_free()
 
 func close_all_windows() -> void:
@@ -705,6 +708,9 @@ func _on_state_changed(what: String) -> void:
 		"storage":
 			if not state.storage.is_empty():
 				open_window("storage")
+		"forge":
+			if not windows.has("forge"):
+				open_window("forge")
 		"map":
 			if windows.has("npc"): close_window(windows["npc"])
 			fade.color.a = 1.0
@@ -1153,7 +1159,8 @@ func look_at_tile(t: Vector2i) -> void:
 			text = "You see %s %s." % ["an" if n.to_lower()[0] in "aeiou" else "a", n.to_lower() + ("" if bool(e.get("bar", false)) else " field")]
 		"o":
 			text = "You see %s." % {"depot": "a depot chest (drag items onto it to store them)",
-				"training_dummy": "a training dummy", "training_statue": "a training statue"}.get(str(e.get("obj", "")), n.to_lower())
+				"training_dummy": "a training dummy", "training_statue": "a training statue",
+				"forge": "the Weaver's Anvil (item tiers: fusion, transfer, soul threads)"}.get(str(e.get("obj", "")), n.to_lower())
 		_:
 			var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
 			if md:
@@ -1190,6 +1197,7 @@ func _do_interact(e: Dictionary) -> void:
 				"training_dummy": open_window("training", id)
 				"training_statue": open_window("offline", id)
 				"boss_lever": gc.send({"t": Proto.C_BOSS_LEVER, "obj": id})
+				"forge": gc.send({"t": Proto.C_FORGE_OPEN, "obj": id})
 		"p":
 			if id != state.player_id:
 				open_window("player_actions", e)
@@ -1287,7 +1295,7 @@ func _process(delta: float) -> void:
 			"n": label = "TALK"
 			"c": label = "OPEN"
 			"o":
-				label = {"depot": "DEPOT", "training_dummy": "TRAIN", "training_statue": "REST", "boss_lever": "PULL"}.get(str(_ctx.get("obj", "")), "USE")
+				label = {"depot": "DEPOT", "training_dummy": "TRAIN", "training_statue": "REST", "boss_lever": "PULL", "forge": "FORGE"}.get(str(_ctx.get("obj", "")), "USE")
 		btn_use.text = label
 		btn_use.disabled = _ctx.is_empty()
 		btn_use.queue_redraw()

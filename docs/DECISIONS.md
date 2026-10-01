@@ -509,3 +509,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Bosstiary:** bosses met and killed, with a per-boss loot bonus (+5/10/20/30% at 1/3/10/25
   kills) and the cooldowns.
 - See docs/BOSSES.md.
+
+## D-056 — Weaver's Anvil: item tiers
+- **What:** an exaltation-forge mechanic with Strings names. Items get tiers 1-10 by fusion,
+  tiers move by transfer, and soul threads, thread knots and loom hearts pay for it.
+- **Effects:** Rend (weapon), Sidestep (body), Quicken (helmet), Ascend (legs) and Amplify
+  (boots).
+- **Caps:** rarity sets the class and the maximum tier (common 1, uncommon 2, rare 3,
+  epic/legendary 10).
+- **Where:** an anvil in the Hollowmere smithy. Server-authoritative; the tier is a key of the
+  item stack (`tier`), saved with it.
+- See docs/FORGE.md.

@@ -62,6 +62,10 @@
     {"id": "training_wand",   "name": "Training Wand",   "type": "training", "vocations": ["mage", "cleric", "archer"], "price": 250, "value": 0, "description": "Use on a Training Dummy. Consumes charges.", "training": {"training_skill": "magic",     "charges": 300, "training_power": 1.0, "tick_interval_ms": 2000, "range_tiles": 4}},
     {"id": "training_shield", "name": "Training Shield", "type": "training", "vocations": ["warrior"], "price": 250, "value": 0, "description": "Use on a Training Dummy. Consumes charges.", "training": {"training_skill": "shielding", "charges": 300, "training_power": 1.0, "tick_interval_ms": 2000, "range_tiles": 1}},
 
+    {"id": "thread_knot",  "name": "Thread Knot",  "type": "loot",  "stackable": true, "value": 0, "rarity": "uncommon", "fx": "arcane",
+     "description": "Soul threads tied into a knot at the Weaver's Anvil. Fifty knots weave a loom heart. Can be traded."},
+    {"id": "loom_heart",   "name": "Loom Heart",   "type": "loot",  "stackable": true, "value": 0, "rarity": "rare", "fx": "arcane",
+     "description": "A heart woven from thread knots. The Weaver's Anvil uses it to raise a fusion's chance, protect an item, or move a tier. Can be traded."},
     {"id": "rat_tail",     "name": "Rat Tail",     "type": "loot",  "stackable": true, "value": 3},
     {"id": "wolf_pelt",    "name": "Wolf Pelt",    "type": "loot",  "stackable": true, "value": 15},
     {"id": "goblin_ear",   "name": "Goblin Ear",   "type": "loot",  "stackable": true, "value": 12},

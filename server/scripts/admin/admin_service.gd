@@ -164,8 +164,14 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 		"give":
 			if a.is_empty() or gs.data.item(a[0]) == null:
 				return "Unknown item."
-			var left := gs.inventory.add_item(p, a[0], clampi(_i(a, 1, 1), 1, 1000))
+			var d := gs.data.item(a[0])
+			var tier := mini(_i(a, 2, 0), ForgeRules.max_tier(d, gs.data.forge_cfg))     # optional tier (Weaver's Anvil)
+			var left := gs.inventory.add_item(p, a[0], clampi(_i(a, 1, 1), 1, 1000), -1, maxi(0, tier))
 			return "Given. (%d did not fit)" % left
+		"threads":
+			p.forge["threads"] = clampi(_i(a, 0, 100), 0, gs.forge.thread_cap(p))
+			gs.forge.send_state(p)
+			return "Soul threads: %d" % int(p.forge["threads"])
 		"gold":
 			p.gold += clampi(_i(a, 0, 1000), 0, 10000000)
 			p.dirty_inv = true; p.dirty_self = true

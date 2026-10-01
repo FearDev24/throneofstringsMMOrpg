@@ -1,0 +1,36 @@
+{
+  "id": "loom_heart",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'loom_heart' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "G": "db_rose",
+    "H": "db_crimson",
+    "L": "db_pink",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "..ZZZZ....ZZZZ..",
+      ".ZYGGGZ..ZGGHYZ.",
+      ".ZGSGGGZZGGGHHZ.",
+      ".ZGSLLLLLLLLHHZ.",
+      ".ZGGGGGGGGGGHHZ.",
+      "..ZGLLLLLLLLHZ..",
+      "..ZGGGGGGGGGHZ..",
+      "...ZGLLLLLLHZ...",
+      "....ZGGGGGHZ....",
+      ".....ZGLLHZ.....",
+      "......ZGHZ......",
+      ".......ZZ.......",
+      "................",
+      "................"
+    ]
+  ]
+}

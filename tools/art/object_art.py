@@ -105,6 +105,39 @@ def boss_lever():
     return frames
 
 
+def anvil():
+    """Weaver's Anvil (docs/FORGE.md): an iron anvil on a wooden block, its waist wrapped in
+    glowing soul thread, a spool of thread standing on its face. Lit from the top-left:
+    light top face, darker front, dark right/bottom edges."""
+    g = blank()
+    shaded(g, 9, 25, 22, 30, "W", "w", "u")          # wooden block
+    rect(g, 9, 25, 22, 25, "t")                      # its lit top face
+    rect(g, 8, 31, 23, 31, "K")                      # foot line
+    for x in (12, 16, 19):                           # wood grain
+        rect(g, x, 27, x, 29, "u")
+    shaded(g, 10, 22, 21, 24, "B", "C", "K")         # anvil feet
+    shaded(g, 12, 17, 19, 21, "B", "C", "K")         # waist
+    shaded(g, 6, 11, 25, 16, "A", "B", "C")          # body
+    rect(g, 6, 11, 25, 12, "A"); rect(g, 7, 11, 24, 11, "y")    # polished top face
+    rect(g, 7, 16, 25, 16, "K")                      # shadow under the face
+    for x, y0, y1 in ((5, 11, 14), (4, 11, 13), (3, 12, 13), (2, 12, 12)):   # horn, tapering
+        rect(g, x, y0, x, y1, "B")
+        rect(g, x, y0, x, y0, "A")
+    # soul thread wrapped around the waist (two turns), glowing
+    for i, y in enumerate((18, 20)):
+        rect(g, 11, y, 20, y, "M")
+        rect(g, 12 + 2 * i, y, 15 + 2 * i, y, "L")
+    rect(g, 11, 19, 11, 19, "N"); rect(g, 20, 21, 20, 21, "N")
+    # spool standing on the face
+    rect(g, 17, 5, 22, 5, "t"); rect(g, 17, 6, 22, 6, "u")      # top flange
+    rect(g, 18, 7, 21, 9, "M"); rect(g, 18, 7, 18, 9, "L"); rect(g, 21, 7, 21, 9, "N")   # thread
+    rect(g, 17, 10, 22, 10, "W")                     # bottom flange on the face
+    # a loose strand rising from the spool and curling
+    for (x, y) in ((17, 4), (16, 3), (15, 2), (15, 1), (16, 1)):
+        rect(g, x, y, x, y, "L")
+    return g
+
+
 PAL = {
     "training_dummy": {"a": "db_peach", "A": "db_tan", "q": "db_bronze", "W": "db_brown", "w": "db_umber",
                        "u": "db_plum", "r": "db_rose", "R": "db_crimson"},
@@ -113,8 +146,11 @@ PAL = {
               "C": "db_slate", "Y": "db_yellow", "Z": "db_bronze"},
     "boss_lever": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "R": "db_crimson",
                    "r": "db_rose", "Y": "db_yellow", "Z": "db_bronze", "W": "db_umber", "y": "db_white"},
+    "forge": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "y": "db_white",
+              "t": "db_tan", "W": "db_brown", "w": "db_umber", "u": "db_plum",
+              "L": "db_pink", "M": "db_purple", "N": "db_plum"},
 }
-BUILD = {"training_dummy": dummy, "training_statue": statue, "depot": depot, "boss_lever": boss_lever}
+BUILD = {"training_dummy": dummy, "training_statue": statue, "depot": depot, "boss_lever": boss_lever, "forge": anvil}
 
 
 def build():

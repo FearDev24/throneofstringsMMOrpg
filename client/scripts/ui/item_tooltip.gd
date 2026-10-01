@@ -49,6 +49,7 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	vb.add_child(UiKit.label("%s  ·  %s" % [d.rarity.capitalize(), kind], 7, Color(rc, 0.85) if tier >= 1 else UiKit.C_MUTED))
 	for line in stat_lines(d, st):
 		vb.add_child(UiKit.label(line, 7, UiKit.C_TEXT))
+	_add_tier(vb, d, st)
 	if d.set_id != "":
 		_add_set(vb, d)
 	if d.description != "":
@@ -66,6 +67,23 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	if d.value > 0:
 		vb.add_child(UiKit.label("Sells for %s gold" % UiKit.fmt_num(d.value), 7, UiKit.C_ACCENT))
 	return panel
+
+## Item tier (Weaver's Anvil, D-056): the tier and its effect, or how high it can go.
+static func _add_tier(vb: VBoxContainer, d: Defs.ItemDefinition, st: Dictionary) -> void:
+	var cfg := GameData.get_instance().forge_cfg
+	var top := ForgeRules.max_tier(d, cfg)
+	if top <= 0:
+		return
+	var t := int(st.get("tier", 0))
+	var eff := ForgeRules.effect_for(d, cfg)
+	if t > 0:
+		vb.add_child(UiKit.label("Tier %d / %d" % [t, top], 8, ItemSlot.C_TIER))
+		var el := UiKit.label(ForgeRules.effect_text(cfg, eff, t), 7, ItemSlot.C_TIER.lightened(0.3))
+		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.custom_minimum_size.x = 150
+		vb.add_child(el)
+	else:
+		vb.add_child(UiKit.label("Tier 0 / %d  ·  %s at the Weaver's Anvil" % [top, str(cfg.get("effects", {}).get(eff, {}).get("name", eff))], 7, Color(ItemSlot.C_TIER, 0.7)))
 
 ## Set block: the set name with how many pieces are worn, each piece (worn ones lit) and
 ## each bonus tier (reached ones lit).

@@ -70,6 +70,11 @@ const S_REGISTER_OK := "register_ok"
 const C_BOSS_LEVER := "boss_lever"       # {obj} pull a boss lever (standing on its first plate)
 const C_BOSSTIARY_GET := "bosstiary_get" # {} -> S_BOSSTIARY
 const S_BOSSTIARY := "bosstiary"         # {entries: [{id, seen, kills, bonus, next, cooldown, map, hp}], stages}
+const C_FORGE_OPEN := "forge_open"       # {obj} open the Weaver's Anvil -> S_FORGE
+const C_FORGE_FUSE := "forge_fuse"       # {a, b, hs, hp} backpack indexes; hs/hp = spend a loom heart for success/protection
+const C_FORGE_TRANSFER := "forge_transfer" # {src, dst} backpack indexes
+const C_FORGE_CONVERT := "forge_convert" # {kind: knots|heart|cap}
+const S_FORGE := "forge"                 # {threads, cap, max_cap, result}
 const C_TURN := "turn"                   # {d: 1-4} face a direction without moving (Shift + direction; waves go that way)
 const C_GM_CHALLENGE := "gm_challenge"   # {} -> S_GM_CHALLENGE (GM accounts only, docs/SECURITY.md)
 const C_GM_UNLOCK := "gm_unlock"         # {device, sig (base64 of the signed challenge), totp}

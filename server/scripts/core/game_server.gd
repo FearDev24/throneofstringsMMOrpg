@@ -65,6 +65,7 @@ var npcs: NpcService
 var quests: QuestService
 var bestiary: BestiaryService
 var bosses: BossService
+var forge: ForgeService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -113,6 +114,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	quests = QuestService.new(self)
 	bestiary = BestiaryService.new(self)
 	bosses = BossService.new(self)
+	forge = ForgeService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -243,6 +245,10 @@ func _register_routes() -> void:
 	_route(Proto.C_TURN, ST_GAME, func(s, m): world.turn(s.player, Proto.get_int(m, "d")))
 	_route(Proto.C_BOSS_LEVER, ST_GAME, func(s, m): bosses.pull(s.player, Proto.get_int(m, "obj")))
 	_route(Proto.C_BOSSTIARY_GET, ST_GAME, func(s, _m): bosses.send(s.player))
+	_route(Proto.C_FORGE_OPEN, ST_GAME, func(s, m): forge.open(s.player, Proto.get_int(m, "obj")))
+	_route(Proto.C_FORGE_FUSE, ST_GAME, func(s, m): forge.fuse(s.player, Proto.get_int(m, "a"), Proto.get_int(m, "b"), Proto.get_bool(m, "hs"), Proto.get_bool(m, "hp")))
+	_route(Proto.C_FORGE_TRANSFER, ST_GAME, func(s, m): forge.transfer(s.player, Proto.get_int(m, "src"), Proto.get_int(m, "dst")))
+	_route(Proto.C_FORGE_CONVERT, ST_GAME, func(s, m): forge.convert(s.player, Proto.get_str(m, "kind", 8)))
 	_route(Proto.C_WALK_TO, ST_GAME, func(s, m): world.set_walk_to(s.player, Vector2i(Proto.get_int(m, "x", -1), Proto.get_int(m, "y", -1)), Proto.get_int(m, "r")))
 	_route(Proto.C_TARGET, ST_GAME, func(s, m): targets.set_target(s.player, Proto.get_int(m, "id")))
 	_route(Proto.C_FIGHT_MODE, ST_GAME, func(s, m): combat.set_fight_mode(s.player, Proto.get_str(m, "mode", 8)))

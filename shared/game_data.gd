@@ -24,6 +24,7 @@ var charms := {}                    # id -> CharmDefs.CharmDefinition (charms.js
 var charm_rules: CharmDefs.CharmRules
 var quests := {}
 var bosses_cfg := {}                 # resources/data/bosses.json: boss levers, rooms, Bosstiary stages
+var forge_cfg := {}                  # resources/data/forge.json: item tiers, Weaver's Anvil (ForgeRules)
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
 var character: Defs.CharacterDefinition
@@ -79,6 +80,8 @@ func load_all() -> void:
 	charm_rules = CharmDefs.load_into(charms, DATA_DIR + "charms.json")
 	var bc = DefUtil.load_json(DATA_DIR + "bosses.json")
 	bosses_cfg = bc if bc is Dictionary else {}
+	var fc = DefUtil.load_json(DATA_DIR + "forge.json")
+	forge_cfg = fc if fc is Dictionary else {}
 	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
 	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
 	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))
