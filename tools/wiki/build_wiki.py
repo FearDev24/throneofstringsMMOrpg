@@ -966,6 +966,25 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 f'{filt}{self.table(head, rows, "tbl-criaturas")}')
         self.add("criaturas/index.html", "Criaturas", body, "criaturas/index.html", desc="Bestiário de Strings.")
 
+    def boss_rules_html(self) -> str:
+        cfg = self.d.bosses_cfg
+        return (f'<ul><li><strong>Só pela alavanca:</strong> cada chefe tem uma alavanca com <strong>5 placas numeradas</strong> no chão, '
+                f'numa área segura (zona de proteção, sem monstros). Até 5 jogadores sobem nas placas e quem está na <strong>placa 1</strong>, '
+                f'ao lado da alavanca, a puxa. Todos entram juntos e o chefe aparece.</li>'
+                f'<li><strong>Uma vez a cada {cfg.get("cooldown_hours", 20)} horas:</strong> quem entra espera {cfg.get("cooldown_hours", 20)} h para puxar a alavanca daquele chefe de novo. '
+                f'Se alguém nas placas ainda estiver esperando, ninguém entra.</li>'
+                f'<li><strong>Um grupo por vez:</strong> com alguém lá dentro a alavanca não funciona. A sala dura até {cfg.get("room_minutes", 30)} minutos; '
+                f'depois o grupo volta para a alavanca. O portal da sala também leva de volta.</li>'
+                f'<li><strong>Na sala:</strong> o chefe segue quem luta com ele. Se ninguém mais lutar (todos saírem ou morrerem), ele volta ao seu lugar e recupera a vida.</li></ul>')
+
+    def bosstiary_html(self) -> str:
+        st = self.d.bosses_cfg.get("stages", [])
+        rows = ["<tr><td class=num>%d</td><td class=num>+%d%%</td></tr>" % (int(k), int(b)) for k, b in st]
+        return ('<p>O <strong>Bosstiary</strong> (botão <em>Bosses</em> no PC ou Menu → Bosstiary) mostra os chefes que você já viu e matou, '
+                'quantas vezes, o bônus de espólio e quanto falta para poder puxar a alavanca de novo. Chefes que você nunca enfrentou aparecem como '
+                '“???”, só com a região da alavanca. Cada vitória contra um chefe aumenta a chance de drop dos itens <strong>desse</strong> chefe:</p>'
+                + self.table(['Vitórias', 'Bônus de drop'], rows))
+
     def page_bosses(self):
         d = self.d
         bosses = [mid for mid, m in d.monsters.items() if m.get("is_boss")]
@@ -1019,13 +1038,19 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 {''.join(spells_vs)}</ul>{route}
 <p class="small muted">Dicas geradas a partir dos dados da criatura (elementos e habilidades), não de uma estratégia oficial.</p></section>
 <section class="frame"><h2>Espólio</h2>{self.loot_table_html(mid)}</section>
-<section class="frame"><h2>Onde fica</h2>{self.spawn_html(mid)}</section>"""
+<section class="frame"><h2>Onde fica e como entrar</h2>{self.spawn_html(mid)}</section>
+<section class="frame"><h2>Regras da sala</h2>{self.boss_rules_html()}</section>
+<section class="frame"><h2>Bosstiary</h2>{self.bosstiary_html()}</section>"""
             self.add(f"chefes/{mid}.html", m["name"], body, "chefes/index.html", "Chefe", "boss chefe")
             cards.append(f'<a class="card" href="{R}chefes/{mid}.html"><span class="slot"><img class="px" src="{R}img/criaturas/{mid}.png" width="64" height="64" alt=""></span>'
                          f'<span><span class="t">{esc(m["name"])}</span><br><span class="d">{fnum(m["hp"])} HP · {fnum(m["xp"])} XP · '
-                         f'{", ".join(d.maps[x]["name"] for x in lair) or "—"}</span></span></a>')
+                         f'{", ".join(d.maps[x]["name"] for x in lair) or "—"}'
+                         + (f' · alavanca em {esc(d.maps[d.boss_of[mid]["lever_map"]]["name"])}' if mid in d.boss_of else '')
+                         + '</span></span></a>')
         body = (f'<h1>Chefes</h1><p class="lead">Criaturas únicas e muito mais fortes, com ataques em área e espólio raro. '
-                f'Cada uma tem uma página com mecânicas, fraquezas e drops.</p><div class="grid wide">{"".join(cards)}</div>')
+                f'Cada uma tem uma página com mecânicas, fraquezas e drops.</p><div class="grid wide">{"".join(cards)}</div>'
+                f'<section class="frame"><h2>Como enfrentar um chefe</h2>{self.boss_rules_html()}</section>'
+                f'<section class="frame"><h2>Bosstiary</h2>{self.bosstiary_html()}</section>')
         self.add("chefes/index.html", "Chefes", body, "chefes/index.html")
 
     # ================================================================ items
@@ -1640,7 +1665,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         classes = self.bestiary_classes()
         toc = [("personagem", "Níveis e experiência"), ("movimento", "Movimento"), ("combate", "Combate básico"),
                ("magias", "Fórmula das magias"), ("recargas", "Recargas"), ("combo", "Combo"), ("elementos", "Elementos"),
-               ("runas", "Runas"), ("campos", "Campos"), ("bestiario", "Bestiário e charms"), ("grupo", "Grupo e XP compartilhada"),
+               ("runas", "Runas"), ("campos", "Campos"), ("bestiario", "Bestiário e charms"), ("chefes", "Chefes e Bosstiary"), ("grupo", "Grupo e XP compartilhada"),
                ("stamina", "Stamina"), ("treino", "Treino"), ("habilidades", "Habilidades"), ("espolio", "Espólio"), ("morte", "Morte e zona de proteção")]
         sec = []
         lv = [2, 5, 10, 20, 30, 50, 100, int(c.get("max_level", 200))]
@@ -1744,6 +1769,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <p class="small muted">Pisos protegidos no jogo: {len(pz_tiles)} tipos de chão (pedras da cidade, templo, madeira, jardins, escadas, grades e escadas do esgoto).</p>"""))
         nav = "<ol>" + "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for a, t in toc) + "</ol>"
         titles = dict(toc)
+        sec.append(("chefes", self.boss_rules_html() + self.bosstiary_html() + f'<p>Veja cada chefe em <a href="{R}chefes/index.html">Chefes</a>.</p>'))
         body = (f'<h1>Mecânicas</h1><p class="lead">Como o jogo funciona por dentro, explicado para jogadores. Todos os números vêm dos arquivos de configuração e do código do servidor.</p>'
                 f'<section class="frame toc"><h2>Índice</h2>{nav}</section>'
                 + "".join(f'<section class="frame" id="{a}"><h2>{esc(titles[a])}</h2>{h}</section>' for a, h in sec))
