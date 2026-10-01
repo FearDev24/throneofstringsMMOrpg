@@ -62,7 +62,7 @@ func tp(b: TestBot, map_id: String, x: int, y: int) -> void:
 
 func start_server() -> void:
 	if data_dir == "":
-		data_dir = OS.get_user_data_dir() + "/it_data_%d" % Time.get_ticks_msec()
+		data_dir = OS.get_user_data_dir() + "/it_data_%d_%d" % [int(Time.get_unix_time_from_system()), randi() % 100000]   # unique: reruns never reuse old data
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--server",
 		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--iterations=2000", "--quiet", "--gm-insecure-test"]
 	server_pid = OS.create_process(OS.get_executable_path(), args, false)

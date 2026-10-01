@@ -11,12 +11,20 @@ const CLAIM_MS := 900
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
+var _occupied_maps := {}          # map id -> true while it had players at the last tick
+
 func tick() -> void:
 	if not enabled:
 		return
 	for m in gs.world.maps.values():
 		if m.players.is_empty():
+			# AI only runs where players are. When the last one leaves, monsters that were
+			# fighting would freeze where they stood: send them home (healed) instead. Nobody
+			# is there to see it, so they go back at once.
+			if _occupied_maps.erase(m.id):
+				_settle(m)
 			continue
+		_occupied_maps[m.id] = true
 		for c in m.creatures.values():
 			if c is ServerMonster and c.is_alive():
 				_think(c, m)
@@ -39,7 +47,7 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 				_wander(mon, map)
 		ServerMonster.State.CHASE, ServerMonster.State.ATTACK:
 			var t2 := gs.world.get_player(mon.target_id)
-			if GridUtil.dist(mon.pos, mon.spawn_pos) > d.leash_radius:
+			if mon.leash_override != 0 and GridUtil.dist(mon.pos, mon.spawn_pos) > (mon.leash_override if mon.leash_override > 0 else d.leash_radius):
 				_start_return(mon)
 				return
 			if not _valid_target(mon, t2, map):
@@ -178,7 +186,8 @@ func _wander(mon: ServerMonster, map: MapInstance) -> void:
 	mon.next_wander_at = gs.now_ms + gs.rng.randi_range(2500, 6000)
 	var d := gs.rng.randi_range(1, Fe4rConst.DIR_MAX)
 	var to := mon.pos + Fe4rConst.dir_vec(d)
-	if GridUtil.dist(to, mon.spawn_pos) <= maxi(2, gs.spawns.radius_of(mon.spawn_id)):
+	var roam := mon.home_radius if mon.home_radius > 0 else maxi(2, gs.spawns.radius_of(mon.spawn_id))
+	if GridUtil.dist(to, mon.spawn_pos) <= roam:
 		gs.world.try_step(mon, d)
 
 func _attack(mon: ServerMonster, t: ServerPlayer) -> void:
@@ -221,3 +230,18 @@ func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 				var dmg := gs.rng.randi_range(int(a["damage"][0]), int(a["damage"][1]))
 				var res := CombatFormula.vs_player(gs.rng, dmg, el, false, 0, 0, gs.combat.total_armor(p), gs.data.combat)
 				gs.combat.damage_player(p, int(res["damage"]), mon, el, false)
+
+## The map just emptied: every monster away from its spot (or still on a target) goes home.
+func _settle(map: MapInstance) -> void:
+	for c in map.creatures.values():
+		if not (c is ServerMonster) or not c.is_alive():
+			continue
+		var mon: ServerMonster = c
+		if mon.target_id == 0 and mon.state == ServerMonster.State.IDLE and GridUtil.dist(mon.pos, mon.spawn_pos) <= 2:
+			continue
+		mon.target_id = 0
+		mon.path.clear()
+		if mon.pos != mon.spawn_pos and not map.is_blocked_for(mon, mon.spawn_pos):
+			map.move_creature(mon, mon.spawn_pos)
+			gs.world.mark_dirty(mon)
+		_arrive_home(mon)

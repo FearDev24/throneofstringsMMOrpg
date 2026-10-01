@@ -18,6 +18,12 @@ Data: `resources/data/bosses.json`. Server: `server/scripts/bosses/boss_service.
 - **One group at a time:** the lever refuses while players are inside.
 - **Time limit:** after **30 minutes** (`room_minutes`) whoever is still inside is taken back to
   the lever.
+- **Movement:**
+  - While someone fights the boss, it follows them inside its closed room, as in the classic
+    boss rooms.
+  - When nobody is left to fight (the players left, died or hid), it walks back to its spot and
+    heals.
+  - Idle, it stays within 2 tiles of its spot.
 
 | Boss | Room | Lever |
 |---|---|---|

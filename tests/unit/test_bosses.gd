@@ -81,6 +81,8 @@ func test_only_plate_one_pulls_and_rules_block() -> void:
 func test_time_limit_takes_the_group_out() -> void:
 	var b := _boss("mire_matriarch")
 	var p := _on_plate("Slowpoke", b, 0)
+	p.is_admin = true                               # only the time limit is tested here: the boss must not kill it
+	p.gm = {"god": true}
 	tw.send(p, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
 	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(p.map_id, str(b["room_map"]))
@@ -128,3 +130,29 @@ func test_lever_area_is_a_safe_zone_without_monsters() -> void:
 		# a monster cannot step into it
 		var mon := tw.spawn_monster("rat", str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]) + Vector2i(0, 4))
 		assert_true(m.is_blocked_for(mon, GridUtil.arr_to_v2i(b["slots"][2])), "%s: monsters cannot enter the safe zone" % b["id"])
+
+func test_boss_fights_in_its_room_and_goes_home_when_left_alone() -> void:
+	var b := _boss("orc_chief")
+	var p := _on_plate("Kiter", b, 0)
+	tw.send(p, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)
+	var boss: ServerMonster = null
+	for c in tw.gs.world.get_map(str(b["room_map"])).creatures.values():
+		if c is ServerMonster and c.def.id == "orc_chief": boss = c
+	tw.gs.world.change_map(p, str(b["room_map"]), Vector2i(4, 10))
+	tw.gs.combat.damage_monster(p, boss, 5)              # pull it from afar
+	tw.advance(12000)
+	assert_lt(GridUtil.dist(boss.pos, p.pos), 2, "it follows its attacker across the room")
+	# the attacker leaves: the boss walks back to its spot and heals
+	tw.gs.world.change_map(p, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))
+	tw.advance(15000)
+	assert_lt(GridUtil.dist(boss.pos, boss.spawn_pos), 3, "back at its spot")
+	assert_eq(boss.hp, boss.max_hp, "healed back home")
+	tw.advance(30000)
+	assert_lt(GridUtil.dist(boss.pos, boss.spawn_pos), 3, "idle, it stays by its spot")
+
+func test_the_boss_can_be_targeted_from_the_entry() -> void:
+	var limit := gd.combat.max_target_distance
+	for b in gd.bosses_cfg["bosses"]:
+		var d := GridUtil.dist(GridUtil.arr_to_v2i(b["entry"]), GridUtil.arr_to_v2i(b["boss_pos"]))
+		assert_lt(d + 2, limit + 1, "%s: its spot (plus its idle roam of 2) is within target range of the entry" % b["id"])

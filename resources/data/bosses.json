@@ -1,11 +1,11 @@
 {
-  "_notes": "Boss rooms (docs/BOSSES.md): a lever with 5 slots in front of it is the only way in. Whoever stands on slot 1 (next to the lever) pulls it; everyone standing on the slots goes in together and the boss spawns. Each player who enters waits cooldown_hours before pulling this boss's lever again. The room holds one group at a time, for at most room_minutes. safe = [x0, y0, x1, y1]: a protection zone around the lever and plates (no monsters, no fighting). Bosstiary: kills of each boss give a loot bonus on that boss (stages).",
+  "_notes": "Boss rooms (docs/BOSSES.md): a lever with 5 slots in front of it is the only way in. Whoever stands on slot 1 (next to the lever) pulls it; everyone standing on the slots goes in together and the boss spawns. Each player who enters waits cooldown_hours before pulling this boss's lever again. The room holds one group at a time, for at most room_minutes. In its room the boss follows whoever fights it; with nobody left to fight it walks back to its spot and heals. safe = [x0, y0, x1, y1]: a protection zone around the lever and plates (no monsters, no fighting). Bosstiary: kills of each boss give a loot bonus on that boss (stages).",
   "cooldown_hours": 20,
   "room_minutes": 30,
   "stages": [[1, 5], [3, 10], [10, 20], [25, 30]],
   "bosses": [
-    {"id": "orc_chief", "room_map": "orc_lair", "entry": [5, 10], "boss_pos": [18, 10], "lever_map": "ashen_dungeon", "lever": [58, 38], "slots": [[57, 38], [56, 38], [55, 38], [54, 38], [53, 38]], "exit": [56, 40], "safe": [50, 35, 61, 41]},
-    {"id": "hoarfrost_wyrm", "room_map": "wyrm_lair", "entry": [5, 10], "boss_pos": [18, 10], "lever_map": "frostfen_reach", "lever": [63, 6], "slots": [[62, 6], [61, 6], [60, 6], [59, 6], [58, 6]], "exit": [60, 8], "safe": [56, 4, 65, 9]},
-    {"id": "mire_matriarch", "room_map": "matriarch_lair", "entry": [5, 10], "boss_pos": [18, 10], "lever_map": "frostfen_reach", "lever": [63, 32], "slots": [[62, 32], [61, 32], [60, 32], [59, 32], [58, 32]], "exit": [61, 34], "safe": [56, 30, 65, 35]}
+    {"id": "orc_chief", "room_map": "orc_lair", "entry": [5, 10], "boss_pos": [14, 10], "lever_map": "ashen_dungeon", "lever": [58, 38], "slots": [[57, 38], [56, 38], [55, 38], [54, 38], [53, 38]], "exit": [56, 40], "safe": [50, 35, 61, 41]},
+    {"id": "hoarfrost_wyrm", "room_map": "wyrm_lair", "entry": [5, 10], "boss_pos": [14, 10], "lever_map": "frostfen_reach", "lever": [63, 6], "slots": [[62, 6], [61, 6], [60, 6], [59, 6], [58, 6]], "exit": [60, 8], "safe": [56, 4, 65, 9]},
+    {"id": "mire_matriarch", "room_map": "matriarch_lair", "entry": [5, 10], "boss_pos": [14, 10], "lever_map": "frostfen_reach", "lever": [63, 32], "slots": [[62, 32], [61, 32], [60, 32], [59, 32], [58, 32]], "exit": [61, 34], "safe": [56, 30, 65, 35]}
   ]
 }

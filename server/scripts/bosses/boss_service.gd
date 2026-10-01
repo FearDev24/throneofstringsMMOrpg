@@ -99,6 +99,11 @@ func _enter(room: String, pend: Dictionary) -> void:
 		gs.world.change_map(g, room, entry)
 		gs.notice(g, "You enter the lair of %s. You have %d minutes." % [boss_name, int(cfg.get("room_minutes", 30))], "info")
 	var boss := gs.spawns.spawn_free(str(b["id"]), room, GridUtil.arr_to_v2i(b["boss_pos"]))
+	if boss:
+		# Closed room: it follows whoever fights it; with nobody to fight it walks back to its
+		# spot and heals (MonsterAI RETURN), and idles there.
+		boss.leash_override = 0
+		boss.home_radius = 2
 	_rooms[room] = {"boss": str(b["id"]), "until": gs.now_ms + int(cfg.get("room_minutes", 30)) * 60000}
 	gs.log.info("boss", "%s pulled the %s lever: %s go in" % [pend["puller"], b["id"], ", ".join(group.map(func(x): return x.name))])
 	if boss == null:
