@@ -182,6 +182,8 @@ func play_pose(which: String) -> bool:
 func update_state(e: Dictionary) -> void:
 	if sprite:
 		sprite.self_modulate = Color(0.62, 0.78, 1.25) if bool(e.get("sl", false)) else Color.WHITE   # bound (Binding Rune)
+		if bool(e.get("fury", false)) and not bool(e.get("sl", false)):
+			sprite.self_modulate = Color(1.3, 0.72, 0.68)                # furious creature: a red flush
 	var nt := Vector2i(int(e["x"]), int(e["y"]))
 	if nt != tile:
 		if GridUtil.dist(nt, tile) > 2:
@@ -359,6 +361,7 @@ func _draw_target_ring(r: Rect2, col: Color) -> void:
 
 func name_color() -> Color:
 	if is_self: return Color(0.55, 1.0, 0.55)
+	if bool(data.get("fury", false)): return Color(1.0, 0.22, 0.2)      # furious creature (forge material)
 	if bool(data.get("boss", false)): return Color(1.0, 0.55, 0.35)
 	if kind == "n": return Color(0.62, 0.86, 1.0)
 	return Color(1, 1, 1)

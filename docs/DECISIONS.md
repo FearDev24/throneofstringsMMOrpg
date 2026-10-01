@@ -541,3 +541,12 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Perks:** data-driven. Future shortcuts (trail and lever travel, quick report, elite hunts)
   are listed as "coming soon", so they can be switched on in later updates.
 - See docs/HUNTING.md.
+
+## D-059 — Furious creatures
+- **What:** Strings' version of fiendish creatures. Now and then a common creature on a map with
+  players becomes furious, up to 2 per map, for 30 minutes.
+- **Look:** a red name and a red flush.
+- **Strength:** 2x health, 40% stronger hits, 2x experience.
+- **Reward:** killing it gives 5-12 soul threads to everyone who hurt it, and its corpse holds
+  thread knots (sometimes a loom heart).
+- See docs/FORGE.md.

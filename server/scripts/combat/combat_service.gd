@@ -230,6 +230,7 @@ func damage_player(p: ServerPlayer, amount: int, src: Creature, element := "phys
 		return
 	mark_battle(p)
 	gs.training.cancel(p, "attacked")
+	amount = gs.forge.fury_damage(src, amount)   # furious creatures hit harder
 	if gs.charms.try_dodge(p, src, amount):      # Fleetfoot (D-045)
 		return
 	amount = gs.forge.incoming(p, src, amount)   # Sidestep / Ascend (item tiers)

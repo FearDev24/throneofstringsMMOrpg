@@ -49,6 +49,7 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	var r := roll(m.def.loot_table, mult)
 	c.gold = int(round(int(r["gold"]) * float(bonus["gold_mult"])))
 	c.items = r["items"]
+	gs.forge.fury_loot(m, c.items)             # furious creature: thread knots
 	gs.tutorial.add_practice_loot(m, c.items)
 	if top:
 		var members := gs.party.online_members(top)

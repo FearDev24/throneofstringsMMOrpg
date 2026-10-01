@@ -1839,6 +1839,11 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <section class="frame"><h2>Fios de alma</h2><p>Os <strong>fios de alma</strong> (soul threads) são uma moeda do personagem, ganha ao matar criaturas:</p><ul>{kill_li}</ul>
 <p>Você guarda até o seu limite ({th.get('start_cap', 100)} no começo). Subir o limite em 1 custa (limite − {cv.get('raise_cap_base', 75)}) fios, até {th.get('max_cap', 225)}.</p>
 <p>Na bigorna: {t2k[0]} fios viram {t2k[1]} {self.a_item(knot)}, e {k2h[0]} nós viram 1 {self.a_item(heart)}. Nós e corações são itens: podem ser vendidos no <a href="{R}sistemas/mercado.html">Mercado</a>.</p></section>
+<section class="frame"><h2>Criaturas enfurecidas</h2><ul>
+<li>De tempos em tempos, uma criatura comum de um mapa com jogadores fica <strong>enfurecida</strong>: o <strong style="color:#ff3a33">nome fica vermelho</strong> e ela ganha um tom avermelhado.</li>
+<li>Ela tem {fnum(f.get('fury', {}).get('hp_mult', 2))}× a vida, bate {fnum((f.get('fury', {}).get('damage_mult', 1.4) - 1) * 100)}% mais forte e dá {fnum(f.get('fury', {}).get('xp_mult', 2))}× a experiência.</li>
+<li>Ao morrer, todos que causaram dano ganham {f.get('fury', {}).get('threads', [5, 12])[0]}–{f.get('fury', {}).get('threads', [5, 12])[1]} fios de alma, e o corpo traz {self.a_item(knot)} (às vezes um {self.a_item(heart)}).</li>
+<li>Até {f.get('fury', {}).get('max_per_map', 2)} por mapa; a fúria passa depois de {fms(f.get('fury', {}).get('duration_ms', 1800000))}. Chefes e criaturas inofensivas nunca ficam enfurecidos.</li></ul></section>
 <section class="frame"><h2>Fusão</h2><ul>
 <li>Junte <strong>dois itens iguais com o mesmo tier</strong> na mochila.</li>
 <li>Custa {fu.get('threads', 100)} fios de alma e ouro ({gold_li}), vezes o tier + 1.</li>

@@ -367,6 +367,7 @@ func tick(p_now_ms: int) -> void:
 	security.tick()
 	bosses.tick()
 	market.tick()
+	forge.tick()                     # furious creatures
 	stamina.tick(dt)
 	spawns.tick()
 	loot.tick()

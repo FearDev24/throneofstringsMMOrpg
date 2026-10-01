@@ -45,8 +45,79 @@ func thread_cap(p: ServerPlayer) -> int:
 static func tier_of(st) -> int:
 	return int(st.get("tier", 0)) if st is Dictionary else 0
 
+# ---- furious creatures --------------------------------------------------------------------
+var _next_fury_at := 0
+
+func _fury() -> Dictionary:
+	return cfg.get("fury", {})
+
+## Now and then a common creature on a map with players becomes furious; furious ones calm
+## down after duration_ms.
+func tick() -> void:
+	var fc := _fury()
+	if fc.is_empty() or gs.now_ms < _next_fury_at:
+		return
+	_next_fury_at = gs.now_ms + int(fc.get("interval_ms", 60000))
+	for m in gs.world.maps.values():
+		var count := 0
+		var pool: Array = []
+		for c in m.creatures.values():
+			if not (c is ServerMonster) or not c.is_alive():
+				continue
+			if c.furious:
+				if gs.now_ms >= c.fury_until:
+					calm(c)
+				else:
+					count += 1
+			elif not c.def.is_boss and fc.get("classes", []).has(c.def.bestiary_class):
+				pool.append(c)
+		if m.players.is_empty() or pool.is_empty() or count >= int(fc.get("max_per_map", 2)):
+			continue
+		make_furious(pool[gs.rng.randi_range(0, pool.size() - 1)])
+
+func make_furious(m: ServerMonster) -> void:
+	if m.furious or m.def.is_boss:
+		return
+	var frac := float(m.hp) / maxf(1.0, float(m.max_hp))
+	m.furious = true
+	m.fury_until = gs.now_ms + int(_fury().get("duration_ms", 1800000))
+	m.max_hp = int(round(m.def.hp * float(_fury().get("hp_mult", 2.0))))
+	m.hp = maxi(1, int(round(m.max_hp * frac)))
+	gs.world.mark_dirty(m)
+	gs.fx(m.map_id, "fury", m.id, m.id)
+
+func calm(m: ServerMonster) -> void:
+	var frac := float(m.hp) / maxf(1.0, float(m.max_hp))
+	m.furious = false
+	m.max_hp = m.def.hp
+	m.hp = maxi(1, int(round(m.max_hp * frac)))
+	gs.world.mark_dirty(m)
+
+func fury_damage(src: Creature, amount: int) -> int:
+	if src is ServerMonster and src.furious:
+		return int(round(amount * float(_fury().get("damage_mult", 1.4))))
+	return amount
+
+func fury_xp(m: ServerMonster, base: int) -> int:
+	return int(round(base * float(_fury().get("xp_mult", 2.0)))) if m.furious else base
+
+## Thread knots (and sometimes a loom heart) in a furious creature's corpse.
+func fury_loot(m: ServerMonster, items: Array) -> void:
+	if not m.furious:
+		return
+	for e in _fury().get("loot", []):
+		if gs.rng.randf() < float(e.get("chance", 0.0)):
+			items.append({"id": str(e["item"]), "count": gs.rng.randi_range(int(e.get("min", 1)), int(e.get("max", 1)))})
+
 # ---- soul threads from kills -------------------------------------------------------------
 func on_kill(p: ServerPlayer, m: ServerMonster) -> void:
+	if m.furious:
+		var tr: Array = _fury().get("threads", [5, 12])
+		var got := mini(gs.rng.randi_range(int(tr[0]), int(tr[1])), thread_cap(p) - int(p.forge.get("threads", 0)))
+		if got > 0:
+			p.forge["threads"] = int(p.forge.get("threads", 0)) + got
+			gs.notice(p, "The furious %s left %d soul threads." % [m.def.name, got], "info")
+		return
 	var r: Array = cfg.get("threads", {}).get("per_kill", {}).get(m.def.bestiary_class, [])
 	if r.size() < 2 or gs.rng.randf() >= float(r[0]):
 		return

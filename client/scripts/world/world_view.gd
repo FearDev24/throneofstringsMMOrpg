@@ -1293,6 +1293,10 @@ func show_fx(msg: Dictionary) -> void:
 						_float(dst.visual_center() + Vector2(0, -14), "ASCEND", tc, 1.3)
 						_ring(dst.visual_center(), 1, tc)
 						_ring(dst.visual_center(), 2, tc.lightened(0.3))
+		"fury":
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -12), "FURIOUS!", Color(1.0, 0.25, 0.2), 1.1)
+				_ring(dst.visual_center(), 1, Color(1.0, 0.25, 0.2))
 		"forge":
 			# the anvil rings: sparks on success, a grey puff on a failure
 			if dst:

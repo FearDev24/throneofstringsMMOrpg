@@ -173,6 +173,12 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			gs.hunting.refresh_title(p)
 			gs.hunting.send(p)
 			return "Lodge points: %d (%s)" % [int(p.hunting["points"]), p.title if p.title != "" else "no rank"]
+		"fury":
+			var fm := gs.world.get_creature(p.target_id)
+			if not (fm is ServerMonster):
+				return "Target a creature first."
+			gs.forge.make_furious(fm)
+			return "%s is furious." % fm.name
 		"threads":
 			p.forge["threads"] = clampi(_i(a, 0, 100), 0, gs.forge.thread_cap(p))
 			gs.forge.send_state(p)

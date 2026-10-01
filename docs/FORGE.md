@@ -45,6 +45,15 @@ Example: Rend tier 10 (11%) with Amplify tier 10 (+71%) = 18.8%.
 - **Conversions:** 60 threads → 3 **Thread Knots**; 50 Thread Knots → 1 **Loom Heart**. Knots and
   hearts are items and can be traded.
 
+## Furious creatures
+- Every minute, on each map with players, a common creature (easy, medium or hard; never a
+  boss or a harmless one) may become **furious**, up to 2 per map. It stays furious for 30 minutes.
+- A furious creature has a **red name** and a red flush. It has twice the health, hits 40% harder and
+  gives twice the experience.
+- Killing it gives 5-12 soul threads to everyone who hurt it, and its corpse holds 1-3 **Thread
+  Knots** (3% chance of a **Loom Heart**). Data: `forge.json → fury`.
+- GM (test servers): `/fury` makes your target furious.
+
 ## Fusion
 - Two copies of the **same item at the same tier**, in the backpack.
 - Cost: 100 threads + gold (class 1: 300, class 2: 1,200, class 3: 3,000, class 4: 6,000, times

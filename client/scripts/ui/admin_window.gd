@@ -33,6 +33,7 @@ const COMMANDS := [
 	["/freeze", "Congela ou descongela a IA dos monstros.", true],
 	["/spawninfo", "Informações dos spawns do mapa.", true],
 	["/give <item> [n] [tier]", "Cria um item na mochila (com tier, se der).", false],
+	["/fury", "Deixa a criatura do seu alvo enfurecida (nome vermelho).", false],
 	["/threads <n>", "Define seus fios de alma (Bigorna do Tecelão).", false],
 	["/huntpts <n>", "Define seus pontos da Cabana dos Caçadores (rank).", false],
 	["/gold <n>", "Recebe ouro.", false],

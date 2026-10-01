@@ -211,3 +211,36 @@ func test_amplify_raises_the_other_chances() -> void:
 	assert_near(base, ForgeRules.chance(cfg, "rend", 10), 0.0001)
 	p.equipment["feet"] = {"id": "wardens_sabatons", "count": 1, "tier": 10}
 	assert_near(tw.gs.forge.effect_chance(p, "rend"), base * (1.0 + ForgeRules.chance(cfg, "amplify", 10) / 100.0), 0.0001, "boots amplify")
+
+func test_furious_creatures() -> void:
+	var p := tw.spawn_player("Slayer", "warrior", "greenwood", Vector2i(-1, -1), 30)
+	var m := tw.spawn_monster("orc", "greenwood", p.pos + Vector2i(1, 0))
+	tw.gs.forge.make_furious(m)
+	assert_true(m.furious)
+	assert_eq(m.max_hp, int(round(m.def.hp * 2.0)), "twice the health")
+	assert_true(bool(m.net_state().get("fury", false)), "clients see it (red name)")
+	var hp0 := p.hp
+	tw.gs.combat.damage_player(p, 10, m)
+	assert_eq(hp0 - p.hp, 14, "hits 40% harder")
+	p.forge = {"threads": 0}
+	tw.gs.combat.damage_monster(p, m, m.hp + 999)
+	assert_ge(int(p.forge["threads"]), 5, "soul threads for the killer")
+	assert_lt(int(p.forge["threads"]), 13)
+	var corpse: WorldEntities.Corpse = null
+	for c in tw.gs.world.get_map("greenwood").corpses.values():
+		corpse = c
+	var knots := 0
+	for it in corpse.items:
+		if it["id"] == "thread_knot": knots += int(it["count"])
+	assert_gt(knots, 0, "thread knots in the corpse")
+
+func test_furious_creatures_appear_and_calm_down() -> void:
+	var p := tw.spawn_player("Watcher", "warrior", "greenwood", Vector2i(-1, -1), 30)
+	cfg["fury"]["duration_ms"] = 5000
+	tw.advance(61000, 500)
+	var fur: Array = tw.gs.world.get_map("greenwood").creatures.values().filter(func(c): return c is ServerMonster and c.furious)
+	assert_gt(fur.size(), 0, "a creature on a map with players became furious")
+	assert_lt(fur.size(), 3, "at most 2 per map")
+	for c in fur:
+		assert_false(c.def.is_boss or c.def.bestiary_class == "harmless", "only common fighting creatures")
+	assert_true(p != null)

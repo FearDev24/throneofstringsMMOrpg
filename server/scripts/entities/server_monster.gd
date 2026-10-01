@@ -22,6 +22,8 @@ var field_condition := {}           # running burn / electrify / poison from a r
 var no_path := false                # its last chase found no path (classic "random stepping")
 var slow_factor := 1.0
 var last_damage_at := {}            # player id -> ms
+var furious := false                # Furious creature (ForgeService.make_furious): red name, stronger, drops forge material
+var fury_until := 0
 
 func _init(d: Defs.MonsterDefinition = null) -> void:
 	kind = Kind.MONSTER
@@ -41,4 +43,5 @@ func net_state() -> Dictionary:
 	s["boss"] = def.is_boss if def else false
 	if slow_until > 0:
 		s["sl"] = true
+	s["fury"] = furious              # always sent: a partial update must also clear it when it calms down
 	return s

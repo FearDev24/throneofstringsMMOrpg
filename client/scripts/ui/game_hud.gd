@@ -1155,7 +1155,7 @@ func look_at_tile(t: Vector2i) -> void:
 	var n := str(e.get("n", ""))
 	match str(e.get("k", "")):
 		"m":
-			text = "You see %s%s. It has %d%% of its health." % ["" if bool(e.get("boss", false)) else "a ", n, int(e.get("hp", 100))]
+			text = "You see %s%s%s. It has %d%% of its health." % ["" if bool(e.get("boss", false)) else "a ", "furious " if bool(e.get("fury", false)) else "", n, int(e.get("hp", 100))]
 		"p":
 			var ttl := str(e.get("ttl", ""))
 			text = "You see yourself." if int(e["id"]) == state.player_id else "You see %s." % n
