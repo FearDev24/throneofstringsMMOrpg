@@ -78,24 +78,31 @@ def depot():
 
 
 def boss_lever():
-    """A stone pedestal with a glowing red rune and an iron lever with a gold knob: the only
-    way into a boss room (docs/BOSSES.md). Base on one tile, the handle rises above it."""
-    g = blank()
-    shaded(g, 9, 20, 22, 30, "A", "B", "C")          # stone pedestal (lit top-left)
-    rect(g, 8, 31, 23, 31, "K")                      # foot line
-    shaded(g, 8, 18, 23, 20, "A", "B", "C")          # pedestal cap
-    rect(g, 14, 23, 17, 27, "C")                     # rune socket
-    rect(g, 15, 24, 16, 26, "R"); rect(g, 15, 25, 16, 25, "r")      # glowing red rune
-    rect(g, 12, 16, 19, 17, "K")                     # slot for the lever
-    # lever arm, slanted up to the right
-    for i in range(10):
-        x, y = 15 + i // 2, 15 - i
-        rect(g, x, y, x + 1, y, "C")
-        rect(g, x, y, x, y, "B")
-    shaded(g, 19, 2, 22, 5, "Y", "Z", "W")           # gold knob
-    rect(g, 20, 3, 20, 3, "y")                       # glint
-    rect(g, 13, 15, 18, 16, "Z")                     # gold collar where the arm enters the cap
-    return g
+    """The only way into a boss room (docs/BOSSES.md): a small stone block with a red rune
+    and an iron lever with a gold knob, about a character's height. Three frames for the
+    pull: up (idle), halfway, down (the rune flares)."""
+    frames = []
+    # knob position per frame: up-right, right, down-right; the arm is drawn from the pivot
+    for f, (kx, ky) in enumerate([(20, 12), (22, 17), (21, 22)]):
+        g = blank()
+        shaded(g, 11, 24, 20, 30, "A", "B", "C")     # stone block, lit top-left
+        rect(g, 10, 31, 21, 31, "K")                 # foot line
+        rect(g, 12, 23, 19, 23, "A")                 # rim of the top face
+        rect(g, 14, 26, 17, 29, "C")                 # rune socket
+        rune, glow = ("R", "r") if f < 2 else ("y", "Y")
+        rect(g, 15, 27, 16, 28, rune); rect(g, 15, 27, 15, 27, glow)
+        px, py = 15, 23                              # pivot on the block's top
+        steps = max(abs(kx - px), abs(ky - py))
+        for k in range(steps + 1):                   # arm, 2 px thick
+            x = px + round((kx - px) * k / steps)
+            y = py + round((ky - py) * k / steps)
+            rect(g, x, y, x + 1, y, "C")
+            rect(g, x, y, x, y, "B")
+        rect(g, 14, 22, 17, 23, "Z")                 # gold collar at the pivot
+        shaded(g, kx - 1, ky - 2, kx + 2, ky + 1, "Y", "Z", "W")   # gold knob
+        rect(g, kx, ky - 1, kx, ky - 1, "y")         # glint
+        frames.append(g)
+    return frames
 
 
 PAL = {
@@ -113,13 +120,17 @@ BUILD = {"training_dummy": dummy, "training_statue": statue, "depot": depot, "bo
 def build():
     out = []
     for sid, fn in BUILD.items():
-        rows = ["".join(r) for r in fn()]
-        rows = rows[1:] + ["." * 32]        # keep the bottom row free for the outline (base line)
-        used = set("".join(rows)) - {"."}
+        res = fn()
+        grids = res if isinstance(res[0][0], list) else [res]          # one frame or several
+        frames = []
+        for gr in grids:
+            rows = ["".join(r) for r in gr]
+            frames.append(rows[1:] + ["." * 32])  # keep the bottom row free for the outline (base line)
+        used = set("".join("".join(f) for f in frames)) - {"."}
         out.append({"id": sid, "category": "objects", "size": 32, "outline": "auto",
                     "notes": "Object with depth: 1-tile base at the bottom-center, art rises above (tools/art/object_art.py).",
                     "palette": {".": "transparent", **{k: v for k, v in PAL[sid].items() if k in used}},
-                    "frames": [rows]})
+                    "frames": frames})
     return out
 
 
@@ -129,9 +140,10 @@ if __name__ == "__main__":
         from PIL import Image
         cols = json.load(open("art_src/palette.json", encoding="utf-8"))["colors"]
         sc = 5
-        img = Image.new("RGB", (len(items) * (32 * sc + 8), 32 * sc + 8), (120, 118, 110))
-        for i, d in enumerate(items):
-            for y, r in enumerate(d["frames"][0]):
+        flat = [(d, fr) for d in items for fr in d["frames"]]
+        img = Image.new("RGB", (len(flat) * (32 * sc + 8), 32 * sc + 8), (120, 118, 110))
+        for i, (d, fr) in enumerate(flat):
+            for y, r in enumerate(fr):
                 for x, ch in enumerate(r):
                     if ch == ".": continue
                     v = cols[d["palette"][ch]]

@@ -1299,6 +1299,9 @@ func show_fx(msg: Dictionary) -> void:
 				_dying[dst.id] = Time.get_ticks_msec()     # its view fades out when removed
 		"train":
 			if src: _float(src.visual_center(), "•", Color(0.9, 0.9, 0.6), 0.4)
+		"lever":
+			if dst:
+				dst.play_pull()
 		"quest":
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "QUEST!", Color(1, 0.85, 0.3), 1.5)
 

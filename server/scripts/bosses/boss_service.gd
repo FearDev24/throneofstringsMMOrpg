@@ -14,6 +14,8 @@ var gs: GameServer
 var cfg := {}
 var by_id := {}                    # boss id -> config entry
 var _rooms := {}                   # room map id -> {boss, until (ms)}
+var _pending := {}                 # room map id -> {boss, group ids, at (ms)}: pulled, going in
+const ENTER_DELAY_MS := 700        # the lever is seen moving before the group goes in
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -57,7 +59,7 @@ func pull(p: ServerPlayer, obj_id: int) -> void:
 	var rm := gs.world.get_map(room)
 	if rm == null:
 		return
-	if not rm.players.is_empty():
+	if not rm.players.is_empty() or _pending.has(room):
 		gs.notice(p, "Someone is already fighting in there. Wait for them to come out.", "error"); return
 	var lm := gs.world.get_map(o.map_id)
 	var group: Array = []
@@ -73,6 +75,21 @@ func pull(p: ServerPlayer, obj_id: int) -> void:
 			for g2 in group:
 				gs.notice(g2, msg, "error")
 			return
+	_pending[room] = {"boss": str(b["id"]), "group": group.map(func(x): return x.id), "at": gs.now_ms + ENTER_DELAY_MS, "puller": p.name}
+	gs.fx(o.map_id, "lever", p.id, o.id)
+
+## After the lever animation: the group (still on the plates) goes in and the boss spawns.
+func _enter(room: String, pend: Dictionary) -> void:
+	var b: Dictionary = by_id[str(pend["boss"])]
+	var slots := _slot_tiles(b)
+	var group: Array = []
+	for pid in pend["group"]:
+		var g := gs.world.get_player(pid)
+		if g and g.is_alive() and g.map_id == str(b["lever_map"]) and slots.has(g.pos):
+			group.append(g)
+	if group.is_empty() or not gs.world.get_map(room).players.is_empty():
+		return
+	var boss_name: String = gs.data.monsters[str(b["id"])].name
 	_clear_room(room)
 	var entry := GridUtil.arr_to_v2i(b["entry"])
 	var until := gs.unix_time() + cooldown_s()
@@ -83,8 +100,7 @@ func pull(p: ServerPlayer, obj_id: int) -> void:
 		gs.notice(g, "You enter the lair of %s. You have %d minutes." % [boss_name, int(cfg.get("room_minutes", 30))], "info")
 	var boss := gs.spawns.spawn_free(str(b["id"]), room, GridUtil.arr_to_v2i(b["boss_pos"]))
 	_rooms[room] = {"boss": str(b["id"]), "until": gs.now_ms + int(cfg.get("room_minutes", 30)) * 60000}
-	gs.fx(o.map_id, "lever", p.id, o.id)
-	gs.log.info("boss", "%s pulled the %s lever: %s go in" % [p.name, b["id"], ", ".join(group.map(func(x): return x.name))])
+	gs.log.info("boss", "%s pulled the %s lever: %s go in" % [pend["puller"], b["id"], ", ".join(group.map(func(x): return x.name))])
 	if boss == null:
 		gs.log.warn("boss", "could not spawn %s in %s" % [b["id"], room])
 
@@ -100,6 +116,11 @@ func _clear_room(room: String) -> void:
 
 ## Time is up: whoever is still inside is taken back to the lever.
 func tick() -> void:
+	for room in _pending.keys():
+		if gs.now_ms >= int(_pending[room]["at"]):
+			var pend: Dictionary = _pending[room]
+			_pending.erase(room)
+			_enter(room, pend)
 	for room in _rooms.keys():
 		var r: Dictionary = _rooms[room]
 		if gs.now_ms < int(r["until"]):

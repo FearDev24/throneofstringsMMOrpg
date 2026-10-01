@@ -40,6 +40,7 @@ func test_pull_takes_the_group_on_the_plates_in() -> void:
 	var off := tw.spawn_player("Outsider", "warrior", str(b["lever_map"]), Vector2i(-1, -1), 60)
 	tw.gs.world.change_map(off, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))
 	tw.send(a, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	for p in [a, c, e]:
 		assert_eq(p.map_id, str(b["room_map"]), "%s went in" % p.name)
 		assert_gt(tw.gs.bosses.cooldown_left(p, "orc_chief"), 19 * 3600, "%s has the 20 h cooldown" % p.name)
@@ -52,30 +53,36 @@ func test_only_plate_one_pulls_and_rules_block() -> void:
 	var b := _boss("hoarfrost_wyrm")
 	var second := _on_plate("Second", b, 1)
 	tw.send(second, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(second.map_id, str(b["lever_map"]), "only the player on the first plate can pull")
 	var first := _on_plate("First", b, 0)
 	tw.send(first, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(first.map_id, str(b["room_map"]))
 	# room occupied: another group cannot go in
 	var other := _on_plate("Other", b, 0)
 	tw.send(other, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(other.map_id, str(b["lever_map"]), "one group at a time")
 	# back outside, the cooldown blocks the same player (and the whole group with them)
 	tw.gs.world.change_map(first, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))
 	tw.gs.world.change_map(second, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))
 	tw.gs.world.change_map(first, str(b["lever_map"]), GridUtil.arr_to_v2i(b["slots"][1]))
 	tw.send(other, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(other.map_id, str(b["lever_map"]), "a player on cooldown keeps the whole group out")
 	assert_eq(first.map_id, str(b["lever_map"]))
 	# 20 h later it works again
 	tw.gs.unix_offset += 20 * 3600 + 1
 	tw.send(other, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(other.map_id, str(b["room_map"]), "after the cooldown the lever works")
 
 func test_time_limit_takes_the_group_out() -> void:
 	var b := _boss("mire_matriarch")
 	var p := _on_plate("Slowpoke", b, 0)
 	tw.send(p, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+	tw.advance(800)                 # the lever moves, then the group goes in
 	assert_eq(p.map_id, str(b["room_map"]))
 	tw.advance(int(gd.bosses_cfg["room_minutes"]) * 60000 + 1000, 1000)
 	assert_eq(p.map_id, str(b["lever_map"]), "out when the time is over")

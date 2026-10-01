@@ -39,6 +39,7 @@ var targeted := false
 var followed := false
 var friendly := false
 var is_self := false
+var _pull_ms := -1.0               # boss lever: the pull animation (frames 1 -> 2 -> 1 -> 0)
 var look := Vector2i.ZERO          # own character: the direction it faces (server look_dir)
 var show_name := false
 ## PC layout: the map is zoomed (maybe by a fraction), so names are drawn by the HUD at
@@ -242,6 +243,11 @@ func _process(delta: float) -> void:
 			# idle life: a short blink now and then, out of step between characters
 			if fmod(_anim_ms + _phase_ms * 3.0, float(blink_ms)) > blink_ms - 130:
 				f = blink_frame
+		if _pull_ms >= 0.0:
+			_pull_ms += delta * 1000.0
+			f = 1 if _pull_ms < 110.0 else (2 if _pull_ms < 900.0 else (1 if _pull_ms < 1010.0 else 0))
+			if _pull_ms >= 1010.0:
+				_pull_ms = -1.0
 		if f < frames and sprite.frame != f:
 			sprite.frame = f
 		if walking:
@@ -358,6 +364,10 @@ func name_color() -> Color:
 	return Color(1, 1, 1)
 
 ## Top of the sprite (world pixels, relative to the entity origin), for labels above it.
+## Boss lever: the arm goes down (the rune flares) and comes back up.
+func play_pull() -> void:
+	_pull_ms = 0.0
+
 func label_top() -> float:
 	return -float(_sprite_h) - _lift
 
