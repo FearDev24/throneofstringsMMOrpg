@@ -1893,13 +1893,11 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
     # contact sheets, before/after, animation strips), no internal tools (map editor).
     # (folder, fnmatch pattern, title), in the order shown.
     PUBLIC_GALLERY = [
-        ("docs/art_screens/integration", "game_*.png", "Regiões do mundo"),
-        ("docs/art_screens/monsters", "0*.png", "Criaturas nas áreas de caça"),
+        ("docs/art_screens/pc", "*.png", "O jogo no PC"),
         ("docs/art_screens/integration/spells", "*.gif", "Magias em ação"),
-        ("docs/art_screens/items", "game_*.png", "Itens e equipamentos"),
-        ("docs/art_screens/quests", "*.png", "Missões e NPCs"),
-        ("docs/art_screens/charms", "charms_0*.png", "Charms do bestiário"),
     ]
+    # never public: tools, contact sheets and crops made while developing
+    GALLERY_SKIP = ("editor", "contact", "icons_", "roster", "_strip", "_zoom", "closeup")
 
     def page_screens(self):
         import fnmatch
@@ -1909,7 +1907,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             if not os.path.isdir(top):
                 continue
             files = sorted(f for f in os.listdir(top) if fnmatch.fnmatch(f, pattern) and os.path.isfile(os.path.join(top, f))
-                           and not f.endswith(("_strip.png", "_zoom.png")))
+                           and not any(k in f.lower() for k in self.GALLERY_SKIP))
             figs = []
             for fn in files:
                 src_rel = f"{g}/{fn}"
@@ -1918,7 +1916,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 else:
                     self.copy_file(os.path.join(self.root, src_rel), f"screens/{src_rel}")
                     url = f"{R}screens/{src_rel}"
-                cap = os.path.splitext(fn)[0].lstrip("0123456789_").replace("game_", "").replace("_", " ")
+                cap = os.path.splitext(fn)[0].lstrip("0123456789_").replace("game_", "").replace("_", " ").capitalize()
                 figs.append(f'<figure><a href="{esc(url)}"><img src="{esc(url)}" loading="lazy" alt="{esc(cap)}"></a><figcaption>{esc(cap)}</figcaption></figure>')
                 n += 1
             if figs:

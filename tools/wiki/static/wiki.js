@@ -143,4 +143,41 @@
     form.addEventListener("input", calc);
     calc();
   });
+
+  // ---- gallery viewer: an image opens over the page (arrows, Esc, click outside), so the
+  // player never leaves the gallery. Without JS the link still opens the image file.
+  var figs = Array.prototype.slice.call(document.querySelectorAll(".gallery figure a"));
+  if (figs.length) {
+    var ov = document.createElement("div");
+    ov.className = "lightbox";
+    ov.setAttribute("hidden", "");
+    ov.innerHTML = '<button class="lb-close" aria-label="Voltar à galeria">✕ Voltar à galeria</button>' +
+      '<button class="lb-prev" aria-label="Anterior">‹</button><figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button class="lb-next" aria-label="Próxima">›</button>';
+    document.body.appendChild(ov);
+    var img = ov.querySelector("img"), cap = ov.querySelector("figcaption"), cur = 0;
+    function show(i) {
+      cur = (i + figs.length) % figs.length;
+      var a = figs[cur];
+      img.src = a.getAttribute("href");
+      var fc = a.parentNode.querySelector("figcaption");
+      cap.textContent = (fc ? fc.textContent : "") + "  ·  " + (cur + 1) + " / " + figs.length;
+      ov.removeAttribute("hidden");
+      document.body.classList.add("lb-open");
+    }
+    function hide() { ov.setAttribute("hidden", ""); document.body.classList.remove("lb-open"); img.removeAttribute("src"); }
+    figs.forEach(function (a, i) {
+      a.addEventListener("click", function (ev) { ev.preventDefault(); show(i); });
+    });
+    ov.querySelector(".lb-close").addEventListener("click", hide);
+    ov.querySelector(".lb-prev").addEventListener("click", function (ev) { ev.stopPropagation(); show(cur - 1); });
+    ov.querySelector(".lb-next").addEventListener("click", function (ev) { ev.stopPropagation(); show(cur + 1); });
+    ov.addEventListener("click", function (ev) { if (ev.target === ov) hide(); });
+    document.addEventListener("keydown", function (ev) {
+      if (ov.hasAttribute("hidden")) return;
+      if (ev.key === "Escape") hide();
+      else if (ev.key === "ArrowLeft") show(cur - 1);
+      else if (ev.key === "ArrowRight") show(cur + 1);
+    });
+  }
 })();
