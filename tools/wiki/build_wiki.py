@@ -67,7 +67,7 @@ SECTIONS = [
     ("index.html", "Início"), ("historia/index.html", "História"), ("atualizacoes.html", "Atualizações"),
     ("vocacoes/index.html", "Vocações"), ("magias/index.html", "Magias e Runas"), ("criaturas/index.html", "Criaturas"),
     ("chefes/index.html", "Chefes"), ("itens/index.html", "Itens"), ("mapas/index.html", "Mapas"),
-    ("npcs/index.html", "NPCs"), ("missoes/index.html", "Missões"), ("mecanicas/index.html", "Mecânicas"),
+    ("npcs/index.html", "NPCs"), ("missoes/index.html", "Missões"), ("sistemas/index.html", "Sistemas"), ("mecanicas/index.html", "Mecânicas"),
     ("screenshots.html", "Screenshots"),
 ]
 MAP_ORDER = {"town": 0, "hunt": 1, "cave": 2, "dungeon": 3, "boss": 4}
@@ -145,6 +145,11 @@ class Data:
         except (OSError, ValueError):
             self.bosses_cfg = {}
         self.boss_of = {b["id"]: b for b in self.bosses_cfg.get("bosses", [])}
+        for attr, fn in (("forge", "forge.json"), ("hunting", "hunting.json")):     # D-056, D-058
+            try:
+                setattr(self, attr, load(fn))
+            except (OSError, ValueError):
+                setattr(self, attr, {})
         self.tiles = load("tiles.json")["tiles"]
         self.skills = OrderedDict((s["id"], s) for s in load("skills.json")["skills"])
         self.sprites = load("sprites.json")
@@ -571,7 +576,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         if os.path.isdir(self.out):
             # only clear what we generate (never delete unrelated files)
             for sub in ("css", "js", "img", "historia", "vocacoes", "magias", "criaturas", "chefes", "itens",
-                        "mapas", "npcs", "missoes", "mecanicas", "screens"):
+                        "mapas", "npcs", "missoes", "sistemas", "mecanicas", "screens"):
                 shutil.rmtree(os.path.join(self.out, sub), ignore_errors=True)
             for fn in os.listdir(self.out):
                 if fn.endswith(".html"):
@@ -591,6 +596,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         self.page_maps()
         self.page_npcs()
         self.page_quests()
+        self.page_systems()
         self.page_mechanics()
         self.page_lore()
         self.page_changelog()
@@ -1566,6 +1572,8 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 role.append(f'compra {len(n["buys"])}')
             if qs:
                 role.append(f'{len(qs)} missão(ões)')
+            if n.get("hunt_tasks"):
+                role.append("tarefas de caça")
             where = ", ".join(d.maps[mp]["name"] for mp, _ in loc if mp in d.maps)
             cards.append(f'<a class="card" href="{R}npcs/{nid}.html"><span class="slot"><img class="px" src="{R}img/npcs/{nid}.png" width="64" height="64" alt=""></span>'
                          f'<span><span class="t">{esc(n["name"])}</span><br><span class="d">{esc(where)} · {esc(", ".join(role) or "conversa")}</span></span></a>')
@@ -1775,6 +1783,135 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 + "".join(f'<section class="frame" id="{a}"><h2>{esc(titles[a])}</h2>{h}</section>' for a, h in sec))
         self.add("mecanicas/index.html", "Mecânicas", body, "mecanicas/index.html", "Mecânicas",
                  " ".join(t for _, t in toc))
+
+    # ================================================================ systems
+    ## Weaver's Anvil (item tiers), the player market and the Hunters' Lodge
+    ## (docs/FORGE.md, docs/MARKET.md, docs/HUNTING.md). Numbers come from forge.json,
+    ## hunting.json and market_service.gd.
+    def page_systems(self):
+        d = self.d
+        f = d.forge
+        h = d.hunting
+        mk = os.path.join(self.root, "server", "scripts", "market", "market_service.gd")
+        fee_pct = read_gd_const(mk, "FEE_PCT") or 0.02
+        fee_min = read_gd_const(mk, "FEE_MIN") or 20
+        fee_max = read_gd_const(mk, "FEE_MAX") or 1000000
+        days = read_gd_const(mk, "OFFER_DAYS") or 30
+        max_offers = read_gd_const(mk, "MAX_OFFERS") or 100
+        slot_pt = {"weapon": "Arma", "body": "Armadura", "head": "Capacete", "legs": "Calças", "feet": "Botas"}
+        eff_pt = {"rend": "Rasgo", "sidestep": "Esquiva", "quicken": "Aceleração", "ascend": "Ascensão", "amplify": "Amplificação"}
+        what_pt = {
+            "rend": "chance de causar 60% a mais de dano (ataques e magias)",
+            "sidestep": "chance de evitar por completo o golpe de uma criatura",
+            "quicken": "a cada 2 s em combate, chance de reduzir em 2 s todas as recargas de magias",
+            "ascend": "chance, ao acertar, de ascender por 7 s: +15% de dano causado e −15% de dano recebido",
+            "amplify": "aumenta a chance dos outros efeitos de tier",
+        }
+        rar_pt = {"common": "Comum", "uncommon": "Incomum", "rare": "Raro", "epic": "Épico", "legendary": "Lendário"}
+        # ---- forge
+        effects = f.get("effects", {})
+        rows = []
+        for eid, e in effects.items():
+            ch = e.get("chance", [])
+            rows.append(f'<td>{esc(slot_pt.get(e.get("slot"), e.get("slot")))}</td><td><strong>{esc(e.get("name", eid))}</strong> ({esc(eff_pt.get(eid, eid))})</td>'
+                        f'<td>{esc(what_pt.get(eid, ""))}</td>' + "".join(f'<td class="num">{fnum(x)}%</td>' for x in ((ch[0], ch[4], ch[9]) if len(ch) >= 10 else ())))
+        caps = f.get("class_by_rarity", {})
+        cap_rows = [f'<td>{esc(rar_pt.get(r, r))}</td><td class="num">{c}</td><td class="num">{f.get("max_tier_by_class", {}).get(str(c), 0)}</td>' for r, c in caps.items()]
+        th = f.get("threads", {})
+        fu = f.get("fusion", {})
+        tr = f.get("transfer", {})
+        cv = f.get("convert", {})
+        pk = th.get("per_kill", {})
+        cls_pt = {"harmless": "inofensivas", "easy": "fáceis", "medium": "médias", "hard": "difíceis", "boss": "chefes"}
+        kill_li = "".join(f'<li>Criaturas {cls_pt.get(k, k)}: {fnum(v[0] * 100)}% de chance de {v[1]} fio{"s" if v[1] != 1 else ""}</li>' for k, v in pk.items())
+        gold_li = ", ".join(f'classe {k}: {fnum(v)}' for k, v in fu.get("gold_by_class", {}).items())
+        knot = f.get("items", {}).get("knot", "thread_knot")
+        heart = f.get("items", {}).get("heart", "loom_heart")
+        t2k = cv.get("threads_to_knots", [60, 3])
+        k2h = cv.get("knots_to_heart", [50, 1])
+        forge = f"""<h1>Bigorna do Tecelão (tiers de itens)</h1>
+<p class="lead">Na ferraria de {self.a_map('town')}, ao lado de {self.a_npc('blacksmith')}, fica a <strong>Weaver's Anvil</strong> (Bigorna do Tecelão). Nela os itens ganham <strong>tiers</strong> de 1 a 10, e cada tier dá um efeito em combate.</p>
+<section class="frame"><h2>Quais itens têm tier</h2>
+{self.table(['<th>Espaço</th>', '<th>Efeito</th>', '<th>O que faz</th>', '<th class="num">Tier 1</th>', '<th class="num">Tier 5</th>', '<th class="num">Tier 10</th>'], rows)}
+<p class="small muted">Escudos, amuletos, anéis, munição e itens de treino não têm tier. As botas (Amplificação) multiplicam as chances dos outros efeitos: Rasgo tier 10 (11%) com botas tier 10 (+71%) chega a 18,8%.</p></section>
+<section class="frame"><h2>Até qual tier</h2><p>A raridade do item define a sua classe, e a classe define o tier máximo.</p>
+{self.table(['<th>Raridade</th>', '<th class="num">Classe</th>', '<th class="num">Tier máximo</th>'], cap_rows)}</section>
+<section class="frame"><h2>Fios de alma</h2><p>Os <strong>fios de alma</strong> (soul threads) são uma moeda do personagem, ganha ao matar criaturas:</p><ul>{kill_li}</ul>
+<p>Você guarda até o seu limite ({th.get('start_cap', 100)} no começo). Subir o limite em 1 custa (limite − {cv.get('raise_cap_base', 75)}) fios, até {th.get('max_cap', 225)}.</p>
+<p>Na bigorna: {t2k[0]} fios viram {t2k[1]} {self.a_item(knot)}, e {k2h[0]} nós viram 1 {self.a_item(heart)}. Nós e corações são itens: podem ser vendidos no <a href="{R}sistemas/mercado.html">Mercado</a>.</p></section>
+<section class="frame"><h2>Fusão</h2><ul>
+<li>Junte <strong>dois itens iguais com o mesmo tier</strong> na mochila.</li>
+<li>Custa {fu.get('threads', 100)} fios de alma e ouro ({gold_li}), vezes o tier + 1.</li>
+<li><strong>{fu.get('success', 50)}% de chance:</strong> o primeiro item sobe um tier e o segundo é consumido.</li>
+<li><strong>Se falhar:</strong> o primeiro fica como estava e o segundo perde um tier (no tier 0 ele é destruído).</li>
+<li>Loom Heart opcional: +{fu.get('heart_success_bonus', 15)}% de chance; outro coração dá {fu.get('heart_protect_chance', 50)}% de chance de salvar o segundo item se falhar.</li></ul></section>
+<section class="frame"><h2>Transferência</h2><ul>
+<li>Passa o tier de um item (tier 2 ou mais) para outro item <strong>do mesmo espaço e da mesma classe</strong>, com tier 0.</li>
+<li>O item novo fica com <strong>um tier a menos</strong> e o antigo é consumido. Sempre dá certo.</li>
+<li>Custa {tr.get('threads', 100)} fios, Loom Hearts (classe 2: 1, classe 3: 2, classe 4: 3) e {tr.get('gold_mult', 3)}× o ouro da fusão do tier novo.</li></ul></section>
+<p class="small muted">Os itens com tier mostram um losango rosa com o número no canto; o cartão do item mostra o tier e o efeito.</p>"""
+        self.add("sistemas/forja.html", "Bigorna do Tecelão", forge, "sistemas/index.html", "Sistema", "tier tiers forja fusão transferência fios de alma")
+        # ---- market
+        market = f"""<h1>Mercado</h1>
+<p class="lead">Compre e venda itens com outros jogadores. Abra um <strong>depósito</strong> e aperte <strong>Market</strong>.</p>
+<section class="frame"><h2>Como funciona</h2><ul>
+<li><strong>Navegar:</strong> veja o que está à venda (menor preço) e o que estão procurando (maior oferta), os itens do seu depósito, e busque qualquer item. Abra um item para ver as ofertas e as estatísticas dos últimos 30 dias (quantidade, média, menor e maior preço).</li>
+<li><strong>Oferta de venda:</strong> os itens saem do seu depósito na hora em que a oferta é criada.</li>
+<li><strong>Oferta de compra:</strong> o ouro da oferta inteira sai da sua bolsa na hora.</li>
+<li><strong>Aceitar:</strong> escolha uma quantidade (pode ser só uma parte) ou "All". O preço é o da oferta. O que você compra chega no seu depósito; o ouro vai para a bolsa.</li>
+<li><strong>Taxa:</strong> {fnum(fee_pct * 100)}% do total da oferta (mínimo {fnum(fee_min)}, máximo {fnum(fee_max)} de ouro), paga ao criar. Não é devolvida.</li>
+<li><strong>Cancelar</strong> (My offers): o que sobrou volta (itens para o depósito, ouro para a bolsa).</li>
+<li>As ofertas duram <strong>{days} dias</strong>; depois o que sobrou volta do mesmo jeito.</li>
+<li>Se a outra pessoa estiver offline, ela recebe o ouro ou os itens quando entrar no jogo.</li>
+<li>Itens com <a href="{R}sistemas/forja.html">tier</a> são vendidos separados por tier, e o tier vai junto.</li></ul></section>
+<section class="frame"><h2>Limites</h2><ul><li>Até {max_offers} ofertas ativas por personagem.</li><li>Itens de missão e itens de treino (com cargas) não podem ser negociados.</li><li>Você não pode aceitar ofertas da sua própria conta.</li></ul></section>"""
+        self.add("sistemas/mercado.html", "Mercado", market, "sistemas/index.html", "Sistema", "mercado market ofertas compra venda depósito")
+        # ---- hunters' lodge
+        hm = next((nid for nid, n in d.npcs.items() if n.get("hunt_tasks")), "")
+        trows = []
+        for t in h.get("tasks", []):
+            lv = t.get("level", [1, 0])
+            lvl = f"{lv[0]}+" if int(lv[1]) <= 0 else f"{lv[0]}–{lv[1]}"
+            mons = ", ".join(self.a_monster(m, icon=False) for m in t["monsters"] if m in d.monsters)
+            trows.append(f'<td>{esc(t["name"])}</td><td>{mons}</td>'
+                         f'<td class="num">{t["kills"]}</td><td class="num">{lvl}</td><td class="num">{t["points"]}</td><td class="num">{fnum(t["xp"])}</td><td class="num">{fnum(t["gold"])}</td>')
+        rank_pt = {"trapper": "Armadilheiro", "tracker": "Rastreador", "beastbreaker": "Quebra-Feras", "trophy_warden": "Guardião de Troféus", "huntmaster": "Mestre da Caçada"}
+        ranks = h.get("ranks", [])
+        rrows = [f'<td class="num">{r["points"]}</td><td><strong>{esc(r["name"])}</strong> ({esc(rank_pt.get(r["id"], ""))})</td>' for r in ranks]
+        srows = []
+        for e in h.get("shop", []):
+            rk = ranks[int(e["rank"]) - 1]["name"] if 1 <= int(e["rank"]) <= len(ranks) else "?"
+            srows.append(f'<td>{self.a_item(e["item"])}</td><td>{esc(rk)}</td><td class="num">{fnum(e["price"])}</td>')
+        perk_pt = {"Hunter's title": ("Título de caçador", "Seu rank aparece no seu personagem e quando outros jogadores olham para você."),
+                   "Rank shop": ("Loja do rank", "A Huntmaster vende equipamentos só para caçadores do seu rank."),
+                   "Trail shortcut": ("Atalho das trilhas", "Viajar da cabana até a entrada de uma área de caça que você já alcançou."),
+                   "Lever shortcut": ("Atalho das alavancas", "Viajar da cabana até uma alavanca de chefe que você já puxou."),
+                   "Quick report": ("Relatório rápido", "Entregar tarefas terminadas de qualquer lugar, sem voltar à cabana."),
+                   "Elite hunts": ("Caçadas de elite", "Tarefas de elite contra as criaturas mais fortes, com recompensas raras.")}
+        prows = []
+        for p in h.get("perks", []):
+            nm, tx = perk_pt.get(p["name"], (p["name"], p["text"]))
+            rk = ranks[int(p["rank"]) - 1]["name"] if 1 <= int(p["rank"]) <= len(ranks) else "?"
+            prows.append(f'<td>{esc(rk)}</td><td><strong>{esc(nm)}</strong></td><td>{esc(tx)}</td><td>{"Em breve" if p.get("soon") else "Ativo"}</td>')
+        who = self.a_npc(hm) if hm else "a Huntmaster"
+        lodge = f"""<h1>Cabana dos Caçadores</h1>
+<p class="lead">Tarefas de caça, pontos e títulos de caçador. Fale com {who} em {self.a_map('town')}, no jardim leste, e aperte <strong>Hunting tasks</strong>.</p>
+<section class="frame"><h2>Como funciona</h2><ul>
+<li>Pegue até <strong>{h.get('max_active', 3)} tarefas</strong> ao mesmo tempo. Cada tarefa pede um número de abates de certas criaturas e tem uma faixa de nível.</li>
+<li>Todo abate em que você causou dano conta (como nas missões).</li>
+<li>Ao completar, volte à Huntmaster: você ganha <strong>pontos da cabana</strong>, experiência e ouro. As tarefas podem ser repetidas.</li>
+<li>Desistir de uma tarefa perde os abates dela. Acompanhe o progresso de qualquer lugar em Menu → Hunters' Lodge.</li></ul></section>
+<section class="frame"><h2>Tarefas</h2>{self.table(['<th data-sort="text">Tarefa</th>', '<th>Criaturas</th>', '<th class="num" data-sort="num">Abates</th>', '<th class="num">Nível</th>', '<th class="num" data-sort="num">Pontos</th>', '<th class="num" data-sort="num">XP</th>', '<th class="num" data-sort="num">Ouro</th>'], trows)}</section>
+<div class="cols"><section class="frame"><h2>Ranks (títulos)</h2>{self.table(['<th class="num">Pontos</th>', '<th>Rank</th>'], rrows)}<p class="small muted">O rank é o seu título: aparece na janela do personagem e quando alguém olha para você.</p></section>
+<section class="frame"><h2>Loja do rank</h2>{self.table(['<th>Item</th>', '<th>Rank</th>', '<th class="num">Ouro</th>'], srows)}<p class="small muted">As cinco peças formam o conjunto Huntsman's Regalia.</p></section></div>
+<section class="frame"><h2>Vantagens</h2>{self.table(['<th>Rank</th>', '<th>Vantagem</th>', '<th>O que faz</th>', '<th>Situação</th>'], prows)}<p class="small muted">As vantagens "Em breve" chegam em atualizações futuras.</p></section>"""
+        self.add("sistemas/cacadores.html", "Cabana dos Caçadores", lodge, "sistemas/index.html", "Sistema", "tarefas task caçador rank título cabana")
+        cards = [("forja", "Bigorna do Tecelão", "Tiers de itens: fusão, transferência e fios de alma.", f'img/itens/{heart}.png'),
+                 ("mercado", "Mercado", "Ofertas de compra e venda entre jogadores, no depósito.", f'img/itens/{knot}.png'),
+                 ("cacadores", "Cabana dos Caçadores", "Tarefas de caça, ranks, títulos e loja exclusiva.", f'img/npcs/{hm}.png' if hm else '')]
+        grid = "".join(f'<a class="card" href="{R}sistemas/{slug}.html"><span class="slot"><img class="px" src="{R}{img}" width="64" height="64" alt=""></span>'
+                       f'<span><span class="t">{esc(t)}</span><br><span class="d">{esc(desc)}</span></span></a>' for slug, t, desc, img in cards)
+        self.add("sistemas/index.html", "Sistemas", f'<h1>Sistemas</h1><p class="lead">Forja de tiers, mercado entre jogadores e a Cabana dos Caçadores.</p><div class="grid wide">{grid}</div>', "sistemas/index.html")
 
     # ================================================================ lore
     def chapter_title(self, fn) -> str:
