@@ -132,6 +132,7 @@ func _powers() -> void:
 	row([UiKit.button("Matar alvo", func(): run("/kill"), 80, 16),
 		UiKit.button("Matar em volta (5)", func(): run("/kill 5"), 120, 16),
 		UiKit.button("Limpar corpos", func(): run("/clean"), 90, 16)])
+	row([UiKit.button("Zerar cooldown de chefes", func(): run("/bosscd"), 170, 16)])
 	row([UiKit.button("Congelar IA", func(): run("/freeze"), 90, 16),
 		UiKit.button("Respawn", func(): run("/respawn"), 70, 16),
 		UiKit.button("Posição", func(): run("/pos"), 70, 16)])

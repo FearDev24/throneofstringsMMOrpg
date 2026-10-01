@@ -83,7 +83,7 @@ def boss_lever():
     pull: up (idle), halfway, down (the rune flares)."""
     frames = []
     # knob position per frame: up-right, right, down-right; the arm is drawn from the pivot
-    for f, (kx, ky) in enumerate([(20, 12), (22, 17), (21, 22)]):
+    for f, (kx, ky) in enumerate([(19, 16), (21, 19), (20, 22)]):     # a short arm
         g = blank()
         shaded(g, 11, 24, 20, 30, "A", "B", "C")     # stone block, lit top-left
         rect(g, 10, 31, 21, 31, "K")                 # foot line
