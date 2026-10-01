@@ -66,6 +66,7 @@ var quests: QuestService
 var bestiary: BestiaryService
 var bosses: BossService
 var forge: ForgeService
+var market: MarketService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -115,6 +116,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	bestiary = BestiaryService.new(self)
 	bosses = BossService.new(self)
 	forge = ForgeService.new(self)
+	market = MarketService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -245,6 +247,11 @@ func _register_routes() -> void:
 	_route(Proto.C_TURN, ST_GAME, func(s, m): world.turn(s.player, Proto.get_int(m, "d")))
 	_route(Proto.C_BOSS_LEVER, ST_GAME, func(s, m): bosses.pull(s.player, Proto.get_int(m, "obj")))
 	_route(Proto.C_BOSSTIARY_GET, ST_GAME, func(s, _m): bosses.send(s.player))
+	_route(Proto.C_MARKET_OPEN, ST_GAME, func(s, _m): market.open(s.player))
+	_route(Proto.C_MARKET_ITEM, ST_GAME, func(s, m): market.item_request(s.player, Proto.get_str(m, "item", 40), Proto.get_int(m, "tier")))
+	_route(Proto.C_MARKET_CREATE, ST_GAME, func(s, m): market.create(s.player, Proto.get_str(m, "kind", 4), Proto.get_str(m, "item", 40), Proto.get_int(m, "tier"), Proto.get_int(m, "amount"), Proto.get_int(m, "price")))
+	_route(Proto.C_MARKET_ACCEPT, ST_GAME, func(s, m): market.accept(s.player, Proto.get_int(m, "oid"), Proto.get_int(m, "amount")))
+	_route(Proto.C_MARKET_CANCEL, ST_GAME, func(s, m): market.cancel(s.player, Proto.get_int(m, "oid")))
 	_route(Proto.C_FORGE_OPEN, ST_GAME, func(s, m): forge.open(s.player, Proto.get_int(m, "obj")))
 	_route(Proto.C_FORGE_FUSE, ST_GAME, func(s, m): forge.fuse(s.player, Proto.get_int(m, "a"), Proto.get_int(m, "b"), Proto.get_bool(m, "hs"), Proto.get_bool(m, "hp")))
 	_route(Proto.C_FORGE_TRANSFER, ST_GAME, func(s, m): forge.transfer(s.player, Proto.get_int(m, "src"), Proto.get_int(m, "dst")))
@@ -352,6 +359,7 @@ func tick(p_now_ms: int) -> void:
 	training.tick()
 	security.tick()
 	bosses.tick()
+	market.tick()
 	stamina.tick(dt)
 	spawns.tick()
 	loot.tick()

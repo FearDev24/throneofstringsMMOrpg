@@ -87,6 +87,7 @@ class JsonFileBackend extends Backend:
 	func save_doc(col: String, k: String, doc: Dictionary) -> bool:
 		if k == "":
 			return false
+		DirAccess.make_dir_recursive_absolute(root + "/" + col)
 		var path := _path(col, k)
 		var tmp := path + ".tmp"
 		var f := FileAccess.open(tmp, FileAccess.WRITE)

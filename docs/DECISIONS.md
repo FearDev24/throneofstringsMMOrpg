@@ -520,3 +520,13 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Where:** an anvil in the Hollowmere smithy. Server-authoritative; the tier is a key of the
   item stack (`tier`), saved with it.
 - See docs/FORGE.md.
+
+## D-057 — Player market at the depot
+- **What:** a classic market: sell and buy offers made at a depot, kept in escrow (items or
+  gold), accepted in any amount, at the offer's price.
+- **Rules:** 2% fee (20 to 1,000,000), never refunded; offers last 30 days.
+- **Delivery:** items arrive in the depot, gold in the purse; offline characters get theirs at
+  login.
+- **Storage:** one server-wide document (`market/market.json`). Tiered items are their own
+  listings.
+- See docs/MARKET.md.

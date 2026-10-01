@@ -87,6 +87,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.resume.restore_target(p)
 	gs.party.on_player_online(p)
 	gs.quests.on_map_enter(p, p.map_id)
+	gs.market.on_login(p)                    # market deliveries kept while offline
 	save_player(p)
 
 func _send_enter(p: ServerPlayer, report: Dictionary) -> void:

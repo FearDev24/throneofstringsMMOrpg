@@ -871,7 +871,9 @@ class StorageWindow extends GameWindow:
 		var st := state().storage
 		var items: Array = st.get("items", [])
 		var cap := int(st.get("slots", 60))
-		text("Depot  %d/%d   (drag or tap to move)" % [items.size(), cap], 8, UiKit.C_ACCENT)
+		var head := UiKit.label("Depot  %d/%d   (drag or tap to move)" % [items.size(), cap], 8, UiKit.C_ACCENT)
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row([head, UiKit.button("Market", func(): close(); gc.hud.open_window("market"), 50, 15)])
 		var g := _grid(12)
 		for i in maxi(items.size() + 1, mini(cap, 24)):
 			var s2: Dictionary = items[i] if i < items.size() else {}

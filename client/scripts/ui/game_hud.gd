@@ -569,6 +569,7 @@ func open_window(id: String, arg = null) -> void:
 		"bestiary": w = Windows.BestiaryWindow.new(gc)
 		"bosstiary": w = BosstiaryWindow.new(gc)
 		"forge": w = ForgeWindow.new(gc)
+		"market": w = MarketWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)
@@ -605,6 +606,9 @@ func close_window(w: GameWindow) -> void:
 		state.storage = {}
 	if w.window_id == "corpse":
 		state.corpse = {}
+	if w.window_id == "market":
+		state.market = {}
+		state.market_item = {}
 	if w.window_id == "forge":
 		state.forge.erase("result")
 	w.queue_free()
@@ -706,7 +710,7 @@ func _on_state_changed(what: String) -> void:
 			if not state.corpse.is_empty():
 				open_window("corpse")
 		"storage":
-			if not state.storage.is_empty():
+			if not state.storage.is_empty() and not windows.has("market"):     # the market replaces the depot view
 				open_window("storage")
 		"forge":
 			if not windows.has("forge"):
