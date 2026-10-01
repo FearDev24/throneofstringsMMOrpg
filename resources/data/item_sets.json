@@ -1,6 +1,11 @@
 {
   "_notes": "Small gear sets (D-044). Wearing `pieces` items of a set grants its bonus stats (the bonuses stack per tier). The server computes them from the worn equipment only (shared/util/item_sets.gd). Stats: armor, speed (fraction), melee_skill, shielding_skill, magic_skill, hp_regen, mana_regen, weapon_damage_pct, distance_damage_pct.",
   "item_sets": [
+    {"id": "huntsman", "name": "Huntsman's Regalia", "items": ["trailstalker_boots", "trackers_hood", "beastbreaker_mail", "trophy_greaves", "huntmasters_fang"], "bonuses": [
+      {"pieces": 2, "stats": {"speed": 0.05}},
+      {"pieces": 3, "stats": {"hp_regen": 3, "mana_regen": 3}},
+      {"pieces": 5, "stats": {"weapon_damage_pct": 0.06, "distance_damage_pct": 0.06}}
+    ]},
     {"id": "dunestrider", "name": "Dunestrider", "items": ["sandveil_hood", "dunewalker_mail", "sandstrider_boots"], "bonuses": [
       {"pieces": 2, "stats": {"speed": 0.05}},
       {"pieces": 3, "stats": {"distance_damage_pct": 0.05}}

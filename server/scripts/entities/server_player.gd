@@ -42,6 +42,7 @@ var bestiary := {}                  # monster id -> kills (BestiaryService)
 var charm_points := 0
 var bosstiary := {}                 # boss id -> {seen, kills} (BossService)
 var boss_cooldowns := {}            # boss id -> unix time when its lever may be pulled again
+var hunting := {}                   # {points, active {task: kills}, done {task: times}} (HuntService)
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -72,6 +73,7 @@ var stamina_acc_ms := 0
 var open_corpse_id := 0
 var storage_obj_id := 0
 var forge_obj_id := 0
+var title := ""                     # hunter rank name shown to others (HuntService.refresh_title)
 var quicken_next_at := 0            # next Quicken roll (helmet tier effect)
 var online_since_ms := 0
 var last_saved_at := 0
@@ -107,6 +109,8 @@ func net_state() -> Dictionary:
 	s["lvl"] = level
 	s["voc"] = vocation_id
 	s["pt"] = party_id
+	if title != "":
+		s["ttl"] = title
 	return s
 
 ## Private state sent only to the owning client.
@@ -132,7 +136,7 @@ func to_record() -> Dictionary:
 		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
-		"forge": forge.duplicate(),
+		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -177,6 +181,16 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	if bcd is Dictionary:
 		for k in bcd:
 			p.boss_cooldowns[str(k)] = int(bcd[k])
+	var hu = r.get("hunting", {})
+	if hu is Dictionary:
+		p.hunting["points"] = maxi(0, int(hu.get("points", 0)))
+		for k in ["active", "done"]:
+			var src = hu.get(k, {})
+			var dst := {}
+			if src is Dictionary:
+				for t in src:
+					dst[str(t)] = maxi(0, int(src[t]))
+			p.hunting[k] = dst
 	var fg = r.get("forge", {})
 	if fg is Dictionary:
 		for k in ["threads", "cap"]:

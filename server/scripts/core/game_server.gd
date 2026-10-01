@@ -67,6 +67,7 @@ var bestiary: BestiaryService
 var bosses: BossService
 var forge: ForgeService
 var market: MarketService
+var hunting: HuntService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -117,6 +118,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	bosses = BossService.new(self)
 	forge = ForgeService.new(self)
 	market = MarketService.new(self)
+	hunting = HuntService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -247,6 +249,11 @@ func _register_routes() -> void:
 	_route(Proto.C_TURN, ST_GAME, func(s, m): world.turn(s.player, Proto.get_int(m, "d")))
 	_route(Proto.C_BOSS_LEVER, ST_GAME, func(s, m): bosses.pull(s.player, Proto.get_int(m, "obj")))
 	_route(Proto.C_BOSSTIARY_GET, ST_GAME, func(s, _m): bosses.send(s.player))
+	_route(Proto.C_HUNT_GET, ST_GAME, func(s, _m): hunting.send(s.player))
+	_route(Proto.C_HUNT_TAKE, ST_GAME, func(s, m): hunting.take(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))
+	_route(Proto.C_HUNT_CANCEL, ST_GAME, func(s, m): hunting.cancel(s.player, Proto.get_str(m, "task", 32)))
+	_route(Proto.C_HUNT_REPORT, ST_GAME, func(s, m): hunting.report(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))
+	_route(Proto.C_HUNT_BUY, ST_GAME, func(s, m): hunting.buy(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "item", 40)))
 	_route(Proto.C_MARKET_OPEN, ST_GAME, func(s, _m): market.open(s.player))
 	_route(Proto.C_MARKET_ITEM, ST_GAME, func(s, m): market.item_request(s.player, Proto.get_str(m, "item", 40), Proto.get_int(m, "tier")))
 	_route(Proto.C_MARKET_CREATE, ST_GAME, func(s, m): market.create(s.player, Proto.get_str(m, "kind", 4), Proto.get_str(m, "item", 40), Proto.get_int(m, "tier"), Proto.get_int(m, "amount"), Proto.get_int(m, "price")))

@@ -75,7 +75,7 @@ func talk(p: ServerPlayer, npc_id: int, topic: String, say := "") -> void:
 	if say != "":
 		text = say
 	var msg := {"t": Proto.S_NPC, "npc": npc_id, "name": d.name, "text": text, "topics": d.topics.keys(),
-		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d)}
+		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d), "hunt": d.hunt_tasks}
 	if t == "trade":
 		msg["shop"] = shop_dict(p, d)
 	gs.send(p, msg)

@@ -51,6 +51,7 @@ var bestiary: Dictionary = {}        # {entries: [...], charm_points, charms: {u
 var analyzer := {}
 var training := {}
 var storage := {}
+var hunt := {}                       # Hunters' Lodge state (S_HUNT)
 var market := {}                     # player market summary (S_MARKET)
 var market_item := {}                # one item open in the market (S_MARKET_ITEM)
 var forge := {}                      # Weaver's Anvil: {threads, cap, max_cap, result} (S_FORGE)
@@ -154,6 +155,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_QUESTS:
 			quests = msg.get("quests", [])
 			changed.emit("quests")
+		Proto.S_HUNT:
+			hunt = msg
+			changed.emit("hunt")
 		Proto.S_MARKET:
 			market = msg
 			changed.emit("market")

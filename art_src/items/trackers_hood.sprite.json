@@ -1,0 +1,34 @@
+{
+  "id": "trackers_hood",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'hood' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_moss",
+    "M": "db_olive",
+    "N": "db_darkolive",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      ".......LL.......",
+      "......LMMN......",
+      ".....LMMMMN.....",
+      "....LMMMMMMN....",
+      "....LMKKKKMN....",
+      "....LMKKKKMN....",
+      "...LLMKKKKMNN...",
+      "...LMMLLLLMMN...",
+      "...LMMMMMMMMN...",
+      "....NNNNNNNN....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

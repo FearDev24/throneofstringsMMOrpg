@@ -1,0 +1,37 @@
+{
+  "id": "huntmasters_fang",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'fang_amulet' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_peach",
+    "C": "db_tan",
+    "M": "db_brown",
+    "N": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze"
+  },
+  "frames": [
+    [
+      "................",
+      "..M..........M..",
+      "..N..........N..",
+      "...M........M...",
+      "...N........N...",
+      "....M......M....",
+      ".....NM..MN.....",
+      "......YZZY......",
+      "......ZAAZ......",
+      ".......ABB......",
+      ".......ABB......",
+      ".......ABC......",
+      "........BC......",
+      "........BC......",
+      "........C.......",
+      "................"
+    ]
+  ]
+}

@@ -544,6 +544,8 @@ func toggle_inventory() -> void:
 		open_inventory()
 
 func open_window(id: String, arg = null) -> void:
+	if id == "hunt" and windows.has(id) and arg != null:
+		windows[id].npc_id = int(arg)            # opened again from a Huntmaster: actions allowed
 	if windows.has(id):
 		windows[id].refresh()
 		return
@@ -570,6 +572,7 @@ func open_window(id: String, arg = null) -> void:
 		"bosstiary": w = BosstiaryWindow.new(gc)
 		"forge": w = ForgeWindow.new(gc)
 		"market": w = MarketWindow.new(gc)
+		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)
@@ -1154,7 +1157,10 @@ func look_at_tile(t: Vector2i) -> void:
 		"m":
 			text = "You see %s%s. It has %d%% of its health." % ["" if bool(e.get("boss", false)) else "a ", n, int(e.get("hp", 100))]
 		"p":
+			var ttl := str(e.get("ttl", ""))
 			text = "You see yourself." if int(e["id"]) == state.player_id else "You see %s." % n
+			if ttl != "":
+				text = text.trim_suffix(".") + " (%s)." % ttl          # hunter rank (D-058)
 		"n":
 			text = "You see %s." % n
 		"c":

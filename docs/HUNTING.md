@@ -1,0 +1,77 @@
+# Hunters' Lodge — hunting tasks and hunter ranks (D-058)
+
+Data: `resources/data/hunting.json`. Server: `server/scripts/hunting/hunt_service.gd`. Client:
+`client/scripts/ui/hunt_window.gd` (from the Huntmaster's **Hunting tasks** button, or
+**Menu → Hunters' Lodge** to follow progress anywhere). Tests: `tests/unit/test_hunting.gd`.
+
+## The Huntmaster
+**Huntmaster Corra** stands in Hollowmere by the east garden (town 50,32), mirroring Master
+Oren at the training yard. Taking, reporting and buying are done next to her.
+
+## Tasks
+- Take up to **3 tasks** at once. Each task names creatures and a kill count, and has a level
+  range (so high levels do not farm the easy tasks).
+- Every kill of a task's creature by you (any damage dealt counts, like quests) adds one.
+- When the count is reached, report to the Huntmaster: **lodge points**, experience and gold.
+- Tasks can be repeated. Dropping a task loses its kills.
+
+| Task | Creatures | Kills | Level | Points |
+|---|---|---|---|---|
+| Vermin Sweep | Rat, Gloomwing, Mire Toad | 50 | 1-25 | 1 |
+| Wolf Pack | Wolf | 60 | 5-35 | 2 |
+| Goblin Raiders | Goblin | 70 | 6-40 | 2 |
+| Walking Thorns | Thornling | 60 | 6-40 | 2 |
+| Shell Cracker | Shellback Beetle | 70 | 8-45 | 2 |
+| Cold Lights | Rimewisp | 70 | 10-50 | 2 |
+| Restless Bones | Skeleton, Ashen Ghoul | 100 | 15-60 | 3 |
+| Stonejaws | Stonejaw | 90 | 15-60 | 3 |
+| Orc Warband | Orc | 100 | 18-70 | 3 |
+| Bog Lurkers | Bog Lurker | 90 | 18-70 | 3 |
+| Sand Serpents | Sandcoil | 100 | 20-80 | 3 |
+| Hollow Wraiths | Hollow Wraith | 120 | 35+ | 5 |
+| Glacier Brutes | Glacier Brute | 120 | 40+ | 5 |
+| Scorchbacks | Scorchback | 120 | 40+ | 5 |
+| Lair Lords | Orc Chief, Mire Matriarch, Hoarfrost Wyrm | 3 | 30+ | 5 |
+
+## Ranks (the hunter title)
+| Points | Rank |
+|---|---|
+| 10 | Trapper |
+| 20 | Tracker |
+| 40 | Beastbreaker |
+| 70 | Trophy Warden |
+| 100 | Master of the Hunt |
+
+The rank is the character's **title**: it shows in the character window and when someone
+looks at the character ("You see Aeron (Tracker).").
+
+## Rank shop
+Gear sold only to hunters of a rank (all five pieces form the **Huntsman's Regalia** set:
+2 pieces +5% speed, 3 pieces +3 health and mana regeneration, 5 pieces +6% weapon and
+distance damage):
+
+| Item | Rank | Price |
+|---|---|---|
+| Trailstalker Boots (rare, level 20) | Trapper | 12,000 |
+| Tracker's Hood (rare, level 30) | Tracker | 25,000 |
+| Beastbreaker Mail (epic, level 45) | Beastbreaker | 60,000 |
+| Trophy Greaves (epic, level 55) | Trophy Warden | 90,000 |
+| Huntmaster's Fang (legendary, level 60) | Master of the Hunt | 150,000 |
+
+## Perks
+`hunting.json → perks`. Each perk belongs to a rank; `"soon": true` shows it as
+"coming soon". Planned shortcuts:
+
+| Rank | Perk | State |
+|---|---|---|
+| Trapper | Hunter's title | active |
+| Trapper | Rank shop | active |
+| Tracker | Trail shortcut: travel from the lodge to a hunting ground already reached | coming soon |
+| Beastbreaker | Lever shortcut: travel to a boss lever already pulled | coming soon |
+| Trophy Warden | Quick report: report finished tasks from anywhere | coming soon |
+| Master of the Hunt | Elite hunts: elite tasks with rare rewards | coming soon |
+
+A future update only needs to implement the perk and remove its `"soon"` flag.
+
+## GM (test servers)
+`/huntpts <n>` sets your lodge points (and so your rank).

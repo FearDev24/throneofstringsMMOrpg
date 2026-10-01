@@ -120,8 +120,18 @@ func test_every_item_has_a_source() -> void:
 			src[str(sp.conjure.get("item", ""))] = true
 	for k in _data().forge_cfg.get("items", {}).values():   # made at the Weaver's Anvil (D-056)
 		src[str(k)] = true
+	for iid in _lodge_shop():                                 # Hunters' Lodge rank shop (D-058)
+		src[iid] = true
 	for d in _data().items.values():
 		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure or anvil)" % d.id)
+
+## Rank-gated gear of the Hunters' Lodge (hunting.json): rare and up, sold only to ranked hunters.
+func _lodge_shop() -> Array:
+	var out: Array = []
+	var d = DefUtil.load_json(GameData.DATA_DIR + "hunting.json")
+	for e in (d.get("shop", []) if d is Dictionary else []):
+		out.append(str(e["item"]))
+	return out
 
 func test_shops_sell_only_common_and_uncommon() -> void:
 	var sold := _sold()
@@ -132,7 +142,7 @@ func test_shops_sell_only_common_and_uncommon() -> void:
 	var dropped := _dropped()
 	for d in _data().items.values():
 		if _is_gear(d) and RARITY_MULT[d.rarity] > 1.0:
-			assert_true(dropped.has(d.id) or _quest_rewards().has(d.id), "%s (%s) drops somewhere or is a quest reward" % [d.id, d.rarity])
+			assert_true(dropped.has(d.id) or _quest_rewards().has(d.id) or _lodge_shop().has(d.id), "%s (%s) drops somewhere, is a quest reward or lodge gear" % [d.id, d.rarity])
 			assert_eq(d.price, 0, "%s is never sold, so it has no shop price" % d.id)
 
 func test_gear_stays_on_the_balance_curves() -> void:
@@ -262,7 +272,7 @@ func _give_equip(p: ServerPlayer, iid: String) -> void:
 
 func test_item_sets_are_valid() -> void:
 	assert_eq(ItemSets.validate(_data()), [] as Array[String])
-	assert_eq(_data().item_sets.size(), 3)
+	assert_eq(_data().item_sets.size(), 4)
 	assert_eq(_data().item("glacier_plate").set_id, "", "not every item is in a set")
 	assert_eq(_data().item("frostforged_helm").set_id, "rimeguard")
 

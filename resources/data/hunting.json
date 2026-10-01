@@ -1,0 +1,43 @@
+{
+  "_notes": "Hunters' Lodge (docs/HUNTING.md, D-058). Kill tasks taken from the Huntmaster: kill `kills` of the task's creatures, then report back for points, experience and gold. Tasks can be repeated. Points give hunter ranks (titles); ranks open the rank shop and perks. Perks with soon=true are planned shortcuts, shown as 'Coming soon'.",
+  "max_active": 3,
+  "ranks": [
+    {"id": "trapper",      "name": "Trapper",            "points": 10},
+    {"id": "tracker",      "name": "Tracker",            "points": 20},
+    {"id": "beastbreaker", "name": "Beastbreaker",       "points": 40},
+    {"id": "trophy_warden","name": "Trophy Warden",      "points": 70},
+    {"id": "huntmaster",   "name": "Master of the Hunt", "points": 100}
+  ],
+  "tasks": [
+    {"id": "vermin",     "name": "Vermin Sweep",    "monsters": ["rat", "gloomwing", "mire_toad"], "kills": 50,  "level": [1, 25],  "points": 1, "xp": 400,   "gold": 150},
+    {"id": "wolves",     "name": "Wolf Pack",       "monsters": ["wolf"],              "kills": 60,  "level": [5, 35],  "points": 2, "xp": 1500,  "gold": 400},
+    {"id": "goblins",    "name": "Goblin Raiders",  "monsters": ["goblin"],            "kills": 70,  "level": [6, 40],  "points": 2, "xp": 2000,  "gold": 500},
+    {"id": "thornlings", "name": "Walking Thorns",  "monsters": ["thornling"],         "kills": 60,  "level": [6, 40],  "points": 2, "xp": 1600,  "gold": 400},
+    {"id": "beetles",    "name": "Shell Cracker",   "monsters": ["shellback_beetle"],  "kills": 70,  "level": [8, 45],  "points": 2, "xp": 2200,  "gold": 500},
+    {"id": "wisps",      "name": "Cold Lights",     "monsters": ["rimewisp"],          "kills": 70,  "level": [10, 50], "points": 2, "xp": 2400,  "gold": 500},
+    {"id": "undead",     "name": "Restless Bones",  "monsters": ["skeleton", "ashen_ghoul"], "kills": 100, "level": [15, 60], "points": 3, "xp": 6000, "gold": 1200},
+    {"id": "stonejaws",  "name": "Stonejaws",       "monsters": ["stonejaw"],          "kills": 90,  "level": [15, 60], "points": 3, "xp": 5500,  "gold": 1100},
+    {"id": "orcs",       "name": "Orc Warband",     "monsters": ["orc"],               "kills": 100, "level": [18, 70], "points": 3, "xp": 8000,  "gold": 1500},
+    {"id": "lurkers",    "name": "Bog Lurkers",     "monsters": ["bog_lurker"],        "kills": 90,  "level": [18, 70], "points": 3, "xp": 6500,  "gold": 1200},
+    {"id": "sandcoils",  "name": "Sand Serpents",   "monsters": ["sandcoil"],          "kills": 100, "level": [20, 80], "points": 3, "xp": 7000,  "gold": 1300},
+    {"id": "wraiths",    "name": "Hollow Wraiths",  "monsters": ["hollow_wraith"],     "kills": 120, "level": [35, 0],  "points": 5, "xp": 25000, "gold": 3000},
+    {"id": "brutes",     "name": "Glacier Brutes",  "monsters": ["glacier_brute"],     "kills": 120, "level": [40, 0],  "points": 5, "xp": 28000, "gold": 3200},
+    {"id": "scorchbacks","name": "Scorchbacks",     "monsters": ["scorchback"],        "kills": 120, "level": [40, 0],  "points": 5, "xp": 27000, "gold": 3200},
+    {"id": "lairlords",  "name": "Lair Lords",      "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm"], "kills": 3, "level": [30, 0], "points": 5, "xp": 30000, "gold": 5000}
+  ],
+  "shop": [
+    {"item": "trailstalker_boots", "rank": 1, "price": 12000},
+    {"item": "trackers_hood",      "rank": 2, "price": 25000},
+    {"item": "beastbreaker_mail",  "rank": 3, "price": 60000},
+    {"item": "trophy_greaves",     "rank": 4, "price": 90000},
+    {"item": "huntmasters_fang",   "rank": 5, "price": 150000}
+  ],
+  "perks": [
+    {"rank": 1, "name": "Hunter's title", "text": "Your hunter rank shows on your character and when others look at you."},
+    {"rank": 1, "name": "Rank shop", "text": "The Huntmaster sells gear only hunters of your rank may buy."},
+    {"rank": 2, "name": "Trail shortcut", "text": "Travel from the lodge to the entrance of a hunting ground you have reached.", "soon": true},
+    {"rank": 3, "name": "Lever shortcut", "text": "Travel from the lodge to a boss lever you have pulled.", "soon": true},
+    {"rank": 4, "name": "Quick report", "text": "Report finished tasks from anywhere, without walking back.", "soon": true},
+    {"rank": 5, "name": "Elite hunts", "text": "Elite tasks against the strongest creatures, with rare rewards.", "soon": true}
+  ]
+}

@@ -5,7 +5,7 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, (314 if UiKit.text_boost == 0 else 414) + (22 if p_gc.state.gm_revealed else 0)), "menu")
+		super(p_gc, "Menu", Vector2(170, (336 if UiKit.text_boost == 0 else 436) + (22 if p_gc.state.gm_revealed else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -20,6 +20,7 @@ class MenuWindow extends GameWindow:
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
 				["Sound", func(): h.open_window("sound")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
+				["Hunters' Lodge", func(): h.toggle_window("hunt"); close()],
 				["Bosstiary", func(): h.toggle_window("bosstiary"); close()],
 				["Help & Codex", func(): h.open_window("codex")],
 				["GM Panel", func(): h.open_window("admin")],
@@ -458,6 +459,9 @@ class CharacterWindow extends GameWindow:
 		var vd: Defs.VocationDefinition = GameData.get_instance().vocations.get(voc)
 		text("%s — %s, level %d" % [m.get("name", ""), vd.name if vd else voc, int(m.get("level", 1))], 9, UiKit.C_ACCENT)
 		text("XP %s / next %s   HP %d/%d   MP %d/%d" % [UiKit.fmt_num(int(m.get("xp", 0))), UiKit.fmt_num(int(m.get("xp_next", 0))), int(m.get("hp", 0)), int(m.get("max_hp", 0)), int(m.get("mana", 0)), int(m.get("max_mana", 0))], 7)
+		var me_e: Dictionary = state().entities.get(state().player_id, {})
+		if str(me_e.get("ttl", "")) != "":
+			text("Hunter rank: %s" % me_e["ttl"], 8, Color(0.55, 0.85, 0.45))
 		var st := int(m.get("stamina", 0))
 		text("Stamina %d:%02d   Gold %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)
 		row([UiKit.button("Equipment & backpack", func(): gc.hud.open_inventory(), 120, 15)])
@@ -777,6 +781,9 @@ class NpcWindow extends GameWindow:
 			topics.append(UiKit.button("Trade", func(): tab = "trade"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "trade"}), 0, 15))
 		if not n.get("quests", []).is_empty():
 			topics.append(UiKit.button("Quests", func(): tab = "quest"; refresh(), 0, 15))
+		if n.get("hunt", false):
+			var nid := _npc_id()
+			topics.append(UiKit.button("Hunting tasks", func(): close(); gc.hud.open_window("hunt", nid), 0, 15))
 		topics.append(UiKit.button("Bye", func(): send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "bye"}), 0, 15))
 		row(topics)
 		if tab == "trade" and n.has("shop"):

@@ -1,0 +1,37 @@
+{
+  "id": "beastbreaker_mail",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'scale_mail_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_moss",
+    "M": "db_olive",
+    "N": "db_darkolive",
+    "Y": "db_white",
+    "Z": "db_peach",
+    "G": "db_tan",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...LLL....LLL...",
+      "..LMMMLLLLMMMN..",
+      "..LSNMNMNMNMMN..",
+      "..LNMNMGMNMNMN..",
+      "..LMNMNMNMNMMN..",
+      "...NLMNMNMNNN...",
+      "....LNMNMNMN....",
+      "....LMNMNMNN....",
+      "....ZYZGZZYZ....",
+      "....LMMMMMMN....",
+      "....NNNNNNNN....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

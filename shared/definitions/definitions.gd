@@ -250,6 +250,7 @@ class NpcDefinition:
 	var quests := []
 	var talk_range := 3
 	var wander_radius := 2         # tiles an NPC may stroll away from its spawn (0 = stands still)
+	var hunt_tasks := false        # Huntmaster: gives hunting tasks and sells the rank shop (HuntService)
 	static func from_dict(d: Dictionary) -> NpcDefinition:
 		var o := NpcDefinition.new(); DefUtil.fill(o, d); return o
 

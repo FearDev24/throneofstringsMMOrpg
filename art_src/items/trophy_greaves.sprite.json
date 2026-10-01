@@ -1,0 +1,37 @@
+{
+  "id": "trophy_greaves",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'legs_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_tan",
+    "B": "db_brown",
+    "C": "db_umber",
+    "Y": "db_white",
+    "Z": "db_peach",
+    "G": "db_moss",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "....ZYZZZZYZ....",
+      "....ABBGBBBC....",
+      "....ABBBBBBC....",
+      "....ABBCABBC....",
+      "....SBBCABBC....",
+      "....ZYZCZYZC....",
+      "....ABBCABBC....",
+      "....ABBCABBC....",
+      "....ABBCABBC....",
+      "....CCC.CCCC....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

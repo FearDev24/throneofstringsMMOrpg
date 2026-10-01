@@ -530,3 +530,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Storage:** one server-wide document (`market/market.json`). Tiered items are their own
   listings.
 - See docs/MARKET.md.
+
+## D-058 — Hunters' Lodge: hunting tasks and hunter ranks
+- **What:** a kill-task society with Strings names. Huntmaster Corra (Hollowmere, east garden)
+  gives up to 3 tasks at once, each with a level range; reporting a task gives lodge points,
+  experience and gold. Tasks can be repeated.
+- **Ranks:** points give ranks (Trapper 10, Tracker 20, Beastbreaker 40, Trophy Warden 70,
+  Master of the Hunt 100). The rank is the character's title.
+- **Rank shop:** the Huntsman's Regalia set (5 pieces), each piece locked to a rank.
+- **Perks:** data-driven. Future shortcuts (trail and lever travel, quick report, elite hunts)
+  are listed as "coming soon", so they can be switched on in later updates.
+- See docs/HUNTING.md.
