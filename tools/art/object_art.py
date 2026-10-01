@@ -77,14 +77,37 @@ def depot():
     return g
 
 
+def boss_lever():
+    """A stone pedestal with a glowing red rune and an iron lever with a gold knob: the only
+    way into a boss room (docs/BOSSES.md). Base on one tile, the handle rises above it."""
+    g = blank()
+    shaded(g, 9, 20, 22, 30, "A", "B", "C")          # stone pedestal (lit top-left)
+    rect(g, 8, 31, 23, 31, "K")                      # foot line
+    shaded(g, 8, 18, 23, 20, "A", "B", "C")          # pedestal cap
+    rect(g, 14, 23, 17, 27, "C")                     # rune socket
+    rect(g, 15, 24, 16, 26, "R"); rect(g, 15, 25, 16, 25, "r")      # glowing red rune
+    rect(g, 12, 16, 19, 17, "K")                     # slot for the lever
+    # lever arm, slanted up to the right
+    for i in range(10):
+        x, y = 15 + i // 2, 15 - i
+        rect(g, x, y, x + 1, y, "C")
+        rect(g, x, y, x, y, "B")
+    shaded(g, 19, 2, 22, 5, "Y", "Z", "W")           # gold knob
+    rect(g, 20, 3, 20, 3, "y")                       # glint
+    rect(g, 13, 15, 18, 16, "Z")                     # gold collar where the arm enters the cap
+    return g
+
+
 PAL = {
     "training_dummy": {"a": "db_peach", "A": "db_tan", "q": "db_bronze", "W": "db_brown", "w": "db_umber",
                        "u": "db_plum", "r": "db_rose", "R": "db_crimson"},
     "training_statue": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "M": "db_olive"},
     "depot": {"t": "db_tan", "W": "db_brown", "w": "db_umber", "u": "db_plum", "B": "db_steel",
               "C": "db_slate", "Y": "db_yellow", "Z": "db_bronze"},
+    "boss_lever": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "R": "db_crimson",
+                   "r": "db_rose", "Y": "db_yellow", "Z": "db_bronze", "W": "db_umber", "y": "db_white"},
 }
-BUILD = {"training_dummy": dummy, "training_statue": statue, "depot": depot}
+BUILD = {"training_dummy": dummy, "training_statue": statue, "depot": depot, "boss_lever": boss_lever}
 
 
 def build():

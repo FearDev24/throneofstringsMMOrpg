@@ -543,6 +543,7 @@ func load_map(map_id: String) -> void:
 		# standing on the row under/behind the art hides you: that zone makes it see-through
 		_occluders.append([sp, Rect2i(int(d.get("x", 0)), int(d.get("y", 0)) - 1, w, 2)])
 	_build_borders()
+	_build_boss_plates()
 	for r in map_def.roofs:
 		# Houses have depth: the roof rises `lift` tiles above the back wall and is y-sorted
 		# with creatures by the facade's base, so whoever walks behind a house is hidden.
@@ -922,6 +923,46 @@ class FountainFlow extends Node2D:
 			var g := fposmod(t * 0.28 + k / 3.0, 1.0)
 			var rx := 8.0 + g * 22.0
 			_ring(PILLAR, rx, rx * 0.42, Color(C_LIGHT, 0.24 * sin(PI * g)))
+
+## Boss lever plates (docs/BOSSES.md): five stone plates in front of the lever, numbered
+## 1-5. Plate 1 (gold rim) is where the puller stands. Slightly raised: lit top edge, dark
+## bottom edge, so they read as stones set in the floor.
+func _build_boss_plates() -> void:
+	for b in GameData.get_instance().bosses_cfg.get("bosses", []):
+		if str(b.get("lever_map", "")) != map_def.id:
+			continue
+		var pl := BossPlates.new()
+		var r = b.get("safe", [])
+		if r.size() == 4:
+			pl.safe = Rect2(Vector2(int(r[0]), int(r[1])) * 16.0, Vector2(int(r[2]) - int(r[0]) + 1, int(r[3]) - int(r[1]) + 1) * 16.0)
+		for s in b.get("slots", []):
+			pl.tiles.append(Vector2(int(s[0]), int(s[1])))
+		floor_fx.add_child(pl)
+
+class BossPlates extends Node2D:
+	var tiles: Array = []
+	var safe := Rect2()                # protection zone around the lever: a faint dotted edge
+	func _draw() -> void:
+		var f := ThemeDB.fallback_font
+		if safe.size != Vector2.ZERO:
+			var col := Color(0.6, 0.8, 1.0, 0.35)
+			for x in range(int(safe.position.x), int(safe.end.x), 4):
+				draw_rect(Rect2(x, safe.position.y, 2, 1), col)
+				draw_rect(Rect2(x, safe.end.y - 1, 2, 1), col)
+			for y in range(int(safe.position.y), int(safe.end.y), 4):
+				draw_rect(Rect2(safe.position.x, y, 1, 2), col)
+				draw_rect(Rect2(safe.end.x - 1, y, 1, 2), col)
+		for i in tiles.size():
+			var o: Vector2 = tiles[i] * 16.0 + Vector2(2, 2)
+			var r := Rect2(o, Vector2(12, 12))
+			draw_rect(r, Color(0.33, 0.31, 0.36))                            # stone
+			draw_rect(Rect2(o, Vector2(12, 1)), Color(0.55, 0.53, 0.58))     # lit top edge
+			draw_rect(Rect2(o + Vector2(0, 11), Vector2(12, 1)), Color(0.12, 0.1, 0.13))   # shadowed bottom edge
+			var rim := Color(0.95, 0.72, 0.3) if i == 0 else Color(0.55, 0.42, 0.28)
+			draw_rect(r.grow(-1), rim, false, 1.0)
+			var n := str(i + 1)
+			draw_string(f, o + Vector2(3, 10), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.08, 0.05, 0.03))
+			draw_string(f, o + Vector2(3, 9), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, rim.lightened(0.2))
 
 class WaterGlints extends Node2D:
 	var world: Node2D

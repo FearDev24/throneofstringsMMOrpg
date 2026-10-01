@@ -45,6 +45,7 @@ const COMMANDS := [
 	["/bestiary <monstro|all>", "Completa o bestiário de uma criatura (ou de todas).", false],
 	["/charmpts <n>", "Recebe charm points.", false],
 	["/charmluck", "Faz os charms dispararem sempre (teste).", true],
+	["/bosscd", "Zera os seus cooldowns de alavanca de chefe (teste).", true],
 	["/partytest <jogador>", "Forma party com um jogador na hora.", false],
 	["/resetanalyzer", "Zera o Hunt Analyzer.", true],
 	["/who", "Lista os jogadores online.", true],
@@ -162,6 +163,11 @@ static func destinations(m: Defs.MapDefinition) -> Array:
 		var nd = gd.npcs.get(str(n.get("def", ""))) if gd.get("npcs") is Dictionary else null
 		var pos = n.get("pos", [0, 0])
 		out.append(["NPC " + (nd.name if nd else str(n.get("def", ""))), Vector2i(int(pos[0]), int(pos[1]) + 1)])
+	for b in gd.bosses_cfg.get("bosses", []):          # boss rooms are entered by their lever
+		if str(b.get("lever_map", "")) == m.id:
+			var bm = gd.monsters.get(str(b["id"]))
+			var s0 = b["slots"][0]
+			out.append(["CHEFE: %s (alavanca, placa 1)" % (bm.name if bm else str(b["id"])), Vector2i(int(s0[0]), int(s0[1]))])
 	for t in m.teleports:
 		var tp = t.get("pos", [0, 0])
 		out.append(["Portal para %s" % str(t.get("to_map", "")), Vector2i(int(tp[0]), int(tp[1]))])

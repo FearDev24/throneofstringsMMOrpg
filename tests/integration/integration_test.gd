@@ -418,9 +418,21 @@ func run() -> void:
 	await admin(A, "/skill sword 80")
 	await admin(A, "/skill shielding 70")
 	await admin(B, "/level 40")
-	await tp(B, "orc_lair", 6, 10)
-	await tp(A, "orc_lair", 7, 10)
+	# the only way in: both stand on the lever plates (A on plate 1) and A pulls (docs/BOSSES.md)
+	await tp(A, "ashen_dungeon", 55, 40)
+	await admin(A, "/freeze")                 # the dungeon's monsters must not stand on the plates
+	await admin(A, "/kill 8")
+	await tp(B, "ashen_dungeon", 56, 38)
+	await tp(A, "ashen_dungeon", 57, 38)
 	await wait_s(0.5)
+	var lever := A.find_entity("o", "Boss Lever")
+	check("48a boss lever in front of the plates", not lever.is_empty())
+	if not lever.is_empty():
+		A.send({"t": Proto.C_BOSS_LEVER, "obj": int(lever["id"])})
+	await wait_s(1.0)
+	await admin(A, "/freeze")                 # monsters move again for the fight
+	check("48c the group went in through the lever", A.state.map_id == "orc_lair" and B.state.map_id == "orc_lair",
+		"A %s %s, B %s %s" % [A.state.map_id, A.pos(), B.state.map_id, B.pos()])
 	var chief := A.find_entity("m", "Orc Chief")
 	check("48 boss present in boss room", not chief.is_empty() and bool(chief.get("boss", false)) and int(chief.get("sz", 0)) == 32)
 	var boss_dead := false

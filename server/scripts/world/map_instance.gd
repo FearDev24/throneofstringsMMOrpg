@@ -45,12 +45,12 @@ func _init(d: Defs.MapDefinition, data: GameData) -> void:
 			var t := data.tile_for_symbol(row[x] if x < row.length() else " ")
 			var i := y * w + x
 			walk[i] = 1 if t.walkable else 0
-			pz[i] = 1 if t.pz else 0
+			pz[i] = 1 if t.pz or data.extra_pz(d.id, Vector2i(x, y)) else 0
 			block_proj[i] = 1 if t.blocks_projectile else 0
 			if not t.walkable:
 				astar_player.set_point_solid(Vector2i(x, y), true)
 				astar_monster.set_point_solid(Vector2i(x, y), true)
-			elif t.pz:
+			elif pz[i] == 1:
 				astar_monster.set_point_solid(Vector2i(x, y), true)
 	for t in d.teleports:
 		teleports[GridUtil.arr_to_v2i(t.get("pos"))] = {"map": str(t.get("to_map", "")), "pos": GridUtil.arr_to_v2i(t.get("to_pos"))}

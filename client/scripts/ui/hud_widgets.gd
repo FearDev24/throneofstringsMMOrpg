@@ -28,7 +28,7 @@ class Vitals extends Control:
 		if md == null:
 			return false
 		var t := GameData.get_instance().tile_for_symbol(md.char_at(state.my_tile()))
-		return t != null and t.pz
+		return t != null and (t.pz or GameData.get_instance().extra_pz(md.id, state.my_tile()))
 	func _draw() -> void:
 		var m := state.me
 		if m.is_empty():
@@ -152,7 +152,7 @@ class Minimap extends Control:
 			for x in md.width:
 				var t := data.tile_for_symbol(row[x])
 				var c := Color(str(t.color))
-				if t.pz: c = c.lerp(Color(0.5, 0.7, 1.0), 0.25)
+				if t.pz or data.extra_pz(md.id, Vector2i(x, y)): c = c.lerp(Color(0.5, 0.7, 1.0), 0.25)
 				img.set_pixel(x, y, c)
 		tex = ImageTexture.create_from_image(img)
 	func _draw() -> void:

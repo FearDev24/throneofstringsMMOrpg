@@ -43,7 +43,10 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 			top_dmg = int(m.damage_by_player[pid])
 	# the owner's Magpie charm on this creature fills the corpse a little more
 	var bonus := gs.charms.loot_bonus(top, m.def.id)
-	var r := roll(m.def.loot_table, float(bonus["item_mult"]))
+	var mult := float(bonus["item_mult"])
+	if m.def.is_boss:
+		mult *= gs.bosses.loot_mult(top, m.def.id)   # Bosstiary stage of the corpse's owner
+	var r := roll(m.def.loot_table, mult)
 	c.gold = int(round(int(r["gold"]) * float(bonus["gold_mult"])))
 	c.items = r["items"]
 	gs.tutorial.add_practice_loot(m, c.items)

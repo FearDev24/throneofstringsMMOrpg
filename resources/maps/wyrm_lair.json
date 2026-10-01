@@ -1,0 +1,49 @@
+{
+  "id": "wyrm_lair",
+  "name": "Hoarfrost Wyrm Lair",
+  "area_type": "boss",
+  "width": 26,
+  "height": 20,
+  "spawn_point": [
+    5,
+    10
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        3,
+        10
+      ],
+      "to_map": "frostfen_reach",
+      "to_pos": [
+        60,
+        8
+      ]
+    }
+  ],
+  "spawns": [],
+  "rows": [
+    "NNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnninninnnnnnnnnNN",
+    "NNnnnniinnnnnnnnnniinnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnAnnnnnnAnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNn>nnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnAnnnnnnAnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnniinnnnnnnnnniinnnnNN",
+    "NNnnnnnnnnninninnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNN"
+  ]
+}

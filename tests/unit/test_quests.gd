@@ -47,6 +47,8 @@ func test_every_quest_references_real_reachable_content() -> void:
 	for m in gd.maps.values():
 		for s in m.spawns:
 			spawned[s.monster] = true
+	for b in gd.bosses_cfg.get("bosses", []):
+		spawned[str(b["id"])] = true
 	var obtainable := {}
 	for lt in gd.loot_tables.values():
 		for e in lt.entries:
@@ -198,6 +200,12 @@ func _walk_fighting(p: ServerPlayer, goal: Vector2i, radius: int) -> void:
 
 ## Travels to the hunting ground of `monster` (its first spawn), like a player would.
 func _go_hunt(p: ServerPlayer, monster: String) -> void:
+	for b in gd.bosses_cfg.get("bosses", []):            # a boss lives in its lever room
+		if str(b["id"]) == monster:
+			if p.map_id != str(b["room_map"]):
+				tw.gs.world.change_map(p, str(b["room_map"]), GridUtil.arr_to_v2i(b["entry"]))
+				tw.advance(400)
+			return
 	for m in gd.maps.values():
 		for s in m.spawns:
 			if s.monster == monster:

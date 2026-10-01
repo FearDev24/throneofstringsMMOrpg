@@ -76,7 +76,7 @@ var menu_grid: GridContainer
 var zoom_box: HBoxContainer
 var drop_marker: ColorRect          # PC: where a dragged docked window will land
 var name_overlay: HudWidgets.NameOverlay
-const DOCKABLE := ["bestiary", "tracker", "inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
+const DOCKABLE := ["bestiary", "bosstiary", "tracker", "inventory", "backpack", "analyzer", "quests", "character", "party", "spellbook"]
 var window_layer: Control
 var debug_label: Label
 var vignette: HudWidgets.DangerVignette
@@ -193,7 +193,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -567,6 +567,7 @@ func open_window(id: String, arg = null) -> void:
 		"hotkey": w = Windows.HotkeyWindow.new(gc, int(arg))
 		"tracker": w = Windows.QuestTrackerWindow.new(gc)
 		"bestiary": w = Windows.BestiaryWindow.new(gc)
+		"bosstiary": w = BosstiaryWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)
@@ -1188,6 +1189,7 @@ func _do_interact(e: Dictionary) -> void:
 				"depot": gc.send({"t": Proto.C_STORAGE_OPEN, "obj": id})
 				"training_dummy": open_window("training", id)
 				"training_statue": open_window("offline", id)
+				"boss_lever": gc.send({"t": Proto.C_BOSS_LEVER, "obj": id})
 		"p":
 			if id != state.player_id:
 				open_window("player_actions", e)
@@ -1285,7 +1287,7 @@ func _process(delta: float) -> void:
 			"n": label = "TALK"
 			"c": label = "OPEN"
 			"o":
-				label = {"depot": "DEPOT", "training_dummy": "TRAIN", "training_statue": "REST"}.get(str(_ctx.get("obj", "")), "USE")
+				label = {"depot": "DEPOT", "training_dummy": "TRAIN", "training_statue": "REST", "boss_lever": "PULL"}.get(str(_ctx.get("obj", "")), "USE")
 		btn_use.text = label
 		btn_use.disabled = _ctx.is_empty()
 		btn_use.queue_redraw()

@@ -140,6 +140,11 @@ class Data:
         self.vocations = OrderedDict((v["id"], v) for v in voc["vocations"])
         self.npcs = OrderedDict((n["id"], n) for n in load("npcs.json")["npcs"])
         self.quests = OrderedDict((q["id"], q) for q in load("quests.json")["quests"])
+        try:
+            self.bosses_cfg = load("bosses.json")          # boss levers and rooms (docs/BOSSES.md)
+        except (OSError, ValueError):
+            self.bosses_cfg = {}
+        self.boss_of = {b["id"]: b for b in self.bosses_cfg.get("bosses", [])}
         self.tiles = load("tiles.json")["tiles"]
         self.skills = OrderedDict((s["id"], s) for s in load("skills.json")["skills"])
         self.sprites = load("sprites.json")
@@ -167,6 +172,10 @@ class Data:
                 self.spawns.setdefault(sp["monster"], []).append((mid, sp))
                 if sp["monster"] not in self.map_monsters[mid]:
                     self.map_monsters[mid].append(sp["monster"])
+        for b in self.bosses_cfg.get("bosses", []):           # bosses wait in their lever room
+            self.spawns.setdefault(b["id"], []).append((b["room_map"], {"center": b["boss_pos"], "count": 1, "radius": 0, "lever": b}))
+            if b["id"] not in self.map_monsters.get(b["room_map"], []):
+                self.map_monsters.setdefault(b["room_map"], []).append(b["id"])
         self.drops = {i: [] for i in self.items}               # item -> [(monster, entry)]
         for mid, mon in self.monsters.items():
             lt = self.loot.get(mon.get("loot_table", ""))
@@ -844,6 +853,16 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             crops = []
             for s in sps:
                 cx, cy = s["center"]
+                if s.get("lever"):
+                    b = s["lever"]
+                    lx, ly = b["lever"]
+                    cfg = d.bosses_cfg
+                    out.append(f'<p>Só se entra pela <strong>alavanca</strong> em {self.a_map(b["lever_map"])} ({lx}, {ly}): '
+                               f'até 5 jogadores sobem nas placas numeradas e quem está na placa 1 puxa. Todos entram juntos e o chefe '
+                               f'aparece. Depois de entrar, cada jogador espera {cfg.get("cooldown_hours", 20)} h para puxar essa alavanca de novo; '
+                               f'a sala recebe um grupo por vez, por até {cfg.get("room_minutes", 30)} minutos.</p>')
+                    crops.append(self.crop(b["lever_map"], lx, ly, 3, caption="A alavanca e as 5 placas"))
+                    continue
                 cap = (f'{s.get("count", 1)}× em ({cx}, {cy}), raio {s.get("radius", 0)} · '
                        f'renasce em {fms(int(s.get("respawn_seconds", 0)) * 1000)}')
                 crops.append(self.crop(map_id, cx, cy, int(s.get("radius", 0)), caption=cap))
@@ -980,7 +999,8 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             lair = sorted({mp for mp, _ in d.spawns.get(mid, [])}, key=list(d.maps).index)
             route = ""
             if lair:
-                path = d.route(d.character.get("home_map", "town"), lair[0])
+                dest = d.boss_of[mid]["lever_map"] if mid in d.boss_of else lair[0]
+                path = d.route(d.character.get("home_map", "town"), dest)
                 if path:
                     route = "<p>Caminho a partir da cidade: " + " → ".join(self.a_map(p) for p in path) + ".</p>"
             body = f"""<h1>{esc(m['name'])} <span class="tag boss">Chefe</span></h1>

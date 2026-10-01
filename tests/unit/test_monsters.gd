@@ -79,6 +79,8 @@ func test_every_monster_spawns_somewhere() -> void:
 	for mp in gd.maps.values():
 		for sp in mp.spawns:
 			where[sp.monster] = true
+	for b in gd.bosses_cfg.get("bosses", []):          # bosses come in through their lever (docs/BOSSES.md)
+		where[str(b["id"])] = true
 	for m in gd.monsters.values():
 		assert_true(where.has(m.id), "%s: has at least one spawn" % m.id)
 
@@ -144,5 +146,8 @@ func test_every_biome_has_its_creatures() -> void:
 		var here := {}
 		for sp in mp.spawns:
 			here[sp.monster] = true
+		for b in gd.bosses_cfg.get("bosses", []):      # a boss's lever stands in its region
+			if str(b["lever_map"]) == map_id:
+				here[str(b["id"])] = true
 		for id in biomes[map_id]:
 			assert_true(here.has(id), "%s spawns in %s" % [id, map_id])

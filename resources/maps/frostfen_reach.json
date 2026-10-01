@@ -17,7 +17,22 @@
       ]
     }
   ],
-  "objects": [],
+  "objects": [
+    {
+      "type": "boss_lever",
+      "pos": [
+        63,
+        6
+      ]
+    },
+    {
+      "type": "boss_lever",
+      "pos": [
+        63,
+        32
+      ]
+    }
+  ],
   "teleports": [
     {
       "pos": [
@@ -77,17 +92,6 @@
       "respawn_seconds": 90
     },
     {
-      "id": "ff_wyrm",
-      "monster": "hoarfrost_wyrm",
-      "center": [
-        63,
-        6
-      ],
-      "radius": 1,
-      "count": 1,
-      "respawn_seconds": 600
-    },
-    {
       "id": "ff_toads_a",
       "monster": "mire_toad",
       "center": [
@@ -130,17 +134,6 @@
       "radius": 4,
       "count": 3,
       "respawn_seconds": 60
-    },
-    {
-      "id": "ff_matriarch",
-      "monster": "mire_matriarch",
-      "center": [
-        63,
-        32
-      ],
-      "radius": 1,
-      "count": 1,
-      "respawn_seconds": 600
     }
   ],
   "rows": [

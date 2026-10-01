@@ -23,6 +23,7 @@ var areas := {}                     # name -> {grid, front?, diag?, wall?} (area
 var charms := {}                    # id -> CharmDefs.CharmDefinition (charms.json)
 var charm_rules: CharmDefs.CharmRules
 var quests := {}
+var bosses_cfg := {}                 # resources/data/bosses.json: boss levers, rooms, Bosstiary stages
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
 var character: Defs.CharacterDefinition
@@ -76,6 +77,8 @@ func load_all() -> void:
 				v.spells.append(sp.id)
 	quests = _index("quests.json", "quests", Defs.QuestDefinition)
 	charm_rules = CharmDefs.load_into(charms, DATA_DIR + "charms.json")
+	var bc = DefUtil.load_json(DATA_DIR + "bosses.json")
+	bosses_cfg = bc if bc is Dictionary else {}
 	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
 	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
 	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))
@@ -127,8 +130,22 @@ func xp_for_level(level: int) -> int:
 	return int(floor(combat.xp_curve_base * pow(float(level - 1), combat.xp_curve_exponent)))
 
 ## Cross-reference validation. Returns a list of human-readable problems (empty = ok).
+## Protection zones that are not tiles: the safe area around each boss lever (bosses.json).
+func extra_pz(map_id: String, p: Vector2i) -> bool:
+	for b in bosses_cfg.get("bosses", []):
+		var r = b.get("safe", [])
+		if str(b.get("lever_map", "")) == map_id and r.size() == 4 and p.x >= int(r[0]) and p.y >= int(r[1]) and p.x <= int(r[2]) and p.y <= int(r[3]):
+			return true
+	return false
+
 func validate() -> Array[String]:
 	var errs: Array[String] = []
+	for b in bosses_cfg.get("bosses", []):
+		var bid := str(b.get("id", ""))
+		if not monsters.has(bid) or not monsters[bid].is_boss: errs.append("bosses.json: %s is not a boss monster" % bid)
+		for k in ["room_map", "lever_map"]:
+			if not maps.has(str(b.get(k, ""))): errs.append("bosses.json %s: unknown %s" % [bid, k])
+		if b.get("slots", []).size() != 5: errs.append("bosses.json %s: needs 5 slots" % bid)
 	for v in vocations.values():
 		for s in v.spells:
 			if not spells.has(s): errs.append("vocation %s: unknown spell %s" % [v.id, s])

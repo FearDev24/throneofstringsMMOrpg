@@ -53,5 +53,6 @@
   "D-051": null,
   "D-052": null,
   "D-053": {"title": "Virar sem andar", "text": "Segure Shift e aperte uma direção (no celular, use o botão TURN) para virar sem sair do lugar e mirar ondas e raios. Uma setinha dourada mostra para onde você está virado."},
-  "D-054": {"title": "O jogo agora se chama Strings", "text": "O mundo do jogo é uma das cordas do Deus das Cordas, e o nome passou a contar isso: Throne of Strings agora é Strings."}
+  "D-054": {"title": "O jogo agora se chama Strings", "text": "O mundo do jogo é uma das cordas do Deus das Cordas, e o nome passou a contar isso: Throne of Strings agora é Strings."},
+  "D-055": {"title": "Alavancas de chefe e Bosstiary", "text": "Agora os chefes só são enfrentados pela alavanca: até 5 jogadores sobem nas placas, quem está na placa 1 puxa e todos entram juntos. Cada jogador espera 20 horas para enfrentar o mesmo chefe de novo. O novo Bosstiary mostra os chefes que você conhece e já matou, e cada vitória aumenta a chance de drop daquele chefe."}
 }

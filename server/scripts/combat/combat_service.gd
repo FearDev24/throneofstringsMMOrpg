@@ -289,6 +289,7 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		gs.hunt.party_record(p, "kill", 1, m.def.name)
 		gs.quests.on_kill(p, m.def.id)
 		gs.bestiary.on_kill(p, m.def)
+	gs.bosses.on_kill(m)                       # Bosstiary (before the corpse: the loot bonus counts this kill)
 	gs.loot.create_corpse(m)
 	gs.spawns.on_monster_died(m)
 	gs.world.remove_creature(m)

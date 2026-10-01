@@ -15,7 +15,7 @@ const MAX_SIZE := 256
 const UNDO_LIMIT := 200
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 const AREA_TYPES := ["town", "hunt", "cave", "dungeon", "boss"]
-const OBJECT_TYPES := ["training_dummy", "training_statue", "depot"]
+const OBJECT_TYPES := ["training_dummy", "training_statue", "depot", "boss_lever"]
 const ROOF_STYLES := ["red", "slate", "thatch"]
 ## Placed things, in "top-most first" order for picking.
 const KINDS := ["npcs", "objects", "teleports", "spawns", "decor", "roofs"]

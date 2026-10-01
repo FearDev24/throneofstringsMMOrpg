@@ -40,6 +40,8 @@ var next_attack_at := 0
 var battle_lock_until := 0
 var bestiary := {}                  # monster id -> kills (BestiaryService)
 var charm_points := 0
+var bosstiary := {}                 # boss id -> {seen, kills} (BossService)
+var boss_cooldowns := {}            # boss id -> unix time when its lever may be pulled again
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
 var charm_ready := {}               # charm id -> ms when it may proc again (runtime)
@@ -126,6 +128,7 @@ func to_record() -> Dictionary:
 		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
 		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
+		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -160,6 +163,16 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		for k in bst:
 			p.bestiary[str(k)] = int(bst[k])
 	p.charm_points = int(r.get("charm_points", 0))
+	# Bosstiary and boss lever cooldowns (absent in older saves)
+	var bt = r.get("bosstiary", {})
+	if bt is Dictionary:
+		for k in bt:
+			if bt[k] is Dictionary:
+				p.bosstiary[str(k)] = {"seen": bool(bt[k].get("seen", false)), "kills": int(bt[k].get("kills", 0))}
+	var bcd = r.get("boss_cooldowns", {})
+	if bcd is Dictionary:
+		for k in bcd:
+			p.boss_cooldowns[str(k)] = int(bcd[k])
 	# charms (D-045): absent in older saves; unknown ids are ignored by CharmService
 	var cu = r.get("charms_unlocked", [])
 	if cu is Array:

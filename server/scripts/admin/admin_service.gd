@@ -124,6 +124,9 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			return "All players saved."
 		"pos":
 			return "%s %d %d" % [p.map_id, p.pos.x, p.pos.y]
+		"bosscd":
+			p.boss_cooldowns.clear()
+			return "Boss lever cooldowns cleared."
 		"full":
 			p.hp = p.max_hp; p.mana = p.max_mana; p.cooldowns.clear()
 			p.dirty_self = true; gs.world.mark_dirty(p)

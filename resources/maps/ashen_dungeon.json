@@ -9,7 +9,15 @@
     5
   ],
   "npcs": [],
-  "objects": [],
+  "objects": [
+    {
+      "type": "boss_lever",
+      "pos": [
+        58,
+        38
+      ]
+    }
+  ],
   "teleports": [
     {
       "pos": [
@@ -20,17 +28,6 @@
       "to_pos": [
         80,
         52
-      ]
-    },
-    {
-      "pos": [
-        58,
-        38
-      ],
-      "to_map": "orc_lair",
-      "to_pos": [
-        5,
-        10
       ]
     }
   ],
@@ -83,10 +80,10 @@
       "id": "ad_orcs_c",
       "monster": "orc",
       "center": [
-        54,
-        34
+        55,
+        31
       ],
-      "radius": 3,
+      "radius": 2,
       "count": 3,
       "respawn_seconds": 60
     },
@@ -163,7 +160,7 @@
     "DDddddddddddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
     "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
     "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
-    "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDdddddddd>dddDD",
+    "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
     "DDddddddddddddddddDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDddddddddddddDD",

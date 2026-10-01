@@ -500,3 +500,12 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - the repository name.
 - **Data:** the user data folder follows the project name, so it was copied from
   `app_userdata/Throne of Strings` to `app_userdata/Strings`. The old folder is kept as a backup.
+
+## D-055 — Boss levers, boss rooms and the Bosstiary
+- **Levers:** bosses are reached only through a lever with 5 plates. The player on plate 1 pulls,
+  everyone on the plates enters together, the room is reset and the boss spawns.
+- **Rules:** 20 h per-player cooldown, one group at a time, 30-minute rooms.
+- **Frostfen bosses:** they moved from the open map into rooms of their own.
+- **Bosstiary:** bosses met and killed, with a per-boss loot bonus (+5/10/20/30% at 1/3/10/25
+  kills) and the cooldowns.
+- See docs/BOSSES.md.
