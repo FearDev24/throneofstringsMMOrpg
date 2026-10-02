@@ -244,3 +244,15 @@ func test_furious_creatures_appear_and_calm_down() -> void:
 	for c in fur:
 		assert_false(c.def.is_boss or c.def.bestiary_class == "harmless", "only common fighting creatures")
 	assert_true(p != null)
+
+func test_soul_threads_reach_the_client_after_kills() -> void:
+	cfg["threads"]["per_kill"]["easy"] = [1.0, 1]
+	var p := tw.spawn_player("Counter", "warrior", "greenwood", Vector2i(-1, -1), 30)
+	p.forge = {"threads": 0}
+	for i in 3:
+		var m := tw.spawn_monster("wolf", "greenwood", p.pos + Vector2i(1, 0))
+		tw.gs.combat.damage_monster(p, m, m.hp + 999)
+	assert_eq(int(p.forge["threads"]), 3)
+	assert_true(p.dirty_self, "the character state is sent again")
+	assert_eq(int(p.self_state(tw.gs.data, tw.gs.now_ms)["threads"]), 3, "the client gets the new count")
+	assert_eq(int(p.self_state(tw.gs.data, tw.gs.now_ms)["thread_cap"]), 100)

@@ -27,7 +27,11 @@ func refresh() -> void:
 	var knot := str(cfg.get("items", {}).get("knot", "thread_knot"))
 	var heart := str(cfg.get("items", {}).get("heart", "loom_heart"))
 	var gold := int(state().me.get("gold", 0))
-	row([UiKit.label("Soul threads %d / %d" % [int(fs.get("threads", 0)), int(fs.get("cap", 100))], 8, ItemSlot.C_TIER),
+	# the purse of soul threads comes with the character state, so kills update it at once
+	var me: Dictionary = state().me
+	var threads := int(me.get("threads", fs.get("threads", 0)))
+	var tcap := int(me.get("thread_cap", fs.get("cap", 100)))
+	row([UiKit.label("Soul threads %d / %d" % [threads, tcap], 8, ItemSlot.C_TIER),
 		UiKit.icon(AssetRegistry.texture("items", knot), 12), UiKit.label(str(state().item_count(knot)), 7),
 		UiKit.icon(AssetRegistry.texture("items", heart), 12), UiKit.label(str(state().item_count(heart)), 7),
 		UiKit.label("%s gold" % UiKit.fmt_num(gold), 7, UiKit.C_ACCENT)])
@@ -163,7 +167,7 @@ func _convert(cfg: Dictionary) -> void:
 	text("Hunting creatures gives soul threads (stronger creatures give more). They are kept up to your cap.", 7, UiKit.C_MUTED)
 	var r1: Array = c.get("threads_to_knots", [60, 3])
 	var r2: Array = c.get("knots_to_heart", [50, 1])
-	var cap := int(fs.get("cap", 100))
+	var cap := int(state().me.get("thread_cap", fs.get("cap", 100)))
 	var cap_cost := cap - int(c.get("raise_cap_base", 75))
 	for e in [["%d threads > %d thread knots" % [int(r1[0]), int(r1[1])], "knots"],
 			["%d thread knots > %d loom heart" % [int(r2[0]), int(r2[1])], "heart"],

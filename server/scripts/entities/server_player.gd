@@ -125,6 +125,8 @@ func self_state(data: GameData, now_ms: int) -> Dictionary:
 		"stamina": int(stamina_minutes), "gold": gold, "fight_mode": fight_mode,
 		"battle": is_battle_locked(now_ms), "party_id": party_id,
 		"offline_min": int(offline_training.get("minutes_available", 0)),
+		"threads": int(forge.get("threads", 0)),     # soul threads, always current (kills add them)
+		"thread_cap": int(forge.get("cap", int(data.forge_cfg.get("threads", {}).get("start_cap", 100)))),
 		"map": map_id, "x": pos.x, "y": pos.y, "admin": is_admin, "gm": gm.duplicate(), "look": [look_dir.x, look_dir.y],   # a copy: the partial-update diff must see toggles
 	}
 

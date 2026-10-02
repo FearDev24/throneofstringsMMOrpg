@@ -116,6 +116,7 @@ func on_kill(p: ServerPlayer, m: ServerMonster) -> void:
 		var got := mini(gs.rng.randi_range(int(tr[0]), int(tr[1])), thread_cap(p) - int(p.forge.get("threads", 0)))
 		if got > 0:
 			p.forge["threads"] = int(p.forge.get("threads", 0)) + got
+			p.dirty_self = true
 			gs.notice(p, "The furious %s left %d soul threads." % [m.def.name, got], "info")
 		return
 	var r: Array = cfg.get("threads", {}).get("per_kill", {}).get(m.def.bestiary_class, [])
@@ -125,6 +126,7 @@ func on_kill(p: ServerPlayer, m: ServerMonster) -> void:
 	var got := mini(int(r[1]), thread_cap(p) - have)
 	if got > 0:
 		p.forge["threads"] = have + got
+		p.dirty_self = true
 
 # ---- fusion -------------------------------------------------------------------------------
 func fuse(p: ServerPlayer, a: int, b: int, heart_success: bool, heart_protect: bool) -> void:
@@ -248,6 +250,7 @@ func convert(p: ServerPlayer, kind: String) -> void:
 		_:
 			gs.anticheat(p, "forge convert kind"); return
 	p.dirty_inv = true
+	p.dirty_self = true
 	send_state(p, {"kind": "convert", "ok": true, "what": kind})
 
 # ---- payment ------------------------------------------------------------------------------

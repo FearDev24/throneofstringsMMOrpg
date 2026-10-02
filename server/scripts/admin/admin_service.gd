@@ -181,7 +181,7 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			return "%s is furious." % fm.name
 		"threads":
 			p.forge["threads"] = clampi(_i(a, 0, 100), 0, gs.forge.thread_cap(p))
-			gs.forge.send_state(p)
+			p.dirty_self = true
 			return "Soul threads: %d" % int(p.forge["threads"])
 		"gold":
 			p.gold += clampi(_i(a, 0, 1000), 0, 10000000)

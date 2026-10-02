@@ -462,6 +462,7 @@ class CharacterWindow extends GameWindow:
 		var me_e: Dictionary = state().entities.get(state().player_id, {})
 		if str(me_e.get("ttl", "")) != "":
 			text("Hunter rank: %s" % me_e["ttl"], 8, Color(0.55, 0.85, 0.45))
+		text("Soul threads %d / %d  (Weaver's Anvil)" % [int(m.get("threads", 0)), int(m.get("thread_cap", 100))], 7, ItemSlot.C_TIER)
 		var st := int(m.get("stamina", 0))
 		text("Stamina %d:%02d   Gold %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)
 		row([UiKit.button("Equipment & backpack", func(): gc.hud.open_inventory(), 120, 15)])
