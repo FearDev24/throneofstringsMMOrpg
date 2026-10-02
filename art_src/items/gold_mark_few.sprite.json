@@ -1,0 +1,35 @@
+{
+  "id": "gold_mark_few",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Gold Mark, a small pile (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_peach",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "H": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......LLZ.......",
+      "....LWYYYZZ.....",
+      "....ZYYYYYZ.....",
+      "....ZZYYYZZ.....",
+      "..LLLLZZZLLZ....",
+      "..ZWYYYLLWYYZZ..",
+      "..ZYYYYZYYYYYZ..",
+      "..ZZZZZHZZYYZZ..",
+      "..HHHHHHHHZZHH..",
+      "..........HH....",
+      "................",
+      "................"
+    ]
+  ]
+}

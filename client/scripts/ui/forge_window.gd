@@ -3,14 +3,19 @@ extends GameWindow
 ## Weaver's Anvil (docs/FORGE.md, D-056): fusion, transfer and conversion of item tiers.
 ## Lists only what can be done with the backpack right now; the server checks it all again
 ## and decides the result (the chance roll included).
+## Layout: items at 2x (hover for their card), one framed row per choice: the item(s), a
+## column with the name (rarity colour), the tier step and the cost, and the action button
+## aligned on the right.
 
 var tab := "fusion"
 var src_index := -1                  # transfer: the chosen source item (backpack index)
 var heart_success := false
 var heart_protect := false
 
+const C_PANEL := Color(0.1, 0.08, 0.12, 0.85)
+
 func _init(p_gc: Node) -> void:
-	super(p_gc, "Weaver's Anvil", Vector2(250, 270) if UiKit.text_boost == 0 else Vector2(340, 380), "forge")
+	super(p_gc, "Weaver's Anvil", Vector2(330, 340) if UiKit.text_boost == 0 else Vector2(430, 460), "forge")
 	refresh()
 
 func on_state_changed(w: String) -> void:
@@ -26,28 +31,44 @@ func refresh() -> void:
 	var cfg := _cfg()
 	var knot := str(cfg.get("items", {}).get("knot", "thread_knot"))
 	var heart := str(cfg.get("items", {}).get("heart", "loom_heart"))
-	var gold := int(state().me.get("gold", 0))
 	# the purse of soul threads comes with the character state, so kills update it at once
 	var me: Dictionary = state().me
 	var threads := int(me.get("threads", fs.get("threads", 0)))
 	var tcap := int(me.get("thread_cap", fs.get("cap", 100)))
-	row([UiKit.label("Soul threads %d / %d" % [threads, tcap], 8, ItemSlot.C_TIER),
-		UiKit.icon(AssetRegistry.texture("items", knot), 12), UiKit.label(str(state().item_count(knot)), 7),
-		UiKit.icon(AssetRegistry.texture("items", heart), 12), UiKit.label(str(state().item_count(heart)), 7),
-		UiKit.label("%s gold" % UiKit.fmt_num(gold), 7, UiKit.C_ACCENT)])
+	# what the player has to spend, as a strip of counters
+	row([_counter("", "Soul threads", "%d / %d" % [threads, tcap], ItemSlot.C_TIER),
+		_counter(knot, "Knots", str(state().item_count(knot)), UiKit.C_TEXT),
+		_counter(heart, "Hearts", str(state().item_count(heart)), UiKit.C_TEXT),
+		_counter("gold_mark", "Gold", UiKit.fmt_num(int(me.get("gold", 0))), UiKit.C_ACCENT)])
 	var res: Dictionary = fs.get("result", {})
 	if not res.is_empty():
 		_result_line(res)
 	var tabs: Array = []
 	for t in [["fusion", "Fusion"], ["transfer", "Transfer"], ["convert", "Threads"]]:
 		var id: String = t[0]
-		var b := UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; refresh(), 64, 15)
+		var b := UiKit.button(t[1], func(): tab = id; refresh(), 0, 17)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if tab == id:
+			b.add_theme_color_override("font_color", UiKit.C_ACCENT)
+			b.text = "> " + t[1] + " <"
 		tabs.append(b)
 	row(tabs)
 	match tab:
 		"fusion": _fusion(cfg)
 		"transfer": _transfer(cfg)
 		"convert": _convert(cfg)
+
+## A counter: optional item icon, a small caption and the value under it.
+func _counter(icon_id: String, caption: String, value: String, col: Color) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 2)
+	if icon_id != "":
+		h.add_child(UiKit.icon(AssetRegistry.texture("items", icon_id), 16))
+	var v := UiKit.vbox([UiKit.label(caption, 6, UiKit.C_MUTED), UiKit.label(value, 8, col)])
+	v.add_theme_constant_override("separation", -2)
+	h.add_child(v)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return h
 
 func _result_line(res: Dictionary) -> void:
 	var nm := GameWindow.item_name(str(res.get("item", "")))
@@ -62,30 +83,57 @@ func _result_line(res: Dictionary) -> void:
 		"transfer":
 			text("Transfer done: %s is now tier %d." % [nm, int(res.get("tier", 0))], 8, UiKit.C_GOOD)
 
-func _slot(st: Dictionary, i: int) -> ItemSlot:
-	var s := ItemSlot.new(st, "forge", i)
-	s.custom_minimum_size = Vector2(22, 22)
-	return s
+## One framed choice: [items] [name / tier step / cost] [button].
+func _card(slots: Array, lines: Array, button: Control) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiKit.box(C_PANEL, UiKit.C_BORDER, 1, 3, 3))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 5)
+	for s in slots:
+		h.add_child(s)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for l in lines:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 110
+		v.add_child(l)
+	h.add_child(v)
+	if button:
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(button)
+	panel.add_child(h)
+	body.add_child(panel)
+
+func _name_label(d: Defs.ItemDefinition) -> Label:
+	var col: Color = ItemSlot.RARITY_COL[maxi(0, ItemSlot.RARITY.find(d.rarity))] if d.rarity != "common" else UiKit.C_TEXT
+	return UiKit.label(d.name, 8, col)
+
+func _tier_label(from: int, to: int) -> Label:
+	return UiKit.label("Tier %d  >  Tier %d" % [from, to], 8, ItemSlot.C_TIER)
 
 # ---- fusion: every pair of equal items (same tier) that can still go up ------------------
 func _fusion(cfg: Dictionary) -> void:
 	var f: Dictionary = cfg.get("fusion", {})
-	text("Two copies of the same item at the same tier: the first goes one tier up (%d%%). If it fails, the second loses a tier (at tier 0 it is destroyed)." % int(f.get("success", 50)), 7, UiKit.C_MUTED)
+	text("Two equal items at the same tier: the first goes one tier up (%d%%). On a failure the second loses a tier (at tier 0 it is destroyed)." % int(f.get("success", 50)), 7, UiKit.C_MUTED)
 	# loom hearts to spend: toggles ("[x]" lit when on)
 	var hearts := state().item_count(str(cfg.get("items", {}).get("heart", "loom_heart")))
+	var toggles: Array = []
 	for opt in [["success", "+%d%% success" % int(f.get("heart_success_bonus", 15))],
-			["protect", "%d%% to keep the second item" % int(f.get("heart_protect_chance", 50))]]:
+			["protect", "%d%% keep 2nd item" % int(f.get("heart_protect_chance", 50))]]:
 		var which: String = opt[0]
 		var on := heart_success if which == "success" else heart_protect
-		var b := UiKit.button(("[x] " if on else "[  ] ") + "Loom heart: " + opt[1], func():
+		var b := UiKit.button(("[x] " if on else "[  ] ") + "Heart: " + opt[1], func():
 			if which == "success": heart_success = not heart_success
 			else: heart_protect = not heart_protect
-			refresh(), 200, 15)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			refresh(), 0, 16)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = not on and hearts < int(heart_success) + int(heart_protect) + 1
 		if on:
 			b.add_theme_color_override("font_color", ItemSlot.C_TIER)
-		body.add_child(b)
+		toggles.append(b)
+	row(toggles)
 	var items: Array = state().inv.get("items", [])
 	var seen := {}
 	var any := false
@@ -94,7 +142,7 @@ func _fusion(cfg: Dictionary) -> void:
 		var d := GameData.get_instance().item(str(st["id"]))
 		var t := int(st.get("tier", 0))
 		var key := "%s/%d" % [st["id"], t]
-		if seen.has(key) or t >= ForgeRules.max_tier(d, cfg):
+		if d == null or seen.has(key) or t >= ForgeRules.max_tier(d, cfg):
 			continue
 		var j := -1
 		for k in range(i + 1, items.size()):
@@ -108,11 +156,10 @@ func _fusion(cfg: Dictionary) -> void:
 		var chance := int(f.get("success", 50)) + (int(f.get("heart_success_bonus", 15)) if heart_success else 0)
 		var a := i
 		var b := j
-		var info := UiKit.vbox([UiKit.label("%s  T%d > T%d" % [d.name, t, t + 1], 8),
-			UiKit.label("%d threads  ·  %s gold" % [int(f.get("threads", 100)), UiKit.fmt_num(ForgeRules.fusion_gold(d, t, cfg))], 7, UiKit.C_MUTED)])
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row([_slot(st, i), _slot(items[j], j), info,
-			UiKit.button("Fuse %d%%" % chance, func(): send({"t": Proto.C_FORGE_FUSE, "a": a, "b": b, "hs": heart_success, "hp": heart_protect}), 52, 16)])
+		var btn := UiKit.button("Fuse\n%d%%" % chance, func(): send({"t": Proto.C_FORGE_FUSE, "a": a, "b": b, "hs": heart_success, "hp": heart_protect}), 46, 30)
+		_card([ItemSlot.big(st, "forge", i), ItemSlot.big(items[j], "forge", j)],
+			[_name_label(d), _tier_label(t, t + 1),
+			UiKit.label("%d threads  ·  %s gold" % [int(f.get("threads", 100)), UiKit.fmt_num(ForgeRules.fusion_gold(d, t, cfg))], 7, UiKit.C_MUTED)], btn)
 	if not any:
 		text("You carry no pair of equal items that can go up a tier. Weapons, helmets, armors, legs and boots can hold a tier; the rarer the item, the higher it can go.", 7, UiKit.C_MUTED)
 
@@ -123,6 +170,7 @@ func _transfer(cfg: Dictionary) -> void:
 	var gd := GameData.get_instance()
 	if src_index >= items.size() or (src_index >= 0 and int(items[src_index].get("tier", 0)) < 2):
 		src_index = -1
+	text("1. Item that gives its tier", 8, UiKit.C_ACCENT)
 	var any := false
 	for i in items.size():
 		if int(items[i].get("tier", 0)) < 2:
@@ -130,9 +178,10 @@ func _transfer(cfg: Dictionary) -> void:
 		any = true
 		var idx := i
 		var d := gd.item(str(items[i]["id"]))
-		var info := UiKit.label("%s  T%d" % [d.name, int(items[i]["tier"])], 8, ItemSlot.C_TIER if idx == src_index else UiKit.C_TEXT)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row([_slot(items[i], i), info, UiKit.button("Chosen" if idx == src_index else "Choose", func(): src_index = idx; refresh(), 48, 15)])
+		var btn := UiKit.button("Chosen" if idx == src_index else "Choose", func(): src_index = idx; refresh(), 50, 18)
+		if idx == src_index:
+			btn.add_theme_color_override("font_color", ItemSlot.C_TIER)
+		_card([ItemSlot.big(items[i], "forge", i)], [_name_label(d), UiKit.label("Tier %d" % int(items[i]["tier"]), 8, ItemSlot.C_TIER)], btn)
 	if not any:
 		text("You carry no item of tier 2 or higher.", 7, UiKit.C_MUTED)
 		return
@@ -140,23 +189,23 @@ func _transfer(cfg: Dictionary) -> void:
 		return
 	var sd := gd.item(str(items[src_index]["id"]))
 	var new_tier := int(items[src_index]["tier"]) - 1
-	text("Gives tier %d to:" % new_tier, 8, UiKit.C_ACCENT)
+	text("2. Item that receives it (tier %d)" % new_tier, 8, UiKit.C_ACCENT)
 	var targets := 0
 	for j in items.size():
 		var dd := gd.item(str(items[j]["id"]))
-		if j == src_index or int(items[j].get("tier", 0)) != 0 or ForgeRules.effect_for(dd, cfg) == "":
+		if dd == null or j == src_index or int(items[j].get("tier", 0)) != 0 or ForgeRules.effect_for(dd, cfg) == "":
 			continue
 		if dd.equip_slot() != sd.equip_slot() or ForgeRules.item_class(dd, cfg) != ForgeRules.item_class(sd, cfg):
 			continue
 		targets += 1
 		var dst := j
 		var nt := mini(new_tier, ForgeRules.max_tier(dd, cfg))
-		var info2 := UiKit.vbox([UiKit.label(dd.name, 8),
-			UiKit.label("%d threads  ·  %d heart%s  ·  %s gold" % [int(cfg.get("transfer", {}).get("threads", 100)), ForgeRules.transfer_hearts(dd, cfg),
-				"" if ForgeRules.transfer_hearts(dd, cfg) == 1 else "s", UiKit.fmt_num(ForgeRules.transfer_gold(dd, nt, cfg))], 7, UiKit.C_MUTED)])
-		info2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var hearts := ForgeRules.transfer_hearts(dd, cfg)
 		var src := src_index
-		row([_slot(items[j], j), info2, UiKit.button("Transfer", func(): send({"t": Proto.C_FORGE_TRANSFER, "src": src, "dst": dst}), 52, 16)])
+		_card([ItemSlot.big(items[j], "forge", j)], [_name_label(dd), _tier_label(0, nt),
+			UiKit.label("%d threads  ·  %d heart%s  ·  %s gold" % [int(cfg.get("transfer", {}).get("threads", 100)), hearts,
+				"" if hearts == 1 else "s", UiKit.fmt_num(ForgeRules.transfer_gold(dd, nt, cfg))], 7, UiKit.C_MUTED)],
+			UiKit.button("Transfer", func(): send({"t": Proto.C_FORGE_TRANSFER, "src": src, "dst": dst}), 56, 18))
 	if targets == 0:
 		text("No tier-0 item of the same kind and class in your backpack.", 7, UiKit.C_MUTED)
 
@@ -164,16 +213,21 @@ func _transfer(cfg: Dictionary) -> void:
 func _convert(cfg: Dictionary) -> void:
 	var c: Dictionary = cfg.get("convert", {})
 	var fs: Dictionary = state().forge
-	text("Hunting creatures gives soul threads (stronger creatures give more). They are kept up to your cap.", 7, UiKit.C_MUTED)
+	text("Hunting creatures gives soul threads (stronger creatures give more, furious ones a lot). They are kept up to your cap.", 7, UiKit.C_MUTED)
+	var knot := str(cfg.get("items", {}).get("knot", "thread_knot"))
+	var heart := str(cfg.get("items", {}).get("heart", "loom_heart"))
 	var r1: Array = c.get("threads_to_knots", [60, 3])
 	var r2: Array = c.get("knots_to_heart", [50, 1])
 	var cap := int(state().me.get("thread_cap", fs.get("cap", 100)))
 	var cap_cost := cap - int(c.get("raise_cap_base", 75))
-	for e in [["%d threads > %d thread knots" % [int(r1[0]), int(r1[1])], "knots"],
-			["%d thread knots > %d loom heart" % [int(r2[0]), int(r2[1])], "heart"],
-			["%d threads > thread cap %d" % [cap_cost, cap + 1] if cap < int(fs.get("max_cap", 225)) else "Thread cap at its highest", "cap"]]:
-		var kind: String = e[1]
-		var l := UiKit.label(e[0], 8)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row([l, UiKit.button("Make", func(): send({"t": Proto.C_FORGE_CONVERT, "kind": kind}), 44, 15)])
-	text("Thread knots and loom hearts are items: they can be traded with other players.", 7, UiKit.C_MUTED)
+	_card([ItemSlot.big({"id": knot, "count": int(r1[1])}, "forge")],
+		[UiKit.label("Thread Knots", 8), UiKit.label("%d soul threads  >  %d knots" % [int(r1[0]), int(r1[1])], 7, UiKit.C_MUTED)],
+		UiKit.button("Make", func(): send({"t": Proto.C_FORGE_CONVERT, "kind": "knots"}), 44, 18))
+	_card([ItemSlot.big({"id": heart, "count": int(r2[1])}, "forge")],
+		[_name_label(GameData.get_instance().item(heart)), UiKit.label("%d thread knots  >  %d loom heart" % [int(r2[0]), int(r2[1])], 7, UiKit.C_MUTED)],
+		UiKit.button("Make", func(): send({"t": Proto.C_FORGE_CONVERT, "kind": "heart"}), 44, 18))
+	var top := cap >= int(fs.get("max_cap", 225))
+	_card([], [UiKit.label("Thread cap", 8, ItemSlot.C_TIER),
+		UiKit.label("Cap at its highest (%d)" % cap if top else "%d soul threads  >  cap %d" % [cap_cost, cap + 1], 7, UiKit.C_MUTED)],
+		null if top else UiKit.button("Raise", func(): send({"t": Proto.C_FORGE_CONVERT, "kind": "cap"}), 44, 18))
+	text("Thread knots and loom hearts are items: they can be traded on the market.", 7, UiKit.C_MUTED)

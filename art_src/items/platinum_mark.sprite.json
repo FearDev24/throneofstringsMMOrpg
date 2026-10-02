@@ -1,0 +1,36 @@
+{
+  "id": "platinum_mark",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Platinum Mark, one coin (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_white",
+    "Y": "db_ice",
+    "Z": "db_steel",
+    "H": "db_slate",
+    "G": "db_steel"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....LLLLZZ.....",
+      "...LLWGGGGYZZ...",
+      "...ZYGYYYYGYZ...",
+      "..ZYGGYYYYGGYZ..",
+      "..HZYGYYYYGYZH..",
+      "..HZZYGGGGYZZH..",
+      "...HHZZZZZZHH...",
+      "...HHHHHHHHHH...",
+      ".....HHHHHH.....",
+      "................",
+      "................"
+    ]
+  ]
+}

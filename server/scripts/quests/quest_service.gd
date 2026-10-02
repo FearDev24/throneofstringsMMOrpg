@@ -128,7 +128,7 @@ func turn_in(p: ServerPlayer, npc_id: int, qid: String) -> void:
 			gs.inventory.remove_item(p, str(o["item"]), int(o.get("count", 1)))
 	for it in q.rewards.get("items", []):
 		gs.inventory.add_item(p, str(it["id"]), int(it.get("count", 1)))
-	p.gold += int(q.rewards.get("gold", 0))
+	gs.inventory.give_money(p, int(q.rewards.get("gold", 0)))
 	# The state flips before any reward can be granted again: a second turn-in finds "done".
 	p.quests[qid] = {"state": "done", "progress": {}, "done_at": gs.unix_time(), "times": int(p.quests.get(qid, {}).get("times", 0)) + 1}
 	gs.experience.gain_xp(p, int(q.rewards.get("xp", 0)))

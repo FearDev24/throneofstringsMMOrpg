@@ -137,12 +137,13 @@ func new_character_record(name: String, account: String, voc_id: String) -> Dict
 		if equipment.get("ammo", {}).get("id", "") == iid2:
 			continue
 		inv.append({"id": iid2, "count": cnt})
+	inv.append_array(Coins.stacks(Coins.split(data.character.start_gold)))     # starting money, as coins (D-060)
 	var start_map: Defs.MapDefinition = data.maps[data.character.start_map]
 	var now_u := gs.unix_time()
 	return {
 		"name": name, "account": account, "vocation": voc_id, "level": 1, "xp": 0,
 		"hp": voc.base_hp, "mana": voc.base_mana, "skills": skills, "inventory": inv, "equipment": equipment,
-		"gold": data.character.start_gold, "storage": [], "quests": {},
+		"storage": [], "quests": {},
 		"map": start_map.id, "x": start_map.spawn_point.x, "y": start_map.spawn_point.y,
 		"stamina_minutes": float(data.stamina.max_stamina_minutes),
 		"offline_training": {"skill": "", "started_at": 0, "minutes_available": float(data.training.offline_max_minutes), "counter_updated_at": now_u},

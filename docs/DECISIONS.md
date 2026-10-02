@@ -550,3 +550,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Reward:** killing it gives 5-12 soul threads to everyone who hurt it, and its corpse holds
   thread knots (sometimes a loom heart).
 - See docs/FORGE.md.
+
+## D-060 — Money is coins in the backpack
+- **What:** gold is no longer a number on the character. It is coins in the backpack: Gold Mark,
+  Platinum Mark (100 gold) and Crystal Mark (100 platinum).
+- **Slots:** stacks of up to 100 coins, each taking a slot. The icons show one coin, a small pile
+  or a big pile.
+- **Banker:** Banker Odile changes the coins.
+- **Paying and receiving:** paying gives change; creatures drop Gold Marks; market money is
+  delivered to the depot.
+- **Old saves:** the old gold becomes coins at login.
+- See docs/MONEY.md.

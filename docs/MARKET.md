@@ -10,10 +10,12 @@ Saved in `<data>/market/market.json` after every change.
   and a search over every tradeable item. **Open** an item to see its offers and statistics
   (trades of the last 30 days: amount, average, lowest, highest).
 - **Sell offer:** the items leave your depot when the offer is made.
-- **Buy offer:** the gold for the whole offer leaves your purse when the offer is made.
+- **Buy offer:** the money for the whole offer is paid with the coins in your backpack when the
+  offer is made (docs/MONEY.md).
 - **Accepting** an offer: choose an amount (any part of it) or **All**. The trade happens at the
   offer's price. Bought items arrive in your depot (deliveries ignore the depot's slot limit);
-  gold goes to your purse.
+  the money of a sale arrives as coins in the seller's depot (or the backpack, when the seller
+  accepts a buy offer).
 - **Fee:** 2% of the offer's total, at least 20 and at most 1,000,000 gold, paid when the offer is
   made. It is never returned.
 - **Cancel** (My offers): what is left comes back (items to the depot, gold to the purse).

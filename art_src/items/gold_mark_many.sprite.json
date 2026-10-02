@@ -1,0 +1,35 @@
+{
+  "id": "gold_mark_many",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Gold Mark, a big pile (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_peach",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "H": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".....LWLLZZ.....",
+      "....LZYYYYZZ....",
+      "..LWYZZYYZZYZZ..",
+      "..ZYYHHZZHHYYZ..",
+      "..HZZZLHHZZZZH..",
+      ".LWLZZWYYYWLLZZ.",
+      "ZYYYYZYYYZYYYYYZ",
+      "HZZYYLZZZLLYYZZH",
+      ".HHLWYYZWYYZZHH.",
+      "...ZYYYZYYYYYZ..",
+      "...ZZZZHZZZZZH..",
+      "...HHHHHHHHHH...",
+      "................"
+    ]
+  ]
+}

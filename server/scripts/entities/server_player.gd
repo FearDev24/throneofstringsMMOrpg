@@ -11,7 +11,17 @@ var xp := 0
 var skills := {}                    # skill id -> {"level": int, "tries": float}
 var inventory: Array = []           # [{id, count, charges?, tier?}]
 var equipment := {}                 # slot -> {id, count, charges?}
-var gold := 0
+## Money is coins in the backpack (D-060): this reads their value. Setting it replaces the
+## coins with the fewest coins worth the value (tests, GM); in play use InventoryService
+## pay / add_money, which respect the backpack's room.
+var gold: int:
+	get:
+		return Coins.total(inventory)
+	set(v):
+		Coins.set_total(inventory, maxi(0, v))
+		dirty_inv = true
+		dirty_self = true
+var legacy_gold := 0                # gold of a save from before coins; turned into coins at login
 var storage: Array = []
 var quests := {}                    # quest id -> {"state": "active"|"done", "progress": {}}
 var stamina_minutes := 2520.0
@@ -135,7 +145,7 @@ func to_record() -> Dictionary:
 		"name": name, "account": account, "vocation": vocation_id, "level": level, "xp": xp,
 		"hp": hp, "mana": mana, "skills": skills.duplicate(true),
 		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
-		"gold": gold, "storage": storage.duplicate(true), "quests": quests.duplicate(true),
+		"storage": storage.duplicate(true), "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
 		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
@@ -164,7 +174,7 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		for slot in eq:
 			if eq[slot] is Dictionary:
 				p.equipment[str(slot)] = _int_stack(eq[slot])
-	p.gold = int(r.get("gold", 0))
+	p.legacy_gold = maxi(0, int(r.get("gold", 0)))     # older saves kept gold on the character
 	p.storage = _int_stacks(r.get("storage", []))
 	p.quests = r.get("quests", {}) if r.get("quests") is Dictionary else {}
 	p.bestiary = {}

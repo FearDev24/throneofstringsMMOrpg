@@ -47,8 +47,10 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	if m.def.is_boss:
 		mult *= gs.bosses.loot_mult(top, m.def.id)   # Bosstiary stage of the corpse's owner
 	var r := roll(m.def.loot_table, mult)
-	c.gold = int(round(int(r["gold"]) * float(bonus["gold_mult"])))
-	c.items = r["items"]
+	# gold drops as Gold Marks (coins are items, D-060): stacks of 100 at the top of the corpse
+	var coins := int(round(int(r["gold"]) * float(bonus["gold_mult"])))
+	c.gold = 0
+	c.items = Coins.stacks({Coins.GOLD: coins}) + r["items"]
 	gs.forge.fury_loot(m, c.items)             # furious creature: thread knots
 	gs.tutorial.add_practice_loot(m, c.items)
 	if top:
@@ -70,9 +72,12 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 
 func describe(gold: int, items: Array) -> String:
 	var parts: PackedStringArray = []
+	gold += Coins.total(items)                # coins in a corpse read as "N gold"
 	if gold > 0:
 		parts.append("%d gold" % gold)
 	for it in items:
+		if Coins.is_coin(str(it["id"])):
+			continue
 		var d := gs.data.item(str(it["id"]))
 		var nm := d.name if d else str(it["id"])
 		parts.append(("%d %s" % [int(it["count"]), nm]) if int(it["count"]) > 1 else nm)
@@ -116,36 +121,42 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 	if index >= c.items.size() or index < -2:
 		gs.anticheat(p, "corpse take invalid index %d" % index)
 		return got
-	if (index == -1 or index == -2) and c.gold > 0:
-		p.gold += c.gold
-		p.hunt.gold_looted += c.gold
-		gs.hunt.party_record(p, "gold", c.gold)
-		got["gold"] = c.gold
+	if c.gold > 0 and index < 0:              # a corpse holding plain gold (tests, old code): taken as coins
+		c.items = Coins.stacks({Coins.GOLD: c.gold}) + c.items
 		c.gold = 0
-		p.dirty_inv = true
-		p.dirty_self = true
-	if index >= 0 or index == -1:
-		var i := 0 if index == -1 else index
-		while i < c.items.size():
-			var it: Dictionary = c.items[i]
-			var id := str(it["id"])
-			var want := int(it["count"])
-			var left := gs.inventory.add_item(p, id, want)
-			var taken := want - left
-			if taken > 0:
+	# -1 = everything, -2 = only the coins, >= 0 = one stack
+	var i := 0 if index < 0 else index
+	while i < c.items.size():
+		var it: Dictionary = c.items[i]
+		var id := str(it["id"])
+		if index == -2 and not Coins.is_coin(id):
+			i += 1
+			continue
+		var want := int(it["count"])
+		var left := gs.inventory.add_item(p, id, want)
+		var taken := want - left
+		if taken > 0:
+			if Coins.is_coin(id):              # money: counted as gold looted, not as an item
+				var v := int(Coins.VALUE[id]) * taken
+				got["gold"] = int(got["gold"]) + v
+				p.hunt.gold_looted += v
+				gs.hunt.party_record(p, "gold", v)
+			else:
 				got["items"].append({"id": id, "count": taken})
 				var d := gs.data.item(id)
 				p.hunt.loot[id] = int(p.hunt.loot.get(id, 0)) + taken
 				p.hunt.loot_value += (d.value if d else 0) * taken
 				gs.hunt.party_record(p, "loot", taken, id)
-			if left > 0:
-				it["count"] = left
-				got["full"] = true
-				i += 1
-			else:
-				c.items.remove_at(i)
-			if index >= 0:
-				break
+		if left > 0:
+			it["count"] = left
+			got["full"] = true
+			i += 1
+		else:
+			c.items.remove_at(i)
+		if index >= 0:
+			break
+	p.dirty_inv = true
+	p.dirty_self = true
 	gs.world.mark_dirty(c)
 	if got["full"]:
 		gs.notice(p, "Your inventory is full.", "error")

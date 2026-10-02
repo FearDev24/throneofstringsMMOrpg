@@ -112,6 +112,7 @@ class ItemDefinition:
 	var rune := ""                 # rune items: id of the rune spell they cast
 	var rarity := "common"         # common|uncommon|rare|epic|legendary (client look only)
 	var fx := ""                   # icon effect in the UI: embers|frost|spark|venom|nature|holy|arcane|bubbles
+	var stack_icons := {}          # min count -> icon: a bigger pile drawn for more coins (D-060)
 	var set_id := ""               # filled by GameData from item_sets.json ("" = no set)
 	static func from_dict(d: Dictionary) -> ItemDefinition:
 		var o := ItemDefinition.new(); DefUtil.fill(o, d)
@@ -120,6 +121,15 @@ class ItemDefinition:
 		if d.get("training") is Dictionary: o.training = TrainingItemDefinition.from_dict(d["training"])
 		if o.icon == "": o.icon = o.id
 		return o
+	## The icon for a stack of `count` (coins show a pile that grows with the count).
+	func icon_for(count: int) -> String:
+		var best := icon
+		var at := 1
+		for k in stack_icons:
+			if count >= int(k) and int(k) > at:
+				at = int(k)
+				best = str(stack_icons[k])
+		return best
 	func equip_slot() -> String:
 		if weapon != null: return "weapon"
 		if armor != null: return armor.slot
@@ -251,6 +261,7 @@ class NpcDefinition:
 	var talk_range := 3
 	var wander_radius := 2         # tiles an NPC may stroll away from its spawn (0 = stands still)
 	var hunt_tasks := false        # Huntmaster: gives hunting tasks and sells the rank shop (HuntService)
+	var banker := false            # changes Gold <-> Platinum <-> Crystal Marks (NpcService.change, D-060)
 	static func from_dict(d: Dictionary) -> NpcDefinition:
 		var o := NpcDefinition.new(); DefUtil.fill(o, d); return o
 

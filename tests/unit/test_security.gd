@@ -69,7 +69,8 @@ func test_register_login_create_enter_logout_persist() -> void:
 	tw.gs.handle_message(s, {"t": Proto.C_LOGOUT})
 	assert_true(_last(s, Proto.S_LOGGED_OUT) != null)
 	var rec: Dictionary = tw.gs.persistence.load_character("Sir Test")
-	assert_eq(int(rec["gold"]), 777)
+	assert_eq(Coins.total(rec["inventory"]), 777, "money is saved as coins in the backpack")
+	assert_false(rec.has("gold"), "no gold on the character any more (D-060)")
 	assert_eq(int(rec["skills"]["magic"]["level"]), 7)
 	tw.gs.handle_message(s, {"t": Proto.C_ENTER, "name": "Sir Test"})
 	var p2: ServerPlayer = tw.gs.sessions[s].player

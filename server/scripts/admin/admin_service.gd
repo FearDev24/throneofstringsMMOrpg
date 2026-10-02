@@ -184,9 +184,8 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			p.dirty_self = true
 			return "Soul threads: %d" % int(p.forge["threads"])
 		"gold":
-			p.gold += clampi(_i(a, 0, 1000), 0, 10000000)
-			p.dirty_inv = true; p.dirty_self = true
-			return "Gold: %d" % p.gold
+			gs.inventory.give_money(p, clampi(_i(a, 0, 1000), 0, 10000000))   # coins in the backpack (or depot)
+			return "Money: %d gold" % p.gold
 		"xp":
 			gs.experience.gain_xp(p, clampi(_i(a, 0, 100), 0, 100000000))
 			return "XP: %d" % p.xp

@@ -57,13 +57,16 @@ func _init(p_stack: Dictionary = {}, p_source := "", p_index := -1, p_slot := ""
 	index = p_index
 	slot = p_slot
 	custom_minimum_size = Vector2(SIZE, SIZE)
+	# never stretched by a taller row: the cell stays square (the icon is drawn square too)
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_t = randf() * 10.0
 	if not stack.is_empty():
 		tooltip_text = GameWindow.item_name(str(stack["id"]))
 		var d := item_def()
-		_tex = AssetRegistry.texture("items", d.icon if d and d.icon != "" else str(stack["id"]))
+		_tex = AssetRegistry.texture("items", d.icon_for(int(stack.get("count", 1))) if d and d.icon != "" else str(stack["id"]))
 		if d:
 			tier = maxi(0, RARITY.find(d.rarity))
 			fx = d.fx
@@ -91,8 +94,19 @@ func flash() -> void:
 func _update_process() -> void:
 	set_process(_tex != null and (tier >= 1 or fx != "") or selected or _flash > 0.0 or not _parts.is_empty())
 
+## The icon's square: pixel-perfect (16 px at 1x, 32 px at 2x in big cells), centred,
+## whatever the cell's shape; a cell too small for 1x scales down evenly.
 func _icon_rect() -> Rect2:
-	return Rect2(Vector2(3, 3), size - Vector2(6, 6))
+	var room := minf(size.x, size.y) - (4.0 if minf(size.x, size.y) >= 34.0 else 6.0)
+	var tw := float(_tex.get_width()) if _tex else 16.0
+	var side := tw * floorf(room / tw) if room >= tw else room
+	return Rect2(((size - Vector2(side, side)) * 0.5).floor(), Vector2(side, side))
+
+## A bigger cell (36 px: the icon at 2x) for shops, the forge and the market.
+static func big(st: Dictionary, src := "", idx := -1) -> ItemSlot:
+	var s := ItemSlot.new(st, src, idx)
+	s.custom_minimum_size = Vector2(36, 36)
+	return s
 
 ## The icon's opaque texels (cached per texture), where effects may appear.
 func _texels() -> Array:

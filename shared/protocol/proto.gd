@@ -88,6 +88,7 @@ const C_HUNT_CANCEL := "hunt_cancel"     # {task}
 const C_HUNT_REPORT := "hunt_report"     # {npc, task} next to a Huntmaster
 const C_HUNT_BUY := "hunt_buy"           # {npc, item} rank shop
 const S_HUNT := "hunt"                   # {points, rank, title, next, ranks, tasks, max_active, shop, perks, gold}
+const C_BANK_CHANGE := "bank_change"     # {npc, coin, up, count} change coins at a banker (count 0 = all)
 const C_TURN := "turn"                   # {d: 1-4} face a direction without moving (Shift + direction; waves go that way)
 const C_GM_CHALLENGE := "gm_challenge"   # {} -> S_GM_CHALLENGE (GM accounts only, docs/SECURITY.md)
 const C_GM_UNLOCK := "gm_unlock"         # {device, sig (base64 of the signed challenge), totp}

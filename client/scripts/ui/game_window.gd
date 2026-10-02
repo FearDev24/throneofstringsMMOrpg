@@ -119,7 +119,8 @@ static func item_button(st: Dictionary, cb: Callable, sz := 24) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(sz, sz)
-	b.icon = AssetRegistry.texture("items", GameData.get_instance().item(str(st["id"])).icon if GameData.get_instance().item(str(st["id"])) else str(st["id"]))
+	var idef := GameData.get_instance().item(str(st["id"]))
+	b.icon = AssetRegistry.texture("items", idef.icon_for(int(st.get("count", 1))) if idef else str(st["id"]))
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_theme_font_size_override("font_size", UiKit.tsz(6))

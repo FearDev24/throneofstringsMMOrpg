@@ -1,0 +1,35 @@
+{
+  "id": "crystal_mark",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Crystal Mark, one coin (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_ice",
+    "Y": "db_cyan",
+    "Z": "db_sky",
+    "H": "db_navy"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....LLLLLL.....",
+      "....LWLWWLLZ....",
+      "..LLLLLWWLLLZZ..",
+      "..LWWWWWWWWWWZ..",
+      "..LLYYYWWYYYZZ..",
+      "..HHLYYWWYYZHH..",
+      "..HHHZZZZZZHHH..",
+      "....HHHHHHHH....",
+      ".....HHHHHH.....",
+      "................",
+      "................"
+    ]
+  ]
+}

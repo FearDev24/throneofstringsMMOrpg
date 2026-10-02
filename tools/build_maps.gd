@@ -136,6 +136,7 @@ func _town() -> Dictionary:
 			{"def": "trainer", "pos": [13, 32]},
 			{"def": "warden", "pos": [31, 20]},
 			{"def": "huntmaster", "pos": [50, 32]},    # Hunters' Lodge (D-058), mirrors the trainer
+			{"def": "banker", "pos": [42, 29]},        # changes coins (D-060), in the depot house
 		],
 		"objects": [
 			{"type": "training_dummy", "pos": [13, 27]},

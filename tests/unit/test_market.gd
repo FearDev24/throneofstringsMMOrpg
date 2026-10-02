@@ -20,6 +20,10 @@ func _trader(name: String, gold := 100000) -> ServerPlayer:
 	tw.send(p, {"t": Proto.C_STORAGE_OPEN, "obj": dep.id})
 	return p
 
+## Money in the backpack plus coins in the depot (sales and returns are delivered there, D-060).
+func _wealth(p: ServerPlayer) -> int:
+	return p.gold + Coins.total(p.storage)
+
 func _offer(p: ServerPlayer, kind: String, item: String, amount: int, price: int, tier := 0) -> void:
 	tw.send(p, {"t": Proto.C_MARKET_CREATE, "kind": kind, "item": item, "tier": tier, "amount": amount, "price": price})
 
@@ -41,7 +45,7 @@ func test_sell_offer_escrow_fee_and_partial_buy() -> void:
 	tw.send(b, {"t": Proto.C_MARKET_ACCEPT, "oid": int(o["id"]), "amount": 5})
 	assert_eq(tw.gs.market.depot_count(b, "wolf_pelt", 0), 5, "bought pelts are in the buyer's depot")
 	assert_eq(b.gold, 100000 - 500)
-	assert_eq(s.gold, 100000 - 40 + 500, "the seller got the gold")
+	assert_eq(_wealth(s), 100000 - 40 + 500, "the seller got the gold (as coins in the depot)")
 	assert_eq(int(_only_offer()["amount"]), 15, "the rest stays on offer")
 	var st := tw.gs.market.stats("wolf_pelt", 0)
 	assert_eq(int(st["sold"]), 5)
@@ -63,7 +67,7 @@ func test_buy_offer_holds_the_gold_and_a_seller_fills_it() -> void:
 	# cancel: the held gold comes back, the fee does not
 	tw.send(b, {"t": Proto.C_MARKET_CANCEL, "oid": int(o["id"])})
 	assert_true(_only_offer().is_empty())
-	assert_eq(b.gold, 100000 - 20 - 200, "only the fee and the bought tusks were paid")
+	assert_eq(_wealth(b), 100000 - 20 - 200, "only the fee and the bought tusks were paid")
 
 func test_offline_owner_gets_deliveries_at_login() -> void:
 	var s := _trader("Absent")
@@ -80,7 +84,7 @@ func test_offline_owner_gets_deliveries_at_login() -> void:
 	back.voc = tw.gs.data.vocations["warrior"]
 	back.id = tw.gs.world.new_id()
 	tw.gs.market.on_login(back)
-	assert_eq(back.gold, gold_after_fee + 3000, "delivered at login")
+	assert_eq(_wealth(back), gold_after_fee + 3000, "delivered at login (coins in the depot)")
 	assert_false(tw.gs.market.doc["mail"].has("absent"))
 
 func test_tiered_items_trade_as_their_own_listing() -> void:

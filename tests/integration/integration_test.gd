@@ -166,7 +166,7 @@ func run() -> void:
 	await admin(A, "/god off")        # the test measures real damage: no GM god mode
 	await admin(A, "/allspells off")
 	await admin(A, "/gold 2000")
-	await tp(A, "town", 42, 13)
+	await tp(A, "town", 41, 12)       # next to Hilda (42,13 holds the Weaver's Anvil)
 	var hilda := A.find_entity("n", "Hilda")
 	A.send({"t": Proto.C_SHOP_BUY, "npc": int(hilda.get("id", 0)), "item": "short_sword", "count": 1})
 	await wait_until(func(): return item_count(A, "short_sword") == 1, 5.0)

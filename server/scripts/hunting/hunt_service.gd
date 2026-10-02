@@ -99,7 +99,7 @@ func report(p: ServerPlayer, npc_id: int, task_id: String) -> void:
 	p.hunting["done"] = done
 	var before := rank_of(points(p))
 	p.hunting["points"] = points(p) + int(t.get("points", 1))
-	p.gold += int(t.get("gold", 0))
+	gs.inventory.give_money(p, int(t.get("gold", 0)))
 	gs.experience.gain_xp(p, int(t.get("xp", 0)))
 	p.dirty_inv = true
 	p.dirty_self = true
@@ -129,8 +129,12 @@ func buy(p: ServerPlayer, npc_id: int, item_id: String) -> void:
 		gs.notice(p, "You need %d gold." % price, "error"); return
 	if not gs.inventory.can_fit(p, item_id, 1):
 		gs.notice(p, "Your inventory is full.", "error"); return
-	p.gold -= price
-	gs.inventory.add_item(p, item_id, 1)
+	var why := gs.inventory.pay(p, price)
+	if why != "":
+		gs.notice(p, why, "error"); return
+	if gs.inventory.add_item(p, item_id, 1) > 0:          # the change took the last slot: refund
+		gs.inventory.give_money(p, price)
+		gs.notice(p, "Your inventory is full.", "error"); return
 	p.dirty_inv = true
 	p.dirty_self = true
 	gs.log.info("trade", "%s bought %s from the lodge for %d gold" % [p.name, item_id, price])

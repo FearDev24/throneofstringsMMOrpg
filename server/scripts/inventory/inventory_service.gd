@@ -83,7 +83,7 @@ func remove_item(p: ServerPlayer, id: String, count: int) -> bool:
 
 ## Drag & drop inside the backpack: moves one stack to another position (merges equal
 ## stackable items).
-const SORT_ORDER := ["potion", "weapon", "ammo", "armor", "shield", "training", "quest", "loot"]
+const SORT_ORDER := ["money", "potion", "weapon", "ammo", "armor", "shield", "training", "quest", "loot"]
 
 ## Backpack "Sort": groups by type (potions first, loot last), then by name, and merges
 ## partial stacks of the same item (charged items are never merged).
@@ -136,6 +136,94 @@ func move(p: ServerPlayer, from: int, to: int) -> void:
 	p.inventory.remove_at(from)
 	p.inventory.insert(mini(to, p.inventory.size()), st)
 	p.dirty_inv = true
+
+# ---- money: coins in the backpack (D-060, shared/util/coins.gd) ---------------------------
+func money(p: ServerPlayer) -> int:
+	return Coins.total(p.inventory)
+
+## Pays with backpack coins: the lowest coins first, a bigger coin is broken only when needed
+## and the change comes back as coins. Returns "" or why it cannot (not enough, no room).
+## Simulated on a copy first, then applied to the real backpack in place (other stacks keep
+## their identity: the forge holds references to them).
+func pay(p: ServerPlayer, amount: int) -> String:
+	if amount <= 0:
+		return ""
+	if money(p) < amount:
+		return "You do not have enough money."
+	var plan := _pay_plan(p.inventory, amount)
+	var sim: Array = p.inventory.duplicate(true)
+	if not _apply_coins(sim, plan, slots(p)):
+		return "You have no room for the change."
+	_apply_coins(p.inventory, plan, slots(p))
+	p.dirty_inv = true
+	p.dirty_self = true
+	return ""
+
+## {take: {id: n}, give: {id: n}} for paying `amount` from the coins of `list`.
+func _pay_plan(list: Array, amount: int) -> Dictionary:
+	var need := amount
+	var take := {}
+	for id in Coins.IDS:
+		if need <= 0:
+			break
+		var v: int = Coins.VALUE[id]
+		var have := 0
+		for st in list:
+			if st["id"] == id:
+				have += int(st["count"])
+		var n := mini(have, ceili(need / float(v)))
+		if n > 0:
+			take[id] = n
+			need -= n * v
+	return {"take": take, "give": Coins.split(-need) if need < 0 else {}}
+
+func _apply_coins(list: Array, plan: Dictionary, capacity: int) -> bool:
+	for id in plan.get("take", {}):
+		remove_from_list(list, id, int(plan["take"][id]))
+	for id2 in plan.get("give", {}):
+		if add_to_list(list, capacity, id2, int(plan["give"][id2])) > 0:
+			return false
+	return true
+
+## Puts money in the backpack as the fewest coins. All or nothing: returns 0, or `amount`
+## when it does not fit.
+func add_money(p: ServerPlayer, amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var plan := {"give": Coins.split(amount)}
+	var sim: Array = p.inventory.duplicate(true)
+	if not _apply_coins(sim, plan, slots(p)):
+		return amount
+	_apply_coins(p.inventory, plan, slots(p))
+	p.dirty_inv = true
+	p.dirty_self = true
+	return 0
+
+## Money into the depot (deliveries: no slot limit there).
+func money_to_depot(p: ServerPlayer, amount: int) -> void:
+	var c := Coins.split(amount)
+	for id in c:
+		add_to_list(p.storage, 1 << 30, id, int(c[id]))
+	p.dirty_inv = true
+
+## Rewards: into the backpack, or the depot when the backpack is full (the player is told).
+func give_money(p: ServerPlayer, amount: int) -> void:
+	if add_money(p, amount) > 0:
+		money_to_depot(p, amount)
+		gs.notice(p, "Your backpack is full: %d gold went to your depot." % amount, "info")
+
+func remove_from_list(list: Array, id: String, count: int) -> void:
+	var left := count
+	for i in range(list.size() - 1, -1, -1):
+		if left <= 0:
+			break
+		if list[i]["id"] != id:
+			continue
+		var take := mini(left, int(list[i]["count"]))
+		list[i]["count"] = int(list[i]["count"]) - take
+		left -= take
+		if int(list[i]["count"]) <= 0:
+			list.remove_at(i)
 
 func record_supply(p: ServerPlayer, id: String, n: int) -> void:
 	var d := gs.data.item(id)

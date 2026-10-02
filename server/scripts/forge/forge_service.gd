@@ -150,7 +150,9 @@ func fuse(p: ServerPlayer, a: int, b: int, heart_success: bool, heart_protect: b
 	var why := _pay_check(p, threads, gold, hearts)
 	if why != "":
 		gs.notice(p, why, "error"); return
-	_pay(p, threads, gold, hearts)
+	why = _pay(p, threads, gold, hearts)
+	if why != "":
+		gs.notice(p, why, "error"); return
 	var chance := int(f.get("success", 50)) + (int(f.get("heart_success_bonus", 15)) if heart_success else 0)
 	var result := {"kind": "fusion", "item": d.id, "from": tier}
 	if gs.rng.randi_range(1, 100) <= chance:
@@ -202,7 +204,9 @@ func transfer(p: ServerPlayer, src: int, dst: int) -> void:
 	var why := _pay_check(p, threads, gold, hearts)
 	if why != "":
 		gs.notice(p, why, "error"); return
-	_pay(p, threads, gold, hearts)
+	why = _pay(p, threads, gold, hearts)
+	if why != "":
+		gs.notice(p, why, "error"); return
 	_set_tier(sd, new_tier)
 	_remove_ref(p, ss)
 	p.dirty_inv = true
@@ -263,11 +267,15 @@ func _pay_check(p: ServerPlayer, threads: int, gold: int, hearts: int) -> String
 		return "You need %d loom heart%s." % [hearts, "" if hearts == 1 else "s"]
 	return ""
 
-func _pay(p: ServerPlayer, threads: int, gold: int, hearts: int) -> void:
+func _pay(p: ServerPlayer, threads: int, gold: int, hearts: int) -> String:
+	var why := gs.inventory.pay(p, gold)            # coins first: it is the only part that can fail
+	if why != "":
+		return why
 	p.forge["threads"] = int(p.forge.get("threads", 0)) - threads
-	p.gold -= gold
+	p.dirty_self = true
 	if hearts > 0:
 		gs.inventory.remove_item(p, str(cfg.get("items", {}).get("heart", "loom_heart")), hearts)
+	return ""
 
 ## Paying with loom hearts may remove a stack and shift the indexes: remove by identity.
 static func _remove_ref(p: ServerPlayer, st: Dictionary) -> void:

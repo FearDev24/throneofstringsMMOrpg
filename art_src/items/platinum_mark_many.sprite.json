@@ -1,0 +1,35 @@
+{
+  "id": "platinum_mark_many",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Platinum Mark, a big pile (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_white",
+    "Y": "db_ice",
+    "Z": "db_steel",
+    "H": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".....LWLLZZ.....",
+      "....LZYYYYZZ....",
+      "..LWYZZYYZZYZZ..",
+      "..ZYYHHZZHHYYZ..",
+      "..HZZZLHHZZZZH..",
+      ".LWLZZWYYYWLLZZ.",
+      "ZYYYYZYYYZYYYYYZ",
+      "HZZYYLZZZLLYYZZH",
+      ".HHLWYYZWYYZZHH.",
+      "...ZYYYZYYYYYZ..",
+      "...ZZZZHZZZZZH..",
+      "...HHHHHHHHHH...",
+      "................"
+    ]
+  ]
+}

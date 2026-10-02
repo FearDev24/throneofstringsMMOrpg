@@ -87,6 +87,12 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.resume.restore_target(p)
 	gs.party.on_player_online(p)
 	gs.quests.on_map_enter(p, p.map_id)
+	if p.legacy_gold > 0:                    # save from before coins (D-060): gold becomes coins
+		var lg := p.legacy_gold
+		p.legacy_gold = 0
+		if gs.inventory.add_money(p, lg) > 0:
+			gs.inventory.money_to_depot(p, lg)
+		gs.log.info("auth", "%s: %d gold turned into coins" % [p.name, lg])
 	gs.market.on_login(p)                    # market deliveries kept while offline
 	gs.hunting.refresh_title(p)
 	save_player(p)

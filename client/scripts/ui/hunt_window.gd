@@ -108,8 +108,7 @@ func _shop(h: Dictionary) -> void:
 		var iid := str(e["item"])
 		var need := int(e["rank"])
 		var d := gd.item(iid)
-		var slot := ItemSlot.new({"id": iid, "count": 1}, "shop", -1)
-		slot.custom_minimum_size = Vector2(22, 22)
+		var slot := ItemSlot.big({"id": iid, "count": 1}, "shop")
 		var info := UiKit.vbox([UiKit.label("%s  ·  %s gold" % [d.name if d else iid, UiKit.fmt_num(int(e["price"]))], 8),
 			UiKit.label("Rank %s%s" % [str(ranks[need - 1]["name"]) if need >= 1 and need <= ranks.size() else "?", "" if r >= need else "  (locked)"], 7, UiKit.C_GOOD if r >= need else UiKit.C_BAD)])
 		_wrap(info)

@@ -348,10 +348,10 @@ func test_magpie_fills_the_owners_corpse() -> void:
 	var m := tw.spawn_monster("orc", "greenwood", Vector2i(62, 9))
 	m.damage_by_player[p.id] = 10
 	tw.gs.rng.seed = 777
-	var plain := tw.gs.loot.create_corpse(m).gold
+	var plain := Coins.total(tw.gs.loot.create_corpse(m).items)     # gold drops as Gold Marks (D-060)
 	_bind(p, "magpie", "orc")
 	tw.gs.rng.seed = 777
-	var rich := tw.gs.loot.create_corpse(m).gold
+	var rich := Coins.total(tw.gs.loot.create_corpse(m).items)
 	assert_gt(plain, 0, "the orc dropped gold with this seed")
 	assert_eq(rich, int(round(plain * (1.0 + tw.gs.data.charms["magpie"].pct))), "Magpie: more gold")
 	var b := tw.gs.charms.loot_bonus(p, "orc")

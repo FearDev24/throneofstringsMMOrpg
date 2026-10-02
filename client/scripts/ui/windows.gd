@@ -756,7 +756,7 @@ class AnalyzerWindow extends GameWindow:
 class NpcWindow extends GameWindow:
 	var tab := "talk"
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "NPC", Vector2(280, 230), "npc")
+		super(p_gc, "NPC", Vector2(300, 280) if UiKit.text_boost == 0 else Vector2(400, 400), "npc")
 		refresh()
 	func on_state_changed(w: String) -> void:
 		if w == "npc":
@@ -764,7 +764,7 @@ class NpcWindow extends GameWindow:
 				close()
 			else:
 				refresh()
-		elif w == "inv" and tab == "trade":
+		elif w == "inv" and tab in ["trade", "bank"]:
 			refresh()
 	func _npc_id() -> int:
 		return int(state().npc.get("npc", 0))
@@ -782,14 +782,19 @@ class NpcWindow extends GameWindow:
 			topics.append(UiKit.button("Trade", func(): tab = "trade"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "trade"}), 0, 15))
 		if not n.get("quests", []).is_empty():
 			topics.append(UiKit.button("Quests", func(): tab = "quest"; refresh(), 0, 15))
+		if n.get("bank", false):
+			topics.append(UiKit.button("Change money", func(): tab = "bank"; refresh(), 0, 15))
 		if n.get("hunt", false):
 			var nid := _npc_id()
 			topics.append(UiKit.button("Hunting tasks", func(): close(); gc.hud.open_window("hunt", nid), 0, 15))
 		topics.append(UiKit.button("Bye", func(): send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "bye"}), 0, 15))
 		row(topics)
-		if tab == "trade" and n.has("shop"):
+		if tab == "bank" and n.get("bank", false):
+			_bank()
+		elif tab == "trade" and n.has("shop"):
 			var shop: Dictionary = n["shop"]
-			text("Your gold: %s" % UiKit.fmt_num(int(state().inv.get("gold", 0))), 8, UiKit.C_ACCENT)
+			row([UiKit.icon(AssetRegistry.texture("items", "gold_mark"), 16),
+				UiKit.label("You carry %s gold" % UiKit.fmt_num(int(state().inv.get("gold", 0))), 8, UiKit.C_ACCENT)])
 			if not shop.get("sells", []).is_empty():
 				text("Buy", 8, UiKit.C_MUTED)
 				var myvoc := str(state().me.get("voc", ""))
@@ -798,20 +803,22 @@ class NpcWindow extends GameWindow:
 					var idef := GameData.get_instance().item(iid)
 					if idef and idef.type == "training" and not idef.allowed_for(myvoc) and not state().gm_on("all"):
 						continue                     # training gear of another vocation's specialty
-					row([UiKit.icon(AssetRegistry.texture("items", iid), 14), _fixed(UiKit.label("%s %s" % [it["name"], ("(lv%d)" % int(it["level"])) if int(it.get("level", 0)) > 0 else ""], 7), 120),
-						_fixed(UiKit.label("%d g" % int(it["price"]), 7, UiKit.C_ACCENT), 36),
-						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 1}), 24, 13),
-						UiKit.button("x10", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 10}), 26, 13)])
+					var sub := "Level %d" % int(it["level"]) if int(it.get("level", 0)) > 0 else ""
+					_shop_row(iid, str(it["name"]), sub, int(it["price"]), [
+						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 1}), 26, 16),
+						UiKit.button("x10", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 10}), 30, 16)])
 			if not shop.get("buys", []).is_empty():
-				text("Sell", 8, UiKit.C_MUTED)
+				var any := false
 				for it in shop["buys"]:
 					var iid2 := str(it["id"])
 					var have := state().item_count(iid2)
 					if have <= 0: continue
-					row([UiKit.icon(AssetRegistry.texture("items", iid2), 14), _fixed(UiKit.label("%s (%d)" % [it["name"], have], 7), 120),
-						_fixed(UiKit.label("%d g" % int(it["value"]), 7, UiKit.C_ACCENT), 36),
-						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_SELL, "npc": _npc_id(), "item": iid2, "count": 1}), 24, 13),
-						UiKit.button("All", func(): send({"t": Proto.C_SHOP_SELL, "npc": _npc_id(), "item": iid2, "count": 0}), 26, 13)])
+					if not any:
+						text("Sell", 8, UiKit.C_MUTED)
+						any = true
+					_shop_row(iid2, str(it["name"]), "You have %d" % have, int(it["value"]), [
+						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_SELL, "npc": _npc_id(), "item": iid2, "count": 1}), 26, 16),
+						UiKit.button("All", func(): send({"t": Proto.C_SHOP_SELL, "npc": _npc_id(), "item": iid2, "count": 0}), 30, 16)])
 		elif tab == "quest":
 			for q in n.get("quests", []):
 				var qid := str(q["id"])
@@ -826,6 +833,52 @@ class NpcWindow extends GameWindow:
 					text("Requires level %d." % int(q.get("level_req", 0)), 7, UiKit.C_BAD)
 				elif int(q.get("ready_in", 0)) > 0:
 					text("Available again in %dh %02dm." % [int(q["ready_in"]) / 3600, int(q["ready_in"]) % 3600 / 60], 7, UiKit.C_MUTED)
+	## One shop line: the item at 2x (hover for its card), its name and a detail line, the
+	## price aligned on the right, then the buttons.
+	func _shop_row(iid: String, name: String, sub: String, price: int, buttons: Array) -> void:
+		var d := GameData.get_instance().item(iid)
+		var col: Color = ItemSlot.RARITY_COL[maxi(0, ItemSlot.RARITY.find(d.rarity))] if d and d.rarity != "common" else UiKit.C_TEXT
+		var info := UiKit.vbox([UiKit.label(name, 8, col)])
+		if sub != "":
+			info.add_child(UiKit.label(sub, 7, UiKit.C_MUTED))
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		var pr := UiKit.label("%s gold" % UiKit.fmt_num(price), 8, UiKit.C_ACCENT)
+		pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		pr.custom_minimum_size.x = 64
+		for b in buttons:
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER      # not stretched to the 2x item's height
+		row([ItemSlot.big({"id": iid, "count": 1}, "shop")] + [info, pr] + buttons)
+
+	## Banker (D-060): change 100 coins into 1 of the next, or 1 into 100 of the one below.
+	func _bank() -> void:
+		text("100 Gold Marks = 1 Platinum Mark.  100 Platinum Marks = 1 Crystal Mark.", 7, UiKit.C_MUTED)
+		var names := {"gold_mark": "Gold Marks", "platinum_mark": "Platinum Marks", "crystal_mark": "Crystal Marks"}
+		for i in Coins.IDS.size():
+			var coin: String = Coins.IDS[i]
+			var have := state().item_count(coin)
+			var info := UiKit.vbox([UiKit.label(str(names[coin]), 8, UiKit.C_TEXT), UiKit.label("You carry %s" % UiKit.fmt_num(have), 7, UiKit.C_MUTED)])
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info.alignment = BoxContainer.ALIGNMENT_CENTER
+			row([ItemSlot.big({"id": coin, "count": maxi(1, have)}, "bank"), info])
+			if i < Coins.IDS.size() - 1:
+				var up_to: String = Coins.IDS[i + 1]
+				_change_row("100 → 1 %s" % str(names[up_to]).trim_suffix("s"), coin, true, have >= 100)
+			if i > 0:
+				var down_to: String = Coins.IDS[i - 1]
+				_change_row("1 → 100 %s" % str(names[down_to]), coin, false, have >= 1)
+
+	func _change_row(label: String, coin: String, up: bool, can: bool) -> void:
+		var l := UiKit.label("      " + label, 7, UiKit.C_TEXT if can else UiKit.C_MUTED)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b1 := UiKit.button("x1", func(): send({"t": Proto.C_BANK_CHANGE, "npc": _npc_id(), "coin": coin, "up": up, "count": 1}), 26, 15)
+		var b2 := UiKit.button("All", func(): send({"t": Proto.C_BANK_CHANGE, "npc": _npc_id(), "coin": coin, "up": up, "count": 0}), 30, 15)
+		b1.disabled = not can
+		b2.disabled = not can
+		b1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row([l, b1, b2])
+
 	func _fixed(c: Control, w: int) -> Control:
 		c.custom_minimum_size.x = w
 		return c

@@ -4,7 +4,7 @@ class_name ItemTooltip
 
 const TYPE_NAME := {"weapon": "Weapon", "armor": "Armor", "shield": "Shield", "ammo": "Ammunition",
 	"potion": "Potion", "training": "Training gear", "loot": "Creature product", "quest": "Quest item",
-	"rune": "Rune"}
+	"rune": "Rune", "money": "Money"}
 const SLOT_NAME := {"head": "Helmet", "body": "Body armor", "legs": "Legs", "feet": "Boots",
 	"neck": "Amulet", "ring": "Ring", "shield": "Shield"}
 const C_SET := Color(0.55, 0.9, 0.75)
@@ -25,7 +25,7 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	hb.add_theme_constant_override("separation", 6)
 	panel.add_child(hb)
 	var ic := IconGlow.new()
-	ic.tex = AssetRegistry.texture("items", d.icon if d and d.icon != "" else str(st.get("id", "")))
+	ic.tex = AssetRegistry.texture("items", d.icon_for(int(st.get("count", 1))) if d and d.icon != "" else str(st.get("id", "")))
 	ic.col = rc
 	ic.tier = tier
 	hb.add_child(ic)
@@ -37,7 +37,7 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 		return panel
 	var nm := d.name
 	if int(st.get("count", 1)) > 1:
-		nm = "%d %s" % [int(st["count"]), nm]
+		nm = "%d %s%s" % [int(st["count"]), nm, "s" if Coins.is_coin(d.id) else ""]    # "15 Gold Marks"
 	vb.add_child(UiKit.label(nm, 9, rc if tier >= 1 else UiKit.C_TEXT))
 	var kind: String = TYPE_NAME.get(d.type, d.type.capitalize())
 	if d.armor and SLOT_NAME.has(d.armor.slot):
@@ -49,6 +49,8 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 	vb.add_child(UiKit.label("%s  ·  %s" % [d.rarity.capitalize(), kind], 7, Color(rc, 0.85) if tier >= 1 else UiKit.C_MUTED))
 	for line in stat_lines(d, st):
 		vb.add_child(UiKit.label(line, 7, UiKit.C_TEXT))
+	if Coins.is_coin(d.id):
+		vb.add_child(UiKit.label("Worth %s gold" % UiKit.fmt_num(int(Coins.VALUE[d.id]) * int(st.get("count", 1))), 7, UiKit.C_ACCENT))
 	_add_tier(vb, d, st)
 	if d.set_id != "":
 		_add_set(vb, d)

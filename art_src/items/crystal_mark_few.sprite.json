@@ -1,0 +1,35 @@
+{
+  "id": "crystal_mark_few",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Crystal Mark, a small pile (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_ice",
+    "Y": "db_cyan",
+    "Z": "db_sky",
+    "H": "db_navy"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......LLL.......",
+      ".....WLWLZ......",
+      "....LWWWWWZ.....",
+      "....LLYWYZZ.....",
+      "...LLLLZZLLL....",
+      ".LLWWWWLLWWLZZ..",
+      ".LLWWWWLWWWWWZ..",
+      ".HHLZZZHLYWYZH..",
+      "...HHHH.HZZZH...",
+      ".........HHH....",
+      "................",
+      "................"
+    ]
+  ]
+}

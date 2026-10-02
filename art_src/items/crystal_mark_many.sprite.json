@@ -1,0 +1,35 @@
+{
+  "id": "crystal_mark_many",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Crystal Mark, a big pile (tools/art/coin_art.py, D-060).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "L": "db_ice",
+    "Y": "db_cyan",
+    "Z": "db_sky",
+    "H": "db_navy"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......WLLZ......",
+      "....LLWWWWZL....",
+      "..LWLLLWWZZLZZ..",
+      "..LWWHHZZHHWWZ..",
+      "..HLZZZHHLZZZH..",
+      ".LWLLLWWWZWLLLZ.",
+      "LWWWWLWWWLWWWWWZ",
+      "HLYWYLLZZLLLWYZH",
+      ".HZLWWLZWLWLZZH.",
+      "..HLWWWLWWWWWZ..",
+      "...LLZZHLZZZZH..",
+      "...HHHHHHHHHH...",
+      "................"
+    ]
+  ]
+}

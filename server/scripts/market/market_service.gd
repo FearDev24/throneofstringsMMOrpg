@@ -4,8 +4,9 @@ extends RefCounted
 ## - Sell offers take the items out of the seller's depot when created; buy offers take the
 ##   gold out of the buyer's purse. A fee (fee_pct of the total, between fee_min and fee_max)
 ##   is paid on creation and never refunded.
-## - Accepting an offer (any part of its amount) trades at the offer's price. Items go to the
-##   receiver's depot (no slot limit for deliveries); gold goes to the purse. Characters that
+## - Accepting an offer (any part of its amount) trades at the offer's price. Items and the
+##   coins of a sale go to the receiver's depot (no slot limit for deliveries); money is paid
+##   with the coins in the backpack (D-060). Characters that
 ##   are offline get their deliveries when they log in (mail kept in the market document).
 ## - Offers end after offer_days; what is left goes back to its owner the same way.
 ## - One market for the whole server, saved in data/market/market.json after every change.
@@ -51,7 +52,7 @@ static func key_of(id: String, tier: int) -> String:
 ## Items that can be traded: real items, not quest items, not training gear (charges).
 func marketable(id: String) -> bool:
 	var d := gs.data.item(id)
-	return d != null and d.type != "quest" and d.training == null
+	return d != null and d.type != "quest" and d.training == null and not Coins.is_coin(id)   # money is not a ware
 
 func _at_depot(p: ServerPlayer) -> bool:
 	var o := gs.world.get_object(p.storage_obj_id)
@@ -90,7 +91,8 @@ func _put_in_depot(p: ServerPlayer, id: String, tier: int, amount: int) -> void:
 func _deliver(name: String, gold: int, id := "", tier := 0, amount := 0) -> void:
 	var p := gs.world.find_player_by_name(name)
 	if p != null:
-		p.gold += gold
+		if gold > 0:
+			gs.inventory.money_to_depot(p, gold)
 		if amount > 0:
 			_put_in_depot(p, id, tier, amount)
 		p.dirty_inv = true
@@ -113,14 +115,15 @@ func on_login(p: ServerPlayer) -> void:
 		return
 	var m: Dictionary = doc["mail"][k]
 	doc["mail"].erase(k)
-	p.gold += int(m.get("gold", 0))
+	if int(m.get("gold", 0)) > 0:
+		gs.inventory.money_to_depot(p, int(m["gold"]))
 	for it in m.get("items", []):
 		_put_in_depot(p, str(it["id"]), int(it.get("tier", 0)), int(it["count"]))
 	p.dirty_inv = true
 	p.dirty_self = true
 	save()
 	gs.player_sessions.save_player(p)
-	gs.system_msg(p, "Market: deliveries arrived while you were away (gold in your purse, items in your depot).")
+	gs.system_msg(p, "Market: deliveries arrived while you were away (coins and items in your depot).")
 
 # ---- requests -----------------------------------------------------------------------------
 func open(p: ServerPlayer) -> void:
@@ -147,12 +150,16 @@ func create(p: ServerPlayer, kind: String, id: String, tier: int, amount: int, p
 			gs.notice(p, "You do not have that many in your depot.", "error"); return
 		if p.gold < fee:
 			gs.notice(p, "The market fee is %d gold." % fee, "error"); return
-		p.gold -= fee
+		var why := gs.inventory.pay(p, fee)
+		if why != "":
+			gs.notice(p, why, "error"); return
 		_take_from_depot(p, id, tier, amount)
 	else:
 		if p.gold < total + fee:
 			gs.notice(p, "You need %d gold (offer %d + fee %d)." % [total + fee, total, fee], "error"); return
-		p.gold -= total + fee
+		var why2 := gs.inventory.pay(p, total + fee)
+		if why2 != "":
+			gs.notice(p, why2, "error"); return
 	var oid := int(doc["next_id"])
 	doc["next_id"] = oid + 1
 	doc["offers"][str(oid)] = {"id": oid, "kind": kind, "item": id, "tier": tier, "amount": amount, "price": price,
@@ -185,7 +192,9 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 		# the player buys from a seller
 		if p.gold < total:
 			gs.notice(p, "You need %d gold." % total, "error"); return
-		p.gold -= total
+		var why3 := gs.inventory.pay(p, total)
+		if why3 != "":
+			gs.notice(p, why3, "error"); return
 		_put_in_depot(p, id, tier, amount)
 		_deliver(str(o["owner"]), total)
 		_personal(p.name, "Bought %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
@@ -195,7 +204,7 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 		if depot_count(p, id, tier) < amount:
 			gs.notice(p, "You do not have that many in your depot.", "error"); return
 		_take_from_depot(p, id, tier, amount)
-		p.gold += total
+		gs.inventory.give_money(p, total)
 		_deliver(str(o["owner"]), 0, id, tier, amount)
 		_personal(p.name, "Sold %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
 		_personal(str(o["owner"]), "Bought %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])

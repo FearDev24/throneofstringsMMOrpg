@@ -75,7 +75,7 @@ func talk(p: ServerPlayer, npc_id: int, topic: String, say := "") -> void:
 	if say != "":
 		text = say
 	var msg := {"t": Proto.S_NPC, "npc": npc_id, "name": d.name, "text": text, "topics": d.topics.keys(),
-		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d), "hunt": d.hunt_tasks}
+		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d), "hunt": d.hunt_tasks, "bank": d.banker}
 	if t == "trade":
 		msg["shop"] = shop_dict(p, d)
 	gs.send(p, msg)
@@ -89,7 +89,7 @@ func shop_dict(p: ServerPlayer, d: Defs.NpcDefinition) -> Dictionary:
 	for iid in d.buys:
 		var it2 := gs.data.item(str(iid))
 		buys.append({"id": it2.id, "name": it2.name, "value": it2.value, "have": gs.inventory.count_item(p, it2.id)})
-	return {"sells": sells, "buys": buys, "gold": p.gold}
+	return {"sells": sells, "buys": buys, "gold": p.gold}      # gold = value of the coins carried
 
 func buy(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 	var n := _npc_near(p, npc_id)
@@ -107,13 +107,49 @@ func buy(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 		gs.notice(p, "You do not have enough gold.", "error"); return
 	if not gs.inventory.can_fit(p, item_id, count):
 		gs.notice(p, "You do not have enough room.", "error"); return
-	p.gold -= total
-	gs.inventory.add_item(p, item_id, count)
+	var why := gs.inventory.pay(p, total)
+	if why != "":
+		gs.notice(p, why, "error"); return
+	var left := gs.inventory.add_item(p, item_id, count)
+	if left > 0:                                          # the change took the room: undo
+		if count - left > 0:
+			gs.inventory.remove_item(p, item_id, count - left)
+		gs.inventory.give_money(p, total)
+		gs.notice(p, "You do not have enough room.", "error"); return
 	p.dirty_inv = true
 	p.dirty_self = true
 	gs.log.info("trade", "%s bought %dx %s for %d gold" % [p.name, count, item_id, total])
 	gs.notice(p, "Bought %dx %s for %d gold." % [count, it.name, total], "trade")
 	talk(p, npc_id, "trade")
+
+## Banker (D-060): up = 100 coins into 1 of the next coin, down = 1 coin into 100 of the one
+## below. `count` = coins to get (up) or to break (down); 0 = as many as possible.
+func change(p: ServerPlayer, npc_id: int, coin: String, up: bool, count: int) -> void:
+	var n := _npc_near(p, npc_id)
+	if n == null or not n.def.banker:
+		gs.notice(p, "Talk to a banker to change money.", "error"); return
+	var i := Coins.IDS.find(coin)
+	if i < 0 or (up and i >= Coins.IDS.size() - 1) or (not up and i == 0):
+		gs.anticheat(p, "bank change %s %s" % [coin, up]); return
+	var have := gs.inventory.count_item(p, coin)
+	var to: String = Coins.IDS[i + 1] if up else Coins.IDS[i - 1]
+	var most := have / 100 if up else have
+	count = most if count <= 0 else mini(count, most)
+	if count <= 0:
+		gs.notice(p, "You need %s." % ("100 %ss" % gs.data.item(coin).name if up else "a " + gs.data.item(coin).name), "error"); return
+	var give := count if up else count * 100
+	var take := count * 100 if up else count
+	# simulated first: the new coins must fit (removing a stack can free the slot they need)
+	var sim: Array = p.inventory.duplicate(true)
+	gs.inventory.remove_from_list(sim, coin, take)
+	if gs.inventory.add_to_list(sim, gs.inventory.slots(p), to, give) > 0:
+		gs.notice(p, "You have no room for the coins.", "error"); return
+	gs.inventory.remove_from_list(p.inventory, coin, take)
+	gs.inventory.add_to_list(p.inventory, gs.inventory.slots(p), to, give)
+	p.dirty_inv = true
+	p.dirty_self = true
+	gs.notice(p, "Changed %d %s into %d %s." % [take, gs.data.item(coin).name + ("s" if take != 1 else ""), give, gs.data.item(to).name + ("s" if give != 1 else "")], "trade")
+	talk(p, npc_id, "change")
 
 func sell(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 	var n := _npc_near(p, npc_id)
@@ -129,7 +165,9 @@ func sell(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 		gs.notice(p, "You do not have that item.", "error"); return
 	gs.inventory.remove_item(p, item_id, count)
 	var total := it.value * count
-	p.gold += total
+	if gs.inventory.add_money(p, total) > 0:              # no room for the coins: undo
+		gs.inventory.add_item(p, item_id, count)
+		gs.notice(p, "You have no room for the coins.", "error"); return
 	p.dirty_inv = true
 	p.dirty_self = true
 	gs.log.info("trade", "%s sold %dx %s for %d gold" % [p.name, count, item_id, total])

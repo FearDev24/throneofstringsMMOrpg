@@ -122,6 +122,8 @@ func test_every_item_has_a_source() -> void:
 		src[str(k)] = true
 	for iid in _lodge_shop():                                 # Hunters' Lodge rank shop (D-058)
 		src[iid] = true
+	for iid in Coins.IDS:                                     # money: loot, rewards and the banker (D-060)
+		src[iid] = true
 	for d in _data().items.values():
 		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure or anvil)" % d.id)
 

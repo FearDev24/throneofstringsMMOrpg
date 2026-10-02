@@ -52,9 +52,7 @@ func _open_item(id: String, tier: int) -> void:
 	send({"t": Proto.C_MARKET_ITEM, "item": id, "tier": tier})
 
 func _icon(id: String, tier: int) -> ItemSlot:
-	var s := ItemSlot.new({"id": id, "count": 1, "tier": tier} if tier > 0 else {"id": id, "count": 1}, "market", -1)
-	s.custom_minimum_size = Vector2(22, 22)
-	return s
+	return ItemSlot.big({"id": id, "count": 1, "tier": tier} if tier > 0 else {"id": id, "count": 1}, "market")
 
 func _label_of(id: String, tier: int) -> String:
 	var d := _gd().item(id)

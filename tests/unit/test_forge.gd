@@ -21,14 +21,19 @@ func _anvil() -> WorldEntities.WorldObject:
 func _smith(name: String) -> ServerPlayer:
 	var a := _anvil()
 	var p := tw.spawn_player(name, "warrior", a.map_id, a.pos + Vector2i(-1, 0), 30)
-	p.gold = 1000000
-	p.forge = {"threads": 100}
 	p.inventory.clear()
+	p.gold = 1000000                         # coins in the backpack (D-060), kept at its end by _give
+	p.forge = {"threads": 100}
 	tw.send(p, {"t": Proto.C_FORGE_OPEN, "obj": a.id})
 	return p
 
 func _give(p: ServerPlayer, id: String, tier := 0) -> void:
 	tw.gs.inventory.add_item(p, id, 1, -1, tier)
+	# the money stays at the end of the backpack, so the tests' item indexes start at 0
+	var coins := p.inventory.filter(func(st): return Coins.is_coin(str(st["id"])))
+	var rest := p.inventory.filter(func(st): return not Coins.is_coin(str(st["id"])))
+	p.inventory.clear()
+	p.inventory.append_array(rest + coins)
 
 func _tiers(p: ServerPlayer, id: String) -> Array:
 	var out: Array = []
@@ -88,7 +93,11 @@ func test_fusion_failure_rules() -> void:
 	p.forge["threads"] = 100
 	_give(p, "loom_heart")
 	_give(p, "frostforged_helm", 1); _give(p, "frostforged_helm", 1)
-	var a := p.inventory.size() - 2
+	var a := -1
+	for k in p.inventory.size():
+		if str(p.inventory[k]["id"]) == "frostforged_helm":
+			a = k
+			break
 	tw.send(p, {"t": Proto.C_FORGE_FUSE, "a": a, "b": a + 1, "hp": true})
 	assert_eq(_tiers(p, "frostforged_helm"), [1, 1], "protected: both kept")
 	assert_eq(tw.gs.inventory.count_item(p, "loom_heart"), 0, "the heart was used")
