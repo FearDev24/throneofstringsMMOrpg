@@ -54,6 +54,9 @@ const WORLD_VIEW := Vector2i(640, 360)
 
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	# PC: the game opens in full screen (F11 toggles; --windowed keeps a window, for tools)
+	if not OS.has_feature("mobile") and not OS.get_cmdline_user_args().has("--windowed"):
+		get_window().mode = Window.MODE_FULLSCREEN
 	RenderingServer.set_default_clear_color(Color(0.05, 0.05, 0.07))
 	ui = CanvasLayer.new()
 	ui.layer = 10
@@ -457,6 +460,12 @@ func zoom_map(step: float) -> void:
 	_place_world()
 
 func _input(event: InputEvent) -> void:
+	# F11: full screen <-> window (PC)
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11 and not OS.has_feature("mobile"):
+		var w := get_window()
+		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		get_viewport().set_input_as_handled()
+		return
 	# Ctrl + mouse wheel resizes the map (PC layout)
 	if pc_layout and event is InputEventMouseButton and event.pressed and event.ctrl_pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
