@@ -255,6 +255,7 @@ func _register_routes() -> void:
 	_route(Proto.C_HUNT_TAKE, ST_GAME, func(s, m): hunting.take(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))
 	_route(Proto.C_HUNT_CANCEL, ST_GAME, func(s, m): hunting.cancel(s.player, Proto.get_str(m, "task", 32)))
 	_route(Proto.C_HUNT_REPORT, ST_GAME, func(s, m): hunting.report(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))
+	_route(Proto.C_HUNT_TRAVEL, ST_GAME, func(s, m): hunting.travel(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "kind", 8), Proto.get_str(m, "dest", 32)))
 	_route(Proto.C_HUNT_BUY, ST_GAME, func(s, m): hunting.buy(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "item", 40)))
 	_route(Proto.C_MARKET_OPEN, ST_GAME, func(s, _m): market.open(s.player))
 	_route(Proto.C_MARKET_ITEM, ST_GAME, func(s, m): market.item_request(s.player, Proto.get_str(m, "item", 40), Proto.get_int(m, "tier")))

@@ -1882,7 +1882,11 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             lv = t.get("level", [1, 0])
             lvl = f"{lv[0]}+" if int(lv[1]) <= 0 else f"{lv[0]}–{lv[1]}"
             mons = ", ".join(self.a_monster(m, icon=False) for m in t["monsters"] if m in d.monsters)
-            trows.append(f'<td>{esc(t["name"])}</td><td>{mons}</td>'
+            if t.get("furious"):
+                mons = "qualquer criatura <strong>enfurecida</strong> (nome vermelho)"
+            extra = "".join(f', {it.get("count", 1)} {self.a_item(it["id"], icon=False)}' for it in t.get("items", []))
+            elite = '<strong class="elite">Elite</strong> ' if t.get("elite") else ""
+            trows.append(f'<td>{elite}{esc(t["name"])}{extra and "<br><span class=small>+" + extra[2:] + "</span>"}</td><td>{mons}</td>'
                          f'<td class="num">{t["kills"]}</td><td class="num">{lvl}</td><td class="num">{t["points"]}</td><td class="num">{fnum(t["xp"])}</td><td class="num">{fnum(t["gold"])}</td>')
         rank_pt = {"trapper": "Armadilheiro", "tracker": "Rastreador", "beastbreaker": "Quebra-Feras", "trophy_warden": "Guardião de Troféus", "huntmaster": "Mestre da Caçada"}
         ranks = h.get("ranks", [])
@@ -1893,10 +1897,10 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             srows.append(f'<td>{self.a_item(e["item"])}</td><td>{esc(rk)}</td><td class="num">{fnum(e["price"])}</td>')
         perk_pt = {"Hunter's title": ("Título de caçador", "Seu rank aparece no seu personagem e quando outros jogadores olham para você."),
                    "Rank shop": ("Loja do rank", "A Huntmaster vende equipamentos só para caçadores do seu rank."),
-                   "Trail shortcut": ("Atalho das trilhas", "Viajar da cabana até a entrada de uma área de caça que você já alcançou."),
-                   "Lever shortcut": ("Atalho das alavancas", "Viajar da cabana até uma alavanca de chefe que você já puxou."),
-                   "Quick report": ("Relatório rápido", "Entregar tarefas terminadas de qualquer lugar, sem voltar à cabana."),
-                   "Elite hunts": ("Caçadas de elite", "Tarefas de elite contra as criaturas mais fortes, com recompensas raras.")}
+                   "Trail shortcut": ("Atalho das trilhas", "Na aba Travel da Huntmaster: viajar até a entrada de uma área de caça que você já alcançou (100 de ouro)."),
+                   "Lever shortcut": ("Atalho das alavancas", "Na aba Travel: viajar até a alavanca de um chefe que você já enfrentou (300 de ouro)."),
+                   "Quick report": ("Relatório rápido", "Entregar tarefas terminadas de qualquer lugar (Menu → Hunters' Lodge), sem voltar à cabana."),
+                   "Elite hunts": ("Caçadas de elite", "Tarefas de elite contra criaturas enfurecidas, as feras mais fortes e os chefes, com Loom Hearts e Thread Knots de recompensa.")}
         prows = []
         for p in h.get("perks", []):
             nm, tx = perk_pt.get(p["name"], (p["name"], p["text"]))
@@ -1909,11 +1913,12 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li>Pegue até <strong>{h.get('max_active', 3)} tarefas</strong> ao mesmo tempo. Cada tarefa pede um número de abates de certas criaturas e tem uma faixa de nível.</li>
 <li>Todo abate em que você causou dano conta (como nas missões).</li>
 <li>Ao completar, volte à Huntmaster: você ganha <strong>pontos da cabana</strong>, experiência e ouro. As tarefas podem ser repetidas.</li>
-<li>Desistir de uma tarefa perde os abates dela. Acompanhe o progresso de qualquer lugar em Menu → Hunters' Lodge.</li></ul></section>
+<li>Desistir de uma tarefa perde os abates dela. Acompanhe o progresso de qualquer lugar em Menu → Hunters' Lodge.</li>
+<li>As viagens (aba <strong>Travel</strong>) saem da Huntmaster, nunca durante uma luta, e a taxa é paga com as moedas (depois com o banco).</li></ul></section>
 <section class="frame"><h2>Tarefas</h2>{self.table(['<th data-sort="text">Tarefa</th>', '<th>Criaturas</th>', '<th class="num" data-sort="num">Abates</th>', '<th class="num">Nível</th>', '<th class="num" data-sort="num">Pontos</th>', '<th class="num" data-sort="num">XP</th>', '<th class="num" data-sort="num">Ouro</th>'], trows)}</section>
 <div class="cols"><section class="frame"><h2>Ranks (títulos)</h2>{self.table(['<th class="num">Pontos</th>', '<th>Rank</th>'], rrows)}<p class="small muted">O rank é o seu título: aparece na janela do personagem e quando alguém olha para você.</p></section>
 <section class="frame"><h2>Loja do rank</h2>{self.table(['<th>Item</th>', '<th>Rank</th>', '<th class="num">Ouro</th>'], srows)}<p class="small muted">As cinco peças formam o conjunto Huntsman's Regalia.</p></section></div>
-<section class="frame"><h2>Vantagens</h2>{self.table(['<th>Rank</th>', '<th>Vantagem</th>', '<th>O que faz</th>', '<th>Situação</th>'], prows)}<p class="small muted">As vantagens "Em breve" chegam em atualizações futuras.</p></section>"""
+<section class="frame"><h2>Vantagens</h2>{self.table(['<th>Rank</th>', '<th>Vantagem</th>', '<th>O que faz</th>', '<th>Situação</th>'], prows)}<p class="small muted">Todas as vantagens estão ativas.</p></section>"""
         self.add("sistemas/cacadores.html", "Cabana dos Caçadores", lodge, "sistemas/index.html", "Sistema", "tarefas task caçador rank título cabana")
         # ---- money (D-060)
         bk = next((nid for nid, n in d.npcs.items() if n.get("banker")), "")

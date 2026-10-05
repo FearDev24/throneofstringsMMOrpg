@@ -206,6 +206,9 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 				for t in src:
 					dst[str(t)] = maxi(0, int(src[t]))
 			p.hunting[k] = dst
+		var vis = hu.get("visited", [])           # hunting grounds reached (trail shortcut)
+		if vis is Array:
+			p.hunting["visited"] = vis.filter(func(x): return x is String)
 	var fg = r.get("forge", {})
 	if fg is Dictionary:
 		for k in ["threads", "cap"]:

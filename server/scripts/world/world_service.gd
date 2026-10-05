@@ -372,6 +372,7 @@ func change_map(p: ServerPlayer, map_id: String, pos: Vector2i) -> void:
 	p.dirty_self = true
 	gs.send(p, {"t": Proto.S_MAP_ENTER, "map": map_id, "x": p.pos.x, "y": p.pos.y, "entities": gs.interest.snapshot(p)})
 	gs.quests.on_map_enter(p, map_id)
+	gs.hunting.on_map_enter(p, map_id)       # hunting grounds reached (trail shortcut)
 	gs.log.debug("world", "%s -> %s %s" % [p.name, map_id, p.pos])
 
 func snapshot(map_id: String) -> Array:

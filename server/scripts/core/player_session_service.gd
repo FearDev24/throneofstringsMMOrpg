@@ -87,6 +87,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.resume.restore_target(p)
 	gs.party.on_player_online(p)
 	gs.quests.on_map_enter(p, p.map_id)
+	gs.hunting.on_map_enter(p, p.map_id)
 	if p.legacy_gold > 0:                    # save from before coins (D-060): gold becomes coins
 		var lg := p.legacy_gold
 		p.legacy_gold = 0

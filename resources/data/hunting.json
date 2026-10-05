@@ -1,6 +1,8 @@
 {
   "_notes": "Hunters' Lodge (docs/HUNTING.md, D-058). Kill tasks taken from the Huntmaster: kill `kills` of the task's creatures, then report back for points, experience and gold. Tasks can be repeated. Points give hunter ranks (titles); ranks open the rank shop and perks. Perks with soon=true are planned shortcuts, shown as 'Coming soon'.",
   "max_active": 3,
+  "perk_ranks": {"trail": 2, "lever": 3, "quick_report": 4, "elite": 5},
+  "travel": {"trail_fee": 100, "lever_fee": 300, "kinds": ["hunt", "cave", "dungeon"], "exclude": ["kit_showcase"]},
   "ranks": [
     {"id": "trapper",      "name": "Trapper",            "points": 10},
     {"id": "tracker",      "name": "Tracker",            "points": 20},
@@ -23,7 +25,13 @@
     {"id": "wraiths",    "name": "Hollow Wraiths",  "monsters": ["hollow_wraith"],     "kills": 120, "level": [35, 0],  "points": 5, "xp": 25000, "gold": 3000},
     {"id": "brutes",     "name": "Glacier Brutes",  "monsters": ["glacier_brute"],     "kills": 120, "level": [40, 0],  "points": 5, "xp": 28000, "gold": 3200},
     {"id": "scorchbacks","name": "Scorchbacks",     "monsters": ["scorchback"],        "kills": 120, "level": [40, 0],  "points": 5, "xp": 27000, "gold": 3200},
-    {"id": "lairlords",  "name": "Lair Lords",      "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm"], "kills": 3, "level": [30, 0], "points": 5, "xp": 30000, "gold": 5000}
+    {"id": "lairlords",  "name": "Lair Lords",      "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm"], "kills": 3, "level": [30, 0], "points": 5, "xp": 30000, "gold": 5000},
+    {"id": "elite_fury",   "name": "Furious Hunt",      "elite": true, "furious": true, "monsters": [], "kills": 10, "level": [40, 0], "points": 10, "xp": 60000, "gold": 15000,
+     "items": [{"id": "loom_heart", "count": 1}], "note": "Any furious creature (red name)."},
+    {"id": "elite_beasts", "name": "Apex Predators",    "elite": true, "monsters": ["glacier_brute", "hollow_wraith", "scorchback"], "kills": 300, "level": [50, 0], "points": 8, "xp": 70000, "gold": 12000,
+     "items": [{"id": "thread_knot", "count": 25}]},
+    {"id": "elite_lairs",  "name": "Elite Lair Lords",  "elite": true, "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm"], "kills": 6, "level": [50, 0], "points": 10, "xp": 80000, "gold": 20000,
+     "items": [{"id": "loom_heart", "count": 2}]}
   ],
   "shop": [
     {"item": "trailstalker_boots", "rank": 1, "price": 12000},
@@ -35,9 +43,9 @@
   "perks": [
     {"rank": 1, "name": "Hunter's title", "text": "Your hunter rank shows on your character and when others look at you."},
     {"rank": 1, "name": "Rank shop", "text": "The Huntmaster sells gear only hunters of your rank may buy."},
-    {"rank": 2, "name": "Trail shortcut", "text": "Travel from the lodge to the entrance of a hunting ground you have reached.", "soon": true},
-    {"rank": 3, "name": "Lever shortcut", "text": "Travel from the lodge to a boss lever you have pulled.", "soon": true},
-    {"rank": 4, "name": "Quick report", "text": "Report finished tasks from anywhere, without walking back.", "soon": true},
-    {"rank": 5, "name": "Elite hunts", "text": "Elite tasks against the strongest creatures, with rare rewards.", "soon": true}
+    {"rank": 2, "name": "Trail shortcut", "text": "Travel from the lodge to the entrance of a hunting ground you have reached (100 gold)."},
+    {"rank": 3, "name": "Lever shortcut", "text": "Travel from the lodge to a boss lever you have pulled (300 gold)."},
+    {"rank": 4, "name": "Quick report", "text": "Report finished tasks from anywhere, without walking back."},
+    {"rank": 5, "name": "Elite hunts", "text": "Elite tasks against furious creatures, the strongest beasts and the lair lords, with loom hearts and thread knots as rewards."}
   ]
 }

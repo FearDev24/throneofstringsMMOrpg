@@ -1,11 +1,12 @@
 class_name HuntWindow
 extends GameWindow
 ## Hunters' Lodge (docs/HUNTING.md, D-058): hunting tasks, the hunter rank (title), the
-## rank shop and the perks. Opened from a Huntmaster (take, report and buy need him close)
-## or from the menu (to follow progress anywhere).
+## rank shop, the perks and the lodge shortcuts (D-062: travel, quick report, elite hunts).
+## Opened from a Huntmaster (take, buy and travel need her close) or from the menu (to
+## follow progress anywhere; a Trophy Warden also reports from there).
 
 var npc_id := 0
-var tab := "tasks"                   # tasks | shop | ranks
+var tab := "tasks"                   # tasks | travel | shop | ranks
 
 func _init(p_gc: Node, p_npc := 0) -> void:
 	npc_id = p_npc
@@ -39,14 +40,15 @@ func refresh() -> void:
 		bar.value = 100.0 * (int(h.get("points", 0)) - prev) / maxf(1.0, int(nx["points"]) - prev)
 		body.add_child(bar)
 	var tabs: Array = []
-	for t in [["tasks", "Tasks"], ["shop", "Rank shop"], ["ranks", "Ranks & perks"]]:
+	for t in [["tasks", "Tasks"], ["travel", "Travel"], ["shop", "Rank shop"], ["ranks", "Ranks & perks"]]:
 		var id: String = t[0]
 		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; refresh(), 0, 15))
 	row(tabs)
 	if npc_id == 0:
-		text("Taking, reporting and buying are done next to a Huntmaster (Hollowmere, by the east garden).", 7, UiKit.C_MUTED)
+		text("Taking tasks, buying and travel happen next to a Huntmaster (Hollowmere, by the east garden).", 7, UiKit.C_MUTED)
 	match tab:
 		"tasks": _tasks(h)
+		"travel": _travel(h)
 		"shop": _shop(h)
 		"ranks": _ranks(h)
 
@@ -74,7 +76,7 @@ func _tasks(h: Dictionary) -> void:
 			UiKit.label(", ".join(t["monsters"]), 7, UiKit.C_MUTED), bar])
 		_wrap(info)
 		var acts: Array = [info]
-		if done and npc_id != 0:
+		if done and (npc_id != 0 or _has(h, "quick_report")):        # quick report: from anywhere
 			acts.append(UiKit.button("Report", func(): send({"t": Proto.C_HUNT_REPORT, "npc": npc_id, "task": tid}), 46, 15))
 		acts.append(UiKit.button("Drop", func(): send({"t": Proto.C_HUNT_CANCEL, "task": tid}), 34, 15))
 		row(acts)
@@ -90,14 +92,68 @@ func _tasks(h: Dictionary) -> void:
 		var tid := str(t["id"])
 		var lv: Array = t["level"]
 		var lvl := "level %d+" % int(lv[0]) if int(lv[1]) <= 0 else "level %d-%d" % [int(lv[0]), int(lv[1])]
-		var info2 := UiKit.vbox([UiKit.label("%s  ·  %d kills  ·  %s%s" % [t["name"], int(t["kills"]), lvl, ("  ·  done %dx" % int(t["done"])) if int(t["done"]) > 0 else ""], 8,
-				UiKit.C_TEXT if bool(t["level_ok"]) else UiKit.C_MUTED),
-			UiKit.label("%s  ·  %d pt, %s xp, %s gold" % [", ".join(t["monsters"]), int(t["points"]), UiKit.fmt_num(int(t["xp"])), UiKit.fmt_num(int(t["gold"]))], 7, UiKit.C_MUTED)])
+		var elite := bool(t.get("elite", false))
+		var reward := "%d pt, %s xp, %s gold" % [int(t["points"]), UiKit.fmt_num(int(t["xp"])), UiKit.fmt_num(int(t["gold"]))]
+		if not t.get("items", []).is_empty():
+			reward += ", " + ", ".join(t["items"])
+		var info2 := UiKit.vbox([UiKit.label("%s%s  ·  %d kills  ·  %s%s" % ["ELITE  " if elite else "", t["name"], int(t["kills"]), lvl, ("  ·  done %dx" % int(t["done"])) if int(t["done"]) > 0 else ""], 8,
+				(C_ELITE if elite else UiKit.C_TEXT) if bool(t["level_ok"]) else UiKit.C_MUTED),
+			UiKit.label("%s  ·  %s" % [", ".join(t["monsters"]), reward], 7, UiKit.C_MUTED)])
+		if elite and not _has(h, "elite"):
+			info2.add_child(UiKit.label("Elite hunts open at %s." % _rank_name(h, "elite"), 7, UiKit.C_BAD))
 		_wrap(info2)
 		var acts2: Array = [info2]
 		if npc_id != 0 and bool(t["level_ok"]):
 			acts2.append(UiKit.button("Take", func(): send({"t": Proto.C_HUNT_TAKE, "npc": npc_id, "task": tid}), 40, 15))
 		row(acts2)
+
+const C_ELITE := Color(1.0, 0.62, 0.3)
+
+## Does the player's rank open this perk? (perk_ranks from the server)
+func _has(h: Dictionary, perk: String) -> bool:
+	return int(h.get("rank", 0)) >= int(h.get("perk_ranks", {}).get(perk, 99))
+
+func _rank_name(h: Dictionary, perk: String) -> String:
+	var need := int(h.get("perk_ranks", {}).get(perk, 99))
+	var ranks: Array = h.get("ranks", [])
+	return str(ranks[need - 1]["name"]) if need >= 1 and need <= ranks.size() else "?"
+
+# ---- travel: trail shortcut (Tracker) and lever shortcut (Beastbreaker) --------------------
+func _travel(h: Dictionary) -> void:
+	var fees: Array = h.get("fees", [100, 300])
+	if npc_id == 0:
+		text("Travel leaves from the lodge: talk to the Huntmaster.", 7, UiKit.C_MUTED)
+	text("Trails  ·  %d gold" % int(fees[0]), 8, UiKit.C_ACCENT)
+	if not _has(h, "trail"):
+		text("The lodge guides take a %s or higher to the hunting grounds they have reached." % _rank_name(h, "trail"), 7, UiKit.C_BAD)
+	else:
+		for tr in h.get("trails", []):
+			var dest := str(tr["id"])
+			var reached := bool(tr["reached"])
+			var l := UiKit.label(str(tr["name"]), 8, UiKit.C_TEXT if reached else UiKit.C_MUTED)
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var acts: Array = [l]
+			if not reached:
+				acts.append(UiKit.label("not reached yet", 7, UiKit.C_MUTED))
+			elif npc_id != 0:
+				acts.append(UiKit.button("Travel", func(): send({"t": Proto.C_HUNT_TRAVEL, "npc": npc_id, "kind": "trail", "dest": dest}), 48, 15))
+			row(acts)
+	text("Boss levers  ·  %d gold" % int(fees[1]), 8, UiKit.C_ACCENT)
+	if not _has(h, "lever"):
+		text("A %s or higher is taken to the levers of the bosses already faced." % _rank_name(h, "lever"), 7, UiKit.C_BAD)
+	else:
+		for lv in h.get("levers", []):
+			var bid := str(lv["id"])
+			var pulled := bool(lv["pulled"])
+			var l2 := UiKit.label("%s  (%s)" % [lv["name"], lv["map"]], 8, UiKit.C_TEXT if pulled else UiKit.C_MUTED)
+			l2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var acts2: Array = [l2]
+			if not pulled:
+				acts2.append(UiKit.label("not pulled yet", 7, UiKit.C_MUTED))
+			elif npc_id != 0:
+				acts2.append(UiKit.button("Travel", func(): send({"t": Proto.C_HUNT_TRAVEL, "npc": npc_id, "kind": "lever", "dest": bid}), 48, 15))
+			row(acts2)
+	text("Not during a fight. The fee is paid with the coins you carry (then your bank).", 7, UiKit.C_MUTED)
 
 func _shop(h: Dictionary) -> void:
 	var gd := GameData.get_instance()

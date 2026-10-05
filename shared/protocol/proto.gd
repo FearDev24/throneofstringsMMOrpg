@@ -87,6 +87,7 @@ const C_HUNT_TAKE := "hunt_take"         # {npc, task} next to a Huntmaster
 const C_HUNT_CANCEL := "hunt_cancel"     # {task}
 const C_HUNT_REPORT := "hunt_report"     # {npc, task} next to a Huntmaster
 const C_HUNT_BUY := "hunt_buy"           # {npc, item} rank shop
+const C_HUNT_TRAVEL := "hunt_travel"     # {npc, kind: trail|lever, dest} lodge shortcuts (D-062)
 const S_HUNT := "hunt"                   # {points, rank, title, next, ranks, tasks, max_active, shop, perks, gold}
 const C_BANK_CHANGE := "bank_change"     # {npc, coin, up, count} change coins at a banker (count 0 = all)
 const C_BANK := "bank"                   # {npc, op: deposit|withdraw|transfer, amount (0 = all), to} at a banker

@@ -58,20 +58,29 @@ distance damage):
 | Trophy Greaves (epic, level 55) | Trophy Warden | 90,000 |
 | Huntmaster's Fang (legendary, level 60) | Master of the Hunt | 150,000 |
 
-## Perks
-`hunting.json → perks`. Each perk belongs to a rank; `"soon": true` shows it as
-"coming soon". Planned shortcuts:
+## Perks (D-062)
+`hunting.json → perks` (texts) and `perk_ranks` (the rank each perk needs). All are active:
 
-| Rank | Perk | State |
+| Rank | Perk | What it does |
 |---|---|---|
-| Trapper | Hunter's title | active |
-| Trapper | Rank shop | active |
-| Tracker | Trail shortcut: travel from the lodge to a hunting ground already reached | coming soon |
-| Beastbreaker | Lever shortcut: travel to a boss lever already pulled | coming soon |
-| Trophy Warden | Quick report: report finished tasks from anywhere | coming soon |
-| Master of the Hunt | Elite hunts: elite tasks with rare rewards | coming soon |
+| Trapper | Hunter's title | the rank shows on the character and on look |
+| Trapper | Rank shop | the Huntsman's Regalia, piece by rank |
+| Tracker | **Trail shortcut** | Huntmaster → **Travel** tab: go to the entrance of a hunting ground you have reached (Greenwood, Bramble Hills, Mossy Cave, Ashen Dungeon, Frostfen Reach, Sunscar Wastes, Hollowmere Sewers) for 100 gold |
+| Beastbreaker | **Lever shortcut** | Travel tab: go to the lever of a boss you have faced (its Bosstiary entry is "seen") for 300 gold |
+| Trophy Warden | **Quick report** | report finished tasks from anywhere (Menu → Hunters' Lodge) |
+| Master of the Hunt | **Elite hunts** | elite tasks (below) |
 
-A future update only needs to implement the perk and remove its `"soon"` flag.
+- Travel leaves from the Huntmaster, never during a fight, and the fee is paid with the coins
+  carried (then the bank). The hunting grounds reached are saved (`hunting.visited`).
+- **Elite tasks** (Master of the Hunt, level 40-50+):
+
+| Task | What | Kills | Reward |
+|---|---|---|---|
+| Furious Hunt | any **furious** creature (red name) | 10 | 10 pt, 60,000 xp, 15,000 gold, 1 Loom Heart |
+| Apex Predators | Glacier Brute, Hollow Wraith, Scorchback | 300 | 8 pt, 70,000 xp, 12,000 gold, 25 Thread Knots |
+| Elite Lair Lords | the three lever bosses | 6 | 10 pt, 80,000 xp, 20,000 gold, 2 Loom Hearts |
+
+  Reward items that do not fit in the backpack go to the depot.
 
 ## GM (test servers)
 `/huntpts <n>` sets your lodge points (and so your rank).

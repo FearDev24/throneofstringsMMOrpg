@@ -572,3 +572,13 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Using a coin:** 100 Gold or 100 Platinum change into 1 coin of the next value; a single
   Platinum or Crystal Mark breaks into 100 of the coin below.
 - See docs/MONEY.md.
+
+## D-062 — Hunters' Lodge perks are live
+- **Trail shortcut** (Tracker): travel from the Huntmaster to the entrance of a hunting ground
+  already reached, for 100 gold.
+- **Lever shortcut** (Beastbreaker): travel to the lever of a boss already faced, for 300 gold.
+- **Quick report** (Trophy Warden): report finished tasks from anywhere.
+- **Elite hunts** (Master of the Hunt): elite tasks against furious creatures, apex beasts and
+  the lair lords, rewarding loom hearts and thread knots.
+- **Rules:** never during a fight; fees are paid with coins, then the bank.
+- See docs/HUNTING.md.
