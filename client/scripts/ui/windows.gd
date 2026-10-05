@@ -330,6 +330,7 @@ class InventoryWindow extends GameWindow:
 			var ad := _armor_def(eq)
 			left.add_child(UiKit.label("Armor %d   Def %d" % [ad.x, ad.y], 7, UiKit.C_MUTED))
 			left.add_child(UiKit.label("Gold %s" % UiKit.fmt_num(int(inv.get("gold", 0))), 7, UiKit.C_ACCENT))
+			left.add_child(UiKit.label("Bank %s" % UiKit.fmt_num(int(state().me.get("bank", 0))), 7, UiKit.C_MUTED))
 
 	## Total armor (with set bonuses) and shield defense of the equipped items.
 	static func _armor_def(eq: Dictionary) -> Vector2i:
@@ -360,7 +361,7 @@ class InventoryWindow extends GameWindow:
 			# PC: the character's numbers live here (the Inventory window is only the doll)
 			var inv := state().inv
 			var ad := _armor_def(inv.get("eq", {}))
-			right.add_child(UiKit.label("Gold %s    Armor %d   Def %d" % [UiKit.fmt_num(int(inv.get("gold", 0))), ad.x, ad.y], 7, UiKit.C_MUTED))
+			right.add_child(UiKit.label("Gold %s   Bank %s   Armor %d   Def %d" % [UiKit.fmt_num(int(inv.get("gold", 0))), UiKit.fmt_num(int(state().me.get("bank", 0))), ad.x, ad.y], 7, UiKit.C_MUTED))
 		var grid := GridContainer.new()
 		grid.columns = 7
 		grid.add_theme_constant_override("h_separation", 1)
@@ -394,6 +395,11 @@ class InventoryWindow extends GameWindow:
 		elif d3:
 			if d3.type == "potion":
 				acts.append(UiKit.button("Use", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}), 50, 16))
+			elif Coins.is_coin(d3.id):
+				# 100 coins into 1 of the next, or 1 Platinum / Crystal into 100 of the one below
+				var label := "Change 100 > 1" if int(st3.get("count", 1)) >= 100 and d3.id != Coins.CRYSTAL else "Break 1 > 100"
+				if d3.id != Coins.GOLD or int(st3.get("count", 1)) >= 100:
+					acts.append(UiKit.button(label, func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}), 84, 16))
 			elif d3.rune != "":
 				var rid := d3.id
 				acts.append(UiKit.button("Use", func(): gc.hud.use_rune(rid), 50, 16))
@@ -427,7 +433,9 @@ class InventoryWindow extends GameWindow:
 		if d == null:
 			return str(st.get("id", ""))
 		var t := d.name
-		if int(st.get("count", 1)) > 1: t = "%d %s" % [int(st["count"]), t]
+		if int(st.get("count", 1)) > 1: t = "%d %s%s" % [int(st["count"]), t, "s" if Coins.is_coin(d.id) else ""]
+		if Coins.is_coin(d.id):
+			t += "  (worth %s gold)" % UiKit.fmt_num(int(Coins.VALUE[d.id]) * int(st.get("count", 1)))
 		if d.weapon:
 			if d.weapon.category == "wand":
 				t += "  (%s %d-%d, %d mana)" % [d.weapon.element, int(d.weapon.damage[0]), int(d.weapon.damage[1]), d.weapon.mana_cost]
@@ -464,7 +472,7 @@ class CharacterWindow extends GameWindow:
 			text("Hunter rank: %s" % me_e["ttl"], 8, Color(0.55, 0.85, 0.45))
 		text("Soul threads %d / %d  (Weaver's Anvil)" % [int(m.get("threads", 0)), int(m.get("thread_cap", 100))], 7, ItemSlot.C_TIER)
 		var st := int(m.get("stamina", 0))
-		text("Stamina %d:%02d   Gold %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)
+		text("Stamina %d:%02d   Gold %s   Bank %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), UiKit.fmt_num(int(m.get("bank", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)
 		row([UiKit.button("Equipment & backpack", func(): gc.hud.open_inventory(), 120, 15)])
 		text("Skills", 8, UiKit.C_MUTED)
 		var sk: Dictionary = m.get("skills", {})
@@ -764,7 +772,7 @@ class NpcWindow extends GameWindow:
 				close()
 			else:
 				refresh()
-		elif w == "inv" and tab in ["trade", "bank"]:
+		elif w in ["inv", "self"] and tab in ["trade", "bank"]:
 			refresh()
 	func _npc_id() -> int:
 		return int(state().npc.get("npc", 0))
@@ -794,7 +802,8 @@ class NpcWindow extends GameWindow:
 		elif tab == "trade" and n.has("shop"):
 			var shop: Dictionary = n["shop"]
 			row([UiKit.icon(AssetRegistry.texture("items", "gold_mark"), 16),
-				UiKit.label("You carry %s gold" % UiKit.fmt_num(int(state().inv.get("gold", 0))), 8, UiKit.C_ACCENT)])
+				UiKit.label("You carry %s gold" % UiKit.fmt_num(int(state().inv.get("gold", 0))), 8, UiKit.C_ACCENT),
+				UiKit.label("  +  %s in the bank" % UiKit.fmt_num(int(state().me.get("bank", 0))), 7, UiKit.C_MUTED)])
 			if not shop.get("sells", []).is_empty():
 				text("Buy", 8, UiKit.C_MUTED)
 				var myvoc := str(state().me.get("voc", ""))
@@ -851,7 +860,32 @@ class NpcWindow extends GameWindow:
 		row([ItemSlot.big({"id": iid, "count": 1}, "shop")] + [info, pr] + buttons)
 
 	## Banker (D-060): change 100 coins into 1 of the next, or 1 into 100 of the one below.
+	var _amount := ""
+	var _to := ""
 	func _bank() -> void:
+		# ---- account (D-061)
+		var bal := int(state().me.get("bank", 0))
+		row([UiKit.label("Balance", 8, UiKit.C_TEXT), UiKit.label("%s gold" % UiKit.fmt_num(bal), 9, UiKit.C_ACCENT)])
+		var am := LineEdit.new()
+		am.placeholder_text = "amount"
+		am.text = _amount
+		am.custom_minimum_size.x = 90
+		am.add_theme_font_size_override("font_size", UiKit.tsz(8))
+		am.text_changed.connect(func(t): _amount = t)
+		var dep := UiKit.button("Deposit", func(): send({"t": Proto.C_BANK, "npc": _npc_id(), "op": "deposit", "amount": int(_amount)}), 52, 16)
+		var depall := UiKit.button("Deposit all", func(): send({"t": Proto.C_BANK, "npc": _npc_id(), "op": "deposit", "amount": 0}), 66, 16)
+		var wd := UiKit.button("Withdraw", func(): send({"t": Proto.C_BANK, "npc": _npc_id(), "op": "withdraw", "amount": int(_amount)}), 58, 16)
+		row([am, dep, depall, wd])
+		var to := LineEdit.new()
+		to.placeholder_text = "character name"
+		to.text = _to
+		to.custom_minimum_size.x = 120
+		to.add_theme_font_size_override("font_size", UiKit.tsz(8))
+		to.text_changed.connect(func(t): _to = t)
+		row([to, UiKit.button("Transfer amount", func(): send({"t": Proto.C_BANK, "npc": _npc_id(), "op": "transfer", "amount": int(_amount), "to": _to}), 100, 16)])
+		text("Shops, the forge and the lodge use your balance when the coins you carry are not enough. Market sales are paid into it.", 7, UiKit.C_MUTED)
+		# ---- change coins
+		text("Change", 8, UiKit.C_ACCENT)
 		text("100 Gold Marks = 1 Platinum Mark.  100 Platinum Marks = 1 Crystal Mark.", 7, UiKit.C_MUTED)
 		var names := {"gold_mark": "Gold Marks", "platinum_mark": "Platinum Marks", "crystal_mark": "Crystal Marks"}
 		for i in Coins.IDS.size():

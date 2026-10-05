@@ -134,3 +134,96 @@ func test_old_saves_turn_gold_into_coins() -> void:
 	var saved: Dictionary = tw.gs.persistence.load_character("Old Elder")
 	assert_false(saved.has("gold"), "saved without gold on the character")
 	assert_eq(Coins.total(saved["inventory"]), 12345)
+
+# ---- bank account and using coins (D-061) -------------------------------------------------
+func _at_banker(name: String) -> ServerPlayer:
+	var n := _banker()
+	var p := tw.spawn_player(name, "warrior", n.map_id, n.pos + Vector2i(0, 1), 10)
+	p.inventory.clear()
+	return p
+
+func test_deposit_withdraw_and_balance() -> void:
+	var n := _banker()
+	var p := _at_banker("Saver")
+	tw.gs.inventory.add_item(p, Coins.PLATINUM, 3)
+	tw.gs.inventory.add_item(p, Coins.GOLD, 50)
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "deposit", "amount": 120})
+	assert_eq(p.bank, 120)
+	assert_eq(p.gold, 230, "coins carried went down by 120 (change given)")
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "deposit", "amount": 0})
+	assert_eq(p.bank, 350, "deposit all")
+	assert_eq(p.gold, 0)
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "withdraw", "amount": 999})
+	assert_eq(p.bank, 350, "cannot take more than the balance")
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "withdraw", "amount": 250})
+	assert_eq(p.bank, 100)
+	assert_eq(p.gold, 250, "withdrawn as coins")
+	assert_eq(_count(p, Coins.PLATINUM), 2)
+	var q := ServerPlayer.from_record(p.to_record())
+	assert_eq(q.bank, 100, "the balance is saved")
+	tw.gs.world.change_map(p, "greenwood", Vector2i(10, 12))
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "withdraw", "amount": 50})
+	assert_eq(p.bank, 100, "only at a banker")
+
+func test_transfer_to_online_and_offline_characters() -> void:
+	var n := _banker()
+	var p := _at_banker("Giver")
+	p.bank = 1000
+	var friend := tw.spawn_player("Friend", "warrior", "town", Vector2i(-1, -1), 10)
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "transfer", "amount": 300, "to": "friend"})
+	assert_eq(friend.bank, 300, "online: at once")
+	assert_eq(p.bank, 700)
+	var away := tw.spawn_player("Away", "warrior", "town", Vector2i(-1, -1), 10)
+	tw.gs.player_sessions.save_player(away)
+	tw.gs.world.remove_player(away)
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "transfer", "amount": 200, "to": "Away"})
+	assert_eq(int(tw.gs.persistence.load_character("Away")["bank"]), 200, "offline: into the saved character")
+	assert_eq(p.bank, 500)
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "transfer", "amount": 100, "to": "Nobody Here"})
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "transfer", "amount": 100, "to": "Giver"})
+	tw.send(p, {"t": Proto.C_BANK, "npc": n.id, "op": "transfer", "amount": 9999, "to": "Friend"})
+	assert_eq(p.bank, 500, "unknown name, yourself or too much: refused")
+
+func test_paying_uses_the_bank_when_coins_run_short() -> void:
+	var p := tw.spawn_player("Spender", "warrior", "town", Vector2i(-1, -1), 10)
+	p.inventory.clear()
+	tw.gs.inventory.add_item(p, Coins.GOLD, 30)
+	p.bank = 100
+	assert_eq(tw.gs.inventory.funds(p), 130)
+	assert_eq(tw.gs.inventory.pay(p, 80), "")
+	assert_eq(p.gold, 0, "the coins carried first")
+	assert_eq(p.bank, 50, "then the bank")
+	assert_ne(tw.gs.inventory.pay(p, 51), "", "not enough")
+	assert_eq(p.bank, 50)
+
+func test_full_backpack_rewards_go_to_the_bank() -> void:
+	var p := tw.spawn_player("Packed", "warrior", "town", Vector2i(-1, -1), 10)
+	p.inventory.clear()
+	while p.inventory.size() < tw.gs.inventory.slots(p):
+		p.inventory.append({"id": "leather_boots", "count": 1})
+	tw.gs.inventory.give_money(p, 500)
+	assert_eq(p.bank, 500)
+
+func test_using_coins_changes_them() -> void:
+	var p := tw.spawn_player("Juggler", "warrior", "town", Vector2i(-1, -1), 10)
+	p.inventory.clear()
+	tw.gs.inventory.add_item(p, Coins.GOLD, 130)
+	tw.send(p, {"t": Proto.C_USE_ITEM, "inv": 0})                 # the stack of 100
+	assert_eq(_count(p, Coins.PLATINUM), 1, "100 gold > 1 platinum")
+	assert_eq(_count(p, Coins.GOLD), 30)
+	var pi := -1
+	for i in p.inventory.size():
+		if p.inventory[i]["id"] == Coins.PLATINUM: pi = i
+	tw.send(p, {"t": Proto.C_USE_ITEM, "inv": pi})
+	assert_eq(_count(p, Coins.PLATINUM), 0, "1 platinum > 100 gold")
+	assert_eq(_count(p, Coins.GOLD), 130)
+	var gi := -1
+	for i in p.inventory.size():
+		if p.inventory[i]["id"] == Coins.GOLD and int(p.inventory[i]["count"]) < 100: gi = i
+	tw.send(p, {"t": Proto.C_USE_ITEM, "inv": gi})
+	assert_eq(p.gold, 130, "fewer than 100 Gold Marks: nothing to change")
+	tw.gs.inventory.add_item(p, Coins.CRYSTAL, 1)
+	tw.send(p, {"t": Proto.C_USE_ITEM, "inv": p.inventory.size() - 1})
+	assert_eq(_count(p, Coins.CRYSTAL), 0)
+	assert_eq(_count(p, Coins.PLATINUM), 100, "a crystal breaks into 100 platinum")
+	assert_eq(p.gold, 10130, "no money made or lost")

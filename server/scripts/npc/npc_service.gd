@@ -103,7 +103,7 @@ func buy(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 		gs.notice(p, "Your vocation cannot train with the %s." % it.name, "error"); return
 	count = clampi(count, 1, 100)
 	var total := it.price * count
-	if p.gold < total:
+	if gs.inventory.funds(p) < total:
 		gs.notice(p, "You do not have enough gold.", "error"); return
 	if not gs.inventory.can_fit(p, item_id, count):
 		gs.notice(p, "You do not have enough room.", "error"); return
@@ -150,6 +150,64 @@ func change(p: ServerPlayer, npc_id: int, coin: String, up: bool, count: int) ->
 	p.dirty_self = true
 	gs.notice(p, "Changed %d %s into %d %s." % [take, gs.data.item(coin).name + ("s" if take != 1 else ""), give, gs.data.item(to).name + ("s" if give != 1 else "")], "trade")
 	talk(p, npc_id, "change")
+
+const BANK_MAX := 2000000000             # no single amount above this (and no overflow)
+
+## Bank account at a banker (D-061): deposit coins carried (amount 0 = all), withdraw as coins
+## (they must fit in the backpack), or transfer to another character (online or not).
+func bank(p: ServerPlayer, npc_id: int, op: String, amount: int, to := "") -> void:
+	var n := _npc_near(p, npc_id)
+	if n == null or not n.def.banker:
+		gs.notice(p, "Talk to a banker for that.", "error"); return
+	if amount < 0 or amount > BANK_MAX:
+		gs.anticheat(p, "bank amount %d" % amount); return
+	match op:
+		"deposit":
+			var carried := gs.inventory.money(p)
+			var v := carried if amount == 0 else amount
+			if v <= 0 or v > carried:
+				gs.notice(p, "You do not carry that much.", "error"); return
+			var why := gs.inventory.pay_coins(p, v)
+			if why != "":
+				gs.notice(p, why, "error"); return
+			p.bank += v
+			gs.notice(p, "Deposited %d gold. Balance: %d gold." % [v, p.bank], "trade")
+		"withdraw":
+			var w := p.bank if amount == 0 else amount
+			if w <= 0 or w > p.bank:
+				gs.notice(p, "Your balance is %d gold." % p.bank, "error"); return
+			if gs.inventory.add_money(p, w) > 0:
+				gs.notice(p, "You have no room for the coins.", "error"); return
+			p.bank -= w
+			gs.notice(p, "Withdrew %d gold. Balance: %d gold." % [w, p.bank], "trade")
+		"transfer":
+			var name := to.strip_edges()
+			if amount <= 0 or amount > p.bank:
+				gs.notice(p, "Your balance is %d gold." % p.bank, "error"); return
+			if name.to_lower() == p.name.to_lower():
+				gs.notice(p, "You cannot transfer to yourself.", "error"); return
+			var other := gs.world.find_player_by_name(name)
+			if other:
+				other.bank += amount
+				other.dirty_self = true
+				gs.notice(other, "%s transferred %d gold to your bank account." % [p.name, amount], "trade")
+				gs.player_sessions.save_player(other)
+				name = other.name
+			else:
+				var rec = gs.persistence.load_character(name)
+				if not rec is Dictionary:
+					gs.notice(p, "There is no character called %s." % name, "error"); return
+				rec["bank"] = int(rec.get("bank", 0)) + amount
+				gs.persistence.save_character(str(rec["name"]), rec)
+				name = str(rec["name"])
+			p.bank -= amount
+			gs.notice(p, "Transferred %d gold to %s. Balance: %d gold." % [amount, name, p.bank], "trade")
+		_:
+			gs.anticheat(p, "bank op"); return
+	gs.log.info("trade", "bank %s %s %d %s (balance %d)" % [p.name, op, amount, to, p.bank])
+	p.dirty_inv = true
+	p.dirty_self = true
+	gs.player_sessions.save_player(p)
 
 func sell(p: ServerPlayer, npc_id: int, item_id: String, count: int) -> void:
 	var n := _npc_near(p, npc_id)

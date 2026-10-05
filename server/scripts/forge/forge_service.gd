@@ -261,7 +261,7 @@ func convert(p: ServerPlayer, kind: String) -> void:
 func _pay_check(p: ServerPlayer, threads: int, gold: int, hearts: int) -> String:
 	if int(p.forge.get("threads", 0)) < threads:
 		return "You need %d soul threads." % threads
-	if p.gold < gold:
+	if gs.inventory.funds(p) < gold:
 		return "You need %d gold." % gold
 	if hearts > 0 and gs.inventory.count_item(p, str(cfg.get("items", {}).get("heart", "loom_heart"))) < hearts:
 		return "You need %d loom heart%s." % [hearts, "" if hearts == 1 else "s"]

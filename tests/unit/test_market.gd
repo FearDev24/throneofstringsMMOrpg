@@ -20,9 +20,9 @@ func _trader(name: String, gold := 100000) -> ServerPlayer:
 	tw.send(p, {"t": Proto.C_STORAGE_OPEN, "obj": dep.id})
 	return p
 
-## Money in the backpack plus coins in the depot (sales and returns are delivered there, D-060).
+## Money carried, coins in the depot and the bank balance (sales are paid into the bank, D-061).
 func _wealth(p: ServerPlayer) -> int:
-	return p.gold + Coins.total(p.storage)
+	return p.gold + Coins.total(p.storage) + p.bank
 
 func _offer(p: ServerPlayer, kind: String, item: String, amount: int, price: int, tier := 0) -> void:
 	tw.send(p, {"t": Proto.C_MARKET_CREATE, "kind": kind, "item": item, "tier": tier, "amount": amount, "price": price})
@@ -61,7 +61,7 @@ func test_buy_offer_holds_the_gold_and_a_seller_fills_it() -> void:
 	assert_eq(int(_only_offer()["amount"]), 10, "no tusks in the depot: nothing sold")
 	tw.gs.inventory.add_to_list(s.storage, 999, "orc_tusk", 4)
 	tw.send(s, {"t": Proto.C_MARKET_ACCEPT, "oid": int(o["id"]), "amount": 4})
-	assert_eq(s.gold, 100000 + 200)
+	assert_eq(_wealth(s), 100000 + 200, "the sale is paid into the seller's bank")
 	assert_eq(tw.gs.market.depot_count(b, "orc_tusk", 0), 4, "delivered to the buyer's depot")
 	assert_eq(int(_only_offer()["amount"]), 6)
 	# cancel: the held gold comes back, the fee does not

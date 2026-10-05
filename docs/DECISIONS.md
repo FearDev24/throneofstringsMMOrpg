@@ -561,3 +561,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   delivered to the depot.
 - **Old saves:** the old gold becomes coins at login.
 - See docs/MONEY.md.
+
+## D-061 — Bank account and using coins
+- **Account:** the banker keeps a per-character balance. Deposit coins (amount or all), withdraw
+  them as coins, and transfer to another character (online or offline).
+- **Paying:** shops, the forge, the lodge, charms and the market pay with the coins carried first,
+  then with the balance.
+- **Receiving:** market sales go to the bank, and rewards that do not fit in the backpack go there
+  too.
+- **Using a coin:** 100 Gold or 100 Platinum change into 1 coin of the next value; a single
+  Platinum or Crystal Mark breaks into 100 of the coin below.
+- See docs/MONEY.md.

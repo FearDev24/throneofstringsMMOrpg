@@ -103,7 +103,7 @@ func _shop(h: Dictionary) -> void:
 	var gd := GameData.get_instance()
 	var r := int(h.get("rank", 0))
 	var ranks: Array = h.get("ranks", [])
-	text("Gold %s. Lodge gear is sold only to hunters of its rank." % UiKit.fmt_num(int(h.get("gold", 0))), 7, UiKit.C_MUTED)
+	text("Gold %s (+%s bank). Lodge gear is sold only to hunters of its rank." % [UiKit.fmt_num(int(h.get("gold", 0))), UiKit.fmt_num(int(state().me.get("bank", 0)))], 7, UiKit.C_MUTED)
 	for e in h.get("shop", []):
 		var iid := str(e["item"])
 		var need := int(e["rank"])

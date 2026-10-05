@@ -30,7 +30,7 @@ func refresh() -> void:
 		text("Loading...", 8, UiKit.C_MUTED)
 		return
 	var fee: Array = m.get("fee", [0.02, 20, 1000000])
-	text("Gold %s   ·   fee %d%% (%s-%s gold), not returned   ·   offers last %d days" % [UiKit.fmt_num(int(m.get("gold", 0))),
+	text("Gold %s (+%s bank)   ·   fee %d%% (%s-%s gold), not returned   ·   offers last %d days" % [UiKit.fmt_num(int(m.get("gold", 0))), UiKit.fmt_num(int(state().me.get("bank", 0))),
 		int(round(float(fee[0]) * 100)), UiKit.fmt_num(int(fee[1])), UiKit.fmt_num(int(fee[2])), int(m.get("days", 30))], 7, UiKit.C_MUTED)
 	var tabs: Array = []
 	for t in [["browse", "Browse"], ["mine", "My offers (%d)" % m.get("mine", []).size()], ["history", "History"]]:

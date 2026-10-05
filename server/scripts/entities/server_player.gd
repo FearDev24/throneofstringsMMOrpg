@@ -21,6 +21,7 @@ var gold: int:
 		Coins.set_total(inventory, maxi(0, v))
 		dirty_inv = true
 		dirty_self = true
+var bank := 0                       # bank balance in gold (banker, D-061): spent when the coins carried run short
 var legacy_gold := 0                # gold of a save from before coins; turned into coins at login
 var storage: Array = []
 var quests := {}                    # quest id -> {"state": "active"|"done", "progress": {}}
@@ -135,6 +136,7 @@ func self_state(data: GameData, now_ms: int) -> Dictionary:
 		"stamina": int(stamina_minutes), "gold": gold, "fight_mode": fight_mode,
 		"battle": is_battle_locked(now_ms), "party_id": party_id,
 		"offline_min": int(offline_training.get("minutes_available", 0)),
+		"bank": bank,                                # bank balance (gold), shown by the banker, shops and the backpack
 		"threads": int(forge.get("threads", 0)),     # soul threads, always current (kills add them)
 		"thread_cap": int(forge.get("cap", int(data.forge_cfg.get("threads", {}).get("start_cap", 100)))),
 		"map": map_id, "x": pos.x, "y": pos.y, "admin": is_admin, "gm": gm.duplicate(), "look": [look_dir.x, look_dir.y],   # a copy: the partial-update diff must see toggles
@@ -145,7 +147,7 @@ func to_record() -> Dictionary:
 		"name": name, "account": account, "vocation": vocation_id, "level": level, "xp": xp,
 		"hp": hp, "mana": mana, "skills": skills.duplicate(true),
 		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
-		"storage": storage.duplicate(true), "quests": quests.duplicate(true),
+		"storage": storage.duplicate(true), "bank": bank, "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
 		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
@@ -174,7 +176,8 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		for slot in eq:
 			if eq[slot] is Dictionary:
 				p.equipment[str(slot)] = _int_stack(eq[slot])
-	p.legacy_gold = maxi(0, int(r.get("gold", 0)))     # older saves kept gold on the character
+	p.legacy_gold = maxi(0, int(r.get("gold", 0)))
+	p.bank = maxi(0, int(r.get("bank", 0)))     # older saves kept gold on the character
 	p.storage = _int_stacks(r.get("storage", []))
 	p.quests = r.get("quests", {}) if r.get("quests") is Dictionary else {}
 	p.bestiary = {}

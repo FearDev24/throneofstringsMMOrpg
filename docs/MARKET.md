@@ -14,11 +14,10 @@ Saved in `<data>/market/market.json` after every change.
   offer is made (docs/MONEY.md).
 - **Accepting** an offer: choose an amount (any part of it) or **All**. The trade happens at the
   offer's price. Bought items arrive in your depot (deliveries ignore the depot's slot limit);
-  the money of a sale arrives as coins in the seller's depot (or the backpack, when the seller
-  accepts a buy offer).
+  the money of a sale is paid into the seller's bank account (docs/MONEY.md).
 - **Fee:** 2% of the offer's total, at least 20 and at most 1,000,000 gold, paid when the offer is
   made. It is never returned.
-- **Cancel** (My offers): what is left comes back (items to the depot, gold to the purse).
+- **Cancel** (My offers): what is left comes back (items to the depot, money to the bank).
 - **Expiry:** offers last 30 days, then what is left comes back the same way.
 - **Offline:** if the other side is offline, their gold or items wait in the market and are
   delivered at their next login.

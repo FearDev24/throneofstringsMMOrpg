@@ -145,7 +145,29 @@ func money(p: ServerPlayer) -> int:
 ## and the change comes back as coins. Returns "" or why it cannot (not enough, no room).
 ## Simulated on a copy first, then applied to the real backpack in place (other stacks keep
 ## their identity: the forge holds references to them).
+## Everything the player can spend: coins carried plus the bank balance (D-061).
+func funds(p: ServerPlayer) -> int:
+	return money(p) + p.bank
+
+## Pays with the coins carried first; what they do not cover comes from the bank balance
+## (like classic NPC trades). Returns "" or why it cannot.
 func pay(p: ServerPlayer, amount: int) -> String:
+	if amount <= 0:
+		return ""
+	var carried := money(p)
+	if carried >= amount:
+		return pay_coins(p, amount)
+	if carried + p.bank < amount:
+		return "You do not have enough money."
+	var why := pay_coins(p, carried)          # every coin carried (exact: no change)
+	if why != "":
+		return why
+	p.bank -= amount - carried
+	gs.notice(p, "%d gold were paid from your bank account." % (amount - carried), "info")
+	return ""
+
+## Pays with backpack coins only (deposits; pay() uses it first).
+func pay_coins(p: ServerPlayer, amount: int) -> String:
 	if amount <= 0:
 		return ""
 	if money(p) < amount:
@@ -209,8 +231,36 @@ func money_to_depot(p: ServerPlayer, amount: int) -> void:
 ## Rewards: into the backpack, or the depot when the backpack is full (the player is told).
 func give_money(p: ServerPlayer, amount: int) -> void:
 	if add_money(p, amount) > 0:
-		money_to_depot(p, amount)
-		gs.notice(p, "Your backpack is full: %d gold went to your depot." % amount, "info")
+		p.bank += amount
+		p.dirty_self = true
+		gs.notice(p, "Your backpack is full: %d gold went to your bank account." % amount, "info")
+
+## Using a coin (D-061): a stack of 100 changes into 1 coin of the next value; a single
+## Platinum or Crystal Mark breaks into 100 of the coin below. Returns "" or why not.
+func use_coin(p: ServerPlayer, idx: int) -> String:
+	var st: Dictionary = p.inventory[idx]
+	var id := str(st["id"])
+	var i := Coins.IDS.find(id)
+	var up := int(st["count"]) >= 100 and i < Coins.IDS.size() - 1
+	if not up and i == 0:
+		return "Use 100 Gold Marks to change them into a Platinum Mark."
+	var to: String = Coins.IDS[i + 1] if up else Coins.IDS[i - 1]
+	var take := 100 if up else 1
+	var give := 1 if up else 100
+	var sim: Array = p.inventory.duplicate(true)
+	_take_from_stack(sim, idx, take)
+	if add_to_list(sim, slots(p), to, give) > 0:
+		return "You have no room for the coins."
+	_take_from_stack(p.inventory, idx, take)
+	add_to_list(p.inventory, slots(p), to, give)
+	p.dirty_inv = true
+	p.dirty_self = true
+	return ""
+
+static func _take_from_stack(list: Array, idx: int, n: int) -> void:
+	list[idx]["count"] = int(list[idx]["count"]) - n
+	if int(list[idx]["count"]) <= 0:
+		list.remove_at(idx)
 
 func remove_from_list(list: Array, id: String, count: int) -> void:
 	var left := count
@@ -270,7 +320,11 @@ func use_index(p: ServerPlayer, idx: int) -> void:
 	var d := gs.data.item(str(st["id"]))
 	if d == null:
 		return
-	if d.type == "potion":
+	if Coins.is_coin(d.id):
+		var why := use_coin(p, idx)
+		if why != "":
+			gs.notice(p, why, "error")
+	elif d.type == "potion":
 		_use_potion(p, idx, d)
 	elif d.equip_slot() != "":
 		gs.equipment.equip(p, idx)

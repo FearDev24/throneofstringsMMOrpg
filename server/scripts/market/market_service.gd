@@ -5,8 +5,8 @@ extends RefCounted
 ##   gold out of the buyer's purse. A fee (fee_pct of the total, between fee_min and fee_max)
 ##   is paid on creation and never refunded.
 ## - Accepting an offer (any part of its amount) trades at the offer's price. Items and the
-##   coins of a sale go to the receiver's depot (no slot limit for deliveries); money is paid
-##   with the coins in the backpack (D-060). Characters that
+##   bought items go to the receiver's depot (no slot limit for deliveries); the money of a sale
+##   goes to the seller's bank account (D-061); money is paid with the coins carried, then the bank. Characters that
 ##   are offline get their deliveries when they log in (mail kept in the market document).
 ## - Offers end after offer_days; what is left goes back to its owner the same way.
 ## - One market for the whole server, saved in data/market/market.json after every change.
@@ -92,7 +92,7 @@ func _deliver(name: String, gold: int, id := "", tier := 0, amount := 0) -> void
 	var p := gs.world.find_player_by_name(name)
 	if p != null:
 		if gold > 0:
-			gs.inventory.money_to_depot(p, gold)
+			p.bank += gold                   # sales and returned money go to the bank (D-061)
 		if amount > 0:
 			_put_in_depot(p, id, tier, amount)
 		p.dirty_inv = true
@@ -116,14 +116,14 @@ func on_login(p: ServerPlayer) -> void:
 	var m: Dictionary = doc["mail"][k]
 	doc["mail"].erase(k)
 	if int(m.get("gold", 0)) > 0:
-		gs.inventory.money_to_depot(p, int(m["gold"]))
+		p.bank += int(m["gold"])
 	for it in m.get("items", []):
 		_put_in_depot(p, str(it["id"]), int(it.get("tier", 0)), int(it["count"]))
 	p.dirty_inv = true
 	p.dirty_self = true
 	save()
 	gs.player_sessions.save_player(p)
-	gs.system_msg(p, "Market: deliveries arrived while you were away (coins and items in your depot).")
+	gs.system_msg(p, "Market: deliveries arrived while you were away (gold in your bank account, items in your depot).")
 
 # ---- requests -----------------------------------------------------------------------------
 func open(p: ServerPlayer) -> void:
@@ -148,14 +148,14 @@ func create(p: ServerPlayer, kind: String, id: String, tier: int, amount: int, p
 	if kind == "sell":
 		if depot_count(p, id, tier) < amount:
 			gs.notice(p, "You do not have that many in your depot.", "error"); return
-		if p.gold < fee:
+		if gs.inventory.funds(p) < fee:
 			gs.notice(p, "The market fee is %d gold." % fee, "error"); return
 		var why := gs.inventory.pay(p, fee)
 		if why != "":
 			gs.notice(p, why, "error"); return
 		_take_from_depot(p, id, tier, amount)
 	else:
-		if p.gold < total + fee:
+		if gs.inventory.funds(p) < total + fee:
 			gs.notice(p, "You need %d gold (offer %d + fee %d)." % [total + fee, total, fee], "error"); return
 		var why2 := gs.inventory.pay(p, total + fee)
 		if why2 != "":
@@ -190,7 +190,7 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 	var total := amount * int(o["price"])
 	if str(o["kind"]) == "sell":
 		# the player buys from a seller
-		if p.gold < total:
+		if gs.inventory.funds(p) < total:
 			gs.notice(p, "You need %d gold." % total, "error"); return
 		var why3 := gs.inventory.pay(p, total)
 		if why3 != "":
@@ -204,7 +204,8 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 		if depot_count(p, id, tier) < amount:
 			gs.notice(p, "You do not have that many in your depot.", "error"); return
 		_take_from_depot(p, id, tier, amount)
-		gs.inventory.give_money(p, total)
+		p.bank += total                          # the sale's money goes to the bank (D-061)
+		p.dirty_self = true
 		_deliver(str(o["owner"]), 0, id, tier, amount)
 		_personal(p.name, "Sold %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
 		_personal(str(o["owner"]), "Bought %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])

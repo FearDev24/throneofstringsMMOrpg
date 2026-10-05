@@ -125,7 +125,7 @@ func buy(p: ServerPlayer, npc_id: int, item_id: String) -> void:
 	if rank_of(points(p)) < int(entry["rank"]):
 		gs.notice(p, "Only a %s or higher may buy that." % rank_name(int(entry["rank"])), "error"); return
 	var price := int(entry["price"])
-	if p.gold < price:
+	if gs.inventory.funds(p) < price:
 		gs.notice(p, "You need %d gold." % price, "error"); return
 	if not gs.inventory.can_fit(p, item_id, 1):
 		gs.notice(p, "Your inventory is full.", "error"); return

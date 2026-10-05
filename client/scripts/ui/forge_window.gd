@@ -39,7 +39,7 @@ func refresh() -> void:
 	row([_counter("", "Soul threads", "%d / %d" % [threads, tcap], ItemSlot.C_TIER),
 		_counter(knot, "Knots", str(state().item_count(knot)), UiKit.C_TEXT),
 		_counter(heart, "Hearts", str(state().item_count(heart)), UiKit.C_TEXT),
-		_counter("gold_mark", "Gold", UiKit.fmt_num(int(me.get("gold", 0))), UiKit.C_ACCENT)])
+		_counter("gold_mark", "Gold + bank", UiKit.fmt_num(int(me.get("gold", 0)) + int(me.get("bank", 0))), UiKit.C_ACCENT)])
 	var res: Dictionary = fs.get("result", {})
 	if not res.is_empty():
 		_result_line(res)

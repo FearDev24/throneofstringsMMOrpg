@@ -1867,9 +1867,9 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li><strong>Navegar:</strong> veja o que está à venda (menor preço) e o que estão procurando (maior oferta), os itens do seu depósito, e busque qualquer item. Abra um item para ver as ofertas e as estatísticas dos últimos 30 dias (quantidade, média, menor e maior preço).</li>
 <li><strong>Oferta de venda:</strong> os itens saem do seu depósito na hora em que a oferta é criada.</li>
 <li><strong>Oferta de compra:</strong> o valor da oferta inteira é pago na hora com as moedas da mochila.</li>
-<li><strong>Aceitar:</strong> escolha uma quantidade (pode ser só uma parte) ou "All". O preço é o da oferta. O preço é pago com as <a href="{R}sistemas/moedas.html">moedas</a> da mochila. O que você compra chega no seu depósito; o dinheiro de uma venda chega em moedas no depósito do vendedor.</li>
+<li><strong>Aceitar:</strong> escolha uma quantidade (pode ser só uma parte) ou "All". O preço é o da oferta. O preço é pago com as <a href="{R}sistemas/moedas.html">moedas</a> da mochila. O que você compra chega no seu depósito; o dinheiro de uma venda vai para a conta no banco do vendedor.</li>
 <li><strong>Taxa:</strong> {fnum(fee_pct * 100)}% do total da oferta (mínimo {fnum(fee_min)}, máximo {fnum(fee_max)} de ouro), paga ao criar. Não é devolvida.</li>
-<li><strong>Cancelar</strong> (My offers): o que sobrou volta para o seu depósito (itens ou moedas).</li>
+<li><strong>Cancelar</strong> (My offers): o que sobrou volta (itens para o depósito, dinheiro para o banco).</li>
 <li>As ofertas duram <strong>{days} dias</strong>; depois o que sobrou volta do mesmo jeito.</li>
 <li>Se a outra pessoa estiver offline, ela recebe o ouro ou os itens quando entrar no jogo.</li>
 <li>Itens com <a href="{R}sistemas/forja.html">tier</a> são vendidos separados por tier, e o tier vai junto.</li></ul></section>
@@ -1932,11 +1932,17 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li>Cada pilha ocupa um espaço da mochila e guarda até <strong>100 moedas</strong>.</li>
 <li>As criaturas deixam <strong>Gold Marks</strong> no corpo: saqueie como qualquer item (se a mochila estiver cheia, as moedas ficam no corpo).</li>
 <li>Ao <strong>pagar</strong> (lojas, forja, mercado, cabana), o jogo usa primeiro as moedas menores e troca uma moeda maior só se precisar; o troco volta em moedas. Sem espaço para o troco, a compra não acontece.</li>
-<li>Recompensas e vendas pagam com o menor número de moedas; com a mochila cheia, o dinheiro vai para o depósito.</li>
+<li>Recompensas pagam com o menor número de moedas; com a mochila cheia, o dinheiro vai para a sua conta no banco.</li>
+<li><strong>Trocar sem o banqueiro:</strong> toque numa pilha de moedas na mochila. Uma pilha de 100 Gold ou Platinum mostra <em>Change 100 &gt; 1</em>; uma Platinum ou Crystal mostra <em>Break 1 &gt; 100</em>.</li>
 <li>O "gold" mostrado no jogo é o valor das moedas que você carrega.</li></ul></section>
-<section class="frame"><h2>Banqueiro</h2><p>{who}, na casa do depósito de {self.a_map('town')}, troca as moedas: 100 Gold → 1 Platinum, 1 Platinum → 100 Gold, 100 Platinum → 1 Crystal e 1 Crystal → 100 Platinum. Fale com ele e aperte <strong>Change money</strong>.</p></section>"""
+<section class="frame"><h2>Banqueiro</h2><p>{who}, na casa do depósito de {self.a_map('town')}, troca as moedas: 100 Gold → 1 Platinum, 1 Platinum → 100 Gold, 100 Platinum → 1 Crystal e 1 Crystal → 100 Platinum. Fale com ele e aperte <strong>Change money</strong>.</p>
+<h3>Conta no banco</h3><ul>
+<li><strong>Depositar</strong> uma quantia (ou tudo o que você carrega) e <strong>sacar</strong> em moedas (precisa caber na mochila).</li>
+<li><strong>Transferir</strong> para outro personagem, mesmo que ele esteja offline.</li>
+<li>Quando as moedas da mochila não bastam, lojas, forja, cabana e mercado completam com o saldo do banco.</li>
+<li>O dinheiro das vendas no mercado vai para o banco. O saldo aparece na mochila, na janela do personagem, nas lojas, na forja e no mercado.</li></ul></section>"""
         self.add("sistemas/moedas.html", "Moedas", money, "sistemas/index.html", "Sistema", "moedas dinheiro gold platinum crystal banqueiro")
-        cards = [("moedas", "Moedas", "Gold, Platinum e Crystal Mark; o banqueiro troca.", 'img/itens/crystal_mark_many.png'),
+        cards = [("moedas", "Moedas", "Gold, Platinum e Crystal Mark; banco e troca no banqueiro.", 'img/itens/crystal_mark_many.png'),
                  ("forja", "Bigorna do Tecelão", "Tiers de itens: fusão, transferência e fios de alma.", f'img/itens/{heart}.png'),
                  ("mercado", "Mercado", "Ofertas de compra e venda entre jogadores, no depósito.", f'img/itens/{knot}.png'),
                  ("cacadores", "Cabana dos Caçadores", "Tarefas de caça, ranks, títulos e loja exclusiva.", f'img/npcs/{hm}.png' if hm else '')]

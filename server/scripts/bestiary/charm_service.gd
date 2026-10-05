@@ -92,7 +92,7 @@ func remove(p: ServerPlayer, id: String) -> bool:
 	if c == null or not p.charms.has(id):
 		return _refuse(p, "That charm is not on any creature.")
 	var cost := remove_cost(p)
-	if p.gold < cost:
+	if gs.inventory.funds(p) < cost:
 		return _refuse(p, "Removing a charm costs %d gold at your level." % cost)
 	var why := gs.inventory.pay(p, cost)
 	if why != "":
