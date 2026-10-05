@@ -235,7 +235,7 @@ func _fill_create() -> void:
 			var it: Defs.ItemDefinition = gd.items[iid]
 			if filter != "" and not (iid.contains(filter) or it.name.to_lower().contains(filter)):
 				continue
-			var ic := UiKit.icon(AssetRegistry.texture("items", it.icon if it.icon != "" else iid), 14)
+			var ic := ItemSlot.new({"id": iid, "count": 1}, "gm")      # pixel-perfect, with the item card on hover
 			var nl := UiKit.label("%s  (%s)" % [it.name, it.rarity], 7, ItemSlot.RARITY_COL[maxi(0, ItemSlot.RARITY.find(it.rarity))])
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var n := 100 if it.stackable else 1

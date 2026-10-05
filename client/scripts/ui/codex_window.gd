@@ -92,7 +92,7 @@ func _runes() -> void:
 		var sd: Defs.SpellDefinition = gd.spells.get(it.rune)
 		var nl := UiKit.label(it.name, 8)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row([UiKit.icon(AssetRegistry.texture("items", it.icon), 14), nl, UiKit.label("Lv %d" % it.level_req, 7, UiKit.C_MUTED)])
+		row([ItemSlot.new({"id": it.id, "count": 1}, "codex"), nl, UiKit.label("Lv %d" % it.level_req, 7, UiKit.C_MUTED)])
 		if sd:
 			text("      %s" % _rune_use(sd), 7, UiKit.C_MUTED)
 

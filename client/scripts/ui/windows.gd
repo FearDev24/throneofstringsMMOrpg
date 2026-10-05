@@ -1067,7 +1067,7 @@ class TrainingWindow extends GameWindow:
 			var d := GameData.get_instance().item(str(items[i]["id"]))
 			if d == null or d.training == null: continue
 			any = true
-			row([UiKit.icon(AssetRegistry.texture("items", d.id), 14), UiKit.label("%s (%d ch.)" % [d.name, int(items[i].get("charges", 0))], 8),
+			row([ItemSlot.new(items[i], "train", i), UiKit.label("%s (%d ch.)" % [d.name, int(items[i].get("charges", 0))], 8),
 				UiKit.button("Train", func(): send({"t": Proto.C_TRAIN_START, "obj": obj_id, "inv": i}), 44, 14)])
 		if not any:
 			text("You need a training item. Master Oren (trainer) sells them.", 8, UiKit.C_MUTED)
