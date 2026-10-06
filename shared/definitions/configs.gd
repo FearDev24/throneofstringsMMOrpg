@@ -134,6 +134,14 @@ class ServerConfig:
 	var http_cors_origin := ""
 	## Accounts one network address may create through the website per hour.
 	var web_signups_per_hour := 3
+	## Public address of the website, used in links sent by e-mail ("https://jogue.exemplo.com").
+	var site_url := ""
+	## E-mail (Mailer, docs/WEBSITE.md): "log" only writes messages to the server log (tests,
+	## local servers); "brevo" or "resend" send them through that service's HTTP API. The API key
+	## comes from the STRINGS_MAIL_API_KEY environment variable, never from this file.
+	var mail_provider := "log"
+	var mail_from := ""
+	var mail_from_name := "Strings"
 
 static func make(cls, d) -> Object:
 	var o: Object = cls.new()

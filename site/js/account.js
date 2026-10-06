@@ -22,6 +22,23 @@
     return d <= 0 ? "hoje" : d === 1 ? "ontem" : "há " + d + " dias";
   }
 
+  function notice(text, ok) {
+    var n = $("#notice");
+    n.textContent = text;
+    n.className = "notice " + (ok ? "ok" : "err");
+    n.hidden = false;
+  }
+
+  function emailState(email, verified) {
+    $("#d-email").textContent = email || "não cadastrado";
+    $("#d-email").classList.toggle("muted", !email);
+    var st = $("#d-email-state");
+    st.hidden = !email;
+    st.textContent = verified ? "confirmado" : "não confirmado";
+    st.className = "badge " + (verified ? "on" : "warn");
+    $("#confirm-box").hidden = !email || verified;
+  }
+
   function showLogin(text) {
     $("#dash").hidden = true;
     $("#login-box").hidden = false;
@@ -46,8 +63,7 @@
     $("#nav-account").textContent = a.account;
     $("#d-account").textContent = a.account;
     $("#d-account2").textContent = a.account;
-    $("#d-email").textContent = a.email || "não cadastrado";
-    $("#d-email").classList.toggle("muted", !a.email);
+    emailState(a.email, a.email_verified);
     $("#d-days").textContent = a.days === 0 ? "hoje" : plural(a.days, "dia", "dias");
     $("#d-created").textContent = "desde " + date(a.created_at);
     $("#d-count").textContent = a.characters.length;
@@ -135,15 +151,35 @@
     ev.preventDefault();
     var email = ef.email.value.trim();
     if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(email)) return msg("#email-msg", "Digite um e-mail válido.", false);
-    S.call("POST", "/account/email", { email: email }).then(function (r) {
+    if (!ef.password.value) return msg("#email-msg", "Digite sua senha atual.", false);
+    S.call("POST", "/account/email", { email: email, password: ef.password.value }).then(function (r) {
       if (!r.ok) return msg("#email-msg", S.errorText(r), false);
-      $("#d-email").textContent = r.email;
-      $("#d-email").classList.remove("muted");
+      emailState(r.email, r.email_verified);
       ef.hidden = true;
       ef.reset();
-      msg("#email-msg", "E-mail atualizado.", true);
+      msg("#email-msg", r.email_verified ? "E-mail mantido." : "E-mail atualizado. Enviamos um link de confirmação para " + r.email + ".", true);
     });
   });
 
-  load();
+  // ---- resend the confirmation e-mail ----
+  $("#email-resend").addEventListener("click", function () {
+    var b = $("#email-resend");
+    b.disabled = true;
+    S.call("POST", "/account/email/resend").then(function (r) {
+      b.disabled = false;
+      msg("#email-msg", r.ok ? "Enviamos um novo link de confirmação. Veja também a caixa de spam." : S.errorText(r), r.ok);
+    });
+  });
+
+  // ---- confirmation link from the e-mail: conta.html?conta=...&confirmar=... ----
+  var q = new URLSearchParams(location.search);
+  if (q.get("confirmar")) {
+    S.call("POST", "/email/confirm", { account: q.get("conta") || "", token: q.get("confirmar") }).then(function (r) {
+      notice(r.ok ? "E-mail " + r.email + " confirmado! Agora você pode recuperar a senha se esquecer." : S.errorText(r), r.ok);
+      load();
+    });
+    history.replaceState(null, "", location.pathname);   // the secret should not stay in the address bar
+  } else {
+    load();
+  }
 })();

@@ -164,3 +164,11 @@ footer { border-top: 2px solid var(--gold-dk); color: var(--muted); font-size: .
   h1 { font-size: 2.4rem; }
   .status { margin-left: 0; }
 }
+
+/* ---- notices and e-mail state ---- */
+.notice { margin: 0 0 18px; padding: 12px 16px; border: 2px solid; background: rgba(8,5,10,.85); font-weight: 500; }
+.notice.ok { color: var(--good); border-color: #2f6b35; }
+.notice.err { color: var(--bad); border-color: #7a2e29; }
+.badge.warn { color: #2a1a05; background: var(--accent); }
+.confirm-box { margin: 0 0 12px; padding: 12px 14px; background: var(--slot); border: 2px dashed var(--gold-dk); }
+.confirm-box p { margin: 0 0 10px; }

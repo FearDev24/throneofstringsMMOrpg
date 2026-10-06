@@ -6,6 +6,7 @@ extends Node
 ## CLI options (after "--"): --port=N --data-dir=PATH --no-dev --no-backup --quiet
 ##   --max-clients=N  --perf-log=PATH (one JSON line of tick/network cost per second)
 ##   --http-port=N --http-bind=ADDR (website API, WebApi; off unless a port is given)
+##   --site-url=URL (public site address, for links in account e-mails)
 
 var gs: GameServer
 var net: ServerNet
@@ -32,6 +33,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a.begins_with("--perf-log="): o["perf_log"] = a.get_slice("=", 1)
 		elif a.begins_with("--http-port="): o["http_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
 		elif a.begins_with("--http-bind="): o["http_bind"] = a.get_slice("=", 1)
+		elif a.begins_with("--site-url="): o["site_url"] = a.substr(11)
 	return o
 
 func _ready() -> void:
@@ -68,7 +70,9 @@ func start() -> bool:
 		log.error("net", "cannot listen on port %d (error %d)" % [cfg.port, err])
 		return false
 	if cfg.http_port > 0:
-		web = WebApi.new(gs)
+		web = WebApi.new(gs, Mailer.new(cfg, log, self))
+		if cfg.site_url == "":
+			log.warn("mail", "site_url is empty: links in account e-mails will not work")
 		var werr := web.start(cfg.http_port, cfg.http_bind)
 		if werr != OK:
 			log.error("net", "cannot listen for the website API on %s:%d (error %d)" % [cfg.http_bind, cfg.http_port, werr])

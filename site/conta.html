@@ -27,6 +27,8 @@
 </div></header>
 
 <main>
+<p class="notice" id="notice" role="status" hidden></p>
+
 <!-- Signed out -->
 <section class="frame narrow" id="login-box" hidden>
   <h2>Entrar</h2>
@@ -40,6 +42,7 @@
     <button class="btn primary" type="submit">Entrar</button>
     <p class="msg" id="login-msg" role="status" aria-live="polite"></p>
   </form>
+  <p class="small"><a href="senha.html">Esqueci minha senha</a></p>
   <p class="small muted">Ainda não tem conta? <a href="index.html#conta">Crie uma aqui</a>.</p>
 </section>
 
@@ -69,11 +72,19 @@
     <h2>Dados da conta</h2>
     <dl class="info">
       <dt>Nome da conta</dt><dd id="d-account2">…</dd>
-      <dt>E-mail</dt><dd><span id="d-email">…</span> <button class="linkbtn" id="email-edit" type="button">alterar</button></dd>
+      <dt>E-mail</dt><dd><span id="d-email">…</span> <span class="badge" id="d-email-state" hidden></span> <button class="linkbtn" id="email-edit" type="button">alterar</button></dd>
     </dl>
+    <div class="confirm-box" id="confirm-box" hidden>
+      <p>Confirme seu e-mail pelo link que enviamos. Com ele confirmado, você pode recuperar a senha se esquecer.</p>
+      <button class="btn" id="email-resend" type="button">Reenviar e-mail de confirmação</button>
+    </div>
     <form id="email-form" hidden novalidate>
       <label>Novo e-mail
         <input name="email" type="email" autocomplete="email" required maxlength="254" spellcheck="false" autocapitalize="none">
+      </label>
+      <label>Senha atual
+        <input name="password" type="password" autocomplete="current-password" required maxlength="64">
+        <span class="hint">Pedimos a senha para que ninguém troque seu e-mail sem você saber.</span>
       </label>
       <button class="btn primary" type="submit">Salvar e-mail</button>
       <button class="btn" type="button" id="email-cancel">Cancelar</button>

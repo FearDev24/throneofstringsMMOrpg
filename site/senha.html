@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperar senha · Strings</title>
+<meta name="description" content="Recuperar a senha da sua conta de Strings.">
+<meta name="theme-color" content="#120f17">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <a class="brand" href="index.html"><img class="px" src="img/icon.png" alt="" width="32" height="32"><span>Strings</span></a>
+  <nav aria-label="Seções"><ul>
+    <li><a href="index.html#baixar">Baixar</a></li>
+    <li><a href="index.html#conta">Criar conta</a></li>
+    <li><a href="index.html#links">Links</a></li>
+    <li><a data-wiki href="wiki/index.html">Wiki</a></li>
+    <li><a class="acct" id="nav-account" href="conta.html">Minha conta</a></li>
+  </ul></nav>
+  <span class="status" id="status" title="Estado do servidor"><i></i><span>Verificando servidor…</span></span>
+</div></header>
+
+<main>
+<!-- Step 1: ask for a link -->
+<section class="frame narrow" id="ask" hidden>
+  <h2>Esqueci minha senha</h2>
+  <p>Digite o nome da sua conta. Se ela tiver um e-mail confirmado, enviamos um link para você escolher uma nova senha.</p>
+  <form id="ask-form" novalidate>
+    <label>Nome da conta
+      <input name="account" autocomplete="username" required maxlength="20" spellcheck="false" autocapitalize="none">
+    </label>
+    <button class="btn primary" type="submit">Enviar link</button>
+    <p class="msg" id="ask-msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="small muted">Não confirmou o e-mail? Sem ele não dá para recuperar a senha pelo site; fale com a equipe do jogo.</p>
+  <p class="small"><a href="conta.html">Voltar para Minha conta</a></p>
+</section>
+
+<!-- Step 2: link from the e-mail (senha.html?conta=...&token=...) -->
+<section class="frame narrow" id="reset" hidden>
+  <h2>Nova senha</h2>
+  <p>Conta <b id="reset-account"></b>. Escolha uma nova senha.</p>
+  <form id="reset-form" novalidate>
+    <label>Nova senha
+      <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64">
+      <span class="hint">6 a 64 caracteres.</span>
+    </label>
+    <label>Repita a nova senha
+      <input name="password2" type="password" autocomplete="new-password" required minlength="6" maxlength="64">
+    </label>
+    <button class="btn primary" type="submit">Salvar nova senha</button>
+    <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+</main>
+
+<footer>Strings · MMORPG 2D em pixel art para Android e PC.</footer>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/password.js"></script>
+</body>
+</html>

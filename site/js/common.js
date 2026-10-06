@@ -15,6 +15,10 @@
     locked: "Muitas tentativas erradas. Espere um pouco e tente de novo.",
     rate_limited: "Muitas tentativas a partir da sua rede. Tente de novo mais tarde.",
     auth: "Sua sessão expirou. Entre de novo.",
+    bad_token: "Este link é inválido ou já expirou. Peça um novo.",
+    already_confirmed: "Este e-mail já está confirmado.",
+    wait: "Espere um pouco antes de pedir outro e-mail.",
+    bad_password_check: "Senha atual incorreta.",
     bad_request: "Não foi possível enviar. Recarregue a página e tente de novo.",
     server: "O servidor não conseguiu salvar. Tente de novo em instantes."
   };
@@ -46,6 +50,7 @@
   }
   function errorText(res) {
     if (res.offline) return OFFLINE;
+    if (res.code === "wait" && res.retry_in) return "Acabamos de enviar um e-mail. Espere " + res.retry_in + " segundos para pedir outro.";
     return ERRORS[res.code] || res.text || ERRORS.server;
   }
 

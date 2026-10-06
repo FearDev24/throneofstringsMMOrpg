@@ -167,8 +167,9 @@ func test_change_email_also_updates_a_live_game_session() -> void:
 	tw.gs.handle_message(sid, {"t": Proto.C_HELLO, "v": Proto.VERSION})
 	tw.gs.handle_message(sid, {"t": Proto.C_LOGIN, "account": "mail_user", "password": "secret123"})
 	var token: String = _login("mail_user", "secret123").body.token
-	assert_eq(web.handle("POST", "/api/account/email", _auth(token), JSON.stringify({"email": "bad"}), "1.2.3.4").body.code, "bad_email")
-	var r := web.handle("POST", "/api/account/email", _auth(token), JSON.stringify({"email": "new@example.com"}), "1.2.3.4")
+	assert_eq(web.handle("POST", "/api/account/email", _auth(token), JSON.stringify({"email": "bad", "password": "secret123"}), "1.2.3.4").body.code, "bad_email")
+	tw.gs.unix_offset += WebApi.MAIL_GAP_S     # past the gap after the sign-up e-mail
+	var r := web.handle("POST", "/api/account/email", _auth(token), JSON.stringify({"email": "new@example.com", "password": "secret123"}), "1.2.3.4")
 	assert_eq(r.status, 200)
 	# creating a character in game saves the session's copy of the account
 	tw.gs.handle_message(sid, {"t": Proto.C_CREATE_CHAR, "name": "Mail Knight", "vocation": "warrior"})
@@ -183,3 +184,155 @@ func test_website_login_shares_the_game_lockout() -> void:
 	var r := _login("lock_user", "secret123", "4.4.4.4")
 	assert_eq(r.status, 429)
 	assert_eq(r.body.code, "locked", "5 failures lock the account, like in game")
+
+# ---- e-mail confirmation and password reset ----------------------------------------------
+
+## The secret from the newest e-mail's link (the part after `key=`).
+func _mail_secret(key: String) -> String:
+	var re := RegEx.new()
+	re.compile(key + "=([0-9a-f]{64})")
+	var m := re.search(web.mailer.sent[-1].text)
+	return m.get_string(1) if m else ""
+
+func _post(path: String, data: Dictionary, ip := "1.2.3.4", headers := {}) -> Dictionary:
+	return web.handle("POST", path, headers, JSON.stringify(data), ip)
+
+func _verified(acc: String) -> bool:
+	return bool(tw.gs.persistence.load_account(acc).get("email_verified", false))
+
+func test_sign_up_sends_a_confirmation_that_confirms_the_email() -> void:
+	tw.gs.cfg.site_url = "https://jogue.exemplo.com/"
+	_register("conf_user", "secret123", "1.2.3.4", "conf@example.com")
+	assert_eq(web.mailer.sent.size(), 1)
+	var mail: Dictionary = web.mailer.sent[-1]
+	assert_eq(mail.to, "conf@example.com")
+	assert_true(mail.text.contains("https://jogue.exemplo.com/conta.html?conta=conf_user&confirmar="), "link to the site")
+	assert_true(mail.html.contains("Confirmar e-mail"))
+	var secret := _mail_secret("confirmar")
+	assert_eq(secret.length(), 64)
+	var doc: Dictionary = tw.gs.persistence.load_account("conf_user")
+	assert_false(JSON.stringify(doc).contains(secret), "only the hash of the secret is stored")
+	assert_false(_verified("conf_user"))
+	var token: String = _login("conf_user", "secret123").body.token
+	assert_false(web.handle("GET", "/api/account", _auth(token), "", "1.2.3.4").body.email_verified)
+	assert_eq(_post("/api/email/confirm", {"account": "conf_user", "token": "0".repeat(64)}).body.code, "bad_token")
+	assert_eq(_post("/api/email/confirm", {"account": "other", "token": secret}).body.code, "bad_token")
+	var r := _post("/api/email/confirm", {"account": "conf_user", "token": secret})
+	assert_eq(r.status, 200)
+	assert_true(_verified("conf_user"))
+	assert_true(web.handle("GET", "/api/account", _auth(token), "", "1.2.3.4").body.email_verified)
+	assert_eq(_post("/api/email/confirm", {"account": "conf_user", "token": secret}).body.code, "bad_token", "single use")
+
+func test_confirmation_links_expire() -> void:
+	_register("late_user", "secret123")
+	var secret := _mail_secret("confirmar")
+	tw.gs.unix_offset += WebApi.CONFIRM_TTL_S + 1
+	assert_eq(_post("/api/email/confirm", {"account": "late_user", "token": secret}).body.code, "bad_token")
+	assert_false(_verified("late_user"))
+
+func test_resend_confirmation() -> void:
+	_register("again_user", "secret123")
+	var token: String = _login("again_user", "secret123").body.token
+	assert_eq(_post("/api/account/email/resend", {}, "1.2.3.4", _auth(token)).body.code, "wait", "right after the sign-up e-mail")
+	tw.gs.unix_offset += WebApi.MAIL_GAP_S
+	var old := _mail_secret("confirmar")
+	assert_eq(_post("/api/account/email/resend", {}, "1.2.3.4", _auth(token)).status, 200)
+	assert_eq(web.mailer.sent.size(), 2)
+	assert_eq(_post("/api/email/confirm", {"account": "again_user", "token": old}).body.code, "bad_token", "a newer link replaces the old one")
+	assert_eq(_post("/api/email/confirm", {"account": "again_user", "token": _mail_secret("confirmar")}).status, 200)
+	tw.gs.unix_offset += WebApi.MAIL_GAP_S
+	assert_eq(_post("/api/account/email/resend", {}, "1.2.3.4", _auth(token)).body.code, "already_confirmed")
+
+func test_changing_the_email_needs_the_password_and_a_new_confirmation() -> void:
+	_register("chg_user", "secret123", "1.2.3.4", "first@example.com")
+	_post("/api/email/confirm", {"account": "chg_user", "token": _mail_secret("confirmar")})
+	var token: String = _login("chg_user", "secret123").body.token
+	tw.gs.unix_offset += WebApi.MAIL_GAP_S
+	var bad := _post("/api/account/email", {"email": "evil@example.com", "password": "nope123"}, "1.2.3.4", _auth(token))
+	assert_eq(bad.body.code, "bad_password_check")
+	assert_eq(_post("/api/account/email", {"email": "evil@example.com"}, "1.2.3.4", _auth(token)).body.code, "bad_password_check", "no password")
+	assert_eq(tw.gs.persistence.load_account("chg_user").email, "first@example.com", "unchanged")
+	var r := _post("/api/account/email", {"email": "second@example.com", "password": "secret123"}, "1.2.3.4", _auth(token))
+	assert_eq(r.status, 200)
+	assert_false(r.body.email_verified)
+	assert_false(_verified("chg_user"), "a new address must be confirmed again")
+	assert_eq(web.mailer.sent[-1].to, "second@example.com")
+	var r2 := _post("/api/account/email", {"email": "third@example.com", "password": "secret123"}, "1.2.3.4", _auth(token))
+	assert_eq(r2.body.code, "wait", "each change sends an e-mail, so changes are spaced out")
+
+func test_forgot_password_sends_a_link_only_to_a_confirmed_email() -> void:
+	_register("lost_user", "secret123", "1.2.3.4", "lost@example.com")
+	var n := web.mailer.sent.size()
+	var r := _post("/api/password/forgot", {"account": "lost_user"}, "2.2.2.2")
+	assert_eq(r.status, 200)
+	assert_eq(web.mailer.sent.size(), n, "e-mail not confirmed yet: nothing sent")
+	assert_eq(_post("/api/password/forgot", {"account": "nobody_here"}, "2.2.2.2").body, {"ok": true}, "same answer for unknown accounts")
+	_post("/api/email/confirm", {"account": "lost_user", "token": _mail_secret("confirmar")})
+	_post("/api/password/forgot", {"account": "Lost_User"}, "2.2.2.2")
+	assert_eq(web.mailer.sent.size(), n + 1)
+	assert_eq(web.mailer.sent[-1].to, "lost@example.com")
+	assert_true(web.mailer.sent[-1].text.contains("senha.html?conta=lost_user&token="))
+	_post("/api/password/forgot", {"account": "lost_user"}, "2.2.2.3")
+	assert_eq(web.mailer.sent.size(), n + 1, "one e-mail every few minutes per account")
+	for i in WebApi.FORGOT_PER_HOUR:
+		_post("/api/password/forgot", {"account": "x%d" % i}, "9.9.9.9")
+	assert_eq(_post("/api/password/forgot", {"account": "lost_user"}, "9.9.9.9").status, 429, "per address limit")
+
+func test_reset_password_changes_it_and_signs_everything_out() -> void:
+	_register("reset_user", "oldpass1", "1.2.3.4", "reset@example.com")
+	_post("/api/email/confirm", {"account": "reset_user", "token": _mail_secret("confirmar")})
+	var site_token: String = _login("reset_user", "oldpass1").body.token
+	var sid := 70
+	tw.gs.on_connect(sid, "test")
+	tw.gs.handle_message(sid, {"t": Proto.C_HELLO, "v": Proto.VERSION})
+	tw.gs.handle_message(sid, {"t": Proto.C_LOGIN, "account": "reset_user", "password": "oldpass1"})
+	assert_true(tw.gs.sessions.has(sid))
+	_post("/api/password/forgot", {"account": "reset_user"})
+	var secret := _mail_secret("token")
+	assert_eq(_post("/api/password/reset", {"account": "reset_user", "token": "f".repeat(64), "password": "newpass1"}).body.code, "bad_token")
+	assert_eq(_post("/api/password/reset", {"account": "reset_user", "token": secret, "password": "123"}).body.code, "bad_password")
+	var r := _post("/api/password/reset", {"account": "reset_user", "token": secret, "password": "newpass1"})
+	assert_eq(r.status, 200)
+	assert_eq(_post("/api/password/reset", {"account": "reset_user", "token": secret, "password": "again12"}).body.code, "bad_token", "single use")
+	assert_eq(_login("reset_user", "oldpass1").body.code, "bad_login", "old password is gone")
+	assert_eq(_login("reset_user", "newpass1").status, 200)
+	assert_eq(web.account_for(site_token), "", "site sessions ended")
+	assert_false(tw.gs.sessions.has(sid), "game connection kicked")
+
+func test_reset_links_expire() -> void:
+	_register("slow_user", "oldpass1")
+	_post("/api/email/confirm", {"account": "slow_user", "token": _mail_secret("confirmar")})
+	_post("/api/password/forgot", {"account": "slow_user"})
+	var secret := _mail_secret("token")
+	tw.gs.unix_offset += WebApi.RESET_TTL_S + 1
+	assert_eq(_post("/api/password/reset", {"account": "slow_user", "token": secret, "password": "newpass1"}).body.code, "bad_token")
+
+func test_gm_accounts_never_get_a_reset_link() -> void:
+	_register("admin", "secret123")          # a test-server GM account (TestWorld)
+	_post("/api/email/confirm", {"account": "admin", "token": _mail_secret("confirmar")})
+	assert_true(_verified("admin"))
+	var n := web.mailer.sent.size()
+	assert_eq(_post("/api/password/forgot", {"account": "admin"}).status, 200, "same answer as always")
+	assert_eq(web.mailer.sent.size(), n, "but no e-mail")
+
+func test_mail_providers_build_their_requests() -> void:
+	var cfg := Configs.ServerConfig.new()
+	var m := Mailer.new(cfg, tw.gs.log)
+	assert_false(m.is_real(), "log provider by default")
+	m.from_email = "no-reply@exemplo.com"
+	m.api_key = "KEY"
+	var msg := {"to": "a@b.com", "subject": "S", "text": "T", "html": "<p>H</p>"}
+	m.provider = "brevo"
+	var b := m.build_request(msg)
+	assert_eq(b.url, "https://api.brevo.com/v3/smtp/email")
+	assert_true("api-key: KEY" in b.headers)
+	var bb: Dictionary = JSON.parse_string(b.body)
+	assert_eq(bb.to[0].email, "a@b.com")
+	assert_eq(bb.htmlContent, "<p>H</p>")
+	m.provider = "resend"
+	var r := m.build_request(msg)
+	assert_eq(r.url, "https://api.resend.com/emails")
+	assert_true("Authorization: Bearer KEY" in r.headers)
+	assert_eq(JSON.parse_string(r.body).from, "Strings <no-reply@exemplo.com>")
+	cfg.mail_provider = "brevo"
+	assert_false(Mailer.new(cfg, tw.gs.log).is_real(), "without an API key it falls back to the log")

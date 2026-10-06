@@ -19,6 +19,10 @@
   - every GM command.
 - **Passwords:** PBKDF2-HMAC-SHA256 with a random salt per account. They are never stored in
   plain text.
+- **Website (docs/WEBSITE.md):**
+  - Website logins share the lockouts above.
+  - Password resets by e-mail go only to a confirmed address and are **never** offered to GM
+    or staff accounts. A refused attempt is written to the audit log.
 
 ## Layer 2: the GM account (Adm Leo)
 A GM account's password alone gives **no** power. Powers are unlocked in game with **two

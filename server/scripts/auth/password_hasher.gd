@@ -8,6 +8,8 @@ static func hash_password(password: String, iterations: int) -> Dictionary:
 	return {"algo": "pbkdf2_sha256", "iterations": iterations, "salt": Marshalls.raw_to_base64(salt), "hash": Marshalls.raw_to_base64(dk)}
 
 static func verify(password: String, stored: Dictionary) -> bool:
+	if password == "":
+		return false                # an empty HMAC key errors out; no account has an empty password
 	if str(stored.get("algo", "")) != "pbkdf2_sha256":
 		return false
 	var salt := Marshalls.base64_to_raw(str(stored.get("salt", "")))
