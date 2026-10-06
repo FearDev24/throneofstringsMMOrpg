@@ -40,8 +40,8 @@ Example: Rend tier 10 (11%) with Amplify tier 10 (+71%) = 18.8%.
 ## Soul threads
 - A per-character currency (not an item). Killing creatures gives threads by bestiary
   class: harmless 5%, easy 20%, medium 40% for 1 thread; hard 70% for 2; a boss always 10.
-- Kept up to the **cap** (100 at the start). Raising the cap by 1 costs `cap - 75` threads, up
-  to 225.
+- Kept up to the **cap** (200 at the start). Raising the cap by 1 costs `cap - 150` threads, up
+  to 400 (D-063). A cap raised under the older rules (start 100) counts from 200.
 - **Conversions:** 60 threads → 3 **Thread Knots**; 50 Thread Knots → 1 **Loom Heart**. Knots and
   hearts are items and can be traded.
 

@@ -4,7 +4,7 @@
   "class_by_rarity": {"common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 4},
   "max_tier_by_class": {"1": 1, "2": 2, "3": 3, "4": 10},
   "threads": {
-    "start_cap": 100, "max_cap": 225,
+    "start_cap": 200, "max_cap": 400,
     "per_kill": {"harmless": [0.05, 1], "easy": [0.2, 1], "medium": [0.4, 1], "hard": [0.7, 2], "boss": [1.0, 10]}
   },
   "fusion": {
@@ -20,7 +20,7 @@
   "convert": {
     "threads_to_knots": [60, 3],
     "knots_to_heart": [50, 1],
-    "raise_cap_base": 75
+    "raise_cap_base": 150
   },
   "items": {"knot": "thread_knot", "heart": "loom_heart"},
   "fury": {

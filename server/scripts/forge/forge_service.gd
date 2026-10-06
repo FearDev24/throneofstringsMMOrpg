@@ -39,8 +39,11 @@ func send_state(p: ServerPlayer, result := {}) -> void:
 	gs.send(p, {"t": Proto.S_FORGE, "threads": int(p.forge.get("threads", 0)), "cap": thread_cap(p),
 		"max_cap": int(cfg.get("threads", {}).get("max_cap", 225)), "result": result})
 
+## The cap never sits below the starting cap (a cap raised under older, lower rules counts
+## from the new start).
 func thread_cap(p: ServerPlayer) -> int:
-	return int(p.forge.get("cap", int(cfg.get("threads", {}).get("start_cap", 100))))
+	var start := int(cfg.get("threads", {}).get("start_cap", 200))
+	return maxi(start, int(p.forge.get("cap", start)))
 
 static func tier_of(st) -> int:
 	return int(st.get("tier", 0)) if st is Dictionary else 0

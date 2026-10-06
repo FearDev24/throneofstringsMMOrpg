@@ -138,7 +138,7 @@ func self_state(data: GameData, now_ms: int) -> Dictionary:
 		"offline_min": int(offline_training.get("minutes_available", 0)),
 		"bank": bank,                                # bank balance (gold), shown by the banker, shops and the backpack
 		"threads": int(forge.get("threads", 0)),     # soul threads, always current (kills add them)
-		"thread_cap": int(forge.get("cap", int(data.forge_cfg.get("threads", {}).get("start_cap", 100)))),
+		"thread_cap": maxi(int(data.forge_cfg.get("threads", {}).get("start_cap", 200)), int(forge.get("cap", 0))),
 		"map": map_id, "x": pos.x, "y": pos.y, "admin": is_admin, "gm": gm.duplicate(), "look": [look_dir.x, look_dir.y],   # a copy: the partial-update diff must see toggles
 	}
 

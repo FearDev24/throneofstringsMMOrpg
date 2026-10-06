@@ -582,3 +582,13 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   the lair lords, rewarding loom hearts and thread knots.
 - **Rules:** never during a fight; fees are paid with coins, then the bank.
 - See docs/HUNTING.md.
+
+## D-063 — Economy pass: soul-thread cap and mid-level shop prices
+- **Source:** docs/ECONOMY.md (measured with tools/economy_sim.gd).
+- **Soul-thread cap:** starts at 200 (was 100), with a maximum of 400 (was 225). Raising it costs
+  `cap - 150` threads. From level 18 on, the old cap filled in 12-80 minutes of hunting; now it
+  takes 25 minutes to 2.5 hours. A cap raised under the old rules counts from the new start.
+- **Shop prices:** shop gear of levels 15-25 costs twice as much (13 items, e.g. Dunestrider
+  Scimitar 2,150 to 4,300). It was 6-25 minutes of hunting, against 35-50 minutes for the level-8
+  gear, so gold had little use in the mid levels.
+- **Unchanged:** sell values (what NPCs pay) stay the same.

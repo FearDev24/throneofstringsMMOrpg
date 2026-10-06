@@ -160,12 +160,12 @@ func test_threads_from_kills_and_conversions() -> void:
 		var m := tw.spawn_monster("orc", "greenwood", p.pos + Vector2i(1, 0))
 		tw.gs.combat.damage_monster(p, m, m.hp + 999)
 	assert_eq(int(p.forge.get("threads", 0)), 3, "a thread per kill")
-	p.forge["threads"] = 100
+	p.forge["threads"] = 200                       # the starting cap (forge.json)
 	var m2 := tw.spawn_monster("orc", "greenwood", p.pos + Vector2i(1, 0))
 	tw.gs.combat.damage_monster(p, m2, m2.hp + 999)
-	assert_eq(int(p.forge["threads"]), 100, "kept at the cap")
+	assert_eq(int(p.forge["threads"]), 200, "kept at the cap")
 	var s := _smith("Weaver")
-	s.forge = {"threads": 200, "cap": 225}
+	s.forge = {"threads": 200, "cap": 400}
 	tw.send(s, {"t": Proto.C_FORGE_CONVERT, "kind": "knots"})
 	assert_eq(tw.gs.inventory.count_item(s, "thread_knot"), 3)
 	assert_eq(int(s.forge["threads"]), 140)
@@ -174,11 +174,13 @@ func test_threads_from_kills_and_conversions() -> void:
 	assert_eq(tw.gs.inventory.count_item(s, "loom_heart"), 1)
 	assert_eq(tw.gs.inventory.count_item(s, "thread_knot"), 0)
 	tw.send(s, {"t": Proto.C_FORGE_CONVERT, "kind": "cap"})
-	assert_eq(int(s.forge["cap"]), 225, "already at the highest cap")
+	assert_eq(int(s.forge["cap"]), 400, "already at the highest cap")
 	s.forge = {"threads": 100}
 	tw.send(s, {"t": Proto.C_FORGE_CONVERT, "kind": "cap"})
-	assert_eq(int(s.forge["cap"]), 101, "cap raised")
-	assert_eq(int(s.forge["threads"]), 75, "for cap - 75 threads")
+	assert_eq(int(s.forge["cap"]), 201, "cap raised from the start of 200")
+	assert_eq(int(s.forge["threads"]), 50, "for cap - 150 threads")
+	s.forge = {"threads": 0, "cap": 120}           # raised under the old rules (start 100)
+	assert_eq(tw.gs.forge.thread_cap(s), 200, "an old lower cap counts as the new start")
 
 func test_tier_effects_in_combat() -> void:
 	for e in ["rend", "sidestep", "quicken", "ascend"]:
@@ -264,4 +266,4 @@ func test_soul_threads_reach_the_client_after_kills() -> void:
 	assert_eq(int(p.forge["threads"]), 3)
 	assert_true(p.dirty_self, "the character state is sent again")
 	assert_eq(int(p.self_state(tw.gs.data, tw.gs.now_ms)["threads"]), 3, "the client gets the new count")
-	assert_eq(int(p.self_state(tw.gs.data, tw.gs.now_ms)["thread_cap"]), 100)
+	assert_eq(int(p.self_state(tw.gs.data, tw.gs.now_ms)["thread_cap"]), 200)

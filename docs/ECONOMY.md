@@ -72,12 +72,12 @@ slower: about half of these numbers is a fair expectation.
    level. That is a healthy range: worth working for, never out of reach.
 5. **Travel fees are symbolic** (100 / 300). That is fine for a convenience perk.
 
-## Proposals (not applied: waiting for the owner's choice)
+## Proposals
 
 | # | Change | Data | Effect |
 |---|---|---|---|
-| A | Soul-thread cap: start 100 → **200**, maximum 225 → **400**; raising it costs `cap - 150` | `forge.json → threads` | the cap fills in 25 min - 2.5 h; buying the last points still costs a lot |
-| B | Shop gear of levels 15-25 costs about **2x** (e.g. Dunestrider Scimitar 2,150 → 4,300) | `items.json → price` | 15-50 minutes of hunting, like the early gear; gold keeps a use in the mid levels |
-| C | Travel fees grow with the level: trail = 5 x level, lever = 15 x level | `hunting.json → travel` | stays a small fee as income grows |
+| A (**applied**, D-063) | Soul-thread cap: start 100 → **200**, maximum 225 → **400**; raising it costs `cap - 150` | `forge.json → threads` | the cap fills in 25 min - 2.5 h; buying the last points still costs a lot |
+| B (**applied**, D-063) | Shop gear of levels 15-25 costs about **2x** (e.g. Dunestrider Scimitar 2,150 → 4,300) | `items.json → price` | 15-50 minutes of hunting, like the early gear; gold keeps a use in the mid levels |
+| C (not applied) | Travel fees grow with the level: trail = 5 x level, lever = 15 x level | `hunting.json → travel` | stays a small fee as income grows |
 
-Nothing changes until one of these is approved.
+A and B were approved and applied on 2026-10-06; C stays a proposal.
