@@ -120,6 +120,12 @@ service's HTTP API, without blocking the game. The texts are in
   *SMTP & API → API keys*.
   - E-mails sent "from" a Gmail address through another service often land in spam. With your
     own domain, also authenticate it in Brevo (DKIM/DMARC records).
+  - **Authorized IPs:** Brevo refuses API calls from unknown addresses (`401 unauthorized`,
+    "unrecognised IP address"). Add the VM's public IP under
+    <https://app.brevo.com/security/authorised_ips> (Settings → Security → Authorized IPs).
+    Otherwise no e-mail leaves the server; the reason shows in `journalctl -u strings-server`.
+  - Never paste the key in chats or screenshots. If it leaks, delete it in Brevo and make a
+    new one.
 - **Resend** (`resend`): 100 e-mails a day. Needs **a domain you control**, verified with DNS
   records (SPF/DKIM). A DuckDNS subdomain cannot take those records.
 
