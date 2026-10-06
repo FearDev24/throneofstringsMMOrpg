@@ -84,3 +84,24 @@ distance damage):
 
 ## GM (test servers)
 `/huntpts <n>` sets your lodge points (and so your rank).
+
+## Weekly board (D-067)
+`hunting.json → weekly`. Server: `server/scripts/hunting/weekly_service.gd`. Huntmaster →
+**Weekly** tab. Tests: `tests/unit/test_weekly.gd`.
+
+- A new board every **Monday** (UTC), the same all week. It is made for the character's level
+  from the creatures of the lodge tasks (no bosses, no elite tasks):
+  - **4 kill tasks:** one creature each, 1.5x the kills of its lodge task;
+  - **2 delivery tasks:** creature products from the same creatures (8-30 depending on how
+    often they drop), brought to the Huntmaster. The items leave the game, which is a sink.
+  - When fewer creatures fit the level, deliveries fill the free places.
+- **Each task done:** +1 lodge point, +15 soul threads, 40 gold x level. **No experience.**
+- **All tasks done:** the weekly chest at the Huntmaster: +3 lodge points, 1 Loom Heart,
+  5 Thread Knots.
+- GM (test servers): `/weeklyreset` makes a fresh board.
+
+## Task experience (D-067)
+Lodge tasks used to give about as much experience as their kills already gave, doubling it,
+and the elite ones far more (60,000-80,000). Now a task gives **25% of the experience of its
+own kills** (e.g. Glacier Brutes 28,000 → 5,700; Furious Hunt 60,000 → 200). Gold, points and
+items are unchanged. The game does not yet have enough content for fast levelling.

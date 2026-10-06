@@ -1914,7 +1914,12 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li>Todo abate em que você causou dano conta (como nas missões).</li>
 <li>Ao completar, volte à Huntmaster: você ganha <strong>pontos da cabana</strong>, experiência e ouro. As tarefas podem ser repetidas.</li>
 <li>Desistir de uma tarefa perde os abates dela. Acompanhe o progresso de qualquer lugar em Menu → Hunters' Lodge.</li>
-<li>As viagens (aba <strong>Travel</strong>) saem da Huntmaster, nunca durante uma luta, e a taxa é paga com as moedas (depois com o banco).</li></ul></section>
+<li>As viagens (aba <strong>Travel</strong>) saem da Huntmaster, nunca durante uma luta, e a taxa é paga com as moedas (depois com o banco).</li>
+<li>O XP de uma tarefa é 25% do XP que os próprios abates já deram: o jogo ainda não tem conteúdo para subir de nível rápido.</li></ul></section>
+<section class="frame"><h2>Quadro semanal</h2><ul>
+<li>Toda segunda-feira, um quadro novo na aba <strong>Weekly</strong>, feito para o seu nível: <strong>4 tarefas de abate</strong> e <strong>2 de entrega</strong> (produtos das criaturas, levados à Huntmaster).</li>
+<li>Cada tarefa feita: +1 ponto da cabana, +15 fios de alma e 40 de ouro por nível. <strong>Sem experiência.</strong></li>
+<li>Fez todas? Abra o <strong>baú semanal</strong> na Huntmaster: +3 pontos, 1 Loom Heart e 5 Thread Knots.</li></ul></section>
 <section class="frame"><h2>Tarefas</h2>{self.table(['<th data-sort="text">Tarefa</th>', '<th>Criaturas</th>', '<th class="num" data-sort="num">Abates</th>', '<th class="num">Nível</th>', '<th class="num" data-sort="num">Pontos</th>', '<th class="num" data-sort="num">XP</th>', '<th class="num" data-sort="num">Ouro</th>'], trows)}</section>
 <div class="cols"><section class="frame"><h2>Ranks (títulos)</h2>{self.table(['<th class="num">Pontos</th>', '<th>Rank</th>'], rrows)}<p class="small muted">O rank é o seu título: aparece na janela do personagem e quando alguém olha para você.</p></section>
 <section class="frame"><h2>Loja do rank</h2>{self.table(['<th>Item</th>', '<th>Rank</th>', '<th class="num">Ouro</th>'], srows)}<p class="small muted">As cinco peças formam o conjunto Huntsman's Regalia.</p></section></div>

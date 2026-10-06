@@ -612,3 +612,12 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Display:** the guild name shows above the character's name.
 - **Storage:** one server-wide document.
 - See docs/GUILDS.md.
+
+## D-067 — Weekly board, and less experience from lodge tasks
+- **Why:** the owner asked for Tibia-like weekly tasks without speeding up levelling, because
+  there is not enough content yet.
+- **Weekly board:** 4 kill tasks and 2 delivery tasks every Monday, made for the character's
+  level. Each task done gives lodge points, soul threads and coins, never experience. Finishing
+  all of them opens a weekly chest (loom heart, thread knots, points).
+- **Lodge tasks:** their experience bonus is now 25% of the experience of their own kills.
+- See docs/HUNTING.md.

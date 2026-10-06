@@ -65,5 +65,6 @@
   "D-063": {"title": "Ajustes de economia", "text": "O limite de fios de alma agora começa em 200 (antes 100) e vai até 400, porque a partir do nível 18 ele enchia em menos de uma hora de caça. Os equipamentos de loja dos níveis 15 a 25 passaram a custar o dobro, para o ouro dos níveis médios ter mais uso."},
   "D-064": {"title": "Baú diário", "text": "Entre todo dia e abra um baú: ouro, fios de alma, Thread Knots e, no sétimo dia seguido, um Loom Heart. Pular um dia volta ao dia 1."},
   "D-065": {"title": "Conquistas", "text": "26 conquistas com pontos: abates, níveis, chefes, rank de caçador, forja, mercado, criaturas enfurecidas, baú diário, missões e mais. Abra pelo botão Awards."},
-  "D-066": {"title": "Guildas", "text": "Funde uma guilda (nível 8, 5.000 de ouro), convide amigos, dê cargos de vice, use o chat da guilda e veja o nome dela acima do seu personagem."}
+  "D-066": {"title": "Guildas", "text": "Funde uma guilda (nível 8, 5.000 de ouro), convide amigos, dê cargos de vice, use o chat da guilda e veja o nome dela acima do seu personagem."},
+  "D-067": {"title": "Quadro semanal da Cabana", "text": "Toda segunda-feira a Huntmaster oferece 4 tarefas de abate e 2 de entrega para o seu nível. Elas dão pontos da cabana, fios de alma e ouro, sem experiência, e completar todas abre um baú com um Loom Heart. O XP das tarefas da cabana foi reduzido para 25% do XP dos próprios abates."}
 }

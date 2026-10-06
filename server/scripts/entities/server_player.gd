@@ -57,6 +57,7 @@ var hunting := {}                   # {points, active {task: kills}, done {task:
 var daily := {}                     # {last_day, streak} daily chest (DailyService)
 var stats := {}                     # counters for achievements: max_tier, market_sold, furious_kills, daily_best...
 var achievements := {}              # achievement id -> unix time it was reached (AchievementService)
+var weekly := {}                    # {week, level, tasks [{kind, target, count, progress, done}], chest} (WeeklyService)
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -157,6 +158,7 @@ func to_record() -> Dictionary:
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
 		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
 		"daily": daily.duplicate(), "stats": stats.duplicate(), "achievements": achievements.duplicate(),
+		"weekly": weekly.duplicate(true),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -209,6 +211,14 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 			for key in src:
 				dst[str(key)] = int(src[key])
 		p.set(k, dst)
+	var wk = r.get("weekly", {})                     # weekly board, rebuilt clean from the save
+	if wk is Dictionary and wk.get("tasks") is Array:
+		var tasks: Array = []
+		for t in wk["tasks"]:
+			if t is Dictionary and str(t.get("kind", "")) in ["kill", "deliver"]:
+				tasks.append({"kind": str(t["kind"]), "target": str(t.get("target", "")), "count": maxi(1, int(t.get("count", 1))),
+					"progress": maxi(0, int(t.get("progress", 0))), "done": bool(t.get("done", false))})
+		p.weekly = {"week": int(wk.get("week", -1)), "level": int(wk.get("level", 1)), "tasks": tasks, "chest": bool(wk.get("chest", false))}
 	var hu = r.get("hunting", {})
 	if hu is Dictionary:
 		p.hunting["points"] = maxi(0, int(hu.get("points", 0)))

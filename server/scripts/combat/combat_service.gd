@@ -296,6 +296,7 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		gs.bestiary.on_kill(p, m.def)
 		gs.forge.on_kill(p, m)                     # soul threads
 		gs.hunting.on_kill(p, m)                   # hunting tasks (elite ones count furious kills)
+		gs.weekly.on_kill(p, m.def.id)             # weekly board
 	gs.bosses.on_kill(m)                       # Bosstiary (before the corpse: the loot bonus counts this kill)
 	gs.loot.create_corpse(m)
 	gs.spawns.on_monster_died(m)

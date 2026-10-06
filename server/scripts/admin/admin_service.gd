@@ -173,6 +173,10 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			p.daily["last_day"] = gs.daily.today() - 1
 			gs.daily.send(p)
 			return "Daily chest ready (streak %d)." % int(p.daily.get("streak", 0))
+		"weeklyreset":
+			p.weekly = {}                            # test servers: a fresh weekly board
+			gs.weekly.send(p)
+			return "Weekly board renewed."
 		"huntpts":
 			p.hunting["points"] = clampi(_i(a, 0, 0), 0, 100000)
 			gs.hunting.refresh_title(p)

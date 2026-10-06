@@ -6,7 +6,7 @@ extends GameWindow
 ## follow progress anywhere; a Trophy Warden also reports from there).
 
 var npc_id := 0
-var tab := "tasks"                   # tasks | travel | shop | ranks
+var tab := "tasks"                   # tasks | weekly | travel | shop | ranks
 
 func _init(p_gc: Node, p_npc := 0) -> void:
 	npc_id = p_npc
@@ -15,7 +15,7 @@ func _init(p_gc: Node, p_npc := 0) -> void:
 	refresh()
 
 func on_state_changed(w: String) -> void:
-	if w == "hunt":
+	if w in ["hunt", "weekly"]:
 		refresh()
 
 func refresh() -> void:
@@ -40,7 +40,7 @@ func refresh() -> void:
 		bar.value = 100.0 * (int(h.get("points", 0)) - prev) / maxf(1.0, int(nx["points"]) - prev)
 		body.add_child(bar)
 	var tabs: Array = []
-	for t in [["tasks", "Tasks"], ["travel", "Travel"], ["shop", "Rank shop"], ["ranks", "Ranks & perks"]]:
+	for t in [["tasks", "Tasks"], ["weekly", "Weekly"], ["travel", "Travel"], ["shop", "Rank shop"], ["ranks", "Ranks & perks"]]:
 		var id: String = t[0]
 		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; refresh(), 0, 15))
 	row(tabs)
@@ -48,6 +48,7 @@ func refresh() -> void:
 		text("Taking tasks, buying and travel happen next to a Huntmaster (Hollowmere, by the east garden).", 7, UiKit.C_MUTED)
 	match tab:
 		"tasks": _tasks(h)
+		"weekly": _weekly()
 		"travel": _travel(h)
 		"shop": _shop(h)
 		"ranks": _ranks(h)
@@ -108,6 +109,47 @@ func _tasks(h: Dictionary) -> void:
 		row(acts2)
 
 const C_ELITE := Color(1.0, 0.62, 0.3)
+
+# ---- weekly board (D-067): no experience; points, threads and coins, then the chest ---------
+func _weekly() -> void:
+	var w: Dictionary = state().weekly
+	if w.is_empty():
+		send({"t": Proto.C_WEEKLY_GET})
+		text("Loading...", 8, UiKit.C_MUTED)
+		return
+	var left := int(w.get("ends_in", 0))
+	text("A new board every Monday. This one ends in %dd %02dh." % [left / 86400, (left % 86400) / 3600], 7, UiKit.C_MUTED)
+	var r: Dictionary = w.get("reward", {})
+	text("Each task: +%d lodge point, +%d soul threads, +%s gold. No experience." % [int(r.get("points", 1)), int(r.get("threads", 15)), UiKit.fmt_num(int(r.get("gold", 0)))], 7, UiKit.C_TEXT)
+	var tasks: Array = w.get("tasks", [])
+	var all_done := true
+	for i in tasks.size():
+		var t: Dictionary = tasks[i]
+		var done := bool(t["done"])
+		all_done = all_done and done
+		var kill := str(t["kind"]) == "kill"
+		var st := {"id": str(t["target"]), "count": 1}
+		var pic: Control = ItemSlot.new(st, "weekly") if not kill else UiKit.icon(UiKit.frame_tex("monsters", GameData.get_instance().monsters[str(t["target"])].sprite), 22)
+		var bar := UiKit.bar(UiKit.C_GOOD if done else Color(0.9, 0.7, 0.3), 110, 4)
+		bar.value = 100.0 * int(t["progress"]) / maxf(1.0, int(t["count"]))
+		var info := UiKit.vbox([UiKit.label("%s %d %s" % ["Kill" if kill else "Deliver", int(t["count"]), t["name"]], 8, UiKit.C_GOOD if done else UiKit.C_TEXT),
+			UiKit.hbox([bar, UiKit.label("%d / %d%s" % [int(t["progress"]), int(t["count"]), "  done" if done else ""], 7, UiKit.C_MUTED)])])
+		_wrap(info)
+		var acts: Array = [pic, info]
+		if not kill and not done and npc_id != 0:
+			var idx := i
+			acts.append(UiKit.button("Deliver", func(): send({"t": Proto.C_WEEKLY_DELIVER, "npc": npc_id, "idx": idx}), 50, 15))
+		row(acts)
+	var names: PackedStringArray = []
+	for it in w.get("chest_items", []):
+		names.append("%d %s" % [int(it.get("count", 1)), GameWindow.item_name(str(it["id"]))])
+	text("Weekly chest (all tasks done): +%d lodge points, %s." % [int(w.get("chest_points", 3)), ", ".join(names)], 8, Color(1.0, 0.82, 0.35))
+	if bool(w.get("chest", false)):
+		text("This week's chest is open. A new board comes on Monday.", 7, UiKit.C_GOOD)
+	elif all_done and npc_id != 0:
+		row([UiKit.button("Open the weekly chest", func(): send({"t": Proto.C_WEEKLY_CLAIM, "npc": npc_id}), 140, 18)])
+	elif all_done:
+		text("Open it at the Huntmaster.", 7, UiKit.C_MUTED)
 
 ## Does the player's rank open this perk? (perk_ranks from the server)
 func _has(h: Dictionary, perk: String) -> bool:

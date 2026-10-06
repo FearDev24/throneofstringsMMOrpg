@@ -22,6 +22,9 @@ func _init(p_gs: GameServer) -> void:
 	for t in cfg.get("tasks", []):
 		tasks[str(t["id"])] = t
 
+func huntmaster_near(p: ServerPlayer, npc_id: int) -> bool:
+	return _huntmaster_near(p, npc_id)
+
 func _huntmaster_near(p: ServerPlayer, npc_id: int) -> bool:
 	var n = gs.world.get_creature(npc_id)
 	if n is WorldEntities.ServerNpc and n.def.hunt_tasks and n.map_id == p.map_id and GridUtil.dist(n.pos, p.pos) <= n.def.talk_range:
