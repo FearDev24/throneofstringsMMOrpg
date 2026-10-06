@@ -112,6 +112,22 @@ func test_loot_gold_is_gold_marks() -> void:
 	tw.gs.loot.take(p, c.id, -2)
 	assert_eq(p.gold - before, coins, "the coins went to the backpack")
 
+## Big drops come in the fewest coins (a boss's gold fills one or two slots, not seven).
+func test_big_gold_drops_come_as_platinum() -> void:
+	var p := tw.spawn_player("Bosser", "warrior", "greenwood", Vector2i(-1, -1), 80)
+	var m := tw.spawn_monster("unspooler", "greenwood", p.pos + Vector2i(2, 0))
+	m.damage_by_player[p.id] = 10
+	var c := tw.gs.loot.create_corpse(m)
+	var coins := Coins.total(c.items)
+	assert_ge(coins, 300, "the boss drops its gold")
+	var slots := 0
+	for it in c.items:
+		if Coins.is_coin(str(it["id"])):
+			slots += 1
+			if str(it["id"]) == Coins.GOLD:
+				assert_lt(int(it["count"]), 100, "no full stack of Gold Marks: 100 make a Platinum Mark")
+	assert_true(slots <= 2, "platinum plus the change, not one slot per hundred (%d slots)" % slots)
+
 ## A save from before coins ("gold" on the character) logs in: the gold becomes coins.
 func test_old_saves_turn_gold_into_coins() -> void:
 	var sid := 900

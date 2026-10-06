@@ -30,6 +30,7 @@ Data: `resources/data/bosses.json`. Server: `server/scripts/bosses/boss_service.
 | Orc Chief | Orc Chief's Lair | Ashen Dungeon, where the old portal was |
 | Hoarfrost Wyrm | Hoarfrost Wyrm Lair (new) | Frostfen Reach, north-east, where it used to roam |
 | Mire Matriarch | Mire Matriarch's Bog (new) | Frostfen Reach, south-east, where it used to roam |
+| Unspooler | The Unspooler's Loom | Frayed Ruins, the boss-floor court at the east end (D-068) |
 
 ## Bosstiary
 - **The window** (PC "Bosses" button, or Menu > Bosstiary) lists every boss:

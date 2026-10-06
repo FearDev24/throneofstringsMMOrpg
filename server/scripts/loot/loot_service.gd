@@ -47,10 +47,11 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	if m.def.is_boss:
 		mult *= gs.bosses.loot_mult(top, m.def.id)   # Bosstiary stage of the corpse's owner
 	var r := roll(m.def.loot_table, mult)
-	# gold drops as Gold Marks (coins are items, D-060): stacks of 100 at the top of the corpse
+	# gold drops as coins (items, D-060) at the top of the corpse, in the fewest coins: a boss's
+	# 650 gold is 6 Platinum Marks and 50 Gold Marks, not 7 slots of Gold Marks (D-068)
 	var coins := int(round(int(r["gold"]) * float(bonus["gold_mult"])))
 	c.gold = 0
-	c.items = Coins.stacks({Coins.GOLD: coins}) + r["items"]
+	c.items = Coins.stacks(Coins.split(coins)) + r["items"]
 	gs.forge.fury_loot(m, c.items)             # furious creature: thread knots
 	gs.tutorial.add_practice_loot(m, c.items)
 	if top:

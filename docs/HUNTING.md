@@ -105,3 +105,8 @@ Lodge tasks used to give about as much experience as their kills already gave, d
 and the elite ones far more (60,000-80,000). Now a task gives **25% of the experience of its
 own kills** (e.g. Glacier Brutes 28,000 → 5,700; Furious Hunt 60,000 → 200). Gold, points and
 items are unchanged. The game does not yet have enough content for fast levelling.
+
+## Frayed Ruins tasks (D-068)
+For levels 60+: Spindle Hounds (150), Loomstalkers (150), Threadbound Sentinels (120, level 65+)
+and Frayed Revenants (140), each 5-6 points, experience 25% of the kills'. The Unspooler counts
+for Lair Lords and Elite Lair Lords. These creatures also feed the weekly board at level 60+.

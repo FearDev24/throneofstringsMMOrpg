@@ -621,3 +621,19 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   all of them opens a weekly chest (loom heart, thread knots, points).
 - **Lodge tasks:** their experience bonus is now 25% of the experience of their own kills.
 - See docs/HUNTING.md.
+
+## D-068 — Frayed Ruins: content for levels 60-100
+- **Why:** the strongest hunting creatures were around level 40-50 and the top gear (level
+  75-100) only came from three bosses; there was nothing to hunt at high level.
+- **Area:** the Frayed Ruins (dungeon, 64x44, mirrored top/bottom), the Weaver's old loom-halls
+  where the world's threads come loose. Portal on the Sunscar Wastes' east edge.
+- **Creatures (hard):** Spindle Hound (fast), Loomstalker (earth, Web Burst), Threadbound
+  Sentinel (armoured, Maul Quake), Frayed Revenant (energy from range). XP/HP 0.57-0.64.
+- **Boss:** the Unspooler (32 px, 5,200 HP, 4,000 XP), lever with 5 plates in the ruins' east
+  court, room "The Unspooler's Loom", Bosstiary.
+- **Items:** 5 creature products, rare/epic gear for levels 65-80 and four legendaries (levels
+  95-100) that only the Unspooler drops. All on the balance curves of docs/ITEMS.md.
+- **Lodge:** 4 new tasks (XP = 25% of the kills, D-067); the boss counts for the lair tasks.
+- **Coins in corpses:** gold drops now come in the fewest coins (a boss's 650 gold is 6
+  Platinum Marks and 50 Gold Marks, not 7 slots of Gold Marks).
+- **Tests:** a test file that fails to parse now fails the run instead of being skipped.
