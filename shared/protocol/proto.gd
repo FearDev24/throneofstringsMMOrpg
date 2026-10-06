@@ -91,6 +91,11 @@ const C_HUNT_TRAVEL := "hunt_travel"     # {npc, kind: trail|lever, dest} lodge 
 const S_HUNT := "hunt"                   # {points, rank, title, next, ranks, tasks, max_active, shop, perks, gold}
 const C_BANK_CHANGE := "bank_change"     # {npc, coin, up, count} change coins at a banker (count 0 = all)
 const C_BANK := "bank"                   # {npc, op: deposit|withdraw|transfer, amount (0 = all), to} at a banker
+const C_DAILY_GET := "daily_get"         # {} -> S_DAILY
+const C_DAILY_CLAIM := "daily_claim"     # {} open today's chest
+const S_DAILY := "daily"                 # {can_claim, day, streak, days}
+const C_ACH_GET := "ach_get"             # {} -> S_ACH
+const S_ACH := "ach"                     # {points, list: [{id, name, text, points, done, at, progress, goal, secret}]}
 const C_TURN := "turn"                   # {d: 1-4} face a direction without moving (Shift + direction; waves go that way)
 const C_GM_CHALLENGE := "gm_challenge"   # {} -> S_GM_CHALLENGE (GM accounts only, docs/SECURITY.md)
 const C_GM_UNLOCK := "gm_unlock"         # {device, sig (base64 of the signed challenge), totp}

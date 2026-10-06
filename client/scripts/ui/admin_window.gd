@@ -35,6 +35,7 @@ const COMMANDS := [
 	["/give <item> [n] [tier]", "Cria um item na mochila (com tier, se der).", false],
 	["/fury", "Deixa a criatura do seu alvo enfurecida (nome vermelho).", false],
 	["/threads <n>", "Define seus fios de alma (Bigorna do Tecelão).", false],
+	["/dailyreset", "Libera o baú diário de hoje de novo (testes).", false],
 	["/huntpts <n>", "Define seus pontos da Cabana dos Caçadores (rank).", false],
 	["/gold <n>", "Recebe ouro.", false],
 	["/xp <n>", "Recebe experiência.", false],

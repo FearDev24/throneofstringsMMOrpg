@@ -54,6 +54,9 @@ var charm_points := 0
 var bosstiary := {}                 # boss id -> {seen, kills} (BossService)
 var boss_cooldowns := {}            # boss id -> unix time when its lever may be pulled again
 var hunting := {}                   # {points, active {task: kills}, done {task: times}} (HuntService)
+var daily := {}                     # {last_day, streak} daily chest (DailyService)
+var stats := {}                     # counters for achievements: max_tier, market_sold, furious_kills, daily_best...
+var achievements := {}              # achievement id -> unix time it was reached (AchievementService)
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -151,6 +154,7 @@ func to_record() -> Dictionary:
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
 		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
+		"daily": daily.duplicate(), "stats": stats.duplicate(), "achievements": achievements.duplicate(),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -196,6 +200,13 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	if bcd is Dictionary:
 		for k in bcd:
 			p.boss_cooldowns[str(k)] = int(bcd[k])
+	for k in ["daily", "stats", "achievements"]:      # plain {string: int} maps (absent in older saves)
+		var src = r.get(k, {})
+		var dst := {}
+		if src is Dictionary:
+			for key in src:
+				dst[str(key)] = int(src[key])
+		p.set(k, dst)
 	var hu = r.get("hunting", {})
 	if hu is Dictionary:
 		p.hunting["points"] = maxi(0, int(hu.get("points", 0)))

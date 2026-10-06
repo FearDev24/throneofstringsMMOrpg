@@ -68,6 +68,7 @@ var bosses: BossService
 var forge: ForgeService
 var market: MarketService
 var hunting: HuntService
+var daily: DailyService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -119,6 +120,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	forge = ForgeService.new(self)
 	market = MarketService.new(self)
 	hunting = HuntService.new(self)
+	daily = DailyService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -251,6 +253,8 @@ func _register_routes() -> void:
 	_route(Proto.C_BOSSTIARY_GET, ST_GAME, func(s, _m): bosses.send(s.player))
 	_route(Proto.C_BANK_CHANGE, ST_GAME, func(s, m): npcs.change(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "coin", 20), Proto.get_bool(m, "up"), Proto.get_int(m, "count")))
 	_route(Proto.C_BANK, ST_GAME, func(s, m): npcs.bank(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "op", 10), Proto.get_int(m, "amount"), Proto.get_str(m, "to", 32)))
+	_route(Proto.C_DAILY_GET, ST_GAME, func(s, _m): daily.send(s.player))
+	_route(Proto.C_DAILY_CLAIM, ST_GAME, func(s, _m): daily.claim(s.player))
 	_route(Proto.C_HUNT_GET, ST_GAME, func(s, _m): hunting.send(s.player))
 	_route(Proto.C_HUNT_TAKE, ST_GAME, func(s, m): hunting.take(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))
 	_route(Proto.C_HUNT_CANCEL, ST_GAME, func(s, m): hunting.cancel(s.player, Proto.get_str(m, "task", 32)))

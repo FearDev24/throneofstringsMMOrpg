@@ -168,6 +168,11 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			var tier := mini(_i(a, 2, 0), ForgeRules.max_tier(d, gs.data.forge_cfg))     # optional tier (Weaver's Anvil)
 			var left := gs.inventory.add_item(p, a[0], clampi(_i(a, 1, 1), 1, 1000), -1, maxi(0, tier))
 			return "Given. (%d did not fit)" % left
+		"dailyreset":
+			# test servers: today's chest can be opened again, keeping the streak
+			p.daily["last_day"] = gs.daily.today() - 1
+			gs.daily.send(p)
+			return "Daily chest ready (streak %d)." % int(p.daily.get("streak", 0))
 		"huntpts":
 			p.hunting["points"] = clampi(_i(a, 0, 0), 0, 100000)
 			gs.hunting.refresh_title(p)

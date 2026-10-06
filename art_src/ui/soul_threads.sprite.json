@@ -1,0 +1,33 @@
+{
+  "id": "soul_threads",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Soul threads (forge currency): a glowing pink strand looping across the icon (D-064).",
+  "palette": {
+    ".": "transparent",
+    "L": "db_pink",
+    "M": "db_purple",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "..........LL....",
+      ".........LMML...",
+      "........LM..M...",
+      ".......LM.......",
+      "......LM........",
+      ".....LML........",
+      "....LMSML.......",
+      "...LM.LMML......",
+      "..LM....LMM.....",
+      "..M.......MML...",
+      "...........LM...",
+      "............M...",
+      "...........LM...",
+      "..........LM....",
+      "................"
+    ]
+  ]
+}
