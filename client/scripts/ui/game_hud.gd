@@ -193,7 +193,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -574,6 +574,7 @@ func open_window(id: String, arg = null) -> void:
 		"market": w = MarketWindow.new(gc)
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
+		"achievements": w = AchievementsWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)

@@ -117,6 +117,7 @@ func on_login(p: ServerPlayer) -> void:
 	doc["mail"].erase(k)
 	if int(m.get("gold", 0)) > 0:
 		p.bank += int(m["gold"])
+	p.stats["market_sold"] = int(p.stats.get("market_sold", 0)) + int(m.get("sales", 0))
 	for it in m.get("items", []):
 		_put_in_depot(p, str(it["id"]), int(it.get("tier", 0)), int(it["count"]))
 	p.dirty_inv = true
@@ -199,6 +200,7 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 		_deliver(str(o["owner"]), total)
 		_personal(p.name, "Bought %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
 		_personal(str(o["owner"]), "Sold %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
+		_count_sale(str(o["owner"]))
 	else:
 		# the player sells to a buyer (the gold is already held by the offer)
 		if depot_count(p, id, tier) < amount:
@@ -208,6 +210,7 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 		p.dirty_self = true
 		_deliver(str(o["owner"]), 0, id, tier, amount)
 		_personal(p.name, "Sold %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
+		_count_sale(p.name)
 		_personal(str(o["owner"]), "Bought %dx %s for %s gold" % [amount, _item_label(id, tier), UiKitless.num(total)])
 	o["amount"] = int(o["amount"]) - amount
 	if int(o["amount"]) <= 0:
@@ -261,6 +264,17 @@ func tick() -> void:
 		save()
 
 # ---- statistics and history ---------------------------------------------------------------
+## One more market sale for the seller (achievements); an offline seller gets it at login
+## through the mail ("sales").
+func _count_sale(name: String) -> void:
+	var p := gs.world.find_player_by_name(name)
+	if p:
+		p.stats["market_sold"] = int(p.stats.get("market_sold", 0)) + 1
+		return
+	var k := name.to_lower()
+	var m: Dictionary = doc["mail"].get(k, {"name": name, "gold": 0, "items": []})
+	m["sales"] = int(m.get("sales", 0)) + 1
+	doc["mail"][k] = m
 func _record(id: String, tier: int, price: int, amount: int) -> void:
 	var k := key_of(id, tier)
 	var h: Array = doc["history"].get(k, [])

@@ -1,0 +1,31 @@
+{
+  "_notes": "Achievements (docs/ACHIEVEMENTS.md, D-065). Each has a kind and a goal, checked by the server from what the character already records. Kinds: kills_total (all creatures), kills (one creature: monster), level, bosses (different bosses killed), boss_kills (one boss: monster), hunter_rank, max_tier (highest tier made at the anvil), market_sold (trades sold on the market), furious_kills, daily_best (longest daily streak), quests_done, charms (charms unlocked), bank (bank balance).",
+  "achievements": [
+    {"id": "first_blood",    "name": "First Blood",       "kind": "kills_total", "goal": 1,     "points": 5,  "text": "Kill your first creature."},
+    {"id": "hunter_1000",    "name": "Seasoned Hunter",   "kind": "kills_total", "goal": 1000,  "points": 10, "text": "Kill 1,000 creatures."},
+    {"id": "hunter_10000",   "name": "Slayer",            "kind": "kills_total", "goal": 10000, "points": 25, "text": "Kill 10,000 creatures."},
+    {"id": "rat_catcher",    "name": "Rat Catcher",       "kind": "kills", "monster": "rat",  "goal": 100,  "points": 5,  "text": "Kill 100 rats."},
+    {"id": "wolfsbane",      "name": "Wolfsbane",         "kind": "kills", "monster": "wolf", "goal": 500,  "points": 10, "text": "Kill 500 wolves."},
+    {"id": "orcbane",        "name": "Orcbane",           "kind": "kills", "monster": "orc",  "goal": 1000, "points": 15, "text": "Kill 1,000 orcs."},
+    {"id": "level_20",       "name": "Adventurer",        "kind": "level", "goal": 20,  "points": 10, "text": "Reach level 20."},
+    {"id": "level_50",       "name": "Veteran",           "kind": "level", "goal": 50,  "points": 20, "text": "Reach level 50."},
+    {"id": "level_100",      "name": "Living Legend",     "kind": "level", "goal": 100, "points": 40, "text": "Reach level 100."},
+    {"id": "lever_puller",   "name": "Lever Puller",      "kind": "bosses", "goal": 1, "points": 10, "text": "Defeat a boss in its lair."},
+    {"id": "lair_breaker",   "name": "Lair Breaker",      "kind": "bosses", "goal": 3, "points": 25, "text": "Defeat all three lair bosses."},
+    {"id": "chief_hunter",   "name": "Chief Hunter",      "kind": "boss_kills", "monster": "orc_chief", "goal": 10, "points": 15, "text": "Defeat the Orc Chief 10 times."},
+    {"id": "lodge_trapper",  "name": "Lodge Member",      "kind": "hunter_rank", "goal": 1, "points": 5,  "text": "Become a Trapper of the Hunters' Lodge."},
+    {"id": "lodge_master",   "name": "Master of the Hunt","kind": "hunter_rank", "goal": 5, "points": 30, "text": "Reach the highest hunter rank."},
+    {"id": "weaver_1",       "name": "Weaver's Apprentice","kind": "max_tier", "goal": 1,  "points": 5,  "text": "Give an item its first tier at the Weaver's Anvil."},
+    {"id": "weaver_5",       "name": "Journeyman Weaver", "kind": "max_tier", "goal": 5,  "points": 15, "text": "Raise an item to tier 5."},
+    {"id": "weaver_10",      "name": "Master Weaver",     "kind": "max_tier", "goal": 10, "points": 40, "text": "Raise an item to tier 10."},
+    {"id": "merchant_10",    "name": "Merchant",          "kind": "market_sold", "goal": 10,  "points": 5,  "text": "Sell on the market 10 times."},
+    {"id": "merchant_100",   "name": "Market Baron",      "kind": "market_sold", "goal": 100, "points": 15, "text": "Sell on the market 100 times."},
+    {"id": "fury_10",        "name": "Fury Tamer",        "kind": "furious_kills", "goal": 10,  "points": 10, "text": "Kill 10 furious creatures."},
+    {"id": "fury_100",       "name": "Fury's Bane",       "kind": "furious_kills", "goal": 100, "points": 20, "text": "Kill 100 furious creatures."},
+    {"id": "faithful",       "name": "Faithful",          "kind": "daily_best", "goal": 7,  "points": 10, "text": "Open the daily chest 7 days in a row."},
+    {"id": "quests_5",       "name": "Helping Hand",      "kind": "quests_done", "goal": 5,  "points": 10, "text": "Complete 5 quests."},
+    {"id": "quests_20",      "name": "Hollowmere's Hero", "kind": "quests_done", "goal": 20, "points": 20, "text": "Complete 20 quests."},
+    {"id": "charmer",        "name": "Charmer",           "kind": "charms", "goal": 3, "points": 10, "text": "Unlock 3 charms."},
+    {"id": "saver",          "name": "Saver",             "kind": "bank", "goal": 100000, "points": 10, "text": "Keep 100,000 gold in the bank."}
+  ]
+}

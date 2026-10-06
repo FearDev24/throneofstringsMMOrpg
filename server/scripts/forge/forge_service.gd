@@ -115,6 +115,7 @@ func fury_loot(m: ServerMonster, items: Array) -> void:
 # ---- soul threads from kills -------------------------------------------------------------
 func on_kill(p: ServerPlayer, m: ServerMonster) -> void:
 	if m.furious:
+		p.stats["furious_kills"] = int(p.stats.get("furious_kills", 0)) + 1      # achievements
 		var tr: Array = _fury().get("threads", [5, 12])
 		var got := mini(gs.rng.randi_range(int(tr[0]), int(tr[1])), thread_cap(p) - int(p.forge.get("threads", 0)))
 		if got > 0:
@@ -160,6 +161,7 @@ func fuse(p: ServerPlayer, a: int, b: int, heart_success: bool, heart_protect: b
 	var result := {"kind": "fusion", "item": d.id, "from": tier}
 	if gs.rng.randi_range(1, 100) <= chance:
 		sa["tier"] = tier + 1
+		p.stats["max_tier"] = maxi(int(p.stats.get("max_tier", 0)), tier + 1)     # achievements
 		_remove_ref(p, sb)
 		result["ok"] = true
 		result["tier"] = tier + 1
@@ -211,6 +213,7 @@ func transfer(p: ServerPlayer, src: int, dst: int) -> void:
 	if why != "":
 		gs.notice(p, why, "error"); return
 	_set_tier(sd, new_tier)
+	p.stats["max_tier"] = maxi(int(p.stats.get("max_tier", 0)), new_tier)
 	_remove_ref(p, ss)
 	p.dirty_inv = true
 	p.dirty_self = true

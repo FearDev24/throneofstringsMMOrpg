@@ -1293,6 +1293,14 @@ func show_fx(msg: Dictionary) -> void:
 						_float(dst.visual_center() + Vector2(0, -14), "ASCEND", tc, 1.3)
 						_ring(dst.visual_center(), 1, tc)
 						_ring(dst.visual_center(), 2, tc.lightened(0.3))
+		"achievement":
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -16), "ACHIEVEMENT!", Color(1.0, 0.82, 0.35), 1.6)
+				_ring(dst.visual_center(), 1, Color(1.0, 0.82, 0.35))
+				_ring(dst.visual_center(), 2, Color(1.0, 0.95, 0.7))
+		"daily":
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -14), "DAILY CHEST!", Color(1.0, 0.82, 0.35), 1.2)
 		"fury":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -12), "FURIOUS!", Color(1.0, 0.25, 0.2), 1.1)
