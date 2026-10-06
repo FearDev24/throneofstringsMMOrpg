@@ -88,6 +88,7 @@ var open_corpse_id := 0
 var storage_obj_id := 0
 var forge_obj_id := 0
 var title := ""                     # hunter rank name shown to others (HuntService.refresh_title)
+var guild_name := ""                # guild shown above the name (GuildService.refresh_name)
 var quicken_next_at := 0            # next Quicken roll (helmet tier effect)
 var online_since_ms := 0
 var last_saved_at := 0
@@ -125,6 +126,7 @@ func net_state() -> Dictionary:
 	s["pt"] = party_id
 	if title != "":
 		s["ttl"] = title
+	s["gld"] = guild_name                # always sent: leaving a guild must clear it
 	return s
 
 ## Private state sent only to the owning client.

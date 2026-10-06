@@ -145,7 +145,7 @@ class Data:
         except (OSError, ValueError):
             self.bosses_cfg = {}
         self.boss_of = {b["id"]: b for b in self.bosses_cfg.get("bosses", [])}
-        for attr, fn in (("forge", "forge.json"), ("hunting", "hunting.json")):     # D-056, D-058
+        for attr, fn in (("forge", "forge.json"), ("hunting", "hunting.json"), ("daily", "daily.json"), ("achievements", "achievements.json")):
             try:
                 setattr(self, attr, load(fn))
             except (OSError, ValueError):
@@ -1920,6 +1920,53 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <section class="frame"><h2>Loja do rank</h2>{self.table(['<th>Item</th>', '<th>Rank</th>', '<th class="num">Ouro</th>'], srows)}<p class="small muted">As cinco peças formam o conjunto Huntsman's Regalia.</p></section></div>
 <section class="frame"><h2>Vantagens</h2>{self.table(['<th>Rank</th>', '<th>Vantagem</th>', '<th>O que faz</th>', '<th>Situação</th>'], prows)}<p class="small muted">Todas as vantagens estão ativas.</p></section>"""
         self.add("sistemas/cacadores.html", "Cabana dos Caçadores", lodge, "sistemas/index.html", "Sistema", "tarefas task caçador rank título cabana")
+        # ---- daily chest, achievements, guilds (D-064 .. D-066)
+        dd = d.daily.get("days", [])
+        def rw(r):
+            k = r.get("kind")
+            if k == "gold":
+                return f'{fnum(r["amount"])} de ouro'
+            if k == "threads":
+                return f'{r["amount"]} fios de alma'
+            return f'{r.get("count", 1)} {self.a_item(r["id"], icon=False)}'
+        drows = [f'<td class="num">{e["day"]}</td><td>{", ".join(rw(r) for r in e.get("rewards", []))}</td>' for e in dd]
+        daily = f"""<h1>Baú diário</h1>
+<p class="lead">Entre no jogo todo dia: cada dia seguido abre um baú melhor.</p>
+<section class="frame"><h2>Recompensas da semana</h2>{self.table(['<th class="num">Dia</th>', '<th>Recompensa</th>'], drows)}</section>
+<section class="frame"><h2>Como funciona</h2><ul>
+<li>Um baú por dia (dia do servidor). A janela abre sozinha quando você entra e o baú de hoje está esperando; também fica no botão <strong>Daily</strong> e no Menu.</li>
+<li>Abrir no dia seguinte mantém a sequência; <strong>pular um dia volta ao dia 1</strong>. Depois do dia 7 a semana recomeça.</li>
+<li>O ouro vai para a mochila (ou para o banco se ela estiver cheia); os itens vão para a mochila (ou para o depósito).</li>
+<li>O baú não dá experiência.</li></ul></section>"""
+        self.add("sistemas/diario.html", "Baú diário", daily, "sistemas/index.html", "Sistema", "baú diário recompensa login sequência")
+        kind_pt = {"kills_total": "abates (todas as criaturas)", "kills": "abates de uma criatura", "level": "nível",
+                   "bosses": "chefes diferentes derrotados", "boss_kills": "vitórias contra um chefe", "hunter_rank": "rank de caçador",
+                   "max_tier": "maior tier feito na forja", "market_sold": "vendas no mercado", "furious_kills": "criaturas enfurecidas",
+                   "daily_best": "maior sequência do baú diário", "quests_done": "missões concluídas", "charms": "charms liberados", "bank": "saldo no banco"}
+        arows = [f'<td><strong>{esc(a["name"])}</strong></td><td>{esc(a.get("text", ""))}</td><td>{esc(kind_pt.get(a["kind"], a["kind"]))}</td><td class="num">{a.get("points", 0)}</td>'
+                 for a in d.achievements.get("achievements", [])]
+        total = sum(int(a.get("points", 0)) for a in d.achievements.get("achievements", []))
+        ach = f"""<h1>Conquistas</h1>
+<p class="lead">Metas com pontos, alcançadas jogando. Abra pelo botão <strong>Awards</strong> ou Menu → Achievements.</p>
+<section class="frame"><h2>Todas as conquistas ({len(arows)}, {total} pontos)</h2>{self.table(['<th data-sort="text">Conquista</th>', '<th>Meta</th>', '<th>Conta</th>', '<th class="num" data-sort="num">Pontos</th>'], arows)}</section>
+<section class="frame"><h2>Como funciona</h2><ul><li>O servidor confere seu progresso sozinho; ao alcançar uma meta aparece "ACHIEVEMENT!" em dourado e a data fica registrada.</li>
+<li>A janela mostra a barra de progresso de cada uma (abas All / To do / Reached).</li><li>Conquistas dão só pontos: nada de experiência ou itens.</li></ul></section>"""
+        self.add("sistemas/conquistas.html", "Conquistas", ach, "sistemas/index.html", "Sistema", "conquistas achievements pontos metas")
+        guild = """<h1>Guildas</h1>
+<p class="lead">Junte seus amigos numa guilda com nome, cargos e chat próprio. Abra pelo botão <strong>Guild</strong> ou Menu → Guild.</p>
+<section class="frame"><h2>Fundar e convidar</h2><ul>
+<li>Fundar custa <strong>5.000 de ouro</strong> e pede nível 8. O nome tem de 3 a 24 letras (pode ter espaço e apóstrofo) e não pode repetir.</li>
+<li>O líder e os vices convidam qualquer personagem sem guilda, mesmo offline. O convidado aceita (<em>Join</em>) ou recusa na janela da guilda.</li></ul></section>
+<section class="frame"><h2>Cargos</h2><ul>
+<li><strong>Líder</strong>: faz tudo; promove a vice, rebaixa, passa a liderança e pode desfazer a guilda.</li>
+<li><strong>Vice</strong>: convida, expulsa membros e escreve a mensagem do dia.</li>
+<li><strong>Membro</strong>: conversa no chat da guilda e pode sair quando quiser.</li>
+<li>O líder só sai depois de passar a liderança (ou se estiver sozinho).</li></ul></section>
+<section class="frame"><h2>No jogo</h2><ul>
+<li>O nome da guilda aparece em roxo <strong>acima do nome</strong> do personagem, no "olhar" e na janela do personagem.</li>
+<li>O botão de canal do chat alterna Local → Party → Guild; as mensagens da guilda aparecem com [G] em roxo.</li>
+<li>A mensagem do dia aparece para os membros quando entram no jogo.</li></ul></section>"""
+        self.add("sistemas/guildas.html", "Guildas", guild, "sistemas/index.html", "Sistema", "guilda guild clã cargos chat")
         # ---- money (D-060)
         bk = next((nid for nid, n in d.npcs.items() if n.get("banker")), "")
         crows = [f'<td>{self.a_item(c)}</td><td class="num">{fnum(v)}</td><td>{esc(t)}</td>' for c, v, t in (
@@ -1948,12 +1995,15 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li>O dinheiro das vendas no mercado vai para o banco. O saldo aparece na mochila, na janela do personagem, nas lojas, na forja e no mercado.</li></ul></section>"""
         self.add("sistemas/moedas.html", "Moedas", money, "sistemas/index.html", "Sistema", "moedas dinheiro gold platinum crystal banqueiro")
         cards = [("moedas", "Moedas", "Gold, Platinum e Crystal Mark; banco e troca no banqueiro.", 'img/itens/crystal_mark_many.png'),
+                 ("diario", "Baú diário", "Um baú por dia, com sequência de 7 dias.", f'img/itens/{heart}.png'),
+                 ("conquistas", "Conquistas", "Metas com pontos, alcançadas jogando.", 'img/itens/huntmasters_fang.png'),
+                 ("guildas", "Guildas", "Guildas com cargos, convites e chat próprio.", 'img/npcs/banker.png'),
                  ("forja", "Bigorna do Tecelão", "Tiers de itens: fusão, transferência e fios de alma.", f'img/itens/{heart}.png'),
                  ("mercado", "Mercado", "Ofertas de compra e venda entre jogadores, no depósito.", f'img/itens/{knot}.png'),
                  ("cacadores", "Cabana dos Caçadores", "Tarefas de caça, ranks, títulos e loja exclusiva.", f'img/npcs/{hm}.png' if hm else '')]
         grid = "".join(f'<a class="card" href="{R}sistemas/{slug}.html"><span class="slot"><img class="px" src="{R}{img}" width="64" height="64" alt=""></span>'
                        f'<span><span class="t">{esc(t)}</span><br><span class="d">{esc(desc)}</span></span></a>' for slug, t, desc, img in cards)
-        self.add("sistemas/index.html", "Sistemas", f'<h1>Sistemas</h1><p class="lead">Moedas, forja de tiers, mercado entre jogadores e a Cabana dos Caçadores.</p><div class="grid wide">{grid}</div>', "sistemas/index.html")
+        self.add("sistemas/index.html", "Sistemas", f'<h1>Sistemas</h1><p class="lead">Moedas, baú diário, conquistas, guildas, forja de tiers, mercado entre jogadores e a Cabana dos Caçadores.</p><div class="grid wide">{grid}</div>', "sistemas/index.html")
 
     # ================================================================ lore
     def chapter_title(self, fn) -> str:

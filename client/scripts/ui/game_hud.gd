@@ -193,7 +193,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -575,6 +575,7 @@ func open_window(id: String, arg = null) -> void:
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
+		"guild": w = GuildWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)
@@ -1167,6 +1168,8 @@ func look_at_tile(t: Vector2i) -> void:
 			text = "You see yourself." if int(e["id"]) == state.player_id else "You see %s." % n
 			if ttl != "":
 				text = text.trim_suffix(".") + " (%s)." % ttl          # hunter rank (D-058)
+			if str(e.get("gld", "")) != "":
+				text = text.trim_suffix(".") + ", member of %s." % str(e["gld"])     # guild (D-066)
 		"n":
 			text = "You see %s." % n
 		"c":

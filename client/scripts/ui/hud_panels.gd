@@ -202,7 +202,7 @@ class ChatBox extends VBoxContainer:
 	var tab_btns := {}
 	var _seen := {"chat": 0, "log": 0}
 	const LOG_CHANNELS := ["system", "loot"]
-	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "loot": "#a0ffa0", "spell": "#ffcc66"}
+	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "guild": "#c8a0ff", "loot": "#a0ffa0", "spell": "#ffcc66"}
 
 	## Puts text in the input and focuses it (GM panel: "write this command").
 	func prefill(t: String) -> void:
@@ -268,7 +268,8 @@ class ChatBox extends VBoxContainer:
 		return is_log if id == "log" else not is_log
 
 	func _toggle_channel() -> void:
-		channel = "party" if channel == "local" else "local"
+		# Local -> Party -> Guild -> Local
+		channel = {"local": "party", "party": "guild"}.get(channel, "local")
 		ch_btn.text = channel.capitalize()
 
 	func _submit(t: String) -> void:
@@ -312,6 +313,6 @@ class ChatBox extends VBoxContainer:
 			var l: Dictionary = shown[i]
 			var col: String = COLORS.get(str(l["ch"]), "#ffffff")
 			var who := ("%s: " % l["from"]) if str(l["from"]) != "" else ""
-			var tag := "[P] " if l["ch"] == "party" else ""
+			var tag: String = {"party": "[P] ", "guild": "[G] "}.get(str(l["ch"]), "")
 			lines.append("[color=%s]%s%s%s[/color]" % [col, tag, _esc(who), _esc(str(l["text"]))])
 		log_label.text = "\n".join(lines)

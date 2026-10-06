@@ -1,6 +1,6 @@
 class_name ChatService
 extends RefCounted
-## Chat channels: local (nearby on the same map), party. Text is sanitized and
+## Chat channels: local (nearby on the same map), party, guild. Text is sanitized and
 ## rate-limited. Lines starting with "/" are admin commands (dev/admin only).
 
 const LOCAL_RANGE := 20
@@ -40,6 +40,8 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 	match ch:
 		"party":
 			gs.party.channel_say(p, clean)
+		"guild":
+			gs.guilds.channel_say(p, clean)
 		_:
 			# Typed incantations cast the spell (validated like a button cast).
 			if gs.spells.try_words(p, clean):

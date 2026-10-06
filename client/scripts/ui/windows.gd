@@ -5,7 +5,7 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, (380 if UiKit.text_boost == 0 else 480) + (22 if p_gc.state.gm_revealed else 0)), "menu")
+		super(p_gc, "Menu", Vector2(170, (402 if UiKit.text_boost == 0 else 502) + (22 if p_gc.state.gm_revealed else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -24,6 +24,7 @@ class MenuWindow extends GameWindow:
 				["Bosstiary", func(): h.toggle_window("bosstiary"); close()],
 				["Daily chest", func(): h.toggle_window("daily"); close()],
 				["Achievements", func(): h.toggle_window("achievements"); close()],
+				["Guild", func(): h.toggle_window("guild"); close()],
 				["Help & Codex", func(): h.open_window("codex")],
 				["GM Panel", func(): h.open_window("admin")],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
@@ -474,6 +475,8 @@ class CharacterWindow extends GameWindow:
 		var me_e: Dictionary = state().entities.get(state().player_id, {})
 		if str(me_e.get("ttl", "")) != "":
 			text("Hunter rank: %s" % me_e["ttl"], 8, Color(0.55, 0.85, 0.45))
+		if str(me_e.get("gld", "")) != "":
+			text("Guild: %s" % me_e["gld"], 8, Color(0.78, 0.62, 1.0))
 		text("Soul threads %d / %d  (Weaver's Anvil)" % [int(m.get("threads", 0)), int(m.get("thread_cap", 100))], 7, ItemSlot.C_TIER)
 		var st := int(m.get("stamina", 0))
 		text("Stamina %d:%02d   Gold %s   Bank %s   Offline training %d:%02d" % [st / 60, st % 60, UiKit.fmt_num(int(m.get("gold", 0))), UiKit.fmt_num(int(m.get("bank", 0))), int(m.get("offline_min", 0)) / 60, int(m.get("offline_min", 0)) % 60], 7)

@@ -592,3 +592,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   Scimitar 2,150 to 4,300). It was 6-25 minutes of hunting, against 35-50 minutes for the level-8
   gear, so gold had little use in the mid levels.
 - **Unchanged:** sell values (what NPCs pay) stay the same.
+
+## D-064 — Daily chest
+- **Rule:** one chest per server day, with a 7-day streak. Rewards are gold, soul threads,
+  thread knots and, on day 7, a loom heart. A missed day starts again at day 1.
+- **No experience**, so levelling is not sped up.
+- See docs/DAILY.md.
+
+## D-065 — Achievements
+- **What:** 26 achievements with points, read from what the character already records (kills,
+  level, bosses, lodge rank, forge tier, market sales, furious kills, daily streak, quests,
+  charms, bank).
+- **Saved** with their date. Points only, no experience.
+- See docs/ACHIEVEMENTS.md.
+
+## D-066 — Guilds
+- **What:** found a guild (level 8, 5,000 gold), invite (online or offline characters), ranks
+  (leader, vice, member), kick, pass the leadership, disband, message of the day, guild chat.
+- **Display:** the guild name shows above the character's name.
+- **Storage:** one server-wide document.
+- See docs/GUILDS.md.

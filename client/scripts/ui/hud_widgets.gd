@@ -284,6 +284,11 @@ class NameOverlay extends Control:
 			var at := Vector2(roundf(p.x) - 80, roundf(p.y))
 			draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, 4, Color(0, 0, 0, 0.9))
 			draw_string(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, v.name_color() if v.show_name or bool(v.data.get("fury", false)) else Color(0.93, 0.86, 0.8))
+			var gld := str(v.data.get("gld", ""))
+			if gld != "":                                 # guild above the name (D-066)
+				var ga := at - Vector2(0, fsz + 1)
+				draw_string_outline(f, ga, gld, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz - 2, 4, Color(0, 0, 0, 0.9))
+				draw_string(f, ga, gld, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz - 2, Color(0.78, 0.62, 1.0))
 		# floating combat text (damage, heals, "QUEST!"), animated in the world
 		var tsz := UiKit.tsz(8)
 		for n in w.fx_layer.get_children():

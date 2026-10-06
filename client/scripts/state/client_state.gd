@@ -51,6 +51,7 @@ var bestiary: Dictionary = {}        # {entries: [...], charm_points, charms: {u
 var analyzer := {}
 var training := {}
 var storage := {}
+var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var ach := {}                        # achievements (S_ACH)
 var hunt := {}                       # Hunters' Lodge state (S_HUNT)
@@ -157,6 +158,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_QUESTS:
 			quests = msg.get("quests", [])
 			changed.emit("quests")
+		Proto.S_GUILD:
+			guild = msg
+			changed.emit("guild")
 		Proto.S_DAILY:
 			daily = msg
 			changed.emit("daily")

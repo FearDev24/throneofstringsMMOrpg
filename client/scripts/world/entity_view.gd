@@ -319,6 +319,10 @@ func _draw() -> void:
 		var f := ThemeDB.fallback_font
 		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
 		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
+		var gld := str(data.get("gld", ""))
+		if gld != "":                                   # guild above the name (D-066)
+			draw_string_outline(f, Vector2(-40, top - 11), gld, HORIZONTAL_ALIGNMENT_CENTER, 80, 5, 2, Color(0, 0, 0, 0.85))
+			draw_string(f, Vector2(-40, top - 11), gld, HORIZONTAL_ALIGNMENT_CENTER, 80, 5, Color(0.78, 0.62, 1.0))
 
 ## Facing arrow (own character only): the side the character looks at, where waves and beams
 ## go. A small gold chevron with a dark outline, beside the body (left/right), under the feet

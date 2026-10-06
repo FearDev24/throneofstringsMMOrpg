@@ -96,6 +96,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.log.info("auth", "%s: %d gold turned into coins" % [p.name, lg])
 	gs.market.on_login(p)                    # market deliveries kept while offline
 	gs.hunting.refresh_title(p)
+	gs.guilds.on_login(p)
 	if bool(gs.daily.status(p)["can_claim"]):     # today's chest waits: the client shows it
 		gs.daily.send(p)
 	save_player(p)
