@@ -18,5 +18,9 @@
   "aoi_half_h": 28,
   "aoi_margin": 3,
   "resume_window_ms": 120000,
-  "log_file": "user://logs/server.log"
+  "log_file": "user://logs/server.log",
+  "site_url": "https://stringsmmo.duckdns.org",
+  "mail_provider": "brevo",
+  "mail_from": "stringsmmo@gmail.com",
+  "mail_from_name": "StringsMmo"
 }

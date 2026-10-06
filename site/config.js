@@ -1,7 +1,7 @@
 // Site settings: edit this file when you deploy (docs/WEBSITE.md). No build step.
 window.STRINGS_SITE = {
   // Address players type in the "Server" field of the game's login screen.
-  serverAddress: "jogue.exemplo.com",
+  serverAddress: "stringsmmo.duckdns.org",
   // Website API (WebApi on the game server). "/api" when Caddy serves the site and the API
   // on the same domain; a full URL ("https://api.exemplo.com/api") otherwise.
   apiBase: "/api",
