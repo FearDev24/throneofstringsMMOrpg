@@ -3,9 +3,20 @@
 The public site (Brazilian Portuguese) lives in `site/`. It offers:
 
 - the client downloads;
-- account sign-up;
+- account sign-up, with an e-mail address;
+- a **Minha conta** page (`conta.html`): sign in, then a dashboard with the account name,
+  e-mail (which can be changed), account age in days, and each character's vocation, level,
+  map, online state and last visit;
 - the server status;
 - links to the wiki and the community.
+
+The background art is a real map of the game, rendered by `tools/render_site_backdrop.gd`. To
+make another one (it needs a window; on Linux use `xvfb-run`):
+
+```bash
+xvfb-run -a godot --rendering-driver opengl3 --path . --script res://tools/render_site_backdrop.gd -- \
+    --map=greenwood --size=1536x864 --out=res://site/img/bg_greenwood.png
+```
 
 It is static HTML/CSS/JS with no build step. Accounts are created by the game server itself
 through a small HTTP API (`server/scripts/network/web_api.gd`). The site and the game use the
@@ -27,12 +38,25 @@ The API is off unless a port is given: `--http-port=8787`. The bind address defa
 | Request | Answer |
 |---|---|
 | `GET /api/status` | `{"ok": true, "name", "online", "protocol", "motd"}` |
-| `POST /api/register` `{"account", "password"}` | `201 {"ok": true, "account"}`, or `{"ok": false, "code", "text"}` with the in-game codes (`bad_account`, `bad_password`, `account_taken`, `server`) plus `rate_limited` and `bad_request` |
+| `POST /api/register` `{"account", "password", "email"}` | `201 {"ok": true, "account"}`. The e-mail is required on the site; accounts made in game have none until added on the site |
+| `POST /api/login` `{"account", "password"}` | `{"ok": true, "account", "token"}`. The token lasts 12 h and lives in memory only, so a server restart signs everyone out of the site |
+| `GET /api/account` | Needs `Authorization: Bearer <token>`. Returns `{"ok": true, "account", "email", "created_at", "days", "max_characters", "characters": [{"name", "vocation", "vocation_name", "level", "map", "map_name", "created_at", "last_logout_at", "online"}]}` |
+| `POST /api/account/email` `{"email"}` | Needs the token. Returns `{"ok": true, "email"}` |
+| `POST /api/logout` | Needs the token. Ends that site session |
+
+Errors are `{"ok": false, "code", "text"}`. Codes are the in-game ones (`bad_account`,
+`bad_password`, `account_taken`, `bad_login`, `server`) plus `bad_email`, `locked`, `auth`
+(missing or expired token), `rate_limited` and `bad_request`.
 
 ### Protections
 
 - **Same rules as the game.** Both paths call `AuthService.create_account`: the same name
   rules, reserved staff names (docs/SECURITY.md) and PBKDF2 password hashing.
+- **Same login lockouts as the game:** failures count per account and per address, and the
+  count is shared between the game and the site. A GM account signing in on the site is
+  written to the audit log. The dashboard is read-only and gives no GM powers.
+- **Nothing secret in answers:** the dashboard never returns password data. E-mails are shown
+  only to the signed-in owner.
 - **Sign-up limit:** 3 accounts per network address per hour (`web_signups_per_hour`).
 - **Request limit:** 30 requests per minute per address.
 - **Honeypot:** the form has a hidden `website` field. A request that fills it in is refused.

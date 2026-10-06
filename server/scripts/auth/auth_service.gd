@@ -5,11 +5,13 @@ extends RefCounted
 var gs: GameServer
 var _account_re := RegEx.new()
 var _name_re := RegEx.new()
+var _email_re := RegEx.new()
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 	_account_re.compile("^[a-z0-9_]{3,20}$")
 	_name_re.compile(gs.data.character.name_regex)
+	_email_re.compile("^[^@\\s]{1,64}@[^@\\s.]+(\\.[^@\\s.]+)+$")
 
 func _err(s: GameServer.Session, code: String, text: String) -> void:
 	gs.send_session(s.id, {"t": Proto.S_ERROR, "code": code, "text": text})
@@ -22,22 +24,31 @@ func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 		_err(s, r.code, r.text); return
 	gs.send_session(s.id, {"t": Proto.S_REGISTER_OK, "account": r.account})
 
-## Validates and saves a new account. Shared by the game protocol and the website (WebApi).
+## Validates and saves a new account. Shared by the game protocol and the website (WebApi),
+## which also sends an e-mail (the game does not ask for one; it can be added on the site).
 ## Returns {"account": name} on success, or {"code": ..., "text": ...}.
-func create_account(account: String, pw: String, via: String) -> Dictionary:
+func create_account(account: String, pw: String, via: String, email := "") -> Dictionary:
 	var acc := account.strip_edges().to_lower()
 	if _account_re.search(acc) == null:
 		return {"code": "bad_account", "text": "Account: 3-20 characters, letters, digits or _."}
 	if pw.length() < 6 or pw.length() > 64:
 		return {"code": "bad_password", "text": "Password must have 6 to 64 characters."}
+	email = email.strip_edges().to_lower()
+	if email != "" and not valid_email(email):
+		return {"code": "bad_email", "text": "Invalid e-mail address."}
 	if gs.persistence.account_exists(acc) or gs.security.reserved_account(acc):
 		return {"code": "account_taken", "text": "Account already exists."}
 	var doc := {"name": acc, "password": PasswordHasher.hash_password(pw, gs.cfg.password_iterations),
 		"created_at": gs.unix_time(), "characters": []}
+	if email != "":
+		doc["email"] = email
 	if not gs.persistence.save_account(acc, doc):
 		return {"code": "server", "text": "Could not create account."}
 	gs.log.info("auth", "account registered: %s (%s)" % [acc, via])
 	return {"account": acc}
+
+func valid_email(email: String) -> bool:
+	return email.length() <= 254 and _email_re.search(email) != null
 
 func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 	if not s.greeted:

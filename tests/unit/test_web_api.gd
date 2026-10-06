@@ -9,8 +9,14 @@ func before_each() -> void:
 	tw = TestWorld.make()
 	web = WebApi.new(tw.gs)
 
-func _register(acc: String, pw: String, ip := "1.2.3.4") -> Dictionary:
-	return web.handle("POST", "/api/register", {}, JSON.stringify({"account": acc, "password": pw}), ip)
+func _register(acc: String, pw: String, ip := "1.2.3.4", email := "player@example.com") -> Dictionary:
+	return web.handle("POST", "/api/register", {}, JSON.stringify({"account": acc, "password": pw, "email": email}), ip)
+
+func _login(acc: String, pw: String, ip := "1.2.3.4") -> Dictionary:
+	return web.handle("POST", "/api/login", {}, JSON.stringify({"account": acc, "password": pw}), ip)
+
+func _auth(token: String) -> Dictionary:
+	return {"authorization": "Bearer " + token}
 
 func test_register_creates_an_account_that_logs_in() -> void:
 	var r := _register("Web_User", "secret123")
@@ -29,6 +35,8 @@ func test_register_creates_an_account_that_logs_in() -> void:
 func test_register_rules_match_the_game() -> void:
 	assert_eq(_register("ab", "secret123").body.code, "bad_account")
 	assert_eq(_register("good_name", "123").body.code, "bad_password")
+	assert_eq(_register("good_name", "secret123", "1.2.3.4", "").body.code, "bad_email", "the site asks for an e-mail")
+	assert_eq(_register("good_name", "secret123", "1.2.3.4", "not-an-email").body.code, "bad_email")
 	assert_eq(_register("administrator", "secret123").body.code, "account_taken", "reserved names stay reserved")
 	_register("taken_one", "secret123", "9.9.9.9")
 	var r := _register("taken_one", "secret123")
@@ -87,7 +95,7 @@ func test_real_http_request() -> void:
 	assert_eq(web.start(port), OK, "listens")
 	var tcp := StreamPeerTCP.new()
 	tcp.connect_to_host("127.0.0.1", port)
-	var body := JSON.stringify({"account": "tcp_user", "password": "secret123"})
+	var body := JSON.stringify({"account": "tcp_user", "password": "secret123", "email": "tcp@example.com"})
 	var sent := false
 	var got := PackedByteArray()
 	var t0 := Time.get_ticks_msec()
@@ -110,3 +118,68 @@ func test_real_http_request() -> void:
 	assert_true(text.begins_with("HTTP/1.1 201"), "201 Created, got: " + text.left(40))
 	assert_true(text.contains("\"account\":\"tcp_user\""))
 	assert_true(tw.gs.persistence.account_exists("tcp_user"))
+
+func test_login_and_dashboard() -> void:
+	_register("dash_user", "secret123", "1.2.3.4", "Dash@Example.com")
+	var doc: Dictionary = tw.gs.persistence.load_account("dash_user")
+	assert_eq(doc["email"], "dash@example.com", "e-mail saved, lower-cased")
+	doc["created_at"] = tw.gs.unix_time() - 3 * 86400 - 60
+	var rec := tw.gs.auth.new_character_record("Sir Dash", "dash_user", "mage")
+	rec["level"] = 12
+	tw.gs.persistence.save_character("Sir Dash", rec)
+	doc["characters"] = ["Sir Dash"]
+	tw.gs.persistence.save_account("dash_user", doc)
+	assert_eq(_login("dash_user", "wrong").body.code, "bad_login")
+	var lr := _login("Dash_User", "secret123")
+	assert_eq(lr.status, 200)
+	var token: String = lr.body.token
+	assert_eq(token.length(), 48)
+	var a := web.handle("GET", "/api/account", _auth(token), "", "1.2.3.4")
+	assert_eq(a.status, 200)
+	assert_eq(a.body.account, "dash_user")
+	assert_eq(a.body.email, "dash@example.com")
+	assert_eq(a.body.days, 3, "whole days since the account was made")
+	assert_eq(a.body.characters.size(), 1)
+	var c: Dictionary = a.body.characters[0]
+	assert_eq(c.name, "Sir Dash")
+	assert_eq(c.vocation_name, "Mage")
+	assert_eq(c.level, 12)
+	assert_eq(c.map_name, "Hollowmere")
+	assert_false(c.online)
+	assert_false(a.body.has("password"), "never sent")
+	assert_false(JSON.stringify(a.body).contains("salt"), "no password data at all")
+	assert_eq(web.handle("GET", "/api/account", {}, "", "1.2.3.4").status, 401, "needs a token")
+	assert_eq(web.handle("GET", "/api/account", _auth("abc"), "", "1.2.3.4").status, 401, "unknown token")
+	assert_eq(web.handle("POST", "/api/logout", _auth(token), "", "1.2.3.4").status, 200)
+	assert_eq(web.handle("GET", "/api/account", _auth(token), "", "1.2.3.4").status, 401, "logged out")
+
+func test_tokens_expire() -> void:
+	_register("exp_user", "secret123")
+	var token: String = _login("exp_user", "secret123").body.token
+	assert_eq(web.account_for(token), "exp_user")
+	tw.gs.unix_offset += WebApi.TOKEN_TTL_S + 1
+	assert_eq(web.account_for(token), "", "expired")
+
+func test_change_email_also_updates_a_live_game_session() -> void:
+	_register("mail_user", "secret123")
+	var sid := 60
+	tw.gs.on_connect(sid, "test")
+	tw.gs.handle_message(sid, {"t": Proto.C_HELLO, "v": Proto.VERSION})
+	tw.gs.handle_message(sid, {"t": Proto.C_LOGIN, "account": "mail_user", "password": "secret123"})
+	var token: String = _login("mail_user", "secret123").body.token
+	assert_eq(web.handle("POST", "/api/account/email", _auth(token), JSON.stringify({"email": "bad"}), "1.2.3.4").body.code, "bad_email")
+	var r := web.handle("POST", "/api/account/email", _auth(token), JSON.stringify({"email": "new@example.com"}), "1.2.3.4")
+	assert_eq(r.status, 200)
+	# creating a character in game saves the session's copy of the account
+	tw.gs.handle_message(sid, {"t": Proto.C_CREATE_CHAR, "name": "Mail Knight", "vocation": "warrior"})
+	var doc: Dictionary = tw.gs.persistence.load_account("mail_user")
+	assert_eq(doc["email"], "new@example.com", "the game's save keeps the new e-mail")
+	assert_eq(doc["characters"].size(), 1)
+
+func test_website_login_shares_the_game_lockout() -> void:
+	_register("lock_user", "secret123")
+	for i in 5:
+		_login("lock_user", "nope", "3.3.3.%d" % i)
+	var r := _login("lock_user", "secret123", "4.4.4.4")
+	assert_eq(r.status, 429)
+	assert_eq(r.body.code, "locked", "5 failures lock the account, like in game")

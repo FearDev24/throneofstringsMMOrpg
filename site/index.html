@@ -20,6 +20,7 @@
     <li><a href="#conta">Criar conta</a></li>
     <li><a href="#links">Links</a></li>
     <li><a data-wiki href="wiki/index.html">Wiki</a></li>
+    <li><a class="acct" id="nav-account" href="conta.html">Minha conta</a></li>
   </ul></nav>
   <span class="status" id="status" title="Estado do servidor"><i></i><span>Verificando servidor…</span></span>
 </div></header>
@@ -32,6 +33,7 @@
     <div class="cta">
       <a class="btn primary" href="#baixar">Baixar o jogo</a>
       <a class="btn" href="#conta">Criar conta</a>
+      <a class="btn" data-wiki href="wiki/index.html">Wiki do jogo</a>
     </div>
     <div class="vocs" aria-label="Vocações">
       <figure><img class="px" src="img/warrior_walk.gif" alt="" width="64" height="64"><figcaption>Warrior</figcaption></figure>
@@ -57,6 +59,10 @@
       <input name="account" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" spellcheck="false" autocapitalize="none">
       <span class="hint">3 a 20 letras, números ou _ (sem espaços). É o login, não o nome do personagem.</span>
     </label>
+    <label>E-mail
+      <input name="email" type="email" autocomplete="email" required maxlength="254" spellcheck="false" autocapitalize="none">
+      <span class="hint">Aparece só para você, na página Minha conta.</span>
+    </label>
     <label>Senha
       <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64">
       <span class="hint">6 a 64 caracteres.</span>
@@ -67,6 +73,7 @@
     <label class="hp" aria-hidden="true">Site <input name="website" tabindex="-1" autocomplete="off"></label>
     <button class="btn primary" type="submit">Criar conta</button>
     <p class="msg" id="register-msg" role="status" aria-live="polite"></p>
+    <p class="small muted">Já tem conta? <a href="conta.html">Entre em Minha conta</a> para ver seus personagens.</p>
   </form>
 </section>
 
@@ -81,6 +88,13 @@
   <p class="small muted">Controles no PC: WASD ou setas para andar, Espaço para atacar, 1–6 para magias, F1/F2 para poções, F para saquear.</p>
 </section>
 </div>
+
+<section class="frame wiki-banner">
+  <img class="px" src="img/mage_walk.gif" alt="" width="64" height="64">
+  <div><h2>Wiki do jogo</h2>
+  <p>Tudo sobre Strings em português: criaturas, chefes, itens, magias e runas, mapas com as áreas de caça, NPCs e missões. É gerada direto dos dados do jogo, então está sempre atualizada.</p></div>
+  <a class="btn primary" data-wiki href="wiki/index.html">Abrir a wiki</a>
+</section>
 
 <section class="frame" id="links">
   <h2>Links úteis</h2>
@@ -100,6 +114,7 @@
 
 <footer>Strings · MMORPG 2D em pixel art para Android e PC.</footer>
 <script src="config.js"></script>
+<script src="js/common.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>
