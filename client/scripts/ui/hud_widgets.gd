@@ -224,7 +224,7 @@ class TrainingBar extends Control:
 			return
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.05, 0.1, 0.75))
 		var f := ThemeDB.fallback_font
-		draw_string(f, Vector2(3, 8), "TRAINING %s  lvl %d  (%d charges)" % [str(t.get("skill", "")).to_upper(), int(t.get("level", 0)), int(t.get("charges", 0))], HORIZONTAL_ALIGNMENT_LEFT, size.x - 6, UiKit.tsz(7), Color(0.9, 0.95, 1))
+		draw_string(f, Vector2(3, 8), Lang.t("TRAINING %s  lvl %d  (%d charges)" % [str(t.get("skill", "")).to_upper(), int(t.get("level", 0)), int(t.get("charges", 0))]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 6, UiKit.tsz(7), Color(0.9, 0.95, 1))
 		draw_rect(Rect2(3, 12, size.x - 6, 4), Color(0, 0, 0, 0.8))
 		draw_rect(Rect2(3, 12, (size.x - 6) * int(t.get("pct", 0)) / 100.0, 4), Color(0.5, 0.8, 1))
 
@@ -298,8 +298,8 @@ class NameOverlay extends Control:
 			var at2 := Vector2(roundf(q.x) - 80, roundf(q.y))
 			var a: float = n.modulate.a
 			var nsz: int = tsz + (4 if n.big == 2 else (1 if n.big == 1 else 0))    # heavy hits pop
-			draw_string_outline(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, 4, Color(0, 0, 0, 0.9 * a))
-			draw_string(f, at2, n.text, HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, Color(n.color, n.color.a * a))
+			draw_string_outline(f, at2, Lang.t(n.text), HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, 4, Color(0, 0, 0, 0.9 * a))
+			draw_string(f, at2, Lang.t(n.text), HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, Color(n.color, n.color.a * a))
 
 
 ## HP/MP "just lost" trail: after a drop, the old value lingers a moment as a pale segment

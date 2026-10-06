@@ -83,19 +83,31 @@ func _ready() -> void:
 	add_child(audio)
 	audio.setup(self)
 	var uc := ConfigFile.new()
+	var lang := ""
 	if uc.load(UI_PREFS) == OK:
+		lang = str(uc.get_value("ui", Lang.PREFS_KEY, ""))
 		hud_pref = str(uc.get_value("ui", "hud", ""))
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
 		predict_moves = bool(uc.get_value("net", "predict", false))
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
+	# language (docs/LANGUAGES.md): the saved choice, else the system's; --lang= overrides it
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			lang = a.get_slice("=", 1)
+		elif a.begins_with("--lang-report="):
+			Lang.report_path = a.get_slice("=", 1)
+	Lang.set_language(lang if Lang.LANGS.has(lang) else Lang.default_language())
 	get_window().size_changed.connect(_on_window_resized)
 	state.fx.connect(func(m: Dictionary):
 		if str(m.get("type", "")) == "level_up" and int(m.get("dst", 0)) == state.player_id:
 			auto_screenshot("level_%d" % int(m.get("amount", 0))))
 	show_login()
 	_parse_cli()
+
+func _exit_tree() -> void:
+	Lang.shutdown()
 
 func _parse_cli() -> void:
 	var host := "127.0.0.1"
@@ -218,6 +230,8 @@ func _schedule_says(spec: String) -> void:
 				zoom_map(float(line.substr(6)))
 			elif line == "!fullscreen":
 				get_window().mode = Window.MODE_FULLSCREEN
+			elif line.begins_with("!lang "):
+				set_language(line.substr(6))         # same as the Menu / login buttons (saves the choice)
 			elif line == "!maximize":
 				get_window().mode = Window.MODE_MAXIMIZED
 			elif line.begins_with("!size "):
@@ -474,6 +488,23 @@ func _input(event: InputEvent) -> void:
 			zoom_map(0.25); get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_map(-0.25); get_viewport().set_input_as_handled()
+
+## Changes the game language and remembers it. Every text on screen follows at once (Godot
+## re-reads its translations); windows built from formatted text are rebuilt.
+func set_language(code: String) -> void:
+	Lang.set_language(code)
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("ui", Lang.PREFS_KEY, Lang.current)
+	uc.save(UI_PREFS)
+	if hud:
+		for w in hud.windows.values():                # windows that built formatted text
+			if is_instance_valid(w) and w.has_method("refresh"):
+				w.refresh()
+	elif screen is Screens.LoginScreen:
+		show_login()
+	elif screen is Screens.CharacterScreen:
+		show_characters()
 
 func set_hud_pref(p: String, never_ask := false) -> void:
 	hud_pref = p

@@ -1361,7 +1361,7 @@ func _fx_on_screen(msg: Dictionary, src: EntityView, dst: EntityView) -> bool:
 ## moment and rises a little higher (whole font sizes, no smooth scaling).
 func _float(pos: Vector2, text: String, color: Color, dur := 0.8, pop := false) -> void:
 	var n := FxText.new()
-	n.text = text
+	n.text = Lang.t(text)                 # "ACHIEVEMENT!", "LEVEL 5!" (docs/LANGUAGES.md)
 	n.color = color
 	n.position = (pos + Vector2(randf_range(-3, 3), -4)).round()
 	fx_layer.add_child(n)

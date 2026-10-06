@@ -637,3 +637,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Coins in corpses:** gold drops now come in the fewest coins (a boss's 650 gold is 6
   Platinum Marks and 50 Gold Marks, not 7 slots of Gold Marks).
 - **Tests:** a test file that fails to parse now fails the run instead of being skipped.
+
+## D-069 — English and Portuguese
+- **Why:** the owner asked for the game in two languages, English and Portuguese.
+- **How:** a Godot `Translation` (`shared/util/lang.gd`) answers every text the interface shows,
+  so the code keeps its English text. The pt-BR catalog (`resources/i18n/pt_BR.json`) holds exact
+  texts and format texts; finished server messages are matched against the formats, so the server
+  and the network messages did not change.
+- **Names:** items, creatures, spells, maps, NPCs, quests, ranks, tasks and charms keep their
+  official English names in both languages (the same rule as the wiki).
+- **Choice:** login screen and Menu > Language; the first run follows the system language.
+- See docs/LANGUAGES.md.

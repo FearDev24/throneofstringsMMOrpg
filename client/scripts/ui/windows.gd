@@ -19,6 +19,7 @@ class MenuWindow extends GameWindow:
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
 				["Sound", func(): h.open_window("sound")],
+				["Language: %s" % Lang.LANGS[Lang.current], func(): close(); gc.set_language("en" if Lang.current == "pt_BR" else "pt_BR")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Hunters' Lodge", func(): h.toggle_window("hunt"); close()],
 				["Bosstiary", func(): h.toggle_window("bosstiary"); close()],
