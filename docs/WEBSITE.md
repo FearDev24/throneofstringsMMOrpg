@@ -159,48 +159,60 @@ the site.
 
 ## Deploying on a VPS (for example Oracle Cloud Always Free)
 
-The examples use Ubuntu.
+`deploy/cloud-init.yaml` sets up an Ubuntu 22.04/24.04 VM. It works on Oracle's ARM Ampere A1
+and on the AMD E2.1.Micro.
 
-1. **Godot:** install Godot 4.7.1 for Linux in `/opt/godot/godot`. On ARM VMs, use the
-   `linux.arm64` build.
-2. **Code and data:**
-   1. Clone the repository to `/opt/strings`.
-   2. Run `godot --headless --path /opt/strings --import` once.
-   3. Create the `strings` user and `/var/lib/strings` (the data directory), owned by
-      `strings`.
-3. **Server:**
-   1. `sudo cp deploy/strings-server.service /etc/systemd/system/`
-   2. `sudo systemctl enable --now strings-server`
-   3. Change `server_name` and `motd` in `resources/data/server_config.json`.
-   4. Never run a public server without `--no-dev`.
-4. **Domain:** point a domain at the VM. A free DuckDNS subdomain works.
-5. **Caddy:**
-   1. Install Caddy.
-   2. Copy `deploy/Caddyfile` to `/etc/caddy/Caddyfile`.
-   3. Set `DOMAIN=jogue.exemplo.com` in `/etc/default/caddy`, or write the domain into the
-      file.
-   4. Run `sudo systemctl reload caddy`. HTTPS certificates are automatic.
-6. **Firewall:** open **UDP 7878** (the game), **TCP 80 and 443** (the site) and TCP 22.
-   - Open them both in the cloud's rules (on Oracle Cloud, the Security List) and on the VM
-     (`iptables` or `ufw`).
-   - Never expose 8787.
-7. **Site:** edit `site/config.js` and upload the client builds to `site/downloads/`.
-8. **E-mail:**
-   1. Choose a service ("E-mail" above).
-   2. Set `mail_provider`, `mail_from` and `site_url` in `resources/data/server_config.json`.
-   3. Write the key to `/etc/strings/mail.env`:
-      ```bash
-      sudo mkdir -p /etc/strings
-      echo 'STRINGS_MAIL_API_KEY=xkeysib-...' | sudo tee /etc/strings/mail.env
-      sudo chmod 600 /etc/strings/mail.env
-      ```
-   4. Run `sudo systemctl restart strings-server`.
+1. **Create the instance:**
+   - Image: Ubuntu.
+   - SSH: generate a key pair and download the private key.
+   - Under *Advanced options → Management → Initialization script*, paste
+     `deploy/cloud-init.yaml`.
+   - On first boot it installs:
+     - Caddy, git, and Godot 4.7.1 for the VM's CPU;
+     - 2 GB of swap on machines with less than 2 GB of RAM;
+     - the `strings` user and `/var/lib/strings` (game data);
+     - the VM firewall rules (Oracle's Ubuntu images block everything but SSH);
+     - a read-only GitHub deploy key in `/etc/strings/deploy_key`;
+     - the `strings-install` and `strings-update` commands.
+2. **Open the ports in the cloud's rules:** on Oracle Cloud, *Subnet → Default Security List →
+   Add Ingress Rules*, source `0.0.0.0/0`: **UDP 7878** (the game) and **TCP 80, 443** (the site
+   and its certificate). Never expose 8787.
+3. **Point the domain at the VM:** on DuckDNS, set the subdomain's IP to the VM's public IP.
+   Also add that IP to Brevo's authorized IPs (see "E-mail").
+4. **Finish the install:** SSH in (`ssh -i key.key ubuntu@<ip>`) and run `sudo strings-install`.
+   It asks for:
+   1. **GitHub access:** it prints the deploy key. Add it under *Repository → Settings → Deploy
+      keys*, with write access **off**.
+   2. **The branch** to deploy (`main` by default).
+   3. **The domain.** It writes `/etc/caddy/Caddyfile` with it. Caddy's service does not read
+      `/etc/default/caddy`, so the domain goes into the file itself.
+   4. **The Brevo API key.** Typing is hidden, and the key is stored in `/etc/strings/mail.env`
+      (mode 600).
+
+   Then it imports the project, installs `deploy/strings-server.service` and starts everything.
+   You can run it again at any time.
+5. **Settings live in the repository:**
+   - `resources/data/server_config.json`: `server_name`, `motd`, `site_url`, `mail_*`.
+   - `site/config.js`: the address shown to players, downloads and links.
+   - Change them, push, then update the VM.
+6. **Client builds:** copy them to `/opt/strings/site/downloads/`, for example
+   `scp -i key.key strings-android.apk ubuntu@<ip>:/tmp/`, then `sudo mv` them there.
+
+The service runs with `--no-dev`. Never run a public server without it.
+
+Useful commands:
+
+```bash
+journalctl -u strings-server -f        # server log (logins, e-mails, errors)
+sudo systemctl restart strings-server
+sudo journalctl -u caddy -n 50         # HTTPS certificate problems
+tail -f /var/log/cloud-init-output.log # first-boot set-up progress
+```
 
 ### Updating
 
-1. `git pull`
-2. `godot --headless --path /opt/strings --import`
-3. `sudo systemctl restart strings-server`
+Run `sudo strings-update`. It pulls the deployed branch, re-imports the project and restarts
+the server and Caddy.
 
 The server does not save on SIGTERM yet; it relies on the 60 s autosave. Restart when nobody is
 online, or right after an autosave.

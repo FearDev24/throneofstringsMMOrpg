@@ -1,6 +1,7 @@
 # Caddy (https://caddyserver.com) in front of the Strings server: HTTPS (automatic Let's
 # Encrypt), the website, the wiki and the website API on one domain. docs/WEBSITE.md.
-# Set DOMAIN in /etc/default/caddy or replace {$DOMAIN} with your domain (DuckDNS works).
+# strings-install (deploy/cloud-init.yaml) writes /etc/caddy/Caddyfile with {$DOMAIN} replaced by
+# your domain (DuckDNS works). Caddy's own service does not read /etc/default/caddy.
 {$DOMAIN} {
 	encode gzip
 

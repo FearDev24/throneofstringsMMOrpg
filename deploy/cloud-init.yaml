@@ -1,0 +1,158 @@
+#cloud-config
+# Strings server: first-boot set-up for an Ubuntu 22.04/24.04 VM (Oracle Cloud Always Free,
+# ARM Ampere A1 or AMD E2.1.Micro). docs/WEBSITE.md, "Deploying on a VPS".
+#
+# Paste this file in "Initialization script" when creating the instance. On first boot it:
+#   - installs Caddy, git and Godot 4.7.1 (arm64 or x86_64, picked from the CPU);
+#   - adds 2 GB of swap on machines with less than 2 GB of RAM;
+#   - creates the "strings" user and /var/lib/strings (game data);
+#   - opens UDP 7878 and TCP 80/443 in the VM's own firewall (Oracle images block them);
+#   - makes a read-only deploy key for the private GitHub repository;
+#   - installs two commands: strings-install (run once) and strings-update.
+# Then SSH in and run:  sudo strings-install
+# No secret goes in this file: instance metadata can be read from inside the VM.
+
+package_update: true
+packages:
+  - git
+  - unzip
+  - curl
+  - gpg
+  - debian-keyring
+  - debian-archive-keyring
+  - apt-transport-https
+
+write_files:
+  - path: /usr/local/sbin/strings-install
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Finishes the Strings set-up: clones the game, writes the site's Caddyfile, stores the
+      # e-mail key, imports the project and starts the server. Safe to run again.
+      set -euo pipefail
+      REPO_SSH="git@github.com:FearDev24/throneofstringsMMOrpg.git"
+      REPO_KEYS="https://github.com/FearDev24/throneofstringsMMOrpg/settings/keys"
+      DIR=/opt/strings
+      export GIT_SSH_COMMAND="ssh -i /etc/strings/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+      [ "$(id -u)" = 0 ] || { echo "Run with sudo: sudo strings-install"; exit 1; }
+      [ -f /var/lib/cloud/instance/strings-base-done ] || { echo "First-boot set-up still running; wait a minute (tail -f /var/log/cloud-init-output.log)."; exit 1; }
+
+      echo "== 1/6 Repository access"
+      if ! git ls-remote "$REPO_SSH" >/dev/null 2>&1; then
+        echo "Add this key on GitHub as a read-only deploy key:"
+        echo "  $REPO_KEYS  ->  Add deploy key  (leave 'Allow write access' OFF)"
+        echo
+        cat /etc/strings/deploy_key.pub
+        echo
+        read -rp "Press Enter after adding the key... " _
+        git ls-remote "$REPO_SSH" >/dev/null || { echo "GitHub still refuses the key. Check it and run strings-install again."; exit 1; }
+      fi
+
+      echo "== 2/6 Game code"
+      read -rp "Branch to deploy [main]: " BRANCH
+      BRANCH="${BRANCH:-main}"
+      if [ -d "$DIR/.git" ]; then
+        git -C "$DIR" fetch origin "$BRANCH" && git -C "$DIR" checkout -B "$BRANCH" "origin/$BRANCH"
+      else
+        git clone --branch "$BRANCH" "$REPO_SSH" "$DIR"
+      fi
+      chown -R strings:strings "$DIR"
+
+      echo "== 3/6 Website (Caddy, HTTPS)"
+      read -rp "Domain [stringsmmo.duckdns.org]: " DOMAIN
+      DOMAIN="${DOMAIN:-stringsmmo.duckdns.org}"
+      sed "s/{\$DOMAIN}/$DOMAIN/" "$DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile
+      caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+
+      echo "== 4/6 E-mail key (Brevo)"
+      if [ -s /etc/strings/mail.env ]; then
+        read -rp "An e-mail key is already stored. Replace it? [y/N]: " R
+      else
+        R=y
+      fi
+      if [ "${R,,}" = y ]; then
+        read -rsp "Paste the Brevo API key (hidden; Enter to skip): " KEY; echo
+        if [ -n "$KEY" ]; then
+          umask 077
+          printf 'STRINGS_MAIL_API_KEY=%s\n' "$KEY" > /etc/strings/mail.env
+          chmod 600 /etc/strings/mail.env
+        fi
+        unset KEY
+      fi
+
+      echo "== 5/6 Importing the project (a few minutes the first time)"
+      sudo -u strings /opt/godot/godot --headless --path "$DIR" --import >/var/log/strings-import.log 2>&1 || true
+
+      echo "== 6/6 Starting"
+      install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
+      systemctl daemon-reload
+      systemctl enable strings-server >/dev/null
+      systemctl restart strings-server
+      systemctl reload caddy || systemctl restart caddy
+      sleep 5
+      if curl -fsS http://127.0.0.1:8787/api/status >/dev/null; then
+        echo "Game server and website API: running."
+      else
+        echo "The game server did not answer yet. See: journalctl -u strings-server -n 50"
+      fi
+      IP=$(curl -fsS -4 https://ifconfig.me 2>/dev/null || echo "?")
+      echo
+      echo "Done. Checklist:"
+      echo "  - DuckDNS: $DOMAIN must point to $IP"
+      echo "  - Brevo: authorize $IP under Security -> Authorized IPs"
+      echo "  - Oracle Security List: UDP 7878, TCP 80 and TCP 443 open"
+      echo "  - Site: https://$DOMAIN   (the HTTPS certificate can take a minute)"
+      echo "  - In the game, Server: $DOMAIN"
+
+  - path: /usr/local/sbin/strings-update
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Pulls the latest code of the deployed branch, re-imports and restarts the server.
+      set -euo pipefail
+      [ "$(id -u)" = 0 ] || { echo "Run with sudo: sudo strings-update"; exit 1; }
+      export GIT_SSH_COMMAND="ssh -i /etc/strings/deploy_key -o IdentitiesOnly=yes"
+      DIR=/opt/strings
+      BRANCH=$(git -C "$DIR" rev-parse --abbrev-ref HEAD)
+      git -C "$DIR" fetch origin "$BRANCH"
+      git -C "$DIR" reset --hard "origin/$BRANCH"
+      chown -R strings:strings "$DIR"
+      sudo -u strings /opt/godot/godot --headless --path "$DIR" --import >/var/log/strings-import.log 2>&1 || true
+      install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
+      systemctl daemon-reload
+      systemctl restart strings-server
+      systemctl reload caddy || true
+      echo "Updated to $(git -C "$DIR" log -1 --format='%h %s')"
+
+runcmd:
+  # Swap on small machines (the 1 GB AMD Micro); the project import needs headroom.
+  - |
+    if [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 2000000 ] && [ ! -f /swapfile ]; then
+      fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+      echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    fi
+  # Caddy from its official repository.
+  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
+  - chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+  - apt-get update && apt-get install -y caddy
+  # Godot 4.7.1 for this CPU.
+  - |
+    case "$(uname -m)" in aarch64) GA=linux.arm64 ;; *) GA=linux.x86_64 ;; esac
+    mkdir -p /opt/godot && cd /opt/godot
+    curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/4.7.1-stable/Godot_v4.7.1-stable_${GA}.zip"
+    unzip -o -q godot.zip && rm godot.zip
+    ln -sf "/opt/godot/Godot_v4.7.1-stable_${GA}" /opt/godot/godot
+  # Service user and folders. Secrets live in /etc/strings (root only).
+  - id strings >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin strings
+  - install -d -o strings -g strings -m 750 /var/lib/strings
+  - install -d -m 700 /etc/strings
+  # git runs as root on a folder owned by "strings": allow it ("dubious ownership" otherwise).
+  - git config --system --add safe.directory /opt/strings
+  - '[ -f /etc/strings/deploy_key ] || ssh-keygen -q -t ed25519 -N "" -C "strings-vm-deploy" -f /etc/strings/deploy_key'
+  # The VM's own firewall: Oracle's Ubuntu images reject everything but SSH.
+  - iptables -I INPUT -p udp --dport 7878 -j ACCEPT
+  - iptables -I INPUT -p tcp --dport 80 -j ACCEPT
+  - iptables -I INPUT -p tcp --dport 443 -j ACCEPT
+  - command -v netfilter-persistent >/dev/null && netfilter-persistent save || true
+  - touch /var/lib/cloud/instance/strings-base-done
