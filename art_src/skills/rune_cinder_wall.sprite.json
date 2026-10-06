@@ -1,0 +1,35 @@
+{
+  "id": "rune_cinder_wall",
+  "category": "skills",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Throw the Cinder Wall Rune (icon = the rune). (tools/art/rune_skill_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "d": "db_stone",
+    "a": "db_orange",
+    "A": "db_yellow"
+  },
+  "frames": [
+    [
+      "....hhhhhhhh....",
+      "...hmmmmmmmmd...",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmamamammmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmamamammmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "...dmmmmmmmmd...",
+      "....dddddddd....",
+      "................"
+    ]
+  ]
+}

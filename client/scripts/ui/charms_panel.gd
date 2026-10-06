@@ -64,7 +64,7 @@ func _creatures(w: GameWindow, cid: String, assigned: Dictionary) -> void:
 		at.region = UiKit.first_frame(tex)
 		var nl := UiKit.label(md.name, 7)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		w.row([UiKit.label("   ", 7), UiKit.icon(at, 14), nl, UiKit.button("Here", func():
+		w.row([UiKit.label("   ", 7), UiKit.icon(at, 16), nl, UiKit.button("Here", func():
 			pick = ""
 			w.send({"t": Proto.C_CHARM_ASSIGN, "charm": cid, "monster": mid}), 40, 14)])
 	if not any:

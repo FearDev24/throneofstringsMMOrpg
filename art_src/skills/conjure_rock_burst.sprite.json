@@ -1,0 +1,39 @@
+{
+  "id": "conjure_rock_burst",
+  "category": "skills",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Conjure a Rock Burst Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "d": "db_stone",
+    "W": "db_white",
+    "a": "db_green",
+    "A": "db_lime",
+    "*": "db_yellow",
+    "o": "db_white",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "....hhhhhhhh.*..",
+      "...hmmmmmmKKK*..",
+      "..hmmmmmmmK**o**",
+      "..hmmmmmmmKKK*..",
+      "..hmmmmammmmK*..",
+      "..hmmamamammKK..",
+      "..hmmmaAammmmd..",
+      "..hmaaAWAaammd..",
+      "..hmmmaAammmmd..",
+      "..hmmamamammmd..",
+      "..hmmmmammmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "...dmmmmmmmmd...",
+      "....dddddddd....",
+      "................"
+    ]
+  ]
+}

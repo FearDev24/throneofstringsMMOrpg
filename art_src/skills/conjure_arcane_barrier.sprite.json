@@ -1,0 +1,39 @@
+{
+  "id": "conjure_arcane_barrier",
+  "category": "skills",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Conjure a Arcane Barrier Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "d": "db_stone",
+    "W": "db_white",
+    "a": "db_blue",
+    "A": "db_cyan",
+    "*": "db_yellow",
+    "o": "db_white",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "....hhhhhhhh.*..",
+      "...hmmmmmmKKK*..",
+      "..hmmmmmmmK**o**",
+      "..hmmmmmmmKKK*..",
+      "..hmmmmAmmmmK*..",
+      "..hmmmaAammmKK..",
+      "..hmmaAWAammmd..",
+      "..hmaAWWWAammd..",
+      "..hmmaAWAammmd..",
+      "..hmmmaAammmmd..",
+      "..hmmmmAmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "...dmmmmmmmmd...",
+      "....dddddddd....",
+      "................"
+    ]
+  ]
+}

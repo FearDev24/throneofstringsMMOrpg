@@ -10,10 +10,15 @@ func _initialize() -> void:
 	for v in d.vocations.values(): rows.append(["characters", v.sprite, "48x16 sheet", "vocation " + v.name])
 	for m in d.monsters.values(): rows.append(["monsters", m.sprite, "96x32 sheet" if m.size == 32 else "48x16 sheet", "monster " + m.name])
 	for n in d.npcs.values(): rows.append(["npcs", n.sprite, "48x16 sheet", "NPC " + n.name])
-	for t in d.tiles: rows.append(["tiles", t.id, "16x16", "tile '%s'" % t.symbol])
+	for t in d.tiles:
+		# tiles drawn as a ground plus a decor sprite (trees, barrels, doors...) and the empty
+		# void never use a tile picture: the game and the map editor show the decor instead
+		if not t.decor.is_empty() or t.id == "void":
+			continue
+		rows.append(["tiles", t.art if t.art != "" else t.id, "16x16", "tile '%s'" % t.symbol])     # "art": reuses another tile's picture
 	for it in d.items.values(): rows.append(["items", it.icon, "16x16", "item " + it.name])
 	for s in d.spells.values(): rows.append(["skills", s.id, "16x16", "spell " + s.name])
-	for o in ["training_dummy", "training_statue", "depot"]: rows.append(["objects", o, "16x16", "map object"])
+	for o in ["training_dummy", "training_statue", "depot", "boss_lever", "forge"]: rows.append(["objects", o, "32x32", "map object"])
 	rows.append(["effects", "corpse", "16x16", "corpse (16px creatures)"])
 	rows.append(["effects", "corpse_32", "32x32", "corpse (32px bosses)"])
 	rows.append(["ui", "icon", "128x128+", "app icon (also Android launcher 192x192)"])

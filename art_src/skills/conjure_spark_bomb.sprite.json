@@ -1,0 +1,38 @@
+{
+  "id": "conjure_spark_bomb",
+  "category": "skills",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Conjure a Spark Bomb Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "d": "db_stone",
+    "a": "db_purple",
+    "A": "db_pink",
+    "*": "db_yellow",
+    "o": "db_white",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "....hhhhhhhh.*..",
+      "...hmmmmmmKKK*..",
+      "..hmmmmmmmK**o**",
+      "..hmmmmmmmKKK*..",
+      "..hmmmmmmmmmK*..",
+      "..hmmaammmmmKK..",
+      "..hmaAAamaammd..",
+      "..hmaAAaaAAamd..",
+      "..hmmaamaAAamd..",
+      "..hmmmaamaammd..",
+      "..hmmaAAammmmd..",
+      "..hmmmaammmmmd..",
+      "..hmmmmmmmmmmd..",
+      "...dmmmmmmmmd...",
+      "....dddddddd....",
+      "................"
+    ]
+  ]
+}

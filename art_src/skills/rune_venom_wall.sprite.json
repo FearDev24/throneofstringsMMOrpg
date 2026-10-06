@@ -1,0 +1,35 @@
+{
+  "id": "rune_venom_wall",
+  "category": "skills",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Throw the Venom Wall Rune (icon = the rune). (tools/art/rune_skill_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_mauve",
+    "d": "db_stone",
+    "a": "db_green",
+    "A": "db_lime"
+  },
+  "frames": [
+    [
+      "....hhhhhhhh....",
+      "...hmmmmmmmmd...",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmamamammmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmAmAmAmmmd..",
+      "..hmmamamammmd..",
+      "..hmmmmmmmmmmd..",
+      "..hmmmmmmmmmmd..",
+      "...dmmmmmmmmd...",
+      "....dddddddd....",
+      "................"
+    ]
+  ]
+}

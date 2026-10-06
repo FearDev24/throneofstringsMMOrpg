@@ -180,6 +180,7 @@ static func icon(tex: Texture2D, size := 16) -> TextureRect:
 	r.custom_minimum_size = Vector2(size, size)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER       # square, never stretched by a taller row
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	return r
 

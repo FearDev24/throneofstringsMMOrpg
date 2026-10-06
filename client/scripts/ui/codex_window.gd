@@ -75,7 +75,7 @@ func _spells() -> void:
 	for sid in voc.spells:
 		var s: Defs.SpellDefinition = gd.spells[sid]
 		var ok := lvl >= s.level_req
-		var ic := UiKit.icon(AssetRegistry.texture("skills", s.id), 14)
+		var ic := UiKit.icon(AssetRegistry.texture("skills", s.id), 16)     # 1x: sharp
 		ic.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
 		var nl := UiKit.label("%s  \"%s\"" % [s.name, s.words], 8, UiKit.C_TEXT if ok else UiKit.C_MUTED)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

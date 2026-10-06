@@ -133,8 +133,10 @@ class SpellbookWindow extends GameWindow:
 			var ok := lvl >= s.level_req or gm_all
 			var ic := TextureRect.new()
 			ic.texture = AssetRegistry.texture("skills", s.id)
-			ic.custom_minimum_size = Vector2(14, 14)
+			ic.custom_minimum_size = Vector2(16, 16)        # 1x, square: never stretched to the row height
 			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			ic.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
 			var nl := UiKit.label("%s   \"%s\"" % [s.name, s.words], 8, UiKit.C_ACCENT if ok else UiKit.C_MUTED)

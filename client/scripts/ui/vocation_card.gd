@@ -82,7 +82,7 @@ func show_vocation(voc_id: String) -> void:
 			continue
 		var nl := UiKit.label("%s  \"%s\"" % [sd.name, sd.words], 7)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var h := UiKit.hbox([UiKit.icon(AssetRegistry.texture("skills", sd.id), 12), nl, UiKit.label("Lv %d" % sd.level_req, 7, UiKit.C_MUTED)])
+		var h := UiKit.hbox([UiKit.icon(AssetRegistry.texture("skills", sd.id), 16), nl, UiKit.label("Lv %d" % sd.level_req, 7, UiKit.C_MUTED)])
 		_spells.add_child(h)
 
 func _show_frame() -> void:
