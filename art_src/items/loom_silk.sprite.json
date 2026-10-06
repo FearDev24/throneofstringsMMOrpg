@@ -1,0 +1,35 @@
+{
+  "id": "loom_silk",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'bundle' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "E": "db_ice",
+    "F": "db_steel",
+    "Y": "db_steel",
+    "Z": "db_mauve"
+  },
+  "frames": [
+    [
+      "................",
+      "..........W.....",
+      "...W.....WE.....",
+      "....W...WE...W..",
+      ".....W.WE...WE..",
+      "......WEF..WE...",
+      "..W...YZZYWE....",
+      "...W..ZYZZE.....",
+      "....WWEYZZ......",
+      ".....WEFZ.......",
+      "....WE..EF......",
+      "...WE....EF.....",
+      "..WE......F.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

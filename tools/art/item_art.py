@@ -1697,6 +1697,25 @@ ITEMS = {
     # ---- Weaver's Anvil (D-056): soul threads knotted, then woven into a heart
     "thread_knot": ("thread_knot", P({"L": "db_pink", "M": "db_purple", "N": "db_plum"}, SHINE)),
     "loom_heart": ("loom_heart", P({"Y": "db_yellow", "Z": "db_bronze", "G": "db_rose", "H": "db_crimson", "L": "db_pink"}, SHINE)),
+    # ---- Frayed Ruins (D-068): soul thread pink and purple on dusk stone
+    "frayed_thread": ("bundle", P({"W": "db_pink", "E": "db_purple", "F": "db_plum"}, {"Y": "db_white", "Z": "db_pink"})),
+    "loom_silk": ("bundle", P({"W": "db_white", "E": "db_ice", "F": "db_steel"}, {"Y": "db_steel", "Z": "db_mauve"})),
+    "frayed_essence": ("essence", P({"G": "db_pink", "H": "db_purple", "K": "db_plum", "S": "db_white"})),
+    "sentinel_core": ("pearl", P({"Y": "db_steel", "Z": "db_slate"}, {"G": "db_pink", "H": "db_purple", "S": "db_white"})),
+    "unwound_spindle": ("totem", P(DARKWOOD, GOLD, {"K": "db_cyan", "L": "db_pink", "M": "db_purple", "N": "db_plum"})),
+    "threadcutter_blade": ("longsword_fine", P(STEEL, {"W": "db_purple", "E": "db_plum", "F": "db_night"}, GOLD, {"G": "db_pink", "H": "db_purple"}, SHINE)),
+    "sentinel_maul": ("club_fine", P({"A": "db_steel", "B": "db_slate", "C": "db_charcoal", "K": "db_pink"}, DARKWOOD, {"Y": "db_pink", "Z": "db_purple"}, {"G": "db_cyan", "H": "db_navy"})),
+    "silkstring_bow": ("recurve_fine", P({"W": "db_slate", "E": "db_charcoal"}, {"Y": "db_steel", "Z": "db_mauve"}, {"G": "db_pink", "H": "db_purple", "K": "db_white"})),
+    "fraywood_rod": ("rod_orb_fine", P(DARKWOOD, {"Y": "db_pink", "Z": "db_purple"}, SHINE, {"G": "db_yellow", "H": "db_cyan"})),
+    "loomspun_robe": ("robe_fine", P({"L": "db_pink", "M": "db_purple", "N": "db_plum"}, {"Y": "db_ice", "Z": "db_steel"}, {"G": "db_cyan"})),
+    "revenant_hood": ("hood", P({"L": "db_ice", "M": "db_steel", "N": "db_mauve", "K": "db_night"})),
+    "spindle_greaves": ("legs_fine", P({"A": "db_steel", "B": "db_slate", "C": "db_charcoal"}, {"Y": "db_pink", "Z": "db_purple"}, {"G": "db_cyan"}, SHINE)),
+    "stalker_boots": ("boots_fine", P({"A": "db_ice", "B": "db_steel", "C": "db_mauve"}, {"Y": "db_pink", "Z": "db_purple"}, {"K": "db_white"}, SHINE)),
+    "frayed_pendant": ("locket_fine", P({"A": "db_white", "B": "db_steel"}, {"Y": "db_ice", "Z": "db_steel"}, {"G": "db_pink", "H": "db_purple"}, SHINE)),
+    "unspooler_cleaver": ("greataxe_legend", P({"A": "db_white", "B": "db_steel", "C": "db_mauve"}, {"W": "db_purple", "E": "db_plum", "F": "db_night"}, GOLD, {"G": "db_pink", "H": "db_purple"}, SHINE)),
+    "unspooler_distaff": ("staff_legend", P({"A": "db_white", "G": "db_pink", "H": "db_purple", "K": "db_plum"}, DARKWOOD, GOLD, SHINE)),
+    "weaverbane_bow": ("longbow_legend", P({"W": "db_night", "E": "db_plum"}, {"Y": "db_pink", "Z": "db_purple"}, {"G": "db_cyan", "H": "db_navy"}, SHINE)),
+    "unravelled_crown": ("crown_legend", P(GOLD, {"G": "db_pink", "H": "db_purple", "L": "db_pink", "M": "db_purple", "N": "db_plum"}, SHINE)),
 }
 
 

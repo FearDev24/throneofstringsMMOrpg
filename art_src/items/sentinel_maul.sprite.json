@@ -1,0 +1,40 @@
+{
+  "id": "sentinel_maul",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'club_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "B": "db_slate",
+    "C": "db_charcoal",
+    "K": "db_pink",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "Y": "db_pink",
+    "Z": "db_purple",
+    "G": "db_cyan"
+  },
+  "frames": [
+    [
+      "................",
+      "........AAB.....",
+      ".......ABBBC.K..",
+      "......ABBKBBCK..",
+      "......KBBBBKCC..",
+      ".......ABKBBCC..",
+      "......K.CZYZC...",
+      "........WEZ.....",
+      ".......WEF......",
+      "......ZYF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...ZZF..........",
+      "...GY...........",
+      "................",
+      "................"
+    ]
+  ]
+}

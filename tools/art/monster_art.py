@@ -1341,6 +1341,295 @@ corpse("hoarfrost_wyrm", WYRM, [
     pool=FROST, size=32)
 
 
+# ================================================================ Frayed Ruins (D-068, levels 60-100)
+# The Weaver's old loom-halls, where the world's threads come loose. Everything here is
+# bound, spun or torn from soul thread: pink and purple strands on dark stone and dusk.
+
+# ---------------------------------------------------------------- spindle hound (hard, fast)
+HOUND = {"h": "db_steel", "H": "db_mauve", "P": "db_plum", "N": "db_night", "p": "db_pink",
+         "q": "db_purple", "e": "db_cyan", "w": "db_white", "K": "db_charcoal"}
+
+
+def spindle_hound(pose):
+    c = Cv(16)
+    legs = {
+        "idle": ["..HP......HP....", "..HP......HP....", "..NN......NN...."],
+        "idle_b": ["..HP......HP....", "..HP......HP....", "..NN......NN...."],
+        "walk_a": [".HP........HP...", "HP..........HP..", "NN..........NN.."],
+        "walk_b": ["...HP....HP.....", "....HP..HP......", "....NN..NN......"],
+        "pass_a": ["..HP.....HP.....", "..HP.....HP.....", "..NN.....NN....."],
+        "pass_b": ["...HP.....HP....", "...HP.....HP....", "...NN.....NN...."],
+        "attack": [".HP........HP...", "HP..........HP..", "NN..........NN.."],
+    }[pose]
+    c.stamp(0, 11, legs)
+    c.line(3, 7, 1, 3, "p")                              # a loose thread for a tail
+    c.px(2, 4, "q")
+    c.ell(7.6, 8.6, 5.4, 2.8, "hHPN")                  # lean body wound from dark thread
+    c.ell(12.6, 6.0, 2.5, 2.1, "hHPN")                 # narrow head held high
+    c.stamp(13, 6, ["HHH", "PPP"])                       # long muzzle
+    c.stamp(11, 2, ["h.", "HP"])                         # pricked ear
+    for x in (4, 7, 10):                                 # pink windings round the ribs
+        c.line(x, 6, x - 1, 10, "p")
+    c.px(5, 7, "w")
+    c.px(13, 5, "e")                                     # cyan eye
+    c.px(15, 7, "K")
+    if pose == "idle_b":
+        c.line(3, 7, 2, 3, "q")                          # the thread-tail sways
+        c.px(1, 4, "p")
+    if pose == "attack":
+        c.move(2, 9, 10, 16, 1, 1)                       # lunges, jaws open
+        c.stamp(13, 8, ["NNN", ".w.w"])
+    return c.rows()
+
+
+sprite("spindle_hound", HOUND, sheet({p: spindle_hound(p) for p in ORDER}),
+       "Spindle Hound (Frayed Ruins, hard, fast): a lean hound wound from dark thread, steel-lit back "
+       "sinking to mauve, plum and night, pink thread windings round its ribs, a loose pink thread for a "
+       "tail, a narrow head with a pricked ear and a cyan eye. Attack: lunges with the jaws open.")
+
+# ---------------------------------------------------------------- loomstalker (hard, spider)
+STALK = {"A": "db_slate", "a": "db_stone", "K": "db_charcoal", "N": "db_night", "p": "db_pink",
+         "q": "db_purple", "r": "db_rose", "w": "db_white", "h": "db_mauve", "s": "db_steel"}
+
+
+def loomstalker(pose):
+    c = Cv(16)
+    c.ell(5.0, 8.4, 4.0, 3.4, "aKNN")                  # great round abdomen, held high
+    c.ell(10.4, 10.2, 2.4, 2.0, "aKNN")                # head and thorax, low in front
+    c.stamp(3, 6, [".pp.", "p..q", "p.qq", ".qq."])     # a woven spiral on the abdomen
+    c.px(3, 6, "w")
+    # four legs arch high over the body and come down to the ground (knee, foot per leg)
+    sw = {"idle": 0, "idle_b": 0, "walk_a": 1, "walk_b": -1, "pass_a": 0, "pass_b": 0, "attack": 0}[pose]
+    lift = {"pass_a": (0, 1), "pass_b": (1, 0)}.get(pose, (0, 0))
+    legs = [((8, 3), (5, 14), "a"), ((10, 4), (8, 14), "h"), ((12, 3), (12, 14), "a"), ((14, 5), (15, 14), "h")]
+    for i, ((kx, ky), (fx, fy), ch) in enumerate(legs):
+        d = sw if i % 2 == 0 else -sw
+        ky += lift[i % 2]
+        c.line(10, 9, kx + d, ky, ch)
+        c.line(kx + d, ky, fx + d, fy, ch)
+        c.px(kx + d, ky, "s")                            # each knee catches the light
+    c.stamp(12, 10, ["rr"])                              # rose eyes
+    c.px(13, 12, "w")                                    # fang
+    c.line(1, 8, 1, 13, "p")                             # a thread from the spinneret
+    if pose == "idle_b":
+        c.line(1, 8, 2, 13, "q")
+        c.px(1, 13, ".")
+    if pose == "attack":
+        c.move(8, 13, 9, 15, 1, -1)                      # rears and strikes with the fangs
+        c.stamp(13, 11, ["w", "w"])
+    return c.rows()
+
+
+sprite("loomstalker", STALK, sheet({p: loomstalker(p) for p in ORDER}),
+       "Loomstalker (Frayed Ruins, hard): a great spider, a dark abdomen lit from the top-left (stone "
+       "to charcoal and night), a pink and purple spiral woven on its back, rose eyes, white fangs, "
+       "long stone and mauve legs arching over the body with steel-lit knees, a thread trailing from its spinneret. Attack: rears and bites.")
+
+# ---------------------------------------------------------------- threadbound sentinel (hard, armoured)
+SENT = {"i": "db_ice", "s": "db_steel", "S": "db_mauve", "a": "db_slate", "K": "db_charcoal",
+        "p": "db_pink", "q": "db_purple", "e": "db_cyan", "W": "db_brown", "E": "db_umber", "w": "db_white"}
+
+
+def threadbound_sentinel(pose):
+    c = Cv(16)
+    legs = {
+        "idle": ["....sSa.sSa.....", "...aKK..aKK....."],
+        "idle_b": ["....sSa.sSa.....", "...aKK..aKK....."],
+        "walk_a": ["...sSa....sSa...", "..aKK.....aKK..."],
+        "walk_b": [".....sSasSa.....", "....aKKaKK......"],
+        "pass_a": ["....sSa..sSa....", "...aKK...aKK...."],
+        "pass_b": ["....sSasSa......", "...aKKaKK......."],
+        "attack": ["...sSa....sSa...", "..aKK.....aKK..."],
+    }[pose]
+    c.stamp(0, 13, legs)
+    c.ell(7.4, 8.6, 4.8, 4.6, "isSa")                  # stone torso, slab on slab
+    c.stamp(2, 4, ["iss", "sSa", "SaK"])                 # left shoulder slab
+    c.stamp(10, 4, ["iss", "sSa", "SaK"])                # right shoulder slab
+    c.rect(6, 1, 9, 4, "S")                              # block head
+    c.stamp(6, 1, ["iiis", "is"])
+    c.stamp(6, 3, ["eeee"])                              # glowing eye slit
+    c.line(3, 7, 11, 11, "p")                            # soul thread binding the slabs
+    c.line(3, 11, 11, 7, "q")
+    c.px(7, 9, "w")                                      # the knot where they cross
+    if pose == "attack":
+        c.line(12, 1, 12, 8, "E")                        # maul raised over the head
+        c.stamp(10, 0, [".....", "sssS.", "iSSaK", ".aKK."])
+    else:
+        c.line(13, 6, 13, 12, "W")                       # stone maul held at the side
+        c.stamp(12, 11, ["sS", "SK", "aK"])
+        c.px(13, 5, "E")
+    if pose == "idle_b":
+        c.stamp(6, 3, ["eSSe"])                          # the eye slit flickers
+        c.px(7, 9, "p")
+    return c.rows()
+
+
+sprite("threadbound_sentinel", SENT, sheet({p: threadbound_sentinel(p) for p in ORDER}),
+       "Threadbound Sentinel (Frayed Ruins, hard, armoured): a guardian of stacked stone slabs lit from "
+       "the top-left (ice to steel, mauve, slate), held together by crossing pink and purple soul thread "
+       "with a white knot, a block head with a glowing cyan eye slit and a stone maul. Attack: the maul "
+       "is raised over its head.")
+
+# ---------------------------------------------------------------- frayed revenant (hard, ranged energy)
+REV = {"w": "db_white", "i": "db_ice", "C": "db_sky", "B": "db_blue", "n": "db_indigo",
+       "p": "db_pink", "q": "db_purple", "P": "db_plum", "e": "db_cyan", "y": "db_yellow", "N": "db_night"}
+
+
+def frayed_revenant(pose):
+    c = Cv(16)
+    sway = {"idle": 0, "idle_b": 1, "walk_a": -1, "walk_b": 1, "pass_a": 0, "pass_b": 0, "attack": 0}[pose]
+    for i, x in enumerate((5, 7, 9, 11)):                # the body unravels into loose threads
+        ch = "p" if i % 2 == 0 else "q"
+        end = 14 - (i % 2) - (1 if pose in ("pass_a", "pass_b") and i % 2 == (pose == "pass_a") else 0)
+        c.line(x, 10, x + sway, end, ch)
+        c.px(x + sway, end, "P")
+    c.ell(8.0, 8.8, 3.4, 2.9, "wiCB")                  # pale torso, fraying at the waist
+    c.stamp(6, 6, ["nnnn"])                              # a dark collar of thread under the jaw
+    c.ell(8.0, 3.4, 2.6, 2.6, "wiCB")                  # skull-like head
+    c.stamp(6, 3, ["NN.N"])                              # hollow eye sockets
+    c.stamp(6, 3, [".e.e"]) if pose != "idle_b" else None
+    c.px(8, 5, "n")
+    c.stamp(2, 7, ["iC..", ".iC.", "..C."])                # thin arms hanging out
+    c.stamp(11, 7, ["..Ci", ".Ci.", ".C.."])
+    c.px(5, 9, "n")
+    c.px(10, 10, "n")
+    if pose == "idle_b":
+        c.stamp(6, 3, ["NN.N"])                          # eyes dim as it breathes
+    if pose == "attack":
+        for y in range(7, 10):
+            for x in range(11, 16):
+                c.clear(x, y)
+        c.stamp(11, 2, ["..Ci", ".Ci.", "Ci.."])          # arm thrown up, a spark leaps
+        c.stamp(14, 0, ["y", ""])
+        c.px(14, 1, "y")
+        c.px(13, 1, "e")
+    return c.rows()
+
+
+sprite("frayed_revenant", REV, sheet({p: frayed_revenant(p) for p in ORDER}),
+       "Frayed Revenant (Frayed Ruins, hard, casts energy from range): a pale floating figure lit from "
+       "the top-left (white to ice, sky, blue), a skull-like head with cyan eyes in dark sockets over a "
+       "collar of dark thread, thin arms, its lower body coming apart "
+       "into loose pink and purple threads that sway as it drifts. Attack: an arm thrown up with a "
+       "yellow spark.")
+
+# ---------------------------------------------------------------- the unspooler (boss, 32x32)
+SPOOL = {"p": "db_pink", "q": "db_purple", "P": "db_plum", "N": "db_night", "h": "db_mauve",
+         "b": "bone_hi", "B": "bone", "o": "bone_lo", "e": "db_cyan", "W": "db_tan", "E": "db_brown",
+         "F": "db_umber", "y": "gold_hi", "Z": "db_bronze", "K": "db_charcoal", "r": "db_rose"}
+
+
+def unspooler(pose):
+    c = Cv(32)
+    sway = {"idle": 0, "idle_b": 0, "walk_a": -1, "walk_b": 1, "pass_a": 0, "pass_b": 0, "attack": 0}[pose]
+    # the robe's hem is a fringe of loose threads brushing the ground
+    for i, x in enumerate(range(6, 25, 2)):
+        ch = "q" if i % 2 == 0 else "P"
+        end = 29 - (i % 3 == 1) + (1 if pose in ("pass_a",) and i % 2 else 0)
+        c.line(x, 24, x + sway, min(end, 30), ch)
+    c.poly([(5, 26), (8, 11), (22, 11), (26, 26)], "P")       # long robe of woven dusk
+    c.ell(15.4, 18.0, 9.6, 8.6, "hqPN")                # hunched body under the robe
+    c.ell(15.6, 9.6, 7.2, 4.6, "hqPN")                 # heavy cowled shoulders
+    for y in (16, 23):                                   # pink thread wound round the robe
+        c.line(7, y, 24, y - 3, "p")
+    c.ell(16.0, 4.6, 5.6, 4.2, "hqPN")                 # deep cowl
+    c.ell(16.4, 7.4, 3.4, 3.4, "bBo")                  # pale bone mask in its shadow
+    c.stamp(14, 6, ["N..N", "e..e"])                     # two cold cyan eyes in dark sockets
+    c.stamp(16, 9, ["oo"])
+    # long thin arms holding the spindle in front
+    c.line(9, 11, 6, 18, "B")
+    c.line(23, 11, 26, 17, "B")
+    c.line(6, 18, 8, 20, "o")
+    c.line(26, 17, 24, 20, "o")
+    spx = 16 if pose != "attack" else 18
+    spy = 18 if pose != "attack" else 12
+    c.line(spx, spy - 5, spx, spy + 9, "E")              # the great spindle's shaft
+    c.line(spx + 1, spy - 4, spx + 1, spy + 8, "F")
+    c.ell(spx + 1, spy + 2.5, 4.2, 3.6, "N")            # thread wound fat on it, dark rim
+    c.ell(spx + 1, spy + 2.5, 3.4, 2.9, "rpq")
+    c.line(spx - 2, spy + 1, spx + 3, spy + 3, "p")
+    c.stamp(spx - 1, spy - 6, ["yZ", "Zy"])               # gold finial
+    c.line(spx + 3, spy + 4, 29, 27, "p")                # a thread running off to the floor
+    if pose == "idle_b":
+        c.stamp(14, 7, ["p..p"])                         # the eyes flare pink
+        c.line(spx + 3, spy + 4, 28, 29, "q")
+    if pose == "attack":
+        c.line(9, 11, 12, 5, "B")                        # both arms raise the spindle high
+        c.line(23, 11, 21, 6, "B")
+        for (x, y) in ((24, 6), (27, 9), (25, 3), (29, 5)):
+            c.px(x, y, "y")                              # loose threads snap like sparks
+    return c.rows()
+
+
+sprite("unspooler", SPOOL, sheet({p: unspooler(p) for p in ORDER}),
+       "The Unspooler (Frayed Ruins boss, 32x32): a hunched giant in a robe of woven dusk, mauve-lit "
+       "folds sinking to purple, plum and night, pink thread wound round it, a fringe of loose threads "
+       "for a hem, a pale bone mask with cold cyan eyes under a deep cowl, long thin arms holding a great "
+       "spindle fat with pink thread and a gold finial. Idle: the eyes flare pink; attack: the spindle is "
+       "raised high and loose threads snap like sparks.", size=32)
+
+THREAD = {"r": "db_plum", "R": "db_purple"}              # frayed things leave a tangle of dusk thread
+
+corpse("spindle_hound", HOUND, [
+    "................",
+    "....p...........",
+    "...hHHHHHHHhhH..",
+    "..hHpHHpHHpHPeHK",
+    ".NPPPPPPPPPPPPP.",
+    "..P.N.rRRN.N....",
+    "...rRRRRRRRr....",
+    "................",
+], "Dead spindle hound on its side, its windings slack, legs out, on a tangle of dusk thread.", pool=THREAD)
+
+corpse("loomstalker", STALK, [
+    "................",
+    "..K..K..K..K....",
+    "...K.K.hK.K.....",
+    "...AAAAAaaa.....",
+    "..AppqAaaaarrK..",
+    ".KaqqaaKKKKaKw..",
+    "..rRRRRRRRRRr...",
+    "................",
+], "Dead loomstalker on its back, legs curled up, its spiral gone dull.", pool=THREAD)
+
+corpse("threadbound_sentinel", SENT, [
+    "................",
+    "........iss.....",
+    "..iss..sSa.eeee.",
+    ".sSaSssSSSSSSa..",
+    ".SaKSaaapqSaaK..",
+    "..WWWWWWEsSK....",
+    "..rRRRRRRRRRr...",
+    "................",
+], "Fallen threadbound sentinel: its slabs tumbled apart, the binding thread cut, the eye slit dark.", pool=DUST)
+
+corpse("frayed_revenant", REV, [
+    "................",
+    "................",
+    ".....wiiC.......",
+    "...iCwiCCBpqpq..",
+    "..CiNBBBBBqpqp..",
+    "..rRRRRRRRRRr...",
+    "................",
+], "Dead frayed revenant: a pale husk lying in a heap of its own loose threads.", pool=THREAD)
+
+corpse("unspooler", SPOOL, [
+    "................................",
+    "...................y............",
+    "..................Zpp...........",
+    ".................ppqqP..........",
+    "..........hhhhhhqqqqPPhh........",
+    "....bbB.hhqqqqqqpqqqqqqPPN......",
+    "...bBeBoqqqpqqqqqqqpqqqqPPN.....",
+    "...BoooPPPPPPPPPPPPPPPPPPPPNN...",
+    "..oo.qPqPqPqPqPqPqPqPqPqPN.EE...",
+    "....rRRRRRRRRRRRRRRRRRRRRRRr....",
+    ".....rrrrrrrrrrrrrrrrrrrrrr.....",
+    "................................",
+], "Dead Unspooler (32x32): the giant fallen forward, its mask in the dust, the spindle unwound beside it.",
+    pool={"r": "db_plum", "R": "db_purple"}, size=32)
+
+
 # ================================================================ output
 def write(ids):
     for sid in ids:

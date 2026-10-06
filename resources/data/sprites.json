@@ -28,6 +28,11 @@
     "hoarfrost_wyrm": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
     "sandcoil": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
     "scorchback": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
-    "straw_dummy": {"frame_ms": 140, "idle_frames": [0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0}
+    "straw_dummy": {"frame_ms": 140, "idle_frames": [0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
+    "spindle_hound": {"frame_ms": 100, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
+    "loomstalker": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
+    "threadbound_sentinel": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
+    "frayed_revenant": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
+    "unspooler": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0}
   }
 }

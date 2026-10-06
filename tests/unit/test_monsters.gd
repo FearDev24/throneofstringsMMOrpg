@@ -110,7 +110,7 @@ func test_numbers_follow_the_curve() -> void:
 func test_new_creatures_fight_and_die_in_the_real_server() -> void:
 	for id in ["gloomwing", "mire_toad", "thornling", "shellback_beetle", "rimewisp", "bog_lurker",
 			"stonejaw", "ashen_ghoul", "glacier_brute", "hollow_wraith", "mire_matriarch", "hoarfrost_wyrm",
-			"sandcoil", "scorchback"]:
+			"sandcoil", "scorchback", "spindle_hound", "loomstalker", "threadbound_sentinel", "frayed_revenant", "unspooler"]:
 		var tw := TestWorld.make()
 		tw.clear_monsters("greenwood")
 		var p := tw.spawn_player("Hunter", "mage", "greenwood", Vector2i(61, 9), 40)
@@ -137,7 +137,8 @@ func assert_le_dist(m: ServerMonster, p: ServerPlayer, r: int, id: String) -> vo
 func test_every_biome_has_its_creatures() -> void:
 	var biomes := {"greenwood": ["thornling"], "frostfen_reach": ["mire_toad", "bog_lurker", "mire_matriarch",
 			"rimewisp", "glacier_brute", "hoarfrost_wyrm"], "mossy_cave": ["stonejaw", "gloomwing"],
-			"sunscar_wastes": ["shellback_beetle", "sandcoil", "scorchback"], "ashen_dungeon": ["ashen_ghoul", "hollow_wraith"]}
+			"sunscar_wastes": ["shellback_beetle", "sandcoil", "scorchback"], "ashen_dungeon": ["ashen_ghoul", "hollow_wraith"],
+			"frayed_ruins": ["spindle_hound", "loomstalker", "threadbound_sentinel", "frayed_revenant", "unspooler"]}
 	for map_id in biomes:
 		var mp = gd.maps.get(map_id)
 		assert_true(mp != null, "map %s exists" % map_id)

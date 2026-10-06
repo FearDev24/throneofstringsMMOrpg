@@ -1,0 +1,35 @@
+{
+  "id": "frayed_thread",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'bundle' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_pink",
+    "E": "db_purple",
+    "F": "db_plum",
+    "Y": "db_white",
+    "Z": "db_pink"
+  },
+  "frames": [
+    [
+      "................",
+      "..........W.....",
+      "...W.....WE.....",
+      "....W...WE...W..",
+      ".....W.WE...WE..",
+      "......WEF..WE...",
+      "..W...YZZYWE....",
+      "...W..ZYZZE.....",
+      "....WWEYZZ......",
+      ".....WEFZ.......",
+      "....WE..EF......",
+      "...WE....EF.....",
+      "..WE......F.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -21,6 +21,17 @@
         90,
         12
       ]
+    },
+    {
+      "pos": [
+        61,
+        22
+      ],
+      "to_map": "frayed_ruins",
+      "to_pos": [
+        4,
+        21
+      ]
     }
   ],
   "spawns": [
@@ -136,7 +147,7 @@
     "rrrsssssZsssZsssssssssZssss:::::::::ssssssss:ss::sssrrs::::::srr",
     "rrrsZssssssssssssssssssss:P::~~~~~::P:sssssss:Xs:X:rrs:s:::::rrr",
     "rrsssssssssssssssssssssZs:::~~~~~~~:::sssssZ::s::s:rrr:::::::rrr",
-    "rr>ssssssssssssssssssssssP:~~~~~~~~~::ssssss:::s:s::rr:::::::rrr",
+    "rr>ssssssssssssssssssssssP:~~~~~~~~~::ssssss:::s:s::rr:::::::>rr",
     "rrsssssssssssssssssssssss:::~~~~~~~::Psssssss:::s:s::r::s::::srr",
     "rrrssssssssssssssssssssss::::~~~~~::::sssssssssss::s:r:::::::srr",
     "rrrsZssssssssZsssssssssssssP:::::::Pssssssss:::ss:::rr:::::::rrr",

@@ -1,0 +1,192 @@
+{
+  "id": "frayed_ruins",
+  "name": "Frayed Ruins",
+  "area_type": "dungeon",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    4,
+    21
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "boss_lever",
+      "pos": [
+        60,
+        21
+      ]
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        2,
+        21
+      ],
+      "to_map": "sunscar_wastes",
+      "to_pos": [
+        58,
+        22
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "fr_hounds_a",
+      "monster": "spindle_hound",
+      "center": [
+        13,
+        9
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "fr_hounds_b",
+      "monster": "spindle_hound",
+      "center": [
+        13,
+        34
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "fr_stalkers_a",
+      "monster": "loomstalker",
+      "center": [
+        52,
+        6
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "fr_stalkers_b",
+      "monster": "loomstalker",
+      "center": [
+        52,
+        37
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "fr_sentinels_a",
+      "monster": "threadbound_sentinel",
+      "center": [
+        28,
+        15
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "fr_sentinels_b",
+      "monster": "threadbound_sentinel",
+      "center": [
+        35,
+        28
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "fr_revenants_a",
+      "monster": "frayed_revenant",
+      "center": [
+        30,
+        7
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "fr_revenants_b",
+      "monster": "frayed_revenant",
+      "center": [
+        30,
+        36
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "fr_mixed_a",
+      "monster": "spindle_hound",
+      "center": [
+        44,
+        7
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "fr_mixed_b",
+      "monster": "frayed_revenant",
+      "center": [
+        44,
+        36
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    }
+  ],
+  "rows": [
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDddddddccdddccddddddDDDDDDDDDDDDDDDdddddddddddddddddddddDDDDD",
+    "DDDDdXddddcddddcddpddXdDDD&ddCCCdd&DDDdXdddddccdddddddpddXdDDDDD",
+    "DDDDdddddKddddddddccdddDDDdddCCCdddDDDddddddKcdddddddddddddDDDDD",
+    "DDDDddddddcCCCCdddcddddddccdddccdccdddccdddddddCCCdddddddddDDDDD",
+    "DDDDddddddcCCCCdddddddddpccdddcddcddpdcddddccdCCCCCddddddddDDDDD",
+    "DDDDdddddddCCCCddddddddddcccdccddddddddddddcdddCCCdddddddddDDDDD",
+    "DDDDddddccdddcccdddddddDDDcddcdddddDDDdddddddddddddddddddddDDDDD",
+    "DDDDddddcdpddccddKdddddDDDdddddddddDDDdcccdddpddddddKddddddDDDDD",
+    "DDDDdOddddccdddddddddOdDDDDDDDDDDDDDDDdOcddddddddddddddddOdDDDDD",
+    "DDDDccddddcddddddddddddDDDDDDDDDDDDDDDdddccccddddddddddddddDDDDD",
+    "DDDDDDdddDDDDDdddDDDDDDDDDDDDDDDDDDDDDDDdcdDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDcccDDDdddddccddddddddddddccdddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDDDDDDDdddd&cdddddddccdddd&ddddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDDDDDDDddpddddccdccccddccdddpddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDDDDDDDdddddddcddccccddcdddddddDDD&xxxxxxxxxxxxx&DD",
+    "DDdddddddddddDDDDDDDdddddddcccccccccddddddddDDDxxxxxxxxxxxxxxxDD",
+    "DDdXdddddddKdDDDDDDDddddKcccCCCCCCCccccKddddDDDxxxxxxxxxxxxxxxDD",
+    "DDdddccddddccddddddddddddccCCCCCCCCCcccddddddddxxxxxxxxxxxxxxxDD",
+    "DDddccdccddcddddccdccdddccCCCCCCCCCCCccdccdddddxxxxxxxxxxxxxxxDD",
+    "DD>dcddcccccddddcdccddddccCCCCCCCCCCCccdcddddddxxxxxxxxxxxxxxxDD",
+    "DDddcddcccccddddcdccddddccCCCCCCCCCCCccdcddddddxxxxxxxxxxxxxxxDD",
+    "DDddccdccddcddddccdccdddccCCCCCCCCCCCccdccdddddxxxxxxxxxxxxxxxDD",
+    "DDdddccddddccddddddddddddccCCCCCCCCCcccddddddddxxxxxxxxxxxxxxxDD",
+    "DDdXdddddddKdDDDDDDDddddKcccCCCCCCCccccKddddDDDxxxxxxxxxxxxxxxDD",
+    "DDdddddddddddDDDDDDDdddddddcccccccccddddddddDDDxxxxxxxxxxxxxxxDD",
+    "DDDDDDdddDDDDDDDDDDDdddddddcddccccddcdddddddDDD&xxxxxxxxxxxxx&DD",
+    "DDDDDDdddDDDDDDDDDDDddpddddccdccccddccdddpddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDDDDDDDdddd&cdddddddccdddd&ddddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDcccDDDdddddccddddddddddddccdddDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDdddDDDDDdddDDDDDDDDDDDDDDDDDDDDDDDdcdDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDccddddcddddddddddddDDDDDDDDDDDDDDDdddccccddddddddddddddDDDDD",
+    "DDDDdOddddccdddddddddOdDDDDDDDDDDDDDDDdOcddddddddddddddddOdDDDDD",
+    "DDDDddddcdpddccddKdddddDDDdddddddddDDDdcccdddpddddddKddddddDDDDD",
+    "DDDDddddccdddcccdddddddDDDcddcdddddDDDdddddddddddddddddddddDDDDD",
+    "DDDDdddddddCCCCddddddddddcccdccddddddddddddcdddCCCdddddddddDDDDD",
+    "DDDDddddddcCCCCdddddddddpccdddcddcddpdcddddccdCCCCCddddddddDDDDD",
+    "DDDDddddddcCCCCdddcddddddccdddccdccdddccdddddddCCCdddddddddDDDDD",
+    "DDDDdddddKddddddddccdddDDDdddCCCdddDDDddddddKcdddddddddddddDDDDD",
+    "DDDDdXddddcddddcddpddXdDDD&ddCCCdd&DDDdXdddddccdddddddpddXdDDDDD",
+    "DDDDddddddccdddccddddddDDDDDDDDDDDDDDDdddddddddddddddddddddDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ]
+}

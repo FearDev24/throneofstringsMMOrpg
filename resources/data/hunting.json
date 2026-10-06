@@ -31,12 +31,16 @@
     {"id": "wraiths",    "name": "Hollow Wraiths",  "monsters": ["hollow_wraith"],     "kills": 120, "level": [35, 0],  "points": 5, "xp": 5000, "gold": 3000},
     {"id": "brutes",     "name": "Glacier Brutes",  "monsters": ["glacier_brute"],     "kills": 120, "level": [40, 0],  "points": 5, "xp": 5700, "gold": 3200},
     {"id": "scorchbacks","name": "Scorchbacks",     "monsters": ["scorchback"],        "kills": 120, "level": [40, 0],  "points": 5, "xp": 5400, "gold": 3200},
-    {"id": "lairlords",  "name": "Lair Lords",      "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm"], "kills": 3, "level": [30, 0], "points": 5, "xp": 1000, "gold": 5000},
+    {"id": "hounds",     "name": "Spindle Hounds",  "monsters": ["spindle_hound"],     "kills": 150, "level": [60, 0],  "points": 5, "xp": 8600, "gold": 3600},
+    {"id": "stalkers",   "name": "Loomstalkers",    "monsters": ["loomstalker"],       "kills": 150, "level": [60, 0],  "points": 5, "xp": 11200, "gold": 4000},
+    {"id": "sentinels",  "name": "Threadbound Sentinels", "monsters": ["threadbound_sentinel"], "kills": 120, "level": [65, 0], "points": 6, "xp": 11700, "gold": 4400},
+    {"id": "revenants",  "name": "Frayed Revenants", "monsters": ["frayed_revenant"],  "kills": 140, "level": [60, 0],  "points": 5, "xp": 10300, "gold": 4000},
+    {"id": "lairlords",  "name": "Lair Lords",      "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm", "unspooler"], "kills": 3, "level": [30, 0], "points": 5, "xp": 1000, "gold": 5000},
     {"id": "elite_fury",   "name": "Furious Hunt",      "elite": true, "furious": true, "monsters": [], "kills": 10, "level": [40, 0], "points": 10, "xp": 200, "gold": 15000,
      "items": [{"id": "loom_heart", "count": 1}], "note": "Any furious creature (red name)."},
     {"id": "elite_beasts", "name": "Apex Predators",    "elite": true, "monsters": ["glacier_brute", "hollow_wraith", "scorchback"], "kills": 300, "level": [50, 0], "points": 8, "xp": 13400, "gold": 12000,
      "items": [{"id": "thread_knot", "count": 25}]},
-    {"id": "elite_lairs",  "name": "Elite Lair Lords",  "elite": true, "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm"], "kills": 6, "level": [50, 0], "points": 10, "xp": 2000, "gold": 20000,
+    {"id": "elite_lairs",  "name": "Elite Lair Lords",  "elite": true, "monsters": ["orc_chief", "mire_matriarch", "hoarfrost_wyrm", "unspooler"], "kills": 6, "level": [50, 0], "points": 10, "xp": 2000, "gold": 20000,
      "items": [{"id": "loom_heart", "count": 2}]}
   ],
   "shop": [

@@ -1,0 +1,38 @@
+{
+  "id": "unwound_spindle",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'totem' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "E": "db_umber",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "K": "db_cyan",
+    "L": "db_pink",
+    "M": "db_purple",
+    "N": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      ".....ZYYYZ......",
+      "....ZWEEEWZ.....",
+      "....ZEKEKEZ.....",
+      "....ZEEEEEZ.....",
+      "....ZEKKKEZ.....",
+      ".....ZEEEZ......",
+      "....LZWEWZN.....",
+      "...LMZEEEZMN....",
+      "....NZWEWZN.....",
+      ".....ZEEEZ......",
+      ".....ZEEEZ......",
+      "......ZZZ.......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

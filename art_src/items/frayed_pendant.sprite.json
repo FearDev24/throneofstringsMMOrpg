@@ -1,0 +1,37 @@
+{
+  "id": "frayed_pendant",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'locket_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "B": "db_steel",
+    "Y": "db_ice",
+    "Z": "db_steel",
+    "G": "db_pink",
+    "H": "db_purple",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...A........A...",
+      "...A........A...",
+      "....A......A....",
+      "....B......B....",
+      ".....B....B.....",
+      "......BYYB......",
+      ".....ZYGGYZ.....",
+      "....ZYGSGHYZ....",
+      "....ZYGGHHYZ....",
+      "....ZYHHHHYZ....",
+      ".....ZYHHYZ.....",
+      "......ZYYZ......",
+      ".......ZZ.......",
+      "................"
+    ]
+  ]
+}

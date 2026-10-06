@@ -1,0 +1,42 @@
+{
+  "id": "corpse_threadbound_sentinel",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Fallen threadbound sentinel: its slabs tumbled apart, the binding thread cut, the eye slit dark.",
+  "palette": {
+    ".": "transparent",
+    "i": "db_ice",
+    "s": "db_steel",
+    "S": "db_mauve",
+    "a": "db_slate",
+    "K": "db_charcoal",
+    "p": "db_pink",
+    "q": "db_purple",
+    "e": "db_cyan",
+    "W": "db_brown",
+    "E": "db_umber",
+    "r": "db_stone",
+    "R": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "........iss.....",
+      "..iss..sSa.eeee.",
+      ".sSaSssSSSSSSa..",
+      ".SaKSaaapqSaaK..",
+      "..WWWWWWEsSK....",
+      "..rRRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

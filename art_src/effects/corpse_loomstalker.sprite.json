@@ -1,0 +1,39 @@
+{
+  "id": "corpse_loomstalker",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead loomstalker on its back, legs curled up, its spiral gone dull.",
+  "palette": {
+    ".": "transparent",
+    "A": "db_slate",
+    "a": "db_stone",
+    "K": "db_charcoal",
+    "p": "db_pink",
+    "q": "db_purple",
+    "r": "db_plum",
+    "w": "db_white",
+    "h": "db_mauve",
+    "R": "db_purple"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..K..K..K..K....",
+      "...K.K.hK.K.....",
+      "...AAAAAaaa.....",
+      "..AppqAaaaarrK..",
+      ".KaqqaaKKKKaKw..",
+      "..rRRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

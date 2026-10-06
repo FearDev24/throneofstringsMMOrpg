@@ -1,0 +1,49 @@
+{
+  "id": "unspooler_lair",
+  "name": "The Unspooler's Loom",
+  "area_type": "boss",
+  "width": 26,
+  "height": 20,
+  "spawn_point": [
+    5,
+    10
+  ],
+  "npcs": [],
+  "objects": [],
+  "teleports": [
+    {
+      "pos": [
+        3,
+        10
+      ],
+      "to_map": "frayed_ruins",
+      "to_pos": [
+        56,
+        23
+      ]
+    }
+  ],
+  "spawns": [],
+  "rows": [
+    "DDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxdxxdxxxxxxxxxDD",
+    "DDxxxxcxxxxxxxxxxxxcxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxx&xxxxxx&xxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDx>xxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxx&xxxxxx&xxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxcxxxxxxxxxxxxcxxxxDD",
+    "DDxxxxxxxxxdxxdxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "sentinel_core",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'pearl' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_steel",
+    "Z": "db_slate",
+    "G": "db_pink",
+    "H": "db_purple",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......GGGG......",
+      ".....GSSGGH.....",
+      "....GSSGGGHH....",
+      "....GSGGGGHH....",
+      "....GGGGGHHH....",
+      "....GGGGHHHH....",
+      ".....GHHHHH.....",
+      "....ZZHHHHZZ....",
+      "...ZYYZZZZYYZ...",
+      "....ZZZZZZZZ....",
+      "................",
+      "................"
+    ]
+  ]
+}

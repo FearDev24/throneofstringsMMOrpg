@@ -1,0 +1,39 @@
+{
+  "id": "corpse_frayed_revenant",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead frayed revenant: a pale husk lying in a heap of its own loose threads.",
+  "palette": {
+    ".": "transparent",
+    "w": "db_white",
+    "i": "db_ice",
+    "C": "db_sky",
+    "B": "db_blue",
+    "p": "db_pink",
+    "q": "db_purple",
+    "N": "db_night",
+    "r": "db_plum",
+    "R": "db_purple"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....wiiC.......",
+      "...iCwiCCBpqpq..",
+      "..CiNBBBBBqpqp..",
+      "..rRRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

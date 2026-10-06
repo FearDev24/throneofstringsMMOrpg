@@ -1,0 +1,37 @@
+{
+  "id": "silkstring_bow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'recurve_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_slate",
+    "E": "db_charcoal",
+    "Y": "db_steel",
+    "Z": "db_mauve",
+    "G": "db_pink",
+    "H": "db_purple",
+    "K": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "......YWE.......",
+      ".....W..E.......",
+      "....WE..KE......",
+      "....W....KE.....",
+      ".....W...K.E....",
+      "......W..K.E....",
+      ".....GZ..K.E....",
+      ".....HY..K.E....",
+      "......W..K.E....",
+      ".....W...K.E....",
+      "....W....KE.....",
+      "....WE..KE......",
+      ".....W..E.......",
+      "......YWE.......",
+      "................"
+    ]
+  ]
+}

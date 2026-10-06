@@ -1,0 +1,38 @@
+{
+  "id": "corpse_spindle_hound",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead spindle hound on its side, its windings slack, legs out, on a tangle of dusk thread.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "H": "db_mauve",
+    "P": "db_plum",
+    "N": "db_night",
+    "p": "db_pink",
+    "e": "db_cyan",
+    "r": "db_plum",
+    "R": "db_purple"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....p...........",
+      "...hHHHHHHHhhH..",
+      "..hHpHHpHHpHPeH.",
+      ".NPPPPPPPPPPPPP.",
+      "..P.N.rRRN.N....",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

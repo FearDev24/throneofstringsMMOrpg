@@ -256,7 +256,8 @@ func test_loot_economy_stays_in_proportion() -> void:
 
 func test_regional_themes_have_drops() -> void:
 	# every hunting biome's strongest creature and every boss has something rare+ to chase
-	for mid in ["glacier_brute", "scorchback", "bog_lurker", "hollow_wraith", "stonejaw", "orc_chief", "mire_matriarch", "hoarfrost_wyrm"]:
+	for mid in ["glacier_brute", "scorchback", "bog_lurker", "hollow_wraith", "stonejaw", "orc_chief", "mire_matriarch", "hoarfrost_wyrm",
+			"spindle_hound", "loomstalker", "threadbound_sentinel", "frayed_revenant", "unspooler"]:
 		var best := 0
 		for e in _data().loot_tables[_data().monsters[mid].loot_table].entries:
 			var d := _data().item(str(e["item"]))
