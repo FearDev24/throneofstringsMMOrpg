@@ -17,20 +17,27 @@ func _err(s: GameServer.Session, code: String, text: String) -> void:
 func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 	if not s.greeted:
 		_err(s, "hello_required", "Handshake required."); return
-	var acc := Proto.get_str(m, "account", 32).strip_edges().to_lower()
-	var pw := Proto.get_str(m, "password", 128)
+	var r := create_account(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game")
+	if r.has("code"):
+		_err(s, r.code, r.text); return
+	gs.send_session(s.id, {"t": Proto.S_REGISTER_OK, "account": r.account})
+
+## Validates and saves a new account. Shared by the game protocol and the website (WebApi).
+## Returns {"account": name} on success, or {"code": ..., "text": ...}.
+func create_account(account: String, pw: String, via: String) -> Dictionary:
+	var acc := account.strip_edges().to_lower()
 	if _account_re.search(acc) == null:
-		_err(s, "bad_account", "Account: 3-20 characters, letters, digits or _."); return
+		return {"code": "bad_account", "text": "Account: 3-20 characters, letters, digits or _."}
 	if pw.length() < 6 or pw.length() > 64:
-		_err(s, "bad_password", "Password must have 6 to 64 characters."); return
+		return {"code": "bad_password", "text": "Password must have 6 to 64 characters."}
 	if gs.persistence.account_exists(acc) or gs.security.reserved_account(acc):
-		_err(s, "account_taken", "Account already exists."); return
+		return {"code": "account_taken", "text": "Account already exists."}
 	var doc := {"name": acc, "password": PasswordHasher.hash_password(pw, gs.cfg.password_iterations),
 		"created_at": gs.unix_time(), "characters": []}
 	if not gs.persistence.save_account(acc, doc):
-		_err(s, "server", "Could not create account."); return
-	gs.log.info("auth", "account registered: %s" % acc)
-	gs.send_session(s.id, {"t": Proto.S_REGISTER_OK, "account": acc})
+		return {"code": "server", "text": "Could not create account."}
+	gs.log.info("auth", "account registered: %s (%s)" % [acc, via])
+	return {"account": acc}
 
 func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 	if not s.greeted:

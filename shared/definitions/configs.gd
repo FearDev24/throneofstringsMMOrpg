@@ -125,6 +125,15 @@ class ServerConfig:
 	## Reconnect: a character that dropped its connection keeps its runtime state (Hunt
 	## Analyzer, cooldowns, buffs, target) for this long, so logging back in resumes it.
 	var resume_window_ms := 120000
+	## Website API (WebApi, docs/WEBSITE.md): HTTP on TCP for account sign-up and server
+	## status. 0 = off. Bind to 127.0.0.1 and put a reverse proxy (Caddy) with HTTPS in front.
+	var http_port := 0
+	var http_bind := "127.0.0.1"
+	## Origin allowed to call the API from a browser (CORS), e.g. "https://strings.example.com".
+	## Empty when the site and the API share a domain (the proxy serves both).
+	var http_cors_origin := ""
+	## Accounts one network address may create through the website per hour.
+	var web_signups_per_hour := 3
 
 static func make(cls, d) -> Object:
 	var o: Object = cls.new()

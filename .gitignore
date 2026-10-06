@@ -12,3 +12,7 @@ export/
 __pycache__/
 *.pyc
 imagem/
+
+# website client builds (uploaded to the server, not committed)
+site/downloads/*
+!site/downloads/README.md

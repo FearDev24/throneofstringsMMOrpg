@@ -62,6 +62,11 @@ See `docs/TESTING.md`.
 ```
 See `docs/ANDROID_BUILD.md` (emulator: server address `10.0.2.2`).
 
+## Website and public server
+`site/` is the public site (download, account sign-up, server status, links to the wiki). Accounts
+are created by the game server through a small HTTP API (`--http-port=8787`, behind Caddy with
+HTTPS). Deploy files are in `deploy/`; see `docs/WEBSITE.md`.
+
 ## Layout
 ```
 client/   rendering, input, UI, network client (sends intents only)
@@ -70,5 +75,6 @@ shared/   definitions, configs, protocol, grid utils (used by both)
 resources/data/*.json   all content & balance      resources/maps/*.json   maps (ASCII + metadata)
 assets/   art (final art in assets/<category>/, generated placeholders in assets/placeholders/)
 tests/    unit + integration        tools/   dev tools & scripts        docs/   documentation
+site/     public website             deploy/  Caddy + systemd for a VPS   wiki/   generated wiki
 ```
-Docs: ARCHITECTURE · AUDIO · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS · ONBOARDING.
+Docs: ARCHITECTURE · AUDIO · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS · ONBOARDING · WEBSITE.

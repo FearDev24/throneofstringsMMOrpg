@@ -5,9 +5,11 @@ extends Node
 ##
 ## CLI options (after "--"): --port=N --data-dir=PATH --no-dev --no-backup --quiet
 ##   --max-clients=N  --perf-log=PATH (one JSON line of tick/network cost per second)
+##   --http-port=N --http-bind=ADDR (website API, WebApi; off unless a port is given)
 
 var gs: GameServer
 var net: ServerNet
+var web: WebApi = null
 var log: ServerLog
 var cfg: Configs.ServerConfig
 var options := {}              # overrides (used by tests / tools)
@@ -28,6 +30,8 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a.begins_with("--iterations="): o["password_iterations"] = int(a.get_slice("=", 1))
 		elif a.begins_with("--max-clients="): o["max_clients"] = clampi(int(a.get_slice("=", 1)), 1, 4095)
 		elif a.begins_with("--perf-log="): o["perf_log"] = a.get_slice("=", 1)
+		elif a.begins_with("--http-port="): o["http_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
+		elif a.begins_with("--http-bind="): o["http_bind"] = a.get_slice("=", 1)
 	return o
 
 func _ready() -> void:
@@ -63,6 +67,13 @@ func start() -> bool:
 	if err != OK:
 		log.error("net", "cannot listen on port %d (error %d)" % [cfg.port, err])
 		return false
+	if cfg.http_port > 0:
+		web = WebApi.new(gs)
+		var werr := web.start(cfg.http_port, cfg.http_bind)
+		if werr != OK:
+			log.error("net", "cannot listen for the website API on %s:%d (error %d)" % [cfg.http_bind, cfg.http_port, werr])
+			return false
+		log.info("net", "website API on http://%s:%d" % [cfg.http_bind, cfg.http_port])
 	if str(options.get("perf_log", "")) != "":
 		perf = PerfMonitor.new()
 		if not perf.open(str(options["perf_log"])):
@@ -81,6 +92,8 @@ func _process(delta: float) -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	net.poll()
+	if web:
+		web.poll()
 	if perf:
 		perf.add_poll(Time.get_ticks_usec() - t0)
 	_acc_ms += delta * 1000.0
@@ -108,6 +121,8 @@ func shutdown() -> void:
 		gs.shutdown()
 	if net:
 		net.stop()
+	if web:
+		web.stop()
 	if perf:
 		perf.close()
 	if log:

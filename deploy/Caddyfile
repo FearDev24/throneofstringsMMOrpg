@@ -1,0 +1,25 @@
+# Caddy (https://caddyserver.com) in front of the Strings server: HTTPS (automatic Let's
+# Encrypt), the website, the wiki and the website API on one domain. docs/WEBSITE.md.
+# Set DOMAIN in /etc/default/caddy or replace {$DOMAIN} with your domain (DuckDNS works).
+{$DOMAIN} {
+	encode gzip
+
+	# Website API: WebApi inside the game server (--http-port=8787, listens on 127.0.0.1).
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	# Wiki: tools/wiki/build_wiki.py output.
+	redir /wiki /wiki/
+	handle_path /wiki/* {
+		root * /opt/strings/wiki
+		file_server
+	}
+
+	# Site: download, sign-up, links. Client builds go in site/downloads/.
+	handle {
+		root * /opt/strings/site
+		header /downloads/* Cache-Control "no-cache"
+		file_server
+	}
+}
