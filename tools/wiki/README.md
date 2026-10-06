@@ -28,13 +28,29 @@ Re-run it after any change to `resources/data/*.json`, `resources/maps/*.json`, 
 | `assets/` | sprites: monster idle/walk GIFs, item/spell icons, NPC and vocation sprites, fields, corpses |
 | `server/scripts/...gd` | a few rule constants read from code: bestiary stages and charm points, combo, rune range, field conditions |
 | `docs/lore/NN_*.md` | the História section (the owner's text, rendered from Markdown; `README.md` there is skipped). No chapters = an "Em breve" page |
-| `docs/DECISIONS.md` + `changelog_pt.json` | the Atualizações page: one short player-facing line per decision, grouped by the date git first saw it |
-| git log / tags | changelog dates, per-day technical log (collapsed), new lore chapters, version in the footer |
+| `docs/DECISIONS.md` + `changelog_pt.json` | the Atualizações page: one player-facing entry per decision (title, text, category tag, optional icon), grouped by the date git first saw it |
+| `descriptions_pt.json` | pt-BR translations of the creature and vocation descriptions the game shows in English (the game's text is shown under the translation) |
+| `site.json` | public settings: the published address (Open Graph, canonical link) and `play_url`, the official link behind "Jogar agora" |
+| git log / tags | changelog dates, new lore chapters, "Dados atualizados em … · Build …" in the footer |
 | `docs/art_screens/`, `docs/editor_screens/` | Screenshots gallery (linked in place inside the repo, copied with `--copy-screens` or when building outside it) |
 
 When a new `D-0xx` entry appears in `docs/DECISIONS.md`, add its player summary to
-`changelog_pt.json` (use `null` for internal-only changes). Without one the page still builds,
-shows the original title and prints a warning.
+`changelog_pt.json` with a `tag` (`novo`, `conteudo`, `melhoria`, `balanceamento`, `correcao`,
+`sistema`); use `null` for internal-only changes. Without a summary the entry is not published
+and the build prints a warning. Internal changes and commit messages never appear in the public
+wiki; a decision not committed yet takes the build date.
+
+## What players see (and what they do not)
+
+- The menu groups the sections (Jogo, Mundo, Combate, Strings); the page URLs never change.
+- The home page opens with the hero ("Jogar agora" uses `site.json → play_url`; while it is
+  empty the button leads to `jogar.html`, which says the link is coming).
+- Creature pages show HP, XP and class; the three bestiary stages (attributes, elements, loot and
+  habitat) sit behind spoilers. Boss mechanics/strategy and quest solutions do too. Spoilers are
+  plain `<details>`: no script.
+- Development content stays out: maps no player can reach (e.g. the tile showcase), development
+  tags (only `v1…` release tags are listed), script names and internal changelog lines.
+  `test_build_wiki.py` checks this.
 
 ## Output (`wiki/`)
 

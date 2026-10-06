@@ -1,0 +1,37 @@
+{
+  "_notes": "Traduções (pt-BR) das descrições que o jogo mostra em inglês, usadas só na wiki. O texto original continua em resources/data/*.json e aparece abaixo da tradução. Uma descrição sem tradução aqui é mostrada como está no jogo. Nomes próprios (criaturas, lugares, itens) ficam como no jogo. Se a descrição original mudar, o build avisa que a tradução está desatualizada.",
+  "monsters": {
+    "rat": ["A sewer rat. Harmless alone, a nuisance in packs.", "Um rato de esgoto. Inofensivo sozinho, um incômodo em bando."],
+    "wolf": ["A grey forest wolf that hunts in packs. Frost barely slows it.", "Um lobo cinzento da floresta que caça em matilha. O frio quase não o atrasa."],
+    "goblin": ["A spear-throwing goblin of the hills. Keeps its distance and pokes from afar.", "Um goblin das colinas que arremessa lanças. Mantém distância e ataca de longe."],
+    "skeleton": ["Old bones raised by dark magic. Immune to death, shattered by holy light.", "Ossos antigos erguidos por magia sombria. Imune a morte, despedaçado pela luz sagrada."],
+    "orc": ["A plate-armoured orc warrior with a heavy axe.", "Um guerreiro orc de armadura de placas, com um machado pesado."],
+    "orc_chief": ["The crowned chief of the orcs. His war stomp shakes everyone around him.", "O chefe coroado dos orcs. Seu pisão de guerra sacode todos ao redor."],
+    "gloomwing": ["A small cave bat that roosts in sewers and grottos. Quick, but its bite is weak.", "Um pequeno morcego de caverna que se abriga em esgotos e grutas. Rápido, mas a mordida é fraca."],
+    "mire_toad": ["A fat, lazy toad of the fens. Its slime shrugs off poison but it hates the cold.", "Um sapo gordo e preguiçoso dos brejos. Seu muco resiste a veneno, mas ele detesta o frio."],
+    "thornling": ["A bramble bush that learned to walk. Its thorns carry sap poison; fire burns it away.", "Um arbusto de espinhos que aprendeu a andar. Os espinhos levam seiva venenosa; o fogo o consome."],
+    "shellback_beetle": ["A heavy beetle of the sandy hills. Blades glance off its shell; frost and lightning crack it.", "Um besouro pesado das colinas arenosas. Lâminas resvalam na carapaça; gelo e raios a racham."],
+    "rimewisp": ["A spirit of frost that hurls ice shards from afar. Immune to ice, it melts before fire.", "Um espírito de geada que lança estilhaços de gelo de longe. Imune a gelo, derrete diante do fogo."],
+    "bog_lurker": ["A mound of living mud that rises out of the fen. It spits mud around itself; lightning dries it out.", "Um monte de lama viva que se ergue do brejo. Cospe lama ao redor; os raios o ressecam."],
+    "stonejaw": ["A rock-plated crawler of the deep caves. Its plates turn earth and blades; lightning finds the seams.", "Um rastejador coberto de placas de pedra das cavernas profundas. As placas desviam terra e lâminas; os raios acham as frestas."],
+    "ashen_ghoul": ["A grey corpse-eater of the dungeons whose claws drain life. Holy light and fire destroy it.", "Um devorador de cadáveres cinzento das masmorras, cujas garras drenam vida. Luz sagrada e fogo o destroem."],
+    "glacier_brute": ["A shaggy giant of the frozen heights that slams the ground to freeze everything around it. Fire is its bane.", "Um gigante peludo das alturas congeladas que golpeia o chão para congelar tudo ao redor. O fogo é sua ruína."],
+    "hollow_wraith": ["An empty cloak carrying a soul lantern, cursing from afar. Weapons pass through it; holy light does not.", "Um manto vazio que carrega uma lanterna de almas e amaldiçoa de longe. Armas o atravessam; a luz sagrada não."],
+    "sandcoil": ["A banded serpent that lies coiled in the warm sand of the Sunscar dunes. Its bite carries venom; the cold makes it sluggish.", "Uma serpente listrada que fica enrolada na areia quente das dunas de Sunscar. A mordida tem veneno; o frio a deixa lenta."],
+    "scorchback": ["A heavy desert lizard whose spine plates glow like coals. It breathes cinders at anything close; ice cracks its hide.", "Um lagarto pesado do deserto cujas placas nas costas brilham como brasas. Sopra fagulhas em quem chega perto; o gelo racha seu couro."],
+    "mire_matriarch": ["The colossal mother of the fen toads, crowned with bog fungus and a glowing pearl. Her belch poisons the ground around her.", "A mãe colossal dos sapos do brejo, coroada de fungos do pântano e de uma pérola brilhante. Seu arroto envenena o chão ao redor."],
+    "hoarfrost_wyrm": ["An ancient ice drake nesting above the snowline. Immune to ice, its scales crack under fire.", "Um antigo dragão de gelo que faz o ninho acima da linha da neve. Imune a gelo, suas escamas racham sob o fogo."],
+    "straw_dummy": ["A straw sack on a post in Hollowmere's practice yard. It never starts a fight, but its swinging arm can bruise you. Straw burns well.", "Um saco de palha num poste do pátio de treino de Hollowmere. Nunca começa uma luta, mas o braço que balança pode machucar. Palha queima bem."],
+    "spindle_hound": ["A hound wound from dark thread that hunts in the Frayed Ruins. Very fast; earth magic tangles it.", "Um cão enrolado em fios escuros que caça nas Frayed Ruins. Muito rápido; a magia de terra o enrosca."],
+    "loomstalker": ["A great spider that spins the ruins' loose threads into webs. Its bite is venom; fire burns its silk away.", "Uma aranha enorme que tece em teias os fios soltos das ruínas. A mordida é venenosa; o fogo queima sua seda."],
+    "threadbound_sentinel": ["Stone slabs held together by soul thread, still guarding the Weaver's halls. Weapons barely chip it; energy snaps its bindings.", "Lajes de pedra presas por fios de alma, ainda guardando os salões do Tecelão. Armas mal o lascam; a energia rompe suas amarras."],
+    "frayed_revenant": ["A soul coming apart at the seams, throwing sparks from afar. Holy light burns what is left of it.", "Uma alma se desfazendo pelas costuras, que lança faíscas de longe. A luz sagrada queima o que resta dela."],
+    "unspooler": ["The thing that unpicks the world, thread by thread, and winds it on its spindle. Holy light makes it flinch.", "A criatura que desfaz o mundo, fio por fio, e o enrola em seu fuso. A luz sagrada a faz recuar."]
+  },
+  "vocations": {
+    "warrior": ["Frontline melee fighter. High HP and defense; excels with sword, axe, club and shield.", "Combatente corpo a corpo da linha de frente. Muita vida e defesa; se destaca com espada, machado, clava e escudo."],
+    "archer": ["Ranged hunter. Excellent distance fighting, medium defense, kites monsters.", "Caçador à distância. Excelente no combate à distância, defesa média, ataca enquanto se afasta das criaturas."],
+    "mage": ["Elemental caster. Fire, energy and death magic, big area spells, low HP.", "Conjurador elemental. Magias de fogo, energia e morte, grandes magias em área, pouca vida."],
+    "cleric": ["Nature healer. Heals allies and the party, ice and earth magic.", "Curandeiro da natureza. Cura aliados e o grupo, magias de gelo e terra."]
+  }
+}

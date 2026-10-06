@@ -3,7 +3,7 @@
   "category": "skills",
   "size": 16,
   "outline": "auto",
-  "notes": "Throw the Binding Rune Rune (icon = the rune). (tools/art/rune_skill_art.py)",
+  "notes": "Throw the Binding Rune (icon = the rune). (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
     "h": "db_steel",

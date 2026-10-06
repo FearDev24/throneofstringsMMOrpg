@@ -101,7 +101,7 @@ Every asset below currently falls back to a generated placeholder in `assets/pla
 | items | `assets/items/rune_cinder_wall.png` | 16x16 | item Cinder Wall Rune |
 | items | `assets/items/rune_spark_wall.png` | 16x16 | item Spark Wall Rune |
 | items | `assets/items/rune_venom_wall.png` | 16x16 | item Venom Wall Rune |
-| items | `assets/items/rune_binding_rune.png` | 16x16 | item Binding Rune Rune |
+| items | `assets/items/rune_binding_rune.png` | 16x16 | item Binding Rune |
 | items | `assets/items/rune_arcane_barrier.png` | 16x16 | item Arcane Barrier Rune |
 | items | `assets/items/rune_bramble_growth.png` | 16x16 | item Bramble Growth Rune |
 | items | `assets/items/rusty_sword.png` | 16x16 | item Rusty Sword |

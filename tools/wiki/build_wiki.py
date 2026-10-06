@@ -17,6 +17,7 @@ import json
 import os
 import re
 import shutil
+import datetime
 import subprocess
 import sys
 from collections import OrderedDict, deque
@@ -40,7 +41,7 @@ CLASS_PT = OrderedDict([("harmless", "Inofensiva"), ("easy", "Fácil"), ("medium
 AREA_TYPE_PT = {"town": "Cidade", "hunt": "Área de caça", "cave": "Caverna", "dungeon": "Masmorra", "boss": "Covil de chefe"}
 ITEM_TYPE_PT = OrderedDict([
     ("weapon", "Arma"), ("shield", "Escudo"), ("armor", "Equipamento"), ("ammo", "Munição"), ("potion", "Poção"),
-    ("rune", "Runa"), ("training", "Treino"), ("loot", "Espólio"), ("quest", "Item de missão"),
+    ("rune", "Runa"), ("training", "Treino"), ("loot", "Espólio"), ("quest", "Item de missão"), ("money", "Moeda"),
 ])
 SLOT_PT = OrderedDict([
     ("weapon", "Arma"), ("shield", "Escudo"), ("head", "Cabeça"), ("body", "Corpo"), ("legs", "Pernas"),
@@ -68,8 +69,37 @@ SECTIONS = [
     ("vocacoes/index.html", "Vocações"), ("magias/index.html", "Magias e Runas"), ("criaturas/index.html", "Criaturas"),
     ("chefes/index.html", "Chefes"), ("itens/index.html", "Itens"), ("mapas/index.html", "Mapas"),
     ("npcs/index.html", "NPCs"), ("missoes/index.html", "Missões"), ("sistemas/index.html", "Sistemas"), ("mecanicas/index.html", "Mecânicas"),
-    ("screenshots.html", "Screenshots"),
+    ("screenshots.html", "Galeria"), ("jogar.html", "Jogar"),
 ]
+# The menu groups the sections by theme; the page URLs stay the same (only the menu changed).
+NAV = [
+    ("Jogo", [("index.html#comecar", "Começando"), ("vocacoes/index.html", "Vocações"), ("mecanicas/index.html", "Mecânicas"),
+              ("sistemas/index.html", "Sistemas")]),
+    ("Mundo", [("historia/index.html", "História"), ("mapas/index.html", "Mapas"), ("npcs/index.html", "NPCs"), ("missoes/index.html", "Missões")]),
+    ("Combate", [("criaturas/index.html", "Criaturas"), ("chefes/index.html", "Chefes"), ("magias/index.html", "Magias e Runas"),
+                 ("itens/index.html", "Itens")]),
+    ("Strings", [("atualizacoes.html", "Atualizações"), ("screenshots.html", "Galeria"), ("jogar.html", "Jogar")]),
+]
+# Public settings of the site (tools/wiki/site.json): the address of the published wiki (for
+# Open Graph) and the official link to play. An empty play_url keeps the "Jogar" page saying the
+# link is coming, instead of inventing one.
+def load_site_config() -> dict:
+    cfg = {"site_url": "", "play_url": "", "play_label": "Jogar agora"}
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.json"), encoding="utf-8") as f:
+            cfg.update({k: v for k, v in json.load(f).items() if not k.startswith("_")})
+    except (OSError, ValueError):
+        pass
+    cfg["site_url"] = str(cfg.get("site_url") or "").rstrip("/")
+    return cfg
+
+
+MONTHS_PT = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+# changelog categories: tag -> (label, default icon)
+CHANGE_TAGS = OrderedDict([
+    ("novo", ("Novo", "✨")), ("conteudo", ("Conteúdo", "🗺️")), ("melhoria", ("Melhoria", "🔧")),
+    ("balanceamento", ("Balanceamento", "⚖️")), ("correcao", ("Correção", "🩹")), ("sistema", ("Sistema", "⚙️")),
+])
 MAP_ORDER = {"town": 0, "hunt": 1, "cave": 2, "dungeon": 3, "boss": 4}
 
 
@@ -166,7 +196,19 @@ class Data:
                     maps.append(json.load(f))
         home = self.character.get("home_map", "town")
         maps.sort(key=lambda m: (m["id"] != home, MAP_ORDER.get(m.get("area_type"), 9), m["name"]))
-        self.maps = OrderedDict((m["id"], m) for m in maps)
+        # Only maps a player can reach are public: walking through portals from the home town,
+        # plus the boss rooms behind their levers. Development maps (e.g. the tile showcase)
+        # stay out of the wiki.
+        by_id = {m["id"]: m for m in maps}
+        seen, todo = {home}, [home]
+        while todo:
+            for t in by_id.get(todo.pop(), {}).get("teleports", []):
+                if t.get("to_map") in by_id and t["to_map"] not in seen:
+                    seen.add(t["to_map"])
+                    todo.append(t["to_map"])
+        seen |= {b.get("room_map") for b in self.bosses_cfg.get("bosses", [])}
+        self.private_maps = sorted(m["id"] for m in maps if m["id"] not in seen)
+        self.maps = OrderedDict((m["id"], m) for m in maps if m["id"] in seen)
         self._index()
 
     def _index(self):
@@ -226,6 +268,11 @@ class Data:
             for qid in n.get("quests", []):
                 if qid in self.quests and qid not in self.npc_quests[nid]:
                     self.npc_quests[nid].append(qid)
+        try:                                                    # pt-BR descriptions (wiki only)
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "descriptions_pt.json"), encoding="utf-8") as f:
+                self.desc_pt = json.load(f)
+        except (OSError, ValueError):
+            self.desc_pt = {}
         self.links = {m: [] for m in self.maps}                # map -> [(from_pos, to_map, to_pos)]
         for mid, m in self.maps.items():
             for t in m.get("teleports", []):
@@ -392,6 +439,9 @@ class Site:
         self.warnings: list = []
         self.images: set = set()
         self.git = self._git_info()
+        self.cfg = load_site_config()
+        for mid in self.d.private_maps:
+            self.log(f"mapa interno fora da wiki: {mid}")
         # Inside the repository the gallery links to docs/ screenshots instead of copying them;
         # anywhere else (or with --copy-screens, used for GitHub Pages) they are copied.
         self.inside_repo = os.path.commonpath([self.out, self.root]) == self.root and not copy_screens
@@ -526,9 +576,28 @@ class Site:
     def layout(self, path, title, body, section, desc) -> str:
         depth = path.count("/")
         prefix = "../" * depth
-        nav = "".join(
-            f'<li><a href="{R}{p}"{" class=cur" if p == section else ""}>{esc(t)}</a></li>' for p, t in SECTIONS)
+        nav = self.nav_html(section)
         sec_title = dict(SECTIONS).get(section, "")
+        if path == "index.html":
+            full_title = "Strings Wiki — MMORPG 2D"
+        elif path == section or not sec_title:
+            full_title = f"{title} | Strings Wiki"
+        else:
+            full_title = f"{title} — {sec_title} | Strings Wiki"
+        if not desc or len(desc) < 25:
+            desc = (f"{title}: {sec_title.lower()} de Strings, MMORPG 2D em pixel art. Dados tirados do próprio jogo."
+                    if sec_title and path != section else f"{title} — wiki oficial de Strings, MMORPG 2D em pixel art.")
+        site = self.cfg["site_url"]
+        og_img = f"{site}/img/ui/og.png" if site else f"{R}img/ui/og.png"
+        og = (f'<meta property="og:type" content="{"website" if path == "index.html" else "article"}">\n'
+              f'<meta property="og:site_name" content="Strings Wiki">\n'
+              f'<meta property="og:title" content="{esc(full_title)}">\n'
+              f'<meta property="og:description" content="{esc(desc)}">\n'
+              f'<meta property="og:image" content="{og_img}">\n'
+              f'<meta name="twitter:card" content="summary_large_image">')
+        if site:
+            url = site + "/" + ("" if path == "index.html" else path)
+            og += f'\n<meta property="og:url" content="{url}">\n<link rel="canonical" href="{url}">'
         crumbs = ""
         if path != "index.html":
             crumbs = f'<div class="crumbs"><a href="{R}index.html">Início</a>'
@@ -537,14 +606,16 @@ class Site:
             crumbs += f" › {esc(title)}</div>"
         ver = ""
         if self.git["head"]:
-            ver = f' Dados do jogo na versão <code>{esc(self.git["head"])}</code> ({esc(self.git["head_date"])}).'
+            ver = f' · Dados atualizados em {esc(self.data_date())} · Build {esc(self.git["head"])}'
         page = f"""<!doctype html>
 <html lang="pt-BR" data-root="{prefix}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} · Strings Wiki</title>
-<meta name="description" content="{esc(desc or title + ' — wiki de Strings')}">
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(desc)}">
+{og}
+<script>document.documentElement.classList.add("js")</script>
 <link rel="icon" href="{R}img/ui/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -556,14 +627,14 @@ class Site:
 <a class="brand" href="{R}index.html"><img class="px" src="{R}img/ui/icon.png" alt="" width="32" height="32"><span>Strings <small>Wiki</small></span></a>
 <div class="search"><input id="q" type="search" placeholder="Buscar criatura, item, magia, mapa…" autocomplete="off" aria-label="Buscar na wiki"><div id="q-results" class="search-results"></div></div>
 </div>
-<nav class="sections" aria-label="Seções"><ul>{nav}</ul></nav>
+{nav}
 </header>
 <main>
 {crumbs}
 {body}
 </main>
-<footer>Strings Wiki · gerada automaticamente a partir dos dados do jogo por <code>tools/wiki/build_wiki.py</code>.{ver}<br>
-Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</footer>
+<footer><p>Strings Wiki{ver}</p>
+<p class="small">Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</p></footer>
 <script src="{R}js/search-index.js"></script>
 <script src="{R}js/wiki.js"></script>
 </body>
@@ -585,6 +656,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         self.copy_file(os.path.join(HERE, "static", "style.css"), "css/style.css")
         self.copy_file(os.path.join(HERE, "static", "wiki.js"), "js/wiki.js")
         self.copy_file(os.path.join(self.root, "assets", "ui", "icon.png"), "img/ui/icon.png")
+        self.copy_file(os.path.join(self.root, "assets", "ui", "login_bg.png"), "img/ui/og.png")
         self.log("imagens…")
         self.make_images()
         self.log("páginas…")
@@ -601,6 +673,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
         self.page_lore()
         self.page_changelog()
         self.page_screens()
+        self.page_play()
         self.page_home()
         for path, (title, body, section, desc) in self.pages.items():
             full = os.path.join(self.out, path)
@@ -807,6 +880,39 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
     def ingame(self, text, label="Texto no jogo") -> str:
         return f'<blockquote class="ingame" data-label="{esc(label)}" lang="en">{esc(text)}</blockquote>'
 
+    def described(self, kind, oid, text, label) -> str:
+        """An in-game description: the pt-BR translation (descriptions_pt.json) with the game's own
+        English text under it. Without a translation (or an outdated one) the game's text is shown."""
+        if not text:
+            return ""
+        tr = self.d.desc_pt.get(kind, {}).get(oid)
+        if not tr:
+            return self.ingame(text, label)
+        if tr[0] != text:
+            self.warn(f"tradução desatualizada em descriptions_pt.json: {kind}/{oid}")
+            return self.ingame(text, label)
+        return (f'<blockquote class="ingame" data-label="{esc(label)}" lang="pt-BR">{esc(tr[1])}'
+                f'<span class="orig" lang="en">No jogo: {esc(text)}</span></blockquote>')
+
+    def spoiler(self, what, body, hint="") -> str:
+        """Spoiler block (no script): closed by default, opens with a click or tap."""
+        h = f'<span class="sp-hint">{esc(hint)}</span>' if hint else ""
+        return (f'<details class="spoiler"><summary><span class="sp-badge">⚠ Spoiler</span> '
+                f'<span class="sp-what">Mostrar {esc(what)}</span>{h}</summary><div class="sp-body">{body}</div></details>')
+
+    def nav_html(self, section) -> str:
+        groups = []
+        for gname, links in NAV:
+            li = "".join(f'<li><a href="{R}{p}"{" class=cur" if p == section else ""}>{esc(t)}</a></li>' for p, t in links)
+            groups.append(f'<div class="ng"><span class="ng-t">{esc(gname)}</span><ul>{li}</ul></div>')
+        return ('<nav class="sections" aria-label="Seções"><div class="nav-inner">'
+                '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-groups">☰ Menu</button>'
+                f'<div class="ngroups" id="nav-groups">{"".join(groups)}</div></div></nav>')
+
+    def data_date(self) -> str:
+        d = self.git.get("head_date") or ""
+        return "/".join(reversed(d.split("-"))) if d else ""
+
     # ================================================================ creatures
     def fields_walked(self, m) -> tuple:
         res = m.get("resistances", {})
@@ -895,16 +1001,18 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 show.append(f'<figure><img class="px" src="{R}img/criaturas/{mid}_attack.png" alt=""><figcaption>atacando</figcaption></figure>')
             if f"img/criaturas/{mid}_corpse.png" in self.images:
                 show.append(f'<figure><img class="px" src="{R}img/criaturas/{mid}_corpse.png" alt=""><figcaption>corpo</figcaption></figure>')
-            stats = [
+            basic = [
                 ("Vida (HP)", f'<strong>{fnum(m["hp"])}</strong>'),
                 ("Experiência", f'<strong>{fnum(m["xp"])}</strong> <span class="muted small">({fnum(m["xp"] / max(1, m["hp"]), 2)} XP por ponto de vida)</span>'),
+                ("Classe no bestiário", CLASS_PT.get(cls, cls)),
+            ]
+            stats = [
                 ("Velocidade", f'{fnum(round(speed, 2), 2)} SQM/s <span class="muted small">(um passo a cada {fms(m.get("step_ms", 0))}; jogador: {fnum(round(1000 / pstep, 2), 2)} SQM/s)</span>'),
                 ("Ataque", f'{frange(atk[0], atk[1])} de dano {self.el(m.get("attack_element", "physical"))} '
                            f'{"corpo a corpo" if rng <= 1 else f"à distância ({rng} SQM)"}, a cada {fms(m.get("attack_interval_ms", 2000))}'),
                 ("Defesa / Armadura", f'{m.get("defense", 0)} / {m.get("armor", 0)} <span class="muted small">(reduzem só dano físico)</span>'),
                 ("Percepção", f'nota você a {m.get("aggro_radius", 0)} SQM e desiste a {m.get("leash_radius", 0)} SQM do ponto de origem'),
                 ("Tamanho", f'{m.get("size", 16)}×{m.get("size", 16)} pixels (ocupa 1 SQM)'),
-                ("Classe no bestiário", CLASS_PT.get(cls, cls)),
             ]
             abil = ""
             if m.get("abilities"):
@@ -915,7 +1023,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                                  f'em todos os jogadores a até {a.get("radius", 1)} SQM, a cada {fms(a.get("interval_ms", 0))}. '
                                  f'Quem está numa zona de proteção não é atingido.</p></div>'
                                  f'<div>{self.square_area(int(a.get("radius", 1)), a.get("element", "physical"))}</div></div>')
-                abil = '<section class="frame"><h2>Habilidades</h2>' + "".join(items) + "</section>"
+                abil = '<h3>Habilidades</h3>' + "".join(items)
             yes, no = self.fields_walked(m)
             fields = "<p>"
             if yes:
@@ -931,16 +1039,21 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             if m.get("is_boss"):
                 boss_link = f'<p class="note">Este é um chefe. Veja a <a href="{R}chefes/{mid}.html">página do chefe</a> com mecânicas e estratégia.</p>'
             maps = sorted({mp for mp, _ in d.spawns.get(mid, [])}, key=list(d.maps).index)
+            stg = bc["stages"]
+            sp_stats = self.spoiler("atributos", f'{self.kv(stats)}{abil}', f'estágio 1 do bestiário · {fnum(stg[0])} abates')
+            sp_elem = self.spoiler("elementos e resistências",
+                                   '<p class="small muted">Quanto dano cada elemento causa nesta criatura. O dano final é multiplicado pelo valor mostrado.</p>'
+                                   f'{self.elbars(m.get("resistances", {}))}<h3>Campos</h3>{fields}', f'estágio 2 · {fnum(stg[1])} abates')
+            sp_loot = self.spoiler("loot e habitat", f'<h3>Espólio</h3>{self.loot_table_html(mid)}<h3>Onde encontrar</h3>{self.spawn_html(mid)}',
+                                   f'estágio 3 · {fnum(stg[2])} abates')
             body = f"""<h1>{esc(m['name'])} {'<span class="tag boss">Chefe</span>' if m.get('is_boss') else ''}<span class="tag">{esc(CLASS_PT.get(cls, cls))}</span></h1>
 {boss_link}
-<div class="cols side"><div><div class="showcase">{''.join(show)}</div>{self.ingame(m.get('description', ''), 'Texto do bestiário (no jogo)') if m.get('description') else ''}</div>
-<section class="frame"><h2>Atributos</h2>{self.kv(stats)}</section></div>
-{abil}
-<section class="frame"><h2>Elementos</h2><p class="small muted">Quanto dano cada elemento causa nesta criatura. O dano final é multiplicado pelo valor mostrado.</p>{self.elbars(m.get('resistances', {}))}</section>
-<section class="frame"><h2>Campos</h2>{fields}</section>
-<div class="cols"><section class="frame"><h2>Espólio</h2>{self.loot_table_html(mid)}</section>
-<section class="frame"><h2>Bestiário</h2>{best}</section></div>
-<section class="frame"><h2>Onde encontrar</h2>{self.spawn_html(mid)}</section>"""
+<div class="cols side"><div><div class="showcase">{''.join(show)}</div>{self.described('monsters', mid, m.get('description', ''), 'Texto do bestiário')}</div>
+<section class="frame"><h2>Informações básicas</h2>{self.kv(basic)}</section></div>
+<section class="frame spoilers"><h2>Spoiler — Bestiário</h2>
+<p class="small muted">No jogo, o Bestiário revela estes dados aos poucos, conforme você abate a criatura. Aqui eles estão todos disponíveis: abra só o que quiser ver.</p>
+{sp_stats}{sp_elem}{sp_loot}</section>
+<section class="frame"><h2>Bestiário</h2>{best}</section>"""
             weak = " ".join(e for e, v in m.get("resistances", {}).items() if float(v) < 0)
             self.add(f"criaturas/{mid}.html", m["name"], body, "criaturas/index.html", "Criatura",
                      " ".join([CLASS_PT.get(cls, ""), " ".join(d.maps[x]["name"] for x in maps)]),
@@ -1032,6 +1145,12 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 path = d.route(d.character.get("home_map", "town"), dest)
                 if path:
                     route = "<p>Caminho a partir da cidade: " + " → ".join(self.a_map(p) for p in path) + ".</p>"
+            mech_html = ("<ul>" + "".join(mech) + "</ul>" + "".join(
+                f'<p class="small muted">Área de {esc(a.get("name", ""))}:</p>' + self.square_area(int(a.get("radius", 1)), a.get("element", "physical")) for a in abil))
+            weak_txt = " ".join(f'{self.el(e)} recebe {fpct(1 - float(res[e]))}' for e in weak) or "nenhuma"
+            strong_txt = " ".join(f'{self.el(e)} {"imune" if float(res[e]) >= 1 else "recebe " + fpct(1 - float(res[e]))}' for e in strong) or "nenhuma"
+            fight_html = (f"<ul><li>Fraquezas: {weak_txt}.</li><li>Resistências: {strong_txt}.</li>{''.join(spells_vs)}</ul>{route}"
+                          '<p class="small muted">Dicas geradas a partir dos dados da criatura (elementos e habilidades), não de uma estratégia oficial.</p>')
             body = f"""<h1>{esc(m['name'])} <span class="tag boss">Chefe</span></h1>
 <div class="cols side"><div class="showcase"><figure><img class="px" src="{R}img/criaturas/{mid}_idle.gif" alt=""><figcaption>parado</figcaption></figure>
 <figure><img class="px" src="{R}img/criaturas/{mid}_walk.gif" alt=""><figcaption>andando</figcaption></figure></div>
@@ -1039,14 +1158,10 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
     ("Covil", ", ".join(self.a_map(x) for x in lair) or "—"),
     ("Missões", ", ".join(self.a_quest(q) for q in quests) or "—"),
     ("Ficha completa", f'<a href="{R}criaturas/{mid}.html">bestiário de {esc(m["name"])}</a>')])}</section></div>
-{self.ingame(m.get('description', ''), 'Texto do bestiário (no jogo)') if m.get('description') else ''}
-<section class="frame"><h2>Mecânicas</h2><ul>{''.join(mech)}</ul>
-{''.join(f'<p class="small muted">Área de {esc(a.get("name", ""))}:</p>' + self.square_area(int(a.get("radius", 1)), a.get("element", "physical")) for a in abil)}</section>
-<section class="frame"><h2>Como enfrentar</h2>
-<ul><li>Fraquezas: {' '.join(f'{self.el(e)} recebe {fpct(1 - float(res[e]))}' for e in weak) or 'nenhuma'}.</li>
-<li>Resistências: {' '.join(f'{self.el(e)} {"imune" if float(res[e]) >= 1 else "recebe " + fpct(1 - float(res[e]))}' for e in strong) or 'nenhuma'}.</li>
-{''.join(spells_vs)}</ul>{route}
-<p class="small muted">Dicas geradas a partir dos dados da criatura (elementos e habilidades), não de uma estratégia oficial.</p></section>
+{self.described('monsters', mid, m.get('description', ''), 'Texto do bestiário')}
+<section class="frame spoilers"><h2>Spoiler — Mecânicas e estratégia</h2>
+{self.spoiler("as mecânicas", mech_html, "ataques e habilidades do chefe")}
+{self.spoiler("como enfrentar", fight_html, "fraquezas, magias e caminho")}</section>
 <section class="frame"><h2>Espólio</h2>{self.loot_table_html(mid)}</section>
 <section class="frame"><h2>Onde fica e como entrar</h2>{self.spawn_html(mid)}</section>
 <section class="frame"><h2>Regras da sala</h2>{self.boss_rules_html()}</section>
@@ -1431,7 +1546,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 if f"img/vocacoes/{vid}_{pose}.gif" in self.images:
                     show.append(f'<figure><img class="px" src="{R}img/vocacoes/{vid}_{pose}.gif" alt=""><figcaption>{cap}</figcaption></figure>')
             body = f"""<h1>{esc(v['name'])}</h1>
-<div class="cols side"><div><div class="showcase">{''.join(show)}</div>{self.ingame(v.get('description', ''), 'Descrição no jogo')}</div>
+<div class="cols side"><div><div class="showcase">{''.join(show)}</div>{self.described('vocations', vid, v.get('description', ''), 'Descrição')}</div>
 <section class="frame"><h2>Pontos fortes</h2><ul>{''.join(f'<li>{esc(x)}</li>' for x in strengths)}</ul>
 {self.kv([("Armas", ", ".join(esc(WEAPON_CAT_PT.get(c, c)) for c in v.get("weapon_categories", []))),
           ("Escudo", "sim" if v.get("can_use_shield") else "não"),
@@ -1644,6 +1759,9 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             else:
                 chap = '<span class="muted">Ainda não ligada a um capítulo da história.</span>'
             giver = q.get("giver", "")
+            sol_html = self.spoiler("a solução", "<ul>" + ("".join(sol) or "<li>Sem dicas extras: os objetivos já dizem tudo.</li>") + "</ul>"
+                                    '<p class="small muted">Gerada a partir dos dados do jogo (onde as criaturas aparecem, quem deixa cair o item e os portais entre mapas).</p>',
+                                    "onde achar cada objetivo")
             body = f"""<h1>{esc(q['name'])}</h1>
 <div class="cols"><section class="frame"><h2>Missão</h2>{self.ingame(q.get('description', ''), 'Descrição no jogo')}
 {self.kv([("Quem dá", self.a_npc(giver) if giver in d.npcs else esc(giver)),
@@ -1652,8 +1770,7 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
           ("Repetível", "sim" if q.get("repeatable") else "não"),
           ("Capítulo da história", chap)])}</section>
 <section class="frame"><h2>Objetivos</h2><ul>{''.join(objs)}</ul><h2>Recompensas</h2><ul>{''.join(rew) or '<li class="muted">nenhuma</li>'}</ul></section></div>
-<details class="spoiler"><summary>Solução (spoiler) — clique para mostrar</summary><ul>{''.join(sol) or '<li>Sem dicas extras: os objetivos já dizem tudo.</li>'}</ul>
-<p class="small muted">Gerada a partir dos dados do jogo (onde as criaturas aparecem, quem deixa cair o item e os portais entre mapas).</p></details>"""
+{sol_html}"""
             self.add(f"missoes/{qid}.html", q["name"], body, "missoes/index.html", "Missão", d.npcs.get(giver, {}).get("name", ""))
             rows.append(f'<td>{self.a_quest(qid)}</td><td>{self.a_npc(giver) if giver in d.npcs else esc(giver)}</td>'
                         f'<td class="num">{q.get("level_req", 0)}</td><td class="num">{fnum(rw.get("xp", 0))}</td><td class="num">{fnum(rw.get("gold", 0))}</td>'
@@ -2062,6 +2179,9 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 
     # ================================================================ changelog
     def changelog_entries(self) -> list:
+        """Player-facing changes: each docs/DECISIONS.md entry with a summary in changelog_pt.json.
+        Internal entries (null) and entries without a summary are never public. A decision not
+        committed yet ships with this build, so it takes the build date (never "sem data")."""
         path = os.path.join(self.root, "docs", "DECISIONS.md")
         try:
             with open(path, encoding="utf-8") as f:
@@ -2070,19 +2190,33 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             return []
         with open(os.path.join(HERE, "changelog_pt.json"), encoding="utf-8") as f:
             curated = json.load(f)
+        today = datetime.date.today().isoformat()
         out = []
         for m in re.finditer(r"^## (D-\d+)\s*[—-]?\s*(.*)$", text, re.M):
-            did, title = m.group(1), m.group(2).strip()
-            if did in curated:
-                c = curated[did]
-                if c is None:
-                    out.append({"id": did, "hidden": True, "title": title, "date": self.git["decision_dates"].get(did, "")})
-                    continue
-                out.append({"id": did, "title": c["title"], "text": c["text"], "date": self.git["decision_dates"].get(did, "")})
-            else:
-                self.warn(f"{did} sem resumo em tools/wiki/changelog_pt.json")
-                out.append({"id": did, "title": title, "text": "", "date": self.git["decision_dates"].get(did, "")})
+            did = m.group(1)
+            c = curated.get(did, "missing")
+            if c == "missing":
+                self.warn(f"{did} sem resumo em tools/wiki/changelog_pt.json (não publicado)")
+                continue
+            if not c or not c.get("text"):
+                continue                                   # internal change: never public
+            tag = c.get("tag") if c.get("tag") in CHANGE_TAGS else "melhoria"
+            out.append({"id": did, "title": c["title"], "text": c["text"], "tag": tag,
+                        "icon": c.get("icon") or CHANGE_TAGS[tag][1],
+                        "date": self.git["decision_dates"].get(did) or today})
         return out
+
+    @staticmethod
+    def date_pt(iso: str) -> tuple:
+        y, mo, dd = iso.split("-")
+        return dd, f"{MONTHS_PT[int(mo) - 1]} {y}"
+
+    def change_item(self, e) -> str:
+        label = CHANGE_TAGS[e["tag"]][0]
+        txt = f'<a href="{e["href"]}">{esc(e["text"])}</a>' if e.get("href") else esc(e["text"])
+        return (f'<li class="cl-item"><div class="cl-top"><span class="cl-ico" aria-hidden="true">{e["icon"]}</span>'
+                f'<strong class="cl-name">{esc(e["title"])}</strong><span class="badge b-{e["tag"]}">{esc(label)}</span></div>'
+                f'<p>{txt}</p></li>')
 
     def page_changelog(self):
         entries = self.changelog_entries()
@@ -2090,37 +2224,32 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
             dt = self.git.get("lore_dates", {}).get(fn)
             if dt:
                 slug = slugify(os.path.splitext(fn)[0])
-                entries.append({"id": "lore-" + slug, "date": dt, "title": "Novo capítulo da História",
+                entries.append({"id": "lore-" + slug, "date": dt, "title": "Novo capítulo da História", "tag": "conteudo", "icon": "📖",
                                 "text": self.chapter_title(fn), "href": f"{R}historia/{slug}.html"})
         by_date = OrderedDict()
-        for e in entries:
-            by_date.setdefault(e["date"] or "sem data", []).append(e)
-        commits_by = OrderedDict()
-        for h, date, subj in self.git["commits"]:
-            commits_by.setdefault(date, []).append((h, subj))
-        dates = sorted(set(by_date) | set(commits_by), reverse=True, key=lambda x: (x != "sem data", x))
+        for e in sorted(entries, key=lambda e: (e["date"], e["id"]), reverse=True):
+            by_date.setdefault(e["date"], []).append(e)
+        order = list(CHANGE_TAGS)
         blocks = []
-        for dt in dates:
-            es = by_date.get(dt, [])
-            vis = [e for e in es if not e.get("hidden")]
-            hidden = [e for e in es if e.get("hidden")]
-            li = "".join(f'<li><strong>{esc(e["title"])}</strong>' + (f' — <a href="{e["href"]}">{esc(e["text"])}</a>' if e.get("href") else (" — " + esc(e["text"]) if e.get("text") else "")) + "</li>" for e in vis)
-            if hidden:
-                li += f'<li class="muted">{len(hidden)} melhoria(s) interna(s) no servidor e nas ferramentas.</li>'
-            # The public wiki never lists commit messages: they are developer notes and may
-            # describe internal tools (staff and security). Days with only commits say
-            # "Ajustes e correções".
-            det = ""
-            if not li and not commits_by.get(dt):
-                continue
-            label = dt if dt == "sem data" else "/".join(reversed(dt.split("-")))
-            blocks.append(f'<section class="frame"><h2>{esc(label)}</h2>{"<ul>" + li + "</ul>" if li else "<p class=muted>Ajustes e correções.</p>"}{det}</section>')
+        for dt, es in by_date.items():
+            es.sort(key=lambda e: (order.index(e["tag"]), e["id"]))
+            heads = [re.sub(r"\s*\(.*?\)", "", e["title"]) for e in es[:2]]
+            headline = " & ".join(heads) + (f" e mais {len(es) - 2}" if len(es) > 2 else "")
+            dd, my = self.date_pt(dt)
+            blocks.append(f'<section class="cl-day frame" id="d-{dt}"><header class="cl-head"><time class="cl-date" datetime="{dt}">'
+                          f'<span class="cl-dd">{dd}</span><span class="cl-my">{my}</span></time><h2 class="cl-title">{esc(headline)}</h2></header>'
+                          f'<ul class="cl-list">{"".join(self.change_item(e) for e in es)}</ul></section>')
+        # only real releases (v1, v1.2...) are public; development tags are not
+        rel = [t for t in self.git["tags"] if re.match(r"^v\d", t[0])]
         tags = ""
-        if self.git["tags"]:
-            tags = '<section class="frame"><h2>Versões</h2><ul>' + "".join(f'<li><strong>{esc(t)}</strong> ({esc(dt)}) {esc(s)}</li>' for t, dt, s in self.git["tags"]) + "</ul></section>"
-        body = f'<h1>Atualizações</h1><p class="lead">O que mudou no jogo, do mais novo para o mais antigo.</p>{tags}{"".join(blocks)}'
-        self.add("atualizacoes.html", "Atualizações", body, "atualizacoes.html", "Página", "changelog novidades")
-        self.latest = [e for e in sorted(entries, key=lambda e: (e["date"], e["id"]), reverse=True) if not e.get("hidden")][:6]
+        if rel:
+            tags = '<section class="frame"><h2>Versões</h2><ul>' + "".join(f'<li><strong>{esc(t)}</strong> ({esc(dt)}) {esc(s)}</li>' for t, dt, s in rel) + "</ul></section>"
+        legend = "".join(f'<span class="badge b-{k}">{esc(v[0])}</span>' for k, v in CHANGE_TAGS.items())
+        body = (f'<h1>Atualizações</h1><p class="lead">O que mudou no jogo, do mais novo para o mais antigo.</p>'
+                f'<p class="cl-legend small muted">Categorias: {legend}</p>{tags}{"".join(blocks)}')
+        self.add("atualizacoes.html", "Atualizações", body, "atualizacoes.html", "Página", "changelog novidades",
+                 "As atualizações de Strings: novidades, conteúdo, melhorias e balanceamento, do mais novo para o mais antigo.")
+        self.latest = [e for es in by_date.values() for e in es][:6]
 
     # ================================================================ screenshots
     # The public gallery shows the game as players see it: no development proofs (tile
@@ -2155,28 +2284,75 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
                 n += 1
             if figs:
                 blocks.append(f'<details{" open" if i == 0 else ""}><summary>{esc(title)} ({len(figs)})</summary><div class="gallery">{"".join(figs)}</div></details>')
-        body = (f'<h1>Screenshots</h1><p class="lead">{n} capturas reais do jogo. '
+        body = (f'<h1>Galeria</h1><p class="lead">{n} capturas reais do jogo. '
                 f'Clique numa imagem para vê-la em tamanho real.</p>{"".join(blocks)}')
-        self.add("screenshots.html", "Screenshots", body, "screenshots.html", "Página", "imagens galeria")
+        self.add("screenshots.html", "Galeria", body, "screenshots.html", "Página", "imagens galeria screenshots",
+                 "Galeria de Strings: capturas reais do jogo no PC e magias em ação.")
 
     # ================================================================ home
+    def play_link(self) -> tuple:
+        """(href, attributes) of the "Jogar agora" button: the official link from site.json, or
+        the Jogar page while there is none."""
+        url = self.cfg.get("play_url")
+        if url:
+            return esc(url), ' target="_blank" rel="noopener"'
+        return f"{R}jogar.html", ""
+
+    def page_play(self):
+        url = self.cfg.get("play_url")
+        if url:
+            box = (f'<p class="lead">Baixe ou abra o Strings pelo link oficial:</p>'
+                   f'<p class="cta"><a class="btn btn-play" href="{esc(url)}" target="_blank" rel="noopener">{esc(self.cfg.get("play_label") or "Jogar agora")}</a></p>')
+        else:
+            box = ('<p class="lead">O link oficial para jogar o Strings ainda não foi publicado. Assim que estiver disponível, ele aparece nesta página '
+                   'e no botão <strong>Jogar agora</strong> da página inicial.</p>')
+        body = (f'<h1>Jogar Strings</h1><section class="frame play-box">{box}</section>'
+                f'<section class="frame"><h2>Enquanto isso</h2><ul>'
+                f'<li><a href="{R}index.html#comecar">Como começar</a>: os primeiros passos de um personagem novo.</li>'
+                f'<li><a href="{R}vocacoes/index.html">Vocações</a>: escolha entre {", ".join(esc(v["name"]) for v in self.d.vocations.values())}.</li>'
+                f'<li><a href="{R}historia/index.html">História</a>: o universo das Cordas.</li>'
+                f'<li><a href="{R}atualizacoes.html">Atualizações</a>: o que mudou no jogo.</li></ul></section>')
+        self.add("jogar.html", "Jogar", body, "jogar.html", "Página", "jogar baixar download play",
+                 "Como jogar Strings, MMORPG 2D em pixel art para PC e celular.")
+
     def page_home(self):
         d = self.d
         first = [q for q in d.quests.values() if not q.get("level_req")]
         starters = sorted(d.monsters.values(), key=lambda m: m["xp"])[:3]
-        latest = "".join(f'<li><strong>{esc(e["title"])}</strong> — ' + (f'<a href="{e["href"]}">{esc(e["text"])}</a>' if e.get("href") else esc(e.get("text", ""))) + "</li>" for e in getattr(self, "latest", []))
+        latest = "".join(self.change_item(e) for e in getattr(self, "latest", []))
         counts = [("criaturas/index.html", "Criaturas", len(d.monsters)), ("chefes/index.html", "Chefes", sum(1 for m in d.monsters.values() if m.get("is_boss"))),
                   ("itens/index.html", "Itens", len(d.items)), ("magias/index.html", "Magias e runas", len(d.spells)),
                   ("mapas/index.html", "Mapas", len(d.maps)), ("npcs/index.html", "NPCs", len(d.npcs)), ("missoes/index.html", "Missões", len(d.quests))]
         count_cards = "".join(f'<a class="card" href="{R}{p}"><span><span class="t">{n}</span><br><span class="d">{esc(t)}</span></span></a>' for p, t, n in counts)
-        hero_img = f'<img class="shot px" src="{R}img/ui/login_bg.png" alt="Cena do jogo">' if "img/ui/login_bg.png" in self.images else ""
+        hero_img = f'<img class="shot px" src="{R}img/ui/login_bg.png" width="960" height="540" alt="Hollowmere, a cidade inicial de Strings">' if "img/ui/login_bg.png" in self.images else ""
+        bg = f' style="background-image:url({R}img/historia/tecelao.webp)"' if "img/historia/tecelao.webp" in self.images else ""
         home = d.character.get("home_map", "town")
         hunts = [mid for mid in d.maps if any(t == mid for _, t, _ in d.links.get(home, [])) and d.map_monsters.get(mid)]
-        body = f"""<div class="hero"><div><h1>Strings</h1>
+        play_href, play_attr = self.play_link()
+
+        def pic(rel, alt=""):
+            return f'<img class="px" src="{R}{rel}" width="48" height="48" alt="{esc(alt)}">' if rel in self.images else ""
+
+        boss = next((mid for mid, m in d.monsters.items() if m.get("is_boss")), "")
+        feats = [("Explore", "Cidades, cavernas, florestas, desertos, pântanos e masmorras.", "mapas/index.html", pic("img/criaturas/wolf.png")),
+                 ("Evolua", "Suas habilidades evoluem conforme você realmente as utiliza.", "mecanicas/index.html",
+                  pic(f"img/vocacoes/{next(iter(d.vocations), '')}.png")),
+                 ("Jogue junto", "Parties, guildas, chefes, mercado e progressão compartilhada.", "sistemas/index.html", pic(f"img/criaturas/{boss}.png"))]
+        feat_html = "".join(f'<a class="feat" href="{R}{href}"><span class="feat-ic">{img}</span><span><span class="feat-t">{esc(t)}</span>'
+                            f'<span class="feat-d">{esc(dsc)}</span></span></a>' for t, dsc, href, img in feats)
+        body = f"""<section class="hero2"{bg}><div class="hero2-in">
+<p class="hero-kicker">MMORPG 2D · pixel art · PC e celular</p>
+<h1 class="hero-title">Strings</h1>
+<p class="hero-tag">“Um MMORPG 2D onde cada mundo é apenas um fio de uma realidade maior.”</p>
+<p class="hero-desc">Explore um mundo persistente, evolua suas habilidades através do uso, enfrente criaturas, descubra segredos e construa sua história em um universo conectado pelas Cordas.</p>
+<p class="cta"><a class="btn btn-play" href="{play_href}"{play_attr}>{esc(self.cfg.get("play_label") or "Jogar agora")}</a>
+<a class="btn btn-ghost" href="#conhecer">Conhecer o mundo</a></p></div></section>
+<div class="feats">{feat_html}</div>
+<div class="hero" id="conhecer"><div><h2>O mundo de Strings</h2>
 <p class="lead">Um MMORPG 2D em pixel art, visto de cima, para celular (Android) e PC. Você caça criaturas em tempo real, evolui habilidades pelo uso, forma grupos com experiência compartilhada e explora um mundo costurado a partir de fragmentos de outras realidades.</p>
 <p>O servidor decide tudo o que acontece no mundo (o jogo só envia suas intenções), então todos veem a mesma coisa e ninguém trapaceia na velocidade ou no dano.</p>
 <p><a href="{R}historia/index.html">Leia a história do universo →</a></p></div><div>{hero_img}</div></div>
-<section class="frame"><h2>Como começar</h2><ol>
+<section class="frame" id="comecar"><h2>Como começar</h2><ol>
 <li>Crie uma conta e um personagem e escolha uma <a href="{R}vocacoes/index.html">vocação</a>.</li>
 <li>Você começa em {self.a_map(d.character.get('start_map', 'town'))} com {fnum(d.character.get('start_gold', 0))} de ouro e o equipamento da sua vocação.</li>
 <li>Converse com os <a href="{R}npcs/index.html">NPCs</a> da cidade: {', '.join(self.a_npc(n, False) for n in d.npcs)}. Quem tem missão mostra um <strong>!</strong> sobre o nome.</li>
@@ -2185,9 +2361,10 @@ Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo
 <li>Compre poções com {self.a_npc('merchant', False) if 'merchant' in d.npcs else 'o mercador'} e venda o espólio das caçadas. Veja também as <a href="{R}mecanicas/index.html">mecânicas</a>.</li></ol>
 <p class="small muted">Controles: joystick ou WASD/setas para andar (Q, E, Z, C na diagonal), ATK ou Espaço para atacar, 1–6 para magias, F1/F2 para poções, F para saquear.</p></section>
 <section class="frame"><h2>Vocações</h2><div class="grid wide">{''.join(getattr(self, 'voc_cards', []))}</div></section>
-<div class="cols"><section class="frame"><h2>Últimas atualizações</h2><ul>{latest}</ul><p><a href="{R}atualizacoes.html">Todas as atualizações →</a></p></section>
+<div class="cols"><section class="frame"><h2>Últimas atualizações</h2><ul class="cl-list">{latest}</ul><p><a href="{R}atualizacoes.html">Todas as atualizações →</a></p></section>
 <section class="frame"><h2>Nesta wiki</h2><div class="grid">{count_cards}</div></section></div>"""
-        self.add("index.html", "Início", body, "index.html", "Página", "inicio home", "Wiki oficial de Strings, gerada a partir dos dados do jogo.")
+        self.add("index.html", "Início", body, "index.html", "Página", "inicio home",
+                 "Strings é um MMORPG 2D em pixel art para PC e celular. Wiki oficial com vocações, criaturas, itens, mapas, missões e atualizações.")
 
 
 def main(argv=None) -> int:
