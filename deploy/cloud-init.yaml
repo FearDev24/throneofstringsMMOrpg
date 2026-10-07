@@ -59,10 +59,17 @@ write_files:
       chown -R strings:strings "$DIR"
 
       echo "== 3/6 Website (Caddy, HTTPS)"
-      read -rp "Domain [stringsmmo.duckdns.org]: " DOMAIN
-      DOMAIN="${DOMAIN:-stringsmmo.duckdns.org}"
-      sed "s/{\$DOMAIN}/$DOMAIN/" "$DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile
-      caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+      while true; do
+        read -rp "Domain [stringsmmo.duckdns.org] (just press Enter for the default): " DOMAIN
+        DOMAIN="${DOMAIN:-stringsmmo.duckdns.org}"
+        DOMAIN="${DOMAIN,,}"
+        [[ "$DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] && break
+        echo "That is not a domain name (example: stringsmmo.duckdns.org). Try again."
+      done
+      # Build the new Caddyfile aside and only replace the live one once it validates.
+      sed "s|{\$DOMAIN}|$DOMAIN|" "$DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile.new
+      caddy validate --config /etc/caddy/Caddyfile.new --adapter caddyfile >/dev/null
+      mv /etc/caddy/Caddyfile.new /etc/caddy/Caddyfile
 
       echo "== 4/6 E-mail key (Brevo)"
       if [ -s /etc/strings/mail.env ]; then
