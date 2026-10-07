@@ -8,6 +8,13 @@ const TILE_SIZE := 16
 const VIRTUAL_W := 640
 const VIRTUAL_H := 360
 const DEFAULT_PORT := 7878
+## The public server and its website (docs/WEBSITE.md). Exported builds (APK, Windows) offer
+## this server on the login screen; running from the editor offers this machine instead.
+const PUBLIC_HOST := "stringsmmo.duckdns.org"
+const SITE_URL := "https://stringsmmo.duckdns.org"
+
+static func default_host() -> String:
+	return PUBLIC_HOST if OS.has_feature("template") else "127.0.0.1"
 
 ## 4 straight directions + 4 diagonals (diagonal steps are slower, see CombatConfig).
 enum Dir { NONE = 0, UP = 1, RIGHT = 2, DOWN = 3, LEFT = 4, UP_RIGHT = 5, DOWN_RIGHT = 6, DOWN_LEFT = 7, UP_LEFT = 8 }

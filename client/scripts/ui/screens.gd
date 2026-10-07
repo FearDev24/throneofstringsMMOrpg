@@ -26,7 +26,7 @@ class LoginScreen extends PanelContainer:
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(sub)
 		var cfg: Dictionary = gc.default_login()
-		host = _field(v, "Server", str(cfg.get("host", "127.0.0.1")))
+		host = _field(v, "Server", str(cfg.get("host", Fe4rConst.default_host())))
 		port = _field(v, "Port", str(cfg.get("port", Fe4rConst.DEFAULT_PORT)))
 		account = _field(v, "Account", str(cfg.get("account", "")))
 		password = _field(v, "Password", "")

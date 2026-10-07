@@ -530,7 +530,7 @@ func auto_screenshot(tag: String) -> void:
 ## Login screen defaults: command line > saved prefs > built-in defaults.
 func default_login() -> Dictionary:
 	var d := load_prefs()
-	if str(d.get("host", "")) == "": d["host"] = "127.0.0.1"
+	if str(d.get("host", "")) == "": d["host"] = Fe4rConst.default_host()
 	if int(d.get("port", 0)) <= 0: d["port"] = Fe4rConst.DEFAULT_PORT
 	if cli_host != "": d["host"] = cli_host
 	if cli_port != 0: d["port"] = cli_port
@@ -627,6 +627,9 @@ func _on_error(code: String, text: String) -> void:
 		_hello_v -= 1
 		send({"t": Proto.C_HELLO, "v": _hello_v})
 		return
+	if code == "register_on_site":
+		# Public servers take new accounts only on the website (e-mail confirmation).
+		OS.shell_open(Fe4rConst.SITE_URL + "/#conta")
 	if code == "account_taken" and _pending == "register":
 		_pending = "login"
 		send({"t": Proto.C_LOGIN, "account": creds["account"], "password": creds["password"]})
