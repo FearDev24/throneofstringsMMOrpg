@@ -336,3 +336,62 @@ func test_mail_providers_build_their_requests() -> void:
 	assert_eq(JSON.parse_string(r.body).from, "Strings <no-reply@exemplo.com>")
 	cfg.mail_provider = "brevo"
 	assert_false(Mailer.new(cfg, tw.gs.log).is_real(), "without an API key it falls back to the log")
+
+# ---- servers that require a confirmed e-mail (require_email_confirmation) ----------------
+
+func _game_login(sid: int, acc: String, pw: String) -> Dictionary:
+	tw.gs.on_connect(sid, "test")
+	tw.gs.handle_message(sid, {"t": Proto.C_HELLO, "v": Proto.VERSION})
+	tw.gs.handle_message(sid, {"t": Proto.C_LOGIN, "account": acc, "password": pw})
+	return tw.sent[sid][-1]
+
+func test_unconfirmed_accounts_cannot_play_or_sign_in() -> void:
+	tw.gs.cfg.require_email_confirmation = true
+	_register("new_player", "secret123", "1.2.3.4", "new@example.com")
+	var first := _mail_secret("confirmar")
+	var n := web.mailer.sent.size()
+	# website: right password, but locked; the link is resent once the 2-minute gap is over
+	var r := _login("new_player", "secret123")
+	assert_eq(r.status, 403)
+	assert_eq(r.body.code, "email_unconfirmed")
+	assert_eq(r.body.email, "n***w@example.com", "masked")
+	assert_false(r.body.resent, "the sign-up e-mail just went out")
+	assert_false(r.body.has("token"), "no session")
+	assert_eq(_login("new_player", "wrong99").body.code, "bad_login", "a wrong password says nothing about the account")
+	tw.gs.unix_offset += WebApi.MAIL_GAP_S
+	assert_true(_login("new_player", "secret123").body.resent)
+	assert_eq(web.mailer.sent.size(), n + 1, "link sent again")
+	# game: locked too
+	var g := _game_login(80, "new_player", "secret123")
+	assert_eq(g["t"], Proto.S_ERROR)
+	assert_eq(g["code"], "email_unconfirmed")
+	assert_eq(tw.gs.sessions[80].account, "", "not logged in")
+	# confirming (with the newest link) opens both
+	assert_eq(_post("/api/email/confirm", {"account": "new_player", "token": first}).body.code, "bad_token", "replaced by the resent link")
+	assert_eq(_post("/api/email/confirm", {"account": "new_player", "token": _mail_secret("confirmar")}).status, 200)
+	assert_eq(_login("new_player", "secret123").status, 200)
+	assert_eq(_game_login(81, "new_player", "secret123")["t"], Proto.S_LOGIN_OK)
+
+func test_in_game_sign_up_is_closed_when_confirmation_is_required() -> void:
+	tw.gs.cfg.require_email_confirmation = true
+	tw.gs.cfg.site_url = "https://jogue.exemplo.com"
+	var sid := 90
+	tw.gs.on_connect(sid, "test")
+	tw.gs.handle_message(sid, {"t": Proto.C_HELLO, "v": Proto.VERSION})
+	tw.gs.handle_message(sid, {"t": Proto.C_REGISTER, "account": "ingame_acc", "password": "secret123"})
+	var e: Dictionary = tw.sent[sid][-1]
+	assert_eq(e["code"], "register_on_site")
+	assert_true(str(e["text"]).contains("https://jogue.exemplo.com"))
+	assert_false(tw.gs.persistence.account_exists("ingame_acc"))
+
+func test_accounts_without_email_may_sign_in_to_add_one() -> void:
+	tw.gs.auth.create_account("old_acc", "secret123", "game")      # made in game, before the rule
+	tw.gs.cfg.require_email_confirmation = true
+	var lr := _login("old_acc", "secret123")
+	assert_eq(lr.status, 200, "website: allowed, to add an e-mail")
+	assert_eq(_game_login(95, "old_acc", "secret123")["code"], "email_unconfirmed", "game: not until confirmed")
+
+func test_mask_email() -> void:
+	assert_eq(WebApi.mask_email("maria@gmail.com"), "m***a@gmail.com")
+	assert_eq(WebApi.mask_email("ab@x.com"), "a***@x.com")
+	assert_eq(WebApi.mask_email("bad"), "***")

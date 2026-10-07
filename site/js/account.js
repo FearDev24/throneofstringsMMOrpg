@@ -124,7 +124,13 @@
     msg("#login-msg", "Entrando…", true);
     S.call("POST", "/login", { account: account, password: login.password.value }).then(function (r) {
       b.disabled = false;
-      if (!r.ok) return msg("#login-msg", S.errorText(r), false);
+      if (!r.ok) {
+        if (r.code === "email_unconfirmed") {
+          return msg("#login-msg", "Sua conta ainda não foi liberada: confirme o e-mail pelo link que enviamos para " + r.email +
+            (r.resent ? ". Acabamos de enviar um link novo" : "") + ". Veja também o spam.", false);
+        }
+        return msg("#login-msg", S.errorText(r), false);
+      }
       S.signedIn(r.account, r.token);
       login.reset();
       msg("#login-msg", "", true);
@@ -175,7 +181,7 @@
   var q = new URLSearchParams(location.search);
   if (q.get("confirmar")) {
     S.call("POST", "/email/confirm", { account: q.get("conta") || "", token: q.get("confirmar") }).then(function (r) {
-      notice(r.ok ? "E-mail " + r.email + " confirmado! Agora você pode recuperar a senha se esquecer." : S.errorText(r), r.ok);
+      notice(r.ok ? "E-mail " + r.email + " confirmado! Sua conta está liberada: entre aqui no site ou direto no jogo." : S.errorText(r), r.ok);
       load();
     });
     history.replaceState(null, "", location.pathname);   // the secret should not stay in the address bar

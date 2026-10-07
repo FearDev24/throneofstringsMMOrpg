@@ -225,6 +225,17 @@ func _login(body: String, ip: String) -> Dictionary:
 		gs.log.warn("auth", "failed website login account=%s ip=%s" % [acc, ip])
 		return _res(401, "bad_login", "Invalid account or password.")
 	gs.security.login_ok("acc:" + acc)
+	# An account with an unconfirmed e-mail stays locked until the link is opened; the right
+	# password resends the link (spaced like every account e-mail). An account with no e-mail at
+	# all (made in game before) may sign in, to add one.
+	if gs.cfg.require_email_confirmation and str(doc.get("email", "")) != "" and not gs.auth.email_confirmed(doc):
+		var resent := false
+		if _mail_wait("confirm:" + acc) == 0:
+			resent = _send_confirmation(acc, doc)
+		var r := _res(403, "email_unconfirmed", "Confirm your e-mail first: open the link we sent you.")
+		r.body["email"] = mask_email(str(doc.email))
+		r.body["resent"] = resent
+		return r
 	if gs.security.is_gm_account(acc):
 		gs.security.audit(acc, ip, "website login (read-only dashboard)")
 	var now := gs.unix_time()
@@ -417,6 +428,15 @@ func _link(page: String, query: Dictionary) -> String:
 		parts.append("%s=%s" % [k, str(query[k]).uri_encode()])
 	return "%s/%s?%s" % [gs.cfg.site_url.rstrip("/"), page, "&".join(parts)]
 
+## "maria@gmail.com" -> "m***a@gmail.com": enough for the owner to recognise it.
+static func mask_email(email: String) -> String:
+	var at := email.find("@")
+	if at < 1:
+		return "***"
+	var user := email.substr(0, at)
+	var shown := user.left(1) + "***" + (user.right(1) if user.length() > 2 else "")
+	return shown + email.substr(at)
+
 static func _new_secret() -> String:
 	return Crypto.new().generate_random_bytes(32).hex_encode()
 
@@ -464,7 +484,7 @@ static func _res(status: int, code: String, text: String) -> Dictionary:
 	return {"status": status, "body": {"ok": false, "code": code, "text": text}}
 
 const _REASONS := {200: "OK", 201: "Created", 204: "No Content", 400: "Bad Request",
-	401: "Unauthorized", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large",
+	401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large",
 	429: "Too Many Requests", 500: "Internal Server Error"}
 
 func _reply(c: Conn, status: int, body: Dictionary) -> void:

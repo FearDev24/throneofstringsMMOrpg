@@ -72,13 +72,20 @@
     show("Criando conta…", true);
     S.call("POST", "/register", { account: account, email: email, password: pw, website: form.website.value }).then(function (res) {
       if (!res.ok) { show(S.errorText(res), false); return; }
-      show("Conta “" + res.account + "” criada! Abrindo sua conta…", true);
+      // Servers that require a confirmed e-mail answer the login with email_unconfirmed;
+      // the others (local servers) open the dashboard right away.
       return S.call("POST", "/login", { account: account, password: pw }).then(function (lr) {
         if (lr.ok) {
           S.signedIn(lr.account, lr.token);
           location.href = "conta.html";
+          return;
+        }
+        form.reset();
+        if (lr.code === "email_unconfirmed") {
+          show("Conta \u201c" + res.account + "\u201d criada! Enviamos um link de confirmação para " + email +
+            ". Abra o link para liberar a conta (veja também o spam e a aba Promoções). Depois é só entrar no jogo.", true);
         } else {
-          show("Conta criada! Entre em “Minha conta” para ver seus personagens.", true);
+          show("Conta criada! Entre em \u201cMinha conta\u201d para ver seus personagens.", true);
         }
       });
     }).then(function () { button.disabled = false; });

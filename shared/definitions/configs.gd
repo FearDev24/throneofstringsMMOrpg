@@ -134,6 +134,9 @@ class ServerConfig:
 	var http_cors_origin := ""
 	## Accounts one network address may create through the website per hour.
 	var web_signups_per_hour := 3
+	## Public servers: accounts are made on the website and play only after confirming their
+	## e-mail. In-game sign-up is closed (it has no e-mail). Off for local and test servers.
+	var require_email_confirmation := false
 	## Public address of the website, used in links sent by e-mail ("https://jogue.exemplo.com").
 	var site_url := ""
 	## E-mail (Mailer, docs/WEBSITE.md): "log" only writes messages to the server log (tests,

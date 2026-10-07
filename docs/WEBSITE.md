@@ -93,6 +93,22 @@ seconds), `rate_limited` and `bad_request`.
 - **HTTPS:** the API speaks plain HTTP. Keep it on `127.0.0.1` and let Caddy add HTTPS.
   Passwords must never cross the internet without TLS.
 
+## Accounts need a confirmed e-mail
+
+With `"require_email_confirmation": true` in `server_config.json` (the public server), an account
+is only usable after its e-mail is confirmed:
+
+- **Sign-up is on the website only.** The game answers sign-up with `register_on_site` and the
+  site's address, because an account made in game would have no e-mail.
+- **Game login** is refused with `email_unconfirmed` until the e-mail is confirmed.
+- **Website login** of an unconfirmed account answers `403 email_unconfirmed`, with the masked
+  address. With the right password it also sends the link again (once every 2 minutes), and
+  gives no session.
+- **Accounts with no e-mail at all** (made in game before the rule) may still sign in on the
+  website to add one. They cannot play until it is confirmed.
+
+The setting is off by default, so local and test servers keep in-game sign-up.
+
 ## E-mail
 
 Account e-mails are sent by `Mailer` (`server/scripts/network/mailer.gd`) through an e-mail

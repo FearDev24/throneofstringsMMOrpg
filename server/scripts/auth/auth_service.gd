@@ -19,6 +19,8 @@ func _err(s: GameServer.Session, code: String, text: String) -> void:
 func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 	if not s.greeted:
 		_err(s, "hello_required", "Handshake required."); return
+	if gs.cfg.require_email_confirmation:
+		_err(s, "register_on_site", "Create your account on the website: %s" % _site()); return
 	var r := create_account(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game")
 	if r.has("code"):
 		_err(s, r.code, r.text); return
@@ -47,6 +49,12 @@ func create_account(account: String, pw: String, via: String, email := "") -> Di
 	gs.log.info("auth", "account registered: %s (%s)" % [acc, via])
 	return {"account": acc}
 
+func email_confirmed(doc: Dictionary) -> bool:
+	return str(doc.get("email", "")) != "" and bool(doc.get("email_verified", false))
+
+func _site() -> String:
+	return gs.cfg.site_url if gs.cfg.site_url != "" else "the website"
+
 func valid_email(email: String) -> bool:
 	return email.length() <= 254 and _email_re.search(email) != null
 
@@ -73,6 +81,10 @@ func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 		_err(s, "bad_login", "Invalid account or password.")
 		if s.login_failures >= gs.cfg.max_login_failures:
 			gs.kick(s.id, "too many failed logins")
+		return
+	if gs.cfg.require_email_confirmation and not email_confirmed(doc):
+		gs.log.info("auth", "login refused, e-mail not confirmed: %s" % acc)
+		_err(s, "email_unconfirmed", "Confirm your e-mail first: open the link we sent you (check spam). For a new link, sign in at %s" % _site())
 		return
 	# Single session per account: drop any other connection using it.
 	for other in gs.sessions.values():

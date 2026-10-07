@@ -20,6 +20,7 @@
   "resume_window_ms": 120000,
   "log_file": "user://logs/server.log",
   "site_url": "https://stringsmmo.duckdns.org",
+  "require_email_confirmation": true,
   "mail_provider": "brevo",
   "mail_from": "stringsmmo@gmail.com",
   "mail_from_name": "StringsMmo"
