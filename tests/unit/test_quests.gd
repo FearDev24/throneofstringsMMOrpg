@@ -56,6 +56,16 @@ func test_every_quest_references_real_reachable_content() -> void:
 	for n in gd.npcs.values():
 		for it in n.sells:
 			obtainable[str(it)] = true
+	# made at the Weaver's Anvil from soul threads (forge.json names its thread knot and loom heart)
+	var stack: Array = [gd.forge_cfg]
+	while not stack.is_empty():
+		var v = stack.pop_back()
+		if v is Dictionary:
+			stack.append_array(v.values())
+		elif v is Array:
+			stack.append_array(v)
+		elif v is String and gd.items.has(v):
+			obtainable[v] = true
 	assert_ge(gd.quests.size(), 19, "15+ new quests on top of the original 4")
 	for q in gd.quests.values():
 		assert_true(where.has(q.giver), "%s: giver %s stands on a map" % [q.id, q.giver])

@@ -1316,6 +1316,9 @@ func show_fx(msg: Dictionary) -> void:
 		"daily":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -14), "DAILY CHEST!", Color(1.0, 0.82, 0.35), 1.2)
+		"outfit":
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -14), "NEW OUTFIT!", Color(0.85, 0.6, 1.0), 1.4)
 		"fury":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -12), "FURIOUS!", Color(1.0, 0.25, 0.2), 1.1)

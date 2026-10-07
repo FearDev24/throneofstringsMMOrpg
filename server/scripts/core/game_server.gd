@@ -72,6 +72,7 @@ var daily: DailyService
 var achievements: AchievementService
 var guilds: GuildService
 var weekly: WeeklyService
+var outfits: OutfitService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -127,6 +128,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	achievements = AchievementService.new(self)
 	guilds = GuildService.new(self)
 	weekly = WeeklyService.new(self)
+	outfits = OutfitService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -259,6 +261,8 @@ func _register_routes() -> void:
 	_route(Proto.C_BOSSTIARY_GET, ST_GAME, func(s, _m): bosses.send(s.player))
 	_route(Proto.C_BANK_CHANGE, ST_GAME, func(s, m): npcs.change(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "coin", 20), Proto.get_bool(m, "up"), Proto.get_int(m, "count")))
 	_route(Proto.C_BANK, ST_GAME, func(s, m): npcs.bank(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "op", 10), Proto.get_int(m, "amount"), Proto.get_str(m, "to", 32)))
+	_route(Proto.C_OUTFIT_GET, ST_GAME, func(s, _m): outfits.send(s.player))
+	_route(Proto.C_OUTFIT_SET, ST_GAME, func(s, m): outfits.set_look(s.player, m))
 	_route(Proto.C_WEEKLY_GET, ST_GAME, func(s, _m): weekly.send(s.player))
 	_route(Proto.C_WEEKLY_DELIVER, ST_GAME, func(s, m): weekly.deliver(s.player, Proto.get_int(m, "npc"), Proto.get_int(m, "idx")))
 	_route(Proto.C_WEEKLY_CLAIM, ST_GAME, func(s, m): weekly.claim(s.player, Proto.get_int(m, "npc")))

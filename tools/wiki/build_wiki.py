@@ -175,7 +175,8 @@ class Data:
         except (OSError, ValueError):
             self.bosses_cfg = {}
         self.boss_of = {b["id"]: b for b in self.bosses_cfg.get("bosses", [])}
-        for attr, fn in (("forge", "forge.json"), ("hunting", "hunting.json"), ("daily", "daily.json"), ("achievements", "achievements.json")):
+        for attr, fn in (("forge", "forge.json"), ("hunting", "hunting.json"), ("daily", "daily.json"), ("achievements", "achievements.json"),
+                         ("outfits", "outfits.json")):
             try:
                 setattr(self, attr, load(fn))
             except (OSError, ValueError):
@@ -773,6 +774,15 @@ class Site:
                           f"img/vocacoes/{vid}_attack.gif")
                 self.anim(fr, [0] + t.get("cast_frames", [6, 7]) + [0], int(t.get("pose_ms", 80)) * 2, 4,
                           f"img/vocacoes/{vid}_cast.gif")
+        for o in d.outfits.get("outfits", []):            # outfits (D-071): plain and with both addons
+            for suffix in ("", "_a3") if o.get("addons") else ("",):
+                sid = o["sprite"] + suffix
+                sheet = art.get("characters", sid)
+                if not sheet:
+                    continue
+                fr = self.sheet_frames(sheet)
+                t = spr.get(sid, spr.get("warrior", default))
+                self.anim(fr, t.get("walk_frames", [1, 2]), int(t.get("frame_ms", 150)), 4, f"img/outfits/{o['id']}{suffix}_walk.gif")
         for f in ("field_fire", "field_energy", "field_venom"):
             sheet = art.get("effects", f)
             if sheet:
@@ -2042,6 +2052,31 @@ class Site:
 <section class="frame"><h2>Loja do rank</h2>{self.table(['<th>Item</th>', '<th>Rank</th>', '<th class="num">Ouro</th>'], srows)}<p class="small muted">As cinco peças formam o conjunto Huntsman's Regalia.</p></section></div>
 <section class="frame"><h2>Vantagens</h2>{self.table(['<th>Rank</th>', '<th>Vantagem</th>', '<th>O que faz</th>', '<th>Situação</th>'], prows)}<p class="small muted">Todas as vantagens estão ativas.</p></section>"""
         self.add("sistemas/cacadores.html", "Cabana dos Caçadores", lodge, "sistemas/index.html", "Sistema", "tarefas task caçador rank título cabana")
+        # ---- outfits (D-071)
+        def quest_line(qid):
+            q = d.quests.get(qid)
+            if not q:
+                return "—"
+            lvl = f' · nível {q["level_req"]}+' if q.get("level_req") else ""
+            return f'{self.a_quest(qid)} com {self.a_npc(q.get("giver", ""), False)}{lvl}'
+        orow = []
+        for o in d.outfits.get("outfits", []):
+            pics = "".join(f'<img class="px" src="{R}img/outfits/{o["id"]}{s}_walk.gif" width="64" height="64" alt="{esc(o["name"])}">'
+                           for s in ("", "_a3") if f'img/outfits/{o["id"]}{s}_walk.gif' in self.images)
+            how = "Todo personagem já tem" if o.get("base") else quest_line(o.get("quest", ""))
+            addons = "<br>".join(f'<strong>{esc(a["name"])}</strong>: {quest_line(a.get("quest", ""))}' for a in o.get("addons", [])) or "—"
+            orow.append(f'<td><span class="inl">{pics}</span></td><td><strong>{esc(o["name"])}</strong></td><td>{how}</td><td>{addons}</td>')
+        cols = ", ".join(esc(c["name"]) for c in d.outfits.get("colors", []))
+        outfits = f"""<h1>Outfits</h1>
+<p class="lead">A aparência do seu personagem, independente da vocação: um guerreiro pode se vestir de Ranger, um mago de Warden. Abra em <strong>Menu → Outfit</strong>.</p>
+<section class="frame"><h2>Como funciona</h2><ul>
+<li>Os quatro outfits básicos (Warrior, Archer, Mage e Cleric) já vêm com todo personagem.</li>
+<li>Os outros são <strong>recompensas de missões</strong>. Cada um tem <strong>dois addons</strong> (peças extras, como um penacho ou uma capa), cada addon com a sua própria missão.</li>
+<li>Escolha a <strong>cor principal</strong> e a <strong>cor secundária</strong> entre {len(d.outfits.get("colors", []))} cores ({cols}) ou deixe as cores originais. Todo mundo vê o seu visual.</li>
+<li>Outfits e addons são só aparência: não mudam atributos nem dão experiência. As missões de outfit não dão XP.</li></ul></section>
+<section class="frame"><h2>Todos os outfits</h2>{self.table(['<th>Visual</th>', '<th>Outfit</th>', '<th>Como conseguir</th>', '<th>Addons</th>'], orow)}</section>"""
+        self.add("sistemas/outfits.html", "Outfits", outfits, "sistemas/index.html", "Sistema", "outfit roupa visual addon cores aparência",
+                 "Outfits de Strings: aparências para qualquer vocação, com dois addons e duas cores, conquistadas em missões.")
         # ---- daily chest, achievements, guilds (D-064 .. D-066)
         dd = d.daily.get("days", [])
         def rw(r):
@@ -2120,6 +2155,7 @@ class Site:
                  ("diario", "Baú diário", "Um baú por dia, com sequência de 7 dias.", f'img/itens/{heart}.png'),
                  ("conquistas", "Conquistas", "Metas com pontos, alcançadas jogando.", 'img/itens/huntmasters_fang.png'),
                  ("guildas", "Guildas", "Guildas com cargos, convites e chat próprio.", 'img/npcs/banker.png'),
+                 ("outfits", "Outfits", "Aparências com addons e cores, conquistadas em missões.", 'img/vocacoes/warrior.png'),
                  ("forja", "Bigorna do Tecelão", "Tiers de itens: fusão, transferência e fios de alma.", f'img/itens/{heart}.png'),
                  ("mercado", "Mercado", "Ofertas de compra e venda entre jogadores, no depósito.", f'img/itens/{knot}.png'),
                  ("cacadores", "Cabana dos Caçadores", "Tarefas de caça, ranks, títulos e loja exclusiva.", f'img/npcs/{hm}.png' if hm else '')]

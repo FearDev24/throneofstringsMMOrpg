@@ -173,6 +173,17 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			p.daily["last_day"] = gs.daily.today() - 1
 			gs.daily.send(p)
 			return "Daily chest ready (streak %d)." % int(p.daily.get("streak", 0))
+		"outfit":
+			var want := a[0] if a.size() > 0 else ""
+			var ids: Array = gs.outfits.order if want == "all" else [want]
+			if want == "" or ids.any(func(x): return not gs.outfits.by_id.has(x)):
+				return "Outfits: all, " + ", ".join(PackedStringArray(gs.outfits.order))
+			for oid in ids:
+				if not bool(gs.outfits.by_id[oid].get("base", false)):
+					p.outfits[oid] = 3                   # the outfit with both addons
+			gs.outfits.send(p)
+			gs.player_sessions.save_player(p)
+			return "Outfit unlocked: %s." % ", ".join(PackedStringArray(ids))
 		"weeklyreset":
 			p.weekly = {}                            # test servers: a fresh weekly board
 			gs.weekly.send(p)

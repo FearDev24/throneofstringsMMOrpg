@@ -1,0 +1,286 @@
+"""Outfits (docs/OUTFITS.md, D-071): character looks earned by quests, worn by any vocation.
+
+Every outfit is drawn once (frame 0, the classic chibi 3/4 view turned right, like the vocation
+sprites) plus its leg rows for the two walk frames. The poses are built the same way for all:
+
+    [0 IDLE][1 WALK_A][2 WALK_B][3 BLINK][4 ATTACK_A][5 ATTACK_B][6 CAST_A][7 CAST_B]
+
+- BLINK: the eyes close (skin over the two eye pixels);
+- ATTACK_A: the held tool is raised one pixel; ATTACK_B: it thrusts forward and down;
+- CAST_A / CAST_B: a glint runs up the tool's tip.
+
+Each outfit has two addons (Tibia-style): small pieces drawn over the outfit. Every
+combination is baked into its own sheet before the outline is added, so an addon gets the same
+clean outline as the rest:
+
+    outfit_<id>.png  outfit_<id>_a1.png  outfit_<id>_a2.png  outfit_<id>_a3.png   (a3 = both)
+
+    PYTHONUTF8=1 python tools/art/outfit_art.py [--preview out.png]
+"""
+import json, sys
+
+SKIN = {"s": "skin_hi", "S": "skin", "T": "skin_lo", "e": "eye"}
+EYES = [(5, 7), (8, 7)]
+
+OUTFITS = {}
+
+# ------------------------------------------------------------------ huntsman (Hunters' Lodge)
+OUTFITS["huntsman"] = {
+    "notes": "Huntsman: a forest-green hood trimmed with tan fur, leather vest with a gold buckle, "
+             "a hunting spear held upright on the right.",
+    "pal": {**SKIN, "h": "green_hi", "g": "green", "G": "green_lo", "F": "brown_lo", "f": "tan_hi",
+            "l": "tan", "L": "brown", "y": "gold", "w": "white", "W": "steel", "b": "wood_hi", "B": "wood", "0": "wood_lo"},
+    "rows": [
+        "................",
+        "....hhh.....w...",
+        "...hhggg....Ww..",
+        "..hhgggGG...b...",
+        "..hgggGGGG..b...",
+        "..ggGGGGGF..b...",
+        "..GffffffF..b...",
+        "..fssesseF..b...",
+        "..fsSsTSsT..b...",
+        "...TlLLlT..sbs..",
+        ".lLlggGgglLsbB..",
+        ".lLgGGyGGlL.b...",
+        ".LlLlLLlLL..b...",
+        "..LgGGGgG...b...",
+        "...LL..LL...0...",
+        "................",
+    ],
+    "legs": {"walk_a": ["..LgG..GgG..b...", "..LL....LL..0..."],
+             "walk_b": ["...gGGGg....b...", "....LLLL....0..."]},
+    "tool": [(12, 1), (12, 2), (13, 2), (12, 3), (12, 4), (12, 5), (12, 6), (12, 7), (12, 8)],
+    "tip": (12, 1),
+    "dye": {"primary": ["green_hi", "green", "green_lo"], "secondary": ["tan", "brown"]},
+    "addons": [
+        {"name": "Feathered Hood", "pixels": [(2, 1, "r"), (1, 2, "R"), (2, 2, "r"), (1, 3, "W")], "pal": {"r": "red_hi", "R": "red"}},
+        {"name": "Fur Mantle", "pixels": [(1, 9, "u"), (2, 9, "u"), (1, 10, "U"), (2, 10, "u"), (9, 9, "u"), (10, 9, "u"), (10, 10, "U")], "pal": {"u": "bone", "U": "bone_lo"}},
+    ],
+}
+
+# ------------------------------------------------------------------ thread weaver (the Woven Stones)
+OUTFITS["thread_weaver"] = {
+    "notes": "Thread Weaver: a deep purple hooded robe stitched with pink soul thread, a white collar, "
+             "a wooden spindle-staff with a gold whorl.",
+    "pal": {**SKIN, "p": "purple_hi", "P": "purple", "Q": "purple_lo", "q": "db_plum", "r": "db_pink",
+            "w": "white", "y": "gold", "Y": "gold_hi", "B": "wood", "0": "wood_lo"},
+    "rows": [
+        "................",
+        "....pPP.....Y...",
+        "...pPPPP...yYy..",
+        "..pPPPPPP...B...",
+        "..PPPPPPQ...B...",
+        "..PPQQQQQ...B...",
+        "..QqqqqqQ...B...",
+        "..qssesseq..B...",
+        "..qsSsTSsq..B...",
+        "...TwrrwT..sBs..",
+        ".PpPrPPrPpPsB...",
+        ".pPrPPPPrPp.B...",
+        ".PpPrPrPPPQ.B...",
+        "..PPrPPrPQ..B...",
+        "...QQ..QQ...0...",
+        "................",
+    ],
+    "legs": {"walk_a": ["..PPrP.PrPQ.B...", "..QQ....QQ..0..."],
+             "walk_b": ["...PrPPrPQ..B...", "....QQQQ....0..."]},
+    "tool": [(12, 1), (11, 2), (12, 2), (13, 2), (12, 3), (12, 4), (12, 5), (12, 6), (12, 7), (12, 8)],
+    "tip": (12, 1),
+    "dye": {"primary": ["purple_hi", "purple", "purple_lo"], "secondary": ["db_pink"]},
+    "addons": [
+        {"name": "Loom Circlet", "pixels": [(3, 5, "y"), (5, 5, "Y"), (7, 5, "y"), (4, 5, "y"), (6, 5, "y")], "pal": {}},
+        {"name": "Thread Shawl", "pixels": [(2, 10, "r"), (3, 10, "w"), (8, 10, "w"), (9, 10, "r"), (2, 11, "r"), (9, 11, "r")], "pal": {}},
+    ],
+}
+
+# ------------------------------------------------------------------ ranger (the forest edge)
+OUTFITS["ranger"] = {
+    "notes": "Ranger: a wide-brimmed brown hat, a leaf-green cloak with a gold clasp, brown boots, "
+             "a walking staff with a sprig of leaves on top.",
+    "pal": {**SKIN, "b": "wood_hi", "B": "wood", "o": "brown_lo", "g": "db_moss", "G": "db_olive",
+            "y": "gold", "l": "db_lime", "L": "db_green", "0": "wood_lo"},
+    "rows": [
+        "................",
+        ".....bBB....l...",
+        "....bBBBB..lLl..",
+        "....BBBBB...B...",
+        "...bBBBBBB..B...",
+        ".oooooooooo.B...",
+        "..TTTTTTTT..B...",
+        "..TssesseT..B...",
+        "..TsSsTSsT..B...",
+        "...TgGGgT..sBs..",
+        ".gGgGGGgGgGsB...",
+        ".GgGyGGGgG..B...",
+        ".gGgGgGgGG..B...",
+        "..BBoBBoB...B...",
+        "...oo..oo...0...",
+        "................",
+    ],
+    "legs": {"walk_a": ["..BBo..oBB..B...", "..oo....oo..0..."],
+             "walk_b": ["...BoBBoB...B...", "....oooo....0..."]},
+    "tool": [(12, 1), (11, 2), (12, 2), (13, 2), (12, 3), (12, 4), (12, 5), (12, 6), (12, 7), (12, 8)],
+    "tip": (12, 1),
+    "dye": {"primary": ["db_moss", "db_olive"], "secondary": ["wood_hi", "wood"]},
+    "addons": [
+        {"name": "Leaf Band", "pixels": [(4, 4, "l"), (6, 4, "L"), (8, 4, "l"), (5, 4, "L")], "pal": {}},
+        {"name": "Quiver", "pixels": [(1, 7, "W"), (1, 8, "B"), (1, 9, "B"), (0, 9, "."), (1, 10, "o"), (2, 7, "R")], "pal": {"W": "white", "R": "red"}},
+    ],
+}
+
+# ------------------------------------------------------------------ warden (Hollowmere's watch)
+OUTFITS["warden"] = {
+    "notes": "Warden: a steel kettle helm, steel shoulders over a blue tabard with a white crest, "
+             "a halberd held upright on the right.",
+    "pal": {**SKIN, "M": "steel_hi", "m": "steel", "n": "steel_lo", "N": "grey_dk", "L": "blue", "l": "blue_hi",
+            "D": "blue_lo", "w": "white", "W": "white", "b": "wood_hi", "0": "wood_lo"},
+    "rows": [
+        "................",
+        ".....MMM....W...",
+        "....MmmmM..WMm..",
+        "..MMMMMMMMM.b...",
+        "..NnnnnnnnN.b...",
+        "..nmmmmmmmn.b...",
+        "..nNNNNNNNn.b...",
+        "..nssesseSn.b...",
+        "..nsSsTSsTn.b...",
+        "...TLllLT..sbs..",
+        ".mMLlwlwLMmsb...",
+        ".mnLlLlLLnm.b...",
+        ".NnLwLLwLnN.b...",
+        "..nlLLlLn...b...",
+        "...NN..NN...0...",
+        "................",
+    ],
+    "legs": {"walk_a": ["..nlL..lLn..b...", "..NN....NN..0..."],
+             "walk_b": ["...lLLlLn...b...", "....NNNN....0..."]},
+    "tool": [(12, 1), (11, 2), (12, 2), (13, 2), (12, 3), (12, 4), (12, 5), (12, 6), (12, 7), (12, 8)],
+    "tip": (12, 1),
+    "dye": {"primary": ["blue_hi", "blue", "blue_lo"], "secondary": []},
+    "addons": [
+        {"name": "Crest Plume", "pixels": [(5, 0, "."), (4, 1, "r"), (3, 1, "R"), (3, 2, "r")], "pal": {"r": "red_hi", "R": "red"}},
+        {"name": "Watch Cape", "pixels": [(1, 13, "D"), (2, 13, "L"), (1, 12, "L"), (0, 12, "."), (1, 14, "D")], "pal": {}},
+    ],
+}
+
+
+# ------------------------------------------------------------------ building the sheets
+def _grid(rows):
+    return [list(r) for r in rows]
+
+
+def _rows(g):
+    return ["".join(r) for r in g]
+
+
+def _frames(o, extra=None):
+    """The 8 pose frames of an outfit (extra = addon pixels baked in)."""
+    base = _grid(o["rows"])
+    if extra:
+        for (x, y, k) in extra:
+            if 1 <= x <= 14 and 1 <= y <= 14 and k != ".":
+                base[y][x] = k
+
+    def with_legs(which):
+        g = [r[:] for r in base]
+        if which:
+            for i, y in enumerate((13, 14)):
+                for x, ch in enumerate(o["legs"][which][i]):
+                    if 1 <= x <= 14:
+                        g[y][x] = ch
+                if extra:          # an addon on the leg rows stays put
+                    for (ax, ay, k) in extra:
+                        if ay == y and 1 <= ax <= 14 and k != ".":
+                            g[y][ax] = k
+        return g
+
+    def move_tool(g, dx, dy):
+        cells = [(x, y, g[y][x]) for (x, y) in o["tool"] if g[y][x] != "."]
+        for (x, y, _) in cells:
+            g[y][x] = "."
+        for (x, y, k) in cells:
+            nx, ny = x + dx, y + dy
+            if 1 <= nx <= 14 and 1 <= ny <= 14:
+                g[ny][nx] = k
+        return g
+
+    idle = with_legs(None)
+    fr = [idle, with_legs("walk_a"), with_legs("walk_b")]
+    blink = [r[:] for r in idle]
+    for (x, y) in EYES:
+        blink[y][x] = "S"
+    fr.append(blink)
+    fr.append(move_tool([r[:] for r in idle], 0, -1 if o["tip"][1] > 1 else 0) if o["tip"][1] > 1 else move_tool([r[:] for r in idle], -1, 0))
+    fr.append(move_tool([r[:] for r in idle], 1, 1))
+    tx, ty = o["tip"]
+    c1 = [r[:] for r in idle]
+    c1[ty][tx] = "*"
+    c2 = [r[:] for r in c1]
+    for (x, y) in ((tx - 1, ty + 1), (tx + 1, ty + 1)):
+        if 1 <= x <= 14 and 1 <= y <= 14 and c2[y][x] == ".":
+            c2[y][x] = "+"
+    fr += [c1, c2]
+    return [_rows(f) for f in fr]
+
+
+def sheets():
+    out = []
+    for oid, o in OUTFITS.items():
+        pal = {".": "transparent", **o["pal"], "*": "white", "+": "gold_hi"}
+        for mask in range(4):
+            extra, addon_pal = [], {}
+            for i, a in enumerate(o["addons"]):
+                if mask & (1 << i):
+                    extra += a["pixels"]
+                    addon_pal.update(a["pal"])
+            p = {**pal, **addon_pal}
+            frames = _frames(o, extra)
+            used = set("".join("".join(f) for f in frames)) - {"."}
+            missing = used - set(p)
+            assert not missing, (oid, mask, missing)
+            sid = "outfit_" + oid + ("" if mask == 0 else "_a%d" % mask)
+            names = [o["addons"][i]["name"] for i in range(2) if mask & (1 << i)]
+            out.append({"id": sid, "category": "characters", "size": 16, "outline": "auto",
+                        "notes": o["notes"] + (" Addons: " + ", ".join(names) + "." if names else "")
+                        + " (tools/art/outfit_art.py)",
+                        "palette": {".": "transparent", **{k: v for k, v in p.items() if k in used}},
+                        "frames": frames})
+    return out
+
+
+def preview(out_png, sc=6):
+    from PIL import Image
+    pal = json.load(open("art_src/palette.json", encoding="utf-8"))["colors"]
+    ss = sheets()
+    img = Image.new("RGBA", (8 * (16 * sc + 4) + 8, len(ss) * (16 * sc + 4) + 8), (60, 90, 50, 255))
+    for r, d in enumerate(ss):
+        for fi, f in enumerate(d["frames"]):
+            px = {}
+            for y, row in enumerate(f):
+                for x, ch in enumerate(row):
+                    v = d["palette"][ch]
+                    if v != "transparent":
+                        v = pal.get(v, v)
+                        px[(x, y)] = tuple(int(v[j:j + 2], 16) for j in (1, 3, 5))
+            ol = tuple(int(pal["outline"][j:j + 2], 16) for j in (1, 3, 5))
+            for y in range(16):
+                for x in range(16):
+                    c = px.get((x, y))
+                    if c is None and any((x + a, y + b) in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        c = ol
+                    if c:
+                        for a in range(sc):
+                            for b in range(sc):
+                                img.putpixel((4 + fi * (16 * sc + 4) + x * sc + a, 4 + r * (16 * sc + 4) + y * sc + b), c + (255,))
+    img.save(out_png)
+    print("preview ->", out_png)
+
+
+if __name__ == "__main__":
+    if "--preview" in sys.argv:
+        preview(sys.argv[sys.argv.index("--preview") + 1])
+    else:
+        for d in sheets():
+            json.dump(d, open("art_src/characters/%s.sprite.json" % d["id"], "w", encoding="utf-8", newline="\n"), indent=2)
+            print("wrote", d["id"])

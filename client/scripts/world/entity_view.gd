@@ -68,7 +68,10 @@ static func anim_for(sprite_id: String) -> Dictionary:
 		var d = DefUtil.load_json(GameData.DATA_DIR + "sprites.json")
 		_anim_cfg = d if d is Dictionary else {"default": {}}
 	var def: Dictionary = _anim_cfg.get("default", {})
-	var s: Dictionary = _anim_cfg.get("sprites", {}).get(sprite_id, {})
+	var sprites: Dictionary = _anim_cfg.get("sprites", {})
+	var s: Dictionary = sprites.get(sprite_id, {})
+	if s.is_empty() and sprite_id.begins_with("outfit_"):
+		s = sprites.get("warrior", {})          # outfits share the vocations' 8-frame layout and timing
 	return {
 		"frame_ms": int(s.get("frame_ms", def.get("frame_ms", 150))),
 		"idle": s.get("idle_frames", def.get("idle_frames", [0])),
@@ -117,7 +120,28 @@ func setup(e: Dictionary) -> void:
 		var key := "corpse_" + str(e.get("n", "")).trim_prefix("Dead ").to_lower().replace(" ", "_")
 		if AssetRegistry.has_final("effects", key):
 			sid = key
-	var tex := AssetRegistry.texture(cat, sid)
+	_cat = cat
+	_load_sheet(sid)
+	_apply_dye(e)
+	_phase_ms = float((id * 137) % 997)
+	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
+	z_index = -1 if kind == "c" or (kind == "f" and not bool(e.get("bar", false))) else 0
+	tile = Vector2i(int(e["x"]), int(e["y"]))
+	position = tile_to_px(tile)
+	_from = position
+	_to = position
+	sprite.flip_h = bool(e.get("fl", false))
+	if kind == "c":
+		# a fresh body fades in while the creature's death effect fades out
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
+	queue_redraw()
+
+var _cat := ""
+
+## The sheet and its animation timing (again when a player changes outfit, docs/OUTFITS.md).
+func _load_sheet(sid: String) -> void:
+	var tex := AssetRegistry.texture(_cat, sid)
 	sprite.texture = tex
 	frames = frame_count(tex)   # square frames: 3 (old), 7 (monsters), 8 (vocations with poses)
 	sprite.hframes = frames
@@ -142,19 +166,12 @@ func setup(e: Dictionary) -> void:
 		attack_frames = _valid(a["attack_frames"])
 		cast_frames = _valid(a["cast_frames"])
 		pose_ms = maxi(40, int(a["pose_ms"]))
-	_phase_ms = float((id * 137) % 997)
-	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
-	z_index = -1 if kind == "c" or (kind == "f" and not bool(e.get("bar", false))) else 0
-	tile = Vector2i(int(e["x"]), int(e["y"]))
-	position = tile_to_px(tile)
-	_from = position
-	_to = position
-	sprite.flip_h = bool(e.get("fl", false))
-	if kind == "c":
-		# a fresh body fades in while the creature's death effect fades out
-		modulate.a = 0.0
-		create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
-	queue_redraw()
+
+## Players: the outfit's colours (OutfitLook, a shader that swaps the dye colours).
+func _apply_dye(e: Dictionary) -> void:
+	if kind != "p" or sprite == null:
+		return
+	sprite.material = OutfitLook.material(str(e.get("of", "")), e.get("oc", [0, 0]))
 
 ## Pose frame lists from sprites.json, kept only when this sheet really has every frame
 ## (old 3-frame sheets simply play no pose).
@@ -200,6 +217,11 @@ func update_state(e: Dictionary) -> void:
 			_dur = maxf(0.06, int(e.get("st", 250)) / 1000.0)
 			_walk_until_ms = Time.get_ticks_msec() + int(_dur * 1000.0) + 90
 		tile = nt
+	if kind == "p":                             # a new outfit, addons or colours (docs/OUTFITS.md)
+		if str(e.get("s", "")) != str(data.get("s", "")):
+			_load_sheet(str(e.get("s", "")))
+		if str(e.get("of", "")) != str(data.get("of", "")) or str(e.get("oc", [])) != str(data.get("oc", [])):
+			_apply_dye(e)
 	data = e
 	sprite.flip_h = bool(e.get("fl", false))
 	queue_redraw()

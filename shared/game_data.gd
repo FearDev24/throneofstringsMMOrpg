@@ -25,6 +25,7 @@ var charm_rules: CharmDefs.CharmRules
 var quests := {}
 var bosses_cfg := {}                 # resources/data/bosses.json: boss levers, rooms, Bosstiary stages
 var forge_cfg := {}                  # resources/data/forge.json: item tiers, Weaver's Anvil (ForgeRules)
+var outfits_cfg := {}                # resources/data/outfits.json: looks, addons, colours (docs/OUTFITS.md)
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
 var character: Defs.CharacterDefinition
@@ -82,6 +83,8 @@ func load_all() -> void:
 	bosses_cfg = bc if bc is Dictionary else {}
 	var fc = DefUtil.load_json(DATA_DIR + "forge.json")
 	forge_cfg = fc if fc is Dictionary else {}
+	var oc = DefUtil.load_json(DATA_DIR + "outfits.json")
+	outfits_cfg = oc if oc is Dictionary else {}
 	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
 	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
 	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))
@@ -195,6 +198,22 @@ func validate() -> Array[String]:
 			if not quests.has(str(r)) or str(r) == q.id: errs.append("quest %s: bad requirement %s" % [q.id, r])
 		if not (q.kind in ["main", "side", "daily"]): errs.append("quest %s: unknown kind %s" % [q.id, q.kind])
 		if q.repeat_hours > 0.0 and not q.repeatable: errs.append("quest %s: repeat_hours needs repeatable" % q.id)
+		# outfit rewards (docs/OUTFITS.md): the outfit, or one of its two addons
+		var oids := {}
+		for o in outfits_cfg.get("outfits", []):
+			oids[str(o.get("id", ""))] = (o.get("addons", []) as Array).size()
+		if q.rewards.has("outfit") and not oids.has(str(q.rewards["outfit"])):
+			errs.append("quest %s: unknown outfit %s" % [q.id, q.rewards["outfit"]])
+		if q.rewards.has("addon"):
+			var ad = q.rewards["addon"]
+			if not (ad is Array and ad.size() == 2 and oids.has(str(ad[0])) and int(ad[1]) >= 1 and int(ad[1]) <= int(oids[str(ad[0])])):
+				errs.append("quest %s: bad addon reward %s" % [q.id, ad])
+	for o in outfits_cfg.get("outfits", []):
+		if not bool(o.get("base", false)) and not quests.has(str(o.get("quest", ""))):
+			errs.append("outfit %s: unknown quest %s" % [o.get("id", ""), o.get("quest", "")])
+		for a in o.get("addons", []):
+			if not quests.has(str(a.get("quest", ""))):
+				errs.append("outfit %s: addon %s has an unknown quest" % [o.get("id", ""), a.get("name", "")])
 	for it in items.values():
 		if it.training and not skills.has(it.training.training_skill):
 			errs.append("item %s: unknown training skill" % it.id)

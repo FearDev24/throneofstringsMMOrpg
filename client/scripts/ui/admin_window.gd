@@ -36,6 +36,7 @@ const COMMANDS := [
 	["/fury", "Deixa a criatura do seu alvo enfurecida (nome vermelho).", false],
 	["/threads <n>", "Define seus fios de alma (Bigorna do Tecelão).", false],
 	["/dailyreset", "Libera o baú diário de hoje de novo (testes).", false],
+	["/outfit <id|all>", "Libera um outfit com os dois addons (testes).", false],
 	["/weeklyreset", "Gera um quadro semanal novo (testes).", false],
 	["/huntpts <n>", "Define seus pontos da Cabana dos Caçadores (rank).", false],
 	["/gold <n>", "Recebe ouro.", false],

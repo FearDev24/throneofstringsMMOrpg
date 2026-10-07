@@ -657,3 +657,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   black next to a border. A map smaller than the view (boss rooms) stays centred.
 - **Lever bosses:** in their room they notice the group anywhere (`ServerMonster.aggro_override`
   = the room size), so the fight starts as soon as the group walks in, even from the far corner.
+
+## D-071 — Outfits
+- **Why:** the owner asked for Tibia's outfit system, with new outfits earned through quests.
+- **Like Tibia:** looks any vocation can wear, base outfits for everyone, quest outfits with two
+  addons each (each addon its own quest, mostly item deliveries), and colours to pick.
+- **Different from Tibia:** two colour parts (primary, secondary) instead of four, because the
+  sprites are 16 px; 12 colour choices drawn from the game's palette.
+- **Content:** Huntsman (Hunters' Lodge), Ranger (Tamsin), Warden (Captain Brannoc), Thread
+  Weaver (Hesk, after the main chain). Outfit quests give no experience (D-067 spirit).
+- **Server-checked:** owned outfit, owned addons, known colour; saved with the character.
+- See docs/OUTFITS.md.

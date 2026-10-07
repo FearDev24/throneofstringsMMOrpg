@@ -41,7 +41,7 @@ class Vitals extends Control:
 		draw_rect(pr, Color(0, 0, 0, 0.9), false, 1.0)
 		var vd: Defs.VocationDefinition = GameData.get_instance().vocations.get(str(m.get("voc", "")))
 		if vd:
-			var tex := AssetRegistry.texture("characters", vd.sprite)
+			var tex := AssetRegistry.texture("characters", str(m.get("spr", vd.sprite)))     # the outfit worn
 			draw_texture_rect_region(tex, Rect2(pr.position + Vector2(1, 1), Vector2(32, 32)), UiKit.first_frame(tex))
 		# level badge
 		var lv := str(int(m.get("level", 1)))

@@ -132,6 +132,10 @@ func turn_in(p: ServerPlayer, npc_id: int, qid: String) -> void:
 	# The state flips before any reward can be granted again: a second turn-in finds "done".
 	p.quests[qid] = {"state": "done", "progress": {}, "done_at": gs.unix_time(), "times": int(p.quests.get(qid, {}).get("times", 0)) + 1}
 	gs.experience.gain_xp(p, int(q.rewards.get("xp", 0)))
+	if q.rewards.has("outfit"):                  # outfit quests (docs/OUTFITS.md)
+		gs.outfits.unlock(p, str(q.rewards["outfit"]))
+	if q.rewards.has("addon"):
+		gs.outfits.unlock(p, str(q.rewards["addon"][0]), int(q.rewards["addon"][1]))
 	p.dirty_inv = true
 	p.dirty_self = true
 	gs.log.info("quest", "%s completed quest %s" % [p.name, qid])

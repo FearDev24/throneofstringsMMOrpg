@@ -575,6 +575,7 @@ func open_window(id: String, arg = null) -> void:
 		"market": w = MarketWindow.new(gc)
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
+		"outfit": w = OutfitWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
 		"guild": w = GuildWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
