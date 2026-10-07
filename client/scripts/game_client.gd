@@ -51,6 +51,11 @@ var map_zoom_pref := 0.0
 var map_zoom_max := 1.0           # largest zoom that still leaves room for a window column
 var map_zoom := 1.0               # the same zoom in UI (virtual) pixels, used for layout   # window size the PC scale was computed for
 const WORLD_VIEW := Vector2i(640, 360)
+## PC: the map's view grows down to fill the screen above a compact hotbar + chat (D-070), at
+## the same whole-number zoom, so it shows more rows instead of stretching the pixels.
+const PC_BOTTOM_MIN := 150          # virtual px kept under the map for the hotbar and the chat
+const PC_VIEW_MAX_H := 504          # at most ~31 rows (the server sends 56)
+var world_view_px := WORLD_VIEW
 
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -393,6 +398,10 @@ func _apply_scale() -> void:
 		map_zoom_max = r
 		var real := floorf(r) if map_zoom_pref <= 0 else clampf(map_zoom_pref, 1.0, r)
 		map_zoom = real / f
+		var rows := floori((v.y - 22 - PC_BOTTOM_MIN) / map_zoom)
+		world_view_px = Vector2i(WORLD_VIEW.x, clampi(rows, WORLD_VIEW.y, PC_VIEW_MAX_H))
+	else:
+		world_view_px = WORLD_VIEW
 
 func _build_hud() -> void:
 	if hud:
@@ -425,7 +434,7 @@ func _place_world() -> void:
 			world_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			world_box.mouse_filter = Control.MOUSE_FILTER_STOP
 			world_vp = SubViewport.new()
-			world_vp.size = WORLD_VIEW
+			world_vp.size = world_view_px
 			world_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 			world_vp.snap_2d_transforms_to_pixel = true
 			world_vp.snap_2d_vertices_to_pixel = true
@@ -438,7 +447,8 @@ func _place_world() -> void:
 			world_vp.add_child(world)
 		# the 640x360 view is scaled as a whole (whole or 0.25-step zoom picked by the player)
 		world_box.stretch = false
-		world_box.size = Vector2(WORLD_VIEW)
+		world_vp.size = world_view_px
+		world_box.size = Vector2(world_view_px)
 		world_box.scale = Vector2(map_zoom, map_zoom)
 		world_box.position = hud.world_rect().position
 	else:

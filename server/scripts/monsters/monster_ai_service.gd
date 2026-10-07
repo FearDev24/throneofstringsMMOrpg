@@ -151,7 +151,7 @@ func _arrive_home(mon: ServerMonster) -> void:
 
 func _valid_target(mon: ServerMonster, t: ServerPlayer, map: MapInstance) -> bool:
 	return t != null and t.is_alive() and t.map_id == mon.map_id and not map.is_pz(t.pos) and not t.gm_on("ghost") \
-		and GridUtil.dist(mon.pos, t.pos) <= mon.def.aggro_radius * 2 + 2
+		and GridUtil.dist(mon.pos, t.pos) <= (mon.aggro_override if mon.aggro_override > 0 else mon.def.aggro_radius * 2 + 2)
 
 func _find_target(mon: ServerMonster, map: MapInstance) -> ServerPlayer:
 	var best: ServerPlayer = null
@@ -160,7 +160,7 @@ func _find_target(mon: ServerMonster, map: MapInstance) -> ServerPlayer:
 		if not p.is_alive() or map.is_pz(p.pos) or p.gm_on("ghost"):
 			continue
 		var dd := GridUtil.dist(mon.pos, p.pos)
-		if dd <= mon.def.aggro_radius and dd < best_d:
+		if dd <= (mon.aggro_override if mon.aggro_override > 0 else mon.def.aggro_radius) and dd < best_d:
 			best = p
 			best_d = dd
 	return best

@@ -648,3 +648,12 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   official English names in both languages (the same rule as the wiki).
 - **Choice:** login screen and Menu > Language; the first run follows the system language.
 - See docs/LANGUAGES.md.
+
+## D-070 — Bigger map on PC, camera at the edges, bosses notice the group
+- **PC map area:** the map's view grows down to fill the screen above a compact hotbar and chat
+  (`GameClient.PC_BOTTOM_MIN`), at the same whole-number zoom: it shows more rows (up to ~31; the
+  server already sends 56) instead of stretching pixels. The chat keeps whatever height is left.
+- **Camera:** it stops at the map's edges (`WorldView.clamp_camera`), so the screen is never half
+  black next to a border. A map smaller than the view (boss rooms) stays centred.
+- **Lever bosses:** in their room they notice the group anywhere (`ServerMonster.aggro_override`
+  = the room size), so the fight starts as soon as the group walks in, even from the far corner.

@@ -9,6 +9,7 @@ var spawn_id := ""
 var spawn_pos := Vector2i.ZERO
 var leash_override := -1            # 0: a lever boss follows its target anywhere in its closed room
 var home_radius := -1               # > 0: idle wandering stays this close to the spot (lever bosses: 2)
+var aggro_override := -1            # > 0: notices players this far away (lever bosses: their whole room)
 var state := State.IDLE
 var target_id := 0
 var next_attack_at := 0

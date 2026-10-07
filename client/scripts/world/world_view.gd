@@ -1034,7 +1034,7 @@ func _process(delta: float) -> void:
 		if step.x >= 0:
 			_show_predicted(sv, step)
 	if sv:
-		camera.position = (sv.position + Vector2(0, -8)).round()
+		camera.position = clamp_camera(sv.position + Vector2(0, -8)).round()
 	_cull_acc += delta
 	if _cull_acc > 0.2:
 		_cull_acc = 0.0
@@ -1060,6 +1060,21 @@ func _process(delta: float) -> void:
 		var behind: bool = me.x >= r.position.x and me.x < r.end.x and me.y >= r.position.y - rn.lift and me.y < r.position.y
 		var want := 0.0 if inside else (0.72 if behind else 1.0)   # see-through while it hides you
 		rn.modulate.a = move_toward(rn.modulate.a, want, delta * 5.0)
+
+## The camera stops at the map's edges, so the screen is never half black beside a border
+## (D-070). A map smaller than the view stays centred.
+func clamp_camera(want: Vector2) -> Vector2:
+	if map_def == null:
+		return want
+	var half := get_viewport_rect().size / camera.zoom * 0.5
+	var size := Vector2(map_def.width, map_def.height) * TS
+	var out := want
+	for ax in [0, 1]:
+		if size[ax] <= half[ax] * 2.0:
+			out[ax] = size[ax] * 0.5
+		else:
+			out[ax] = clampf(want[ax], half[ax], size[ax] - half[ax])
+	return out
 
 ## World rect the camera shows, grown by a margin (culling of views, dust and effects).
 func view_rect(margin := 64.0) -> Rect2:
