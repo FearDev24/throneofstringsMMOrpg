@@ -18,4 +18,5 @@ if (-not $running) {
     Start-Process -FilePath $Godot -WindowStyle Minimized -ArgumentList @("--headless", "--path", "`"$Fe4rRoot`"", "--", "--server", "--port=$Port", "--no-email-confirmation")
     Start-Sleep -Seconds 4          # let the server load the maps before the client connects
 }
-Start-Process -FilePath $gui -ArgumentList @("--path", "`"$Fe4rRoot`"")
+# always this PC's server: the downloaded game shares the saved login settings on this machine
+Start-Process -FilePath $gui -ArgumentList @("--path", "`"$Fe4rRoot`"", "--", "--host=127.0.0.1", "--port=$Port")

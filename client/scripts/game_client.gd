@@ -606,8 +606,16 @@ func _save_prefs() -> void:
 	if _auto_session:
 		return
 	var c := ConfigFile.new()
-	c.set_value("login", "host", creds.get("host", ""))
-	c.set_value("login", "port", creds.get("port", Fe4rConst.DEFAULT_PORT))
+	if Fe4rConst.player_build():
+		# downloads always use the public server: keep the address a dev run saved on this PC
+		var old := ConfigFile.new()
+		if old.load(PREFS) == OK:
+			for k in ["host", "port"]:
+				if old.has_section_key("login", k):
+					c.set_value("login", k, old.get_value("login", k))
+	else:
+		c.set_value("login", "host", creds.get("host", ""))
+		c.set_value("login", "port", creds.get("port", Fe4rConst.DEFAULT_PORT))
 	# the account only when asked, and never a GM account; never the password
 	if remember_account and not state.gm_capable:
 		c.set_value("login", "remember", true)

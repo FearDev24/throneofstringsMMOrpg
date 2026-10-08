@@ -16,20 +16,27 @@ static func update_notice(required: bool) -> Control:
 	v.add_child(b)
 	return v
 
-## Language picker (login screen and Menu): one button per language, the current one lit.
+## Flag of each language (assets/ui/flag_*.png, art_src/ui via tools/art/hud_icons.py).
+const LANG_FLAGS := {"en": "res://assets/ui/flag_us.png", "pt_BR": "res://assets/ui/flag_br.png"}
+
+## Language picker (login screen): one flag per language; the current one is lit, the
+## others dimmed. The language's own name shows on hover.
 static func language_row(gc: Node) -> Control:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 4)
-	var l := UiKit.label("Language", 8, UiKit.C_MUTED)
-	l.custom_minimum_size.x = 50
-	h.add_child(l)
+	h.add_theme_constant_override("separation", 6)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	for code in Lang.LANGS:
 		var c: String = code
-		var b := UiKit.button(Lang.LANGS[code], func(): gc.set_language(c), 84, 16)
+		# deferred: the screen is rebuilt after the click ends (rebuilding inside the button's
+		# own pressed signal made the next click on the new screen get lost)
+		var b := UiKit.button("", func(): gc.set_language.call_deferred(c), 30, 22)
+		b.icon = load(LANG_FLAGS.get(c, ""))
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.tooltip_text = Lang.LANGS[c]
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED     # each language keeps its own name
 		b.toggle_mode = true
-		b.set_pressed_no_signal(Lang.current == code)
-		b.add_theme_color_override("font_pressed_color", UiKit.C_ACCENT)
+		b.set_pressed_no_signal(Lang.current == c)
+		b.modulate = Color.WHITE if Lang.current == c else Color(1, 1, 1, 0.45)
 		h.add_child(b)
 	return h
 
@@ -55,9 +62,7 @@ class LoginScreen extends PanelContainer:
 		title.add_theme_constant_override("shadow_offset_x", 1)
 		title.add_theme_constant_override("shadow_offset_y", 2)
 		v.add_child(title)
-		var sub := UiKit.label("top-down MMORPG", 8, UiKit.C_MUTED)
-		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(sub)
+		v.add_child(Screens.language_row(gc))   # flags: pick the language
 		var cfg: Dictionary = gc.default_login()
 		host = _field(v, "Server", str(cfg.get("host", Fe4rConst.default_host())))
 		port = _field(v, "Port", str(cfg.get("port", Fe4rConst.DEFAULT_PORT)))
@@ -97,7 +102,6 @@ class LoginScreen extends PanelContainer:
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status.custom_minimum_size.x = 230
 		v.add_child(status)
-		v.add_child(Screens.language_row(gc))
 		update_box = VBoxContainer.new()
 		v.add_child(update_box)
 	func show_update(required: bool) -> void:

@@ -211,6 +211,64 @@ ICONS = {
         "................"]),
 }
 
+# Language flags (login screen and Menu). Drawn flat, then shaded for depth: the left column
+# catches the light, the right column and the bottom row fall into shadow (cloth thickness).
+FLAG_SHADE = {"G": ("g+", "g-"), "Y": ("Y", "y-"), "B": ("b+", "b-"), "W": ("W", "w-"),
+              "R": ("r+", "r-"), "S": ("S", "w-")}
+FLAG_PAL = {"G": "db_green", "g+": "db_lime", "g-": "db_olive", "Y": "db_yellow", "y-": "db_bronze",
+            "B": "db_navy", "b+": "db_blue", "b-": "db_indigo", "W": "db_white", "w-": "db_ice",
+            "S": "db_white", "R": "db_crimson", "r+": "db_rose", "r-": "db_plum"}
+FLAGS = {
+    "flag_br": [
+        ".GGGGGGGGGGGGGG.",
+        ".GGGGGGYYGGGGGG.",
+        ".GGGGYYBBYYGGGG.",
+        ".GGYYYBBBBYYYGG.",
+        ".GYYYBWWWBBYYYG.",
+        ".GYYBBBBWWWBYYG.",
+        ".GYYYBBBBBBYYYG.",
+        ".GGYYYBBBBYYYGG.",
+        ".GGGGYYBBYYGGGG.",
+        ".GGGGGGYYGGGGGG.",
+        ".GGGGGGGGGGGGGG."],
+    "flag_us": [
+        ".BBBBBBRRRRRRRR.",
+        ".BSBSBSWWWWWWWW.",
+        ".BBBBBBRRRRRRRR.",
+        ".BSBSBSWWWWWWWW.",
+        ".BBBBBBRRRRRRRR.",
+        ".WWWWWWWWWWWWWW.",
+        ".RRRRRRRRRRRRRR.",
+        ".WWWWWWWWWWWWWW.",
+        ".RRRRRRRRRRRRRR.",
+        ".WWWWWWWWWWWWWW.",
+        ".RRRRRRRRRRRRRR."],
+}
+
+def flag_icon(rows):
+    """11 flag rows -> 16x16 grid (rows 3..13) with light/shadow keys, plus its palette."""
+    keys, out = {}, []
+    for y, row in enumerate(rows):
+        line = ""
+        for x, ch in enumerate(row):
+            if ch == ".":
+                line += "."
+                continue
+            k = ch
+            if x == 1:
+                k = FLAG_SHADE[ch][0]
+            if x == 14 or y == len(rows) - 1:
+                k = FLAG_SHADE[ch][1]
+            if k not in keys:
+                keys[k] = "abcdefhijklmnopqrstuvxz"[len(keys)]
+            line += keys[k]
+        out.append(line)
+    grid = ["." * 16] * 3 + out + ["." * 16] * (13 - len(out))
+    return {c: FLAG_PAL[k] for k, c in keys.items()}, grid
+
+for _fid, _rows in FLAGS.items():
+    ICONS[_fid] = flag_icon(_rows)
+
 if __name__ == "__main__":
     for iid, (pal, rows) in ICONS.items():
         assert len(rows) == 16 and all(len(r) == 16 for r in rows), (iid, [len(r) for r in rows])

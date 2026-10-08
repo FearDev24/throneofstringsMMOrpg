@@ -1,0 +1,38 @@
+{
+  "id": "flag_us",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "a": "db_blue",
+    "b": "db_navy",
+    "c": "db_crimson",
+    "d": "db_plum",
+    "e": "db_white",
+    "f": "db_white",
+    "h": "db_ice",
+    "i": "db_rose"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".abbbbbcccccccd.",
+      ".aebebefffffffh.",
+      ".abbbbbcccccccd.",
+      ".aebebefffffffh.",
+      ".abbbbbcccccccd.",
+      ".fffffffffffffh.",
+      ".iccccccccccccd.",
+      ".fffffffffffffh.",
+      ".iccccccccccccd.",
+      ".fffffffffffffh.",
+      ".dddddddddddddd.",
+      "................",
+      "................"
+    ]
+  ]
+}
