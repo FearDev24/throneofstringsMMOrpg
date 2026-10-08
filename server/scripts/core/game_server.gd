@@ -78,6 +78,9 @@ var chat: ChatService
 var admin: AdminService
 var tutorial: TutorialService
 var tickets: TicketService
+var restart: RestartService
+## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
+var quit_cb := Callable()
 
 var _routes := {}
 var _last_tick_ms := 0
@@ -134,6 +137,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
 	tickets = TicketService.new(self)
+	restart = RestartService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -401,6 +405,7 @@ func tick(p_now_ms: int) -> void:
 	party.tick()
 	tutorial.tick()
 	player_sessions.tick()
+	restart.tick()
 	_prof("other")
 	world.flush()
 	_prof("replication")

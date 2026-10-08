@@ -737,6 +737,16 @@ func _on_error(code: String, text: String) -> void:
 		_hello_v -= 1
 		send({"t": Proto.C_HELLO, "v": _hello_v, "cb": Fe4rConst.CLIENT_BUILD})
 		return
+	if code == "kicked":
+		# the server sent us off on purpose (restart, another login): no reconnecting, back to
+		# the login screen with its reason
+		_want_character = ""
+		_reconnecting = false
+		state.in_game = false
+		net.close()
+		_teardown_game()
+		show_login(text)
+		return
 	if code == "update" and screen is Screens.LoginScreen:
 		screen.set_status("")
 		screen.show_update(true)

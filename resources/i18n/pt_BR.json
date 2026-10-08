@@ -1428,6 +1428,13 @@
   "Thank you! Your ticket was sent.": "Obrigado! Seu ticket foi enviado.",
   "Sign in": "Acesse sua conta",
   "Beta · build %d": "Beta · versão %d",
-  "Join our Discord": "Entre no nosso Discord"
+  "Join our Discord": "Entre no nosso Discord",
+  "Restart in %s": "Reinício em %s",
+  "The server restart was cancelled.": "O reinício do servidor foi cancelado.",
+  "The server will restart in %s for an update. Log out before it ends to keep all your progress.": "O servidor será reiniciado em %s para uma atualização. Desconecte antes do fim para não perder nada do seu progresso.",
+  "Server restart in %s. Log out now to keep your progress.": "Reinício do servidor em %s. Desconecte agora para não perder progresso.",
+  "The server is restarting for an update. Your progress was saved: come back in a minute.": "O servidor está reiniciando para uma atualização. Seu progresso foi salvo: volte em um minuto.",
+  "The Weaver is coming to stitch the world": "O Tecelão vem costurar o mundo",
+  "The world is saved in %s. Log out before then to keep all your progress.": "O mundo será salvo em %s. Desconecte antes disso para não perder nada do seu progresso."
  }
 }

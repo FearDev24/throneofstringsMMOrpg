@@ -70,6 +70,9 @@ func start() -> bool:
 			log.info("persist", "backup created: %s" % b)
 	var backend := PersistenceService.JsonFileBackend.new(ProjectSettings.globalize_path(cfg.data_dir))
 	gs = GameServer.new(data, cfg, PersistenceService.new(backend, log), log)
+	# announced restart reached zero: everyone is saved and gone; stop like a clean shutdown,
+	# after the current tick (it is called from inside gs.tick)
+	gs.quit_cb = func(): _quit_after_restart.call_deferred()
 	net = ServerNet.new(gs)
 	var err := net.start(cfg.port, cfg.max_clients)
 	if err != OK:
@@ -137,6 +140,12 @@ func shutdown() -> void:
 		perf.close()
 	if log:
 		log.close()
+
+func _quit_after_restart() -> void:
+	if gs:
+		shutdown()
+		gs = null
+	get_tree().quit(0)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:

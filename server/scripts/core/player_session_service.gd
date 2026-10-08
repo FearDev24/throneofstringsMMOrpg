@@ -118,6 +118,8 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	gs.party.send_party_state_to(p)
 	gs.tutorial.send_state(p)
 	gs.system_msg(p, gs.cfg.motd)
+	if gs.restart.active():
+		gs.restart.send(p)            # a restart is counting down: show it to who just arrived
 	if not report.is_empty():
 		gs.send(p, {"t": Proto.S_OFFLINE_REPORT, "report": report})
 	if not p.training.is_empty():

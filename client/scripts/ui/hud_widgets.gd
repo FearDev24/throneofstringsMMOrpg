@@ -335,3 +335,114 @@ class BarTrail extends RefCounted:
 		if mp <= tm:
 			_hold_mp = 0.0
 		return moved
+
+## Announced restart (docs/RESTART.md): the Weaver takes hold of the interface. Golden
+## threads weave across everything around the game view (panels, bars, chat) and a stitched
+## seam frames the map, so the player feels the Weaver is pulling the strings; the game view
+## itself (`hole`) is never covered. With no hole (mobile, where the world fills the screen)
+## the threads only run along the edges. Never takes clicks. flare() brightens them for a
+## moment (start, reminders); urgent keeps them bright (last seconds).
+class RestartFx extends Control:
+	const GOLD := Color(0.98, 0.8, 0.35)
+	var level := 0.0          # 0 = hidden, 1 = full
+	var hole := Rect2()       # the game view: kept clear
+	var urgent := false
+	var _flare := 0.0
+	var _t := 0.0
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+	func flare(seconds := 4.0) -> void:
+		_flare = maxf(_flare, seconds)
+	func _process(delta: float) -> void:
+		_t += delta
+		_flare = maxf(0.0, _flare - delta)
+		var target := 0.0
+		if visible:
+			target = 1.0 if (urgent or _flare > 0.0) else 0.45
+		level = move_toward(level, target, delta * 1.5)
+		queue_redraw()
+	func _draw() -> void:
+		if level <= 0.01:
+			return
+		if hole.has_area():
+			_weave()
+			_seam()
+		else:
+			_edges()
+	# ---- PC: the whole interface is woven over, the map stays clear ----
+	func _weave() -> void:
+		var s := size
+		var clear := hole.grow(3)
+		var y := 6.0
+		var i := 0
+		while y < s.y:                          # horizontal threads
+			var a := level * (0.32 + 0.18 * sin(_t * 2.0 + i))
+			_strand(Vector2(0, y), Vector2(s.x, y), 3.0 + (i % 3), 0.5 + 0.15 * (i % 4) * (1 if i % 2 else -1), Color(GOLD, a), clear)
+			y += 26.0
+			i += 1
+		var x := 10.0
+		while x < s.x:                          # vertical threads
+			var a2 := level * (0.26 + 0.16 * sin(_t * 1.7 + i))
+			_strand(Vector2(x, 0), Vector2(x, s.y), 2.5 + (i % 3), 0.45 + 0.12 * (i % 3) * (1 if i % 2 else -1), Color(GOLD, a2), clear)
+			x += 34.0
+			i += 1
+		# needles of light running along some threads
+		for k in 10:
+			var row := 6.0 + 26.0 * (k * 3 % maxi(1, int(s.y / 26.0)))
+			var px := fmod(_t * (60.0 + k * 9.0) + k * 97.0, s.x)
+			var p := Vector2(px, row)
+			if not clear.has_point(p):
+				draw_rect(Rect2(p - Vector2(1.5, 1.5), Vector2(3, 3)), Color(1, 0.97, 0.8, level))
+	# a stitched seam around the game view: the Weaver sewing the world shut
+	func _seam() -> void:
+		var r := hole.grow(2)
+		var step := 9.0
+		var shimmer := fmod(_t * 40.0, step)
+		var c := Color(GOLD, level * 0.95)
+		var pts := []
+		var x := r.position.x + shimmer
+		while x < r.end.x:
+			pts.append([Vector2(x, r.position.y), Vector2(0, 1)])
+			pts.append([Vector2(r.end.x - (x - r.position.x), r.end.y), Vector2(0, -1)])
+			x += step
+		var y := r.position.y + shimmer
+		while y < r.end.y:
+			pts.append([Vector2(r.position.x, r.end.y - (y - r.position.y)), Vector2(1, 0)])
+			pts.append([Vector2(r.end.x, y), Vector2(-1, 0)])
+			y += step
+		for e in pts:
+			var p: Vector2 = e[0]
+			var n: Vector2 = e[1]
+			var t := Vector2(n.y, -n.x)
+			draw_line(p - n * 2.5 - t * 2.0, p - n * 2.5 + t * 2.0, c, 1.0)      # one stitch across the seam
+		draw_rect(r, Color(GOLD, level * 0.5), false, 1.0)
+	# ---- mobile: threads only along the screen edges ----
+	func _edges() -> void:
+		var s := size
+		for i in 3:
+			var off := 3.0 + i * 5.0
+			var a := level * (0.75 - i * 0.18) * (0.75 + 0.25 * sin(_t * 3.0 + i))
+			var col := Color(GOLD, a)
+			var sp := 0.6 + i * 0.25
+			_strand(Vector2(0, off), Vector2(s.x, off), 2.0 + i, sp, col, Rect2())
+			_strand(Vector2(0, s.y - off), Vector2(s.x, s.y - off), 2.0 + i, -sp, col, Rect2())
+			_strand(Vector2(off, 0), Vector2(off, s.y), 2.0 + i, -sp, col, Rect2())
+			_strand(Vector2(s.x - off, 0), Vector2(s.x - off, s.y), 2.0 + i, sp, col, Rect2())
+	## A wavy thread from a to b, broken wherever it would cross `clear`.
+	func _strand(a: Vector2, b: Vector2, amp: float, speed: float, col: Color, clear: Rect2) -> void:
+		var n := 64
+		var d := b - a
+		var nrm := Vector2(-d.y, d.x).normalized()
+		var run := PackedVector2Array()
+		for j in n + 1:
+			var f := float(j) / n
+			var p := a + d * f + nrm * amp * sin(f * TAU * 7.0 + _t * speed * 4.0)
+			if clear.has_area() and clear.has_point(p):
+				if run.size() >= 2:
+					draw_polyline(run, col, 1.0)
+				run = PackedVector2Array()
+			else:
+				run.append(p)
+		if run.size() >= 2:
+			draw_polyline(run, col, 1.0)

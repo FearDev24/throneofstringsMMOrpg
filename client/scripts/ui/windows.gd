@@ -1103,7 +1103,9 @@ class OfflineTrainingWindow extends GameWindow:
 # ------------------------------------------------------------------------------ generic message
 class MessageWindow extends GameWindow:
 	func _init(p_gc: Node, title: String, lines: Array, id := "message") -> void:
-		super(p_gc, title, Vector2(220, 40 + 12 * lines.size()), id)
+		# room for wrapped lines (about two rows each) and the OK button
+		var row := 22 if UiKit.text_boost == 0 else 34     # PC text is bigger
+		super(p_gc, title, Vector2(300, 60 + row * lines.size()), id)
 		for l in lines:
 			text(str(l), 8)
 		body.add_child(UiKit.button("OK", close, 60, 16))

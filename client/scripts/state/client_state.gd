@@ -55,6 +55,7 @@ var weekly := {}                     # weekly board of the lodge (S_WEEKLY)
 var outfits := {}                    # outfits owned and the look worn (S_OUTFITS, docs/OUTFITS.md)
 var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
+var restart := {}                    # announced restart (S_RESTART, docs/RESTART.md): {left, reason}
 var ticket := {}                     # own tickets and limits (S_TICKET, docs/TICKETS.md)
 var ach := {}                        # achievements (S_ACH)
 var hunt := {}                       # Hunters' Lodge state (S_HUNT)
@@ -173,6 +174,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_DAILY:
 			daily = msg
 			changed.emit("daily")
+		Proto.S_RESTART:
+			restart = msg
+			changed.emit("restart")
 		Proto.S_TICKET:
 			ticket = msg
 			changed.emit("ticket")

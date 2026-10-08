@@ -108,6 +108,7 @@ const S_OUTFITS := "outfits"             # {owned: {outfit: addons}, look: {o, a
 const C_TICKET_GET := "ticket_get"     # {} -> S_TICKET (docs/TICKETS.md)
 const C_TICKET_SEND := "ticket_send"   # {kind: suggestion|complaint|bug, text}
 const S_TICKET := "ticket"             # {mine: [{at, kind, text, status}], min, max, per_day}
+const S_RESTART := "restart"         # {left: seconds (-1 = cancelled), reason} announced restart (docs/RESTART.md)
 const C_TURN := "turn"                  # {d: 1-4} face a direction without moving (Shift + direction; waves go that way)
 const C_GM_CHALLENGE := "gm_challenge"   # {} -> S_GM_CHALLENGE (GM accounts only, docs/SECURITY.md)
 const C_GM_UNLOCK := "gm_unlock"         # {device, sig (base64 of the signed challenge), totp}

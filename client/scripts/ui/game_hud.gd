@@ -9,6 +9,15 @@ var state: ClientState
 var vitals: HudWidgets.Vitals
 var target_frame: HudWidgets.TargetFrame
 var minimap: HudWidgets.Minimap
+## Announced restart (docs/RESTART.md): the countdown box at the corner of the map.
+var restart_box: PanelContainer
+var restart_label: Label
+var restart_end_ms := 0
+var restart_fx: HudWidgets.RestartFx
+var restart_banner: PanelContainer
+var restart_banner_sub: Label
+var _banner_left := 0.0
+var _banner_marks := {}
 var training_bar: HudWidgets.TrainingBar
 var battle_list: HudPanels.BattleList
 var party_list: HudPanels.PartyList
@@ -162,6 +171,38 @@ func setup(p_gc: Node) -> void:
 	window_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	window_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(window_layer)
+	restart_box = PanelContainer.new()
+	restart_box.add_theme_stylebox_override("panel", UiKit.box(Color(0.12, 0.03, 0.04, 0.9), Color(0.95, 0.35, 0.3), 2, 3, 5))
+	restart_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	restart_box.visible = false
+	restart_label = UiKit.label("", 12, Color(1, 0.85, 0.6))
+	restart_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED     # set with Lang.t each frame
+	restart_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	restart_label.add_theme_constant_override("outline_size", 2)
+	restart_box.add_child(restart_label)
+	add_child(restart_box)
+	# the Weaver's threads at the screen edges and a banner at the top: never a window, never
+	# in the way of the fight
+	restart_fx = HudWidgets.RestartFx.new()
+	restart_fx.visible = false
+	add_child(restart_fx)
+	restart_banner = PanelContainer.new()
+	restart_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	restart_banner.add_theme_stylebox_override("panel", UiKit.box(Color(0.06, 0.04, 0.1, 0.82), Color(0.98, 0.8, 0.35), 1, 4, 6))
+	var bv := VBoxContainer.new()
+	bv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	restart_banner.add_child(bv)
+	var bt := UiKit.label("The Weaver is coming to stitch the world", 11, Color(0.98, 0.8, 0.35))
+	bt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bt.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	bt.add_theme_constant_override("outline_size", 3)
+	bv.add_child(bt)
+	restart_banner_sub = UiKit.label("", 8, Color(0.93, 0.9, 0.97))
+	restart_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	restart_banner_sub.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED     # set with Lang.t
+	bv.add_child(restart_banner_sub)
+	restart_banner.visible = false
+	add_child(restart_banner)
 	toast = UiKit.label("", 8, Color(1, 0.95, 0.8))
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0))
@@ -628,6 +669,61 @@ func close_all_windows() -> void:
 	for w in windows.values().duplicate():
 		close_window(w)
 
+## The server announced (or cancelled) a restart: the banner and the Weaver's threads (no
+## window: it must never cover the fight), then the countdown next to the map.
+func _on_restart(m: Dictionary) -> void:
+	var left := int(m.get("left", -1))
+	if left < 0:
+		restart_end_ms = 0
+		restart_box.visible = false
+		restart_fx.visible = false
+		restart_banner.visible = false
+		notify("The server restart was cancelled.")
+		return
+	var first := restart_end_ms == 0
+	restart_end_ms = Time.get_ticks_msec() + left * 1000
+	restart_box.visible = true
+	restart_fx.visible = true
+	# over every panel, bar and docked window (they are made after these layers)
+	for layer in [restart_fx, restart_banner, restart_box]:
+		move_child(layer, get_child_count() - 1)
+	if first:
+		_banner_marks.clear()
+		for mark in [120, 60, 30, 10]:
+			if left <= mark:
+				_banner_marks[mark] = true          # already past: no reminder for it
+		AudioService.ui("ui_error")
+		_show_banner(left, 9.0)
+	_tick_restart()
+
+func _show_banner(left: int, seconds: float) -> void:
+	restart_banner_sub.text = Lang.t("The world is saved in %s. Log out before then to keep all your progress.") % ("%d:%02d" % [left / 60, left % 60])
+	_banner_left = seconds
+	restart_banner.visible = true
+	restart_fx.flare(seconds * 0.6)
+
+func _tick_restart() -> void:
+	var left := maxi(0, ceili((restart_end_ms - Time.get_ticks_msec()) / 1000.0))
+	for mark in [120, 60, 30, 10]:
+		if left <= mark and not _banner_marks.has(mark):
+			_banner_marks[mark] = true
+			_show_banner(left, 5.0)
+	restart_fx.urgent = left <= 10
+	restart_fx.hole = world_rect() if pc else Rect2()      # PC: weave around the map, never over it
+	restart_label.text = Lang.t("Restart in %s") % ("%d:%02d" % [left / 60, left % 60])
+	restart_label.add_theme_color_override("font_color", Color(1, 0.4, 0.35) if left <= 30 else Color(1, 0.85, 0.6))
+	restart_box.modulate.a = (0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 250.0))) if left <= 30 else 1.0
+	restart_box.reset_size()
+	var wr := world_rect()
+	if pc:
+		restart_box.position = Vector2(wr.end.x - restart_box.size.x - 4, wr.position.y + 4)
+	else:
+		restart_box.position = Vector2(btn_menu.position.x - restart_box.size.x - 4, 6)
+	if restart_banner.visible:
+		restart_banner.reset_size()
+		restart_banner.position = Vector2(wr.position.x + (wr.size.x - restart_banner.size.x) / 2.0, wr.position.y + (36.0 if pc else 52.0))
+		restart_banner.modulate.a = clampf(_banner_left, 0.0, 1.0)
+
 func _show_message(title: String, lines: Array) -> void:
 	var w := Windows.MessageWindow.new(gc, title, lines, "msg_%d" % Time.get_ticks_msec())
 	windows[w.window_id] = w
@@ -726,6 +822,8 @@ func _on_state_changed(what: String) -> void:
 		"forge":
 			if not windows.has("forge"):
 				open_window("forge")
+		"restart":
+			_on_restart(state.restart)
 		"daily":
 			# today's chest waits (sent at login): show it once
 			if bool(state.daily.get("can_claim", false)) and not windows.has("daily"):
@@ -1257,6 +1355,12 @@ func _badge(b: TouchButton, t: String) -> void:
 
 func _process(delta: float) -> void:
 	_acc += delta
+	if restart_end_ms > 0:
+		if _banner_left > 0.0:
+			_banner_left -= delta
+			if _banner_left <= 0.0:
+				restart_banner.visible = false
+		_tick_restart()
 	# The map only accepts drops while an item is being dragged (never steals taps).
 	var dragging := get_viewport().gui_is_dragging()
 	world_drop.mouse_filter = Control.MOUSE_FILTER_STOP if dragging else Control.MOUSE_FILTER_IGNORE

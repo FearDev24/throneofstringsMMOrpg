@@ -116,7 +116,9 @@ write_files:
     permissions: "0755"
     content: |
       #!/usr/bin/env bash
-      # Pulls the latest code of the deployed branch, re-imports and restarts the server.
+      # Pulls the latest code of the deployed branch, then runs the repository's own update
+      # steps (deploy/strings-update.sh: announced restart when players are online, import,
+      # restart). Options: --now, --minutes=N.
       set -euo pipefail
       [ "$(id -u)" = 0 ] || { echo "Run with sudo: sudo strings-update"; exit 1; }
       export GIT_SSH_COMMAND="ssh -i /etc/strings/deploy_key -o IdentitiesOnly=yes"
@@ -124,14 +126,7 @@ write_files:
       BRANCH=$(git -C "$DIR" rev-parse --abbrev-ref HEAD)
       git -C "$DIR" fetch origin "$BRANCH"
       git -C "$DIR" reset --hard "origin/$BRANCH"
-      chown -R strings:strings "$DIR"
-      sudo -u strings /opt/godot/godot --headless --path "$DIR" --import >/var/log/strings-import.log 2>&1 || true
-      install -d -o strings -g strings -m 750 /var/lib/strings_backups
-      install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
-      systemctl daemon-reload
-      systemctl restart strings-server
-      systemctl reload caddy || true
-      echo "Updated to $(git -C "$DIR" log -1 --format='%h %s')"
+      exec bash "$DIR/deploy/strings-update.sh" "$@"
 
 runcmd:
   # Swap on small machines (the 1 GB AMD Micro); the project import needs headroom.
