@@ -193,7 +193,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["Ideas", "ticket"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -209,6 +209,8 @@ func setup(p_gc: Node) -> void:
 			if id == "admin":
 				gm_btn = b
 				b.visible = gc.state.gm_revealed
+			if id == "ticket":
+				TicketWindow.highlight(b)        # stands out: players should find it easily
 		btn_menu.visible = false
 		btn_bl.visible = false
 		zoom_box = HBoxContainer.new()
@@ -575,6 +577,7 @@ func open_window(id: String, arg = null) -> void:
 		"market": w = MarketWindow.new(gc)
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
+		"ticket": w = TicketWindow.new(gc)
 		"outfit": w = OutfitWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
 		"guild": w = GuildWindow.new(gc)

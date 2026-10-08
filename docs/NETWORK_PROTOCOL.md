@@ -72,6 +72,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | bestiary_get | – | → bestiary |
 | charm_unlock / charm_assign / charm_remove | charm / charm, monster / charm | D-045, docs/CHARMS.md: points, completed creature, one charm per creature, removal costs gold; 250 ms throttle |
 | tutorial | op (skip \| restart \| tip), id (tip) | guided start (docs/ONBOARDING.md): no op completes a step, the server checks steps itself; `tip` = a known first-time tip was shown |
+| ticket_get / ticket_send | – / kind (suggestion \| complaint \| bug), text | → ticket; docs/TICKETS.md: 10-600 characters, 60 s apart, 5 a day per account |
 
 ## Server → Client
 | t | payload |
@@ -105,6 +106,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | death | xp_lost, killer |
 | tutorial | step (id or "done"), index, count, done, skipped, tips (read tip ids); sent on entering the world and on every change |
 | pong | c, srv |
+| ticket | mine (latest 10: at, kind, text, status), min, max, per_day |
 
 Entity state: `{id, k (p|m|n|o|c), n, s (sprite id), sz, x, y, hp (%), fl (facing left), st (step ms), lvl?, voc?, pt? (party id), boss?, obj?, npc?, empty?}`.
 

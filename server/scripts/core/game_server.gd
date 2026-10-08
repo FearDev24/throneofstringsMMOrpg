@@ -77,6 +77,7 @@ var charms: CharmService
 var chat: ChatService
 var admin: AdminService
 var tutorial: TutorialService
+var tickets: TicketService
 
 var _routes := {}
 var _last_tick_ms := 0
@@ -132,6 +133,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
+	tickets = TicketService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -269,6 +271,8 @@ func _register_routes() -> void:
 	_route(Proto.C_GUILD, ST_GAME, func(s, m): guilds.handle(s.player, m))
 	_route(Proto.C_ACH_GET, ST_GAME, func(s, _m): achievements.send(s.player))
 	_route(Proto.C_DAILY_GET, ST_GAME, func(s, _m): daily.send(s.player))
+	_route(Proto.C_TICKET_GET, ST_GAME, func(s, _m): tickets.send(s.player))
+	_route(Proto.C_TICKET_SEND, ST_GAME, func(s, m): tickets.submit(s.player, m))
 	_route(Proto.C_DAILY_CLAIM, ST_GAME, func(s, _m): daily.claim(s.player))
 	_route(Proto.C_HUNT_GET, ST_GAME, func(s, _m): hunting.send(s.player))
 	_route(Proto.C_HUNT_TAKE, ST_GAME, func(s, m): hunting.take(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))

@@ -5,11 +5,15 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, (424 if UiKit.text_boost == 0 else 524) + (22 if p_gc.state.gm_revealed else 0)), "menu")
+		super(p_gc, "Menu", Vector2(170, (446 if UiKit.text_boost == 0 else 546) + (22 if p_gc.state.gm_revealed else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
 		var h = gc.hud
+		# Ideas & tickets first and highlighted, so every player sees it
+		var ideas := UiKit.button("Ideas & Tickets", func(): h.open_window("ticket"), 150, 20)
+		TicketWindow.highlight(ideas)
+		body.add_child(ideas)
 		for e in [["Inventory", func(): h.open_inventory()], ["Character & Skills", func(): h.open_window("character")],
 				["Outfit", func(): h.open_window("outfit")],
 				["Spellbook", func(): h.open_window("spellbook")],

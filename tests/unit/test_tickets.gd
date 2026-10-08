@@ -1,0 +1,72 @@
+extends TestCase
+## Player tickets (docs/TICKETS.md): stored per account, checked kinds and length, a minute
+## between tickets, a daily cap, the player's own list sent back.
+
+var tw: TestWorld
+
+func before_each() -> void:
+	tw = TestWorld.make()
+
+func _ticket(p: ServerPlayer, kind: String, text: String) -> void:
+	tw.send(p, {"t": Proto.C_TICKET_SEND, "kind": kind, "text": text})
+
+func _saved(p: ServerPlayer) -> Array:
+	var d = tw.gs.persistence.backend.load_doc("tickets", PersistenceService.key(p.account))
+	return d["list"] if d is Dictionary else []
+
+func _last_notice(p: ServerPlayer) -> String:
+	var n = tw.last(p, Proto.S_NOTICE)
+	return str(n["text"]) if n != null else ""
+
+func test_a_ticket_is_saved_with_where_it_was_written() -> void:
+	var p := tw.spawn_player("Idea", "warrior", "town", Vector2i(-1, -1), 12)
+	_ticket(p, "suggestion", "  Please add fishing\u0007 to the lake.\n\n\n\nThanks!  ")
+	var list := _saved(p)
+	assert_eq(list.size(), 1, "saved")
+	var t: Dictionary = list[0]
+	assert_eq(t["kind"], "suggestion")
+	assert_eq(t["text"], "Please add fishing to the lake.\n\nThanks!", "control characters and extra blank lines removed")
+	assert_eq(t["character"], "Idea")
+	assert_eq(int(t["level"]), 12)
+	assert_eq(t["map"], "town")
+	assert_eq(t["status"], "new")
+	var s = tw.last(p, Proto.S_TICKET)
+	assert_true(s != null, "own list sent back")
+	assert_eq(s["mine"].size(), 1)
+	assert_eq(s["mine"][0]["text"], t["text"])
+	assert_false(s["mine"][0].has("account"), "the list does not repeat account data")
+
+func test_bad_tickets_are_refused() -> void:
+	var p := tw.spawn_player("Picky")
+	_ticket(p, "praise", "This kind does not exist at all.")
+	assert_eq(_saved(p).size(), 0, "unknown kind")
+	_ticket(p, "bug", "short")
+	assert_eq(_saved(p).size(), 0, "too short")
+	assert_true(_last_notice(p).begins_with("Write at least"))
+	_ticket(p, "bug", "x".repeat(5000))
+	assert_eq(_saved(p).size(), 1, "long text accepted but cut")
+	assert_eq(str(_saved(p)[0]["text"]).length(), TicketService.MAX_LEN)
+
+func test_a_minute_between_tickets_and_a_daily_cap() -> void:
+	var p := tw.spawn_player("Chatty")
+	_ticket(p, "complaint", "The first complaint about something.")
+	_ticket(p, "complaint", "A second one right away is refused.")
+	assert_eq(_saved(p).size(), 1, "cooldown")
+	assert_true(_last_notice(p).begins_with("Wait a minute"))
+	for i in TicketService.PER_DAY:
+		tw.gs.unix_offset += TicketService.COOLDOWN_S + 1
+		_ticket(p, "suggestion", "Idea number %d for the game." % i)
+	assert_eq(_saved(p).size(), TicketService.PER_DAY, "daily cap")
+	assert_true(_last_notice(p).begins_with("You already sent"))
+	tw.gs.unix_offset += 86400
+	_ticket(p, "suggestion", "A new day, a new idea for the game.")
+	assert_eq(_saved(p).size(), TicketService.PER_DAY + 1, "next day works again")
+
+func test_tickets_belong_to_the_account() -> void:
+	var a := tw.spawn_player("Alpha")
+	var b := tw.spawn_player("Beta")
+	_ticket(a, "bug", "The door in town does not open.")
+	assert_eq(_saved(a).size(), 1)
+	assert_eq(_saved(b).size(), 0, "another account sees nothing")
+	tw.send(b, {"t": Proto.C_TICKET_GET})
+	assert_eq(tw.last(b, Proto.S_TICKET)["mine"].size(), 0)

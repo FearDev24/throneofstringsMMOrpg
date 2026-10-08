@@ -1407,6 +1407,24 @@
   "Download new version": "Baixar nova versão",
   "A new version of %s is available.": "Uma nova versão de %s está disponível.",
   "This version is too old to play. Download the new one.": "Esta versão é antiga demais para jogar. Baixe a nova.",
-  "This version of %s is too old. Download the new one at %s": "Esta versão de %s é antiga demais. Baixe a nova em %s"
+  "This version of %s is too old. Download the new one at %s": "Esta versão de %s é antiga demais. Baixe a nova em %s",
+  "Ideas": "Ideias",
+  "Ideas & Tickets": "Ideias e Tickets",
+  "Your opinion shapes Strings! Every suggestion and complaint is read and considered when we plan the next updates.": "Sua opinião ajuda a construir o Strings! Todas as sugestões e reclamações são lidas e serão consideradas no planejamento das próximas atualizações.",
+  "Suggestion": "Sugestão",
+  "Complaint": "Reclamação",
+  "Bug": "Bug",
+  "Describe your idea, the problem or what happened...": "Descreva sua ideia, o problema ou o que aconteceu...",
+  "Send ticket": "Enviar ticket",
+  "Your tickets": "Seus tickets",
+  "None yet. Send the first one!": "Nenhum ainda. Envie o primeiro!",
+  "received": "recebido",
+  "Send suggestions and complaints to the developer": "Envie sugestões e reclamações ao desenvolvedor",
+  "Choose what kind of ticket this is.": "Escolha o tipo do ticket.",
+  "Write at least %d characters.": "Escreva pelo menos %d caracteres.",
+  "Wait a minute before sending another ticket.": "Espere um minuto antes de enviar outro ticket.",
+  "You already sent %d tickets today. Thank you! Try again tomorrow.": "Você já enviou %d tickets hoje. Obrigado! Tente de novo amanhã.",
+  "The ticket could not be saved. Please try again later.": "Não foi possível salvar o ticket. Tente novamente mais tarde.",
+  "Thank you! Your ticket was sent.": "Obrigado! Seu ticket foi enviado."
  }
 }
