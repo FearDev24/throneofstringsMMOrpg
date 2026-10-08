@@ -5,5 +5,5 @@ param([int]$Port = 7878, [string]$DataDir = "", [switch]$NoDev)
 . "$PSScriptRoot\_godot.ps1"
 $a = @("--headless", "--path", $Fe4rRoot, "--", "--server", "--port=$Port")
 if ($DataDir) { $a += "--data-dir=$DataDir" }
-if ($NoDev) { $a += "--no-dev" }
+if ($NoDev) { $a += "--no-dev" } else { $a += "--no-email-confirmation" }   # local dev: no e-mail step
 & $Godot @a

@@ -14,7 +14,8 @@ if ($Editor) {
 $running = Get-CimInstance Win32_Process -Filter "Name like 'Godot%'" |
     Where-Object { $_.CommandLine -like "*--server*" -and $_.CommandLine -like "*--port=$Port*" }
 if (-not $running) {
-    Start-Process -FilePath $Godot -WindowStyle Minimized -ArgumentList @("--headless", "--path", "`"$Fe4rRoot`"", "--", "--server", "--port=$Port")
+    # local play: no e-mail confirmation (that is for the public server, docs/WEBSITE.md)
+    Start-Process -FilePath $Godot -WindowStyle Minimized -ArgumentList @("--headless", "--path", "`"$Fe4rRoot`"", "--", "--server", "--port=$Port", "--no-email-confirmation")
     Start-Sleep -Seconds 4          # let the server load the maps before the client connects
 }
 Start-Process -FilePath $gui -ArgumentList @("--path", "`"$Fe4rRoot`"")
