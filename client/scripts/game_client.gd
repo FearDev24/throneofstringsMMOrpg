@@ -906,6 +906,7 @@ func _place(c: Control) -> void:
 	var ver := UiKit.label("Beta · build %d" % Fe4rConst.CLIENT_BUILD, 7, Color(0.62, 0.6, 0.68))
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(ver)
+	col.add_child(Screens.discord_button())
 	center.add_child(col)
 	ui_root.add_child(center)
 	c.tree_exiting.connect(func(): if is_instance_valid(center): center.queue_free())

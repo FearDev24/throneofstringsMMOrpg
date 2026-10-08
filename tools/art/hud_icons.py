@@ -269,6 +269,26 @@ def flag_icon(rows):
 for _fid, _rows in FLAGS.items():
     ICONS[_fid] = flag_icon(_rows)
 
+# Community link (login / lobby and the website): the Discord mascot's face in pixel art, in its
+# brand blurple with a lit top and a darker jaw for depth.
+ICONS["icon_discord"] = ({"L": "#9aa3ff", "B": "#5865f2", "D": "#3b44a8", "w": "db_white"}, [
+    "................",
+    "................",
+    "...LL......LL...",
+    "..LBBL....LBBL..",
+    "..LBBBLLLLBBBL..",
+    ".LBBBBBBBBBBBBL.",
+    ".BBBBBBBBBBBBBB.",
+    ".BBBwwBBBBwwBBB.",
+    ".BBBwwBBBBwwBBB.",
+    ".BBBBBBBBBBBBBB.",
+    ".DBBBBBBBBBBBBD.",
+    "..DDBBBBBBBBDD..",
+    "..DDD......DDD..",
+    "................",
+    "................",
+    "................"])
+
 if __name__ == "__main__":
     for iid, (pal, rows) in ICONS.items():
         assert len(rows) == 16 and all(len(r) == 16 for r in rows), (iid, [len(r) for r in rows])

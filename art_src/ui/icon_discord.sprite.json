@@ -1,0 +1,34 @@
+{
+  "id": "icon_discord",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD icon (DawnBringer-32, auto outline).",
+  "palette": {
+    ".": "transparent",
+    "L": "#9aa3ff",
+    "B": "#5865f2",
+    "D": "#3b44a8",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...LL......LL...",
+      "..LBBL....LBBL..",
+      "..LBBBLLLLBBBL..",
+      ".LBBBBBBBBBBBBL.",
+      ".BBBBBBBBBBBBBB.",
+      ".BBBwwBBBBwwBBB.",
+      ".BBBwwBBBBwwBBB.",
+      ".BBBBBBBBBBBBBB.",
+      ".DBBBBBBBBBBBBD.",
+      "..DDBBBBBBBBDD..",
+      "..DDD......DDD..",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

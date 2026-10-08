@@ -32,6 +32,34 @@ static func logo() -> Control:
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
 
+## The community button under the login / lobby panel: the Discord face (assets/ui/icon_discord,
+## tools/art/hud_icons.py) on the same night-glass and steel as the panels, gold text.
+static func discord_button() -> Control:
+	var b := Button.new()
+	b.text = "Join our Discord"
+	b.icon = load("res://assets/ui/icon_discord.png")
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(150, 24)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size", UiKit.tsz(8))
+	b.tooltip_text = Fe4rConst.DISCORD_URL
+	var n := StyleBoxFlat.new()
+	n.bg_color = Color(0.05, 0.04, 0.08, 0.9)
+	n.border_color = Color(0.5, 0.55, 0.64)
+	n.set_border_width_all(1)
+	n.set_corner_radius_all(3)
+	n.set_content_margin_all(4)
+	var h := n.duplicate()
+	h.bg_color = Color(0.16, 0.17, 0.33, 0.95)
+	h.border_color = Color(0.6, 0.64, 1.0)
+	b.add_theme_stylebox_override("normal", n)
+	b.add_theme_stylebox_override("hover", h)
+	b.add_theme_stylebox_override("pressed", h)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, C_THREAD.lightened(0.25))
+	b.pressed.connect(func(): OS.shell_open(Fe4rConst.DISCORD_URL))
+	return b
+
 ## Pre-game panels: deep night glass with a steel frame and a thin gold inner line.
 static func card_style(p: PanelContainer) -> void:
 	var sb := StyleBoxFlat.new()

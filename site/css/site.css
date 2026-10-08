@@ -210,3 +210,12 @@ footer p { margin: 6px 0 0; }
 .badge.warn { color: #2a1a05; background: var(--accent); }
 .confirm-box { margin: 0 0 12px; padding: 12px 14px; background: var(--slot); border: 1px dashed var(--steel-dk); border-radius: var(--radius); }
 .confirm-box p { margin: 0 0 10px; }
+
+/* ---- Discord: the pixel mascot (assets/ui/icon_discord via tools/art/hud_icons.py) ---- */
+.top nav a.discord-nav { display: inline-flex; align-items: center; gap: 6px; }
+.top nav a.discord-nav img { width: 20px; height: 20px; }
+.btn.discord { display: inline-flex; align-items: center; gap: 10px; color: #eef0ff; background: linear-gradient(#4b55c8, #353c96); border-color: #9aa3ff; }
+.btn.discord:hover { color: #fff; }
+.btn.discord img { width: 28px; height: 28px; margin: -4px 0; }
+.card-discord .t { display: inline-flex; align-items: center; gap: 8px; color: #b8beff; }
+.card-discord:hover { border-color: #9aa3ff; }

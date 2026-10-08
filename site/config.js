@@ -14,7 +14,7 @@ window.STRINGS_SITE = {
   wikiUrl: "wiki/index.html",
   // Community links. Leave a URL empty to hide it.
   links: {
-    discord: "",
+    discord: "https://discord.gg/M8xWqWCbnh",
     youtube: "",
     instagram: ""
   }

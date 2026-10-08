@@ -13,10 +13,12 @@ const DEFAULT_PORT := 7878
 const PUBLIC_HOST := "stringsmmo.duckdns.org"
 const SITE_URL := "https://stringsmmo.duckdns.org"
 const DOWNLOAD_URL := SITE_URL + "/#baixar"
+## The players' Discord server (login / lobby button and the website).
+const DISCORD_URL := "https://discord.gg/M8xWqWCbnh"
 ## Client release number (docs/WEBSITE.md, "Client builds"). Raise it by one for every APK /
 ## Windows release; the server tells older clients a new version is out. Clients that send no
 ## number are build 1 (the first public download).
-const CLIENT_BUILD := 6
+const CLIENT_BUILD := 7
 
 static func default_host() -> String:
 	return PUBLIC_HOST if player_build() else "127.0.0.1"
