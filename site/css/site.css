@@ -59,12 +59,12 @@ code { background: var(--slot-dark); border: 1px solid var(--steel-dk); padding:
 main { max-width: 1180px; margin: 0 auto; padding: 8px 16px 48px; }
 section { scroll-margin-top: 80px; }
 
-/* ---- hero: the game's login scene under a vignette, the logo in the middle ---- */
+/* ---- hero: the key art (tools/art/key_art.py) under a vignette, the logo in the middle ---- */
 .hero {
-  position: relative; text-align: center; padding: 72px 16px 64px; margin-bottom: 8px;
+  position: relative; text-align: center; padding: 96px 16px 80px; margin-bottom: 8px;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(11,10,16,.5) 0%, rgba(11,10,16,.78) 55%, rgba(11,10,16,1) 100%),
-    url("../img/login_bg.png") center / cover no-repeat;
+    radial-gradient(ellipse at 50% 42%, rgba(11,10,16,.45) 0%, rgba(11,10,16,.35) 40%, rgba(11,10,16,.85) 85%, rgba(11,10,16,1) 100%),
+    url("../img/key_art.jpg") center / cover no-repeat;
   image-rendering: pixelated;
 }
 .hero-inner { max-width: 760px; margin: 0 auto; }

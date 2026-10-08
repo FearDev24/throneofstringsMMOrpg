@@ -809,7 +809,9 @@ func _clear_screen() -> void:
 
 ## Pre-game backdrop: a render of Hollowmere (tools/render_backdrop.gd), dimmed.
 var _backdrop: TextureRect = null
-const BACKDROP := "res://assets/ui/login_bg.png"
+## Login and lobby backdrop: the key art (tools/art/key_art.py); the city render as a fallback.
+const BACKDROP := "res://assets/ui/key_art.png"
+const BACKDROP_OLD := "res://assets/ui/login_bg.png"
 
 func _show_backdrop(on: bool) -> void:
 	if not on:
@@ -817,15 +819,16 @@ func _show_backdrop(on: bool) -> void:
 			_backdrop.queue_free()
 			_backdrop = null
 		return
-	if _backdrop or not ResourceLoader.exists(BACKDROP):
+	var art := BACKDROP if ResourceLoader.exists(BACKDROP) else BACKDROP_OLD
+	if _backdrop or not ResourceLoader.exists(art):
 		return
 	_backdrop = TextureRect.new()
-	_backdrop.texture = load(BACKDROP)
+	_backdrop.texture = load(art)
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_backdrop.modulate = Color(0.42, 0.42, 0.5)
+	_backdrop.modulate = Color(0.8, 0.8, 0.86) if art == BACKDROP else Color(0.42, 0.42, 0.5)   # the key art is already lit
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# vignette: the edges fade to night so the logo and the panel stand out
 	var g := Gradient.new()
