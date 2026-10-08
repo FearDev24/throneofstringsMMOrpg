@@ -112,7 +112,16 @@ class ServerConfig:
 	var kick_msgs_per_second := 150
 	var max_login_failures := 5
 	var backup_on_start := true
-	var backups_to_keep := 5
+	var backups_to_keep := 14            # start-up backups (one a day with the daily server save)
+	## Backups while running (docs/BACKUPS.md): every N minutes everyone is saved and the data
+	## copied to <data dir>_backups/hourly/ (0 = off; --no-backup turns it off too).
+	var hourly_backup_minutes := 60
+	var hourly_backups_to_keep := 48
+	## Daily server save (docs/RESTART.md): "HH:MM" in UTC ("09:00" = 6:00 in Brasília) or "" for
+	## none. The announced restart starts daily_save_warning_s before it. Public server only
+	## (--daily-save=HH:MM in deploy/strings-server.service).
+	var daily_save_utc := ""
+	var daily_save_warning_s := 300
 	var motd := "Welcome to Strings."
 	## Oldest client release (Fe4rConst.CLIENT_BUILD) allowed to log in. Raise it when a release
 	## changes the client in a way older ones cannot follow; they are told to download the new one.

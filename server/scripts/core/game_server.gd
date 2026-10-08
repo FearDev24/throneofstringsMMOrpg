@@ -79,6 +79,7 @@ var admin: AdminService
 var tutorial: TutorialService
 var tickets: TicketService
 var restart: RestartService
+var backups: BackupService
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
 
@@ -138,6 +139,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	admin = AdminService.new(self)
 	tickets = TicketService.new(self)
 	restart = RestartService.new(self)
+	backups = BackupService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -406,6 +408,7 @@ func tick(p_now_ms: int) -> void:
 	tutorial.tick()
 	player_sessions.tick()
 	restart.tick()
+	backups.tick()
 	_prof("other")
 	world.flush()
 	_prof("replication")

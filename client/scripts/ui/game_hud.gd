@@ -710,7 +710,8 @@ func _tick_restart() -> void:
 			_show_banner(left, 5.0)
 	restart_fx.urgent = left <= 10
 	restart_fx.hole = world_rect() if pc else Rect2()      # PC: weave around the map, never over it
-	restart_label.text = Lang.t("Restart in %s") % ("%d:%02d" % [left / 60, left % 60])
+	var what := "Server save in %s" if str(state.restart.get("reason", "")) == "server_save" else "Restart in %s"
+	restart_label.text = Lang.t(what) % ("%d:%02d" % [left / 60, left % 60])
 	restart_label.add_theme_color_override("font_color", Color(1, 0.4, 0.35) if left <= 30 else Color(1, 0.85, 0.6))
 	restart_box.modulate.a = (0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 250.0))) if left <= 30 else 1.0
 	restart_box.reset_size()

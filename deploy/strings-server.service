@@ -12,8 +12,10 @@ User=strings
 WorkingDirectory=/opt/strings
 # E-mail service key (docs/WEBSITE.md, "E-mail"): STRINGS_MAIL_API_KEY=... ; optional.
 EnvironmentFile=-/etc/strings/mail.env
-ExecStart=/opt/godot/godot --headless --path /opt/strings -- --server --port=7878 --http-port=8787 --data-dir=/var/lib/strings --no-dev
-Restart=on-failure
+ExecStart=/opt/godot/godot --headless --path /opt/strings -- --server --port=7878 --http-port=8787 --data-dir=/var/lib/strings --no-dev --daily-save=09:00
+# always: the daily server save (06:00 Brasília = 09:00 UTC, docs/RESTART.md) stops the server
+# cleanly after saving everyone, and systemd starts it again (a start-up backup each day)
+Restart=always
 RestartSec=5
 # Note: the server does not yet save on SIGTERM; it relies on autosave (every 60 s), so a
 # stop/restart can lose up to a minute of progress.

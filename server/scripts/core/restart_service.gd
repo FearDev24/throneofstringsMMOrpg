@@ -4,8 +4,9 @@ extends RefCounted
 ## to the map, chat reminders) so they can log out without losing progress. At zero the
 ## server saves every character, sends everyone off with a message and shuts down cleanly
 ## (the update script then starts the new version).
-## Started by the GM command "/restart <minutes>" or by the update script, which writes
-## <data dir>/control/restart.json ({"seconds": 180}) on the VM. "/restart cancel" stops it.
+## Started by the GM command "/restart <minutes>", by the update script, which writes
+## <data dir>/control/restart.json ({"seconds": 180}) on the VM, or every day by itself at
+## cfg.daily_save_utc (the daily server save, reason "server_save"). "/restart cancel" stops it.
 
 const CONTROL := "control/restart.json"
 const REMIND_AT := [120, 60, 30, 10]       # seconds left: chat reminders
@@ -17,6 +18,7 @@ var reason := ""
 var _reminded := {}
 var _next_check := 0
 var _done := false
+var _daily_day := -1                       # the day the daily save was announced (once a day)
 var _quit_at := 0                          # stop a moment after the goodbyes, so they reach the players
 const GOODBYE_MS := 2000
 
@@ -38,7 +40,10 @@ func start(seconds: int, why := "update") -> void:
 	for p in gs.world.players.values():
 		if p.has_session():
 			send(p)
-			gs.notice(p, "The server will restart in %s for an update. Log out before it ends to keep all your progress." % _mmss(seconds), "error")
+			if why == "server_save":
+				gs.notice(p, "Daily server save in %s: the Weaver stitches the world. Log out before it ends to keep all your progress." % _mmss(seconds), "error")
+			else:
+				gs.notice(p, "The server will restart in %s for an update. Log out before it ends to keep all your progress." % _mmss(seconds), "error")
 
 func cancel() -> void:
 	if not active():
@@ -65,6 +70,7 @@ func tick() -> void:
 				gs.quit_cb.call()
 		return
 	if not active():
+		_check_daily_save()
 		return
 	var left := seconds_left()
 	for r in REMIND_AT:
@@ -72,7 +78,10 @@ func tick() -> void:
 			_reminded[r] = true
 			for p in gs.world.players.values():
 				if p.has_session():
-					gs.system_msg(p, "Server restart in %s. Log out now to keep your progress." % _mmss(left))
+					if reason == "server_save":
+						gs.system_msg(p, "Server save in %s. Log out now to keep your progress." % _mmss(left))
+					else:
+						gs.system_msg(p, "Server restart in %s. Log out now to keep your progress." % _mmss(left))
 	if left <= 0:
 		_finish()
 
@@ -81,9 +90,35 @@ func _finish() -> void:
 	_done = true
 	gs.player_sessions.save_all(true)
 	for sid in gs.sessions.keys():
-		gs.kick(sid, "The server is restarting for an update. Your progress was saved: come back in a minute.")
+		if reason == "server_save":
+			gs.kick(sid, "Daily server save: the Weaver is stitching the world. Your progress was saved: come back in a minute.")
+		else:
+			gs.kick(sid, "The server is restarting for an update. Your progress was saved: come back in a minute.")
 	gs.log.warn("core", "restart: everyone saved, shutting down")
 	_quit_at = gs.now_ms + GOODBYE_MS
+
+## Seconds from now to the next daily save time (cfg.daily_save_utc, "HH:MM" UTC); -1 if none.
+func seconds_to_daily_save() -> int:
+	var hm := str(gs.cfg.daily_save_utc).split(":")
+	if hm.size() != 2 or not hm[0].is_valid_int() or not hm[1].is_valid_int():
+		return -1
+	var at := clampi(int(hm[0]), 0, 23) * 3600 + clampi(int(hm[1]), 0, 59) * 60
+	var now := gs.unix_time()
+	var target := now - posmod(now, 86400) + at
+	if target <= now:
+		target += 86400
+	return target - now
+
+## The daily server save: announced daily_save_warning_s before its time, once a day.
+func _check_daily_save() -> void:
+	var secs := seconds_to_daily_save()
+	if secs < 0 or secs > gs.cfg.daily_save_warning_s:
+		return
+	var day := int(floor((gs.unix_time() + secs) / 86400.0))
+	if day == _daily_day:
+		return
+	_daily_day = day
+	start(maxi(10, secs), "server_save")
 
 ## The update script asks for a restart by dropping a small JSON file in the data folder.
 func _check_control_file() -> void:

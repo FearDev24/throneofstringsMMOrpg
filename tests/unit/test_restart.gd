@@ -76,3 +76,28 @@ func test_control_file_from_the_update_script() -> void:
 	assert_true(tw.gs.restart.seconds_left() <= 90 and tw.gs.restart.seconds_left() >= 88)
 	assert_false(FileAccess.file_exists(dir + "/control/restart.json"), "the request is consumed")
 	PersistenceService._remove_tree(dir)
+
+## The daily server save: announced daily_save_warning_s before cfg.daily_save_utc, once a day.
+func test_daily_server_save() -> void:
+	var a := tw.spawn_player("Dawn")
+	tw.gs.cfg.daily_save_utc = "09:00"
+	tw.gs.cfg.daily_save_warning_s = 300
+	var now := tw.gs.unix_time()
+	var to_nine := posmod(9 * 3600 - posmod(now, 86400), 86400)
+	tw.gs.unix_offset += to_nine - 400                    # 6 min 40 s before 09:00 UTC
+	tw.advance(1000)
+	assert_false(tw.gs.restart.active(), "not yet: more than 5 minutes before")
+	tw.gs.unix_offset += 120                              # 4 min 40 s before
+	tw.advance(1000)
+	assert_true(tw.gs.restart.active(), "announced inside the warning window")
+	assert_eq(tw.gs.restart.reason, "server_save")
+	var left := tw.gs.restart.seconds_left()
+	assert_true(left > 270 and left <= 280, "counts down to 09:00 (%d s)" % left)
+	assert_true(_texts(a, Proto.S_NOTICE).any(func(t): return t.begins_with("Daily server save in")), "server-save wording")
+	tw.gs.restart.cancel()
+	tw.advance(1000)
+	assert_false(tw.gs.restart.active(), "a cancelled daily save is not announced again the same day")
+
+func test_no_daily_save_when_off() -> void:
+	tw.gs.cfg.daily_save_utc = ""
+	assert_eq(tw.gs.restart.seconds_to_daily_save(), -1)

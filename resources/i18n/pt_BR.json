@@ -1435,6 +1435,10 @@
   "Server restart in %s. Log out now to keep your progress.": "Reinício do servidor em %s. Desconecte agora para não perder progresso.",
   "The server is restarting for an update. Your progress was saved: come back in a minute.": "O servidor está reiniciando para uma atualização. Seu progresso foi salvo: volte em um minuto.",
   "The Weaver is coming to stitch the world": "O Tecelão vem costurar o mundo",
-  "The world is saved in %s. Log out before then to keep all your progress.": "O mundo será salvo em %s. Desconecte antes disso para não perder nada do seu progresso."
+  "The world is saved in %s. Log out before then to keep all your progress.": "O mundo será salvo em %s. Desconecte antes disso para não perder nada do seu progresso.",
+  "Server save in %s": "Server save em %s",
+  "Daily server save in %s: the Weaver stitches the world. Log out before it ends to keep all your progress.": "Server save diário em %s: o Tecelão vai costurar o mundo. Desconecte antes do fim para não perder nada do seu progresso.",
+  "Server save in %s. Log out now to keep your progress.": "Server save em %s. Desconecte agora para não perder progresso.",
+  "Daily server save: the Weaver is stitching the world. Your progress was saved: come back in a minute.": "Server save diário: o Tecelão está costurando o mundo. Seu progresso foi salvo: volte em um minuto."
  }
 }

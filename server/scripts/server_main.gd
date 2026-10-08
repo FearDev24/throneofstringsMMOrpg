@@ -9,6 +9,7 @@ extends Node
 ##   --site-url=URL (public site address, for links in account e-mails)
 ##   --min-client-build=N (older client releases are told to download the new one)
 ##   --no-email-confirmation (local play: accounts log in without a confirmed e-mail)
+##   --daily-save=HH:MM (UTC; the daily announced restart, public server)
 
 var gs: GameServer
 var net: ServerNet
@@ -37,6 +38,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a.begins_with("--http-bind="): o["http_bind"] = a.get_slice("=", 1)
 		elif a.begins_with("--site-url="): o["site_url"] = a.substr(11)
 		elif a.begins_with("--min-client-build="): o["min_client_build"] = maxi(0, int(a.get_slice("=", 1)))
+		elif a.begins_with("--daily-save="): o["daily_save_utc"] = a.get_slice("=", 1)
 		elif a == "--no-email-confirmation": o["require_email_confirmation"] = false   # local play only
 	return o
 

@@ -37,6 +37,16 @@ It can be started in two ways:
 - By the update script, which writes `<data dir>/control/restart.json` (`{"seconds": 180}`, or
   `{"cancel": 1}`). The server looks for this file every second and removes it once read.
 
+## The daily server save
+
+Every day at 06:00 Brasília time (09:00 UTC; `--daily-save=09:00` in
+`deploy/strings-server.service`), the server announces a 5-minute countdown by itself
+(`daily_save_warning_s`). It uses reason `server_save`, so the texts say "Server save" and
+"the Weaver stitches the world". At zero everyone is saved and sent off, and the server stops.
+systemd starts it again (`Restart=always`), and the start-up backup makes the day's backup
+(docs/BACKUPS.md). The daily save runs once a day, and only where `--daily-save` is given, so
+local servers never do it.
+
 ## Updating the VM
 
 `sudo strings-update` (`deploy/cloud-init.yaml`) pulls the deployed branch, then runs

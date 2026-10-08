@@ -37,11 +37,15 @@ if [ "$NOW" = 0 ] && systemctl is-active --quiet strings-server; then
     install -d -o strings -g strings -m 750 "$DATA/control"
     printf '{"seconds": %d, "reason": "update"}\n' "$SECS" > "$DATA/control/restart.json"
     chown strings:strings "$DATA/control/restart.json"
+    # the server stops by itself at zero (systemd may start it again at once: Restart=always),
+    # so wait until the process we asked is gone
+    PID=$(systemctl show -p MainPID --value strings-server)
     for _ in $(seq 1 $((SECS + 60))); do
-      systemctl is-active --quiet strings-server || break
+      NOW_PID=$(systemctl show -p MainPID --value strings-server)
+      { [ "$NOW_PID" = 0 ] || [ "$NOW_PID" != "$PID" ]; } && break
       sleep 1
     done
-    if systemctl is-active --quiet strings-server; then
+    if [ "$(systemctl show -p MainPID --value strings-server)" = "$PID" ]; then
       echo "The server did not stop by itself (a version without announced restarts?): restarting it now."
     else
       echo "Everyone saved; the server stopped by itself."

@@ -100,21 +100,22 @@ class JsonFileBackend extends Backend:
 			DirAccess.remove_absolute(path)
 		return DirAccess.rename_absolute(tmp, path) == OK
 
-## Copies the data dir into <data_dir>_backups/<timestamp>/ and prunes old backups.
-## Returns the backup folder, or "" when there is nothing to back up. A backup that could
-## not be written completely is removed and reported as "!<reason>" (the caller logs it).
-static func backup_dir(data_dir: String, keep: int) -> String:
+## Copies the data dir into <data_dir>_backups/[<sub>/]<timestamp>/ and prunes old backups of
+## that same kind (only timestamped folders are counted, so "hourly" is never pruned with the
+## start-up ones). Returns the backup folder, or "" when there is nothing to back up. A backup
+## that could not be written completely is removed and reported as "!<reason>".
+static func backup_dir(data_dir: String, keep: int, sub := "") -> String:
 	var root := data_dir.trim_suffix("/")
 	if not DirAccess.dir_exists_absolute(root):
 		return ""
 	var stamp := Time.get_datetime_string_from_system(true).replace(":", "-")
-	var dest_root := root + "_backups"
+	var dest_root := root + "_backups" + ("/" + sub if sub != "" else "")
 	var dest := dest_root + "/" + stamp
 	if not _copy_tree(root, dest):
 		if DirAccess.dir_exists_absolute(dest):
 			_remove_tree(dest)
 		return "!cannot write %s (the server's user needs write access to it)" % dest_root
-	var dirs := Array(DirAccess.get_directories_at(dest_root))
+	var dirs := Array(DirAccess.get_directories_at(dest_root)).filter(func(d): return str(d).substr(0, 1).is_valid_int())
 	dirs.sort()
 	while dirs.size() > keep:
 		_remove_tree(dest_root + "/" + str(dirs.pop_front()))

@@ -12,7 +12,7 @@
   "kick_msgs_per_second": 150,
   "max_login_failures": 5,
   "backup_on_start": true,
-  "backups_to_keep": 5,
+  "backups_to_keep": 14,
   "motd": "Welcome to Strings. Hunt well.",
   "aoi_half_w": 37,
   "aoi_half_h": 28,
