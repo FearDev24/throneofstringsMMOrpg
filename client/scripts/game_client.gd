@@ -112,6 +112,32 @@ func _ready() -> void:
 			auto_screenshot("level_%d" % int(m.get("amount", 0))))
 	show_login()
 	_parse_cli()
+	_check_version()
+
+## Downloads (player builds) ask the website which client release is the newest as soon as
+## they open, so an old copy shows its "new version" notice before anyone logs in (the game
+## server tells it again on connect). --version-url=URL points the check elsewhere (tests).
+func _check_version() -> void:
+	var url := (Fe4rConst.SITE_URL + "/api/status") if Fe4rConst.player_build() else ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--version-url="):
+			url = a.substr(14)
+	if url == "":
+		return
+	var req := HTTPRequest.new()
+	req.timeout = 8.0
+	add_child(req)
+	req.request_completed.connect(func(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray):
+		req.queue_free()
+		if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+			return
+		var j = JSON.parse_string(body.get_string_from_utf8())
+		if j is Dictionary and int(j.get("client_build", 0)) > Fe4rConst.CLIENT_BUILD:
+			newer_build = true
+			if screen is Screens.LoginScreen:
+				screen.show_update(false))
+	if req.request(url) != OK:
+		req.queue_free()
 
 func _exit_tree() -> void:
 	Lang.shutdown()

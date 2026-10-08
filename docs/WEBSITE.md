@@ -177,7 +177,7 @@ offers `127.0.0.1`.
 
 ### New version notice
 
-Each client sends its release number (`CLIENT_BUILD`) in `hello`; clients without one are
+Downloads also ask `/api/status` as soon as they open (build 7 on), so the notice shows before anyone logs in. Each client sends its release number (`CLIENT_BUILD`) in `hello`; clients without one are
 build 1, the first public download. The server answers with the newest build it knows
 (`hello_ok.build`, also in `/api/status` as `client_build`):
 
