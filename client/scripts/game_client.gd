@@ -28,6 +28,7 @@ var _auto_session := false        # dev --auto sessions never overwrite the play
 var _connect_deadline := 0
 var _hello_v := Proto.VERSION      # protocol version offered in hello (steps down on a v1 server)
 var newer_build := false           # the server knows a newer client release (hello_ok "build")
+var remember_account := false      # "Remember account" on the login screen
 ## Own-character movement prediction (docs/PERFORMANCE.md): ui_prefs [net] predict, --no-predict.
 var predict_moves := false       # off: prediction made the own character drift (tile moves stay server-paced)
 
@@ -545,8 +546,12 @@ func load_prefs() -> Dictionary:
 	var c := ConfigFile.new()
 	var out := {}
 	if c.load(PREFS) == OK:
-		for k in ["host", "port", "account"]:
+		for k in ["host", "port"]:
 			out[k] = c.get_value("login", k, "")
+		# the account comes back only when the player ticked "Remember account"
+		out["remember"] = c.get_value("login", "remember", false) == true
+		if out["remember"]:
+			out["account"] = str(c.get_value("login", "account", ""))
 	return out
 
 func _save_prefs() -> void:
@@ -555,7 +560,10 @@ func _save_prefs() -> void:
 	var c := ConfigFile.new()
 	c.set_value("login", "host", creds.get("host", ""))
 	c.set_value("login", "port", creds.get("port", Fe4rConst.DEFAULT_PORT))
-	c.set_value("login", "account", creds.get("account", ""))   # never the password
+	# the account only when asked, and never a GM account; never the password
+	if remember_account and not state.gm_capable:
+		c.set_value("login", "remember", true)
+		c.set_value("login", "account", creds.get("account", ""))
 	c.save(PREFS)
 
 func _process(delta: float) -> void:

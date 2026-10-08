@@ -24,6 +24,7 @@ class LoginScreen extends PanelContainer:
 	var password: LineEdit
 	var status: Label
 	var update_box: VBoxContainer
+	var remember: CheckBox
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		custom_minimum_size = Vector2(240, 0)
@@ -50,6 +51,25 @@ class LoginScreen extends PanelContainer:
 		password = _field(v, "Password", "")
 		password.secret = true
 		password.text_submitted.connect(func(_t): _go(false))
+		# remembers the account name only (never the password, never a GM account)
+		remember = CheckBox.new()
+		remember.text = "Remember account"
+		remember.focus_mode = Control.FOCUS_NONE
+		remember.button_pressed = bool(cfg.get("remember", false))
+		remember.add_theme_font_size_override("font_size", UiKit.tsz(8))
+		for st in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			remember.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			remember.add_theme_color_override(c, UiKit.C_MUTED)
+		# the theme's empty box is nearly black on the panel: an outlined one instead
+		var n := 14   # same size as the theme's checked icon
+		var box := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		box.fill(Color(0.06, 0.05, 0.07))
+		for i in n:
+			for p in [Vector2i(i, 0), Vector2i(i, n - 1), Vector2i(0, i), Vector2i(n - 1, i)]:
+				box.set_pixelv(p, UiKit.C_MUTED)
+		remember.add_theme_icon_override("unchecked", ImageTexture.create_from_image(box))
+		v.add_child(remember)
 		v.add_child(UiKit.hbox([UiKit.button("Login", func(): _go(false), 110, 20), UiKit.button("Register", func(): _go(true), 110, 20)]))
 		# PC dev runs only: the map editor dev tool (editor/map_editor.tscn, docs/MAP_EDITOR.md)
 		if not OS.has_feature("mobile") and not Fe4rConst.player_build():
@@ -86,6 +106,7 @@ class LoginScreen extends PanelContainer:
 			set_status("Enter account and password.")
 			return
 		set_status("Connecting...", false)
+		gc.remember_account = remember.button_pressed
 		gc.start_session(host.text.strip_edges(), int(port.text), account.text.strip_edges(), password.text, register)
 	func set_status(t: String, err := true) -> void:
 		status.text = t
