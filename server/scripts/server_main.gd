@@ -7,6 +7,7 @@ extends Node
 ##   --max-clients=N  --perf-log=PATH (one JSON line of tick/network cost per second)
 ##   --http-port=N --http-bind=ADDR (website API, WebApi; off unless a port is given)
 ##   --site-url=URL (public site address, for links in account e-mails)
+##   --min-client-build=N (older client releases are told to download the new one)
 
 var gs: GameServer
 var net: ServerNet
@@ -34,6 +35,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a.begins_with("--http-port="): o["http_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
 		elif a.begins_with("--http-bind="): o["http_bind"] = a.get_slice("=", 1)
 		elif a.begins_with("--site-url="): o["site_url"] = a.substr(11)
+		elif a.begins_with("--min-client-build="): o["min_client_build"] = maxi(0, int(a.get_slice("=", 1)))
 	return o
 
 func _ready() -> void:

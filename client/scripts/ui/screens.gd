@@ -2,6 +2,20 @@ class_name Screens
 extends RefCounted
 ## Pre-game screens: login/register and character select/create.
 
+## "New version" notice with a button to the downloads on the website. required = this
+## client is too old to log in (the server refused it), otherwise playing still works.
+static func update_notice(required: bool) -> Control:
+	var v := VBoxContainer.new()
+	var l := UiKit.label("This version is too old to play. Download the new one." if required
+		else "A new version of %s is available." % Fe4rConst.GAME_NAME, 8, UiKit.C_BAD if required else UiKit.C_ACCENT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 165
+	v.add_child(l)
+	var b := UiKit.button("Download new version", func(): OS.shell_open(Fe4rConst.DOWNLOAD_URL), 165, 18)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(b)
+	return v
+
 class LoginScreen extends PanelContainer:
 	var gc: Node
 	var host: LineEdit
@@ -9,6 +23,7 @@ class LoginScreen extends PanelContainer:
 	var account: LineEdit
 	var password: LineEdit
 	var status: Label
+	var update_box: VBoxContainer
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		custom_minimum_size = Vector2(240, 0)
@@ -28,13 +43,16 @@ class LoginScreen extends PanelContainer:
 		var cfg: Dictionary = gc.default_login()
 		host = _field(v, "Server", str(cfg.get("host", Fe4rConst.default_host())))
 		port = _field(v, "Port", str(cfg.get("port", Fe4rConst.DEFAULT_PORT)))
+		# player downloads: account and password only (the server is fixed, see Fe4rConst)
+		host.get_parent().visible = not Fe4rConst.player_build()
+		port.get_parent().visible = not Fe4rConst.player_build()
 		account = _field(v, "Account", str(cfg.get("account", "")))
 		password = _field(v, "Password", "")
 		password.secret = true
 		password.text_submitted.connect(func(_t): _go(false))
 		v.add_child(UiKit.hbox([UiKit.button("Login", func(): _go(false), 110, 20), UiKit.button("Register", func(): _go(true), 110, 20)]))
-		# PC only: the map editor dev tool (editor/map_editor.tscn, docs/MAP_EDITOR.md)
-		if not OS.has_feature("mobile"):
+		# PC dev runs only: the map editor dev tool (editor/map_editor.tscn, docs/MAP_EDITOR.md)
+		if not OS.has_feature("mobile") and not Fe4rConst.player_build():
 			var ed := UiKit.button("Map Editor", func(): gc.open_map_editor(), 223, 18)
 			ed.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			v.add_child(ed)
@@ -42,6 +60,11 @@ class LoginScreen extends PanelContainer:
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status.custom_minimum_size.x = 230
 		v.add_child(status)
+		update_box = VBoxContainer.new()
+		v.add_child(update_box)
+	func show_update(required: bool) -> void:
+		UiKit.clear(update_box)
+		update_box.add_child(Screens.update_notice(required))
 	func _field(parent: Control, label: String, value: String) -> LineEdit:
 		var h := HBoxContainer.new()
 		var l := UiKit.label(label, 8, UiKit.C_MUTED)
@@ -91,6 +114,8 @@ class CharacterScreen extends PanelContainer:
 		list_box = VBoxContainer.new()
 		left.add_child(list_box)
 		left.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
+		if gc.get("newer_build"):
+			left.add_child(Screens.update_notice(false))
 		var right := VBoxContainer.new()
 		right.custom_minimum_size.x = 280
 		h.add_child(right)

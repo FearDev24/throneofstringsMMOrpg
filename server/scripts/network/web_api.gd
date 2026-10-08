@@ -7,7 +7,7 @@ extends RefCounted
 ## Meant to listen on 127.0.0.1 behind a reverse proxy (Caddy) that adds HTTPS and serves the
 ## site. One request per connection (Connection: close), small bodies only.
 ##
-##   GET  /api/status         -> {"ok": true, "name", "online", "protocol", "motd"}
+##   GET  /api/status         -> {"ok": true, "name", "online", "protocol", "motd", "client_build"}
 ##   POST /api/register       {"account", "password", "email"} -> {"ok": true, "account"}
 ##   POST /api/login          {"account", "password"} -> {"ok": true, "account", "token"}
 ##   GET  /api/account        (Authorization: Bearer <token>) -> account dashboard
@@ -150,7 +150,8 @@ func handle(method: String, path: String, headers: Dictionary, body: String, ip:
 			if method != "GET":
 				return _res(405, "method", "Use GET.")
 			return {"status": 200, "body": {"ok": true, "name": gs.cfg.server_name,
-				"online": gs.world.players.size(), "protocol": Proto.VERSION, "motd": gs.cfg.motd}}
+				"online": gs.world.players.size(), "protocol": Proto.VERSION, "motd": gs.cfg.motd,
+				"client_build": Fe4rConst.CLIENT_BUILD}}
 		"/api/register":
 			if method != "POST":
 				return _res(405, "method", "Use POST.")

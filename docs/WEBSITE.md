@@ -162,16 +162,35 @@ To host the site somewhere else (GitHub Pages, Netlify):
 
 ## Client builds
 
-Put the builds in `site/downloads/`. They are not committed; see the README there.
+The builds are not committed (`build\` is ignored by git).
 
-- **Android:** export the Android preset as a **signed release APK**. The "Android Release"
-  preset exports an `.aab`, which is meant for the Play Store and cannot be installed directly.
-  Save it as `strings-android.apk`.
-- **Windows:** export "Windows Desktop", then zip the `.exe` and `.pck` together as
-  `strings-windows.zip`.
+1. **Raise `Fe4rConst.CLIENT_BUILD` by one** (`shared/constants/fe4r_const.gd`) and commit it.
+2. **Build:** `.\tools\build_release.ps1`. It exports "Android Debug" as
+   `build\downloads\strings-android.apk` and "Windows Desktop" as `strings-windows.zip`
+   (`Strings.exe` + `Strings.pck`). The "Android Release" preset exports an `.aab`, which is
+   meant for the Play Store and cannot be installed directly.
+3. **Upload:** `.\tools\upload_builds.ps1` copies both files to `/opt/strings/site/downloads/`.
+4. **Then update the server** (`sudo strings-update`), so it starts announcing the new build.
 
-The client's **Server** field defaults to `127.0.0.1`. Players type the public address shown on
-the site.
+Exported builds offer `Fe4rConst.PUBLIC_HOST` on the login screen; running from the editor
+offers `127.0.0.1`.
+
+### New version notice
+
+Each client sends its release number (`CLIENT_BUILD`) in `hello`; clients without one are
+build 1, the first public download. The server answers with the newest build it knows
+(`hello_ok.build`, also in `/api/status` as `client_build`):
+
+- **Older client:** the login and character screens show "A new version of Strings is available"
+  with a **Download new version** button (`Fe4rConst.DOWNLOAD_URL`). Playing still works.
+- **Too old to play:** a client below `min_client_build` (`server_config.json`, or
+  `--min-client-build=N`; default 1) is refused with `error {code: "update"}` and only sees the
+  download button. Raise it when a release changes the client in a way older ones cannot follow,
+  such as new maps, items or messages. Older clients that do not know this code still show the
+  server's text, which includes the link.
+
+Upload the builds before updating the server. Otherwise players are told about a download that
+is not there yet.
 
 ## Deploying on a VPS (for example Oracle Cloud Always Free)
 
@@ -211,8 +230,8 @@ and on the AMD E2.1.Micro.
    - `resources/data/server_config.json`: `server_name`, `motd`, `site_url`, `mail_*`.
    - `site/config.js`: the address shown to players, downloads and links.
    - Change them, push, then update the VM.
-6. **Client builds:** copy them to `/opt/strings/site/downloads/`, for example
-   `scp -i key.key strings-android.apk ubuntu@<ip>:/tmp/`, then `sudo mv` them there.
+6. **Client builds:** `.\tools\upload_builds.ps1` copies them to `/opt/strings/site/downloads/`
+   (see "Client builds").
 
 The service runs with `--no-dev`. Never run a public server without it.
 

@@ -27,6 +27,7 @@ var cli_port := 0
 var _auto_session := false        # dev --auto sessions never overwrite the player's prefs
 var _connect_deadline := 0
 var _hello_v := Proto.VERSION      # protocol version offered in hello (steps down on a v1 server)
+var newer_build := false           # the server knows a newer client release (hello_ok "build")
 ## Own-character movement prediction (docs/PERFORMANCE.md): ui_prefs [net] predict, --no-predict.
 var predict_moves := false       # off: prediction made the own character drift (tile moves stay server-paced)
 
@@ -532,6 +533,10 @@ func default_login() -> Dictionary:
 	var d := load_prefs()
 	if str(d.get("host", "")) == "": d["host"] = Fe4rConst.default_host()
 	if int(d.get("port", 0)) <= 0: d["port"] = Fe4rConst.DEFAULT_PORT
+	if Fe4rConst.player_build():
+		# no Server/Port fields there: a saved address could not be fixed by the player
+		d["host"] = Fe4rConst.PUBLIC_HOST
+		d["port"] = Fe4rConst.DEFAULT_PORT
 	if cli_host != "": d["host"] = cli_host
 	if cli_port != 0: d["port"] = cli_port
 	return d
@@ -605,11 +610,15 @@ func start_session(host: String, port: int, account: String, password: String, r
 func _on_connected() -> void:
 	_connect_deadline = 0
 	_hello_v = Proto.VERSION
-	send({"t": Proto.C_HELLO, "v": _hello_v})
+	send({"t": Proto.C_HELLO, "v": _hello_v, "cb": Fe4rConst.CLIENT_BUILD})
 
 func _on_message(msg: Dictionary) -> void:
 	var t := str(msg.get("t", ""))
 	if t == Proto.S_HELLO_OK:
+		# the server knows a newer client release: offer the download (playing still works)
+		newer_build = int(msg.get("build", 0)) > Fe4rConst.CLIENT_BUILD
+		if newer_build and screen is Screens.LoginScreen:
+			screen.show_update(false)
 		if _pending == "register":
 			send({"t": Proto.C_REGISTER, "account": creds["account"], "password": creds["password"]})
 		elif _pending == "login":
@@ -625,7 +634,11 @@ func _on_error(code: String, text: String) -> void:
 	if code == "version" and _hello_v > Proto.MIN_VERSION:
 		# an older server: speak its version (v1 = full states, no partial updates)
 		_hello_v -= 1
-		send({"t": Proto.C_HELLO, "v": _hello_v})
+		send({"t": Proto.C_HELLO, "v": _hello_v, "cb": Fe4rConst.CLIENT_BUILD})
+		return
+	if code == "update" and screen is Screens.LoginScreen:
+		screen.set_status("")
+		screen.show_update(true)
 		return
 	if code == "register_on_site":
 		# Public servers take new accounts only on the website (e-mail confirmation).

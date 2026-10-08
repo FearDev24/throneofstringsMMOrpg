@@ -12,9 +12,19 @@ const DEFAULT_PORT := 7878
 ## this server on the login screen; running from the editor offers this machine instead.
 const PUBLIC_HOST := "stringsmmo.duckdns.org"
 const SITE_URL := "https://stringsmmo.duckdns.org"
+const DOWNLOAD_URL := SITE_URL + "/#baixar"
+## Client release number (docs/WEBSITE.md, "Client builds"). Raise it by one for every APK /
+## Windows release; the server tells older clients a new version is out. Clients that send no
+## number are build 1 (the first public download).
+const CLIENT_BUILD := 2
 
 static func default_host() -> String:
-	return PUBLIC_HOST if OS.has_feature("template") else "127.0.0.1"
+	return PUBLIC_HOST if player_build() else "127.0.0.1"
+
+## Exported builds (the downloads): the login screen shows only account and password, and the
+## client always uses the public server. Running from the editor keeps the dev fields.
+static func player_build() -> bool:
+	return OS.has_feature("template")
 
 ## 4 straight directions + 4 diagonals (diagonal steps are slower, see CombatConfig).
 enum Dir { NONE = 0, UP = 1, RIGHT = 2, DOWN = 3, LEFT = 4, UP_RIGHT = 5, DOWN_RIGHT = 6, DOWN_LEFT = 7, UP_LEFT = 8 }

@@ -18,6 +18,10 @@ The client sends its highest version in `hello`. The server accepts any version 
 `hello_ok.v`. A v1 client gets exactly the old messages. A v2 client that meets an old
 (v1-only) server gets `error {code: "version"}` and says `hello` again with v1.
 
+Separately, `hello.cb` is the client release (`Fe4rConst.CLIENT_BUILD`, missing = 1). Below the
+server's `min_client_build` the answer is `error {code: "update"}`; otherwise `hello_ok.build`
+is the newest release, and older clients offer the download (docs/WEBSITE.md, "Client builds").
+
 ## Area of interest (all versions)
 A client only hears about the creatures, corpses and rune fields inside a box around its
 character: `aoi_half_w` × `aoi_half_h` tiles (37 × 28 by default, covering the screen and the
@@ -34,7 +38,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 ## Client → Server (intents only)
 | t | fields | notes |
 |---|---|---|
-| hello | v | protocol version, `MIN_VERSION`..`VERSION` (1..2) |
+| hello | v, cb | protocol version, `MIN_VERSION`..`VERSION` (1..2); client release |
 | register | account, password | account `[a-z0-9_]{3,20}`, password 6–64 |
 | login | account, password | 5 failures → kick; one session per account |
 | create_character | name, vocation | name rules in `config_character.json` |
@@ -72,7 +76,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 ## Server → Client
 | t | payload |
 |---|---|
-| hello_ok | server, motd, v (version in use), dev, tick (simulation step in ms, for client timing) |
+| hello_ok | server, motd, v (version in use), dev, tick (simulation step in ms, for client timing), build (newest client release) |
 | error | code, text |
 | register_ok / login_ok | account / characters, vocations, admin |
 | char_list | characters, created? |

@@ -14,11 +14,17 @@ func handle_hello(s: GameServer.Session, m: Dictionary) -> void:
 	if v < Proto.MIN_VERSION or v > Proto.VERSION:
 		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "version", "text": "Client version mismatch (server %d, client %d)." % [Proto.VERSION, v]})
 		return
+	# client release: too old -> refused with the download link (older clients just show the text)
+	if Proto.get_int(m, "cb", 1) < gs.cfg.min_client_build:
+		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "update",
+			"text": "This version of %s is too old. Download the new one at %s" % [Fe4rConst.GAME_NAME, Fe4rConst.DOWNLOAD_URL]})
+		return
 	s.greeted = true
 	s.proto = v
 	# "tick": the simulation step, so clients can time interpolation and prediction to it
+	# "build": the newest client release, so older clients can offer the download
 	gs.send_session(s.id, {"t": Proto.S_HELLO_OK, "server": gs.cfg.server_name, "motd": gs.cfg.motd, "v": v, "dev": gs.cfg.dev_mode,
-		"tick": gs.cfg.tick_ms})
+		"tick": gs.cfg.tick_ms, "build": Fe4rConst.CLIENT_BUILD})
 
 func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	var name := Proto.get_str(m, "name", 32).strip_edges()

@@ -47,6 +47,27 @@ func test_handshake_required_and_version_checked() -> void:
 	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": 999})
 	assert_eq(_last(s, Proto.S_ERROR)["code"], "version")
 
+func test_old_client_build_told_to_update() -> void:
+	tw.gs.cfg.min_client_build = 3
+	var s := _session()
+	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION, "cb": 2})
+	var e = _last(s, Proto.S_ERROR)
+	assert_eq(e["code"], "update")
+	assert_true(str(e["text"]).contains(Fe4rConst.DOWNLOAD_URL), "error carries the download link")
+	assert_true(_last(s, Proto.S_HELLO_OK) == null, "not greeted")
+	# no number = the first public build (1)
+	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION})
+	assert_eq(_last(s, Proto.S_ERROR)["code"], "update")
+	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION, "cb": 3})
+	var ok = _last(s, Proto.S_HELLO_OK)
+	assert_true(ok != null, "current enough build greeted")
+	assert_eq(ok["build"], Fe4rConst.CLIENT_BUILD)
+
+func test_default_min_build_accepts_first_release() -> void:
+	var s := _session()
+	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION})
+	assert_true(_last(s, Proto.S_HELLO_OK) != null, "build 1 (no cb) still plays")
+
 func test_register_login_create_enter_logout_persist() -> void:
 	var s := _login_flow()
 	assert_true(_last(s, Proto.S_LOGIN_OK) != null, "login ok")
