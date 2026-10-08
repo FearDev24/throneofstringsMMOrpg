@@ -4,6 +4,7 @@ extends Node
 ##
 ## Dev CLI (after "--"): --host=IP --port=N --auto=account:password[:character[:vocation]]
 ##   --register (create the account first). Handy for running several local clients.
+##   --cinematic (no HUD, closer camera) and --window-size=WxH: promo recordings (tools/promo/).
 
 var net := ClientNet.new()
 var state := ClientState.new()
@@ -58,6 +59,7 @@ const WORLD_VIEW := Vector2i(640, 360)
 const PC_BOTTOM_MIN := 150          # virtual px kept under the map for the hotbar and the chat
 const PC_VIEW_MAX_H := 504          # at most ~31 rows (the server sends 56)
 var world_view_px := WORLD_VIEW
+var cinematic := false              # dev: --cinematic (promo videos): no HUD, closer camera
 
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -103,6 +105,14 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--lang="):
 			lang = a.get_slice("=", 1)
+		elif a == "--cinematic":
+			# promo recordings (tools/promo/): the world fills the window, closer, with no HUD
+			cinematic = true
+			hud_pref = "mobile"
+		elif a.begins_with("--window-size="):
+			var wh := a.get_slice("=", 1).split("x")
+			if wh.size() == 2:
+				get_window().size = Vector2i(int(wh[0]), int(wh[1]))
 		elif a.begins_with("--lang-report="):
 			Lang.report_path = a.get_slice("=", 1)
 	Lang.set_language(lang if Lang.LANGS.has(lang) else Lang.default_language())
@@ -410,7 +420,7 @@ func _apply_scale() -> void:
 	var ws := get_window().size
 	if ws.x <= 0 or ws.y <= 0:
 		return      # minimized
-	var base := Vector2i(1280, 700) if pc_layout else WORLD_VIEW
+	var base := Vector2i(1280, 700) if pc_layout else (Vector2i(480, 270) if cinematic else WORLD_VIEW)
 	var f := maxi(1, mini(ws.x / base.x, ws.y / base.y))
 	root.content_scale_size = ws
 	root.content_scale_factor = f
@@ -449,6 +459,7 @@ func _build_hud() -> void:
 	var tut := TutorialHud.new()
 	hud.add_child(tut)
 	tut.setup(self)
+	hud.visible = not cinematic
 	_place_world()
 
 ## Mobile: the world renders straight into the window. PC: into a SubViewport shown in a
