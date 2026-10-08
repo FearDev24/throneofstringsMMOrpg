@@ -32,8 +32,21 @@
   });
 
   // ---- downloads ----
+  // downloads/latest.json (tools/upload_builds.ps1) names this release's own files
+  // (strings-android-v8.apk ...): a download never mixes two releases. Without it the plain
+  // names from config.js are used.
   var box = $("#downloads");
-  (cfg.downloads || []).forEach(function (d) {
+  fetch("downloads/latest.json", { cache: "no-store" }).then(function (r) {
+    return r.ok ? r.json() : null;
+  }, function () { return null; }).then(function (latest) {
+    (cfg.downloads || []).forEach(function (d) {
+      var file = latest && latest[d.id] ? "downloads/" + latest[d.id] : d.file;
+      addDownload({ id: d.id, label: d.label, detail: d.detail, file: file });
+    });
+  }, function () {
+    (cfg.downloads || []).forEach(addDownload);
+  });
+  function addDownload(d) {
     var card = el("div", "dl");
     card.className = "dl dl-" + (d.id || "");
     card.appendChild(el("span", "t", d.label));
@@ -52,7 +65,7 @@
         if (bytes > 0) detail.textContent += " · " + (bytes / 1048576).toFixed(1).replace(".", ",") + " MB";
       }, function () { unavailable(btn); });
     }
-  });
+  }
   function unavailable(btn) {
     btn.textContent = "Em breve";
     btn.setAttribute("aria-disabled", "true");
