@@ -168,7 +168,11 @@ class LoginScreen extends PanelContainer:
 		v.add_child(status)
 		update_box = VBoxContainer.new()
 		v.add_child(update_box)
+	var _update_required := false
 	func show_update(required: bool) -> void:
+		if _update_required and not required:
+			return                    # "too old to play" is never softened by a later "new version" notice
+		_update_required = required
 		UiKit.clear(update_box)
 		update_box.add_child(Screens.update_notice(required))
 	func _field(parent: Control, label: String, value: String) -> LineEdit:
