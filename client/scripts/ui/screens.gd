@@ -16,6 +16,42 @@ static func update_notice(required: bool) -> Control:
 	v.add_child(b)
 	return v
 
+const LOGO := "res://assets/ui/logo.png"
+const C_STEEL := Color(0.86, 0.9, 0.96)
+const C_THREAD := Color(0.79, 0.56, 0.18)
+
+## The game's logo (assets/ui/logo.png, tools/art/logo_art.py) at twice its pixel size.
+static func logo() -> Control:
+	var t := TextureRect.new()
+	t.texture = load(LOGO)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = t.texture.get_size() * 2 if t.texture else Vector2(220, 60)
+	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+## Pre-game panels: deep night glass with a steel frame and a thin gold inner line.
+static func card_style(p: PanelContainer) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.04, 0.08, 0.9)
+	sb.border_color = Color(0.5, 0.55, 0.64)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(3)
+	sb.set_content_margin_all(8)
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 6
+	p.add_theme_stylebox_override("panel", sb)
+
+## Thin gold divider (the logo's thread).
+static func rule() -> Control:
+	var r := ColorRect.new()
+	r.color = Color(C_THREAD, 0.7)
+	r.custom_minimum_size = Vector2(0, 1)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
 ## Flag of each language (assets/ui/flag_*.png, art_src/ui via tools/art/hud_icons.py).
 const LANG_FLAGS := {"en": "res://assets/ui/flag_us.png", "pt_BR": "res://assets/ui/flag_br.png"}
 
@@ -23,13 +59,12 @@ const LANG_FLAGS := {"en": "res://assets/ui/flag_us.png", "pt_BR": "res://assets
 ## others dimmed. The language's own name shows on hover.
 static func language_row(gc: Node) -> Control:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 3)
 	for code in Lang.LANGS:
 		var c: String = code
 		# deferred: the screen is rebuilt after the click ends (rebuilding inside the button's
 		# own pressed signal made the next click on the new screen get lost)
-		var b := UiKit.button("", func(): gc.set_language.call_deferred(c), 30, 22)
+		var b := UiKit.button("", func(): gc.set_language.call_deferred(c), 26, 18)
 		b.icon = load(LANG_FLAGS.get(c, ""))
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.tooltip_text = Lang.LANGS[c]
@@ -52,17 +87,18 @@ class LoginScreen extends PanelContainer:
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		custom_minimum_size = Vector2(240, 0)
+		Screens.card_style(self)
 		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
 		add_child(v)
-		var title := UiKit.label(Fe4rConst.GAME_NAME, 24, Color(0.99, 0.82, 0.36))
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.03))
-		title.add_theme_constant_override("outline_size", 5)
-		title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
-		title.add_theme_constant_override("shadow_offset_x", 1)
-		title.add_theme_constant_override("shadow_offset_y", 2)
-		v.add_child(title)
-		v.add_child(Screens.language_row(gc))   # flags: pick the language
+		# heading with the language flags on the right (the logo sits above the panel)
+		var head := HBoxContainer.new()
+		var title := UiKit.label("Sign in", 10, Screens.C_STEEL)
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(title)
+		head.add_child(Screens.language_row(gc))   # flags: pick the language
+		v.add_child(head)
+		v.add_child(Screens.rule())
 		var cfg: Dictionary = gc.default_login()
 		host = _field(v, "Server", str(cfg.get("host", Fe4rConst.default_host())))
 		port = _field(v, "Port", str(cfg.get("port", Fe4rConst.DEFAULT_PORT)))
@@ -146,6 +182,7 @@ class CharacterScreen extends PanelContainer:
 	var status: Label
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
+		Screens.card_style(self)
 		custom_minimum_size = Vector2(470, 270)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)

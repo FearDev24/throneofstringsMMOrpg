@@ -825,10 +825,29 @@ func _show_backdrop(on: bool) -> void:
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_backdrop.modulate = Color(0.5, 0.5, 0.58)
+	_backdrop.modulate = Color(0.42, 0.42, 0.5)
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# vignette: the edges fade to night so the logo and the panel stand out
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.set_color(1, Color(0.02, 0.01, 0.04, 0.97))
+	g.add_point(0.45, Color(0.02, 0.01, 0.04, 0.3))
+	var vt := GradientTexture2D.new()
+	vt.gradient = g
+	vt.fill = GradientTexture2D.FILL_RADIAL
+	vt.fill_from = Vector2(0.5, 0.45)
+	vt.fill_to = Vector2(1.0, 1.0)
+	var vig := TextureRect.new()
+	vig.texture = vt
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vig.stretch_mode = TextureRect.STRETCH_SCALE
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(_backdrop)
 	ui_root.move_child(_backdrop, 0)
+	ui_root.add_child(vig)
+	ui_root.move_child(vig, 1)
+	_backdrop.tree_exiting.connect(vig.queue_free)
 
 func _place(c: Control) -> void:
 	_clear_screen()
@@ -837,7 +856,17 @@ func _place(c: Control) -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(c)
+	# the game's logo above the login and character screens, the version under them
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(Screens.logo())
+	col.add_child(c)
+	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var ver := UiKit.label("Beta · build %d" % Fe4rConst.CLIENT_BUILD, 7, Color(0.62, 0.6, 0.68))
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(ver)
+	center.add_child(col)
 	ui_root.add_child(center)
 	c.tree_exiting.connect(func(): if is_instance_valid(center): center.queue_free())
 

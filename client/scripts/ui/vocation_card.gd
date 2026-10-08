@@ -74,7 +74,10 @@ func show_vocation(voc_id: String) -> void:
 	_stats.text = "Health %d · Mana %d" % [voc.base_hp, voc.base_mana]
 	UiKit.clear(_strengths)
 	for s in card.get("strengths", []):
-		_strengths.add_child(UiKit.label("+ " + str(s), 7, UiKit.C_GOOD))
+		# translated before the "+ " is added: a list with commas is not split into pieces
+		var l := UiKit.label("+ " + Lang.t(str(s)), 7, UiKit.C_GOOD)
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_strengths.add_child(l)
 	UiKit.clear(_spells)
 	for sid in card.get("spells", []):
 		var sd: Defs.SpellDefinition = gd.spells.get(str(sid))

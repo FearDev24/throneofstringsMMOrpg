@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strings · MMORPG 2D em pixel art</title>
 <meta name="description" content="Strings: MMORPG 2D em pixel art para Android e PC. Baixe o jogo, crie sua conta e consulte a wiki.">
-<meta name="theme-color" content="#120f17">
+<meta name="theme-color" content="#0b0a10">
+<meta property="og:title" content="Strings · MMORPG 2D em pixel art">
+<meta property="og:description" content="Cace criaturas, evolua pelo uso e explore um mundo costurado a partir de fragmentos de outras realidades. Android e PC.">
+<meta property="og:image" content="img/logo.png">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +17,7 @@
 </head>
 <body>
 <header class="top"><div class="top-inner">
-  <a class="brand" href="#inicio"><img class="px" src="img/icon.png" alt="" width="32" height="32"><span>Strings</span></a>
+  <a class="brand" href="#inicio" aria-label="Strings, início"><img class="px" src="img/logo.png" alt="Strings" width="110" height="30"></a>
   <nav aria-label="Seções"><ul>
     <li><a href="#baixar">Baixar</a></li>
     <li><a href="#conta">Criar conta</a></li>
@@ -25,15 +28,14 @@
   <span class="status" id="status" title="Estado do servidor"><i></i><span>Verificando servidor…</span></span>
 </div></header>
 
-<main>
 <section class="hero" id="inicio">
-  <div class="hero-text">
-    <h1>Strings</h1>
-    <p class="lead">Um MMORPG 2D em pixel art, visto de cima, para celular e PC. Cace criaturas, evolua suas habilidades pelo uso, monte grupos com experiência compartilhada e explore um mundo costurado a partir de fragmentos de outras realidades.</p>
+  <div class="hero-inner">
+    <span class="tag">Beta aberto · Android e PC</span>
+    <h1><img class="px hero-logo" src="img/logo.png" alt="Strings" width="110" height="30"></h1>
+    <p class="lead">Um MMORPG 2D em pixel art. Cace criaturas, evolua suas habilidades pelo uso, monte grupos com experiência compartilhada e explore um mundo costurado a partir de fragmentos de outras realidades.</p>
     <div class="cta">
-      <a class="btn primary" href="#baixar">Baixar o jogo</a>
-      <a class="btn" href="#conta">Criar conta</a>
-      <a class="btn" data-wiki href="wiki/index.html">Wiki do jogo</a>
+      <a class="btn primary big" href="#baixar">Baixar o jogo</a>
+      <a class="btn big" href="#conta">Criar conta grátis</a>
     </div>
     <div class="vocs" aria-label="Vocações">
       <figure><img class="px" src="img/warrior_walk.gif" alt="" width="64" height="64"><figcaption>Warrior</figcaption></figure>
@@ -42,13 +44,20 @@
       <figure><img class="px" src="img/cleric_walk.gif" alt="" width="64" height="64"><figcaption>Cleric</figcaption></figure>
     </div>
   </div>
-  <img class="shot px" src="img/login_bg.png" alt="Cena do jogo" width="960" height="540">
+</section>
+
+<main>
+<section class="features" aria-label="Destaques">
+  <div class="feat"><h3>Evolua pelo uso</h3><p>Cada golpe, flecha e magia treina a habilidade que você usa. Sem pontos para distribuir.</p></div>
+  <div class="feat"><h3>Cace em grupo</h3><p>Monte grupos com experiência compartilhada, enfrente chefes em salas com alavancas e divida o espólio.</p></div>
+  <div class="feat"><h3>Um mundo costurado</h3><p>Hollowmere e as áreas ao redor nasceram de fragmentos de outras realidades, presos por fios.</p></div>
+  <div class="feat"><h3>Celular e PC</h3><p>A mesma conta e o mesmo mundo no Android e no Windows, em português ou inglês.</p></div>
 </section>
 
 <section class="frame" id="baixar">
   <h2>Baixar o jogo</h2>
   <div class="downloads" id="downloads"></div>
-  <p class="small muted" id="dl-note">No Android, permita a instalação de apps desta fonte quando o celular pedir.</p>
+  <p class="small muted" id="dl-note">No Android, permita a instalação de apps desta fonte quando o celular pedir. O jogo avisa quando sair uma versão nova.</p>
 </section>
 
 <div class="cols">
@@ -78,14 +87,15 @@
 </section>
 
 <section class="frame" id="como">
-  <h2>Como jogar</h2>
+  <h2>Como começar</h2>
   <ol class="steps">
-    <li><a href="#baixar">Baixe e instale</a> o jogo no celular ou no PC.</li>
-    <li><a href="#conta">Crie sua conta</a> aqui e confirme o e-mail pelo link que enviamos: a conta só é liberada depois disso.</li>
-    <li>Na tela de login, em <strong>Server</strong>, digite <code class="copy" id="server-addr" title="Clique para copiar">…</code> e entre com sua conta.</li>
-    <li>Crie seu personagem, escolha a <a data-wiki href="wiki/vocacoes/index.html">vocação</a> e siga a Guide Wren em Hollowmere.</li>
+    <li><span class="n">1</span><div><a href="#baixar">Baixe e instale</a> o jogo no celular ou no PC.</div></li>
+    <li><span class="n">2</span><div><a href="#conta">Crie sua conta</a> aqui e confirme o e-mail pelo link que enviamos. A conta só é liberada depois disso.</div></li>
+    <li><span class="n">3</span><div>Abra o jogo, escolha o idioma pela bandeira e entre com sua conta e senha.</div></li>
+    <li><span class="n">4</span><div>Crie seu personagem, escolha a <a data-wiki href="wiki/vocacoes/index.html">vocação</a> e siga a Guide Wren em Hollowmere.</div></li>
   </ol>
   <p class="small muted">Controles no PC: WASD ou setas para andar, Espaço para atacar, 1–6 para magias, F1/F2 para poções, F para saquear.</p>
+  <p class="small muted">Tem uma ideia ou encontrou um problema? No jogo, use o botão dourado <strong>Ideias</strong>: todas as sugestões são lidas.</p>
 </section>
 </div>
 
@@ -112,7 +122,11 @@
 </section>
 </main>
 
-<footer>Strings · MMORPG 2D em pixel art para Android e PC.</footer>
+<footer>
+  <img class="px" src="img/logo.png" alt="Strings" width="110" height="30">
+  <p>MMORPG 2D em pixel art para Android e PC · Beta aberto</p>
+  <p class="small"><a href="#baixar">Baixar</a> · <a href="conta.html">Minha conta</a> · <a data-wiki href="wiki/index.html">Wiki</a></p>
+</footer>
 <script src="config.js"></script>
 <script src="js/common.js"></script>
 <script src="js/site.js"></script>

@@ -20,9 +20,10 @@
   });
 
   // ---- server address ----
+  // (only on pages that still show it: the downloaded game has the server built in)
   var addr = $("#server-addr");
-  addr.textContent = cfg.serverAddress || "";
-  addr.addEventListener("click", function () {
+  if (addr) addr.textContent = cfg.serverAddress || "";
+  if (addr) addr.addEventListener("click", function () {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(addr.textContent).then(function () {
       addr.classList.add("done");
@@ -34,8 +35,10 @@
   var box = $("#downloads");
   (cfg.downloads || []).forEach(function (d) {
     var card = el("div", "dl");
+    card.className = "dl dl-" + (d.id || "");
     card.appendChild(el("span", "t", d.label));
-    card.appendChild(el("span", "d", d.detail || ""));
+    var detail = el("span", "d", d.detail || "");
+    card.appendChild(detail);
     var btn = el("a", "btn primary", "Baixar para " + d.label);
     btn.href = d.file;
     btn.setAttribute("download", "");
@@ -44,7 +47,9 @@
     // Files hosted next to the site: show "Em breve" until the build is uploaded.
     if (!/^https?:/.test(d.file)) {
       fetch(d.file, { method: "HEAD", cache: "no-store" }).then(function (r) {
-        if (!r.ok) unavailable(btn);
+        if (!r.ok) { unavailable(btn); return; }
+        var bytes = parseInt(r.headers.get("Content-Length") || "0", 10);
+        if (bytes > 0) detail.textContent += " · " + (bytes / 1048576).toFixed(1).replace(".", ",") + " MB";
       }, function () { unavailable(btn); });
     }
   });

@@ -1425,6 +1425,8 @@
   "Wait a minute before sending another ticket.": "Espere um minuto antes de enviar outro ticket.",
   "You already sent %d tickets today. Thank you! Try again tomorrow.": "Você já enviou %d tickets hoje. Obrigado! Tente de novo amanhã.",
   "The ticket could not be saved. Please try again later.": "Não foi possível salvar o ticket. Tente novamente mais tarde.",
-  "Thank you! Your ticket was sent.": "Obrigado! Seu ticket foi enviado."
+  "Thank you! Your ticket was sent.": "Obrigado! Seu ticket foi enviado.",
+  "Sign in": "Acesse sua conta",
+  "Beta · build %d": "Beta · versão %d"
  }
 }
