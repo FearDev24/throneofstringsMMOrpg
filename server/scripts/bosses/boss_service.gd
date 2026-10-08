@@ -104,6 +104,8 @@ func _enter(room: String, pend: Dictionary) -> void:
 		# spot and heals (MonsterAI RETURN), and idles there.
 		boss.leash_override = 0
 		boss.home_radius = 2
+		var rm := gs.world.get_map(room)
+		boss.aggro_override = maxi(rm.w, rm.h)      # the group is noticed as soon as it walks in (D-070)
 	_rooms[room] = {"boss": str(b["id"]), "until": gs.now_ms + int(cfg.get("room_minutes", 30)) * 60000}
 	gs.log.info("boss", "%s pulled the %s lever: %s go in" % [pend["puller"], b["id"], ", ".join(group.map(func(x): return x.name))])
 	if boss == null:

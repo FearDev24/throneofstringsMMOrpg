@@ -5,12 +5,13 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, (402 if UiKit.text_boost == 0 else 502) + (22 if p_gc.state.gm_revealed else 0)), "menu")
+		super(p_gc, "Menu", Vector2(170, (424 if UiKit.text_boost == 0 else 524) + (22 if p_gc.state.gm_revealed else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
 		var h = gc.hud
 		for e in [["Inventory", func(): h.open_inventory()], ["Character & Skills", func(): h.open_window("character")],
+				["Outfit", func(): h.open_window("outfit")],
 				["Spellbook", func(): h.open_window("spellbook")],
 				["Quests", func(): h.open_window("quests")], ["Hunt Analyzer", func(): h.open_window("analyzer")],
 				["Party", func(): h.open_window("party")], ["Chat log", func(): h.chat.toggle_expand(); close()],
@@ -19,6 +20,7 @@ class MenuWindow extends GameWindow:
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
 				["Sound", func(): h.open_window("sound")],
+				["Language: %s" % Lang.LANGS[Lang.current], func(): close(); gc.set_language("en" if Lang.current == "pt_BR" else "pt_BR")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Hunters' Lodge", func(): h.toggle_window("hunt"); close()],
 				["Bosstiary", func(): h.toggle_window("bosstiary"); close()],

@@ -156,3 +156,20 @@ func test_the_boss_can_be_targeted_from_the_entry() -> void:
 	for b in gd.bosses_cfg["bosses"]:
 		var d := GridUtil.dist(GridUtil.arr_to_v2i(b["entry"]), GridUtil.arr_to_v2i(b["boss_pos"]))
 		assert_lt(d + 2, limit + 1, "%s: its spot (plus its idle roam of 2) is within target range of the entry" % b["id"])
+
+## The group is noticed as soon as it walks in, even from the far end of the room (D-070).
+func test_the_boss_notices_the_group_anywhere_in_its_room() -> void:
+	for id in ["orc_chief", "unspooler"]:
+		var b := _boss(id)
+		var p := _on_plate("Shy" + id.left(4), b, 0)
+		tw.send(p, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
+		tw.advance(800)
+		assert_eq(p.map_id, str(b["room_map"]), "%s: went in" % id)
+		var boss: ServerMonster = null
+		for c in tw.gs.world.get_map(str(b["room_map"])).creatures.values():
+			if c is ServerMonster and c.def.id == id: boss = c
+		tw.gs.world.change_map(p, str(b["room_map"]), Vector2i(3, 3))    # the farthest corner
+		assert_gt(GridUtil.dist(boss.pos, p.pos), boss.def.aggro_radius, "%s: the player is beyond its normal sight" % id)
+		tw.advance(3000)
+		assert_eq(boss.target_id, p.id, "%s: it comes for the player anyway" % id)
+		tw.gs.world.change_map(p, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))

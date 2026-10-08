@@ -79,9 +79,13 @@ class WikiTest(unittest.TestCase):
                 self.assertIn(s["words"], html)
 
     def test_every_map_has_a_page_and_render(self):
+        private = set(build_wiki.Data(ROOT).private_maps)
         for fn in os.listdir(os.path.join(ROOT, "resources", "maps")):
             if fn.endswith(".json"):
                 mid = fn[:-5]
+                if mid in private:            # development maps no player can reach stay out
+                    self.assertFalse(os.path.exists(os.path.join(self.out, "mapas", mid + ".html")), mid)
+                    continue
                 self.page(f"mapas/{mid}.html")
                 self.assertTrue(os.path.getsize(os.path.join(self.out, "img", "mapas", mid + ".png")) > 1000)
 
@@ -148,8 +152,55 @@ class WikiTest(unittest.TestCase):
                         host = urlsplit(m.group(1)).netloc
                         if host.endswith(("fonts.googleapis.com", "fonts.gstatic.com")):
                             continue
-                        # plain outgoing links (<a>) are fine; scripts/styles from elsewhere are not
+                        # plain outgoing links (<a>, the canonical address) are fine; scripts/styles from elsewhere are not
+                        if re.search(r'<link rel="canonical"[^>]*$', text[max(0, m.start() - 40):m.start()]):
+                            continue
                         self.assertNotRegex(text[max(0, m.start() - 40):m.start()], r"<(script|link)[^>]*$", m.group(1))
+
+    def test_public_pages_hide_internal_development_notes(self):
+        bad = ["tools/wiki", "build_wiki", "v-pre-cloud", "cloud agents", "sem data", "melhoria(s) interna(s)", "kit_showcase"]
+        for dirpath, _, files in os.walk(self.out):
+            for fn in files:
+                if fn.endswith((".html", ".js")):
+                    with open(os.path.join(dirpath, fn), encoding="utf-8") as f:
+                        text = f.read()
+                    for b in bad:
+                        self.assertNotIn(b, text, f"{fn}: {b}")
+
+    def test_changelog_is_for_players(self):
+        html = self.page("atualizacoes.html")
+        self.assertIn('class="cl-day', html)
+        self.assertIn('class="badge b-', html)
+        self.assertNotIn("Ajustes e correções", html)
+        self.assertRegex(html, r'<span class="cl-dd">\d\d</span><span class="cl-my">[A-Z]{3} \d{4}</span>')
+
+    def test_names_are_not_doubled(self):
+        for fn, key in (("items.json", "items"), ("monsters.json", "monsters"), ("spells.json", "spells")):
+            for x in load(fn)[key]:
+                self.assertNotRegex(x["name"], r"\b(\w+) \1\b", x["id"])
+
+    def test_creatures_hide_the_bestiary_behind_spoilers(self):
+        for m in load("monsters.json")["monsters"]:
+            html = self.page(f"criaturas/{m['id']}.html")
+            self.assertEqual(html.count('<details class="spoiler">'), 3, m["id"])
+            self.assertIn("Informações básicas", html)
+            if m.get("is_boss"):
+                self.assertIn('<details class="spoiler">', self.page(f"chefes/{m['id']}.html"))
+
+    def test_seo_and_menu(self):
+        home = self.page("index.html")
+        self.assertIn("<title>Strings Wiki — MMORPG 2D</title>", home)
+        self.assertIn('class="btn btn-play"', home)
+        self.assertIn('id="comecar"', home)
+        self.assertIn("<title>Wolf — Criaturas | Strings Wiki</title>", self.page("criaturas/wolf.html"))
+        self.assertIn("<title>Warrior — Vocações | Strings Wiki</title>", self.page("vocacoes/warrior.html"))
+        for rel in ("index.html", "criaturas/wolf.html", "itens/broadsword.html"):
+            html = self.page(rel)
+            self.assertIn('property="og:title"', html)
+            self.assertIn('name="description"', html)
+            self.assertEqual(html.count("<h1"), 1, rel)
+            for group in ("Jogo", "Mundo", "Combate", "Strings"):
+                self.assertIn(f'<span class="ng-t">{group}</span>', html)
 
     def test_rebuild_is_deterministic(self):
         out2 = os.path.join(self.tmp, "site2")

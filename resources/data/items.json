@@ -13,7 +13,7 @@
     {"id": "rune_cinder_wall", "name": "Cinder Wall Rune", "rarity": "uncommon", "fx": "embers", "type": "rune", "stackable": true, "price": 60, "value": 15, "level_req": 33, "rune": "rune_cinder_wall"},
     {"id": "rune_spark_wall", "name": "Spark Wall Rune", "rarity": "uncommon", "fx": "spark", "type": "rune", "stackable": true, "price": 70, "value": 17, "level_req": 41, "rune": "rune_spark_wall"},
     {"id": "rune_venom_wall", "name": "Venom Wall Rune", "rarity": "uncommon", "fx": "venom", "type": "rune", "stackable": true, "price": 50, "value": 12, "level_req": 29, "rune": "rune_venom_wall"},
-    {"id": "rune_binding_rune", "name": "Binding Rune Rune", "rarity": "uncommon", "fx": "holy", "type": "rune", "stackable": true, "price": 120, "value": 30, "level_req": 54, "rune": "rune_binding_rune", "vocations": ["cleric"]},
+    {"id": "rune_binding_rune", "name": "Binding Rune", "rarity": "uncommon", "fx": "holy", "type": "rune", "stackable": true, "price": 120, "value": 30, "level_req": 54, "rune": "rune_binding_rune", "vocations": ["cleric"]},
     {"id": "rune_arcane_barrier", "name": "Arcane Barrier Rune", "rarity": "uncommon", "fx": "arcane", "type": "rune", "stackable": true, "price": 80, "value": 20, "level_req": 32, "rune": "rune_arcane_barrier"},
     {"id": "rune_bramble_growth", "name": "Bramble Growth Rune", "rarity": "uncommon", "fx": "nature", "type": "rune", "stackable": true, "price": 60, "value": 15, "level_req": 27, "rune": "rune_bramble_growth", "vocations": ["cleric"]},
     {"id": "rusty_sword",  "name": "Rusty Sword",  "type": "weapon", "price": 20,  "value": 5,   "weapon": {"category": "sword", "attack": 8,  "defense": 4, "range_tiles": 1}},

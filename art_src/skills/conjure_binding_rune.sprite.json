@@ -3,7 +3,7 @@
   "category": "skills",
   "size": 16,
   "outline": "auto",
-  "notes": "Conjure a Binding Rune Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
+  "notes": "Conjure a Binding Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
     "h": "db_steel",

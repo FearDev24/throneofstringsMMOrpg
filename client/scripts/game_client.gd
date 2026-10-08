@@ -53,6 +53,11 @@ var map_zoom_pref := 0.0
 var map_zoom_max := 1.0           # largest zoom that still leaves room for a window column
 var map_zoom := 1.0               # the same zoom in UI (virtual) pixels, used for layout   # window size the PC scale was computed for
 const WORLD_VIEW := Vector2i(640, 360)
+## PC: the map's view grows down to fill the screen above a compact hotbar + chat (D-070), at
+## the same whole-number zoom, so it shows more rows instead of stretching the pixels.
+const PC_BOTTOM_MIN := 150          # virtual px kept under the map for the hotbar and the chat
+const PC_VIEW_MAX_H := 504          # at most ~31 rows (the server sends 56)
+var world_view_px := WORLD_VIEW
 
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -85,19 +90,31 @@ func _ready() -> void:
 	add_child(audio)
 	audio.setup(self)
 	var uc := ConfigFile.new()
+	var lang := ""
 	if uc.load(UI_PREFS) == OK:
+		lang = str(uc.get_value("ui", Lang.PREFS_KEY, ""))
 		hud_pref = str(uc.get_value("ui", "hud", ""))
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
 		predict_moves = bool(uc.get_value("net", "predict", false))
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
+	# language (docs/LANGUAGES.md): the saved choice, else the system's; --lang= overrides it
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			lang = a.get_slice("=", 1)
+		elif a.begins_with("--lang-report="):
+			Lang.report_path = a.get_slice("=", 1)
+	Lang.set_language(lang if Lang.LANGS.has(lang) else Lang.default_language())
 	get_window().size_changed.connect(_on_window_resized)
 	state.fx.connect(func(m: Dictionary):
 		if str(m.get("type", "")) == "level_up" and int(m.get("dst", 0)) == state.player_id:
 			auto_screenshot("level_%d" % int(m.get("amount", 0))))
 	show_login()
 	_parse_cli()
+
+func _exit_tree() -> void:
+	Lang.shutdown()
 
 func _parse_cli() -> void:
 	var host := "127.0.0.1"
@@ -220,6 +237,8 @@ func _schedule_says(spec: String) -> void:
 				zoom_map(float(line.substr(6)))
 			elif line == "!fullscreen":
 				get_window().mode = Window.MODE_FULLSCREEN
+			elif line.begins_with("!lang "):
+				set_language(line.substr(6))         # same as the Menu / login buttons (saves the choice)
 			elif line == "!maximize":
 				get_window().mode = Window.MODE_MAXIMIZED
 			elif line.begins_with("!size "):
@@ -381,6 +400,10 @@ func _apply_scale() -> void:
 		map_zoom_max = r
 		var real := floorf(r) if map_zoom_pref <= 0 else clampf(map_zoom_pref, 1.0, r)
 		map_zoom = real / f
+		var rows := floori((v.y - 22 - PC_BOTTOM_MIN) / map_zoom)
+		world_view_px = Vector2i(WORLD_VIEW.x, clampi(rows, WORLD_VIEW.y, PC_VIEW_MAX_H))
+	else:
+		world_view_px = WORLD_VIEW
 
 func _build_hud() -> void:
 	if hud:
@@ -413,7 +436,7 @@ func _place_world() -> void:
 			world_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			world_box.mouse_filter = Control.MOUSE_FILTER_STOP
 			world_vp = SubViewport.new()
-			world_vp.size = WORLD_VIEW
+			world_vp.size = world_view_px
 			world_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 			world_vp.snap_2d_transforms_to_pixel = true
 			world_vp.snap_2d_vertices_to_pixel = true
@@ -426,7 +449,8 @@ func _place_world() -> void:
 			world_vp.add_child(world)
 		# the 640x360 view is scaled as a whole (whole or 0.25-step zoom picked by the player)
 		world_box.stretch = false
-		world_box.size = Vector2(WORLD_VIEW)
+		world_vp.size = world_view_px
+		world_box.size = Vector2(world_view_px)
 		world_box.scale = Vector2(map_zoom, map_zoom)
 		world_box.position = hud.world_rect().position
 	else:
@@ -476,6 +500,30 @@ func _input(event: InputEvent) -> void:
 			zoom_map(0.25); get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_map(-0.25); get_viewport().set_input_as_handled()
+
+## Changes the game language and remembers it. Every text on screen follows at once (Godot
+## re-reads its translations); windows built from formatted text are rebuilt.
+func set_language(code: String) -> void:
+	Lang.set_language(code)
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("ui", Lang.PREFS_KEY, Lang.current)
+	uc.save(UI_PREFS)
+	if hud:
+		for w in hud.windows.values():                # windows that built formatted text
+			if is_instance_valid(w) and w.has_method("refresh"):
+				w.refresh()
+	elif screen is Screens.LoginScreen:
+		# rebuilt in the new language: keep what the player typed, the box and the notice
+		var acc: String = screen.account.text
+		var rem: bool = screen.remember.button_pressed
+		show_login()
+		screen.account.text = acc
+		screen.remember.button_pressed = rem
+		if newer_build:
+			screen.show_update(false)
+	elif screen is Screens.CharacterScreen:
+		show_characters()
 
 func set_hud_pref(p: String, never_ask := false) -> void:
 	hud_pref = p

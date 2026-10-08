@@ -334,4 +334,4 @@ func _compass(target: Vector2, a: float) -> void:
 		var fs := UiKit.tsz(7)
 		var at := p + dir * 16 * k + Vector2(-30, 4)
 		draw_string_outline(f, at, "%d sq" % tiles, HORIZONTAL_ALIGNMENT_CENTER, 60, fs, 3, C_DARK)
-		draw_string(f, at, "%d sq" % tiles, HORIZONTAL_ALIGNMENT_CENTER, 60, fs, Color(C_GOLD, a))
+		draw_string(f, at, Lang.t("%d sq" % tiles), HORIZONTAL_ALIGNMENT_CENTER, 60, fs, Color(C_GOLD, a))

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moedas — Sistemas | Strings Wiki</title>
+<meta name="description" content="Moedas: sistemas de Strings, MMORPG 2D em pixel art. Dados tirados do próprio jogo.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Strings Wiki">
+<meta property="og:title" content="Moedas — Sistemas | Strings Wiki">
+<meta property="og:description" content="Moedas: sistemas de Strings, MMORPG 2D em pixel art. Dados tirados do próprio jogo.">
+<meta property="og:image" content="https://strings-wiki.netlify.app/img/ui/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://strings-wiki.netlify.app/sistemas/moedas.html">
+<link rel="canonical" href="https://strings-wiki.netlify.app/sistemas/moedas.html">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../img/ui/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="top"><div class="top-inner">
+<a class="brand" href="../index.html"><img class="px" src="../img/ui/icon.png" alt="" width="32" height="32"><span>Strings <small>Wiki</small></span></a>
+<div class="search"><input id="q" type="search" placeholder="Buscar criatura, item, magia, mapa…" autocomplete="off" aria-label="Buscar na wiki"><div id="q-results" class="search-results"></div></div>
+</div>
+<nav class="sections" aria-label="Seções"><div class="nav-inner"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-groups">☰ Menu</button><div class="ngroups" id="nav-groups"><div class="ng"><span class="ng-t">Jogo</span><ul><li><a href="../index.html#comecar">Começando</a></li><li><a href="../vocacoes/index.html">Vocações</a></li><li><a href="../mecanicas/index.html">Mecânicas</a></li><li><a href="../sistemas/index.html" class=cur>Sistemas</a></li></ul></div><div class="ng"><span class="ng-t">Mundo</span><ul><li><a href="../historia/index.html">História</a></li><li><a href="../mapas/index.html">Mapas</a></li><li><a href="../npcs/index.html">NPCs</a></li><li><a href="../missoes/index.html">Missões</a></li></ul></div><div class="ng"><span class="ng-t">Combate</span><ul><li><a href="../criaturas/index.html">Criaturas</a></li><li><a href="../chefes/index.html">Chefes</a></li><li><a href="../magias/index.html">Magias e Runas</a></li><li><a href="../itens/index.html">Itens</a></li></ul></div><div class="ng"><span class="ng-t">Strings</span><ul><li><a href="../atualizacoes.html">Atualizações</a></li><li><a href="../screenshots.html">Galeria</a></li><li><a href="../jogar.html">Jogar</a></li></ul></div></div></div></nav>
+</header>
+<main>
+<div class="crumbs"><a href="../index.html">Início</a> › <a href="../sistemas/index.html">Sistemas</a> › Moedas</div>
+<h1>Moedas</h1>
+<p class="lead">O dinheiro do Strings são moedas que você carrega na mochila, como num MMORPG clássico.</p>
+<section class="frame"><h2>As três moedas</h2><div class="table-wrap"><table class="data"><thead><tr><th>Moeda</th><th class="num">Vale (ouro)</th><th>Observação</th></tr></thead><tbody><tr><td><a class="inl rn-common" href="../itens/gold_mark.html"><img class="px" src="../img/itens/gold_mark.png" width="32" height="32" alt="">Gold Mark</a></td><td class="num">1</td><td>Cai das criaturas; é a moeda do dia a dia.</td></tr><tr><td><a class="inl rn-common" href="../itens/platinum_mark.html"><img class="px" src="../img/itens/platinum_mark.png" width="32" height="32" alt="">Platinum Mark</a></td><td class="num">100</td><td>100 Gold Marks.</td></tr><tr><td><a class="inl rn-rare" href="../itens/crystal_mark.html"><img class="px" src="../img/itens/crystal_mark.png" width="32" height="32" alt="">Crystal Mark</a></td><td class="num">10.000</td><td>100 Platinum Marks. Brilha diferente das outras.</td></tr></tbody></table></div>
+<div class="showcase"><figure><img class="px" src="../img/itens/gold_mark.png" width="64" height="64" alt=""><figcaption>1 moeda</figcaption></figure><figure><img class="px" src="../img/itens/gold_mark_few.png" width="64" height="64" alt=""><figcaption>2 a 9</figcaption></figure><figure><img class="px" src="../img/itens/gold_mark_many.png" width="64" height="64" alt=""><figcaption>10 ou mais</figcaption></figure></div><p class="small muted">A pilha cresce no desenho conforme a quantidade.</p></section>
+<section class="frame"><h2>Como funciona</h2><ul>
+<li>Cada pilha ocupa um espaço da mochila e guarda até <strong>100 moedas</strong>.</li>
+<li>As criaturas deixam <strong>Gold Marks</strong> no corpo: saqueie como qualquer item (se a mochila estiver cheia, as moedas ficam no corpo).</li>
+<li>Ao <strong>pagar</strong> (lojas, forja, mercado, cabana), o jogo usa primeiro as moedas menores e troca uma moeda maior só se precisar; o troco volta em moedas. Sem espaço para o troco, a compra não acontece.</li>
+<li>Recompensas pagam com o menor número de moedas; com a mochila cheia, o dinheiro vai para a sua conta no banco.</li>
+<li><strong>Trocar sem o banqueiro:</strong> toque numa pilha de moedas na mochila. Uma pilha de 100 Gold ou Platinum mostra <em>Change 100 &gt; 1</em>; uma Platinum ou Crystal mostra <em>Break 1 &gt; 100</em>.</li>
+<li>O "gold" mostrado no jogo é o valor das moedas que você carrega.</li></ul></section>
+<section class="frame"><h2>Banqueiro</h2><p><a class="inl" href="../npcs/banker.html"><img class="px" src="../img/npcs/banker.png" width="32" height="32" alt="">Banker Odile</a>, na casa do depósito de <a href="../mapas/town.html">Hollowmere</a>, troca as moedas: 100 Gold → 1 Platinum, 1 Platinum → 100 Gold, 100 Platinum → 1 Crystal e 1 Crystal → 100 Platinum. Fale com ele e aperte <strong>Change money</strong>.</p>
+<h3>Conta no banco</h3><ul>
+<li><strong>Depositar</strong> uma quantia (ou tudo o que você carrega) e <strong>sacar</strong> em moedas (precisa caber na mochila).</li>
+<li><strong>Transferir</strong> para outro personagem, mesmo que ele esteja offline.</li>
+<li>Quando as moedas da mochila não bastam, lojas, forja, cabana e mercado completam com o saldo do banco.</li>
+<li>O dinheiro das vendas no mercado vai para o banco. O saldo aparece na mochila, na janela do personagem, nas lojas, na forja e no mercado.</li></ul></section>
+</main>
+<footer><p>Strings Wiki · Dados atualizados em 07/10/2026 · Build 15816c5</p>
+<p class="small">Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</p></footer>
+<script src="../js/search-index.js"></script>
+<script src="../js/wiki.js"></script>
+</body>
+</html>

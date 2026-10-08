@@ -58,6 +58,8 @@ var daily := {}                     # {last_day, streak} daily chest (DailyServi
 var stats := {}                     # counters for achievements: max_tier, market_sold, furious_kills, daily_best...
 var achievements := {}              # achievement id -> unix time it was reached (AchievementService)
 var weekly := {}                    # {week, level, tasks [{kind, target, count, progress, done}], chest} (WeeklyService)
+var outfits := {}                   # outfit id -> addons owned (bit 1, bit 2); base outfits are always owned (OutfitService)
+var outfit_look := {}               # {o: outfit id, a: addons worn, c: [primary, secondary] colour index}
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -128,6 +130,8 @@ func net_state() -> Dictionary:
 	if title != "":
 		s["ttl"] = title
 	s["gld"] = guild_name                # always sent: leaving a guild must clear it
+	s["of"] = str(outfit_look.get("o", ""))           # outfit worn and its colours (docs/OUTFITS.md)
+	s["oc"] = (outfit_look.get("c", [0, 0]) as Array).duplicate()
 	return s
 
 ## Private state sent only to the owning client.
@@ -136,7 +140,7 @@ func self_state(data: GameData, now_ms: int) -> Dictionary:
 	for sid in skills:
 		sk[sid] = {"level": int(skills[sid]["level"]), "pct": 0}
 	return {
-		"id": id, "name": name, "voc": vocation_id, "level": level, "xp": xp,
+		"id": id, "name": name, "voc": vocation_id, "spr": sprite, "level": level, "xp": xp,
 		"xp_cur": data.xp_for_level(level), "xp_next": data.xp_for_level(level + 1),
 		"hp": hp, "max_hp": max_hp, "mana": mana, "max_mana": max_mana,
 		"stamina": int(stamina_minutes), "gold": gold, "fight_mode": fight_mode,
@@ -159,6 +163,7 @@ func to_record() -> Dictionary:
 		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
 		"daily": daily.duplicate(), "stats": stats.duplicate(), "achievements": achievements.duplicate(),
 		"weekly": weekly.duplicate(true),
+		"outfits": outfits.duplicate(), "outfit_look": outfit_look.duplicate(true),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -204,7 +209,12 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	if bcd is Dictionary:
 		for k in bcd:
 			p.boss_cooldowns[str(k)] = int(bcd[k])
-	for k in ["daily", "stats", "achievements"]:      # plain {string: int} maps (absent in older saves)
+	var ol = r.get("outfit_look", {})                # the look worn (OutfitService checks it at login)
+	if ol is Dictionary:
+		var pc = ol.get("c", [0, 0])
+		p.outfit_look = {"o": str(ol.get("o", "")), "a": clampi(int(ol.get("a", 0)), 0, 3),
+			"c": [int(pc[0]) if pc is Array and pc.size() > 0 else 0, int(pc[1]) if pc is Array and pc.size() > 1 else 0]}
+	for k in ["daily", "stats", "achievements", "outfits"]:      # plain {string: int} maps (absent in older saves)
 		var src = r.get(k, {})
 		var dst := {}
 		if src is Dictionary:

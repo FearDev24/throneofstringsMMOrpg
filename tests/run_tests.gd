@@ -27,8 +27,8 @@ func _run() -> void:
 		if not (f.begins_with("test_") and f.ends_with(".gd")):
 			continue
 		var script = load("res://tests/unit/" + f)
-		if script == null:
-			print("LOAD ERROR ", f)
+		if script == null or not script.can_instantiate():   # a parse error must fail the run, not skip the file
+			print("  FAIL LOAD ERROR ", f)
 			failed += 1
 			continue
 		for m in script.get_script_method_list():

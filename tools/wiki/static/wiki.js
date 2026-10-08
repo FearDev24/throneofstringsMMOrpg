@@ -7,6 +7,13 @@
     return (s || "").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
+  // ---- menu: on phones the groups fold behind the "Menu" button ----
+  var nav = document.querySelector("nav.sections"), tog = nav && nav.querySelector(".nav-toggle");
+  if (tog) tog.addEventListener("click", function () {
+    var open = nav.classList.toggle("open");
+    tog.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
   // ---- search (index in js/search-index.js: window.WIKI_INDEX = [[title, url, kind, extra], ...]) ----
   var input = document.getElementById("q");
   var box = document.getElementById("q-results");

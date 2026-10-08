@@ -215,6 +215,7 @@ class ChatBox extends VBoxContainer:
 		add_theme_constant_override("separation", 1)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		log_label = RichTextLabel.new()
+		log_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # players' words stay as typed
 		log_label.bbcode_enabled = true
 		log_label.scroll_following = true
 		log_label.fit_content = false
@@ -303,7 +304,7 @@ class ChatBox extends VBoxContainer:
 					_seen[id] = n
 				var b: Button = tab_btns[id]
 				var label := "Chat" if id == "chat" else "Server Log"
-				b.text = label + (" *" if n > int(_seen[id]) else "")
+				b.text = Lang.t(label) + (" *" if n > int(_seen[id]) else "")
 				b.set_pressed_no_signal(id == tab)
 				b.add_theme_color_override("font_pressed_color", UiKit.C_ACCENT)
 				b.add_theme_color_override("font_color", UiKit.C_MUTED)
@@ -314,5 +315,8 @@ class ChatBox extends VBoxContainer:
 			var col: String = COLORS.get(str(l["ch"]), "#ffffff")
 			var who := ("%s: " % l["from"]) if str(l["from"]) != "" else ""
 			var tag: String = {"party": "[P] ", "guild": "[G] "}.get(str(l["ch"]), "")
-			lines.append("[color=%s]%s%s%s[/color]" % [col, tag, _esc(who), _esc(str(l["text"]))])
+			var txt := str(l["text"])
+			if str(l["from"]) == "":
+				txt = Lang.t(txt)                  # game and server lines follow the language
+			lines.append("[color=%s]%s%s%s[/color]" % [col, tag, _esc(who), _esc(txt)])
 		log_label.text = "\n".join(lines)

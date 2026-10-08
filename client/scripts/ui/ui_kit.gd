@@ -68,8 +68,8 @@ static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := 
 	if text != "":
 		var font := ThemeDB.fallback_font
 		var y := r.position.y + r.size.y * 0.5 + fs * 0.36
-		ci.draw_string_outline(font, Vector2(r.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), 3, Color(0, 0, 0, 0.9))
-		ci.draw_string(font, Vector2(r.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), Color(1, 1, 1))
+		ci.draw_string_outline(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), 3, Color(0, 0, 0, 0.9))
+		ci.draw_string(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), Color(1, 1, 1))
 
 ## Frame 0 of a creature sheet (16 px frames; bosses 32 px).
 static func first_frame(tex: Texture2D) -> Rect2:

@@ -49,6 +49,11 @@ has all 7 elements.
 | Scorchback | hard | 16 | 300 / 180 | 34 fire | ice -30% | fire +80% | Cinder Breath (fire r1) | Sunscar Wastes |
 | Mire Matriarch | boss | 32 | 1800 / 1300 | 50 physical | ice -20%, energy -30% | earth +80% | Bog Belch (earth r2) | Frostfen Reach (fen) |
 | Hoarfrost Wyrm | boss | 32 | 2400 / 1800 | 60 physical | fire -30% | immune ice | Frost Breath (ice r2) | Frostfen Reach (snow) |
+| Spindle Hound | hard | 16 | 380 / 230 | 36 physical (fast, 280 ms a step) | earth -20% | death +20% | - | Frayed Ruins |
+| Loomstalker | hard | 16 | 500 / 300 | 40 earth | fire -30% | earth +60% | Web Burst (earth r1) | Frayed Ruins |
+| Threadbound Sentinel | hard | 16 | 680 / 390 | 48 physical | energy -30% | physical +30%, earth +40% | Maul Quake (physical r1) | Frayed Ruins |
+| Frayed Revenant | hard | 16 | 460 / 295 | 34 energy r3 | holy -40% | physical +30%, energy +80%, death +50% | - | Frayed Ruins |
+| Unspooler | boss | 32 | 5200 / 4000 | 72 physical | holy -30% | death +50%, energy +30% | Unravel (death r2), Snapping Threads (energy r1) | The Unspooler's Loom (lever in the Frayed Ruins) |
 | Straw Dummy | harmless | 16 | 12 / 4 | 3 physical (only strikes back; stationary, not aggressive) | fire -50% | death +30% | - | Hollowmere practice yard (D-047, docs/ONBOARDING.md) |
 
 `walks_on_fields` is set where it fits the creature:
@@ -69,6 +74,7 @@ has all 7 elements.
 | Snow | Frostfen Reach, heights (portal on Bramble Hills' west edge) | rimewisp, glacier brute, Hoarfrost Wyrm |
 | Swamp | Frostfen Reach, fen | mire toad, bog lurker, Mire Matriarch |
 | Desert | Sunscar Wastes (portal on Bramble Hills' east edge) | shellback beetle, sandcoil, scorchback |
+| Ruins (levels 60-100) | Frayed Ruins (portal on Sunscar Wastes' east edge) | spindle hound, loomstalker, threadbound sentinel, frayed revenant, Unspooler |
 
 ## Creature products (loot)
 Item icons come from `tools/art/item_art.py`. Brom buys all of them.
@@ -83,6 +89,11 @@ Item icons come from `tools/art/item_art.py`. Brom buys all of them.
 | grave_dust | uncommon | ashen ghoul, hollow wraith |
 | coil_venom | uncommon | sandcoil |
 | ember_scale | rare | scorchback |
+| frayed_thread | uncommon | spindle hound, loomstalker, threadbound sentinel, frayed revenant, Unspooler |
+| loom_silk | uncommon | loomstalker |
+| frayed_essence | uncommon | frayed revenant |
+| sentinel_core | rare | threadbound sentinel, Unspooler |
+| unwound_spindle | epic | Unspooler |
 | wyrm_scale | rare | Hoarfrost Wyrm |
 | mire_pearl | epic | Mire Matriarch |
 

@@ -16,6 +16,23 @@ static func update_notice(required: bool) -> Control:
 	v.add_child(b)
 	return v
 
+## Language picker (login screen and Menu): one button per language, the current one lit.
+static func language_row(gc: Node) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 4)
+	var l := UiKit.label("Language", 8, UiKit.C_MUTED)
+	l.custom_minimum_size.x = 50
+	h.add_child(l)
+	for code in Lang.LANGS:
+		var c: String = code
+		var b := UiKit.button(Lang.LANGS[code], func(): gc.set_language(c), 84, 16)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED     # each language keeps its own name
+		b.toggle_mode = true
+		b.set_pressed_no_signal(Lang.current == code)
+		b.add_theme_color_override("font_pressed_color", UiKit.C_ACCENT)
+		h.add_child(b)
+	return h
+
 class LoginScreen extends PanelContainer:
 	var gc: Node
 	var host: LineEdit
@@ -80,6 +97,7 @@ class LoginScreen extends PanelContainer:
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status.custom_minimum_size.x = 230
 		v.add_child(status)
+		v.add_child(Screens.language_row(gc))
 		update_box = VBoxContainer.new()
 		v.add_child(update_box)
 	func show_update(required: bool) -> void:

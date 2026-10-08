@@ -52,6 +52,7 @@ var analyzer := {}
 var training := {}
 var storage := {}
 var weekly := {}                     # weekly board of the lodge (S_WEEKLY)
+var outfits := {}                    # outfits owned and the look worn (S_OUTFITS, docs/OUTFITS.md)
 var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var ach := {}                        # achievements (S_ACH)
@@ -162,6 +163,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_WEEKLY:
 			weekly = msg
 			changed.emit("weekly")
+		Proto.S_OUTFITS:
+			outfits = msg
+			changed.emit("outfits")
 		Proto.S_GUILD:
 			guild = msg
 			changed.emit("guild")

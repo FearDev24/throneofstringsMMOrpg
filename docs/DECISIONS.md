@@ -621,3 +621,50 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   all of them opens a weekly chest (loom heart, thread knots, points).
 - **Lodge tasks:** their experience bonus is now 25% of the experience of their own kills.
 - See docs/HUNTING.md.
+
+## D-068 — Frayed Ruins: content for levels 60-100
+- **Why:** the strongest hunting creatures were around level 40-50 and the top gear (level
+  75-100) only came from three bosses; there was nothing to hunt at high level.
+- **Area:** the Frayed Ruins (dungeon, 64x44, mirrored top/bottom), the Weaver's old loom-halls
+  where the world's threads come loose. Portal on the Sunscar Wastes' east edge.
+- **Creatures (hard):** Spindle Hound (fast), Loomstalker (earth, Web Burst), Threadbound
+  Sentinel (armoured, Maul Quake), Frayed Revenant (energy from range). XP/HP 0.57-0.64.
+- **Boss:** the Unspooler (32 px, 5,200 HP, 4,000 XP), lever with 5 plates in the ruins' east
+  court, room "The Unspooler's Loom", Bosstiary.
+- **Items:** 5 creature products, rare/epic gear for levels 65-80 and four legendaries (levels
+  95-100) that only the Unspooler drops. All on the balance curves of docs/ITEMS.md.
+- **Lodge:** 4 new tasks (XP = 25% of the kills, D-067); the boss counts for the lair tasks.
+- **Coins in corpses:** gold drops now come in the fewest coins (a boss's 650 gold is 6
+  Platinum Marks and 50 Gold Marks, not 7 slots of Gold Marks).
+- **Tests:** a test file that fails to parse now fails the run instead of being skipped.
+
+## D-069 — English and Portuguese
+- **Why:** the owner asked for the game in two languages, English and Portuguese.
+- **How:** a Godot `Translation` (`shared/util/lang.gd`) answers every text the interface shows,
+  so the code keeps its English text. The pt-BR catalog (`resources/i18n/pt_BR.json`) holds exact
+  texts and format texts; finished server messages are matched against the formats, so the server
+  and the network messages did not change.
+- **Names:** items, creatures, spells, maps, NPCs, quests, ranks, tasks and charms keep their
+  official English names in both languages (the same rule as the wiki).
+- **Choice:** login screen and Menu > Language; the first run follows the system language.
+- See docs/LANGUAGES.md.
+
+## D-070 — Bigger map on PC, camera at the edges, bosses notice the group
+- **PC map area:** the map's view grows down to fill the screen above a compact hotbar and chat
+  (`GameClient.PC_BOTTOM_MIN`), at the same whole-number zoom: it shows more rows (up to ~31; the
+  server already sends 56) instead of stretching pixels. The chat keeps whatever height is left.
+- **Camera:** it stops at the map's edges (`WorldView.clamp_camera`), so the screen is never half
+  black next to a border. A map smaller than the view (boss rooms) stays centred.
+- **Lever bosses:** in their room they notice the group anywhere (`ServerMonster.aggro_override`
+  = the room size), so the fight starts as soon as the group walks in, even from the far corner.
+
+## D-071 — Outfits
+- **Why:** the owner asked for Tibia's outfit system, with new outfits earned through quests.
+- **Like Tibia:** looks any vocation can wear, base outfits for everyone, quest outfits with two
+  addons each (each addon its own quest, mostly item deliveries), and colours to pick.
+- **Different from Tibia:** two colour parts (primary, secondary) instead of four, because the
+  sprites are 16 px; 12 colour choices drawn from the game's palette.
+- **Content:** Huntsman (Hunters' Lodge), Ranger (Tamsin), Warden (Captain Brannoc), Thread
+  Weaver (Hesk, after the main chain). Outfit quests give no experience (D-067 spirit).
+- **Server-checked:** owned outfit, owned addons, known colour; saved with the character.
+- See docs/OUTFITS.md.

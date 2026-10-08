@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rock Burst · Strings Wiki</title>
-<meta name="description" content="Rock Burst — wiki de Strings">
+<title>Rock Burst — Magias e Runas | Strings Wiki</title>
+<meta name="description" content="Rock Burst: magias e runas de Strings, MMORPG 2D em pixel art. Dados tirados do próprio jogo.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Strings Wiki">
+<meta property="og:title" content="Rock Burst — Magias e Runas | Strings Wiki">
+<meta property="og:description" content="Rock Burst: magias e runas de Strings, MMORPG 2D em pixel art. Dados tirados do próprio jogo.">
+<meta property="og:image" content="https://strings-wiki.netlify.app/img/ui/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://strings-wiki.netlify.app/magias/rune_rock_burst.html">
+<link rel="canonical" href="https://strings-wiki.netlify.app/magias/rune_rock_burst.html">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="icon" href="../img/ui/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +25,7 @@
 <a class="brand" href="../index.html"><img class="px" src="../img/ui/icon.png" alt="" width="32" height="32"><span>Strings <small>Wiki</small></span></a>
 <div class="search"><input id="q" type="search" placeholder="Buscar criatura, item, magia, mapa…" autocomplete="off" aria-label="Buscar na wiki"><div id="q-results" class="search-results"></div></div>
 </div>
-<nav class="sections" aria-label="Seções"><ul><li><a href="../index.html">Início</a></li><li><a href="../historia/index.html">História</a></li><li><a href="../atualizacoes.html">Atualizações</a></li><li><a href="../vocacoes/index.html">Vocações</a></li><li><a href="../magias/index.html" class=cur>Magias e Runas</a></li><li><a href="../criaturas/index.html">Criaturas</a></li><li><a href="../chefes/index.html">Chefes</a></li><li><a href="../itens/index.html">Itens</a></li><li><a href="../mapas/index.html">Mapas</a></li><li><a href="../npcs/index.html">NPCs</a></li><li><a href="../missoes/index.html">Missões</a></li><li><a href="../mecanicas/index.html">Mecânicas</a></li><li><a href="../screenshots.html">Screenshots</a></li></ul></nav>
+<nav class="sections" aria-label="Seções"><div class="nav-inner"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-groups">☰ Menu</button><div class="ngroups" id="nav-groups"><div class="ng"><span class="ng-t">Jogo</span><ul><li><a href="../index.html#comecar">Começando</a></li><li><a href="../vocacoes/index.html">Vocações</a></li><li><a href="../mecanicas/index.html">Mecânicas</a></li><li><a href="../sistemas/index.html">Sistemas</a></li></ul></div><div class="ng"><span class="ng-t">Mundo</span><ul><li><a href="../historia/index.html">História</a></li><li><a href="../mapas/index.html">Mapas</a></li><li><a href="../npcs/index.html">NPCs</a></li><li><a href="../missoes/index.html">Missões</a></li></ul></div><div class="ng"><span class="ng-t">Combate</span><ul><li><a href="../criaturas/index.html">Criaturas</a></li><li><a href="../chefes/index.html">Chefes</a></li><li><a href="../magias/index.html" class=cur>Magias e Runas</a></li><li><a href="../itens/index.html">Itens</a></li></ul></div><div class="ng"><span class="ng-t">Strings</span><ul><li><a href="../atualizacoes.html">Atualizações</a></li><li><a href="../screenshots.html">Galeria</a></li><li><a href="../jogar.html">Jogar</a></li></ul></div></div></div></nav>
 </header>
 <main>
 <div class="crumbs"><a href="../index.html">Início</a> › <a href="../magias/index.html">Magias e Runas</a> › Rock Burst</div>
@@ -27,8 +36,8 @@
 <section class="frame"><h2>Área (CIRCLE3X3, 37 SQM)</h2><div class="crops"><div><div class="area el-earth" style="grid-template-columns:repeat(7,auto)" role="img" aria-label="Área CIRCLE3X3"><span></span><span></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span></span><span></span><span></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit target"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span></span><span></span><span></span><span class="hit"></span><span class="hit"></span><span class="hit"></span><span></span><span></span></div></div></div><div class="legend"><span><i style="background:#d9442e"></i>atingido</span><span><i style="outline:2px solid #fbf236"></i>centro (você ou o quadrado alvo da runa)</span></div></section><section class="frame"><h2>Fórmula</h2><p>Dano = nível × 0,2 + Magic Level × [1 a 2,6] + [6 a 14]</p><form class="calc" data-formula="magic" data-lf="0.2" data-s0="1.0" data-s1="2.6" data-b0="6" data-b1="14" onsubmit="return false"><label>Nível<input name="level" type="number" min="1" value="28"></label><label>Magic Level<input name="skill" type="number" min="0" value="10"></label><label>Dano<output>—</output></label></form><p class="small muted">Depois vem o elemento: o dano é multiplicado pela tabela elemental da criatura. <a href="../mecanicas/index.html#combo">Combo</a> de magias diferentes soma até +15%.</p></section>
 <section class="frame"><h2>Como conseguir e usar</h2><ul><li>Comprar: <a class="inl rn-uncommon" href="../itens/rune_rock_burst.html"><img class="px" src="../img/itens/rune_rock_burst.png" width="32" height="32" alt="">Rock Burst Rune</a> por 45 de ouro com <a class="inl" href="../npcs/merchant.html"><img class="px" src="../img/npcs/merchant.png" width="32" height="32" alt="">Brom</a>.</li><li>Conjurar: <a class="inl" href="../magias/conjure_rock_burst.html">Conjure Rock Burst</a> (<span class="words">fabra runa terr</span>), nível 28, 430 de mana, <a href="../vocacoes/cleric.html">Cleric</a>; gera 4 runas por pedra em branco.</li><li>Usar: pelo atalho de item ou pela mochila. Alcance de 7 SQM com linha de visão, nunca dentro de zona de proteção. <a href="../mecanicas/index.html#runas">Regras das runas</a>.</li></ul></section>
 </main>
-<footer>Strings Wiki · gerada automaticamente a partir dos dados do jogo por <code>tools/wiki/build_wiki.py</code>. Dados do jogo na versão <code>858079d</code> (2026-10-01).<br>
-Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</footer>
+<footer><p>Strings Wiki · Dados atualizados em 07/10/2026 · Build 15816c5</p>
+<p class="small">Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</p></footer>
 <script src="../js/search-index.js"></script>
 <script src="../js/wiki.js"></script>
 </body>

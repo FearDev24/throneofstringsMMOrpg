@@ -279,7 +279,8 @@ func _tb(label: String, sz: int, is_round: bool, cb: Callable) -> TouchButton:
 func _geom() -> Dictionary:
 	var vs := get_viewport_rect().size
 	var k: float = gc.map_zoom if gc else 1.0
-	var ms := (Vector2(640, 360) * k).floor()
+	var vw = gc.get("world_view_px") if gc else null       # test stand-ins may not have it
+	var ms := (Vector2(vw if vw is Vector2i else Vector2i(640, 360)) * k).floor()
 	var free := vs.x - ms.x - 16
 	var left := floorf(free / 2) if free >= COL_MIN * 2 else 0.0
 	var mx := floorf(3 + (left + 5 if left > 0 else 1.0))
@@ -574,6 +575,7 @@ func open_window(id: String, arg = null) -> void:
 		"market": w = MarketWindow.new(gc)
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
+		"outfit": w = OutfitWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
 		"guild": w = GuildWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)

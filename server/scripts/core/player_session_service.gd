@@ -60,6 +60,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "server", "text": "Invalid vocation."})
 		return
 	p.sprite = p.voc.sprite if p.voc.sprite != "" else p.vocation_id
+	gs.outfits.apply(p, false)                   # the outfit worn (docs/OUTFITS.md)
 	p.id = gs.world.new_id()
 	p.session_id = s.id
 	p.is_admin = false
