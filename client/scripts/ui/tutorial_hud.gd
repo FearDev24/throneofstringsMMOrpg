@@ -187,7 +187,7 @@ func _place() -> void:
 	# Mobile: left column under the vitals (the centre stays clear for the character).
 	# PC: the top-left corner of the map frame. Both move below the party list when shown,
 	# and to the other side when a window covers that spot (never over what it points at).
-	var vs := get_viewport_rect().size
+	var vs := hud.view_size()
 	var wr := hud.world_rect()
 	var cs := card.get_combined_minimum_size()
 	var left := Vector2(4, 62)
@@ -261,7 +261,7 @@ func _process(delta: float) -> void:
 
 ## The map area in HUD coordinates (world spots outside it get a compass arrow).
 func _map_area() -> Rect2:
-	return hud.world_rect() if hud.pc else get_viewport_rect()
+	return hud.world_rect()
 
 ## A map spot hidden by a floating window (menu, NPC talk...) is not marked through it.
 func _under_window(r: Rect2) -> bool:

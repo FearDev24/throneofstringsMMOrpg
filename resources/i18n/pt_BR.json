@@ -1439,6 +1439,13 @@
   "Server save in %s": "Server save em %s",
   "Daily server save in %s: the Weaver stitches the world. Log out before it ends to keep all your progress.": "Server save diário em %s: o Tecelão vai costurar o mundo. Desconecte antes do fim para não perder nada do seu progresso.",
   "Server save in %s. Log out now to keep your progress.": "Server save em %s. Desconecte agora para não perder progresso.",
-  "Daily server save: the Weaver is stitching the world. Your progress was saved: come back in a minute.": "Server save diário: o Tecelão está costurando o mundo. Seu progresso foi salvo: volte em um minuto."
+  "Daily server save: the Weaver is stitching the world. Your progress was saved: come back in a minute.": "Server save diário: o Tecelão está costurando o mundo. Seu progresso foi salvo: volte em um minuto.",
+  "Interface (size, hide parts)": "Interface (tamanho, esconder)",
+  "Interface size": "Tamanho da interface",
+  "Show on screen": "Mostrar na tela",
+  "Battle list": "Lista de batalha",
+  "Minimap": "Minimapa",
+  "Turn button": "Botão virar",
+  "The chat can also be hidden here; messages still reach Menu > Chat log.": "Com o chat escondido, as mensagens continuam em Menu > Chat log."
  }
 }

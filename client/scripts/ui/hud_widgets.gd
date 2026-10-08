@@ -198,7 +198,7 @@ class DangerVignette extends Control:
 			_t += delta
 			queue_redraw()
 	func _draw() -> void:
-		var vs := get_viewport_rect().size
+		var vs := get_parent_area_size()
 		var a := 0.18 + 0.12 * sin(_t * 6.0)
 		for i in 6:
 			var c := Color(0.8, 0.0, 0.0, a * (1.0 - i / 6.0))

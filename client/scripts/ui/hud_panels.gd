@@ -285,7 +285,7 @@ class ChatBox extends VBoxContainer:
 		log_label.custom_minimum_size.y = 110 if expanded else 34
 		_render()
 		reset_size()
-		var vs := get_viewport_rect().size
+		var vs := get_parent_area_size()
 		position.y = vs.y - size.y - 3
 
 	## Neutralizes BBCode typed by players.

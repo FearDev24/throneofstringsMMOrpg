@@ -70,6 +70,12 @@ var world_drop: WorldDrop        # catches items dragged out of a window onto th
 ## PC layout: the map sits in a clean frame; panels live around it (right sidebar with
 ## vitals, minimap, battle list and docked windows; bottom strip with chat and hotbar).
 var pc := false
+## Mobile interface options (Menu > Interface, docs/HUD.md), saved in the UI prefs [hud]:
+## the HUD's size (the map is not scaled) and the parts the player hides.
+const UI_SCALES := [1.0, 1.25, 1.5, 1.75]
+const HIDEABLE := ["chat", "battle", "minimap", "turn"]
+var ui_scale := 1.0
+var hidden_parts := {}
 var side_bg: Panel
 var bottom_bg: Panel
 var dock_scroll: ScrollContainer
@@ -103,6 +109,7 @@ func setup(p_gc: Node) -> void:
 	gc = p_gc
 	state = gc.state
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_load_hud_prefs()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if pc:
 		side_bg = Panel.new(); side_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(side_bg)
@@ -334,7 +341,42 @@ func _geom() -> Dictionary:
 func world_rect() -> Rect2:
 	if pc:
 		return _geom()["map"]
-	return get_viewport_rect()
+	return Rect2(Vector2.ZERO, view_size())
+
+## The HUD's own size in its coordinates: the screen divided by the chosen interface size.
+func view_size() -> Vector2:
+	return get_viewport_rect().size / ui_scale
+
+func _load_hud_prefs() -> void:
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	ui_scale = float(uc.get_value("hud", "scale", 1.0)) if not pc else 1.0
+	if not ui_scale in UI_SCALES:
+		ui_scale = 1.0
+	hidden_parts.clear()
+	for id in HIDEABLE:
+		if bool(uc.get_value("hud", "hide_" + id, false)):
+			hidden_parts[id] = true
+
+## Menu > Interface: the HUD's size and what is shown (mobile; saved, applied at once).
+func set_ui_scale(s: float) -> void:
+	ui_scale = s if s in UI_SCALES else 1.0
+	_save_hud_pref("scale", ui_scale)
+	_layout()
+
+func set_hidden(id: String, hide: bool) -> void:
+	if hide:
+		hidden_parts[id] = true
+	else:
+		hidden_parts.erase(id)
+	_save_hud_pref("hide_" + id, hide)
+	_layout()
+
+func _save_hud_pref(key: String, value) -> void:
+	var uc := ConfigFile.new()
+	uc.load(gc.UI_PREFS)
+	uc.set_value("hud", key, value)
+	uc.save(gc.UI_PREFS)
 
 ## Which column a window docks in: the player's choice (saved), else the default sides.
 func _dock_for(id: String) -> VBoxContainer:
@@ -518,7 +560,18 @@ func _layout() -> void:
 	if pc:
 		_layout_pc()
 		return
-	var vs := get_viewport_rect().size
+	# the chosen interface size: the HUD is drawn bigger and lays out on the smaller area
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	scale = Vector2(ui_scale, ui_scale)
+	position = Vector2.ZERO
+	size = view_size()
+	chat.visible = not hidden_parts.has("chat")
+	minimap.visible = not hidden_parts.has("minimap")
+	btn_turn.visible = not hidden_parts.has("turn")
+	btn_bl.visible = not hidden_parts.has("battle")
+	if hidden_parts.has("battle"):
+		battle_list.visible = false
+	var vs := view_size()
 	var W := vs.x
 	var H := vs.y
 	vitals.position = Vector2(4, 4)
@@ -556,7 +609,7 @@ func _layout() -> void:
 
 func _center(w: Control) -> void:
 	w.reset_size()
-	var vs := get_viewport_rect().size
+	var vs := view_size()
 	if pc:
 		var wr := world_rect()
 		w.position = (wr.position + (wr.size - w.size) / 2).round()
@@ -624,6 +677,7 @@ func open_window(id: String, arg = null) -> void:
 		"guild": w = GuildWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
+		"interface": w = Windows.InterfaceWindow.new(gc)
 		"admin": w = AdminWindow.new(gc) if gc.state.is_admin else GmAuthWindow.new(gc)
 		_: return
 	if id != "menu" and windows.has("menu"):

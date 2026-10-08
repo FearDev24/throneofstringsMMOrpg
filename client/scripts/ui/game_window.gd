@@ -58,8 +58,10 @@ func _on_title_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_drag_from = event.global_position - global_position if event.pressed else Vector2.INF
 	elif event is InputEventMouseMotion and _drag_from != Vector2.INF:
-		var vs := get_viewport_rect().size
-		position = (event.global_position - _drag_from).clamp(Vector2.ZERO, (vs - size).max(Vector2.ZERO)).round()
+		var vs := get_parent_area_size()
+		# screen -> parent coordinates (the mobile HUD can be scaled, Menu > Interface)
+		var to_parent := get_parent_control().get_global_transform().affine_inverse() if get_parent_control() else Transform2D()
+		position = (to_parent * (event.global_position - _drag_from)).clamp(Vector2.ZERO, (vs - size).max(Vector2.ZERO)).round()
 		user_moved = true
 
 ## PC layout: docked in the side column. Adds a "–" button that collapses the window to

@@ -18,12 +18,17 @@ class MenuWindow extends GameWindow:
 				["Outfit", func(): h.open_window("outfit")],
 				["Spellbook", func(): h.open_window("spellbook")],
 				["Quests", func(): h.open_window("quests")], ["Hunt Analyzer", func(): h.open_window("analyzer")],
-				["Party", func(): h.open_window("party")], ["Chat log", func(): h.chat.toggle_expand(); close()],
+				["Party", func(): h.open_window("party")], ["Chat log", func():
+				h.chat.toggle_expand()
+				if h.hidden_parts.has("chat"):
+					h.chat.visible = h.chat.expanded     # hidden chat: shown only while the log is open
+				close()],
 				["HUD: %s  (switch)" % ("PC" if gc.pc_layout else "Mobile"),
 					func(): close(); gc.set_hud_pref("mobile" if gc.pc_layout else "pc")],
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
 				["Sound", func(): h.open_window("sound")],
+				["Interface (size, hide parts)", func(): h.open_window("interface")],
 				["Language: %s" % Lang.LANGS[Lang.current], func(): close(); gc.set_language("en" if Lang.current == "pt_BR" else "pt_BR")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Hunters' Lodge", func(): h.toggle_window("hunt"); close()],
@@ -36,10 +41,44 @@ class MenuWindow extends GameWindow:
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
 			if e[0] == "GM Panel" and not state().gm_revealed:
 				continue
+			if e[0].begins_with("Interface") and gc.pc_layout:
+				continue                         # mobile options (the PC layout has its own zoom)
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			body.add_child(b)
 		if state().is_admin:
 			text("Admin: type /help in chat.", 7, UiKit.C_MUTED)
+
+# ------------------------------------------------------------------------------ interface
+## Mobile: the HUD's size (the map keeps its scale) and the parts the player can hide.
+class InterfaceWindow extends GameWindow:
+	const NAMES := {"chat": "Chat", "battle": "Battle list", "minimap": "Minimap", "turn": "Turn button"}
+	func _init(p_gc: Node) -> void:
+		super(p_gc, "Interface", Vector2(230, 190), "interface")
+		refresh()
+	func refresh() -> void:
+		UiKit.clear(body)
+		var h = gc.hud
+		text("Interface size", 9, UiKit.C_ACCENT)
+		var sizes := HBoxContainer.new()
+		sizes.add_theme_constant_override("separation", 3)
+		for s in h.UI_SCALES:
+			var v: float = s
+			var b := UiKit.button("%d%%" % int(round(v * 100)), func(): h.set_ui_scale(v); refresh(), 48, 20)
+			b.toggle_mode = true
+			b.set_pressed_no_signal(is_equal_approx(h.ui_scale, v))
+			sizes.add_child(b)
+		body.add_child(sizes)
+		text("Show on screen", 9, UiKit.C_ACCENT)
+		for id in h.HIDEABLE:
+			var key: String = id
+			var cb := CheckBox.new()
+			cb.text = NAMES[key]
+			cb.focus_mode = Control.FOCUS_NONE
+			cb.button_pressed = not h.hidden_parts.has(key)
+			cb.add_theme_font_size_override("font_size", UiKit.tsz(8))
+			cb.toggled.connect(func(on): h.set_hidden(key, not on))
+			body.add_child(cb)
+		text("The chat can also be hidden here; messages still reach Menu > Chat log.", 7, UiKit.C_MUTED)
 
 # ------------------------------------------------------------------------------ HUD choice
 ## Opening suggestion when the detected device differs from the chosen HUD.
