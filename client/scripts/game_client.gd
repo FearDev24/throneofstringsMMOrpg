@@ -59,6 +59,10 @@ const WORLD_VIEW := Vector2i(640, 360)
 const PC_BOTTOM_MIN := 150          # virtual px kept under the map for the hotbar and the chat
 const PC_VIEW_MAX_H := 504          # at most ~31 rows (the server sends 56)
 var world_view_px := WORLD_VIEW
+## Mobile interface size (Menu > Interface slider, UI prefs [hud] scale): the root view is
+## scaled by f * hud_scale, so text is drawn sharp at that size, and the camera zooms out by
+## the same amount, so the map keeps its whole-number pixel scale f.
+var hud_scale := 1.0
 var cinematic := false              # dev: --cinematic (promo videos): no HUD, closer camera
 
 func _ready() -> void:
@@ -96,6 +100,7 @@ func _ready() -> void:
 	if uc.load(UI_PREFS) == OK:
 		lang = str(uc.get_value("ui", Lang.PREFS_KEY, ""))
 		hud_pref = str(uc.get_value("ui", "hud", ""))
+		hud_scale = float(uc.get_value("hud", "scale", 1.0))
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
 		predict_moves = bool(uc.get_value("net", "predict", false))
@@ -415,6 +420,26 @@ func _maybe_ask_hud() -> void:
 ## virtual screen is always the whole window divided by an integer factor f:
 ##   mobile: f = biggest that keeps at least 640x360 visible (the classic view);
 ##   PC:     f = biggest that keeps at least 900x480 (map + panels), so 2 on 1080p.
+const HUD_SCALE_MIN := 0.8
+
+## The largest interface size that still leaves a usable layout (480 x 230 virtual pixels).
+func hud_scale_max() -> float:
+	var ws := get_window().size
+	var f := maxi(1, mini(ws.x / WORLD_VIEW.x, ws.y / WORLD_VIEW.y))
+	return maxf(1.0, minf(ws.x / (f * 480.0), ws.y / (f * 230.0)))
+
+## Menu > Interface slider (mobile): saves and applies the interface size.
+func set_hud_scale(s: float) -> void:
+	hud_scale = clampf(snappedf(s, 0.05), HUD_SCALE_MIN, hud_scale_max())
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("hud", "scale", hud_scale)
+	uc.save(UI_PREFS)
+	_apply_scale()
+	if hud:
+		hud._layout()
+		hud.call_deferred("_layout")
+
 func _apply_scale() -> void:
 	var root := get_tree().root
 	var ws := get_window().size
@@ -423,7 +448,15 @@ func _apply_scale() -> void:
 	var base := Vector2i(1280, 700) if pc_layout else (Vector2i(480, 270) if cinematic else WORLD_VIEW)
 	var f := maxi(1, mini(ws.x / base.x, ws.y / base.y))
 	root.content_scale_size = ws
-	root.content_scale_factor = f
+	if not pc_layout and not cinematic:
+		hud_scale = clampf(hud_scale, HUD_SCALE_MIN, hud_scale_max())
+		root.content_scale_factor = f * hud_scale
+		if world:
+			world.camera.zoom = Vector2.ONE / hud_scale
+	else:
+		root.content_scale_factor = f
+		if world:
+			world.camera.zoom = Vector2.ONE
 	_applied_ws = ws
 	var v := Vector2i(ws.x / f, ws.y / f)
 	# PC: biggest whole map zoom that still leaves room for one window column and the chat
@@ -498,6 +531,8 @@ func _place_world() -> void:
 			world_box.queue_free()
 			world_box = null
 			world_vp = null
+	# mobile: the camera zooms out by the interface size, so the map keeps its pixel scale
+	world.camera.zoom = Vector2.ONE / hud_scale if (not pc_layout and not cinematic) else Vector2.ONE
 	world.camera.make_current()
 
 ## Resizing or maximizing never changes the HUD; the PC layout only re-computes its scale.

@@ -126,6 +126,9 @@ class ServerConfig:
 	## Oldest client release (Fe4rConst.CLIENT_BUILD) allowed to log in. Raise it when a release
 	## changes the client in a way older ones cannot follow; they are told to download the new one.
 	var min_client_build := 1
+	## Public server: only the newest client release (Fe4rConst.CLIENT_BUILD, shared with this
+	## server) may log in; older ones are told to download it. --require-latest-client.
+	var require_latest_client := false
 	var log_file := "user://logs/server.log"
 	## Area of interest (docs/PERFORMANCE.md): a client only hears about creatures, corpses
 	## and fields inside this box around its character. The default covers the screen and the

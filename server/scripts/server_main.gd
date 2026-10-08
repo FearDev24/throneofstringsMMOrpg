@@ -8,6 +8,7 @@ extends Node
 ##   --http-port=N --http-bind=ADDR (website API, WebApi; off unless a port is given)
 ##   --site-url=URL (public site address, for links in account e-mails)
 ##   --min-client-build=N (older client releases are told to download the new one)
+##   --require-latest-client (only the newest client release may log in: public server)
 ##   --no-email-confirmation (local play: accounts log in without a confirmed e-mail)
 ##   --daily-save=HH:MM (UTC; the daily announced restart, public server)
 
@@ -37,6 +38,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a.begins_with("--http-port="): o["http_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
 		elif a.begins_with("--http-bind="): o["http_bind"] = a.get_slice("=", 1)
 		elif a.begins_with("--site-url="): o["site_url"] = a.substr(11)
+		elif a == "--require-latest-client": o["require_latest_client"] = true
 		elif a.begins_with("--min-client-build="): o["min_client_build"] = maxi(0, int(a.get_slice("=", 1)))
 		elif a.begins_with("--daily-save="): o["daily_save_utc"] = a.get_slice("=", 1)
 		elif a == "--no-email-confirmation": o["require_email_confirmation"] = false   # local play only

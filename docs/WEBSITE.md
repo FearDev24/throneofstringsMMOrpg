@@ -183,6 +183,7 @@ build 1, the first public download. The server answers with the newest build it 
 
 - **Older client:** the login and character screens show "A new version of Strings is available"
   with a **Download new version** button (`Fe4rConst.DOWNLOAD_URL`). Playing still works.
+- **Public server:** `--require-latest-client` (in `deploy/strings-server.service`) refuses every client older than the server's own `CLIENT_BUILD`, so players must update to log in.
 - **Too old to play:** a client below `min_client_build` (`server_config.json`, or
   `--min-client-build=N`; default 1) is refused with `error {code: "update"}` and only sees the
   download button. Raise it when a release changes the client in a way older ones cannot follow,

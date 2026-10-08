@@ -70,11 +70,9 @@ var world_drop: WorldDrop        # catches items dragged out of a window onto th
 ## PC layout: the map sits in a clean frame; panels live around it (right sidebar with
 ## vitals, minimap, battle list and docked windows; bottom strip with chat and hotbar).
 var pc := false
-## Mobile interface options (Menu > Interface, docs/HUD.md), saved in the UI prefs [hud]:
-## the HUD's size (the map is not scaled) and the parts the player hides.
-const UI_SCALES := [1.0, 1.25, 1.5, 1.75]
+## Mobile interface options (Menu > Interface, docs/HUD.md), saved in the UI prefs [hud]: the
+## parts the player hides. The interface size is applied by GameClient (set_hud_scale).
 const HIDEABLE := ["chat", "battle", "minimap", "turn"]
-var ui_scale := 1.0
 var hidden_parts := {}
 var side_bg: Panel
 var bottom_bg: Panel
@@ -343,27 +341,19 @@ func world_rect() -> Rect2:
 		return _geom()["map"]
 	return Rect2(Vector2.ZERO, view_size())
 
-## The HUD's own size in its coordinates: the screen divided by the chosen interface size.
+## The HUD's size in its coordinates (virtual pixels).
 func view_size() -> Vector2:
-	return get_viewport_rect().size / ui_scale
+	return get_viewport_rect().size
 
 func _load_hud_prefs() -> void:
 	var uc := ConfigFile.new()
 	uc.load(gc.UI_PREFS)
-	ui_scale = float(uc.get_value("hud", "scale", 1.0)) if not pc else 1.0
-	if not ui_scale in UI_SCALES:
-		ui_scale = 1.0
 	hidden_parts.clear()
 	for id in HIDEABLE:
 		if bool(uc.get_value("hud", "hide_" + id, false)):
 			hidden_parts[id] = true
 
-## Menu > Interface: the HUD's size and what is shown (mobile; saved, applied at once).
-func set_ui_scale(s: float) -> void:
-	ui_scale = s if s in UI_SCALES else 1.0
-	_save_hud_pref("scale", ui_scale)
-	_layout()
-
+## Menu > Interface: what is shown (mobile; saved, applied at once).
 func set_hidden(id: String, hide: bool) -> void:
 	if hide:
 		hidden_parts[id] = true
@@ -560,11 +550,6 @@ func _layout() -> void:
 	if pc:
 		_layout_pc()
 		return
-	# the chosen interface size: the HUD is drawn bigger and lays out on the smaller area
-	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	scale = Vector2(ui_scale, ui_scale)
-	position = Vector2.ZERO
-	size = view_size()
 	chat.visible = not hidden_parts.has("chat")
 	minimap.visible = not hidden_parts.has("minimap")
 	btn_turn.visible = not hidden_parts.has("turn")

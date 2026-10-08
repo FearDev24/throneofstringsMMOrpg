@@ -52,22 +52,47 @@ class MenuWindow extends GameWindow:
 ## Mobile: the HUD's size (the map keeps its scale) and the parts the player can hide.
 class InterfaceWindow extends GameWindow:
 	const NAMES := {"chat": "Chat", "battle": "Battle list", "minimap": "Minimap", "turn": "Turn button"}
+	var slider: HSlider
+	var pct: Label
+	var _dragging := false
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Interface", Vector2(230, 190), "interface")
+		super(p_gc, "Interface", Vector2(250, 210), "interface")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
 		var h = gc.hud
-		text("Interface size", 9, UiKit.C_ACCENT)
-		var sizes := HBoxContainer.new()
-		sizes.add_theme_constant_override("separation", 3)
-		for s in h.UI_SCALES:
-			var v: float = s
-			var b := UiKit.button("%d%%" % int(round(v * 100)), func(): h.set_ui_scale(v); refresh(), 48, 20)
-			b.toggle_mode = true
-			b.set_pressed_no_signal(is_equal_approx(h.ui_scale, v))
-			sizes.add_child(b)
-		body.add_child(sizes)
+		# interface size: drag the pin; the new size is applied when it is let go (the window
+		# itself changes size, so applying mid-drag would make the pin jump under the finger)
+		var head := HBoxContainer.new()
+		var t := UiKit.label("Interface size", 9, UiKit.C_ACCENT)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(t)
+		pct = UiKit.label("", 9, UiKit.C_TEXT)
+		pct.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		head.add_child(pct)
+		body.add_child(head)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		row.add_child(UiKit.button("-", func(): _apply(slider.value - 5), 22, 22))
+		slider = HSlider.new()
+		slider.min_value = gc.HUD_SCALE_MIN * 100.0
+		slider.max_value = gc.hud_scale_max() * 100.0
+		slider.step = 5
+		slider.value = gc.hud_scale * 100.0
+		slider.custom_minimum_size = Vector2(150, 22)
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.focus_mode = Control.FOCUS_NONE
+		slider.drag_started.connect(func(): _dragging = true)
+		slider.drag_ended.connect(func(_changed): _dragging = false; _apply(slider.value))
+		slider.value_changed.connect(func(v):
+			_show(v)
+			if not _dragging:
+				_apply(v))                    # a tap on the bar: apply at once
+		row.add_child(slider)
+		row.add_child(UiKit.button("+", func(): _apply(slider.value + 5), 22, 22))
+		body.add_child(row)
+		body.add_child(UiKit.button("Default size", func(): _apply(100), 110, 18))
+		_show(slider.value)
 		text("Show on screen", 9, UiKit.C_ACCENT)
 		for id in h.HIDEABLE:
 			var key: String = id
@@ -79,6 +104,15 @@ class InterfaceWindow extends GameWindow:
 			cb.toggled.connect(func(on): h.set_hidden(key, not on))
 			body.add_child(cb)
 		text("The chat can also be hidden here; messages still reach Menu > Chat log.", 7, UiKit.C_MUTED)
+	func _show(v: float) -> void:
+		pct.text = "%d%%" % int(round(v))
+	func _apply(v: float) -> void:
+		var target := clampf(v, slider.min_value, slider.max_value)
+		if is_equal_approx(target / 100.0, gc.hud_scale):
+			_show(target)
+			return
+		gc.set_hud_scale(target / 100.0)
+		call_deferred("refresh")             # rebuilt at the new size, the pin where it was let go
 
 # ------------------------------------------------------------------------------ HUD choice
 ## Opening suggestion when the detected device differs from the chosen HUD.

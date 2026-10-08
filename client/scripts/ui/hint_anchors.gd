@@ -142,6 +142,6 @@ static func world_rect(hud: GameHud, entity_id: int) -> Rect2:
 static func tile_rect(hud: GameHud, wp: Vector2) -> Rect2:
 	var xf: Transform2D = hud.gc.world.get_viewport().get_canvas_transform()
 	var z: float = hud.gc.map_zoom if hud.pc else 1.0
-	var at: Vector2 = hud.world_rect().position + (xf * wp) * z if hud.pc else xf * wp / hud.ui_scale
-	var sz := Vector2(16, 16) * z / (1.0 if hud.pc else hud.ui_scale)
+	var at: Vector2 = hud.world_rect().position + (xf * wp) * z if hud.pc else xf * wp
+	var sz := Vector2(16, 16) * z / (1.0 if hud.pc else hud.gc.hud_scale)
 	return Rect2(at - sz / 2, sz)

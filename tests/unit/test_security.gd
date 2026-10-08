@@ -63,6 +63,15 @@ func test_old_client_build_told_to_update() -> void:
 	assert_true(ok != null, "current enough build greeted")
 	assert_eq(ok["build"], Fe4rConst.CLIENT_BUILD)
 
+func test_public_server_requires_the_latest_client() -> void:
+	tw.gs.cfg.require_latest_client = true
+	var s := _session()
+	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION, "cb": Fe4rConst.CLIENT_BUILD - 1})
+	assert_eq(_last(s, Proto.S_ERROR)["code"], "update", "an older release is refused")
+	assert_true(_last(s, Proto.S_HELLO_OK) == null)
+	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION, "cb": Fe4rConst.CLIENT_BUILD})
+	assert_true(_last(s, Proto.S_HELLO_OK) != null, "the newest release plays")
+
 func test_default_min_build_accepts_first_release() -> void:
 	var s := _session()
 	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION})
