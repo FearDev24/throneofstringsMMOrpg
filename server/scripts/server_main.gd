@@ -64,7 +64,9 @@ func start() -> bool:
 		return false
 	if cfg.backup_on_start:
 		var b := PersistenceService.backup_dir(ProjectSettings.globalize_path(cfg.data_dir), cfg.backups_to_keep)
-		if b != "":
+		if b.begins_with("!"):
+			log.error("persist", "BACKUP FAILED: %s" % b.substr(1))
+		elif b != "":
 			log.info("persist", "backup created: %s" % b)
 	var backend := PersistenceService.JsonFileBackend.new(ProjectSettings.globalize_path(cfg.data_dir))
 	gs = GameServer.new(data, cfg, PersistenceService.new(backend, log), log)

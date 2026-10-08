@@ -91,6 +91,7 @@ write_files:
       sudo -u strings /opt/godot/godot --headless --path "$DIR" --import >/var/log/strings-import.log 2>&1 || true
 
       echo "== 6/6 Starting"
+      install -d -o strings -g strings -m 750 /var/lib/strings /var/lib/strings_backups
       install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
       systemctl daemon-reload
       systemctl enable strings-server >/dev/null
@@ -125,6 +126,7 @@ write_files:
       git -C "$DIR" reset --hard "origin/$BRANCH"
       chown -R strings:strings "$DIR"
       sudo -u strings /opt/godot/godot --headless --path "$DIR" --import >/var/log/strings-import.log 2>&1 || true
+      install -d -o strings -g strings -m 750 /var/lib/strings_backups
       install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
       systemctl daemon-reload
       systemctl restart strings-server
@@ -153,6 +155,8 @@ runcmd:
   # Service user and folders. Secrets live in /etc/strings (root only).
   - id strings >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin strings
   - install -d -o strings -g strings -m 750 /var/lib/strings
+  # Start-up backups go next to the data (<data dir>_backups); "strings" cannot create it in /var/lib.
+  - install -d -o strings -g strings -m 750 /var/lib/strings_backups
   - install -d -m 700 /etc/strings
   # git runs as root on a folder owned by "strings": allow it ("dubious ownership" otherwise).
   - git config --system --add safe.directory /opt/strings
