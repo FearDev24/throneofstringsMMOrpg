@@ -21,8 +21,18 @@ func connect_to(p_host: String, p_port: int) -> Error:
 	close()
 	host = p_host
 	port = p_port
+	# Phones change networks (mobile data <-> Wi-Fi). Godot caches name lookups, and the
+	# address found on one network (on an IPv6-only mobile network, a NAT64 IPv6 one) does not
+	# work on the next, so every attempt looks the name up again, IPv4 first (the server is
+	# IPv4; Android's 464XLAT carries IPv4 on IPv6-only networks).
+	var target := p_host
+	if not p_host.is_valid_ip_address():
+		IP.clear_cache(p_host)
+		var v4 := IP.resolve_hostname(p_host, IP.TYPE_IPV4)
+		if v4 != "":
+			target = v4
 	peer = ENetMultiplayerPeer.new()
-	var err := peer.create_client(p_host, p_port)
+	var err := peer.create_client(target, p_port)
 	if err != OK:
 		peer = null
 		return err
