@@ -1,0 +1,7 @@
+# Runs one watchdog check (deploy/strings-watchdog.sh, docs/MONITORING.md).
+[Unit]
+Description=Strings server watchdog (alerts when the server is down or a backup fails)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/strings-watchdog

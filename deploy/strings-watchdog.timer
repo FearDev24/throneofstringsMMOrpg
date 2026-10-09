@@ -1,0 +1,10 @@
+# Every 5 minutes (docs/MONITORING.md).
+[Unit]
+Description=Strings server watchdog every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

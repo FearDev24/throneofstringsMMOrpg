@@ -42,3 +42,20 @@ register=true
 Preset "Android Release" (AAB, Gradle build). **External steps only you can do:** create an
 upload keystore and fill `keystore/release*` (never commit it), install the Gradle build
 template (Project → Install Android Build Template), then export with `--export-release`.
+
+## Release key (downloads)
+
+`tools/build_release.ps1` signs the website APK with the game's own key:
+`%USERPROFILE%\.strings\strings-release.keystore` (alias `strings`). Its password is in
+`release-keystore.pass` in the same folder. Neither file is in the project or in git, and the
+password is never shown. The build passes them to Godot through the
+`GODOT_ANDROID_KEYSTORE_RELEASE_*` environment variables, only while exporting.
+
+**Keep a backup of that folder.** If the key is lost, phones cannot update the game; players
+would have to uninstall and install again. The certificate is `CN=Strings, O=Strings, C=BR`
+(SHA-256 `f2e2f64af2e8986b4f415b3570c1569c660bd32d51b6542256bcd3995528ba8a`).
+
+The build also sets the APK's version code to `Fe4rConst.CLIENT_BUILD` and its name to
+`0.<build>` (`export_presets.cfg`). Android only updates an app to a higher version code.
+Without the key, the build falls back to the debug key and prints a warning. Builds up to 9
+were debug-signed, so phones with those need one uninstall.

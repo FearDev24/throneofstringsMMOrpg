@@ -54,7 +54,12 @@ if [ "$NOW" = 0 ] && systemctl is-active --quiet strings-server; then
 fi
 
 install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
+# watchdog: alerts when the server is down or a backup fails (docs/MONITORING.md)
+install -m 755 "$DIR/deploy/strings-watchdog.sh" /usr/local/sbin/strings-watchdog
+install -m 644 "$DIR/deploy/strings-watchdog.service" /etc/systemd/system/strings-watchdog.service
+install -m 644 "$DIR/deploy/strings-watchdog.timer" /etc/systemd/system/strings-watchdog.timer
 systemctl daemon-reload
+systemctl enable --now strings-watchdog.timer >/dev/null 2>&1 || true
 systemctl restart strings-server
 systemctl reload caddy || true
 echo "Updated to $(git -C "$DIR" log -1 --format='%h %s')"
