@@ -145,6 +145,7 @@ func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
 	s.account_doc["characters"] = chars
 	gs.persistence.save_account(s.account, s.account_doc)
 	gs.log.info("auth", "character created %s (%s) account=%s" % [name, voc_id, s.account])
+	gs.metrics.event("char_created", null, {"a": MetricsService.anon(s.account), "c": MetricsService.anon(name), "voc": voc_id})
 	gs.send_session(s.id, {"t": Proto.S_CHAR_LIST, "characters": character_list(s.account_doc), "created": name})
 
 func new_character_record(name: String, account: String, voc_id: String) -> Dictionary:

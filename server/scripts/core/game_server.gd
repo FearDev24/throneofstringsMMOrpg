@@ -80,6 +80,8 @@ var tutorial: TutorialService
 var tickets: TicketService
 var restart: RestartService
 var backups: BackupService
+var metrics: MetricsService
+var botwatch: BotWatch
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
 
@@ -140,6 +142,8 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	tickets = TicketService.new(self)
 	restart = RestartService.new(self)
 	backups = BackupService.new(self)
+	metrics = MetricsService.new(self)
+	botwatch = BotWatch.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -377,6 +381,8 @@ func handle_message(sid: int, msg) -> void:
 	if need == ST_GAME and s.player == null:
 		send_session(sid, {"t": Proto.S_ERROR, "code": "bad_state", "text": "Not in game."})
 		return
+	if s.player != null:
+		botwatch.on_intent(s.player, msg["t"])
 	r[1].call(s, msg)
 
 # ---- simulation -------------------------------------------------------------------

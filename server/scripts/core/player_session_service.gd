@@ -61,6 +61,8 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "server", "text": "Invalid vocation."})
 		return
 	p.sprite = p.voc.sprite if p.voc.sprite != "" else p.vocation_id
+	# a record whose experience is below its level (edited data) starts at the level's floor
+	p.xp = maxi(p.xp, gs.data.xp_for_level(p.level))
 	gs.outfits.apply(p, false)                   # the outfit worn (docs/OUTFITS.md)
 	p.id = gs.world.new_id()
 	p.session_id = s.id
@@ -87,6 +89,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	gs.world.add_player(p)
 	var resumed := gs.resume.restore(p)      # back from a dropped connection: hunt, cooldowns, buffs
 	gs.log.info("auth", "%s entered world (%s %s) session=%d%s" % [p.name, p.map_id, p.pos, s.id, " (resumed)" if resumed else ""])
+	gs.metrics.entered(p, p.last_logout_at <= 0)
 	var report := {}
 	if not training_report.is_empty(): report["training"] = training_report
 	if stamina_report > 0.0: report["stamina_gained"] = int(stamina_report)
@@ -155,6 +158,8 @@ func _leave_world(p: ServerPlayer, reason: String) -> void:
 	gs.world.remove_player(p)
 	p.session_id = -1
 	gs.log.info("auth", "%s left world (%s)" % [p.name, reason])
+	gs.metrics.left(p, reason)
+	gs.botwatch.forget(p)
 
 ## Connection dropped. Characters in battle stay in the world until the battle lock
 ## expires (cannot escape a fight by disconnecting); otherwise they leave immediately.

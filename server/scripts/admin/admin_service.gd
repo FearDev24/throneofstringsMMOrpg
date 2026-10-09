@@ -34,7 +34,7 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /save | /pos | /full | /restart <min>|cancel"
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /save | /pos | /full | /restart <min>|cancel | /suspects"
 		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
 		"god", "allspells", "nocd", "ghost":
 			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
@@ -124,6 +124,8 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			return "All players saved."
 		"pos":
 			return "%s %d %d" % [p.map_id, p.pos.x, p.pos.y]
+		"suspects":
+			return gs.botwatch.summary()          # possible bots (docs/ANTICHEAT.md)
 		"restart":
 			# announced restart (docs/RESTART.md): /restart <minutes> | /restart cancel
 			if a.size() > 0 and a[0].to_lower() == "cancel":

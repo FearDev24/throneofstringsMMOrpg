@@ -61,7 +61,7 @@ class Vitals extends Control:
 		UiKit.draw_bar(self, Rect2(x0, 12, bw2, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], 7, trail.hp)
 		UiKit.draw_bar(self, Rect2(x0, 22, bw2, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp], 7, trail.mp)
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
-		var xf := (float(m.get("xp", 0)) - xc) / maxf(1, xn - xc)
+		var xf := clampf((float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), 0.0, 1.0)
 		UiKit.draw_bar(self, Rect2(x0, 32, bw2 - 22, 4), xf, UiKit.C_XP)
 		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, UiKit.tsz(6), UiKit.C_XP)
 		var st := int(m.get("stamina", 0))
@@ -252,7 +252,7 @@ class TopBars extends Control:
 		UiKit.draw_bar(self, Rect2(5, 3, half, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], 7, trail.hp)
 		UiKit.draw_bar(self, Rect2(9 + half, 3, half, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp], 7, trail.mp)
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
-		UiKit.draw_bar(self, Rect2(5, 13, size.x - 10, 3), (float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), UiKit.C_XP)
+		UiKit.draw_bar(self, Rect2(5, 13, size.x - 10, 3), clampf((float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), 0.0, 1.0), UiKit.C_XP)
 
 
 ## PC layout: names of players / NPCs / bosses over the map, drawn at screen resolution with

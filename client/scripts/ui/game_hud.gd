@@ -708,6 +708,28 @@ func close_all_windows() -> void:
 	for w in windows.values().duplicate():
 		close_window(w)
 
+## Mobile: the loot button lights up and shows how many corpses with loot are in reach
+## (quick loot takes them all at once), so the player sees there is something to pick up.
+var _loot_acc := 0.0
+func _loot_hint(delta: float) -> void:
+	if pc or btn_loot == null:
+		return
+	_loot_acc += delta
+	if _loot_acc < 0.25:
+		return
+	_loot_acc = 0.0
+	var me := state.my_tile()
+	var rng := GameData.get_instance().combat.quick_loot_range
+	var n := 0
+	for e in state.entities.values():
+		if str(e.get("k", "")) == "c" and not bool(e.get("empty", true)) 				and GridUtil.dist(me, Vector2i(int(e.get("x", 0)), int(e.get("y", 0)))) <= rng:
+			n += 1
+	var on := n > 0
+	if btn_loot.active != on or btn_loot.badge != (str(n) if on else ""):
+		btn_loot.active = on
+		btn_loot.badge = str(n) if on else ""
+		btn_loot.queue_redraw()
+
 ## The server announced (or cancelled) a restart: the banner and the Weaver's threads (no
 ## window: it must never cover the fight), then the countdown next to the map.
 func _on_restart(m: Dictionary) -> void:
@@ -1395,6 +1417,7 @@ func _badge(b: TouchButton, t: String) -> void:
 
 func _process(delta: float) -> void:
 	_acc += delta
+	_loot_hint(delta)
 	if restart_end_ms > 0:
 		if _banner_left > 0.0:
 			_banner_left -= delta

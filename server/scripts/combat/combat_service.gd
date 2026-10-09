@@ -325,4 +325,5 @@ func _player_died(p: ServerPlayer, killer: Creature) -> void:
 	var home: Defs.MapDefinition = gs.data.maps[gs.data.character.home_map]
 	gs.world.change_map(p, home.id, home.spawn_point)
 	gs.send(p, {"t": Proto.S_DEATH, "xp_lost": loss, "killer": killer.name if killer else ""})
+	gs.metrics.event("death", p, {"by": killer.name if killer else ""})
 	gs.player_sessions.save_player(p)
