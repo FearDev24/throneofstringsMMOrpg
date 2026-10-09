@@ -118,6 +118,92 @@ WAR_N_LEGS = {"idle": ["...ppdpppdppd...", ".....qq...qq....", "................
               "b":    ["...ppdpppdppd...", "..........qq....", ".....qq........."]}
 
 
+# -------------------------------------------------------------------------- the Archer
+ARCH = {"h": "green_hi", "g": "green", "G": "green_lo", "t": "tan_hi", "s": "skin_hi", "S": "skin", "T": "skin_lo",
+        "e": "eye", "b": "wood_hi", "B": "wood", "o": "brown", "y": "gold", "n": "steel", "W": "white", "Y": "gold_hi",
+        "r": "red"}
+# front: pointed green hood, bow in his right hand (screen left), string toward him
+ARCH_S = [
+    "................",
+    "........h.......",
+    ".B.....hgg......",
+    "b.n...hgggG.....",
+    "B.n..hhgggGG....",
+    "B.n.hhgggggGG...",
+    "B.n.hGGGGGGGG...",
+    "B.n.GtsesseSG...",
+    "B.n.GtsssTsTG...",
+    "b.n..GTTTTTG....",
+    ".Bs.ghhghhgGg.s.",
+    "..o.oGGGyGGGo...",
+    "....obBBbBBo....",
+]
+ARCH_S_LEGS = {"idle": [".....Gg..gG.....", ".....oo..oo.....", "................"],
+               "a":    [".....Gg..gG.....", ".....oo.........", "..........oo...."],
+               "b":    [".....Gg..gG.....", "..........oo....", ".....oo........."]}
+# back: the hood's back, a quiver of red-fletched arrows, the bow in his right hand (screen right)
+ARCH_N = [
+    "................",
+    ".......h........",
+    "......hgg.....B.",
+    ".....hgggG...n.b",
+    "....hhgggGG..n.B",
+    "...hhgggggGG.n.B",
+    "...hgggggggG.n.B",
+    "...GgrWrgggG.n.B",
+    "...GGoooGGGG.n.B",
+    "....GoBoGGG..n.b",
+    "..s.goBoghhg.sB.",
+    "....oGGGyGGGo...",
+    "....obBBbBBo....",
+]
+ARCH_N_LEGS = ARCH_S_LEGS
+
+# -------------------------------------------------------------------------- the Cleric
+CLER = {"w": "white", "c": "bone", "C": "bone_lo", "y": "gold", "Y": "gold_hi", "B": "wood", "S": "skin",
+        "s": "skin_hi", "T": "skin_lo", "e": "eye", "m": "mouth", "l": "blue_hi", "L": "blue", "u": "tan_lo",
+        "0": "bone_hi", "1": "gold_lo", "2": "blue_lo"}
+# front: white mitre with a gold band, blue stole over the white robe, the cross staff in the
+# right hand (screen left)
+CLER_S = [
+    "................",
+    ".y......w.......",
+    "yYy....wyw......",
+    ".y....wwyww.....",
+    ".B...wwwywwc....",
+    ".B..wwwwywwcC...",
+    ".B..yyyy1yyyy...",
+    ".B..csessessC...",
+    ".B..cssTmTssC...",
+    ".B...TsssssT....",
+    ".Bs.wwllLllww.s.",
+    ".B..wcwl2lwcw...",
+    ".B..cyyL2Lyyc...",
+]
+CLER_S_LEGS = {"idle": [".B...cC..Cc.....", ".....uu..uu.....", "................"],
+               "a":    [".B...cC..Cc.....", ".....uu.........", "..........uu...."],
+               "b":    [".B...cC..Cc.....", "..........uu....", ".....uu........."]}
+# back: the mitre's back, a gold cross on the robe, the staff in the right hand (screen right)
+CLER_N = [
+    "................",
+    ".......w.....y..",
+    "......wyw...yYy.",
+    ".....wwyww...y..",
+    "....wwwywwc..B..",
+    "....wwwywwcC.B..",
+    "....yyyy1yyy.B..",
+    "....cwwwwwwC.B..",
+    "....cCwwwwCC.B..",
+    ".....TSSSST..B..",
+    "..s.wwwywwww.sB.",
+    "....wcyyywcw.B..",
+    "....cwwywwwC.B..",
+]
+CLER_N_LEGS = {"idle": [".....cC..Cc..B..", ".....uu..uu.....", "................"],
+               "a":    [".....cC..Cc..B..", ".....uu.........", "..........uu...."],
+               "b":    [".....cC..Cc..B..", "..........uu....", ".....uu........."]}
+
+
 def pose(top, legs, key):
     body = list(top)
     if key != "idle":
@@ -201,3 +287,15 @@ if __name__ == "__main__":
     write("warrior_n", walk(WAR_N, WAR_N_LEGS, None,
                             (13, 15, "ceno", [(14, 3, "n")], [[(12, 1, "n"), (15, 3, "n")], [(15, 1, "n"), (12, 3, "n")]])),
           WAR, "The Warrior seen from behind (north).")
+    write("archer_s", walk(ARCH_S, ARCH_S_LEGS, [(7, 7, "s"), (10, 7, "s")],
+                           (0, 2, "bBn", [(1, 3, "Y")], [[(0, 1, "Y"), (2, 2, "Y")], [(2, 1, "Y"), (0, 2, "Y")]])),
+          ARCH, "The Archer facing the viewer (south).")
+    write("archer_n", walk(ARCH_N, ARCH_N_LEGS, None,
+                           (13, 15, "bBn", [(14, 3, "Y")], [[(12, 1, "Y"), (15, 2, "Y")], [(15, 1, "Y"), (12, 2, "Y")]])),
+          ARCH, "The Archer seen from behind (north).")
+    write("cleric_s", walk(CLER_S, CLER_S_LEGS, [(6, 7, "s"), (9, 7, "s")],
+                           (0, 2, "yYB", [(1, 1, "w")], [[(0, 0, "Y"), (2, 0, "Y")], [(3, 1, "Y"), (0, 3, "Y")]])),
+          CLER, "The Cleric facing the viewer (south).")
+    write("cleric_n", walk(CLER_N, CLER_N_LEGS, None,
+                           (12, 14, "yYB", [(13, 1, "w")], [[(12, 0, "Y"), (14, 0, "Y")], [(15, 1, "Y"), (12, 3, "Y")]])),
+          CLER, "The Cleric seen from behind (north).")

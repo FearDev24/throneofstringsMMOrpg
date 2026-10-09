@@ -72,17 +72,22 @@ func test_vocation_sheets_have_every_pose_frame() -> void:
 		assert_eq(int(a["walk_bob_px"]), 0, "%s: no walk bob" % voc)
 	assert_eq(EntityView.frame_count(AssetRegistry.texture("objects", "fountain")), 1, "big decor is one frame")
 
-## Four directions (docs/ANIMATION.md): the Mage (redrawn in the standard style, 2026-10-09)
-## and the Warrior have front ("_s") and back ("_n") sheets laid out like the side sheet, of
+## Four directions (docs/ANIMATION.md): every vocation and outfit sheet (the Mage redrawn in the
+## standard style, 2026-10-09) has front ("_s") and back ("_n") sheets laid out like the side sheet, of
 ## 16 px frames; the Mage's side sheet has a grid source now.
 func test_front_and_back_sheets() -> void:
 	assert_true(FileAccess.file_exists("res://art_src/characters/mage.sprite.json"), "the Mage has a grid source")
-	for voc in ["mage", "warrior"]:
+	var ids := ["mage", "warrior", "archer", "cleric"]
+	for o in GameData.get_instance().outfits_cfg.get("outfits", []):          # every outfit and addon sheet
+		for suffix in ["", "_a1", "_a2", "_a3"]:
+			var sheet: String = OutfitLook.sheet(str(o.get("id", "")), 0) + suffix
+			if AssetRegistry.has_final("characters", sheet):
+				ids.append(sheet)
+	assert_gt(ids.size(), 10, "vocations and outfits")
+	for voc in ids:
 		for d in ["s", "n"]:
 			var sid := "%s_%s" % [voc, d]
 			assert_true(AssetRegistry.has_final("characters", sid), sid + " exists")
 			var tex := AssetRegistry.texture("characters", sid)
 			assert_eq(tex.get_height(), 16, sid + ": 16 px frames")
 			assert_eq(EntityView.frame_count(tex), 8, sid + ": the side sheet's 8 frames (poses face the target too)")
-	for voc in ["archer", "cleric"]:
-		assert_false(AssetRegistry.has_final("characters", voc + "_s"), voc + " still walks with its side sheet")

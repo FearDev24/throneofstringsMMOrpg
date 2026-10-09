@@ -216,5 +216,6 @@ python3 tools/anim_strip.py --frames "/tmp/x/f_*.png" --box 640,344,288,160 --sc
   step faces its side. Whoever attacks or casts at someone turns toward them (mostly sideways =
   the side view facing them, mostly up / down = back / front) and stays so until the next step.
 - A sheet without `_s` / `_n` art keeps the old behaviour (up and down keep the side view).
-- So far: the Mage and the Warrior (`tools/art/char_dirs_art.py`). The Archer, the Cleric and the
-  outfits still walk with their side sheets.
+- Every vocation (`tools/art/char_dirs_art.py`) and every outfit with each addon combination
+  (`tools/art/outfit_art.py`, the `views` of each outfit, same colours so the dye still works)
+  has its front and back sheets. Monsters and NPCs keep their side sheets.

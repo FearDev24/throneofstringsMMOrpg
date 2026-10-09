@@ -165,6 +165,205 @@ OUTFITS["warden"] = {
 }
 
 
+# ------------------------------------------------------------------ front (south) and back (north) views
+# (docs/ANIMATION.md, "Directions"). Same colours as the side view, so the dye shader works on
+# them too. Front: the tool in the right hand (screen left); back: in the right hand (screen
+# right). Each view lists its addons' pixels in the same order as "addons".
+def _tool(x, head):
+    """The upright tool's cells: the head (rows 1-2) and the shaft (rows 3-12) in column x."""
+    return head + [(x, y) for y in range(3, 13)]
+
+
+OUTFITS["huntsman"]["views"] = {
+    "s": {"rows": [
+        "................",
+        "..w.....hh......",
+        ".Ww....hhgg.....",
+        "..b...hhgggG....",
+        "..b..hggggGGG...",
+        "..b.hggGGGGGF...",
+        "..b.GfffffffF...",
+        "..b.fssessesF...",
+        "..b.fsSsTsSsF...",
+        "..b..TlLLLlT....",
+        "..bslLggGgglL.s.",
+        "..b.lLgGyGglL...",
+        "..b.LlLlLLlLL...",
+        "..0..LgG.GgL....",
+        ".....LL...LL....",
+        "................"],
+        "legs": {"walk_a": ["..0..LgG.GgL....", ".....LL........."],
+                 "walk_b": ["..0..LgG.GgL....", "..........LL...."]},
+        "tool": _tool(2, [(2, 1), (1, 2), (2, 2)]), "tip": (2, 1), "eyes": [(7, 7), (10, 7)],
+        "addons": [[(11, 3, "r"), (12, 3, "R"), (12, 4, "W")],
+                   [(4, 9, "u"), (5, 9, "u"), (11, 9, "u"), (12, 9, "u"), (4, 10, "U"), (12, 10, "U")]]},
+    "n": {"rows": [
+        "................",
+        "........hh....w.",
+        ".......hhgg..Ww.",
+        "......hhgggG..b.",
+        ".....hggggGGG.b.",
+        "....hggggGGGF.b.",
+        "....GggggGGGF.b.",
+        "....GgggGGGGF.b.",
+        "....FGGGGGGFF.b.",
+        ".....FlLLLlF..b.",
+        "...slLLlLLlLLsb.",
+        "....lLLyLLLlL.b.",
+        "....LlLlLLlLL.b.",
+        ".....LgG.GgL..0.",
+        ".....LL...LL....",
+        "................"],
+        "legs": {"walk_a": [".....LgG.GgL..0.", ".....LL........."],
+                 "walk_b": [".....LgG.GgL..0.", "..........LL...."]},
+        "tool": _tool(14, [(14, 1), (13, 2), (14, 2)]), "tip": (14, 1), "eyes": [],
+        "addons": [[(11, 3, "r"), (12, 3, "R"), (12, 4, "W")],
+                   [(4, 9, "u"), (5, 9, "u"), (6, 9, "u"), (10, 9, "u"), (11, 9, "u"), (12, 9, "U"), (4, 10, "U")]]},
+}
+
+OUTFITS["thread_weaver"]["views"] = {
+    "s": {"rows": [
+        "................",
+        "..Y.....pPP.....",
+        ".yYy...pPPPP....",
+        "..B...pPPPPPQ...",
+        "..B..pPPPPPPQ...",
+        "..B.pPPQQQQQQ...",
+        "..B.QqqqqqqqQ...",
+        "..B.qssessesq...",
+        "..B.qsSsTsSsq...",
+        "..B..TwrrrwT....",
+        "..BsPpPrPPrPpPs.",
+        "..B.pPrPPPPrPp..",
+        "..B.PpPrPrPPPQ..",
+        "..0..PPrPPrPQ...",
+        ".....QQ...QQ....",
+        "................"],
+        "legs": {"walk_a": ["..0..PPrPPrPQ...", ".....QQ........."],
+                 "walk_b": ["..0..PPrPPrPQ...", "..........QQ...."]},
+        "tool": _tool(2, [(2, 1), (1, 2), (2, 2), (3, 2)]), "tip": (2, 1), "eyes": [(7, 7), (10, 7)],
+        "addons": [[(5, 6, "y"), (6, 6, "y"), (7, 6, "Y"), (8, 6, "y"), (9, 6, "y"), (10, 6, "Y"), (11, 6, "y")],
+                   [(4, 10, "r"), (5, 10, "w"), (12, 10, "w"), (13, 10, "r"), (4, 11, "r")]]},
+    "n": {"rows": [
+        "................",
+        ".......pPP....Y.",
+        "......pPPPP..yYy",
+        ".....pPPPPPQ..B.",
+        ".....pPPPPPPQ.B.",
+        "....pPPPPPPPQ.B.",
+        "....PPPPPPPPQ.B.",
+        "....PPPPPPPQQ.B.",
+        "....QPPPPPPQQ.B.",
+        ".....QPrrPQ...B.",
+        "...sPpPrPPrPpsB.",
+        "....pPrPPPPrPpB.",
+        "....PpPrPrPPPQB.",
+        ".....PPrPPrPQ.0.",
+        ".....QQ...QQ....",
+        "................"],
+        "legs": {"walk_a": [".....PPrPPrPQ.0.", ".....QQ........."],
+                 "walk_b": [".....PPrPPrPQ.0.", "..........QQ...."]},
+        "tool": _tool(14, [(14, 1), (13, 2), (14, 2), (15, 2)]), "tip": (14, 1), "eyes": [],
+        "addons": [[(5, 6, "y"), (6, 6, "y"), (7, 6, "Y"), (8, 6, "y"), (9, 6, "y"), (10, 6, "Y"), (11, 6, "y")],
+                   [(4, 10, "r"), (5, 10, "w"), (11, 10, "w"), (12, 10, "r")]]},
+}
+
+OUTFITS["ranger"]["views"] = {
+    "s": {"rows": [
+        "................",
+        "..l.....bBB.....",
+        ".lLl...bBBBB....",
+        "..B....BBBBB....",
+        "..B...bBBBBBB...",
+        "..Booooooooooo..",
+        "..B.TTTTTTTTT...",
+        "..B.TssesseST...",
+        "..B.TsSsTsSsT...",
+        "..B..TgGGGgT....",
+        "..BsgGgGGGgGgGs.",
+        "..B.GgGyGGGgGG..",
+        "..B.gGgGgGgGGg..",
+        "..0..BoB.BoB....",
+        ".....oo...oo....",
+        "................"],
+        "legs": {"walk_a": ["..0..BoB.BoB....", ".....oo........."],
+                 "walk_b": ["..0..BoB.BoB....", "..........oo...."]},
+        "tool": _tool(2, [(2, 1), (1, 2), (2, 2), (3, 2)]), "tip": (2, 1), "eyes": [(7, 7), (10, 7)],
+        "addons": [[(6, 4, "l"), (7, 4, "L"), (8, 4, "l"), (9, 4, "L"), (10, 4, "l")],
+                   [(11, 9, "R"), (12, 9, "W")]]},
+    "n": {"rows": [
+        "................",
+        "........bBB...l.",
+        ".......bBBBB.lLl",
+        ".......BBBBB..B.",
+        "......bBBBBBB.B.",
+        "...oooooooooooB.",
+        "....BBBBBBBBB.B.",
+        "....BBBBBBBBB.B.",
+        "....gBBBBBBBg.B.",
+        ".....TgGGgT...B.",
+        "...sgGgGGGgGgsB.",
+        "....GgGgGGGgGGB.",
+        "....gGgGgGgGGgB.",
+        ".....BoB.BoB..0.",
+        ".....oo...oo....",
+        "................"],
+        "legs": {"walk_a": [".....BoB.BoB..0.", ".....oo........."],
+                 "walk_b": [".....BoB.BoB..0.", "..........oo...."]},
+        "tool": _tool(14, [(14, 1), (13, 2), (14, 2), (15, 2)]), "tip": (14, 1), "eyes": [],
+        "addons": [[(6, 4, "l"), (7, 4, "L"), (8, 4, "l"), (9, 4, "L"), (10, 4, "l")],
+                   [(6, 8, "W"), (7, 8, "R"), (6, 9, "B"), (6, 10, "B"), (6, 11, "o")]]},
+}
+
+OUTFITS["warden"]["views"] = {
+    "s": {"rows": [
+        "................",
+        "..W......MM.....",
+        ".WMm....MmmM....",
+        "..b...MMmmmMM...",
+        "..b.MMMMMMMMM...",
+        "..b.nmmmmmmmn...",
+        "..b.nNNNNNNNn...",
+        "..b.nssessesn...",
+        "..b.nsSsTsSsn...",
+        "..b..TLllLLT....",
+        "..bmMLlwlwlLMms.",
+        "..b.nLlLlLlLn...",
+        "..b.NLwLLLwLN...",
+        "..0..nlL.LlN....",
+        ".....NN...NN....",
+        "................"],
+        "legs": {"walk_a": ["..0..nlL.LlN....", ".....NN........."],
+                 "walk_b": ["..0..nlL.LlN....", "..........NN...."]},
+        "tool": _tool(2, [(2, 1), (1, 2), (2, 2), (3, 2)]), "tip": (2, 1), "eyes": [(7, 7), (10, 7)],
+        "addons": [[(7, 1, "r"), (8, 1, "R"), (8, 2, "r")],
+                   [(3, 11, "D"), (3, 12, "L"), (13, 11, "D"), (13, 12, "L")]]},
+    "n": {"rows": [
+        "................",
+        ".........MM...W.",
+        "........MmmM.WMm",
+        "......MMmmmMM.b.",
+        "....MMMMMMMMM.b.",
+        "....nmmmmmmmn.b.",
+        "....nmmmmmmmn.b.",
+        "....nmmmmmmmn.b.",
+        "....NnnnnnnnN.b.",
+        ".....TSSSSST..b.",
+        "..smMLLLLLLLMsb.",
+        "....nLLlLLLLn.b.",
+        "....NLLLLLLLN.b.",
+        ".....nlL.LlN..0.",
+        ".....NN...NN....",
+        "................"],
+        "legs": {"walk_a": [".....nlL.LlN..0.", ".....NN........."],
+                 "walk_b": [".....nlL.LlN..0.", "..........NN...."]},
+        "tool": _tool(14, [(14, 1), (13, 2), (14, 2), (15, 2)]), "tip": (14, 1), "eyes": [],
+        "addons": [[(8, 1, "r"), (9, 1, "R"), (9, 2, "r")],
+                   [(4, 10, "D"), (5, 11, "L"), (4, 11, "D"), (4, 12, "L"), (5, 12, "D"), (6, 12, "L"),
+                    (7, 12, "D"), (8, 12, "L"), (9, 12, "D"), (10, 12, "L"), (11, 12, "D"), (12, 12, "L")]]},
+}
+
+
 # ------------------------------------------------------------------ building the sheets
 def _grid(rows):
     return [list(r) for r in rows]
@@ -174,8 +373,10 @@ def _rows(g):
     return ["".join(r) for r in g]
 
 
-def _frames(o, extra=None):
-    """The 8 pose frames of an outfit (extra = addon pixels baked in)."""
+def _frames(o, extra=None, eyes=None):
+    """The 8 pose frames of an outfit view (extra = addon pixels baked in; eyes = the two eye
+    pixels closed on BLINK, none for a back view)."""
+    eyes = EYES if eyes is None else eyes
     base = _grid(o["rows"])
     if extra:
         for (x, y, k) in extra:
@@ -201,14 +402,14 @@ def _frames(o, extra=None):
             g[y][x] = "."
         for (x, y, k) in cells:
             nx, ny = x + dx, y + dy
-            if 1 <= nx <= 14 and 1 <= ny <= 14:
+            if 0 <= nx <= 15 and 1 <= ny <= 14:
                 g[ny][nx] = k
         return g
 
     idle = with_legs(None)
     fr = [idle, with_legs("walk_a"), with_legs("walk_b")]
     blink = [r[:] for r in idle]
-    for (x, y) in EYES:
+    for (x, y) in eyes:
         blink[y][x] = "S"
     fr.append(blink)
     fr.append(move_tool([r[:] for r in idle], 0, -1 if o["tip"][1] > 1 else 0) if o["tip"][1] > 1 else move_tool([r[:] for r in idle], -1, 0))
@@ -235,17 +436,26 @@ def sheets():
                     extra += a["pixels"]
                     addon_pal.update(a["pal"])
             p = {**pal, **addon_pal}
-            frames = _frames(o, extra)
-            used = set("".join("".join(f) for f in frames)) - {"."}
-            missing = used - set(p)
-            assert not missing, (oid, mask, missing)
-            sid = "outfit_" + oid + ("" if mask == 0 else "_a%d" % mask)
             names = [o["addons"][i]["name"] for i in range(2) if mask & (1 << i)]
-            out.append({"id": sid, "category": "characters", "size": 16, "outline": "auto",
-                        "notes": o["notes"] + (" Addons: " + ", ".join(names) + "." if names else "")
-                        + " (tools/art/outfit_art.py)",
-                        "palette": {".": "transparent", **{k: v for k, v in p.items() if k in used}},
-                        "frames": frames})
+            base_sid = "outfit_" + oid + ("" if mask == 0 else "_a%d" % mask)
+            # the side view, then the front ("_s") and back ("_n") views when drawn
+            for suffix, view in [("", None)] + [("_" + d, v) for d, v in o.get("views", {}).items()]:
+                if view is None:
+                    frames = _frames(o, extra)
+                else:
+                    vextra = []
+                    for i in range(len(o["addons"])):
+                        if mask & (1 << i):
+                            vextra += view["addons"][i]
+                    frames = _frames(view, vextra, view["eyes"])
+                used = set("".join("".join(f) for f in frames)) - {"."}
+                missing = used - set(p)
+                assert not missing, (oid, mask, suffix, missing)
+                out.append({"id": base_sid + suffix, "category": "characters", "size": 16, "outline": "auto",
+                            "notes": o["notes"] + (" Addons: " + ", ".join(names) + "." if names else "")
+                            + {"": "", "_s": " Front view.", "_n": " Back view."}[suffix] + " (tools/art/outfit_art.py)",
+                            "palette": {".": "transparent", **{k: v for k, v in p.items() if k in used}},
+                            "frames": frames})
     return out
 
 
