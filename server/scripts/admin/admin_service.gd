@@ -34,7 +34,7 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text>"
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h>"
 		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
 		"god", "allspells", "nocd", "ghost":
 			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
@@ -124,6 +124,21 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			return "All players saved."
 		"pos":
 			return "%s %d %d" % [p.map_id, p.pos.x, p.pos.y]
+		"spools":
+			# GM test grant: /spools <n> [player]   (docs/STORE.md)
+			var who3 := p if a.size() < 2 else gs.world.find_player_by_name(" ".join(a.slice(1)))
+			if who3 == null or a.is_empty() or not a[0].is_valid_int():
+				return "Usage: /spools <n> [player]"
+			gs.shop.add_spools(who3, int(a[0]), "GM " + p.name)
+			gs.shop.send(who3)
+			return "%s now has %d spools." % [who3.name, gs.shop.spools(who3)]
+		"premium":
+			var who4 := p if a.size() < 2 else gs.world.find_player_by_name(" ".join(a.slice(1)))
+			if who4 == null or a.is_empty() or not a[0].is_valid_int():
+				return "Usage: /premium <hours> [player]"
+			gs.shop.add_premium(who4, int(a[0]))
+			gs.shop.send(who4)
+			return "%s: premium until %s." % [who4.name, Time.get_datetime_string_from_unix_time(gs.shop.premium_until(who4))]
 		"discord":
 			# a post in the players' Discord channel (docs/DISCORD.md)
 			var msg := ChatService.sanitize(" ".join(a))

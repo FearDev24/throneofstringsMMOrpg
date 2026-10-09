@@ -83,6 +83,7 @@ var backups: BackupService
 var metrics: MetricsService
 var botwatch: BotWatch
 var announce: AnnounceService
+var shop: CashShopService
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
 
@@ -146,6 +147,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	metrics = MetricsService.new(self)
 	botwatch = BotWatch.new(self)
 	announce = AnnounceService.new(self)
+	shop = CashShopService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -284,6 +286,10 @@ func _register_routes() -> void:
 	_route(Proto.C_ACH_GET, ST_GAME, func(s, _m): achievements.send(s.player))
 	_route(Proto.C_DAILY_GET, ST_GAME, func(s, _m): daily.send(s.player))
 	_route(Proto.C_TICKET_GET, ST_GAME, func(s, _m): tickets.send(s.player))
+	_route(Proto.C_CASH_GET, ST_GAME, func(s, _m): shop.send(s.player))
+	_route(Proto.C_CASH_BUY, ST_GAME, func(s, m): shop.buy(s.player, m))
+	_route(Proto.C_AD_START, ST_GAME, func(s, m): shop.ad_start(s.player, m))
+	_route(Proto.C_AD_DONE, ST_GAME, func(s, m): shop.ad_done(s.player, m))
 	_route(Proto.C_TICKET_SEND, ST_GAME, func(s, m): tickets.submit(s.player, m))
 	_route(Proto.C_DAILY_CLAIM, ST_GAME, func(s, _m): daily.claim(s.player))
 	_route(Proto.C_HUNT_GET, ST_GAME, func(s, _m): hunting.send(s.player))

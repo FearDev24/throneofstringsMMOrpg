@@ -240,7 +240,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["Ideas", "ticket"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -256,7 +256,7 @@ func setup(p_gc: Node) -> void:
 			if id == "admin":
 				gm_btn = b
 				b.visible = gc.state.gm_revealed
-			if id == "ticket":
+			if id == "ticket" or id == "cash":
 				TicketWindow.highlight(b)        # stands out: players should find it easily
 		btn_menu.visible = false
 		btn_bl.visible = false
@@ -658,6 +658,8 @@ func open_window(id: String, arg = null) -> void:
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
 		"ticket": w = TicketWindow.new(gc)
+		"cash": w = CashShopWindow.new(gc)
+		"ad_break": w = CashShopWindow.AdBreakWindow.new(gc, state.ad)
 		"outfit": w = OutfitWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
 		"guild": w = GuildWindow.new(gc)
@@ -759,7 +761,7 @@ func _on_restart(m: Dictionary) -> void:
 	_tick_restart()
 
 func _show_banner(left: int, seconds: float) -> void:
-	restart_banner_sub.text = Lang.t("The world is saved in %s. Log out before then to keep all your progress.") % ("%d:%02d" % [left / 60, left % 60])
+	restart_banner_sub.text = Lang.t("The world is saved in %s. Log out before then to keep all your progress." % ("%d:%02d" % [left / 60, left % 60]))
 	_banner_left = seconds
 	restart_banner.visible = true
 	restart_fx.flare(seconds * 0.6)
@@ -887,6 +889,11 @@ func _on_state_changed(what: String) -> void:
 				open_window("forge")
 		"restart":
 			_on_restart(state.restart)
+		"ad":
+			if not state.ad.is_empty():
+				if windows.has("ad_break"):
+					close_window(windows["ad_break"])
+				open_window("ad_break")
 		"daily":
 			# today's chest waits (sent at login): show it once
 			if bool(state.daily.get("can_claim", false)) and not windows.has("daily"):

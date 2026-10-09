@@ -19,7 +19,7 @@ func open(p: ServerPlayer, obj_id: int) -> void:
 	send_state(p)
 
 func send_state(p: ServerPlayer) -> void:
-	gs.send(p, {"t": Proto.S_STORAGE, "items": p.storage.duplicate(true), "slots": gs.data.combat.storage_slots})
+	gs.send(p, {"t": Proto.S_STORAGE, "items": p.storage.duplicate(true), "slots": gs.shop.storage_slots(p)})
 
 ## `obj_id` != 0: the item was dropped onto a depot in the world (Tibia-style), which
 ## also opens that depot when the player stands next to it.
@@ -33,7 +33,7 @@ func deposit(p: ServerPlayer, inv_index: int, count: int, obj_id := 0) -> void:
 	var st: Dictionary = p.inventory[inv_index]
 	var n := int(st["count"]) if count <= 0 else mini(count, int(st["count"]))
 	var charges := int(st.get("charges", -1))
-	var left := gs.inventory.add_to_list(p.storage, gs.data.combat.storage_slots, str(st["id"]), n, charges, int(st.get("tier", 0)))
+	var left := gs.inventory.add_to_list(p.storage, gs.shop.storage_slots(p), str(st["id"]), n, charges, int(st.get("tier", 0)))
 	var moved := n - left
 	if moved <= 0:
 		gs.notice(p, "Your storage is full.", "error"); return

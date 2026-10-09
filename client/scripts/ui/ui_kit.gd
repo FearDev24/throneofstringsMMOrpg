@@ -51,6 +51,21 @@ static func draw_frame(ci: CanvasItem, r: Rect2, fill := C_PANEL) -> void:
 ## Resource bar: recessed track, fill with a highlight line on top and shade at the
 ## bottom, optional centered outlined text.
 ## `trail` > frac draws the part just lost in a pale tone (it shrinks as the caller animates it).
+## Premium Time's gold star (docs/STORE.md) before a name centred in a `width` box at `at`.
+static func draw_premium_star(ci: CanvasItem, font: Font, at: Vector2, text: String, width: float, fs: int) -> void:
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := maxf(2.0, fs * 0.42)
+	var c := Vector2(at.x + (width - tw) / 2.0 - r - 2.0, at.y - fs * 0.38)
+	var pts := PackedVector2Array()
+	for i in 10:
+		var rr := r if i % 2 == 0 else r * 0.45
+		var ang := -PI / 2 + i * PI / 5
+		pts.append(c + Vector2(cos(ang), sin(ang)) * rr)
+	var outline := pts.duplicate()
+	outline.append(pts[0])
+	ci.draw_colored_polygon(pts, Color(1.0, 0.82, 0.25))
+	ci.draw_polyline(outline, Color(0, 0, 0, 0.85), 1.0)
+
 static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := "", fs := 7, trail := -1.0) -> void:
 	ci.draw_rect(r, Color(0.02, 0.02, 0.03, 0.9))
 	var w := floorf((r.size.x - 2) * clampf(frac, 0.0, 1.0))

@@ -28,6 +28,7 @@ var quests := {}                    # quest id -> {"state": "active"|"done", "pr
 var stamina_minutes := 2520.0
 var offline_training := {"skill": "", "started_at": 0, "minutes_available": 720.0, "counter_updated_at": 0}
 var last_logout_at := 0
+var premium := false                # runtime: Premium Time active (CashShopService, docs/STORE.md)
 var created_at := 0
 var deaths := 0
 var fight_mode := "chase"
@@ -132,6 +133,7 @@ func net_state() -> Dictionary:
 	s["gld"] = guild_name                # always sent: leaving a guild must clear it
 	s["of"] = str(outfit_look.get("o", ""))           # outfit worn and its colours (docs/OUTFITS.md)
 	s["oc"] = (outfit_look.get("c", [0, 0]) as Array).duplicate()
+	s["prm"] = premium                   # the gold star by the name
 	return s
 
 ## Private state sent only to the owning client.

@@ -5,7 +5,7 @@ extends RefCounted
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Menu", Vector2(170, (446 if UiKit.text_boost == 0 else 546) + (22 if p_gc.state.gm_revealed else 0)), "menu")
+		super(p_gc, "Menu", Vector2(170, (468 if UiKit.text_boost == 0 else 568) + (22 if p_gc.state.gm_revealed else 0)), "menu")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -14,6 +14,9 @@ class MenuWindow extends GameWindow:
 		var ideas := UiKit.button("Ideas & Tickets", func(): h.open_window("ticket"), 150, 20)
 		TicketWindow.highlight(ideas)
 		body.add_child(ideas)
+		var store := UiKit.button("Store & Premium", func(): h.open_window("cash"), 150, 20)
+		TicketWindow.highlight(store)
+		body.add_child(store)
 		for e in [["Inventory", func(): h.open_inventory()], ["Character & Skills", func(): h.open_window("character")],
 				["Outfit", func(): h.open_window("outfit")],
 				["Spellbook", func(): h.open_window("spellbook")],
@@ -148,7 +151,7 @@ class HotkeyWindow extends GameWindow:
 	func refresh() -> void:
 		UiKit.clear(body)
 		var h = gc.hud
-		text(Lang.t("Now: %s") % Lang.t(h.slot_desc(slot)), 8, UiKit.C_ACCENT)
+		text(Lang.t("Now: %s" % h.slot_desc(slot)), 8, UiKit.C_ACCENT)
 		var krow: Array = []
 		if gc.pc_layout:
 			krow.append(UiKit.label("Key: %s" % h.slot_key_name(slot), 8))

@@ -1,0 +1,31 @@
+{
+  "_notes": "Store, Premium Time and sponsor rewards (docs/STORE.md). Spools are the store currency, per account. Nothing here sells power over other players: premium is comfort, products are time-savers and cosmetics. In the beta, spools come only from sponsor rewards and GMs (no real-money purchase yet).",
+  "currency": {"id": "spools", "name": "Spools"},
+  "premium": {
+    "benefits": [
+      "+40 depot slots (100 instead of 60)",
+      "A gold star by your name",
+      "Supports the game's development"
+    ],
+    "storage_bonus": 40
+  },
+  "products": [
+    {"id": "premium_7", "name": "Premium Time: 7 days", "kind": "premium", "hours": 168, "price": 70, "icon": "premium"},
+    {"id": "premium_30", "name": "Premium Time: 30 days", "kind": "premium", "hours": 720, "price": 250, "icon": "premium"},
+    {"id": "training_woven", "name": "Woven training weapon", "kind": "training", "price": 25, "icon": "training_wand",
+     "text": "1500 charges, trains 25% faster. Choose the skill."}
+  ],
+  "ads": {
+    "watch_seconds": 15,
+    "daily_total": 5,
+    "rewards": [
+      {"id": "premium_30h", "name": "30 hours of Premium Time", "kind": "premium", "hours": 30, "per_day": 1},
+      {"id": "training", "name": "Woven training weapon", "kind": "training", "per_day": 2},
+      {"id": "spools", "name": "10 Spools", "kind": "spools", "amount": 10, "per_day": 2}
+    ]
+  },
+  "training_items": {
+    "sword": "woven_training_sword", "axe": "woven_training_axe", "club": "woven_training_club",
+    "distance": "woven_training_bow", "magic": "woven_training_wand"
+  }
+}

@@ -124,6 +124,9 @@ func test_every_item_has_a_source() -> void:
 		src[iid] = true
 	for iid in Coins.IDS:                                     # money: loot, rewards and the banker (D-060)
 		src[iid] = true
+	var cash = DefUtil.load_json(GameData.DATA_DIR + "cash_shop.json")   # the Store (docs/STORE.md)
+	for iid in (cash.get("training_items", {}) as Dictionary).values():
+		src[str(iid)] = true
 	for d in _data().items.values():
 		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure or anvil)" % d.id)
 

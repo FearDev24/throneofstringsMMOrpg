@@ -43,7 +43,7 @@ func _how(qid: String) -> String:
 	if q == null:
 		return ""
 	var n: Defs.NpcDefinition = GameData.get_instance().npcs.get(q.giver)
-	return Lang.t("Quest: %s (%s)") % [q.name, n.name if n else q.giver]
+	return Lang.t("Quest: %s (%s)" % [q.name, n.name if n else q.giver])
 
 func refresh() -> void:
 	UiKit.clear(body)

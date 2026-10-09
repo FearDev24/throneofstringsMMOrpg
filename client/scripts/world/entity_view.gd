@@ -341,6 +341,8 @@ func _draw() -> void:
 		var f := ThemeDB.fallback_font
 		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
 		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
+		if bool(data.get("prm", false)):
+			UiKit.draw_premium_star(self, f, Vector2(-40, top - 5), str(data.get("n", "")), 80, 6)
 		var gld := str(data.get("gld", ""))
 		if gld != "":                                   # guild above the name (D-066)
 			draw_string_outline(f, Vector2(-40, top - 11), gld, HORIZONTAL_ALIGNMENT_CENTER, 80, 5, 2, Color(0, 0, 0, 0.85))

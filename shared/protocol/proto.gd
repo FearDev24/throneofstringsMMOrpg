@@ -109,6 +109,12 @@ const C_TICKET_GET := "ticket_get"     # {} -> S_TICKET (docs/TICKETS.md)
 const C_TICKET_SEND := "ticket_send"   # {kind: suggestion|complaint|bug, text}
 const S_TICKET := "ticket"             # {mine: [{at, kind, text, status}], min, max, per_day}
 const S_RESTART := "restart"         # {left: seconds (-1 = cancelled), reason} announced restart (docs/RESTART.md)
+const C_CASH_GET := "cash_get"         # {} -> S_CASH (docs/STORE.md)
+const C_CASH_BUY := "cash_buy"         # {product, skill?}
+const C_AD_START := "ad_start"         # {reward, skill?} -> S_AD (a sponsor break)
+const C_AD_DONE := "ad_done"           # {token} after the break
+const S_CASH := "cash"                 # {spools, premium_until, now, products, ads, ads_left, ad_seconds, benefits, skills, currency}
+const S_AD := "ad"                     # {token, seconds, reward}
 const C_TURN := "turn"                  # {d: 1-4} face a direction without moving (Shift + direction; waves go that way)
 const C_GM_CHALLENGE := "gm_challenge"   # {} -> S_GM_CHALLENGE (GM accounts only, docs/SECURITY.md)
 const C_GM_UNLOCK := "gm_unlock"         # {device, sig (base64 of the signed challenge), totp}

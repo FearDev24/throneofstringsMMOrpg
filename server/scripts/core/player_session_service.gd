@@ -90,6 +90,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	var resumed := gs.resume.restore(p)      # back from a dropped connection: hunt, cooldowns, buffs
 	gs.log.info("auth", "%s entered world (%s %s) session=%d%s" % [p.name, p.map_id, p.pos, s.id, " (resumed)" if resumed else ""])
 	gs.metrics.entered(p, p.last_logout_at <= 0)
+	gs.shop.on_enter(p)
 	var report := {}
 	if not training_report.is_empty(): report["training"] = training_report
 	if stamina_report > 0.0: report["stamina_gained"] = int(stamina_report)
@@ -160,6 +161,7 @@ func _leave_world(p: ServerPlayer, reason: String) -> void:
 	gs.log.info("auth", "%s left world (%s)" % [p.name, reason])
 	gs.metrics.left(p, reason)
 	gs.botwatch.forget(p)
+	gs.shop.forget(p)
 
 ## Connection dropped. Characters in battle stay in the world until the battle lock
 ## expires (cannot escape a fight by disconnecting); otherwise they leave immediately.
