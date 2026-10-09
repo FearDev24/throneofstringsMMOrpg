@@ -42,11 +42,16 @@ func save_character(name: String, doc: Dictionary) -> bool:
 func character_exists(name: String) -> bool:
 	return backend.exists("characters", key(name))
 
+## Keys of every saved character (the ranking reads them all).
+func character_keys() -> Array:
+	return backend.keys("characters")
+
 # ------------------------------------------------------------------------------
 class Backend extends RefCounted:
 	func load_doc(_col: String, _k: String): return null
 	func save_doc(_col: String, _k: String, _doc: Dictionary) -> bool: return false
 	func exists(_col: String, _k: String) -> bool: return false
+	func keys(_col: String) -> Array: return []
 
 class MemoryBackend extends Backend:
 	var store := {}
@@ -59,6 +64,8 @@ class MemoryBackend extends Backend:
 		return true
 	func exists(col: String, k: String) -> bool:
 		return store.get(col, {}).has(k)
+	func keys(col: String) -> Array:
+		return store.get(col, {}).keys()
 
 ## One JSON document per record, written atomically (tmp + rename, previous kept as .bak).
 class JsonFileBackend extends Backend:
@@ -71,6 +78,12 @@ class JsonFileBackend extends Backend:
 		return "%s/%s/%s.json" % [root, col, k]
 	func exists(col: String, k: String) -> bool:
 		return k != "" and FileAccess.file_exists(_path(col, k))
+	func keys(col: String) -> Array:
+		var out: Array = []
+		for f in DirAccess.get_files_at(root + "/" + col):
+			if f.ends_with(".json"):                 # not the .tmp / .bak copies
+				out.append(f.trim_suffix(".json"))
+		return out
 	func load_doc(col: String, k: String):
 		if not exists(col, k):
 			return null

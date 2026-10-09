@@ -40,6 +40,7 @@ The API is off unless a port is given: `--http-port=8787`. The bind address defa
 | Request | Answer |
 |---|---|
 | `GET /api/status` | `{"ok": true, "name", "online", "protocol", "motd"}` |
+| `GET /api/ranking` | Public. `{"ok", "updated_at", "players", "level", "skills": {"sword", "axe", "club", "distance", "shielding", "magic"}, "bosses", "achievements"}`; each list is the top 50 as `{"rank", "name", "vocation", "vocation_name", "level", "value"}`. GM characters are left out; rebuilt at most every 5 minutes (`server/scripts/network/ranking.gd`). Shown on `ranking.html` and as a top 5 on the home page |
 | `POST /api/register` `{"account", "password", "email"}` | `201 {"ok": true, "account"}`. The e-mail is required on the site; accounts made in game have none until added on the site |
 | `POST /api/login` `{"account", "password"}` | `{"ok": true, "account", "token"}`. The token lasts 12 h and lives in memory only, so a server restart signs everyone out of the site |
 | `GET /api/account` | Needs `Authorization: Bearer <token>`. Returns `{"ok": true, "account", "email", "created_at", "days", "max_characters", "characters": [{"name", "vocation", "vocation_name", "level", "map", "map_name", "created_at", "last_logout_at", "online"}]}` |

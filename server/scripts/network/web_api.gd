@@ -46,10 +46,12 @@ var _tokens := {}     # token -> {"account", "expires"} (unix time)
 var _mail_last := {}  # "kind:account" -> unix time of the last e-mail of that kind
 var _forgot := {}     # ip -> Array of unix times of password reset requests (last hour)
 var mailer: Mailer
+var ranking: Ranking
 
 func _init(p_gs: GameServer, p_mailer: Mailer = null) -> void:
 	gs = p_gs
 	mailer = p_mailer if p_mailer else Mailer.new(gs.cfg, gs.log)
+	ranking = Ranking.new(gs)
 
 func start(port: int, bind := "127.0.0.1") -> Error:
 	server = TCPServer.new()
@@ -152,6 +154,10 @@ func handle(method: String, path: String, headers: Dictionary, body: String, ip:
 			return {"status": 200, "body": {"ok": true, "name": gs.cfg.server_name,
 				"online": gs.world.players.size(), "protocol": Proto.VERSION, "motd": gs.cfg.motd,
 				"client_build": Fe4rConst.CLIENT_BUILD}}
+		"/api/ranking":
+			if method != "GET":
+				return _res(405, "method", "Use GET.")
+			return {"status": 200, "body": ranking.get_ranking()}
 		"/api/register":
 			if method != "POST":
 				return _res(405, "method", "Use POST.")

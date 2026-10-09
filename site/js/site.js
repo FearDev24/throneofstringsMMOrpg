@@ -108,4 +108,18 @@
       });
     }).then(function () { button.disabled = false; });
   });
+  // ---- ranking teaser: the top five by level (ranking.html has the rest) ----
+  var top = $("#rank-top");
+  if (top) S.call("GET", "/ranking").then(function (r) {
+    if (!r.ok || !r.level || !r.level.length) { top.hidden = true; return; }
+    r.level.slice(0, 5).forEach(function (c) {
+      var li = el("li");
+      var img = el("img", "px");
+      img.src = "img/" + c.vocation + "_walk.gif"; img.alt = ""; img.width = 28; img.height = 28;
+      li.appendChild(img);
+      li.appendChild(el("b", "", c.rank + "."));
+      li.appendChild(document.createTextNode(" " + c.name + " · " + c.level));
+      top.appendChild(li);
+    });
+  });
 })();
