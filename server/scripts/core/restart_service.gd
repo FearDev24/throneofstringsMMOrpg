@@ -37,6 +37,7 @@ func start(seconds: int, why := "update") -> void:
 	reason = why
 	_reminded.clear()
 	gs.log.warn("core", "restart announced in %d s (%s)" % [seconds, why])
+	gs.announce.on_restart(seconds, why)
 	for p in gs.world.players.values():
 		if p.has_session():
 			send(p)

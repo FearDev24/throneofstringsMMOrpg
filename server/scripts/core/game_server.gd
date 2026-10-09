@@ -82,6 +82,7 @@ var restart: RestartService
 var backups: BackupService
 var metrics: MetricsService
 var botwatch: BotWatch
+var announce: AnnounceService
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
 
@@ -144,6 +145,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	backups = BackupService.new(self)
 	metrics = MetricsService.new(self)
 	botwatch = BotWatch.new(self)
+	announce = AnnounceService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()

@@ -148,6 +148,12 @@ func seen(p: ServerPlayer, boss_id: String) -> void:
 func on_kill(m: ServerMonster) -> void:
 	if not m.def.is_boss:
 		return
+	var names: Array = []
+	for pid in m.damage_by_player:
+		var who := gs.world.get_player(pid)
+		if who != null:
+			names.append(who.name)
+	gs.announce.on_boss_killed(m.def.name, m.def.id, names)
 	for pid in m.damage_by_player:
 		var p := gs.world.get_player(pid)
 		if p == null:

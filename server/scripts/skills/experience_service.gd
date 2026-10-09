@@ -35,6 +35,7 @@ func gain_xp(p: ServerPlayer, amount: int) -> void:
 		gs.fx(p.map_id, "level_up", p.id, p.id, p.level)
 		gs.log.info("progress", "%s reached level %d" % [p.name, p.level])
 		gs.metrics.event("level", p)
+		gs.announce.on_level(p)
 	if leveled:
 		gs.player_sessions.save_player(p)
 	p.dirty_self = true

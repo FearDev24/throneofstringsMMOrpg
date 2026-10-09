@@ -129,6 +129,8 @@ class ServerConfig:
 	## Public server: only the newest client release (Fe4rConst.CLIENT_BUILD, shared with this
 	## server) may log in; older ones are told to download it. --require-latest-client.
 	var require_latest_client := false
+	## Discord announcements (AnnounceService, docs/DISCORD.md): levels worth a post.
+	var announce_levels := [25, 50, 75, 100]
 	var log_file := "user://logs/server.log"
 	## Area of interest (docs/PERFORMANCE.md): a client only hears about creatures, corpses
 	## and fields inside this box around its character. The default covers the screen and the
