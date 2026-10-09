@@ -11,9 +11,29 @@ security). A copy that could not be written completely is removed and logged as
 `BACKUP FAILED` or `HOURLY BACKUP FAILED`. `--no-backup` turns off both kinds (tests,
 scratch servers).
 
-To restore one: stop the server (`sudo systemctl stop strings-server`), move
-`/var/lib/strings` aside, copy the chosen backup folder to `/var/lib/strings`, run
-`chown -R strings:strings /var/lib/strings`, then start the server.
+## Restoring
+
+```bash
+sudo strings-restore --list                # the backups, newest first
+sudo strings-restore /var/lib/strings_backups/hourly/2026-10-09T01-59-55
+```
+
+`deploy/strings-restore.sh` stops the server, moves the current data aside to
+`/var/lib/strings.before-restore-<time>` (nothing is deleted), copies the backup in, fixes the
+owner and starts the server. To undo a restore, restore that `before-restore` folder.
+Anything played after the backup was made is lost, so prefer the newest backup taken before
+the problem.
+
+**Drill (2026-10-09, on the VM, on a copy):**
+
+1. Copied the newest hourly backup to `/tmp/strings-drill`.
+2. Deleted a character from a "damaged" copy.
+3. Ran the restore with `DATA` and `SERVICE=` pointing at the copy. The character came back,
+   the damaged data was kept aside, and all JSON files parsed.
+4. Started a second server on other ports with the restored data. It loaded the 14 maps and
+   answered `/api/status`.
+
+The real server was not touched. Repeat this drill after big changes to the save format.
 
 Code: `server/scripts/persistence/backup_service.gd` and `PersistenceService.backup_dir`.
 Tests: `tests/unit/test_backups.gd`.

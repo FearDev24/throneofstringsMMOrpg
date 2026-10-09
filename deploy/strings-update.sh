@@ -56,6 +56,7 @@ fi
 install -m 644 "$DIR/deploy/strings-server.service" /etc/systemd/system/strings-server.service
 # watchdog: alerts when the server is down or a backup fails (docs/MONITORING.md)
 install -m 755 "$DIR/deploy/strings-watchdog.sh" /usr/local/sbin/strings-watchdog
+install -m 755 "$DIR/deploy/strings-restore.sh" /usr/local/sbin/strings-restore
 install -m 644 "$DIR/deploy/strings-watchdog.service" /etc/systemd/system/strings-watchdog.service
 install -m 644 "$DIR/deploy/strings-watchdog.timer" /etc/systemd/system/strings-watchdog.timer
 systemctl daemon-reload
