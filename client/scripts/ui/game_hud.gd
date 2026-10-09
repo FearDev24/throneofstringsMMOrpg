@@ -166,6 +166,7 @@ func setup(p_gc: Node) -> void:
 		var b := _tb("", 30, true, _cast.bind(i))
 		b.tint = Color(0.75, 0.6, 1)
 		b.alt_pressed.connect(open_hotkey.bind(i))
+		b.long_press = 0.6                # phones: hold a slot to choose what it does
 		spell_btns.append(b)
 	world_drop = WorldDrop.new()
 	world_drop.hud = self

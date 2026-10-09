@@ -1447,6 +1447,8 @@
   "Minimap": "Minimapa",
   "Turn button": "Botão virar",
   "The chat can also be hidden here; messages still reach Menu > Chat log.": "Com o chat escondido, as mensagens continuam em Menu > Chat log.",
-  "Default size": "Tamanho padrão"
+  "Default size": "Tamanho padrão",
+  "Tip: hold any action button to change it.": "Dica: segure qualquer botão de ação para trocá-lo.",
+  "Now: %s": "Agora: %s"
  }
 }

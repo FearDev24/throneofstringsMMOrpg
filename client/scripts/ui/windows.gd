@@ -148,12 +148,16 @@ class HotkeyWindow extends GameWindow:
 	func refresh() -> void:
 		UiKit.clear(body)
 		var h = gc.hud
-		text("Now: " + h.slot_desc(slot), 8, UiKit.C_ACCENT)
-		var krow: Array = [UiKit.label("Key: %s" % h.slot_key_name(slot), 8)]
-		if h.capture_slot == slot:
-			krow.append(UiKit.label("Press a key... (Esc cancels)", 8, UiKit.C_ACCENT))
+		text(Lang.t("Now: %s") % Lang.t(h.slot_desc(slot)), 8, UiKit.C_ACCENT)
+		var krow: Array = []
+		if gc.pc_layout:
+			krow.append(UiKit.label("Key: %s" % h.slot_key_name(slot), 8))
+			if h.capture_slot == slot:
+				krow.append(UiKit.label("Press a key... (Esc cancels)", 8, UiKit.C_ACCENT))
+			else:
+				krow.append(UiKit.button("Change key", func(): h.capture_slot = slot; refresh(), 70, 14))
 		else:
-			krow.append(UiKit.button("Change key", func(): h.capture_slot = slot; refresh(), 70, 14))
+			text("Tip: hold any action button to change it.", 7, UiKit.C_MUTED)
 		krow.append(UiKit.button("Clear slot", func(): h.set_slot(slot, {"t": "", "id": ""}), 64, 14))
 		row(krow)
 		var tabs: Array = []

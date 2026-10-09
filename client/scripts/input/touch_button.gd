@@ -4,7 +4,7 @@ extends Control
 ## label, a cooldown sweep and an optional count badge.
 
 signal pressed
-signal alt_pressed           # right mouse button (hotbar: configure the slot)
+signal alt_pressed           # right mouse button or a long press (hotbar: configure the slot)
 
 var text := ""
 var icon: Texture2D = null
@@ -16,6 +16,10 @@ var active := false           # highlighted state (e.g. Chase on)
 var disabled := false
 var _down := false
 var _flash := 0.0              # bright rim: pressed, or cooldown just finished
+## Touch: holding this long also sends alt_pressed (the tap itself still acts at once, so
+## combat never waits). 0 = off.
+var long_press := 0.0
+var _held := -1.0
 
 func _init(p_text := "", p_size := 28, p_round := true) -> void:
 	text = p_text
@@ -33,11 +37,13 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_down = true
+			_held = 0.0
 			if not disabled:
 				_flash = maxf(_flash, 0.7)
 				pressed.emit()
 		else:
 			_down = false
+			_held = -1.0
 		queue_redraw()
 		accept_event()
 
@@ -50,6 +56,11 @@ func set_cooldown(frac: float) -> void:
 		queue_redraw()
 
 func _process(delta: float) -> void:
+	if long_press > 0.0 and _held >= 0.0:
+		_held += delta
+		if _held >= long_press:
+			_held = -1.0
+			alt_pressed.emit()
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 2.5)
 		queue_redraw()
