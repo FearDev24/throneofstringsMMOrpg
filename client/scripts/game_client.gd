@@ -890,6 +890,12 @@ func _on_enter_ok() -> void:
 		_apply_scale()
 		_build_hud()
 		call_deferred("_maybe_ask_hud")
+		if state.arrival and not cinematic:
+			# Chapter I: the crossing through the Great Portal, once (docs/CHAPTER_1.md)
+			state.arrival = false
+			var scene := ArrivalScene.new()
+			hud.add_child(scene)
+			scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	else:
 		hud.resync_input()          # reconnected: the joystick / keys may still be held
 	get_window().title = "%s — %s" % [Fe4rConst.GAME_NAME, str(state.me.get("name", ""))]

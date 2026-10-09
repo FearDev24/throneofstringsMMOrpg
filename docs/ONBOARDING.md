@@ -29,8 +29,8 @@ to stay. Decision: D-047 (branch `cloud/onboarding`). Screenshots: `docs/art_scr
 | 7 | Open the Bestiary | `bestiary_get` | MENU → Bestiary / the Beasts button |
 Then a "You are ready" card points at Help & Codex and at the Greenwood road.
 
-- **Guide Wren** (`npcs.json` `guide`, sprite `assets/npcs/guide.png`) stands in the temple, next
-  to the spawn point. Her topics explain the yard, looting, potions and where to hunt next.
+- **Guide Wren** (`npcs.json` `guide`, sprite `assets/npcs/guide.png`) stands by the Great Portal,
+  next to the arrival point where new characters wake (Chapter I, docs/CHAPTER_1.md). Her topics explain the yard, looting, potions and where to hunt next.
 - **Practice yard:** the grass just south of the east road, outside the gate (spawn
   `town_practice_yard`: 3 dummies, 20 s respawn, `block_radius` 0 so they come back while you
   stand there). The **Straw Dummy** (`monsters.json`, class harmless, 12 HP, 4 XP) has the new

@@ -208,5 +208,14 @@
     "TT.T..,...,..,...,.,...f..T..,,..T..T.T..,,T.........T.,,.~V~..Tf.,.,,..,.......f,T..f........TT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "decor": [
+    {
+      "sprite": "thread_tear",
+      "x": 66,
+      "y": 36,
+      "w": 1,
+      "h": 1
+    }
   ]
 }

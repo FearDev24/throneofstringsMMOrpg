@@ -32,6 +32,7 @@ var gm_capable := false              # a GM account: powers still need the devic
 var gm_revealed := false             # the GM button shows only after the owner's secret chat command
 var characters: Array = []
 var vocations: Array = []
+var arrival := false              # this character never entered the world before (Chapter I)
 var in_game := false
 var player_id := 0
 var map_id := ""
@@ -100,6 +101,7 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_ENTER_OK:
 			in_game = true
 			player_id = int(msg["player_id"])
+			arrival = bool(msg.get("arrival", false))     # first entry: the crossing through the Portal
 			me = msg.get("self", {})
 			_reset_world()
 			_enter_map(str(msg["map"]), msg.get("entities", []))

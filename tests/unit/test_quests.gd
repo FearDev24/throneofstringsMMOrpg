@@ -238,8 +238,10 @@ func _play(p: ServerPlayer, qid: String) -> void:
 		var o: Dictionary = q.objectives[i]
 		match str(o["type"]):
 			"talk", "deliver":
-				var said := _talk(p, str(o["npc"]))
-				assert_eq(str(said.get("text", "")), str(o["text"]), "%s: %s tells the story" % [qid, o["npc"]])
+				# a topic objective (a question the player asks) is answered by that topic's own line
+				var said := _talk(p, str(o["npc"]), str(o.get("topic", "")))
+				var line := str(o["text"]) if o.has("text") else str(gd.npcs[str(o["npc"])].topics[str(o["topic"])])
+				assert_eq(str(said.get("text", "")), line, "%s: %s tells the story" % [qid, o["npc"]])
 			"reach":
 				var mdef: Defs.MapDefinition = gd.maps[str(o["map"])]
 				if o.has("pos"):
@@ -297,6 +299,32 @@ func test_every_side_quest_can_be_completed() -> void:
 		_turn_in(p, q.id)
 		# Drops pile up while collecting (gear, potions); empty the bag for the next quest.
 		p.inventory.clear()
+
+## Chapter I (docs/CHAPTER_1.md): a new character wakes in front of the Great Portal with
+## "The Awakening" already running, and the four story quests follow one another.
+func test_chapter_one_runs_in_order() -> void:
+	var rec := tw.gs.auth.new_character_record("Newcomer", "acc_new", "warrior")
+	var town: Defs.MapDefinition = gd.maps["town"]
+	assert_eq(Vector2i(int(rec["x"]), int(rec["y"])), town.arrival_point, "wakes in front of the Portal")
+	assert_eq(str(rec["quests"]["awakening"]["state"]), "active", "the story starts at once")
+	assert_true(bool(rec["arrival"]), "the client plays the crossing once")
+	var p := tw.spawn_player("Pilgrim", "warrior", "town", Vector2i(16, 24), 3)
+	p.quests["awakening"] = {"state": "active", "progress": {}}
+	var chain := ["awakening", "unknown_world", "echoes_of_corruption", "first_threads"]
+	for i in chain.size():
+		var qid: String = chain[i]
+		if i + 1 < chain.size():
+			assert_false(tw.gs.quests.can_accept(p, gd.quests[chain[i + 1]]), "%s waits for %s" % [chain[i + 1], qid])
+		if qid != "awakening":
+			_accept(p, qid)
+		assert_eq(gd.quests[qid].kind, "story")
+		_play(p, qid)
+		_turn_in(p, qid)
+	var q4: Defs.QuestDefinition = gd.quests["first_threads"]
+	assert_true(q4.complete_text.contains("follow this thread further"), "the chapter ends on a hook")
+	for q in chain:
+		for t in [gd.quests[q].description, gd.quests[q].accept_text, gd.quests[q].complete_text]:
+			assert_false(t.to_lower().contains("weaver"), "%s never names the Weaver" % q)
 
 # ---- rules --------------------------------------------------------------------------
 

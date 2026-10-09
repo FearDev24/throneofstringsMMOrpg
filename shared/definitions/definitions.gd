@@ -284,6 +284,10 @@ class MapDefinition:
 	var height := 0
 	var rows := []                 # ASCII rows, chars resolved through tiles.json
 	var spawn_point := Vector2i.ZERO
+	## Where a brand-new character wakes (Chapter I: in front of the Great Portal). (-1, -1) = the
+	## spawn point. Deaths still wake at the spawn point (the temple).
+	var arrival_point := Vector2i(-1, -1)
+	var floor_marks := []          # [{kind, x, y}] client-only marks on the floor (the sanctuary's rune circle)
 	var npcs := []                 # [{def, pos}]
 	var objects := []              # [{type, pos}] training_dummy | training_statue | depot
 	var teleports := []            # [{pos, to_map, to_pos}]

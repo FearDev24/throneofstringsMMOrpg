@@ -668,3 +668,13 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   Weaver (Hesk, after the main chain). Outfit quests give no experience (D-067 spirit).
 - **Server-checked:** owned outfit, owned addons, known colour; saved with the character.
 - See docs/OUTFITS.md.
+
+## D-072 — Chapter I: The Awakening
+- **Why:** the owner's brief for the first playable chapter of the story.
+- **Reuse, not new systems:** the Great Portal is map decor with a client effect, the Herald an NPC
+  with topics, the dialogue the NPC window (questions as replies), the quests the quest system
+  (new kind `story`, talk objectives by topic), the arrival one flag on the character.
+- **Where:** the well in Hollowmere became the Great Portal; the temple became the Herald's
+  sanctuary; new characters wake in front of the Portal (deaths still wake in the temple).
+- **Story rules:** the Corrupted Weaver is never named; no central mystery gets an answer.
+- See docs/CHAPTER_1.md and docs/lore/.

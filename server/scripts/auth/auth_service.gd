@@ -171,12 +171,14 @@ func new_character_record(name: String, account: String, voc_id: String) -> Dict
 		inv.append({"id": iid2, "count": cnt})
 	inv.append_array(Coins.stacks(Coins.split(data.character.start_gold)))     # starting money, as coins (D-060)
 	var start_map: Defs.MapDefinition = data.maps[data.character.start_map]
+	# a new character wakes in front of the Great Portal (Chapter I, docs/CHAPTER_1.md)
+	var start := start_map.arrival_point if start_map.arrival_point.x >= 0 else start_map.spawn_point
 	var now_u := gs.unix_time()
 	return {
 		"name": name, "account": account, "vocation": voc_id, "level": 1, "xp": 0,
 		"hp": voc.base_hp, "mana": voc.base_mana, "skills": skills, "inventory": inv, "equipment": equipment,
-		"storage": [], "quests": {},
-		"map": start_map.id, "x": start_map.spawn_point.x, "y": start_map.spawn_point.y,
+		"storage": [], "quests": {"awakening": {"state": "active", "progress": {}}},     # Chapter I starts at once
+		"map": start_map.id, "x": start.x, "y": start.y, "arrival": true,
 		"stamina_minutes": float(data.stamina.max_stamina_minutes),
 		"offline_training": {"skill": "", "started_at": 0, "minutes_available": float(data.training.offline_max_minutes), "counter_updated_at": now_u},
 		"last_logout_at": now_u, "created_at": now_u, "deaths": 0, "fight_mode": "chase",

@@ -9,7 +9,9 @@ them. Anything a quest or wiki needs that the story does not say yet is listed i
 |---|---|---|
 | `01_origem_do_universo.md` | The Darkness, the God of Strings and the Strings, the Weavers, the rift and the Chaos, the Corrupted Weaver, and a world stitched together from stolen fragments | written by the owner |
 | `QUEST_NOTES.md` | What the quests (D-046) add on top of the lore: small connective details for the owner to confirm or change | **for review** |
-| *(next)* | The world's internal history: first peoples, kingdoms, wars, religions, the Corrupted Weaver's influence, the main conflict | **not written yet** |
+| `02_capitulo_1_o_despertar.md` | Chapter I as players know it: the Great Portal, Hollowmere grown around it, the lost memories, the Herald, the four story quests, what stays open | from the owner's Chapter I brief |
+| `SEGREDOS_CAPITULO_1.md` | What players know vs. the universe's secrets, rules for the next chapters (never published: no number in the name) | team only |
+| *(next)* | Chapter II and the world's internal history: first peoples, kingdoms, wars, religions, the main conflict | **not written yet** |
 
 ## Guidance for content built on the lore
 - Players start knowing only the world's own problems. Early content should only **hint** at the

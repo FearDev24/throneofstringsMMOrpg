@@ -40,8 +40,8 @@
     {
       "def": "chronicler",
       "pos": [
-        17,
-        11
+        14,
+        13
       ]
     },
     {
@@ -61,8 +61,8 @@
     {
       "def": "guide",
       "pos": [
-        20,
-        11
+        18,
+        25
       ]
     },
     {
@@ -77,6 +77,13 @@
       "pos": [
         42,
         29
+      ]
+    },
+    {
+      "def": "herald",
+      "pos": [
+        17,
+        11
       ]
     }
   ],
@@ -223,9 +230,9 @@
     "TT...,Bk#____yyy___yyy_____I_____I_____________________HkkkB.,TT",
     "TT....BkH__________________jj___jj___________________I_#BBBB..TT",
     "TT....Bk#_________________jjj___jjj____________________:::::::TT",
-    "TT....Bk#_______________jtjjj___jjjtj__________________::::::>TT",
-    "TT....Bk#______________jjjjyy___yyjjjj_________________:::::::TT",
-    "TT....Bk#________G_____jjjjyyyyyyyjjjj_______________I_#BBBB..TT",
+    "TT....Bk#____ooooooo____jtjjj___jjjtj__________________::::::>TT",
+    "TT....Bk#____ooooooo___jjjjyy___yyjjjj_________________:::::::TT",
+    "TT....Bk#____ooooooo___jjjjyyyyyyyjjjj_______________I_#BBBB..TT",
     "TT....Bk#___________________ooooo_____WWWWWWWWWW_______HkkkB.fTT",
     "TT....Bk#___________________ooooo_____W========W_______#kkkB..TT",
     "TT....Bk#______________jjjjyyoooyyjjjjW========W_______#kkkB..TT",
@@ -254,6 +261,13 @@
       "y": 23,
       "w": 5,
       "h": 4
+    },
+    {
+      "sprite": "great_portal",
+      "x": 13,
+      "y": 21,
+      "w": 7,
+      "h": 3
     }
   ],
   "roofs": [
@@ -284,6 +298,17 @@
       "w": 10,
       "h": 7,
       "style": "thatch"
+    }
+  ],
+  "arrival_point": [
+    16,
+    24
+  ],
+  "floor_marks": [
+    {
+      "kind": "sanctuary_circle",
+      "x": 17,
+      "y": 11
     }
   ]
 }

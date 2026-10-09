@@ -117,7 +117,8 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	var self_state := gs.self_payload(p)
 	gs.interest.set_self_base(p, self_state)
 	gs.send(p, {"t": Proto.S_ENTER_OK, "player_id": p.id, "map": p.map_id, "x": p.pos.x, "y": p.pos.y,
-		"self": self_state, "entities": gs.interest.snapshot(p)})
+		"self": self_state, "entities": gs.interest.snapshot(p), "arrival": p.arrival})
+	p.arrival = false                 # shown once (saved when entering ends)
 	gs.send(p, gs.inv_payload(p))
 	gs.quests.send_log(p)
 	gs.party.send_party_state_to(p)

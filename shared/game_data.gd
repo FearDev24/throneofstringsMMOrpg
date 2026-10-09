@@ -187,7 +187,7 @@ func validate() -> Array[String]:
 				var tn: Defs.NpcDefinition = npcs.get(str(o.get("npc", "")))
 				if tn == null: errs.append("quest %s: unknown npc %s" % [q.id, o.get("npc", "")])
 				elif o.has("topic") and not tn.topics.has(str(o["topic"])): errs.append("quest %s: npc %s has no topic %s" % [q.id, tn.id, o["topic"]])
-				if str(o.get("text", "")) == "": errs.append("quest %s: %s objective needs the npc's text" % [q.id, t])
+				if str(o.get("text", "")) == "" and not o.has("topic"): errs.append("quest %s: %s objective needs the npc's text" % [q.id, t])     # a topic answers by itself
 			if t == "deliver" and not items.has(str(o.get("item", ""))): errs.append("quest %s: unknown deliver item" % q.id)
 			if not (t in ["kill", "collect", "reach", "talk", "deliver"]): errs.append("quest %s: unknown objective type %s" % [q.id, t])
 		for it in q.rewards.get("items", []) + q.start_items:
@@ -196,7 +196,7 @@ func validate() -> Array[String]:
 		if q.turn_in != "" and not npcs.has(q.turn_in): errs.append("quest %s: unknown turn-in npc %s" % [q.id, q.turn_in])
 		for r in q.requires:
 			if not quests.has(str(r)) or str(r) == q.id: errs.append("quest %s: bad requirement %s" % [q.id, r])
-		if not (q.kind in ["main", "side", "daily"]): errs.append("quest %s: unknown kind %s" % [q.id, q.kind])
+		if not (q.kind in ["main", "side", "daily", "story"]): errs.append("quest %s: unknown kind %s" % [q.id, q.kind])
 		if q.repeat_hours > 0.0 and not q.repeatable: errs.append("quest %s: repeat_hours needs repeatable" % q.id)
 		# outfit rewards (docs/OUTFITS.md): the outfit, or one of its two addons
 		var oids := {}

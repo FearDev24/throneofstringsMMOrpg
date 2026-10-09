@@ -11,7 +11,7 @@
      "pc": "Walk with WASD or the arrow keys (Q, E, Z, C walk diagonally). Clicking the map walks there too.",
      "anchors_mobile": ["joystick"], "anchors_pc": ["self"]},
     {"id": "talk", "title": "Meet Guide Wren",
-     "mobile": "Wren stands in the temple with you. Tap her, or press TALK when you are close.",
+     "mobile": "Wren stands by the Great Portal, next to you. Tap her, or press TALK when you are close.",
      "pc": "Click Wren on the map (or press R next to her) to talk.",
      "anchors_mobile": ["npc:guide", "btn:use"], "anchors_pc": ["npc:guide"]},
     {"id": "attack", "title": "Beat a straw dummy",

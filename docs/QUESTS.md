@@ -4,6 +4,10 @@
 (docs/lore/README.md): no NPC explains the world's origin. Invented connective details are listed for the
 owner in `docs/lore/QUEST_NOTES.md`. Data: `resources/data/quests.json` (format: docs/DATA_FORMATS.md).
 
+## Chapter I: The Awakening
+The story quests (kind `story`): The Awakening, A World Unknown, Echoes of Corruption, The First Threads.
+See docs/CHAPTER_1.md.
+
 ## Main chain: Loose Threads
 Warden Elsa's odd tracks lead to walking bushes nobody has heard of, then to chronicles that disagree about
 Hollowmere's own founding, then to the same carved stone (the *Woven Stone*) in a cave, a desert and a frozen
@@ -51,7 +55,7 @@ Repeatable, 20 hours after each turn-in (wall clock, survives server restarts).
 ## New NPCs
 | NPC | Where | Role | Keywords |
 |---|---|---|---|
-| Chronicler Maelis | Hollowmere, the temple (17, 11) | main chain steps 2-4, side quest | chronicles, hollowmere, stones |
+| Chronicler Maelis | Hollowmere, the temple, now the sanctuary (14, 13) | main chain steps 2-4, side quest | chronicles, hollowmere, stones |
 | Captain Brannoc | Hollowmere, east side of the south gate (36, 34) | side quests, daily Rat Patrol; stands at his post (wander 0) | watch, goblins, sewers |
 | Pell the Peddler | Hollowmere, west side of the south gate (26, 34), mirrored with the Captain | traveling merchant: potions, arrows, blank runes; buys rare creature products; side quests, daily | roads, curios |
 | Ranger Tamsin | Greenwood, by the road from town (6, 32) | side quests; talk/deliver target | forest, thornlings, wolves |

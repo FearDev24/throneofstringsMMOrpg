@@ -621,7 +621,7 @@ class CharacterWindow extends GameWindow:
 
 # ------------------------------------------------------------------------------ quests
 class QuestWindow extends GameWindow:
-	const KIND_PREFIX := {"main": "Main: ", "daily": "Daily: "}
+	const KIND_PREFIX := {"main": "Main: ", "daily": "Daily: ", "story": "Story: "}
 	func _init(p_gc: Node) -> void:
 		super(p_gc, "Quests", Vector2(250, 200), "quests")
 		send({"t": Proto.C_QUEST_LOG})
@@ -636,7 +636,9 @@ class QuestWindow extends GameWindow:
 			var st := str(q.get("state", ""))
 			var col := UiKit.C_GOOD if st == "done" else (UiKit.C_ACCENT if q.get("complete", false) else UiKit.C_TEXT)
 			var tag := "DONE" if st == "done" else ("COMPLETE — return to %s" % q.get("giver", "") if q.get("complete", false) else "active")
-			text("%s%s  [%s]" % [KIND_PREFIX.get(str(q.get("kind", "")), ""), q.get("name", ""), tag], 8, col)
+			# each piece translated on its own (the glued line would not match the catalog)
+			var head := text("%s%s  [%s]" % [Lang.t(str(KIND_PREFIX.get(str(q.get("kind", "")), ""))), Lang.t(str(q.get("name", ""))), Lang.t(tag)], 8, col)
+			head.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			if st != "done":
 				text(str(q.get("description", "")), 7, UiKit.C_MUTED)
 				for o in q.get("objectives", []):
@@ -894,6 +896,14 @@ class AnalyzerWindow extends GameWindow:
 # ------------------------------------------------------------------------------ NPC / shop / quests
 class NpcWindow extends GameWindow:
 	var tab := "talk"
+	## A topic key as the player says it: "where am i?" -> "Where am I?".
+	static func spoken(key: String) -> String:
+		var words := key.split(" ")
+		for i in words.size():
+			if words[i] == "i" or words[i].begins_with("i?") or words[i] == "i'm":
+				words[i] = "I" + words[i].substr(1)
+		var out := " ".join(words)
+		return out.substr(0, 1).to_upper() + out.substr(1)
 	func _init(p_gc: Node) -> void:
 		super(p_gc, "NPC", Vector2(300, 280) if UiKit.text_boost == 0 else Vector2(400, 400), "npc")
 		refresh()
@@ -916,7 +926,18 @@ class NpcWindow extends GameWindow:
 		text(str(n.get("text", "")), 8)
 		var topics: Array = []
 		for t in n.get("topics", []):
+			if str(t).ends_with("?"):
+				continue                     # a question the player can ask: listed below as a reply
 			topics.append(UiKit.button(str(t).capitalize(), func(): tab = "talk"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": str(t)}), 0, 15))
+		# the player's own lines (topics written as questions), one per row, like a dialogue
+		for t in n.get("topics", []):
+			if not str(t).ends_with("?"):
+				continue
+			var q := UiKit.button("›  " + Lang.t(NpcWindow.spoken(str(t))), func(): tab = "talk"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": str(t)}), custom_minimum_size.x - 24, 17)
+			q.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			q.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			q.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
+			body.add_child(q)
 		if n.get("has_shop", false):
 			topics.append(UiKit.button("Trade", func(): tab = "trade"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "trade"}), 0, 15))
 		if not n.get("quests", []).is_empty():

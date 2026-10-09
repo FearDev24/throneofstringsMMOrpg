@@ -823,6 +823,9 @@ func _on_died(m: Dictionary) -> void:
 	add_child(d)
 	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+func _tutorial_running() -> bool:
+	return not state.tutorial.is_empty() and not bool(state.tutorial.get("done", true)) and not bool(state.tutorial.get("skipped", false))
+
 func _show_message(title: String, lines: Array) -> void:
 	var w := Windows.MessageWindow.new(gc, title, lines, "msg_%d" % Time.get_ticks_msec())
 	windows[w.window_id] = w
@@ -930,7 +933,8 @@ func _on_state_changed(what: String) -> void:
 				open_window("ad_break")
 		"daily":
 			# today's chest waits (sent at login): show it once
-			if bool(state.daily.get("can_claim", false)) and not windows.has("daily"):
+			# (not over a newcomer's first steps: the tutorial and Chapter I come first)
+			if bool(state.daily.get("can_claim", false)) and not windows.has("daily") and not _tutorial_running():
 				open_window("daily")
 		"map":
 			if windows.has("npc"): close_window(windows["npc"])

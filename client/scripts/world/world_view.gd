@@ -540,10 +540,19 @@ func load_map(map_id: String) -> void:
 			var flow := FountainFlow.new()
 			flow.setup(sp, tex)
 			sp.add_child(flow)
+		elif str(d.get("sprite", "")) == "great_portal":
+			sp.add_child(GreatPortalFlow.new(sp.offset))     # Chapter I: the living void in the arch
+		elif str(d.get("sprite", "")) == "thread_tear":
+			sp.add_child(TearFlow.new(sp.offset))
 		# standing on the row under/behind the art hides you: that zone makes it see-through
 		_occluders.append([sp, Rect2i(int(d.get("x", 0)), int(d.get("y", 0)) - 1, w, 2)])
 	_build_borders()
 	_build_boss_plates()
+	for fm in map_def.floor_marks:
+		if str(fm.get("kind", "")) == "sanctuary_circle":
+			var sc := SanctuaryCircle.new()
+			sc.position = Vector2(int(fm.get("x", 0)) * TS + TS / 2, int(fm.get("y", 0)) * TS + TS - 3)
+			floor_fx.add_child(sc)
 	for r in map_def.roofs:
 		# Houses have depth: the roof rises `lift` tiles above the back wall and is y-sorted
 		# with creatures by the facade's base, so whoever walks behind a house is hidden.
@@ -1779,3 +1788,154 @@ class Roof extends Node2D:
 		draw_rect(Rect2(full.end - Vector2(3, full.size.y), Vector2(3, full.size.y)), Color(0, 0, 0, 0.3))
 		draw_rect(Rect2(Vector2(0, full.end.y), Vector2(full.size.x, 3)), Color(0, 0, 0, 0.28))
 		draw_rect(full, Color(0.08, 0.06, 0.08, 0.9), false, 1.0)
+
+
+## Chapter I (docs/CHAPTER_1.md): the void inside the Great Portal's arch, drawn over the
+## stone art in its local space. A swirl of indigo and violet turning around a bright core
+## (frames made once and shared), the pillars' glyphs breathing, motes rising from the dais,
+## and every few seconds an arrival flare: something comes through.
+class GreatPortalFlow extends Node2D:
+	const CX := 55.5                    # the void's centre in art pixels
+	const CY := 58.0
+	const RX := 27.0
+	const RY := 36.0
+	const FRAMES := 16
+	const GLYPHS := [Vector2(19, 52), Vector2(19, 64), Vector2(19, 76), Vector2(91, 52), Vector2(91, 64), Vector2(91, 76)]
+	static var _frames: Array = []
+	var o := Vector2.ZERO               # the sprite's offset: art pixel -> local
+	var t := 0.0
+	var _motes: Array = []
+	var _flare := -1.0
+	var _next_flare := 3.0
+	func _init(offset: Vector2) -> void:
+		o = offset
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if _frames.is_empty():
+			for f in FRAMES:
+				_frames.append(_make_frame(f))
+	static func _make_frame(f: int) -> Texture2D:
+		var w := int(RX * 2) + 2
+		var h := int(RY * 2) + 2
+		var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		var ph := f * TAU / FRAMES
+		var deep := Color("1b1530")
+		var indigo := Color("3f3f74")
+		var violet := Color("76428a")
+		var cyan := Color("5fcde4")
+		for y in h:
+			for x in w:
+				var dx := (x - RX) / RX
+				var dy := (y - RY) / RY
+				var r := sqrt(dx * dx + dy * dy)
+				if r > 1.0:
+					continue
+				var a := atan2(dy, dx)
+				var s := sin(3.0 * a + r * 9.0 - ph)
+				var c := deep
+				if s > 0.55:
+					c = violet
+				elif s > 0.1:
+					c = indigo
+				if r > 0.9:
+					c = cyan if sin(a * 8.0 + ph * 2.0) > 0.0 else violet       # the glowing rim
+				elif r < 0.16:
+					c = Color(1, 0.96, 0.85)                                   # the core
+				elif r < 0.28:
+					c = cyan.lerp(Color.WHITE, 0.4)
+				img.set_pixel(x, y, Color(c, 0.96))
+		return ImageTexture.create_from_image(img)
+	func _process(delta: float) -> void:
+		t += delta
+		_next_flare -= delta
+		if _next_flare <= 0.0:
+			_next_flare = randf_range(7.0, 11.0)
+			_flare = 0.0
+		if _flare >= 0.0:
+			_flare += delta
+			if _flare > 1.4:
+				_flare = -1.0
+		if _motes.size() < 14 and randf() < delta * 6.0:
+			_motes.append([Vector2(randf_range(30, 82), randf_range(80, 86)), randf_range(8, 18), 0.0])
+		var keep: Array = []
+		for m in _motes:
+			m[0].y -= m[1] * delta
+			m[2] += delta
+			if m[2] < 2.2:
+				keep.append(m)
+		_motes = keep
+		queue_redraw()
+	func _draw() -> void:
+		var fi := int(t * 8.0) % FRAMES
+		var tex: Texture2D = _frames[fi]
+		draw_texture(tex, o + Vector2(CX - RX, CY - RY).round())
+		# the glyphs on the pillars breathe
+		var g := 0.45 + 0.35 * sin(t * 2.2)
+		for p in GLYPHS:
+			draw_rect(Rect2(o + p - Vector2(1, 1), Vector2(3, 3)), Color(0.37, 0.8, 0.9, 0.25 * g))
+			draw_rect(Rect2(o + p, Vector2(1, 1)), Color(0.8, 1.0, 1.0, g))
+		# motes drifting up from the dais
+		for m in _motes:
+			var a: float = sin(PI * clampf(m[2] / 2.2, 0.0, 1.0))
+			draw_rect(Rect2((o + m[0]).round(), Vector2(1, 1)), Color(0.85, 0.95, 1.0, 0.8 * a))
+		# an arrival: a white bloom from the core and a ring rolling out to the rim
+		if _flare >= 0.0:
+			var k := _flare / 1.4
+			var c := o + Vector2(CX, CY)
+			draw_circle(c, 3.0 + 22.0 * k, Color(1, 1, 0.92, 0.55 * (1.0 - k)))
+			draw_arc(c, 6.0 + 26.0 * k, 0, TAU, 40, Color(0.75, 0.95, 1.0, 0.9 * (1.0 - k)), 1.0)
+
+## The seam of light in the Greenwood (quest The First Threads): it flickers, breathes a pale
+## glow and now and then sheds a spark.
+class TearFlow extends Node2D:
+	var o := Vector2.ZERO
+	var t := 0.0
+	var _sparks: Array = []
+	func _init(offset: Vector2) -> void:
+		o = offset
+	func _process(delta: float) -> void:
+		t += delta
+		if randf() < delta * 2.5:
+			_sparks.append([Vector2(randf_range(5, 11), randf_range(6, 26)), Vector2(randf_range(-8, 8), randf_range(-14, -4)), 0.0])
+		var keep: Array = []
+		for s in _sparks:
+			s[0] += s[1] * delta
+			s[2] += delta
+			if s[2] < 0.9:
+				keep.append(s)
+		_sparks = keep
+		queue_redraw()
+	func _draw() -> void:
+		var g := 0.5 + 0.5 * sin(t * 3.1) * sin(t * 1.7)
+		for k in 3:
+			draw_rect(Rect2(o + Vector2(5 - k, 4 + k * 2), Vector2(6 + k * 2, 24 - k * 4)), Color(1, 0.92, 0.6, 0.05 * g))
+		if fmod(t, 0.45) < 0.08:
+			draw_rect(Rect2(o + Vector2(7, 3), Vector2(2, 26)), Color(1, 1, 0.9, 0.35))     # a flicker along the seam
+		for s in _sparks:
+			draw_rect(Rect2((o + s[0]).round(), Vector2(1, 1)), Color(1, 0.9, 0.5, 1.0 - s[2] / 0.9))
+
+## The sanctuary's floor (Chapter I): a rune circle round the Herald, a gold dotted ring with
+## eight glyphs turning slowly and a pale inner ring that breathes. Under every creature.
+class SanctuaryCircle extends Node2D:
+	var t := 0.0
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+	func _draw() -> void:
+		var rx := 26.0
+		var ry := 12.0
+		var b := 0.6 + 0.4 * sin(t * 1.5)
+		for i in 72:
+			var a := i * TAU / 72.0
+			if i % 3 == 2:
+				continue
+			draw_rect(Rect2(Vector2(cos(a) * rx, sin(a) * ry).round(), Vector2(1, 1)), Color(0.98, 0.82, 0.38, 0.75))
+		for i in 48:
+			var a2 := i * TAU / 48.0
+			draw_rect(Rect2(Vector2(cos(a2) * rx * 0.62, sin(a2) * ry * 0.62).round(), Vector2(1, 1)), Color(0.6, 0.9, 1.0, 0.35 * b))
+		for k in 8:
+			var a3 := k * TAU / 8.0 + t * 0.15
+			var p := Vector2(cos(a3) * rx * 0.82, sin(a3) * ry * 0.82).round()
+			draw_rect(Rect2(p - Vector2(1, 0), Vector2(3, 1)), Color(1, 0.9, 0.55, 0.8))
+			draw_rect(Rect2(p - Vector2(0, 1), Vector2(1, 3)), Color(1, 0.9, 0.55, 0.8))
+

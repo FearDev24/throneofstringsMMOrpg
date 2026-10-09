@@ -182,7 +182,7 @@ func run() -> void:
 	await tp(A, "town", 31, 21)
 	var elsa := A.find_entity("n", "Elsa")
 	A.send({"t": Proto.C_QUEST_ACCEPT, "npc": int(elsa.get("id", 0)), "quest": "rat_problem"})
-	check("27a quest accepted", await wait_until(func(): return A.state.quests.size() > 0 and str(A.state.quests[0]["state"]) == "active", 5.0))
+	check("27a quest accepted", await wait_until(func(): return _quest_state(A, "rat_problem") == "active", 5.0))
 
 	# 11-26: hunt
 	await admin(A, "/level 16")
@@ -301,7 +301,7 @@ func run() -> void:
 	await wait_s(0.3)
 	elsa = A.find_entity("n", "Elsa")
 	A.send({"t": Proto.C_QUEST_TURN_IN, "npc": int(elsa.get("id", 0)), "quest": "rat_problem"})
-	check("27 quest completed", await wait_until(func(): return A.state.quests.size() > 0 and str(A.state.quests[0]["state"]) == "done", 5.0))
+	check("27 quest completed", await wait_until(func(): return _quest_state(A, "rat_problem") == "done", 5.0))
 
 	# 28-30: back in city, sell loot, store items
 	await tp(A, "town", 30, 13)
@@ -525,3 +525,11 @@ func run() -> void:
 		if not r[1]: failed += 1
 	print("\n== %d checks, %d failed, %.0f s ==" % [results.size(), failed, (Time.get_ticks_msec() - t_start) / 1000.0])
 	quit(1 if failed > 0 else 0)
+
+## The state of one quest in the client's log ("" when it is not there). New characters
+## already carry Chapter I's first quest, so the log is not just the quest the test took.
+func _quest_state(c, qid: String) -> String:
+	for q in c.state.quests:
+		if str(q.get("id", "")) == qid:
+			return str(q.get("state", ""))
+	return ""

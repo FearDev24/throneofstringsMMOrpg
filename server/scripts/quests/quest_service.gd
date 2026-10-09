@@ -290,7 +290,7 @@ func send_log(p: ServerPlayer) -> void:
 				"kill": label = "Kill %s" % gs.data.monsters[str(o["monster"])].name
 				"collect": label = "Collect %s" % gs.data.item(str(o["item"])).name
 				"reach": label = "Reach %s" % (str(o["label"]) if o.has("label") else gs.data.maps[str(o["map"])].name)
-				"talk": label = "Talk to %s" % npc_name
+				"talk": label = str(o["label"]) if o.has("label") else "Talk to %s" % npc_name
 				"deliver": label = "Bring %s to %s" % [gs.data.item(str(o["item"])).name, npc_name]
 			var e := {"text": label, "cur": progress(p, q, i), "need": needed(o)}
 			if o.has("npc"):
