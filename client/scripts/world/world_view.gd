@@ -1212,6 +1212,8 @@ func show_fx(msg: Dictionary) -> void:
 		return
 	var el := str(msg.get("el", "physical"))
 	var ecol: Color = ELEMENT_COLORS.get(el, Color.WHITE)
+	if t in ["hit", "miss", "block", "shot"] and src and dst and src != dst and src.kind in ["p", "m"]:
+		src.face_toward(dst.position)        # the attacker turns to its target and stays so
 	if t in ["hit", "miss", "block"] and src and dst and src != dst and src.kind in ["p", "m"]:
 		if GridUtil.dist(src.tile, dst.tile) <= 1:
 			src.lunge(dst.position - src.position)
@@ -1273,6 +1275,10 @@ func show_fx(msg: Dictionary) -> void:
 			if sd and (sd.type.contains("heal") or sd.type.contains("buff") or sd.type == "conjure"):
 				ecol = SpellFx.tint_color(sd)      # holy heals gold, a fire rune's conjure orange...
 			if src:
+				if dst and dst != src:
+					src.face_toward(dst.position)     # a spell at someone: turn to them
+				elif center.distance_to(src.position) > 8.0:
+					src.face_toward(center + Vector2(0, 8))      # a rune or an area thrown at a spot
 				# melee strikes swing the weapon; everything else raises it to cast
 				src.play_pose("attack" if SpellFx.is_strike(sd) else "cast")
 			if src and rune:

@@ -64,13 +64,16 @@ const LIFT := 3
 var _lift := 0
 var marker := ""                    # NPCs: "!" quest available, "?" quest ready to turn in, "shop"
 ## Four directions (docs/ANIMATION.md): "e" = the side sheet (flipped for west), "s" / "n" =
-## the front / back sheets [IDLE][WALK_A][WALK_B][BLINK] when they exist. Poses always use
-## the side sheet.
+## the front / back sheets, laid out like the side sheet (poses included), when they exist.
+## The facing follows the last step (a diagonal step faces its side) and turns toward whoever
+## is attacked, and stays until the next step.
 var _dir := "e"
+var _face_left := false
 var _side_tex: Texture2D
 var _dir_tex := {}
 var _side_lists := {}
 var _seen_look := Vector2i.ZERO
+var _turned_ms := -100000
 ## How far up the name is moved so it does not touch a neighbour's (WorldView lays them out).
 var name_lift := 0.0
 
@@ -141,7 +144,8 @@ func setup(e: Dictionary) -> void:
 	position = tile_to_px(tile)
 	_from = position
 	_to = position
-	sprite.flip_h = bool(e.get("fl", false))
+	_face_left = bool(e.get("fl", false))
+	sprite.flip_h = _face_left
 	if kind == "c":
 		# a fresh body fades in while the creature's death effect fades out
 		modulate.a = 0.0
@@ -192,7 +196,7 @@ func _load_sheet(sid: String) -> void:
 ## sheet. The side sheet also comes back for a pose (attack / cast).
 func _set_dir(d: String) -> void:
 	_dir = d
-	var use_dir := _dir != "e" and _dir_tex.has(_dir) and _pose.is_empty()
+	var use_dir := _dir != "e" and _dir_tex.has(_dir)
 	var tex: Texture2D = _dir_tex[_dir] if use_dir else _side_tex
 	if tex == null or sprite.texture == tex:
 		return
@@ -202,6 +206,8 @@ func _set_dir(d: String) -> void:
 		idle_frames = [0]
 		walk_frames = [1, 0, 2, 0] if frames >= 3 else [0]
 		blink_frame = 3 if frames >= 4 and _dir == "s" else -1
+		if frames < 8:
+			_pose = []                    # an older 4-frame sheet has no poses
 	else:
 		frames = int(_side_lists.get("frames", frame_count(tex)))
 		idle_frames = _side_lists.get("idle", [0])
@@ -209,7 +215,21 @@ func _set_dir(d: String) -> void:
 		blink_frame = int(_side_lists.get("blink", -1))
 	sprite.hframes = frames
 	sprite.frame = 0
-	sprite.flip_h = bool(data.get("fl", false)) and not use_dir
+	sprite.flip_h = _face_left and not use_dir
+
+## Turns toward a spot (the one being attacked): mostly sideways = the side view facing it,
+## mostly up or down = the back or front view. Kept until the next step.
+func face_toward(p: Vector2) -> void:
+	var d := p - position
+	if d.length() < 1.0:
+		return
+	if absf(d.x) >= absf(d.y):
+		_face_left = d.x < 0
+		_set_dir("e")
+		sprite.flip_h = _face_left
+	else:
+		_set_dir("s" if d.y > 0 else "n")
+	_turned_ms = Time.get_ticks_msec()
 
 ## Players: the outfit's colours (OutfitLook, a shader that swaps the dye colours).
 func _apply_dye(e: Dictionary) -> void:
@@ -238,7 +258,6 @@ func play_pose(which: String) -> bool:
 	_pose = list
 	_pose_t = 0.0
 	_pose_len = (list.size() * pose_ms + (120 if which == "attack" else 180)) / 1000.0
-	_set_dir(_dir)                     # poses are drawn on the side sheet
 	return true
 
 func update_state(e: Dictionary) -> void:
@@ -261,6 +280,7 @@ func update_state(e: Dictionary) -> void:
 			_t = 0.0
 			var step := nt - tile
 			if step.x != 0:
+				_face_left = step.x < 0           # a diagonal step faces its side too
 				_set_dir("e")
 			elif step.y != 0:
 				_set_dir("s" if step.y > 0 else "n")
@@ -272,8 +292,13 @@ func update_state(e: Dictionary) -> void:
 			_load_sheet(str(e.get("s", "")))
 		if str(e.get("of", "")) != str(data.get("of", "")) or str(e.get("oc", [])) != str(data.get("oc", [])):
 			_apply_dye(e)
+	# the server's facing counts when it changes and we did not just turn on our own (a step
+	# or an attack seen here comes first)
+	var fl := bool(e.get("fl", false))
+	if fl != bool(data.get("fl", fl)) and Time.get_ticks_msec() - _turned_ms > 400:
+		_face_left = fl
 	data = e
-	sprite.flip_h = bool(e.get("fl", false)) and (_dir == "e" or not _dir_tex.has(_dir))
+	sprite.flip_h = _face_left and (_dir == "e" or not _dir_tex.has(_dir))
 	queue_redraw()
 
 func set_offscreen(off: bool) -> void:
@@ -301,14 +326,15 @@ func _process(delta: float) -> void:
 		_pose_t += delta
 		if _pose_t >= _pose_len:
 			_pose = []
-			_set_dir(_dir)             # back to the front / back sheet after the pose
 	if is_self and look != _seen_look:
 		# your own character turning in place (VIRAR, or a step blocked by a wall)
 		_seen_look = look
 		if look.y != 0 and look.x == 0:
 			_set_dir("s" if look.y > 0 else "n")
 		elif look.x != 0:
+			_face_left = look.x < 0
 			_set_dir("e")
+			sprite.flip_h = _face_left
 	if frames >= 3:
 		var list: Array = walk_frames if walking else idle_frames
 		if Time.get_ticks_msec() < _attack_until_ms:

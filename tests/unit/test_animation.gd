@@ -73,7 +73,7 @@ func test_vocation_sheets_have_every_pose_frame() -> void:
 	assert_eq(EntityView.frame_count(AssetRegistry.texture("objects", "fountain")), 1, "big decor is one frame")
 
 ## Four directions (docs/ANIMATION.md): the Mage (redrawn in the standard style, 2026-10-09)
-## and the Warrior have front ("_s") and back ("_n") sheets [IDLE][WALK_A][WALK_B][BLINK] of
+## and the Warrior have front ("_s") and back ("_n") sheets laid out like the side sheet, of
 ## 16 px frames; the Mage's side sheet has a grid source now.
 func test_front_and_back_sheets() -> void:
 	assert_true(FileAccess.file_exists("res://art_src/characters/mage.sprite.json"), "the Mage has a grid source")
@@ -83,6 +83,6 @@ func test_front_and_back_sheets() -> void:
 			assert_true(AssetRegistry.has_final("characters", sid), sid + " exists")
 			var tex := AssetRegistry.texture("characters", sid)
 			assert_eq(tex.get_height(), 16, sid + ": 16 px frames")
-			assert_eq(EntityView.frame_count(tex), 4, sid + ": idle, walk a, walk b, blink")
+			assert_eq(EntityView.frame_count(tex), 8, sid + ": the side sheet's 8 frames (poses face the target too)")
 	for voc in ["archer", "cleric"]:
 		assert_false(AssetRegistry.has_final("characters", voc + "_s"), voc + " still walks with its side sheet")

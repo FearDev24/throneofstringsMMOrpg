@@ -3,8 +3,8 @@
   art_src/characters/mage.sprite.json        the Mage redrawn in the standard style (the owner
                                              asked, 2026-10-09): side view, 8 frames
                                              [IDLE][WALK_A][WALK_B][BLINK][ATTACK_A][ATTACK_B][CAST_A][CAST_B]
-  art_src/characters/<voc>_s.sprite.json     facing the viewer (south), 4 frames [IDLE][WALK_A][WALK_B][BLINK]
-  art_src/characters/<voc>_n.sprite.json     seen from behind (north), 4 frames (BLINK = IDLE)
+  art_src/characters/<voc>_s.sprite.json     facing the viewer (south), the same 8 frames as the side sheet
+  art_src/characters/<voc>_n.sprite.json     seen from behind (north), 8 frames (BLINK = IDLE)
 
 for the Mage and the Warrior. West is the side view flipped, as before. On the walk frames one
 foot lifts and the body rises a pixel. The Warrior keeps his own 17 colours; the Mage uses a
@@ -135,10 +135,34 @@ def swap(rows, edits):
     return ["".join(r) for r in g]
 
 
-def walk(top, legs, blink=None):
+def shift(rows, x0, x1, chars, dy, extra=()):
+    """Moves the weapon's pixels (colours in `chars`, columns x0..x1) up (dy < 0) or down,
+    then applies `extra` edits (a glint)."""
+    g = [list(r) for r in rows]
+    picked = [(x, y, g[y][x]) for y in range(16) for x in range(x0, x1 + 1) if g[y][x] in chars]
+    for x, y, _ in picked:
+        g[y][x] = "."
+    for x, y, ch in picked:
+        if 0 <= y + dy < 16:
+            g[y + dy][x] = ch
+    for x, y, ch in extra:
+        g[y][x] = ch
+    return ["".join(r) for r in g]
+
+
+def walk(top, legs, blink=None, weapon=None):
+    """[IDLE][WALK_A][WALK_B][BLINK][ATTACK_A][ATTACK_B][CAST_A][CAST_B], like the side sheet,
+    so a pose plays in the direction the character faces. weapon = (x0, x1, colours,
+    attack glint, cast glint)."""
     idle = pose(top, legs, "idle")
     out = [idle, pose(top, legs, "a"), pose(top, legs, "b")]
     out.append(swap(idle, blink) if blink else idle)
+    if weapon:
+        x0, x1, chars, glint, sparks = weapon
+        out.append(shift(idle, x0, x1, chars, -2))                 # ATTACK_A: the weapon rises
+        out.append(shift(idle, x0, x1, chars, 1, glint))           # ATTACK_B: it comes down, a glint
+        out.append(shift(idle, x0, x1, chars, -1, sparks[0]))      # CAST: raised, sparks around it
+        out.append(shift(idle, x0, x1, chars, -1, sparks[1]))
     return out
 
 
@@ -165,7 +189,15 @@ def write(sid, frames, pal, note):
 
 if __name__ == "__main__":
     write("mage", mage_side(), MAGE, "The Mage, side view, redrawn in the standard style (tools/art/char_dirs_art.py).")
-    write("mage_s", walk(MAGE_S, MAGE_S_LEGS, [(5, 6, "t"), (9, 6, "t")]), MAGE, "The Mage facing the viewer (south).")
-    write("mage_n", walk(MAGE_N, MAGE_N_LEGS), MAGE, "The Mage seen from behind (north).")
-    write("warrior_s", walk(WAR_S, WAR_S_LEGS, [(7, 8, "h"), (10, 8, "h")]), WAR, "The Warrior facing the viewer (south).")
-    write("warrior_n", walk(WAR_N, WAR_N_LEGS), WAR, "The Warrior seen from behind (north).")
+    write("mage_s", walk(MAGE_S, MAGE_S_LEGS, [(5, 6, "t"), (9, 6, "t")],
+                         (13, 14, "YbBm", [(13, 2, "W"), (14, 2, "W")], [[(12, 0, "Y"), (15, 2, "Y")], [(15, 0, "Y"), (12, 2, "Y")]])),
+          MAGE, "The Mage facing the viewer (south).")
+    write("mage_n", walk(MAGE_N, MAGE_N_LEGS, None,
+                         (1, 2, "YbBm", [(1, 2, "W"), (2, 2, "W")], [[(0, 0, "Y"), (3, 2, "Y")], [(3, 0, "Y"), (0, 2, "Y")]])),
+          MAGE, "The Mage seen from behind (north).")
+    write("warrior_s", walk(WAR_S, WAR_S_LEGS, [(7, 8, "h"), (10, 8, "h")],
+                            (0, 3, "ceno", [(1, 3, "n")], [[(0, 1, "n"), (3, 3, "n")], [(3, 1, "n"), (0, 3, "n")]])),
+          WAR, "The Warrior facing the viewer (south).")
+    write("warrior_n", walk(WAR_N, WAR_N_LEGS, None,
+                            (13, 15, "ceno", [(14, 3, "n")], [[(12, 1, "n"), (15, 3, "n")], [(15, 1, "n"), (12, 3, "n")]])),
+          WAR, "The Warrior seen from behind (north).")

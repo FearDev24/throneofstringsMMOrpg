@@ -208,12 +208,13 @@ python3 tools/anim_strip.py --frames "/tmp/x/f_*.png" --box 640,344,288,160 --sc
 
 ## Directions
 - **Side** (east; west is the same sheet flipped) is the main sheet `<id>.png`, with every pose.
-- **Front** (south) and **back** (north) are `<id>_s.png` and `<id>_n.png`: 4 frames
-  [IDLE][WALK_A][WALK_B][BLINK] (the back's BLINK is its IDLE). On the walk frames one foot lifts
+- **Front** (south) and **back** (north) are `<id>_s.png` and `<id>_n.png`, with the side sheet's 8 frames
+  (the back's BLINK is its IDLE), so attacks and casts face the target too. On the walk frames one foot lifts
   and the body rises a pixel.
 - `EntityView` picks the sheet from the last step: down = front, up = back, sideways = side. Your
-  own character also turns with its facing (the turn button, a blocked step). Attack and cast
-  poses always play on the side sheet, then the front / back sheet comes back.
+  own character also turns with its facing (the turn button, a blocked step). A diagonal
+  step faces its side. Whoever attacks or casts at someone turns toward them (mostly sideways =
+  the side view facing them, mostly up / down = back / front) and stays so until the next step.
 - A sheet without `_s` / `_n` art keeps the old behaviour (up and down keep the side view).
 - So far: the Mage and the Warrior (`tools/art/char_dirs_art.py`). The Archer, the Cleric and the
   outfits still walk with their side sheets.
