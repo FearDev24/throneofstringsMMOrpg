@@ -59,7 +59,7 @@ class InterfaceWindow extends GameWindow:
 	var pct: Label
 	var _dragging := false
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Interface", Vector2(250, 210), "interface")
+		super(p_gc, "Interface", Vector2(250, 236), "interface")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -94,7 +94,16 @@ class InterfaceWindow extends GameWindow:
 		row.add_child(slider)
 		row.add_child(UiKit.button("+", func(): _apply(slider.value + 5), 22, 22))
 		body.add_child(row)
-		body.add_child(UiKit.button("Default size", func(): _apply(100), 110, 18))
+		body.add_child(UiKit.button("Largest size", func(): _apply(slider.max_value), 110, 18))
+		# the map's closeness, on its own (whole steps keep the pixel art sharp)
+		var cam := HBoxContainer.new()
+		cam.add_theme_constant_override("separation", 4)
+		var ct := UiKit.label("Camera", 9, UiKit.C_ACCENT)
+		ct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cam.add_child(ct)
+		cam.add_child(UiKit.button("Farther", func(): gc.step_mobile_zoom(-1), 60, 22))
+		cam.add_child(UiKit.button("Closer", func(): gc.step_mobile_zoom(1), 60, 22))
+		body.add_child(cam)
 		_show(slider.value)
 		text("Show on screen", 9, UiKit.C_ACCENT)
 		for id in h.HIDEABLE:

@@ -143,7 +143,7 @@ static func tile_rect(hud: GameHud, wp: Vector2) -> Rect2:
 	var xf: Transform2D = hud.gc.world.get_viewport().get_canvas_transform()
 	var z: float = hud.gc.map_zoom if hud.pc else 1.0
 	var at: Vector2 = hud.world_rect().position + (xf * wp) * z if hud.pc else xf * wp
-	var hs = hud.gc.get("hud_scale")      # mobile: the camera zooms out by the interface size
-	var ks: float = float(hs) if (hs != null and not hud.pc) else 1.0
-	var sz := Vector2(16, 16) * z / ks
+	# mobile: a tile is 16 world pixels times the camera zoom in HUD units
+	var ks: float = 1.0 if hud.pc else hud.gc.world.camera.zoom.x
+	var sz := Vector2(16, 16) * z * ks
 	return Rect2(at - sz / 2, sz)

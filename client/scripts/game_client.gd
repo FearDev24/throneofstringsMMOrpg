@@ -59,10 +59,15 @@ const WORLD_VIEW := Vector2i(640, 360)
 const PC_BOTTOM_MIN := 150          # virtual px kept under the map for the hotbar and the chat
 const PC_VIEW_MAX_H := 504          # at most ~31 rows (the server sends 56)
 var world_view_px := WORLD_VIEW
-## Mobile interface size (Menu > Interface slider, UI prefs [hud] scale): the root view is
-## scaled by f * hud_scale, so text is drawn sharp at that size, and the camera zooms out by
-## the same amount, so the map keeps its whole-number pixel scale f.
+## Mobile interface size (Menu > Interface slider, UI prefs [hud] size): the root view is
+## scaled by f * hud_scale, so text is drawn sharp at that size. Until the player picks a size
+## the interface opens at its largest (easier to read and to adjust on a phone).
 var hud_scale := 1.0
+var hud_scale_auto := true
+## Mobile map closeness (Menu > Interface "Camera"): real screen pixels per world pixel, a whole
+## number so the pixel art stays sharp. 0 = automatic (about MOBILE_ROWS rows of tiles on screen).
+var mobile_zoom_pref := 0
+const MOBILE_ROWS := 15
 var cinematic := false              # dev: --cinematic (promo videos): no HUD, closer camera
 
 func _ready() -> void:
@@ -100,7 +105,10 @@ func _ready() -> void:
 	if uc.load(UI_PREFS) == OK:
 		lang = str(uc.get_value("ui", Lang.PREFS_KEY, ""))
 		hud_pref = str(uc.get_value("ui", "hud", ""))
-		hud_scale = float(uc.get_value("hud", "scale", 1.0))
+		# "size" replaced "scale" (saved by older builds): those phones start at the largest size once
+		hud_scale_auto = not uc.has_section_key("hud", "size")
+		hud_scale = float(uc.get_value("hud", "size", 1.0))
+		mobile_zoom_pref = int(uc.get_value("hud", "map_zoom", 0))
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
 		predict_moves = bool(uc.get_value("net", "predict", false))
@@ -422,18 +430,48 @@ func _maybe_ask_hud() -> void:
 ##   PC:     f = biggest that keeps at least 900x480 (map + panels), so 2 on 1080p.
 const HUD_SCALE_MIN := 0.8
 
-## The largest interface size that still leaves a usable layout (480 x 230 virtual pixels).
+## The largest interface size that still leaves a usable layout (480 x 270 virtual pixels: the
+## battle list under the minimap stays clear of the action buttons).
 func hud_scale_max() -> float:
 	var ws := get_window().size
 	var f := maxi(1, mini(ws.x / WORLD_VIEW.x, ws.y / WORLD_VIEW.y))
-	return maxf(1.0, minf(ws.x / (f * 480.0), ws.y / (f * 230.0)))
+	return maxf(1.0, minf(ws.x / (f * 480.0), ws.y / (f * 270.0)))
+
+## Mobile: the whole-number map scales the player can pick (real px per world px): from the
+## classic 640x360 view up to about 9 rows of tiles.
+func mobile_zoom_range() -> Vector2i:
+	var ws := get_window().size
+	var f := maxi(1, mini(ws.x / WORLD_VIEW.x, ws.y / WORLD_VIEW.y))
+	return Vector2i(f, maxi(f, ws.y / (9 * Fe4rConst.TILE_SIZE)))
+
+func mobile_map_scale() -> int:
+	var r := mobile_zoom_range()
+	if mobile_zoom_pref <= 0:
+		return clampi(get_window().size.y / (MOBILE_ROWS * Fe4rConst.TILE_SIZE), r.x, r.y)
+	return clampi(mobile_zoom_pref, r.x, r.y)
+
+## Mobile camera zoom: the map's scale does not depend on the interface size.
+func mobile_camera_zoom() -> float:
+	return float(mobile_map_scale()) / float(get_tree().root.content_scale_factor)
+
+## Menu > Interface "Camera" (mobile): closer (+1) or farther (-1); saved in the UI prefs.
+func step_mobile_zoom(step: int) -> void:
+	var r := mobile_zoom_range()
+	mobile_zoom_pref = clampi(mobile_map_scale() + step, r.x, r.y)
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("hud", "map_zoom", mobile_zoom_pref)
+	uc.save(UI_PREFS)
+	if world and not pc_layout and not cinematic:
+		world.camera.zoom = Vector2.ONE * mobile_camera_zoom()
 
 ## Menu > Interface slider (mobile): saves and applies the interface size.
 func set_hud_scale(s: float) -> void:
 	hud_scale = clampf(snappedf(s, 0.05), HUD_SCALE_MIN, hud_scale_max())
+	hud_scale_auto = false
 	var uc := ConfigFile.new()
 	uc.load(UI_PREFS)
-	uc.set_value("hud", "scale", hud_scale)
+	uc.set_value("hud", "size", hud_scale)
 	uc.save(UI_PREFS)
 	_apply_scale()
 	if hud:
@@ -449,10 +487,10 @@ func _apply_scale() -> void:
 	var f := maxi(1, mini(ws.x / base.x, ws.y / base.y))
 	root.content_scale_size = ws
 	if not pc_layout and not cinematic:
-		hud_scale = clampf(hud_scale, HUD_SCALE_MIN, hud_scale_max())
+		hud_scale = hud_scale_max() if hud_scale_auto else clampf(hud_scale, HUD_SCALE_MIN, hud_scale_max())
 		root.content_scale_factor = f * hud_scale
 		if world:
-			world.camera.zoom = Vector2.ONE / hud_scale
+			world.camera.zoom = Vector2.ONE * mobile_camera_zoom()
 	else:
 		root.content_scale_factor = f
 		if world:
@@ -532,7 +570,7 @@ func _place_world() -> void:
 			world_box = null
 			world_vp = null
 	# mobile: the camera zooms out by the interface size, so the map keeps its pixel scale
-	world.camera.zoom = Vector2.ONE / hud_scale if (not pc_layout and not cinematic) else Vector2.ONE
+	world.camera.zoom = Vector2.ONE * mobile_camera_zoom() if (not pc_layout and not cinematic) else Vector2.ONE
 	world.camera.make_current()
 
 ## Resizing or maximizing never changes the HUD; the PC layout only re-computes its scale.
