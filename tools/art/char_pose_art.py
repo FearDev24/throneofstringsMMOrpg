@@ -12,7 +12,8 @@ never changes. Frames 0-2 are copied untouched.
 
 - warrior / archer / cleric: edits on the grids in art_src/characters/<id>.sprite.json
   (the forge adds the outline).
-- mage (the user's style anchor, no grid source): edits on assets/characters/mage.png
+- mage: since 2026-10-09 drawn by tools/art/char_dirs_art.py (all poses and directions).
+  The old path below edited the hand-painted assets/characters/mage.png
   pixels. Frames 0-2 stay byte-identical; the extra frames reuse only its own colours
   plus the DawnBringer yellow/white of its staff glint (already in its walk frame).
 
@@ -288,9 +289,5 @@ if __name__ == "__main__":
         p = "art_src/characters/%s.sprite.json" % voc
         dump(build_grid_sprite(p, fn), p)
         print("poses ->", p)
-    m = mage_frames()
-    if "--preview" in sys.argv:
-        preview([m], sys.argv[sys.argv.index("--preview") + 1])
-    else:
-        m.save(MAGE)
-        print("poses ->", MAGE)
+    # The Mage was redrawn in the standard style with all its poses and directions
+    # (tools/art/char_dirs_art.py, 2026-10-09): its old PNG path below is no longer run.

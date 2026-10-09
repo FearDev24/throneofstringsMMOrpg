@@ -25,7 +25,7 @@ All of it is client-side presentation only:
 
 **Art:** `tools/art/char_pose_art.py`.
 - The warrior, archer and cleric grids live in `art_src/characters/*.sprite.json`.
-- The **mage** is the user's style anchor and has no grid. Its frames 0-2 are byte-identical to the original. Frames 3-7 are edits of those frames that match them.
+- The **mage** was redrawn in the standard style on the owner's request (2026-10-09), with a grid source like the others (`tools/art/char_dirs_art.py`). The old hand-painted sheet is kept in `assets/source/mage_sheet_before_redo.png` (and the original GIF in `assets/source/mage_test.gif`).
 - `test_animation` checks the mage's frames 0-2 by hash.
 
 **Per-sprite timing** (`sprites.json`):
@@ -205,3 +205,15 @@ python3 tools/anim_strip.py --frames "/tmp/x/f_*.png" --box 640,344,288,160 --sc
   - **archer:** shots, holy bolt, holy nova, piercing spirit, fleet foot, walk, idle;
   - **runes:** ember, frost and storm bursts, shock burst (cross), cinder bomb, venom wall;
   - **scenery:** water and leaves, town chimney smoke, cave torches.
+
+## Directions
+- **Side** (east; west is the same sheet flipped) is the main sheet `<id>.png`, with every pose.
+- **Front** (south) and **back** (north) are `<id>_s.png` and `<id>_n.png`: 4 frames
+  [IDLE][WALK_A][WALK_B][BLINK] (the back's BLINK is its IDLE). On the walk frames one foot lifts
+  and the body rises a pixel.
+- `EntityView` picks the sheet from the last step: down = front, up = back, sideways = side. Your
+  own character also turns with its facing (the turn button, a blocked step). Attack and cast
+  poses always play on the side sheet, then the front / back sheet comes back.
+- A sheet without `_s` / `_n` art keeps the old behaviour (up and down keep the side view).
+- So far: the Mage and the Warrior (`tools/art/char_dirs_art.py`). The Archer, the Cleric and the
+  outfits still walk with their side sheets.
