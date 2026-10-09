@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 ## END-TO-END test over the real network.
 ## Starts the REAL headless server as a separate OS process (real ENet/UDP, real JSON
 ## persistence on disk), then drives two real clients (ClientNet + ClientState) through
@@ -64,7 +64,8 @@ func start_server() -> void:
 	if data_dir == "":
 		data_dir = OS.get_user_data_dir() + "/it_data_%d_%d" % [int(Time.get_unix_time_from_system()), randi() % 100000]   # unique: reruns never reuse old data
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--server",
-		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--iterations=2000", "--quiet", "--gm-insecure-test"]
+		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--iterations=2000", "--quiet", "--gm-insecure-test",
+		"--no-email-confirmation"]   # the test registers in game (public servers use the website)
 	server_pid = OS.create_process(OS.get_executable_path(), args, false)
 
 func stop_server() -> void:
@@ -223,7 +224,7 @@ func run() -> void:
 	await wait_s(0.3)
 	check("21 XP gained", int(A.me().get("xp", 0)) > xp0, "%d -> %d" % [xp0, int(A.me().get("xp", 0))])
 	check("23 corpse appeared", not A.find_entity("c").is_empty())
-	# kill the rest (quest needs 8) — quick loot every corpse
+	# kill the rest (quest needs 8) â€” quick loot every corpse
 	var gold_before_loot := int(A.state.inv.get("gold", 0))
 	var inv_before_loot := (A.state.inv.get("items", []) as Array).duplicate(true)
 	await admin(A, "/spawn rat 8")
