@@ -1,0 +1,34 @@
+{
+  "id": "menu_keys",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "s": "grey_lo",
+    "S": "grey",
+    "W": "grey_hi",
+    "k": "db_charcoal"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...ssssssssss...",
+      "..sWWWWWWWWWWs..",
+      "..sWSSSSSSSSWs..",
+      "..sWSSSkkSSSWs..",
+      "..sWSSkSSkSSWs..",
+      "..sWSSkkkkSSWs..",
+      "..sWSSkSSkSSWs..",
+      "..sWSSSSSSSSWs..",
+      "..sWWWWWWWWWWs..",
+      "..ssssssssssss..",
+      "...ssssssssss...",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

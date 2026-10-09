@@ -20,7 +20,7 @@ class Vitals extends Control:
 		state.changed.connect(func(w): if w == "self": queue_redraw())
 	func _process(delta: float) -> void:
 		_acc += delta
-		if trail.step(state.me, delta) or _acc > 0.5:
+		if trail.step(state.me, delta) or _acc > 0.5 or BarTrail.low_hp(state.me):
 			_acc = 0.0
 			queue_redraw()        # bar trails, buff timers and PZ state
 	func _in_pz() -> bool:
@@ -239,7 +239,7 @@ class TopBars extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		state.changed.connect(func(w): if w == "self": queue_redraw())
 	func _process(delta: float) -> void:
-		if trail.step(state.me, delta):
+		if trail.step(state.me, delta) or BarTrail.low_hp(state.me):
 			queue_redraw()
 	func _draw() -> void:
 		var m := state.me
@@ -273,6 +273,8 @@ class NameOverlay extends Control:
 		var z: float = gc.map_zoom
 		var f := ThemeDB.fallback_font
 		var fsz := UiKit.tsz(7)
+		# names that would touch are stacked upward (yours keeps its place, then the ones in front)
+		var shown: Array = []
 		for v in w.views.values():
 			# PC shows every creature's name (monsters too, like the classic desktop clients)
 			if not (v.show_name or v.kind == "m") or not v.visible or w.roof_covers(v.tile):
@@ -280,6 +282,18 @@ class NameOverlay extends Control:
 			var p: Vector2 = (xf * v.global_position + Vector2(0, v.label_top() - 3)) * z
 			if p.x < -80 or p.x > size.x + 80 or p.y < -10 or p.y > size.y + 20:
 				continue
+			shown.append([v, p])
+		shown.sort_custom(func(a, b): return a[0].is_self or (not b[0].is_self and a[1].y > b[1].y))
+		var rects: Array = []
+		for e in shown:
+			var n := str(e[0].data.get("n", ""))
+			var tw: float = f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + (float(fsz) if bool(e[0].data.get("prm", false)) else 0.0)
+			var th: float = fsz + 1.0 + (fsz - 1.0 if str(e[0].data.get("gld", "")) != "" else 0.0)
+			rects.append(Rect2(e[1].x - tw / 2.0, e[1].y - th, tw, th))
+		var lifts := EntityView.stack_labels(rects, fsz + 1.0)
+		for i in shown.size():
+			var v = shown[i][0]
+			var p: Vector2 = shown[i][1] - Vector2(0, lifts[i])
 			var t := str(v.data.get("n", ""))
 			var at := Vector2(roundf(p.x) - 80, roundf(p.y))
 			draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, 4, Color(0, 0, 0, 0.9))
@@ -299,7 +313,7 @@ class NameOverlay extends Control:
 			var q: Vector2 = xf * n.global_position * z
 			var at2 := Vector2(roundf(q.x) - 80, roundf(q.y))
 			var a: float = n.modulate.a
-			var nsz: int = tsz + (4 if n.big == 2 else (1 if n.big == 1 else 0))    # heavy hits pop
+			var nsz: int = tsz + (5 if n.big == 2 else (2 if n.big == 1 else 0)) - (2 if n.small else 0)    # heavy hits pop, misses whisper
 			draw_string_outline(f, at2, Lang.t(n.text), HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, 4, Color(0, 0, 0, 0.9 * a))
 			draw_string(f, at2, Lang.t(n.text), HORIZONTAL_ALIGNMENT_CENTER, 160, nsz, Color(n.color, n.color.a * a))
 
@@ -307,6 +321,9 @@ class NameOverlay extends Control:
 ## HP/MP "just lost" trail: after a drop, the old value lingers a moment as a pale segment
 ## and then shrinks to the new value (gains are shown at once).
 class BarTrail extends RefCounted:
+	## Under a quarter of health: the bar pulses (UiKit.draw_bar), so it is redrawn every frame.
+	static func low_hp(m: Dictionary) -> bool:
+		return not m.is_empty() and float(m.get("hp", 1)) / maxf(1.0, float(m.get("max_hp", 1))) < 0.25
 	var hp := -1.0
 	var mp := -1.0
 	var _hold_hp := 0.0

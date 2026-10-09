@@ -1,0 +1,37 @@
+{
+  "id": "menu_guild",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "p": "wood_lo",
+    "P": "wood",
+    "u": "purple_lo",
+    "U": "purple",
+    "V": "purple_hi",
+    "y": "gold",
+    "Y": "gold_hi"
+  },
+  "frames": [
+    [
+      "................",
+      "...Y............",
+      "...PVVVVVVVVV...",
+      "...PUUUUUUUUUu..",
+      "...PUUUUyUUUUu..",
+      "...PUUUyYyUUUu..",
+      "...PUUUUyUUUUu..",
+      "...PUUUUUUUUUu..",
+      "...PUUUUUUUUUu..",
+      "...PUUUu.uUUUu..",
+      "...PUUu...uUUu..",
+      "...PUu.....uUu..",
+      "...P............",
+      "...p............",
+      "...p............",
+      "................"
+    ]
+  ]
+}

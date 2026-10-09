@@ -227,14 +227,14 @@ func setup(p_gc: Node) -> void:
 	state.changed.connect(_on_state_changed)
 	state.notice.connect(func(t, k): notify(t, k))
 	state.party_invite.connect(func(_id, n): notify("%s invited you to a party (Menu > Party)." % n); open_window("party"))
-	state.died.connect(func(m): _show_message("You are dead", ["Killed by %s." % m.get("killer", "?"), "Experience lost: %d" % int(m.get("xp_lost", 0)), "You wake up in the temple."]))
+	state.died.connect(_on_died)
 	state.offline_report.connect(_on_offline_report)
 	if pc:
 		joystick.visible = false
 		top_bars = HudWidgets.TopBars.new(state)
 		add_child(top_bars)
 		menu_grid = GridContainer.new()
-		menu_grid.columns = 6
+		menu_grid.columns = 4
 		menu_grid.add_theme_constant_override("h_separation", 2)
 		menu_grid.add_theme_constant_override("v_separation", 2)
 		add_child(menu_grid)
@@ -248,9 +248,12 @@ func setup(p_gc: Node) -> void:
 				elif id == "!keys":
 					begin_edit_bar()
 				else:
-					toggle_window(id), 0, 15)
+					toggle_window(id), 0, 19)
 			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.icon = menu_icon(id)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.add_theme_constant_override("h_separation", 3)
 			b.set_meta("window", id)          # tutorial hints find it (HintAnchors)
 			menu_grid.add_child(b)
 			if id == "admin":
@@ -686,6 +689,31 @@ func open_window(id: String, arg = null) -> void:
 	_center(w)
 	call_deferred("_center", w)
 
+## Icon of a menu button (PC grid and the Menu window): new art in assets/ui/menu_*
+## (tools/art/menu_icons.py) and item / skill / HUD icons that already say the same thing.
+const MENU_ICONS := {"inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "skills/ember_lance",
+	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/status_battle",
+	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
+	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
+	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "admin": "items/rimeguard_shield"}
+
+func menu_icon(id: String) -> Texture2D:
+	if id == "character":                       # your own character
+		var voc := str(state.me.get("voc", ""))
+		if voc != "":
+			return UiKit.frame_tex("characters", voc)
+		return load("res://assets/ui/slot_body.png")
+	var path := str(MENU_ICONS.get(id, ""))
+	if path == "":
+		return null
+	var tex = load("res://assets/%s.png" % path)
+	if tex is Texture2D and tex.get_width() > 16:  # a sheet: its first frame
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(0, 0, 16, 16)
+		return at
+	return tex
+
 func toggle_window(id: String) -> void:
 	if windows.has(id):
 		close_window(windows[id])
@@ -788,6 +816,12 @@ func _tick_restart() -> void:
 		restart_banner.reset_size()
 		restart_banner.position = Vector2(wr.position.x + (wr.size.x - restart_banner.size.x) / 2.0, wr.position.y + (36.0 if pc else 52.0))
 		restart_banner.modulate.a = clampf(_banner_left, 0.0, 1.0)
+
+## Death: the threads snap (DeathScreen) over the whole screen, above every window.
+func _on_died(m: Dictionary) -> void:
+	var d := DeathScreen.new(str(m.get("killer", "?")), int(m.get("xp_lost", 0)))
+	add_child(d)
+	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _show_message(title: String, lines: Array) -> void:
 	var w := Windows.MessageWindow.new(gc, title, lines, "msg_%d" % Time.get_ticks_msec())
@@ -1447,7 +1481,7 @@ func _process(delta: float) -> void:
 			"spell":
 				var sd: Defs.SpellDefinition = GameData.get_instance().spells[sl["id"]]
 				var left := maxi(int(_cd_end.get(sd.id, 0)) - now, int(_cd_end.get("g:" + sd.group, 0)) - now)
-				b.set_cooldown(float(maxi(0, left)) / maxf(1.0, float(sd.cooldown_ms)))
+				b.set_cooldown(float(maxi(0, left)) / maxf(1.0, float(sd.cooldown_ms)), maxi(0, left) / 1000.0)
 				b.disabled = (int(state.me.get("mana", 0)) < sd.mana and not state.gm_on("god")) 					or (int(state.me.get("level", 1)) < sd.level_req and not state.gm_on("all"))
 				if state.gm_on("nocd"):
 					b.set_cooldown(0.0)
@@ -1477,6 +1511,7 @@ func _process(delta: float) -> void:
 			_:
 				b.set_cooldown(0.0)
 				b.disabled = false
+	btn_attack.pulse = state.target_id != 0 and state.entities.has(state.target_id)
 	btn_hp.set_cooldown(float(maxi(0, int(_cd_end.get("potion", 0)) - now)) / 1000.0)
 	btn_mp.set_cooldown(float(maxi(0, int(_cd_end.get("potion", 0)) - now)) / 1000.0)
 	if _acc >= 0.2:

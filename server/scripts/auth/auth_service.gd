@@ -112,7 +112,8 @@ func character_list(doc: Dictionary) -> Array:
 	for n in doc.get("characters", []):
 		var r = gs.persistence.load_character(str(n))
 		if r is Dictionary:
-			out.append({"name": r.get("name", n), "vocation": r.get("vocation", ""), "level": int(r.get("level", 1)), "map": r.get("map", "")})
+			out.append({"name": r.get("name", n), "vocation": r.get("vocation", ""), "level": int(r.get("level", 1)), "map": r.get("map", ""),
+				"look": r.get("outfit_look", {})})    # the lobby shows the hero as last dressed
 	return out
 
 func _vocation_list() -> Array:

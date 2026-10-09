@@ -1039,6 +1039,8 @@ func _process(delta: float) -> void:
 	if _cull_acc > 0.2:
 		_cull_acc = 0.0
 		_cull_views()
+	if not EntityView.names_in_ui:
+		_layout_names()
 	# roofs: hidden while the player stands inside that house (incl. its door row)
 	var me := state.my_tile()
 	# objects (depot, dummies, statues) are taller than their tile: see-through while they hide you
@@ -1113,6 +1115,26 @@ func _show_predicted(v: EntityView, t: Vector2i) -> void:
 
 ## True when `t` is under a roof that is currently shown (the player is outside), so
 ## labels of whoever stands there (e.g. a shopkeeper) stay hidden like the sprite.
+## Mobile (names drawn in the world): names that would touch are stacked upward. Your own
+## keeps its place, then the ones nearer the bottom of the screen (in front).
+func _layout_names() -> void:
+	var f := ThemeDB.fallback_font
+	var named: Array = []
+	for v in views.values():
+		if v.show_name and v.visible and not v.offscreen:
+			named.append(v)
+		elif v.name_lift != 0.0:
+			v.name_lift = 0.0
+	named.sort_custom(func(a, b): return a.is_self or (not b.is_self and a.position.y > b.position.y))
+	var rects: Array = []
+	for v in named:
+		rects.append(v.name_rect(f, 6))
+	var lifts := EntityView.stack_labels(rects, 7.0)
+	for i in named.size():
+		if named[i].name_lift != lifts[i]:
+			named[i].name_lift = lifts[i]
+			named[i].queue_redraw()
+
 func roof_covers(t: Vector2i) -> bool:
 	for rn: Roof in _roofs:
 		if rn.modulate.a > 0.5 and rn.rect.has_point(t):
@@ -1158,6 +1180,8 @@ var _dying := {}                    # entity id -> msec of its death fx (fade ou
 var _hit_avg := 0.0                 # running average of damage numbers (for the "heavy hit" pop)
 
 ## A hit well above the recent average (or big in absolute terms) pops.
+var _float_side := 1.0
+
 func _heavy_hit(amount: int) -> bool:
 	var heavy := _hit_avg > 0.0 and amount >= maxf(12.0, _hit_avg * 1.8)
 	_hit_avg = float(amount) if _hit_avg == 0.0 else lerpf(_hit_avg, float(amount), 0.15)
@@ -1188,7 +1212,10 @@ func show_fx(msg: Dictionary) -> void:
 			if dst:
 				var amount := int(msg.get("amount", 0))
 				var col := Color(1, 0.3, 0.25) if dst.is_self or dst.kind == "p" else DAMAGE_COLORS.get(el, Color(1, 0.95, 0.85))
-				_float(dst.visual_center(), str(amount), col, 0.8, _heavy_hit(amount))
+				var heavy := _heavy_hit(amount)
+				if heavy and not (dst.is_self or dst.kind == "p"):
+					col = Color(1.0, 0.8, 0.28)        # a heavy blow of yours: gold
+				_float(dst.visual_center(), str(amount), col, 0.9 if heavy else 0.8, heavy)
 				if amount > 0:
 					var phys := el == "physical" or el == ""
 					# impact sparks in the element's own shape (tools/art/anim_fx_art.py)
@@ -1213,9 +1240,9 @@ func show_fx(msg: Dictionary) -> void:
 					_anim(dst.visual_center() + Vector2(0, -2), "fx_buff", 0.6)
 				_fx_light(dst.visual_center(), SpellFx.BUFF_COLORS.get(bfx, Color(0.75, 0.55, 1)), 2.0, 0.6, 0.5)
 		"miss":
-			if dst: _float(dst.visual_center(), "miss", Color(0.7, 0.7, 0.7))
+			if dst: _float(dst.visual_center(), "miss", Color(0.72, 0.72, 0.76), 0.7, false, true)
 		"block":
-			if dst: _float(dst.visual_center(), "block", Color(0.55, 0.75, 1.0))
+			if dst: _float(dst.visual_center(), "block", Color(0.55, 0.75, 1.0), 0.7, false, true)
 		"heal":
 			if dst and int(msg.get("amount", 0)) > 0:
 				_float(dst.visual_center(), "+%d" % int(msg["amount"]), Color(0.4, 1, 0.45))
@@ -1377,20 +1404,26 @@ func _fx_on_screen(msg: Dictionary, src: EntityView, dst: EntityView) -> bool:
 
 ## Floating combat text. `pop`: a heavy hit starts a size step bigger, snaps back after a
 ## moment and rises a little higher (whole font sizes, no smooth scaling).
-func _float(pos: Vector2, text: String, color: Color, dur := 0.8, pop := false) -> void:
+## `small`: a quieter text ("miss", "block"). Numbers leave in a little arc, to alternate sides,
+## so a burst of hits does not pile up on one spot.
+func _float(pos: Vector2, text: String, color: Color, dur := 0.8, pop := false, small := false) -> void:
 	var n := FxText.new()
 	n.text = Lang.t(text)                 # "ACHIEVEMENT!", "LEVEL 5!" (docs/LANGUAGES.md)
 	n.color = color
-	n.position = (pos + Vector2(randf_range(-3, 3), -4)).round()
+	n.small = small
+	_float_side = -_float_side
+	var side := _float_side * randf_range(2.0, 5.0)
+	n.position = (pos + Vector2(side, -4)).round()
 	fx_layer.add_child(n)
 	var tw := n.create_tween()
 	if pop:
 		n.big = 2
-		n.color = color.lightened(0.25)
-		tw.tween_interval(0.08)
+		n.color = color.lightened(0.3)
+		tw.tween_interval(0.1)
 		tw.tween_callback(func(): n.big = 1; n.color = color; n.queue_redraw())
-	tw.tween_property(n, "position:y", n.position.y - (18 if pop else 14), dur)
-	tw.parallel().tween_property(n, "modulate:a", 0.0, dur).set_delay(dur * 0.5)
+	tw.tween_property(n, "position:y", n.position.y - (20 if pop else 14), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(n, "position:x", n.position.x + side * 1.5, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(n, "modulate:a", 0.0, dur * 0.5).set_delay(dur * 0.5)
 	tw.tween_callback(n.queue_free)
 
 ## Plays a frame-animated effect sheet (assets/effects/<id>.png, 16-px frames) once.
@@ -1671,11 +1704,12 @@ class FxText extends Node2D:
 	var text := ""
 	var color := Color.WHITE
 	var big := 0           # heavy hit: 2 = popped (drawn a size step bigger), 1 = settled
+	var small := false     # "miss", "block": a size smaller
 	func _draw() -> void:
 		if EntityView.names_in_ui:
 			return          # PC layout: the HUD draws it at screen resolution
 		var f := ThemeDB.fallback_font
-		var sz := 7 + (3 if big == 2 else (1 if big == 1 else 0))
+		var sz := 7 + (4 if big == 2 else (2 if big == 1 else 0)) - (1 if small else 0)
 		draw_string_outline(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, sz, 2, Color(0, 0, 0, 0.8))
 		draw_string(f, Vector2(-30, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 60, sz, color)
 

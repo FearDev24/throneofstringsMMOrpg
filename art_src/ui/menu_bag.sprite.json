@@ -1,0 +1,35 @@
+{
+  "id": "menu_bag",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "b": "brown_lo",
+    "B": "brown",
+    "h": "brown_hi",
+    "t": "tan",
+    "y": "gold"
+  },
+  "frames": [
+    [
+      "................",
+      "......bbbb......",
+      ".....b....b.....",
+      "....bbbbbbbb....",
+      "...bhhhhhhhhb...",
+      "...bhBBBBBBhb...",
+      "...bBBBBBBBBb...",
+      "...bbbbyybbbb...",
+      "...bBBByyBBBb...",
+      "...bBBBBBBBBb...",
+      "..tbBBBBBBBBbt..",
+      "..tbBBBBBBBBbt..",
+      "...bBBBBBBBBb...",
+      "...bbbbbbbbbb...",
+      "................",
+      "................"
+    ]
+  ]
+}

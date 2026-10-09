@@ -1,0 +1,35 @@
+{
+  "id": "menu_awards",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "y": "gold_lo",
+    "Y": "gold",
+    "W": "gold_hi",
+    "b": "brown_lo",
+    "B": "brown"
+  },
+  "frames": [
+    [
+      "................",
+      "...yyyyyyyyyy...",
+      "..yyWYYYYYYYyy..",
+      ".y.yWYYYYYYYy.y.",
+      ".y.yWYYYYYYYy.y.",
+      "..yyYYYYYYYYyy..",
+      "....yYYYYYYy....",
+      ".....yYYYYy.....",
+      "......yYYy......",
+      "......yYYy......",
+      ".....yyyyyy.....",
+      "....bbbbbbbb....",
+      "....bBBBBBBb....",
+      "....bbbbbbbb....",
+      "................",
+      "................"
+    ]
+  ]
+}

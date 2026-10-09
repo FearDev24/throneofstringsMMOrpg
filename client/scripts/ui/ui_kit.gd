@@ -67,24 +67,79 @@ static func draw_premium_star(ci: CanvasItem, font: Font, at: Vector2, text: Str
 	ci.draw_polyline(outline, Color(0, 0, 0, 0.85), 1.0)
 
 static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := "", fs := 7, trail := -1.0) -> void:
-	ci.draw_rect(r, Color(0.02, 0.02, 0.03, 0.9))
-	var w := floorf((r.size.x - 2) * clampf(frac, 0.0, 1.0))
+	var big := r.size.y >= 6.0
+	# recessed track with chamfered (cut) corners
+	var track := Color(0.02, 0.02, 0.03, 0.92)
+	if big:
+		ci.draw_rect(Rect2(r.position + Vector2(1, 0), Vector2(r.size.x - 2, r.size.y)), track)
+		ci.draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(r.size.x, r.size.y - 2)), track)
+	else:
+		ci.draw_rect(r, track)
+	var inner := Rect2(r.position + Vector2(1, 1), r.size - Vector2(2, 2))
+	var w := floorf(inner.size.x * clampf(frac, 0.0, 1.0))
 	if trail > frac:
-		var tw := floorf((r.size.x - 2) * clampf(trail, 0.0, 1.0))
+		var tw := floorf(inner.size.x * clampf(trail, 0.0, 1.0))
 		if tw > w:
-			ci.draw_rect(Rect2(r.position + Vector2(1 + w, 1), Vector2(tw - w, r.size.y - 2)), Color(col.lightened(0.6), 0.85))
+			ci.draw_rect(Rect2(inner.position + Vector2(w, 0), Vector2(tw - w, inner.size.y)), Color(col.lightened(0.6), 0.85))
 	if w > 0:
-		var f := Rect2(r.position + Vector2(1, 1), Vector2(w, r.size.y - 2))
-		ci.draw_rect(f, col)
-		ci.draw_rect(Rect2(f.position, Vector2(w, 1)), col.lightened(0.35))
-		if f.size.y > 3:
-			ci.draw_rect(Rect2(f.position + Vector2(0, f.size.y - 1), Vector2(w, 1)), col.darkened(0.35))
-	ci.draw_rect(r, Color(0, 0, 0, 0.9), false, 1.0)
+		var c := col
+		if col == C_HP and frac < 0.25:
+			# low health: the bar pulses
+			c = col.lightened(0.25 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0)))
+		var f := Rect2(inner.position, Vector2(w, inner.size.y))
+		ci.draw_rect(f, c)
+		if f.size.y >= 4:
+			# shading: lit upper half, darker bottom line, a glossy streak and a bright leading edge
+			ci.draw_rect(Rect2(f.position + Vector2(0, 1), Vector2(w, floorf(f.size.y / 2.0) - 1)), c.lightened(0.12))
+			ci.draw_rect(Rect2(f.position + Vector2(0, f.size.y - 1), Vector2(w, 1)), c.darkened(0.35))
+			if w > 6:
+				ci.draw_rect(Rect2(f.position + Vector2(2, 1), Vector2(floorf((w - 4) * 0.45), 1)), Color(1, 1, 1, 0.22))
+			ci.draw_rect(Rect2(Vector2(f.end.x - 1, f.position.y), Vector2(1, f.size.y)), c.lightened(0.45))
+		ci.draw_rect(Rect2(f.position, Vector2(w, 1)), c.lightened(0.35))
+	if big and r.size.x >= 60:
+		# quarter marks
+		for q in [0.25, 0.5, 0.75]:
+			var x := inner.position.x + floorf(inner.size.x * q)
+			ci.draw_rect(Rect2(x, inner.position.y + 1, 1, inner.size.y - 2), Color(0, 0, 0, 0.28))
+	# outline, corners cut
+	var o := Color(0, 0, 0, 0.9)
+	if big:
+		ci.draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, 1), o)
+		ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 1, r.size.x - 2, 1), o)
+		ci.draw_rect(Rect2(r.position.x, r.position.y + 1, 1, r.size.y - 2), o)
+		ci.draw_rect(Rect2(r.end.x - 1, r.position.y + 1, 1, r.size.y - 2), o)
+	else:
+		ci.draw_rect(r, o, false, 1.0)
 	if text != "":
 		var font := ThemeDB.fallback_font
 		var y := r.position.y + r.size.y * 0.5 + fs * 0.36
 		ci.draw_string_outline(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), 3, Color(0, 0, 0, 0.9))
 		ci.draw_string(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), Color(1, 1, 1))
+
+## The gold thread under a window's title: a stitched line that fades at both ends, with a
+## small knot in the middle (the logo's thread).
+static func thread_rule() -> Control:
+	var c := Control.new()
+	var k := 2.0 if text_boost > 0 else 1.0           # PC runs at 1x: a thicker thread there
+	c.custom_minimum_size = Vector2(0, 4 * k)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var w := c.size.x / k
+		var y := 1.0
+		var mid := floorf(w / 2.0)
+		var x := 0.0
+		while x < w:
+			# fade toward the ends; stitches 3 px on, 1 px off
+			var a := clampf(minf(x, w - x) / maxf(1.0, w * 0.18), 0.0, 1.0)
+			if int(x) % 4 != 3:
+				c.draw_rect(Rect2(x * k, y * k, k, k), Color(0.98, 0.84, 0.42, 0.9 * a))
+				c.draw_rect(Rect2(x * k, (y + 1) * k, k, k), Color(0.45, 0.31, 0.12, 0.8 * a))
+			x += 1.0
+		# the knot
+		c.draw_rect(Rect2((mid - 2) * k, (y - 1) * k, 4 * k, 4 * k), Color("1d1d1c"))
+		c.draw_rect(Rect2((mid - 1) * k, y * k, 2 * k, 2 * k), Color("fbf236"))
+		c.draw_rect(Rect2((mid - 1) * k, y * k, k, k), Color(1, 1, 0.85)))
+	return c
 
 ## Frame 0 of a creature sheet (16 px frames; bosses 32 px).
 static func first_frame(tex: Texture2D) -> Rect2:

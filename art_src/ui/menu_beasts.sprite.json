@@ -1,0 +1,33 @@
+{
+  "id": "menu_beasts",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "b": "brown_lo",
+    "B": "brown",
+    "h": "brown_hi"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "....bb....bb....",
+      "...bhBb..bhBb...",
+      "...bBBb..bBBb...",
+      "....bb....bb....",
+      "..bb........bb..",
+      ".bhBb.bbbb.bhBb.",
+      ".bBBbbhBBBbbBBb.",
+      "..bbbBBBBBBbbb..",
+      "....bBBBBBBb....",
+      "...bBBBBBBBBb...",
+      "...bBBBBBBBBb...",
+      "....bbbbbbbb....",
+      "................",
+      "................"
+    ]
+  ]
+}

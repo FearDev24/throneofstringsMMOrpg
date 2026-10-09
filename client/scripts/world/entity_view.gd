@@ -62,6 +62,8 @@ var _sprite_h := 16
 const LIFT := 3
 var _lift := 0
 var marker := ""                    # NPCs: "!" quest available, "?" quest ready to turn in, "shop"
+## How far up the name is moved so it does not touch a neighbour's (WorldView lays them out).
+var name_lift := 0.0
 
 static func anim_for(sprite_id: String) -> Dictionary:
 	if _anim_cfg.is_empty():
@@ -334,11 +336,12 @@ func _draw() -> void:
 			var col := Color(0.2, 0.9, 0.2) if hp > 60 else (Color(0.95, 0.8, 0.2) if hp > 30 else Color(0.95, 0.2, 0.2))
 			draw_rect(Rect2(-bw / 2, y, bw * hp / 100.0, 2), col)
 	if marker != "":
-		_draw_marker(top)
+		_draw_marker(top - name_lift)
 	if is_self and look != Vector2i.ZERO:
 		_draw_facing(w, top)
 	if show_name and not names_in_ui:
 		var f := ThemeDB.fallback_font
+		top -= name_lift
 		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
 		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
 		if bool(data.get("prm", false)):
@@ -357,7 +360,7 @@ func _draw_facing(w: float, top: float) -> void:
 		Vector2i(1, 0): c = Vector2(w / 2 + 3, top + _sprite_h * 0.55)
 		Vector2i(-1, 0): c = Vector2(-w / 2 - 3, top + _sprite_h * 0.55)
 		Vector2i(0, 1): c = Vector2(0, 3)
-		_: c = Vector2(0, top - 14 if show_name and not names_in_ui else top - 7)
+		_: c = Vector2(0, top - 14 - name_lift if show_name and not names_in_ui else top - 7)
 	c = c.round()
 	var dir := Vector2(look)
 	var side := Vector2(-dir.y, dir.x)
@@ -401,6 +404,37 @@ func play_pull() -> void:
 
 func label_top() -> float:
 	return -float(_sprite_h) - _lift
+
+## Name labels that would touch are stacked upward: `rects` are the label boxes in one space,
+## in priority order (the first ones keep their place). Returns how far up each one moves
+## (whole `step`s, at most 3).
+static func stack_labels(rects: Array, step: float) -> Array:
+	var placed: Array = []
+	var out: Array = []
+	for r in rects:
+		var rr: Rect2 = r
+		var lift := 0.0
+		for _i in 3:
+			var hit := false
+			for p in placed:
+				if rr.grow_individual(3, -0.5, 3, -0.5).intersects(p):     # a little air between names side by side
+					hit = true
+					break
+			if not hit:
+				break
+			lift += step
+			rr.position.y -= step
+		placed.append(rr)
+		out.append(lift)
+	return out
+
+## Box of the name (and guild) label in this view's parent space, before any lift.
+func name_rect(font: Font, fs: int) -> Rect2:
+	var n := str(data.get("n", ""))
+	var w: float = font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (float(fs) if bool(data.get("prm", false)) else 0.0)
+	var h: float = fs + 1.0 + (float(fs) if str(data.get("gld", "")) != "" else 0.0)
+	var bottom := position.y + label_top() - 3.0
+	return Rect2(position.x - w / 2.0, bottom - h, w, h)
 
 
 ## Marker above an NPC's name: gold "!" (quest available), silver-gold "?" (quest ready to

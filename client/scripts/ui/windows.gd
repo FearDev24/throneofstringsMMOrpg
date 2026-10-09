@@ -4,6 +4,32 @@ extends RefCounted
 
 # ------------------------------------------------------------------------------ menu
 class MenuWindow extends GameWindow:
+	## Menu entries that have a HUD menu icon (GameHud.menu_icon).
+	const ICON_IDS := {"Ideas & Tickets": "ticket", "Store & Premium": "cash", "Inventory": "inventory",
+		"Character & Skills": "character", "Spellbook": "spellbook", "Quests": "quests", "Hunt Analyzer": "analyzer",
+		"Party": "party", "Hotkeys (set up the bar)": "!keys", "Bestiary": "bestiary", "Bosstiary": "bosstiary",
+		"Daily chest": "daily", "Achievements": "achievements", "Guild": "guild", "Help & Codex": "codex", "GM Panel": "admin",
+		"Outfit": "@items/cloth_robe", "Chat log": "@ui/icon_list", "Quest tracker": "@items/etched_rubbing",
+		"Hunters' Lodge": "@items/huntmasters_fang"}
+	static var _blank: Texture2D
+	## Every entry gets an icon (or the same empty space), so the names line up.
+	func _iconize(b: Button, label: String) -> void:
+		var id := str(ICON_IDS.get(label, ""))
+		var tex: Texture2D = null
+		if label.begins_with("Language"):
+			tex = load("res://assets/ui/flag_br.png" if Lang.current == "pt_BR" else "res://assets/ui/flag_us.png")
+		elif id.begins_with("@"):
+			tex = load("res://assets/%s.png" % id.substr(1))
+		elif id != "":
+			tex = gc.hud.menu_icon(id)
+		if tex == null:
+			if _blank == null:
+				var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+				_blank = ImageTexture.create_from_image(img)
+			tex = _blank
+		b.icon = tex
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_constant_override("h_separation", 4)
 	func _init(p_gc: Node) -> void:
 		super(p_gc, "Menu", Vector2(170, (468 if UiKit.text_boost == 0 else 568) + (22 if p_gc.state.gm_revealed else 0)), "menu")
 		refresh()
@@ -13,9 +39,11 @@ class MenuWindow extends GameWindow:
 		# Ideas & tickets first and highlighted, so every player sees it
 		var ideas := UiKit.button("Ideas & Tickets", func(): h.open_window("ticket"), 150, 20)
 		TicketWindow.highlight(ideas)
+		_iconize(ideas, "Ideas & Tickets")
 		body.add_child(ideas)
 		var store := UiKit.button("Store & Premium", func(): h.open_window("cash"), 150, 20)
 		TicketWindow.highlight(store)
+		_iconize(store, "Store & Premium")
 		body.add_child(store)
 		for e in [["Inventory", func(): h.open_inventory()], ["Character & Skills", func(): h.open_window("character")],
 				["Outfit", func(): h.open_window("outfit")],
@@ -47,6 +75,7 @@ class MenuWindow extends GameWindow:
 			if e[0].begins_with("Interface") and gc.pc_layout:
 				continue                         # mobile options (the PC layout has its own zoom)
 			var b := UiKit.button(e[0], e[1], 150, 18)
+			_iconize(b, e[0])
 			body.add_child(b)
 		if state().is_admin:
 			text("Admin: type /help in chat.", 7, UiKit.C_MUTED)

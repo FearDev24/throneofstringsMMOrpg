@@ -29,8 +29,17 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 	title_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	title_label.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	title_label.gui_input.connect(_on_title_input)
+	# room for the frame's gold corner brackets (BronzeStyleBox)
+	var inset := 12.0 if UiKit.text_boost > 0 else 5.0
+	var lead := Control.new()
+	lead.custom_minimum_size.x = inset
+	bar.add_child(lead)
 	bar.add_child(title_label)
 	bar.add_child(UiKit.button("X", close, 16, 14))
+	var tail := Control.new()
+	tail.custom_minimum_size.x = inset - 3.0
+	bar.add_child(tail)
+	root.add_child(UiKit.thread_rule())
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(min_size.x - 8, min_size.y - 24)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -77,12 +86,12 @@ func set_docked() -> void:
 		custom_minimum_size.y = full_h if scroll.visible else 0.0
 		reset_size(), 16, 14)
 	_bar.add_child(_min_btn)
-	_bar.move_child(_min_btn, _bar.get_child_count() - 2)
+	_bar.move_child(_min_btn, _bar.get_child_count() - 3)   # before X (and the corner spacer)
 	# move to the other side column (only meaningful when both columns exist)
 	var swap := UiKit.button("<>", func(): gc.hud.swap_column(self), 18, 14)
 	swap.tooltip_text = "Move to the other side"
 	_bar.add_child(swap)
-	_bar.move_child(swap, _bar.get_child_count() - 3)
+	_bar.move_child(swap, _bar.get_child_count() - 4)
 
 func state() -> ClientState:
 	return gc.state

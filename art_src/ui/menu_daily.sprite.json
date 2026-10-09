@@ -1,0 +1,35 @@
+{
+  "id": "menu_daily",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "w": "wood_lo",
+    "W": "wood",
+    "h": "wood_hi",
+    "y": "gold_lo",
+    "Y": "gold_hi"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "...wwwwwwwwww...",
+      "..whhhhhhhhhhw..",
+      "..wWyWWWWWWyWw..",
+      "..yyyyyyyyyyyy..",
+      "..wWWWWyYWWWWw..",
+      "..wWyWWYyWWyWw..",
+      "..wWWWWWWWWWWw..",
+      "..wWWWWWWWWWWw..",
+      "..wwwwwwwwwwww..",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

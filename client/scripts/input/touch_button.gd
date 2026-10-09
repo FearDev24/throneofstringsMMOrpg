@@ -11,6 +11,9 @@ var icon: Texture2D = null
 var tint := Color(0.95, 0.72, 0.3)
 var is_round := true
 var cooldown_frac := 0.0      # 1 = just used, 0 = ready
+var cooldown_secs := 0.0      # seconds left (shown in the middle when 1 s or more)
+var pulse := false            # a slow pulsing ring (the attack button while a target is chosen)
+var _pulse_t := 0.0
 var badge := ""
 var active := false           # highlighted state (e.g. Chase on)
 var disabled := false
@@ -47,10 +50,12 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		accept_event()
 
-func set_cooldown(frac: float) -> void:
-	if absf(frac - cooldown_frac) > 0.01:
+func set_cooldown(frac: float, secs := -1.0) -> void:
+	var s := ceilf(secs) if secs > 0.0 else 0.0
+	if absf(frac - cooldown_frac) > 0.01 or s != cooldown_secs:
 		var was := cooldown_frac
 		cooldown_frac = clampf(frac, 0.0, 1.0)
+		cooldown_secs = s
 		if was > 0.02 and cooldown_frac <= 0.0:
 			_flash = 1.0               # ready again
 		queue_redraw()
@@ -64,6 +69,9 @@ func _process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 2.5)
 		queue_redraw()
+	if pulse:
+		_pulse_t += delta
+		queue_redraw()
 
 var empty := false             # empty slot (spell bar): drawn faint
 
@@ -71,6 +79,16 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var c := size * 0.5
 	var rad := minf(size.x, size.y) * 0.5
+	if pulse and not disabled:
+		# a target is chosen: a slow red ring breathes around the button (drawn first, behind)
+		var k := 0.5 + 0.5 * sin(_pulse_t * 4.0)
+		if is_round:
+			draw_arc(c, rad + 1.0 + k * 1.5, 0, TAU, 40, Color(1, 0.3, 0.25, 0.35 + 0.4 * k), 1.5)
+		else:
+			draw_rect(r.grow(1.0 + k), Color(1, 0.3, 0.25, 0.35 + 0.4 * k), false, 1.0)
+	if _down and not disabled:
+		# pressed: the whole button sinks a little (drawn 6% smaller, 1 px lower)
+		draw_set_transform(c * 0.06 + Vector2(0, 1), 0.0, Vector2(0.94, 0.94))
 	var a := 0.45 if empty else 1.0
 	var bg := Color(0.07, 0.06, 0.09, 0.78 * a) if not _down else Color(0.22, 0.16, 0.1, 0.9)
 	var ring := tint if (active or _down) else tint.darkened(0.35)
@@ -97,16 +115,41 @@ func _draw() -> void:
 		draw_string_outline(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz(fs), 2, Color(0, 0, 0, 0.85 * a))
 		draw_string(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz(fs), col)
 	if cooldown_frac > 0.0:
-		if is_round:
-			draw_arc(c, rad * 0.5, -PI / 2, -PI / 2 + TAU * cooldown_frac, 24, Color(0, 0, 0, 0.6), rad)
-		else:
-			draw_rect(Rect2(0, size.y * (1.0 - cooldown_frac), size.x, size.y * cooldown_frac), Color(0, 0, 0, 0.6))
+		# a clock sweep: the dark part shrinks clockwise from 12 o'clock, with a lit edge
+		var a0 := -PI / 2 + TAU * (1.0 - cooldown_frac)
+		var a1 := -PI / 2 + TAU
+		var pts := PackedVector2Array([c])
+		var steps := maxi(2, int(40 * cooldown_frac))
+		for i in steps + 1:
+			var ang := lerpf(a0, a1, float(i) / steps)
+			pts.append(_edge(c, rad if is_round else -1.0, ang))
+		draw_colored_polygon(pts, Color(0, 0, 0, 0.6))
+		draw_line(c, _edge(c, rad if is_round else -1.0, a0), Color(1, 0.9, 0.6, 0.7), 1.0)
+		if cooldown_secs >= 1.0 and size.y >= 18:
+			var fs := UiKit.tsz(8)
+			var t := str(int(cooldown_secs))
+			draw_string_outline(f, Vector2(0, c.y + fs * 0.36), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, 3, Color(0, 0, 0, 0.95))
+			draw_string(f, Vector2(0, c.y + fs * 0.36), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(1, 0.95, 0.8))
 	if _flash > 0.0:
 		var fc := Color(1, 0.95, 0.7, _flash)
 		if is_round:
+			draw_circle(c, rad - 2.0, Color(1, 1, 0.85, _flash * 0.18))
 			draw_arc(c, rad - 1.5, 0, TAU, 32, fc, 2.0)
 		else:
+			draw_rect(r.grow(-2), Color(1, 1, 0.85, _flash * 0.18))
 			draw_rect(r.grow(-1), fc, false, 2.0)
 	if badge != "":
 		draw_string_outline(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), 2, Color(0, 0, 0))
 		draw_string(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), Color(1, 1, 0.8))
+	draw_set_transform(Vector2.ZERO)
+
+## Where a ray from the centre at `ang` leaves the button: on the circle (`rad` > 0) or on
+## the square's edge.
+func _edge(c: Vector2, rad: float, ang: float) -> Vector2:
+	var d := Vector2(cos(ang), sin(ang))
+	if rad > 0.0:
+		return c + d * (rad - 1.0)
+	var hw := size.x * 0.5
+	var hh := size.y * 0.5
+	var t := minf(hw / maxf(absf(d.x), 0.0001), hh / maxf(absf(d.y), 0.0001))
+	return c + d * t

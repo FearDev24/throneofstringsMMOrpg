@@ -212,6 +212,10 @@ class CharacterScreen extends PanelContainer:
 	var voc_btns := {}
 	var card: VocationCard
 	var status: Label
+	var stage: HeroStage
+	var hero_info: Label
+	var play_btn: Button
+	var selected := ""
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		Screens.card_style(self)
@@ -222,6 +226,17 @@ class CharacterScreen extends PanelContainer:
 		var left := VBoxContainer.new()
 		left.custom_minimum_size.x = 170
 		h.add_child(left)
+		# the chosen hero on its pedestal, then Play, then the list (tap to choose, tap again to play)
+		stage = HeroStage.new()
+		left.add_child(stage)
+		hero_info = UiKit.label("", 8, UiKit.C_MUTED)
+		hero_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hero_info.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		left.add_child(hero_info)
+		play_btn = UiKit.button("Play", func(): if selected != "": gc.enter_world(selected), 165, 22)
+		play_btn.add_theme_font_size_override("font_size", UiKit.tsz(10))
+		TicketWindow.highlight(play_btn)
+		left.add_child(play_btn)
 		left.add_child(UiKit.label("Your characters", 10, UiKit.C_ACCENT))
 		list_box = VBoxContainer.new()
 		left.add_child(list_box)
@@ -315,14 +330,167 @@ class CharacterScreen extends PanelContainer:
 		gc.send({"t": Proto.C_CREATE_CHAR, "name": name_edit.text.strip_edges(), "vocation": voc})
 	func refresh() -> void:
 		UiKit.clear(list_box)
-		if gc.state.characters.is_empty():
+		var chars: Array = gc.state.characters
+		if chars.is_empty():
 			list_box.add_child(UiKit.label("No characters yet.", 8, UiKit.C_MUTED))
-		for c in gc.state.characters:
+		var names := chars.map(func(c): return str(c["name"]))
+		if not selected in names:
+			selected = str(names[0]) if not names.is_empty() else ""
+		for c in chars:
 			var n := str(c["name"])
-			var b := UiKit.button("%s  L%d %s" % [n, int(c.get("level", 1)), str(c.get("vocation", "")).capitalize()], func(): gc.enter_world(n), 165, 20)
+			var b := UiKit.button("%s  L%d %s" % [n, int(c.get("level", 1)), str(c.get("vocation", "")).capitalize()], func():
+				if selected == n:
+					gc.enter_world(n)          # a second tap plays
+				else:
+					selected = n
+					refresh(), 165, 20)
 			b.icon = UiKit.frame_tex("characters", str(c.get("vocation", "")))
 			b.expand_icon = false
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.toggle_mode = true
+			b.set_pressed_no_signal(n == selected)
 			list_box.add_child(b)
+			if n == selected:
+				stage.show_hero(c)
+				var md: Defs.MapDefinition = GameData.get_instance().maps.get(str(c.get("map", "")))
+				hero_info.text = Lang.t("Level %d" % int(c.get("level", 1))) + "  ·  " + str(c.get("vocation", "")).capitalize() + ("  ·  " + md.name if md else "")
+		stage.visible = selected != ""
+		hero_info.visible = selected != ""
+		play_btn.visible = selected != ""
+		play_btn.text = Lang.t("Play as %s" % selected) if selected != "" else ""
 	func set_status(t: String) -> void:
 		status.text = t
+
+## Character screen: the chosen hero on a stone pedestal with the gold thread, in a shaft of
+## light with motes rising, as last dressed (outfit and dye colours), breathing and now and
+## then striking a pose.
+class HeroStage extends Control:
+	var sprite: Sprite2D
+	var _anim := {}
+	var _t := 0.0
+	var _frame_t := 0.0
+	var _idle_i := 0
+	var _pose: Array = []
+	var _pose_i := 0
+	var _next_pose := 3.0
+	var _motes: Array = []
+	const SCALE := 4
+	func _init() -> void:
+		custom_minimum_size = Vector2(170, 104)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+		sprite = Sprite2D.new()
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.scale = Vector2(SCALE, SCALE)
+		add_child(sprite)
+		for i in 10:
+			_motes.append(Vector2(randf(), randf()))
+	## The hero to show: a character entry from the server's list (vocation, look).
+	func show_hero(c: Dictionary) -> void:
+		var look: Dictionary = c.get("look", {}) if c.get("look", {}) is Dictionary else {}
+		var oid := str(look.get("o", ""))
+		var sid := OutfitLook.sheet(oid, int(look.get("a", 0))) if oid != "" else str(c.get("vocation", ""))
+		if sid == "" or not AssetRegistry.has_final("characters", sid):
+			sid = str(c.get("vocation", "warrior"))
+		var tex := AssetRegistry.texture("characters", sid)
+		sprite.texture = tex
+		sprite.hframes = EntityView.frame_count(tex)
+		sprite.material = OutfitLook.material(oid, look.get("c", [0, 0])) if oid != "" else null
+		_anim = EntityView.anim_for(sid)
+		_pose = []
+		_idle_i = 0
+		sprite.frame = int((_anim.get("idle", [0]) as Array)[0]) if not (_anim.get("idle", [0]) as Array).is_empty() else 0
+		visible = true
+		_place()
+	func _place() -> void:
+		if sprite.texture == null:
+			return
+		var fh := float(sprite.texture.get_height())
+		var fw := float(sprite.texture.get_width()) / sprite.hframes
+		var bob := 0.0
+		if _pose.is_empty() and int(_anim.get("idle_bob_ms", 0)) > 0:
+			bob = 1.0 if fmod(_t * 1000.0, float(_anim["idle_bob_ms"]) * 2.0) > float(_anim["idle_bob_ms"]) else 0.0
+		sprite.position = Vector2(roundf(size.x / 2 - fw * SCALE / 2), roundf(_top() - fh * SCALE + 6 + bob * SCALE))
+	func _top() -> float:
+		return size.y - 22.0               # where the feet stand on the pedestal
+	func _process(delta: float) -> void:
+		if not is_visible_in_tree() or sprite.texture == null:
+			return
+		_t += delta
+		_frame_t += delta
+		var fms := maxf(0.06, float(_anim.get("frame_ms", 150)) / 1000.0)
+		if not _pose.is_empty():
+			if _frame_t >= maxf(0.07, float(_anim.get("pose_ms", 90)) / 1000.0):
+				_frame_t = 0.0
+				_pose_i += 1
+				if _pose_i >= _pose.size():
+					_pose = []
+				else:
+					sprite.frame = int(_pose[_pose_i])
+		elif _frame_t >= fms * 2.0:
+			_frame_t = 0.0
+			var idle: Array = _anim.get("idle", [0])
+			if not idle.is_empty():
+				_idle_i = (_idle_i + 1) % idle.size()
+				sprite.frame = int(idle[_idle_i])
+		_next_pose -= delta
+		if _next_pose <= 0.0:
+			_next_pose = randf_range(3.5, 6.0)
+			var list: Array = _anim.get("attack_frames", [])
+			if not list.is_empty() and int(list.max()) < sprite.hframes:
+				_pose = list
+				_pose_i = 0
+				_frame_t = 0.0
+				sprite.frame = int(list[0])
+		for i in _motes.size():
+			var m: Vector2 = _motes[i]
+			m.y -= delta * 0.12
+			if m.y < 0.0:
+				m = Vector2(randf(), 1.0)
+			_motes[i] = m
+		_place()
+		queue_redraw()
+	func _draw() -> void:
+		var w := size.x
+		var cx := floorf(w / 2.0)
+		var base := _top()
+		# shaft of light from above, in soft bands
+		for k in 6:
+			var hw := 14.0 + k * 7.0
+			var pts := PackedVector2Array([Vector2(cx - 6 - k * 2, 0), Vector2(cx + 6 + k * 2, 0), Vector2(cx + hw, base), Vector2(cx - hw, base)])
+			draw_colored_polygon(pts, Color(1.0, 0.86, 0.55, 0.035))
+		# motes rising in the light
+		for m in _motes:
+			var p := Vector2(cx + (m.x - 0.5) * 70.0, m.y * base)
+			var a := 0.55 * sin(m.y * PI)
+			draw_rect(Rect2(p.round(), Vector2(1, 1)), Color(1, 0.92, 0.6, a))
+		# the pedestal: a stone drum seen from slightly above, a gold thread round its rim
+		var rx := 46.0
+		var ry := 8.0
+		for y in range(-int(ry), int(ry) + 1):
+			var half := floorf(rx * sqrt(maxf(0.0, 1.0 - pow(y / ry, 2.0))))
+			var lit := 0.42 + 0.1 * (1.0 - (y + ry) / (2.0 * ry))
+			draw_rect(Rect2(cx - half, base + y, half * 2, 1), Color(lit * 0.78, lit * 0.74, lit * 0.82))
+		# the drum's front face: each column hangs from the rim's curve, darker downward and
+		# toward the sides (it is round), with a stone joint every 12 px
+		for x in range(-int(rx), int(rx) + 1):
+			var yy := roundf(ry * sqrt(maxf(0.0, 1.0 - pow(x / rx, 2.0))))
+			var side := absf(x) / rx
+			for y in 10:
+				var sh := (0.3 - y * 0.014) * (1.0 - 0.35 * side * side)
+				var col := Color(sh * 0.82, sh * 0.76, sh * 0.9)
+				if (x + int(rx)) % 12 == 0 and y < 9:
+					col = col.darkened(0.35)
+				draw_rect(Rect2(cx + x, base + yy + 1 + y, 1, 1), col)
+			draw_rect(Rect2(cx + x, base + yy + 11, 1, 1), Color(0, 0, 0, 0.55))
+		# rim highlight and the gold thread
+		for x in range(-int(rx), int(rx) + 1):
+			var yy := ry * sqrt(maxf(0.0, 1.0 - pow(x / rx, 2.0)))
+			draw_rect(Rect2(cx + x, base - roundf(yy), 1, 1), Color(0.78, 0.76, 0.84, 0.9))
+			var gy := base + roundf(yy) + 1
+			draw_rect(Rect2(cx + x, gy, 1, 1), Color(0.98, 0.82, 0.38, 0.95 if x % 4 != 3 else 0.35))
+		# a soft glow on the stone under the hero
+		for k in 3:
+			var gw := 18.0 - k * 5.0
+			draw_rect(Rect2(cx - gw, base - 2 + k, gw * 2, 2), Color(1, 0.85, 0.5, 0.06))
