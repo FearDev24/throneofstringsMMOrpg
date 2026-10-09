@@ -993,6 +993,28 @@ func _place(c: Control) -> void:
 	center.add_child(col)
 	ui_root.add_child(center)
 	c.tree_exiting.connect(func(): if is_instance_valid(center): center.queue_free())
+	# a screen taller or wider than the view (the character screen on a phone, with the large
+	# interface size) is shrunk as a whole to fit, never cut
+	# (containers reset their children's scale, so the centring box itself is scaled)
+	center.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var fit := _fit_screen.bind(center, col)
+	col.resized.connect(fit)
+	ui_root.resized.connect(fit)
+	center.tree_exiting.connect(func(): ui_root.resized.disconnect(fit))
+	fit.call()
+
+## Scales a lobby screen down until it fits inside the view (with a margin), centred.
+func _fit_screen(center: Control, col: Control) -> void:
+	if not is_instance_valid(center) or not is_instance_valid(col):
+		return
+	var view := ui_root.size
+	var need := col.get_combined_minimum_size() + Vector2(8, 8)
+	var s := 1.0
+	if need.x > 0 and need.y > 0 and view.x > 0 and view.y > 0:
+		s = minf(1.0, minf(view.x / need.x, view.y / need.y))
+	center.position = Vector2.ZERO
+	center.scale = Vector2(s, s)
+	center.size = view / s
 
 ## PC dev tool: the map editor replaces the client scene; its Exit button comes back here.
 func open_map_editor() -> void:
