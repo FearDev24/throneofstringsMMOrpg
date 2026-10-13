@@ -71,13 +71,13 @@ func _spells() -> void:
 		return
 	var lvl := int(state().me.get("level", 1))
 	_head("%s spells" % voc.name)
-	text("Cast a spell from a hotkey slot, or say its words in chat. Spells cost mana and share a short cooldown with their group.", 7, UiKit.C_MUTED)
+	text("Cast a spell from a hotkey slot or the spell book. Spells cost mana and share a short cooldown with their group.", 7, UiKit.C_MUTED)
 	for sid in voc.spells:
 		var s: Defs.SpellDefinition = gd.spells[sid]
 		var ok := lvl >= s.level_req
 		var ic := UiKit.icon(AssetRegistry.texture("skills", s.id), 16)     # 1x: sharp
 		ic.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
-		var nl := UiKit.label("%s  \"%s\"" % [s.name, s.words], 8, UiKit.C_TEXT if ok else UiKit.C_MUTED)
+		var nl := UiKit.label(s.name, 8, UiKit.C_TEXT if ok else UiKit.C_MUTED)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row([ic, nl, UiKit.label("Lv %d" % s.level_req, 7, UiKit.C_GOOD if ok else UiKit.C_MUTED)])
 		text("      %s · %d mana" % [Windows.SpellbookWindow.describe(s), s.mana], 7, UiKit.C_MUTED)

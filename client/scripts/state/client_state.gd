@@ -10,7 +10,6 @@ signal entity_updated(e: Dictionary, old: Dictionary)
 signal entity_removed(id: int)
 signal fx(msg: Dictionary)
 signal chat(line: Dictionary)
-signal spoke(entity_id: int, text: String)   # spell incantation said aloud
 signal notice(text: String, kind: String)
 signal party_invite(from_id: int, name: String)
 signal offline_report(report: Dictionary)
@@ -139,8 +138,6 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_FX:
 			fx.emit(msg)
 		Proto.S_MSG:
-			if str(msg.get("ch", "")) == "spell":
-				spoke.emit(int(msg.get("id", 0)), str(msg.get("text", "")))
 			_add_chat({"ch": str(msg.get("ch", "system")), "from": str(msg.get("from", "")), "text": str(msg.get("text", ""))})
 		Proto.S_NOTICE:
 			notice.emit(str(msg.get("text", "")), str(msg.get("kind", "info")))

@@ -1279,7 +1279,7 @@ class Site:
                     f"<li>{self.a_quest(q)} ({c}x)</li>" for q, c in d.rewards[iid]) + "</ul>")
             if d.conjurers.get(iid):
                 sources.append("<h3>Conjurada com</h3><ul>" + "".join(
-                    f'<li>{self.a_spell(s)} — <span class="words">{esc(d.spells[s].get("words", ""))}</span></li>' for s in d.conjurers[iid]) + "</ul>")
+                    f'<li>{self.a_spell(s)}</li>' for s in d.conjurers[iid]) + "</ul>")
             if d.start_gear.get(iid):
                 sources.append("<h3>Equipamento inicial</h3><ul>" + "".join(
                     f"<li>{self.a_voc(v)} ({esc(x)})</li>" for v, x in d.start_gear[iid]) + "</ul>")
@@ -1381,9 +1381,9 @@ class Site:
             if kind == "runa":
                 it = d.rune_item.get(sid)
                 info.append(("Item", self.a_item(it) if it else "—"))
-                info.append(("Palavras", "— (use o item da runa)"))
+                info.append(("Como usar", "o item da runa (barra de atalhos)"))
             else:
-                info.append(("Palavras", f'<span class="words">{esc(s.get("words", ""))}</span>'))
+                info.append(("Como usar", "barra de atalhos (hotkey) ou livro de magias"))
             info.append(("Tipo", esc(SPELL_TYPE_PT.get(s.get("type"), s.get("type")))))
             info.append(("Grupo", esc(GROUP_PT.get(s.get("group"), s.get("group")))))
             info.append(("Nível", f'{s.get("level_req", 0)}+'))
@@ -1451,7 +1451,7 @@ class Site:
                         get.append(f'<li>Comprar: {self.a_item(it)} por {fnum(d.items[it].get("price", 0))} de ouro com ' + ", ".join(self.a_npc(n) for n in d.sellers[it]) + ".</li>")
                     for c in d.conjurers.get(it, []):
                         cs = d.spells[c]
-                        get.append(f'<li>Conjurar: {self.a_spell(c, False)} (<span class="words">{esc(cs.get("words", ""))}</span>), '
+                        get.append(f'<li>Conjurar: {self.a_spell(c, False)}, '
                                    f'nível {cs.get("level_req", 0)}, {fnum(cs.get("mana", 0))} de mana, {self.vocs(cs.get("vocations", []))}; '
                                    f'gera {cs["conjure"].get("count", 1)} runas por pedra em branco.</li>')
                 get.append(f'<li>Usar: pelo atalho de item ou pela mochila. Alcance de 7 SQM com linha de visão, nunca dentro de zona de proteção. '
@@ -1459,8 +1459,7 @@ class Site:
             else:
                 get.append(f'<li>Aprendida automaticamente ao chegar ao nível {s.get("level_req", 0)} por: {self.vocs(users)}. '
                            f'Não é preciso comprar magias.</li>')
-                if s.get("words"):
-                    get.append(f'<li>Lançar: pela barra de magias ou dizendo as palavras <span class="words">{esc(s["words"])}</span> no chat.</li>')
+                get.append('<li>Lançar: coloque a magia na barra de atalhos (hotkey) e use o atalho ou o botão.</li>')
             body = f"""<h1>{esc(s['name'])}</h1>
 <p><span class="tag">{'Runa' if kind == 'runa' else ('Conjuração' if kind == 'conjuracao' else 'Magia')}</span><span class="tag">{esc(GROUP_PT.get(s.get('group'), ''))}</span>{' ' + self.el(s['element']) if s.get('element') else ''}</p>
 <div class="cols side"><div class="showcase"><span class="slot"><img class="px" src="{R}img/magias/{sid}.png" width="128" height="128" alt="{esc(s['name'])}"></span></div>
@@ -1468,7 +1467,7 @@ class Site:
 {area}{self.formula_html(s)}
 <section class="frame"><h2>Como conseguir e usar</h2><ul>{''.join(get)}</ul></section>"""
             self.add(f"magias/{sid}.html", s["name"], body, "magias/index.html",
-                     "Runa" if kind == "runa" else "Magia", f'{s.get("words", "")} {ELEMENTS.get(s.get("element"), "")}')
+                     "Runa" if kind == "runa" else "Magia", f'{ELEMENTS.get(s.get("element"), "")}')
         # index
         rows = []
         for sid, s in d.spells.items():
@@ -1477,7 +1476,6 @@ class Site:
             rows.append(
                 f'<tr data-voc="{" ".join(users)}" data-group="{s.get("group", "")}" data-element="{s.get("element", "")}" data-kind="{kind}" data-level="{s.get("level_req", 0)}">'
                 f'<td data-v="{esc(s["name"])}">{self.a_spell(sid)}</td>'
-                f'<td>{"<span class=words>" + esc(s["words"]) + "</span>" if s.get("words") else "<span class=muted>runa</span>"}</td>'
                 f'<td class="num">{s.get("level_req", 0)}</td><td class="num">{s.get("ml_req", 0) or "—"}</td>'
                 f'<td class="num">{fnum(s.get("mana", 0)) if kind != "runa" else "—"}</td>'
                 f'<td class="num" data-v="{s.get("cooldown_ms", 0)}">{fms(s.get("cooldown_ms", 0))}</td>'
@@ -1490,17 +1488,15 @@ class Site:
                 + self.select("group", "Grupo", list(GROUP_PT.items()))
                 + self.select("element", "Elemento", list(ELEMENTS.items()))
                 + '<label>Nível mín.<input type="number" data-min="level" min="0"></label><label>Nível máx.<input type="number" data-max="level" min="0"></label>'
-                + '<label>Nome ou palavras<input type="search" data-text="1"></label><button type="reset">Limpar</button><span class="count"></span></div>')
-        head = ['<th data-sort="text">Nome</th>', '<th data-sort="text">Palavras</th>', '<th class="num" data-sort="num">Nível</th>',
+                + '<label>Nome<input type="search" data-text="1"></label><button type="reset">Limpar</button><span class="count"></span></div>')
+        head = ['<th data-sort="text">Nome</th>', '<th class="num" data-sort="num">Nível</th>',
                 '<th class="num" data-sort="num">ML</th>', '<th class="num" data-sort="num">Mana</th>', '<th class="num" data-sort="num">Recarga</th>',
                 '<th data-sort="text">Elemento</th>', '<th data-sort="text">Grupo</th>', "Vocações"]
         n_runes = sum(1 for s in d.spells.values() if s.get("rune"))
         n_conj = sum(1 for s in d.spells.values() if s.get("type") == "conjure")
         body = (f'<h1>Magias e Runas</h1><p class="lead">{len(d.spells) - n_runes - n_conj} magias, {n_runes} runas e {n_conj} magias de conjurar runas. '
                 f'Magias são aprendidas sozinhas ao atingir o nível; runas são itens que qualquer vocação com nível e Magic Level suficientes pode usar.</p>'
-                f'<p>Palavras mágicas seguem uma língua própria: <em>vaen</em> = cura, <em>ist</em> = lança, <em>unda</em> = onda, <em>radi</em> = raio, '
-                f'<em>tempes</em> = tempestade, <em>kor</em> = golpe, <em>dur</em> = maior, <em>mor</em> = supremo; elementos <em>pyra</em> fogo, '
-                f'<em>gel</em> gelo, <em>vol</em> energia, <em>terr</em> terra, <em>sanc</em> sagrado, <em>nekr</em> morte, <em>fer</em> físico.</p>'
+                f'<p>Magias são lançadas pela barra de atalhos (hotkeys) ou pelo livro de magias: arraste a magia para um espaço da barra e use a tecla ou o botão.</p>'
                 f'{filt}{self.table(head, rows, "tbl-magias")}')
         self.add("magias/index.html", "Magias e Runas", body, "magias/index.html")
 
@@ -1547,7 +1543,6 @@ class Site:
             srows = []
             for s in spells:
                 srows.append(f'<td class="num">{s.get("level_req", 0)}</td><td>{self.a_spell(s["id"])}</td>'
-                             f'<td>{"<span class=words>" + esc(s.get("words", "")) + "</span>" if s.get("words") else "—"}</td>'
                              f'<td class="num">{fnum(s.get("mana", 0))}</td><td>{esc(GROUP_PT.get(s.get("group"), ""))}</td>'
                              f'<td>{self.el(s.get("element")) if s.get("element") else "—"}</td>')
             runes = [s for s in d.spells.values() if s.get("rune") and (not d.spell_users(s) or vid in d.spell_users(s))]
@@ -1568,7 +1563,7 @@ class Site:
           ("Começa com", "<br>".join(start))])}</section></div>
 <div class="cols"><section class="frame"><h2>Vida e mana</h2><p>Vida: {v['base_hp']} + {v['hp_per_level']} por nível. Mana: {v['base_mana']} + {v['mana_per_level']} por nível.</p>{growth}</section>
 <section class="frame"><h2>Habilidades</h2><p class="small muted">Quanto menor o multiplicador, menos treino cada nível de habilidade exige.</p>{skills}</section></div>
-<section class="frame"><h2>Magias por nível ({len(spells)})</h2>{self.table(['<th class="num">Nível</th>', "Magia", "Palavras", '<th class="num">Mana</th>', "Grupo", "Elemento"], srows)}</section>
+<section class="frame"><h2>Magias por nível ({len(spells)})</h2>{self.table(['<th class="num">Nível</th>', "Magia", '<th class="num">Mana</th>', "Grupo", "Elemento"], srows)}</section>
 <section class="frame"><h2>Runas que pode usar ({len(runes)})</h2><p>{', '.join(self.a_spell(s['id']) for s in runes)}</p></section>"""
             self.add(f"vocacoes/{vid}.html", v["name"], body, "vocacoes/index.html", "Vocação")
             cards.append(f'<a class="card" href="{R}vocacoes/{vid}.html"><span class="slot"><img class="px" src="{R}img/vocacoes/{vid}.png" width="64" height="64" alt=""></span>'

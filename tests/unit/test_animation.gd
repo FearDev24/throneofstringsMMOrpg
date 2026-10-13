@@ -22,27 +22,31 @@ func test_every_spell_has_an_effect_with_existing_sheets() -> void:
 		if sig.has("area") and str(sig["area"]) != "":
 			assert_true(data.areas.has(str(sig["area"])), "%s: area %s in areas.json" % [sid, sig["area"]])
 
-func test_spells_with_different_words_look_different() -> void:
-	var seen := {}             # signature -> words of the first spell that had it
+## A player never has two spells that look the same: the kit of each vocation plus the runes
+## everyone may throw (D-077: this used to be keyed on the incantations).
+func test_no_vocation_has_two_spells_that_look_alike() -> void:
+	var runes: Array = []
 	for sid in data.spells:
-		var sd: Defs.SpellDefinition = data.spells[sid]
-		var key := JSON.stringify(SpellFx.signature(sd))
-		var words := sd.words if sd.words != "" else sd.id
-		if seen.has(key):
-			assert_eq(str(seen[key]), words, "%s looks like another spell" % sid)
-		else:
-			seen[key] = words
+		if data.spells[sid].rune:
+			runes.append(sid)
+	for vid in data.vocations:
+		var seen := {}         # signature -> first spell of this kit that had it
+		for sid in data.vocations[vid].spells + runes:
+			var key := JSON.stringify(SpellFx.signature(data.spells[sid]))
+			assert_false(seen.has(key), "%s: %s looks like %s" % [vid, sid, str(seen.get(key, ""))])
+			seen[key] = sid
 
-func test_elemental_identity_from_words() -> void:
+func test_elemental_identity_and_tiers() -> void:
 	var s: Dictionary = data.spells
 	assert_eq(SpellFx.tint(s["flame_wave"]), "fire")
 	assert_eq(SpellFx.tint(s["conjure_frost_burst"]), "ice", "a conjure takes its rune's element")
-	assert_eq(SpellFx.tint(s["sacred_light"]), "holy", "vaen sanc = holy heal")
-	assert_eq(SpellFx.tint(s["rush"]), "fury", "velo kor")
+	assert_eq(SpellFx.tint(s["sacred_light"]), "holy", "a holy heal (fx_tint)")
+	assert_eq(SpellFx.tint(s["rush"]), "fury", "a warrior's rush (fx_tint)")
 	assert_eq(SpellFx.tint(s["patch_up"]), "heal")
-	assert_eq(SpellFx.tier("spark", s["spark"].words), -1, "ist min = lesser")
-	assert_eq(SpellFx.tier("restore", s["restore"].words), 1, "vaen dur = greater")
-	assert_eq(SpellFx.tier("supreme_healing", s["supreme_healing"].words), 2, "vaen mor = supreme")
+	assert_eq(SpellFx.tier("spark", s["spark"].fx_tier), -1, "lesser (fx_tier -1)")
+	assert_eq(SpellFx.tier("restore", s["restore"].fx_tier), 1, "greater (fx_tier 1)")
+	assert_eq(SpellFx.tier("supreme_healing", s["supreme_healing"].fx_tier), 2, "supreme (by name)")
+	assert_eq(SpellFx.tier("greater_ember_lance"), 1, "greater by name")
 	assert_eq(SpellFx.heal_size(s["circle_of_life"]), 3, "party heal gets the column")
 	assert_true(SpellFx.rune_lands(s["rune_cinder_bomb"]), "bombs burst where they land")
 	assert_false(SpellFx.rune_lands(s["rune_ember_burst"]), "bursts light their SQM area instead")

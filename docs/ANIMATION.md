@@ -108,7 +108,7 @@ Every spell in `spells.json` gets its look from its data, so a new spell needs n
 - The field entities then show their own art.
 
 **Heals** (gentle, no flash). Size comes from `SpellFx.heal_size`:
-- **Lesser** (`vaen min`): only the target's green sparkle.
+- **Lesser** (`fx_tier: -1`): only the target's green sparkle.
 - **Normal:** adds motes rising round the caster (`fx_bless`).
 - **Greater:** adds a soft ring.
 - **Supreme and party heals:** add a thin column of light (`FxColumn`).
@@ -187,7 +187,7 @@ Particles are plain arrays drawn in one `_draw()`: no nodes, no allocation per f
 
 ## 6. Proof — `docs/art_screens/animations/`
 
-Real in-game screenshot sequences: local server plus the client under `xvfb-run`, with admin commands and spell words sent through chat at least 0.5 s apart.
+Real in-game screenshot sequences: local server plus the client under `xvfb-run`, with admin commands sent through chat at least 0.5 s apart.
 ```bash
 python3 tools/anim_proof.py                 # all scenarios: mage cleric warrior archer runes scenery
 python3 tools/anim_proof.py mage runes      # some

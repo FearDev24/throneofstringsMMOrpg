@@ -33,7 +33,7 @@ func test_god_takes_no_damage_and_keeps_full_vitals() -> void:
 func test_all_spells_any_vocation_and_level_without_mana_cost() -> void:
 	var p := _gm("Adm Mage", "mage", 1)
 	p.mana = 10
-	_say(p, "velo kor")                          # warrior's Rush, level 25, 100 mana
+	tw.send(p, {"t": Proto.C_CAST, "spell": "rush"})   # warrior's Rush, level 25, 100 mana (hotkey, D-077)
 	assert_true(p.cooldowns.has("rush"), "a level-1 mage GM casts the warrior's Rush")
 	assert_eq(p.mana, 10, "god mode: the spell cost nothing")
 	var n := tw.spawn_player("Plain Mage", "mage", "greenwood", Vector2i(-1, -1), 30)

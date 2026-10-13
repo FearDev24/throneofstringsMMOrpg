@@ -19,12 +19,6 @@ static func sanitize(text: String) -> String:
 			out += ch
 	return out.strip_edges().substr(0, MAX_LEN)
 
-## Incantation said aloud when a spell is cast (shown above the caster).
-func say_spell(p: ServerPlayer, words: String) -> void:
-	var m := gs.world.get_map(p.map_id)
-	for other in m.players_within(p.pos, LOCAL_RANGE):
-		gs.send(other, {"t": Proto.S_MSG, "ch": "spell", "from": p.name, "id": p.id, "text": words})
-
 func say(s: GameServer.Session, ch: String, text: String) -> void:
 	var p := s.player
 	var clean := sanitize(text)
@@ -43,9 +37,7 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 		"guild":
 			gs.guilds.channel_say(p, clean)
 		_:
-			# Typed incantations cast the spell (validated like a button cast).
-			if gs.spells.try_words(p, clean):
-				return
+			# chat is only chat: spells are cast from hotkeys (D-077)
 			var m := gs.world.get_map(p.map_id)
 			for other in m.players_within(p.pos, LOCAL_RANGE):
 				gs.send(other, {"t": Proto.S_MSG, "ch": "local", "from": p.name, "text": clean})

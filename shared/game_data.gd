@@ -121,14 +121,6 @@ func item(id: String) -> Defs.ItemDefinition:
 func tile_for_symbol(sym: String) -> Defs.TileDefinition:
 	return tiles_by_symbol.get(sym, tiles_by_id.get("void"))
 
-## Spell a vocation casts with the given incantation (case-insensitive), or null.
-func spell_by_words(voc_id: String, words: String) -> Defs.SpellDefinition:
-	var w := words.strip_edges().to_lower()
-	for sp in spells.values():
-		if sp.words != "" and sp.words == w and (voc_id == "" or sp.vocations.has(voc_id)):
-			return sp
-	return null
-
 ## Levels have no maximum (D-075). The only ceiling is the 64-bit integer that holds the
 ## experience: the table reaches it at level 821,009 (about 9.2 x 10^18 experience). Above that
 ## xp_for_level saturates at XP_MAX instead of overflowing, so nothing can loop or wrap.

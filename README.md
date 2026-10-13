@@ -37,7 +37,6 @@ login screen. Paint tiles, place portals, spawns, NPCs, decor and roofs, and tes
 | Target a creature, talk, loot, use | tap it or use the Battle List | — |
 | Spells (6-slot bar) | purple buttons; empty "+" slot opens the Spellbook | 1–6 |
 | Spellbook (all class spells, SET a slot) | MENU → Spellbook | B |
-| Cast by incantation | type the words in chat (`ist pyra`, `vaen sio "Name`) | Enter, type, Enter |
 | Health / mana potion | HP / MP | F1 / F2 |
 | Quick loot nearby corpses | LOOT | F |
 | Contextual use (talk/depot/train/rest/open) | USE | R |

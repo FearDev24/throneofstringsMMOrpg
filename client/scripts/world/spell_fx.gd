@@ -14,33 +14,24 @@ const BUFF_COLORS := {"fx_haste": Color(0.8, 0.9, 1.0), "fx_shield": Color(0.75,
 	"fx_ward": Color(0.4, 0.62, 1.0), "fx_fury": Color(1.0, 0.45, 0.2), "fx_focus": Color(1.0, 0.9, 0.45),
 	"fx_arcane": Color(0.85, 0.5, 0.85), "fx_bless": Color(0.5, 1.0, 0.45), "fx_conjure": Color(0.8, 0.5, 0.85)}
 
-## Element roots of the magic language (spells.json "_design") -> effect tint. Spells
-## without an element (heals, buffs, conjures) still read their flavour from the words:
-## "vaen sanc" is a holy heal, "velo kor" a warrior's rush, "fabra runa gel" an ice rune.
-const ROOT_TINT := {"pyra": "fire", "gel": "ice", "vol": "energy", "terr": "earth", "silva": "earth",
-	"sanc": "holy", "nekr": "death", "fer": "physical", "kor": "fury", "arcana": "arcane",
-	"sag": "focus", "tul": "party", "min": "", "dur": "", "mor": ""}
-
 ## Tint colours (DawnBringer-32 tones, art_src/palette.json).
 const TINTS := {"fire": Color("df7126"), "ice": Color("5fcde4"), "energy": Color("d77bba"),
 	"earth": Color("99e550"), "holy": Color("fbf236"), "death": Color("76428a"),
 	"physical": Color("cbdbfc"), "fury": Color("ac3232"), "arcane": Color("639bff"),
 	"focus": Color("d9a066"), "party": Color("eec39a"), "heal": Color("6abe30"), "": Color("cbdbfc")}
 
-## 0 = basic, 1 = greater, 2 = supreme (from the spell id, like the icon pips, or from
-## the words: "dur" = greater, "mor" = supreme). -1 = lesser ("min": Spark, Patch Up).
-static func tier(sid: String, words := "") -> int:
-	var w := " " + words + " "
-	if sid.begins_with("supreme_") or w.contains(" mor "):
+## 0 = basic, 1 = greater, 2 = supreme (from the spell id, like the icon pips, or from the
+## spell's fx_tier). -1 = lesser (fx_tier -1: Spark, Patch Up).
+static func tier(sid: String, fx_tier := 0) -> int:
+	if sid.begins_with("supreme_") or fx_tier == 2:
 		return 2
-	if sid.begins_with("greater_") or sid.ends_with("_greater") or sid.begins_with("great_") or w.contains(" dur "):
+	if sid.begins_with("greater_") or sid.ends_with("_greater") or sid.begins_with("great_") or fx_tier == 1:
 		return 1
-	if w.contains(" min "):
+	if fx_tier == -1:
 		return -1
 	return 0
 
-## Tint name for a spell: its element, else the first element-like root in its words,
-## else "heal" for heals. Conjures take the element of the rune they make.
+## Tint name for a spell: its element, else its fx_tint (spells.json), else "heal" for heals. Conjures take the element of the rune they make.
 static func tint(sd: Defs.SpellDefinition) -> String:
 	if sd == null:
 		return ""
@@ -50,11 +41,8 @@ static func tint(sd: Defs.SpellDefinition) -> String:
 			return rune.element
 	elif sd.element != "" and sd.element != "physical":
 		return sd.element
-	var roots := sd.words.split(" ", false)
-	for i in range(1, roots.size()):
-		var r := str(roots[i])
-		if ROOT_TINT.has(r) and str(ROOT_TINT[r]) != "":
-			return str(ROOT_TINT[r])
+	if sd.fx_tint != "":
+		return sd.fx_tint
 	if sd.type.contains("heal"):
 		return "heal"
 	if sd.element == "physical" and sd.aggressive:
@@ -94,17 +82,17 @@ static func heal_size(sd: Defs.SpellDefinition) -> int:
 		return 0
 	if sd.type == "party_heal":
 		return 3
-	return clampi(tier(sd.id, sd.words) + 1, 0, 3)
+	return clampi(tier(sd.id, sd.fx_tier) + 1, 0, 3)
 
 ## Runes that do not light an area (bombs, walls, binding, barriers) burst where they land.
 static func rune_lands(sd: Defs.SpellDefinition) -> bool:
 	return sd != null and sd.type in ["bomb", "wall", "paralyze", "barrier"]
 
-## Everything that decides how a spell looks, in one comparable value (the tests check
-## that no two spells with different words look the same and that every sheet exists).
+## Everything that decides how a spell looks, in one comparable value (the tests check that
+## no vocation has two spells that look the same and that every sheet exists).
 static func signature(sd: Defs.SpellDefinition) -> Dictionary:
 	var el := sd.element if sd.element != "" else "physical"
-	var sig := {"type": sd.type, "tint": tint(sd), "tier": tier(sd.id, sd.words), "sheets": []}
+	var sig := {"type": sd.type, "tint": tint(sd), "tier": tier(sd.id, sd.fx_tier), "sheets": []}
 	var sheets: Array = sig["sheets"]
 	match sd.type:
 		"target_damage":

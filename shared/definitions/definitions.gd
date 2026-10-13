@@ -197,7 +197,8 @@ class SpellDefinition:
 	var group := "attack"          # attack | heal | support
 	var group_cooldown_ms := 1000
 	var type := "target_damage"    # target_damage|wave|beam|circle|front|self_heal|target_heal|party_heal|heal_over_time|buff|party_buff|taunt|conjure
-	var words := ""                # incantation typed in chat to cast (Fe4r magic language)
+	var fx_tint := ""              # effect colour for spells without an element (D-077: was read from the words)
+	var fx_tier := 0               # effect size: -1 lesser, 1 greater, 2 supreme (ids supreme_/greater_ also count)
 	var range_tiles := 5
 	var radius := 0
 	var widths := []               # wave/front: tiles wide per step away from the caster
@@ -212,7 +213,7 @@ class SpellDefinition:
 	var skill_factor := [1.0, 2.0] # min/max multiplier of magic level (magic) or weapon skill*attack/20 (weapon)
 	var buff := {}                 # {stat, amount, duration_ms}
 	var aggressive := true
-	# ---- runes (docs/RUNES.md): cast from a rune item at a tile or creature, never by words
+	# ---- runes (docs/RUNES.md): cast from a rune item at a tile or creature, never typed
 	var rune := false
 	var ml_req := 0
 	var area := ""                 # classic SQM shape from areas.json (overrides radius/widths/length)

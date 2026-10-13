@@ -270,7 +270,7 @@ class SpellbookWindow extends GameWindow:
 			ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			ic.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
-			var nl := UiKit.label("%s   \"%s\"" % [s.name, s.words], 8, UiKit.C_ACCENT if ok else UiKit.C_MUTED)
+			var nl := UiKit.label(s.name, 8, UiKit.C_ACCENT if ok else UiKit.C_MUTED)
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var b := UiKit.button("SET", func(): gc.hud.begin_assign(sid); close(), 30, 14)
 			b.disabled = not ok

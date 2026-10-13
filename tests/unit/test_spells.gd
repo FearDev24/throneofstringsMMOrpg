@@ -1,6 +1,6 @@
 extends TestCase
-## Class spell kit: area shapes, incantations, heal over time, mana ward, damage
-## reduction, taunt, conjure, haste and party buffs.
+## Class spell kit: area shapes, heal over time, mana ward, damage reduction, taunt, conjure,
+## haste and party buffs. Casting from hotkeys for every spell: test_spell_hotkeys.gd.
 
 var tw: TestWorld
 
@@ -12,17 +12,17 @@ func before_each() -> void:
 func _hit(m: ServerMonster) -> bool:
 	return m.hp < m.max_hp
 
-func test_every_vocation_has_a_kit_and_unique_words() -> void:
+func test_every_vocation_has_a_kit_of_real_spells() -> void:
 	var gd := tw.gs.data
 	for vid in ["warrior", "archer", "mage", "cleric"]:
 		assert_gt(gd.vocations[vid].spells.size(), 8, "%s kit size" % vid)
-		var seen := {}
+		var names := {}
 		for sid in gd.vocations[vid].spells:
+			assert_true(gd.spells.has(sid), "%s: %s exists" % [vid, sid])
 			var s: Defs.SpellDefinition = gd.spells[sid]
-			assert_true(s.words != "", "%s has words" % sid)
-			assert_false(seen.has(s.words), "%s: words '%s' unique inside the vocation" % [vid, s.words])
-			seen[s.words] = true
-			assert_eq(gd.spell_by_words(vid, s.words.to_upper()), s, "lookup by words (case-insensitive)")
+			assert_false(names.has(s.name), "%s: spell names are unique in the kit" % vid)
+			names[s.name] = true
+			assert_true(s.vocations.has(vid), "%s lists %s" % [sid, vid])
 
 func test_wave_covers_cone_in_look_direction() -> void:
 	var p := tw.spawn_player("Waver", "mage", "greenwood", Vector2i(6, 31), 18)
@@ -55,26 +55,27 @@ func test_beam_stops_at_obstacles_and_turns_to_target() -> void:
 	assert_true(_hit(front), "beam hit")
 	assert_false(_hit(behind_tree), "beam blocked by the tree")
 
-func test_cast_by_words_and_targeted_heal_by_name() -> void:
-	var m := tw.spawn_player("Wordy", "mage", "greenwood", Vector2i(10, 31), 8)
+## D-077: spells come from hotkeys (C_CAST with the spell id). The targeted heal that used
+## to be typed as words + "Name" is the hotkey on the friendly target.
+func test_hotkey_attack_and_targeted_heal_on_a_friend() -> void:
+	var m := tw.spawn_player("Hotkey", "mage", "greenwood", Vector2i(10, 31), 8)
 	var rat := tw.spawn_monster("rat", "greenwood", Vector2i(12, 31))
 	tw.send(m, {"t": Proto.C_TARGET, "id": rat.id})
 	tw.clear_msgs()
-	tw.send(m, {"t": Proto.C_CHAT, "ch": "local", "text": "Ist Pyra"})
-	assert_true(_hit(rat) or not rat.is_alive(), "incantation cast Ember Lance")
-	var said := false
+	tw.send(m, {"t": Proto.C_CAST, "spell": "ember_lance", "target": 0})   # the hotkey, on the current target
+	assert_true(_hit(rat) or not rat.is_alive(), "the hotkey cast Ember Lance at the target")
 	for msg in tw.msgs(m, Proto.S_MSG):
-		if msg["ch"] == "spell" and msg["text"] == "ist pyra": said = true
-	assert_true(said, "the words are said aloud")
+		assert_ne(str(msg["ch"]), "spell", "no incantation is said")
 	var c := tw.spawn_player("Healer", "cleric", "greenwood", Vector2i(10, 33), 20)
 	var w := tw.spawn_player("Hurt Guy", "warrior", "greenwood", Vector2i(13, 33), 20)
 	w.hp = 30
-	tw.send(c, {"t": Proto.C_CHAT, "ch": "local", "text": "vaen sio \"hurt guy\""})
-	assert_gt(w.hp, 30, "Mend Ally healed the named player")
+	tw.send(c, {"t": Proto.C_FRIENDLY_TARGET, "id": w.id})
+	tw.send(c, {"t": Proto.C_CAST, "spell": "mend_ally", "target": 0})
+	assert_gt(w.hp, 30, "Mend Ally healed the friendly target")
 	tw.advance(500)
 	var mana := m.mana
-	tw.send(m, {"t": Proto.C_CHAT, "ch": "local", "text": "unda pyra"})
-	assert_eq(m.mana, mana, "level-locked words do nothing")
+	tw.send(m, {"t": Proto.C_CAST, "spell": "flame_wave", "target": 0})
+	assert_eq(m.mana, mana, "a level-locked spell does nothing")
 
 func test_heal_over_time_ticks() -> void:
 	var a := tw.spawn_player("Hot", "warrior", "greenwood", Vector2i(10, 31), 50)

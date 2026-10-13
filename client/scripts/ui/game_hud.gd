@@ -1069,8 +1069,7 @@ func _slot_tooltip(i: int) -> String:
 			var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(sl["id"])
 			if sd:
 				return "%s%s
-%d mana, cooldown %ss, level %d
-\"%s\"" % [sd.name, key, sd.mana, str(sd.cooldown_ms / 1000.0), sd.level_req, sd.words]
+%d mana, cooldown %ss, level %d" % [sd.name, key, sd.mana, str(sd.cooldown_ms / 1000.0), sd.level_req]
 		"item":
 			return slot_desc(i).trim_prefix("Item: ") + key
 		"action":

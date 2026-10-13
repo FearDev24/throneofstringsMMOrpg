@@ -56,6 +56,14 @@ func admin(b: TestBot, cmd: String) -> void:
 	b.send({"t": Proto.C_CHAT, "ch": "local", "text": cmd})
 	await wait_until(func(): return b.count(Proto.S_MSG) > n, 5.0)
 
+## Spell effects of `spell_id` this bot has seen.
+func _spell_fx(b: TestBot, spell_id: String) -> int:
+	var n := 0
+	for m in b.inbox:
+		if m["t"] == Proto.S_FX and m["type"] == "spell" and str(m.get("spell", "")) == spell_id:
+			n += 1
+	return n
+
 func tp(b: TestBot, map_id: String, x: int, y: int) -> void:
 	await admin(b, "/tp %s %d %d" % [map_id, x, y])
 	await wait_until(func(): return b.state.map_id == map_id and GridUtil.dist(b.pos(), Vector2i(x, y)) <= 3, 5.0)
@@ -205,21 +213,44 @@ func run() -> void:
 	var hits0 := A.count(Proto.S_FX)
 	A.send({"t": Proto.C_TARGET, "id": int(rat["id"])})
 	check("14 select monster (server-validated target)", await wait_until(func(): return A.state.target_id == int(rat["id"]), 3.0))
-	# Cast a spell by typing its incantation in chat (Bruise Bane, warrior self heal).
+	# 17: a spell from a hotkey (D-077: spells are cast by id, as the hotkey bar does; typed
+	# words are plain chat). Bruise Bane, the warrior's self heal: mana, cooldown, range.
+	await wait_s(0.3)
+	var mana_a := int(A.me().get("mana", 0))
+	var fx_a := _spell_fx(A, "bruise_bane")
+	A.send({"t": Proto.C_CAST, "spell": "bruise_bane", "target": 0})
+	var cast_ok := await wait_until(func(): return _spell_fx(A, "bruise_bane") > fx_a, 3.0)
+	check("17 spell cast from a hotkey (C_CAST by id)", cast_ok)
+	await wait_until(func(): return int(A.me().get("mana", 0)) < mana_a, 2.0)   # the self state comes after the effect
+	var spent := mana_a - int(A.me().get("mana", 0))
+	check("17a hotkey cast spends the spell's mana", cast_ok and spent >= 8 and spent <= 10, "%d mana spent (10, less any regeneration tick)" % spent)
+	var notes := A.count(Proto.S_NOTICE)
+	A.send({"t": Proto.C_CAST, "spell": "bruise_bane", "target": 0})
+	await wait_until(func(): return A.count(Proto.S_NOTICE) > notes, 2.0)
+	var ex = A.last(Proto.S_NOTICE)
+	check("17b same hotkey during the cooldown: exhausted", ex != null and str(ex.get("text", "")).contains("exhausted") and _spell_fx(A, "bruise_bane") == fx_a + 1)
+	var far := {}
+	for e in A.state.entities.values():
+		if str(e.get("k", "")) == "m" and GridUtil.dist(A.pos(), Vector2i(int(e.get("x", 0)), int(e.get("y", 0)))) > 3:
+			far = e
+			break
+	if not far.is_empty():
+		notes = A.count(Proto.S_NOTICE)
+		await wait_s(2.1)                      # attack-group cooldown of the previous casts
+		A.send({"t": Proto.C_CAST, "spell": "crushing_blow", "target": int(far["id"])})
+		await wait_until(func(): return A.count(Proto.S_NOTICE) > notes, 2.0)
+		var rn = A.last(Proto.S_NOTICE)
+		check("17c hotkey target out of range is refused by the server", rn != null and (str(rn.get("text", "")).contains("range") or str(rn.get("text", "")).contains("sight")), str(rn))
+	else:
+		check("17c hotkey target out of range is refused by the server", false, "no far monster in view")
 	await wait_s(0.45)
+	var local0 := A.count(Proto.S_MSG)
 	A.send({"t": Proto.C_CHAT, "ch": "local", "text": "vaen min"})
+	await wait_until(func(): return A.count(Proto.S_MSG) > local0, 3.0)
+	var said = A.last(Proto.S_MSG)
+	check("17d typed words are plain chat, no spell", said != null and str(said.get("ch", "")) == "local" and _spell_fx(A, "bruise_bane") == fx_a + 1)
 	var killed := await wait_until(func(): return not A.state.entities.has(int(rat["id"])), 25.0)
 	check("16 auto-attack rounds happened", A.count(Proto.S_FX) > hits0)
-	var spell_fx := false
-	for m in A.inbox:
-		if m["t"] == Proto.S_FX and m["type"] == "spell" and str(m.get("spell", "")) == "bruise_bane": spell_fx = true
-	var said := false
-	for m in A.inbox:
-		if m["t"] == Proto.S_MSG and str(m.get("ch", "")) == "spell" and str(m.get("text", "")) == "vaen min": said = true
-	if not (spell_fx and said):
-		for m in A.inbox:
-			if m["t"] in [Proto.S_NOTICE, Proto.S_MSG]: print("    diag17: ", m)
-	check("17 skill (spell) cast by words", spell_fx and said)
 	check("20 monster killed", killed)
 	await wait_s(0.3)
 	check("21 XP gained", int(A.me().get("xp", 0)) > xp0, "%d -> %d" % [xp0, int(A.me().get("xp", 0))])
@@ -455,6 +486,12 @@ func run() -> void:
 		var ch2: Dictionary = A.state.entities.get(int(chief.get("id", 0)), {})
 		print("    diag: A map=%s hp=%s/%s deaths=%d chief_hp=%s%% target=%d B hp=%s map=%s" % [A.state.map_id, A.me().get("hp"), A.me().get("max_hp"), A.count(Proto.S_DEATH), ch2.get("hp", "?"), A.state.target_id, B.me().get("hp"), B.state.map_id])
 	check("48b boss defeated", boss_dead)
+	# multiplayer: the healer's hotkey spell on A was seen by A (cast by id from another client)
+	var b_heals := 0
+	for m in A.inbox:
+		if m["t"] == Proto.S_FX and m["type"] == "spell" and str(m.get("spell", "")) == "mend_ally" and int(m.get("src", 0)) == B.state.player_id:
+			b_heals += 1
+	check("48d other player's hotkey spell synced to this client", b_heals > 0, "%d heals seen" % b_heals)
 	await wait_s(0.5)
 	A.send({"t": Proto.C_QUICK_LOOT})
 	await wait_until(func(): return item_count(A, "chief_signet") > 0, 5.0)

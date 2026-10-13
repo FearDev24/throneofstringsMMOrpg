@@ -3,36 +3,13 @@ extends RefCounted
 ## Spells: validation (vocation, level, mana, cooldowns, range, LOS, PZ) and effects.
 ## Mana is spent server-side and feeds Magic Level progression.
 ## Area shapes: wave/front (widths per step in the look direction), beam (straight line),
-## circle (round area around the caster). Spells can also be cast by typing their words.
+## circle (round area around the caster). Cast from hotkeys and the spell book (C_CAST with the
+## spell id); there is no typed casting (D-077).
 
 var gs: GameServer
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
-
-## Chat hook: returns true when `text` was a spell incantation (it is then cast, and
-## the words are said aloud). Optional target: `vaen sio "Name` heals that player.
-func try_words(p: ServerPlayer, text: String) -> bool:
-	var raw := text.strip_edges()
-	var arg := ""
-	var q := raw.find("\"")
-	if q >= 0:
-		arg = raw.substr(q + 1).strip_edges().trim_suffix("\"")
-		raw = raw.substr(0, q).strip_edges()
-	var s := gs.data.spell_by_words(p.vocation_id, raw)
-	if s == null and p.gm_on("all"):     # GM: any vocation's words
-		s = gs.data.spell_by_words("", raw)
-	if s == null:
-		return false
-	var tid := 0
-	if arg != "":
-		var f := gs.world.find_player_by_name(arg)
-		if f == null:
-			gs.notice(p, "A player with this name is not online.", "error")
-			return true
-		tid = f.id
-	cast(p, s.id, tid)
-	return true
 
 func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 	var s: Defs.SpellDefinition = gs.data.spells.get(spell_id)
@@ -123,8 +100,6 @@ func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 			flat.append_array([tl.x, tl.y])
 		extra["tiles"] = flat
 	gs.fx(p.map_id, "spell", p.id, target_id, 0, extra)
-	if s.words != "":
-		gs.chat.say_spell(p, s.words)
 
 	# ---- effects ---------------------------------------------------------------------
 	match s.type:

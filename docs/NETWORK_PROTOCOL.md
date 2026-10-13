@@ -88,7 +88,7 @@ Messages sent in the wrong state get `error {code: "bad_state" | "hello_required
 | self | private state: level, xp, hp/mana, stamina, skills {level, pct}, cooldowns, buffs, gold, fight_mode, battle, party_id, offline_min. v2: `p: true` = only the changed fields, merge them into the last `self`. |
 | inv | items, eq, gold, slots |
 | fx | (only to the clients that can see it) type (hit, miss, block, heal, mana, mana_hit, shot, spell, aoe, buff, death, level_up, skill_up, train, quest, charm), src, dst, amount, el, …; `charm` adds `charm` (id); area spells add `tiles` = flat [x0, y0, x1, y1, …] |
-| msg | ch (system, local, party, loot, spell), from, text; `spell` also carries id (caster) — incantation said aloud |
+| msg | ch (system, local, party, guild, loot), from, text (D-077: no `spell` channel; spells are cast with `cast {spell, target}` only) |
 | notice | text, kind (info, error, trade, loot) |
 | target / follow | id (0 = cleared, with reason) |
 | corpse | id, name, gold, items (id 0 = closed) |

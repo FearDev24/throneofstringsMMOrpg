@@ -245,7 +245,7 @@ func _trace_step() -> void:
 	if v:
 		print("TRACE %d %.1f %.1f %s look=%s" % [Time.get_ticks_msec(), v.position.x, v.position.y, v.tile, str(state.me.get("look", ""))])
 
-## Dev: --say="text@sec|text@sec" sends chat lines (admin commands, spell words);
+## Dev: --say="text@sec|text@sec" sends chat lines (admin commands);
 ## "!<window>" toggles a HUD window (e.g. !spellbook); "!target" targets the nearest monster;
 ## "!tile x,y" taps a map tile (walk there, or talk to / attack / open what stands on it);
 ## "!gotit" closes the first-time tip on screen; "!type text" types into the focused field.

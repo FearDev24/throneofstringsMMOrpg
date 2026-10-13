@@ -56,7 +56,7 @@ real APK). Last full verification: 2026-09-22 — 76 unit tests (481 checks) gre
 | Inventory, stacking, equipment rules, consumables/supplies | DONE | U I |
 | Shops (buy/sell), NPC dialog | DONE | U I A |
 | Quests (kill/collect/reach) | DONE | U I A |
-| 4 vocations, 63 class spells with classic-MMO mechanics and Strings names/incantations (target, wave, beam, circle, front, heals, heal over time, haste, mana ward, damage reduction/increase, taunt, conjure arrows, party buffs); 6-slot spell bar + Spellbook; cast by typing words | DONE | U I |
+| 4 vocations, 63 class spells with classic-MMO mechanics and Strings names, cast from hotkeys (target, wave, beam, circle, front, heals, heal over time, haste, mana ward, damage reduction/increase, taunt, conjure arrows, party buffs); 6-slot spell bar + Spellbook; cast by typing words | DONE | U I |
 | Depot storage | DONE | U I |
 | Bestiary charms: 13 charms, unlock/bind/remove, server-side procs, Charms tab, proc feedback (docs/CHARMS.md, D-045) | DONE | U I V |
 

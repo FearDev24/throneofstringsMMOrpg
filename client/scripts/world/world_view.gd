@@ -101,7 +101,6 @@ func setup(p_state: ClientState) -> void:
 	state.entity_updated.connect(_on_updated)
 	state.entity_removed.connect(_on_removed)
 	state.fx.connect(show_fx)
-	state.spoke.connect(_on_spoke)
 	state.changed.connect(_on_state_changed)
 	if state.map_id != "":
 		load_map(state.map_id)
@@ -1196,11 +1195,6 @@ func _heavy_hit(amount: int) -> bool:
 	_hit_avg = float(amount) if _hit_avg == 0.0 else lerpf(_hit_avg, float(amount), 0.15)
 	return heavy
 
-func _on_spoke(id: int, text: String) -> void:
-	var v: EntityView = views.get(id)
-	if v:
-		_float(v.visual_center() + Vector2(0, -12), text, Color(1, 0.8, 0.35), 1.2)
-
 func show_fx(msg: Dictionary) -> void:
 	var t := str(msg.get("type", ""))
 	var src: EntityView = views.get(int(msg.get("src", 0)))
@@ -1313,7 +1307,7 @@ func show_fx(msg: Dictionary) -> void:
 					if sd.id == "executioner":
 						_anim(dst.visual_center(), "hit_death", 0.35, 0.1)
 				else:
-					_shot(src.visual_center(), dst.visual_center(), ecol, el, SpellFx.projectile(sd, el, false), SpellFx.tier(sid, sd.words))
+					_shot(src.visual_center(), dst.visual_center(), ecol, el, SpellFx.projectile(sd, el, false), SpellFx.tier(sid, sd.fx_tier))
 			if sd and not rune and src:
 				match sd.type:
 					"conjure":

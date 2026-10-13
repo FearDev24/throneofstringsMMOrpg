@@ -745,3 +745,21 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   Hoarfrost Wyrm 35, Unspooler 60. No lever blocks anyone.
 - **Tests:** tests/run_tests.gd calls after_each and unhooks the Lang translation before quitting
   (the 0xC0000005 at exit came from a script Translation left registered).
+
+## D-077 — No typed spells: hotkeys only
+- **Why:** the owner's decision: the game does not need casting by typing incantations in chat.
+- **Removed:** `SpellService.try_words`, the chat hook that called it, `ChatService.say_spell` and
+  the `spell` chat channel (no incantation is said or shown), `GameData.spell_by_words`, the
+  `words` field of spells.json and SpellDefinition, the words shown in the spell book, codex,
+  vocation cards, hotkey tooltips and the wiki, and the "Say a spell" controls lines.
+- **Kept:** every spell, cast by id with `cast {spell, target}` from the hotkey bar and the spell
+  book (`GameHud._cast_spell`); runes from their item hotkey (`use_rune`). Mana, cooldowns,
+  range, line of sight, targets, areas and effects are unchanged.
+- **Looks unchanged:** what the words decided visually (effect colour of spells without an
+  element, lesser/greater/supreme) is now explicit: `fx_tint` and `fx_tier` in spells.json. All
+  91 spells keep the same tier and tint (checked against the values before the change).
+- **Tests:** `tests/unit/test_spell_hotkeys.gd` casts every spell of every vocation through the
+  hotkey message (mana, cooldown, what a nearby player sees), runes through theirs, and checks
+  that typed words are plain chat. Integration check 17 is now the hotkey cast (17-17d: cast,
+  mana, cooldown, range, typed words are chat) and 48d checks another player's hotkey spell is
+  synced.
