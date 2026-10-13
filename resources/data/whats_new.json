@@ -6,10 +6,12 @@
      "items": [
        {"en": "There is no maximum level any more: you can keep levelling past 200.",
         "pt_BR": "Não existe mais nível máximo: você pode continuar evoluindo depois do 200."},
-       {"en": "Creature experience was recalibrated by how long and how dangerous each fight is. Bosses are now worth half a level at their level.",
-        "pt_BR": "A experiência das criaturas foi recalibrada pelo tempo e pelo risco de cada luta. Os chefes agora valem meio nível no nível deles."},
+       {"en": "Creature experience was recalibrated by how long and how dangerous each fight is. Bosses give more experience, by how long and how risky the fight is.",
+        "pt_BR": "A experiência das criaturas foi recalibrada pelo tempo e pelo risco de cada luta. Os chefes dão mais experiência, conforme a duração e o risco da luta."},
        {"en": "Quests and hunting tasks were adjusted to the experience table.",
         "pt_BR": "Missões e tasks de caça foram ajustadas à tabela de experiência."},
+       {"en": "Parties of new players: the vocation bonus of shared experience now counts on the first creatures too.",
+        "pt_BR": "Grupos de iniciantes: o bônus de vocações da experiência compartilhada agora vale também nas primeiras criaturas."},
        {"en": "Dying costs 5% of your experience, but never more than half of your current level.",
         "pt_BR": "Morrer custa 5% da sua experiência, mas nunca mais que metade do seu nível atual."}
      ]},

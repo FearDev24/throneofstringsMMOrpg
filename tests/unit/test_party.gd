@@ -144,8 +144,15 @@ func test_small_monster_gets_no_bonus() -> void:
 	a.stamina_minutes = 1000
 	b.stamina_minutes = 1000
 	var xa := a.xp
-	tw.gs.shared_xp.distribute(pt, 10.0, 10)   # below shared_xp_min_monster_xp (20)
-	assert_eq(a.xp - xa, 5, "no bonus below minimum monster XP, still split")
+	assert_eq(tw.gs.data.party.shared_xp_min_monster_xp, 5, "the threshold (D-076: was 20)")
+	tw.gs.shared_xp.distribute(pt, 4.0, 4)     # a training dummy's worth: below the threshold
+	assert_eq(a.xp - xa, 2, "no bonus below minimum monster XP, still split")
+	# the early creatures qualify now: a wolf's 14 XP, 2 vocations -> x1.3, split in two
+	xa = a.xp
+	var wolf_xp: int = tw.gs.data.monsters["wolf"].xp
+	tw.gs.shared_xp.distribute(pt, float(wolf_xp), wolf_xp)
+	assert_eq(a.xp - xa, int(round(wolf_xp * 1.3 / 2.0)), "early creatures get the vocation bonus")
+	assert_lt(a.xp - xa, wolf_xp, "a member's share stays below a solo kill (no gain from artificial groups)")
 
 func test_shared_kill_distributes_to_all_members() -> void:
 	var a := tw.spawn_player("Killa", "warrior", "greenwood", Vector2i(10, 31), 20)

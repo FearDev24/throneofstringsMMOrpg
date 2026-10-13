@@ -6,7 +6,7 @@
   "shared_level_ratio_num": 2,
   "shared_level_ratio_den": 3,
   "shared_contribution_window_ms": 120000,
-  "shared_xp_min_monster_xp": 20,
+  "shared_xp_min_monster_xp": 5,
   "shared_bonus_1_vocation": 1.2,
   "shared_bonus_2_vocations": 1.3,
   "shared_bonus_3_vocations": 1.6,

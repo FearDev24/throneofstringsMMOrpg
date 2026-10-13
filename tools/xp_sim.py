@@ -83,18 +83,62 @@ INTENDED_LEVEL = {
 BOSS_LEVEL = {"orc_chief": 25, "mire_matriarch": 32, "hoarfrost_wyrm": 42, "unspooler": 75}
 
 
-# ---- HYPOTHESES about a character at a level (documented in the report) ----------------
-def main_skill(level):
-    """Weapon skill of the vocation's own weapon (warrior melee, archer distance)."""
-    return 10 + level if level <= 50 else 60 + 0.6 * (level - 50)
+# ---- skills at a level, from the game's own training rules (D-076) ----------------------
+# required_tries(n) = base_tries * rate ^ (n - base_level) (SkillProgressionService), so after
+# T tries a skill is at base_level + log(1 + T (rate - 1) / base_tries) / log(rate).
+# The tries come from the hours a regular player hunts to reach the level (the targets above).
+# HYPOTHESES: in combat half of the hunting time; one weapon try per attack (2 s); one shielding
+# try per creature attack blocked (2 s, shield users); mana spent = half the mana budget for
+# mages and clerics, a quarter for warriors and archers. Offline training is left out.
+SKILL_DEFS = {sk["id"]: sk for sk in load("skills.json")["skills"]}
+_hours_cache = {}
+
+
+def hours_to(level):
+    if level not in _hours_cache:
+        _hours_cache[level] = sum(target_hours_per_level(l) for l in range(1, level)) * HUNT_EFFICIENCY_SKILLS
+    return _hours_cache[level]
+
+
+HUNT_EFFICIENCY_SKILLS = 0.85
+IN_COMBAT = 0.5
+
+
+def _skill_from_tries(voc, sid, tries):
+    sd = SKILL_DEFS[sid]
+    rate = VOCS[voc]["skill_rates"].get(sid, 3.0)
+    n = sd["base_level"] + math.log(1 + tries * (rate - 1) / sd["base_tries"]) / math.log(rate)
+    return max(sd["start_level"], n)
+
+
+def skill_at(voc, sid, level):
+    h = hours_to(level)
+    if sid == "magic":
+        share = 0.5 if voc in ("mage", "cleric") else 0.25
+        mana = h * 3600 * mana_budget(voc, level) * share * IN_COMBAT * 2   # mana is also spent out of combat (heals)
+        return _skill_from_tries(voc, sid, mana)
+    if sid == "shielding":
+        if voc not in ("warrior", "cleric"):
+            return SKILL_DEFS[sid]["start_level"]
+        return _skill_from_tries(voc, sid, h * 1800 * IN_COMBAT)
+    return _skill_from_tries(voc, sid, h * 1800 * IN_COMBAT)
+
+
+def weapon_skill_id(wpn):
+    return {"sword": "sword", "axe": "axe", "club": "club", "distance": "distance"}.get(wpn["category"], "club")
+
+
+def main_skill(level, voc="warrior", wpn=None):
+    """The skill of the weapon in hand (each vocation trains its own weapon type)."""
+    return skill_at(voc, weapon_skill_id(wpn) if wpn else ("distance" if voc == "archer" else "sword"), level)
 
 
 def magic_level(voc, level):
-    return {"mage": 0.6, "cleric": 0.55, "archer": 0.2, "warrior": 0.08}[voc] * level
+    return skill_at(voc, "magic", level)
 
 
 def shielding(voc, level):
-    return main_skill(level) if voc == "warrior" else 10 + 0.3 * level
+    return skill_at(voc, "shielding", level)
 
 
 WALK_LOOT_S = 8.0          # walking to the next creature and looting, per kill
@@ -194,56 +238,80 @@ def heal_spells(voc, level):
     return [s for s in SPELLS if voc in s.get("vocations", []) and s.get("type") == "self_heal" and s.get("level_req", 1) <= level]
 
 
-def player_dps(voc, level, m):
-    """Expected damage per second against one monster: auto-attack + an attack-spell rotation
-    (one attack spell per group cooldown, best first, each at most once per its cooldown),
-    limited by mana (regeneration + one mana potion in two, see POTION_PERIOD_S)."""
-    w = weapon_for(voc, level)
+def weapons_for(voc, level):
+    """Every weapon the vocation may wield at this level (a player carries the right one for
+    the creature: a wand of the element it does not resist, D-076)."""
+    cats = VOCS[voc]["weapon_categories"]
+    return [it for it in ITEMS.values() if it.get("weapon") and it.get("level_req", 0) <= level
+            and it["weapon"].get("category") in cats and (not it.get("vocations") or voc in it["vocations"])]
+
+
+def _auto(voc, level, m, wpn):
     period = COMBAT["basic_attack_interval_ms"] / 1000.0
-    wpn = w["weapon"]
-    mana_rate = 0.0
     if wpn["category"] == "wand":
-        auto = (wpn["damage"][0] + wpn["damage"][1]) / 2 * (1 - m["resistances"].get(wpn["element"], 0.0)) / period
-        mana_rate += wpn.get("mana_cost", 0) / period
-    elif wpn["category"] == "distance":
-        sk = main_skill(level)
+        dmg = (wpn["damage"][0] + wpn["damage"][1]) / 2 * (1 - m["resistances"].get(wpn["element"], 0.0))
+        return dmg / period, wpn.get("mana_cost", 0) / period
+    if wpn["category"] == "distance":
+        sk = main_skill(level, voc, wpn)
         hit = min(COMBAT["distance_max_hit"], max(5, COMBAT["distance_base_hit"] + sk * COMBAT["distance_hit_per_skill"] + wpn.get("hit_chance_bonus", 0))) / 100
         raw = avg_roll(melee_max(sk, wpn["attack"] + ammo_attack(level), level))
-        auto = vs_monster(m, raw, "physical", True) * hit / period
-    else:
-        raw = avg_roll(melee_max(main_skill(level), wpn["attack"], level))
-        auto = vs_monster(m, raw, "physical", True) / period
-    # spells
-    ml = magic_level(voc, level)
-    opts = []
-    for s in attack_spells(voc, level):
-        if s.get("formula") == "weapon":
-            atk = wpn.get("attack", 4) + (ammo_attack(level) if wpn["category"] == "distance" else 0)
-            sv = main_skill(level) * atk / 20.0
-        else:
-            sv = ml
-        dmg = vs_monster(m, spell_avg(s, voc, level, sv), s.get("element", "physical"), False)
-        opts.append((dmg, s))
-    opts.sort(key=lambda x: -x[0])
-    budget = 1.0 / (2000 / 1000.0)        # attack group cooldown: one attack spell per 2 s
-    mana_regen = VOCS[voc]["mana_regen"] / (COMBAT["regen_interval_ms"] / 1000.0)
+        return vs_monster(m, raw, "physical", True) * hit / period, 0.0
+    raw = avg_roll(melee_max(main_skill(level, voc, wpn), wpn["attack"], level))
+    return vs_monster(m, raw, "physical", True) / period, 0.0
+
+
+def mana_budget(voc, level):
+    """Mana per second while hunting: regeneration + 60% of one potion every POTION_PERIOD_S."""
+    regen = VOCS[voc]["mana_regen"] / (COMBAT["regen_interval_ms"] / 1000.0)
     potion = 105 if level >= 10 else 47
-    mana_budget = mana_regen + potion / POTION_PERIOD_S * 0.6   # 60% of the potions are mana
-    spell = 0.0
-    for dmg, s in opts:
-        if budget <= 0:
-            break
-        rate = min(1000.0 / s["cooldown_ms"], budget)
-        cost = rate * s.get("mana", 0)
-        if mana_rate + cost > mana_budget:
-            if s.get("mana", 0) <= 0:
-                continue
-            rate = max(0.0, (mana_budget - mana_rate) / s["mana"])
-            cost = rate * s["mana"]
-        spell += rate * dmg
-        budget -= rate
-        mana_rate += cost
-    return auto + spell
+    return regen + potion / POTION_PERIOD_S * 0.6
+
+
+def _rotation(opts, mana_left):
+    """Attack spells: at most one per 2 s (group cooldown), each at most once per its own
+    cooldown, within the mana left. Two greedy orders (damage per cast, damage per mana);
+    the better one is kept."""
+    best = 0.0
+    for key in (lambda o: -o[0], lambda o: -(o[0] / max(1, o[1].get("mana", 0)))):
+        budget = 0.5
+        mana = mana_left
+        dps = 0.0
+        for dmg, sp in sorted(opts, key=key):
+            if budget <= 0:
+                break
+            rate = min(1000.0 / sp["cooldown_ms"], budget)
+            cost = sp.get("mana", 0)
+            if cost > 0 and rate * cost > mana:
+                rate = max(0.0, mana / cost)
+            dps += rate * dmg
+            budget -= rate
+            mana -= rate * cost
+        best = max(best, dps)
+    return best
+
+
+def player_dps(voc, level, m, detail=False):
+    """Expected damage per second against one monster: auto-attack with the best weapon for
+    that creature + the best attack-spell rotation within the mana budget."""
+    ml = magic_level(voc, level)
+    result = (0.0, 0.0, 0.0, None)
+    for w in weapons_for(voc, level):
+        wpn = w["weapon"]
+        auto, wand_mana = _auto(voc, level, m, wpn)
+        opts = []
+        for sp in attack_spells(voc, level):
+            if sp.get("formula") == "weapon":
+                atk = wpn.get("attack", 4) + (ammo_attack(level) if wpn["category"] == "distance" else 0)
+                sv = main_skill(level, voc, wpn) * atk / 20.0
+            else:
+                sv = ml
+            opts.append((vs_monster(m, spell_avg(sp, voc, level, sv), sp.get("element", "physical"), False), sp))
+        spell = _rotation(opts, max(0.0, mana_budget(voc, level) - wand_mana))
+        if auto + spell > result[0] + result[1]:
+            result = (auto, spell, wand_mana, w)
+    if detail:
+        return result
+    return result[0] + result[1]
 
 
 def monster_dps_on(voc, level, m):

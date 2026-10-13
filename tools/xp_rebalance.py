@@ -8,8 +8,9 @@ Rules:
 - Monsters: the model's XP (target XP/h at the monster's intended level x seconds per kill,
   averaged over the four vocations), kept within +-30% of the old value (the model is a model:
   large moves wait for real measurements), rounded (to 5 above 50).
-- Bosses: half a level at the boss's intended level (BOSS_LEVEL): relevant, but one kill a day
-  (20 h cooldown) is far less than a day's hunting.
+- Bosses (D-076): XP/h at the boss's intended level x the time the boss costs: ~10 min to get
+  there, the fight of a solo warrior, and the chance of dying (its worst round / a warrior's HP)
+  x what a death costs in hunting time (tools/xp_analysis_11.py: proposed_xp).
 - Quests: old XP x (XP of the three levels from the quest's level now / on the old table):
   every quest is worth the same share of those three levels as it was designed to be (the
   rule test_quests checks: at most 1.5x of them).
@@ -23,6 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xp_sim  # noqa: E402
+import xp_analysis_11  # noqa: E402
 
 ROOT = xp_sim.ROOT
 D = xp_sim.D
@@ -97,7 +99,7 @@ def main():
                 n -= 5 if n > 50 else 1
             new_m[mid] = n
         elif mid in xp_sim.BOSS_LEVEL:
-            new_m[mid] = nice100(0.5 * xp_sim.xp_to_next(xp_sim.BOSS_LEVEL[mid]))
+            new_m[mid] = xp_analysis_11.proposed_xp(mid)     # time + risk (D-076)
         else:
             new_m[mid] = old
     path = os.path.join(D, "monsters.json")

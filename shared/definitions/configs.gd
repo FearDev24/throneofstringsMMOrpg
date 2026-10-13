@@ -69,7 +69,7 @@ class PartyConfig:
 	var shared_level_ratio_num := 2
 	var shared_level_ratio_den := 3
 	var shared_contribution_window_ms := 120000
-	var shared_xp_min_monster_xp := 20
+	var shared_xp_min_monster_xp := 5      # D-076: was 20; the early creatures (wolf 14, thornling 16) now qualify
 	var shared_bonus_1_vocation := 1.2
 	var shared_bonus_2_vocations := 1.3
 	var shared_bonus_3_vocations := 1.6

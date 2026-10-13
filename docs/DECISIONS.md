@@ -725,3 +725,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Death:** `min(5% of the total XP, 50% of the current level's XP)` (`death_xp_max_level_share`).
   Same as before below about level 30; above it a death costs at most half a level.
 - Report: STRINGS_UPDATE_01_XP_REPORT.md. Simulation: `python tools/xp_sim.py --markdown`.
+
+## D-076 — Update 1.1: boss experience by time and risk, party bonus threshold, test exit
+- **Bosses:** XP = XP/h of a regular solo hunter at the boss's intended level x (10 min to get
+  there + the fight of a solo warrior + P(death) x a death's cost in hunting time), where
+  P(death) = the boss's worst round / a warrior's HP at that level (5%-50%). Orc Chief 6,400,
+  Mire Matriarch 8,800, Hoarfrost Wyrm 12,500, Unspooler 29,400 (Update 1 had half a level:
+  13,800 / 23,300 / 41,000 / 135,100, which gave a level-10 character 2 to 12 levels per kill).
+  `tools/xp_analysis_11.py`.
+- **Model fixes** (`tools/xp_sim.py`): skills now follow the game's training rules from the hours
+  hunted (not guesses); the weapon is the best one against the creature (wand elements); the
+  spell rotation keeps the better of two orders. Creature XP was recalibrated with it (still
+  within +-30% of the values before Update 1 and the creatures' design rules).
+- **Party:** `shared_xp_min_monster_xp` 20 -> 5. A member's share of a kill with the bonus is at
+  most 0.65 of it (bonus / members), so a group never earns more per kill than a solo player;
+  the threshold only kept new players' parties (wolves 14 XP, thornlings 16) out of the bonus.
+  Training dummies (3 XP) stay below it.
+- **Recommended boss levels (proposed, NOT enforced):** Orc Chief 20, Mire Matriarch 25,
+  Hoarfrost Wyrm 35, Unspooler 60. No lever blocks anyone.
+- **Tests:** tests/run_tests.gd calls after_each and unhooks the Lang translation before quitting
+  (the 0xC0000005 at exit came from a script Translation left registered).
