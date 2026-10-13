@@ -14,6 +14,11 @@ static func make() -> TestWorld:
 	cfg.dev_mode = true
 	cfg.admin_accounts = ["admin"]
 	cfg.gm_insecure_test = true             # unit tests use the test-server GM path
+	# sign-up limits (D-082) are tested on their own (test_signup_security); other tests make
+	# many accounts from one fake address in no time
+	cfg.web_signups_per_hour = 100000
+	cfg.signups_per_10min = 100000
+	cfg.register_interval_ms = 0
 	var log := ServerLog.new()
 	log.to_console = false
 	tw.gs = GameServer.new(GameData.get_instance(), cfg, PersistenceService.new(PersistenceService.MemoryBackend.new(), log), log)

@@ -6,6 +6,14 @@ var gs: GameServer
 var _account_re := RegEx.new()
 var _name_re := RegEx.new()
 var _email_re := RegEx.new()
+## Account creation limits (D-082), game and website together: per address per hour, and all
+## addresses per 10 minutes. In memory (a restart starts them over).
+var _signups_by_ip := {}       # address -> [unix times]
+var _signups_all: Array = []   # unix times
+## Passwords nobody should use (D-082). Checked lowercase.
+const COMMON_PASSWORDS := ["password", "password1", "password123", "12345678", "123456789", "1234567890",
+	"qwerty123", "qwertyuiop", "abc12345", "abcd1234", "11111111", "senha123", "senha1234", "iloveyou1",
+	"admin123", "welcome1", "strings1", "strings123"]
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -21,20 +29,81 @@ func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 		_err(s, "hello_required", "Handshake required."); return
 	if gs.cfg.require_email_confirmation:
 		_err(s, "register_on_site", "Create your account on the website: %s" % _site()); return
+	# one attempt every 2 s per connection (D-082): no scripted guessing loops
+	if gs.now_ms - s.last_register_ms < gs.cfg.register_interval_ms:
+		_err(s, "rate_limited", "Wait a moment before trying again."); return
+	s.last_register_ms = gs.now_ms
+	var why := signup_limited(s.address)
+	if why != "":
+		gs.log.warn("auth", "sign-up refused (%s) from %s" % [why, s.address])
+		_err(s, "rate_limited", "Too many new accounts right now. Try again later."); return
 	var r := create_account(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game")
 	if r.has("code"):
 		_err(s, r.code, r.text); return
+	signup_done(s.address)
 	gs.send_session(s.id, {"t": Proto.S_REGISTER_OK, "account": r.account})
+
+## "" when a new account may be made from `address` now, else "address" or "global" (D-082).
+func signup_limited(address: String) -> String:
+	var now := gs.unix_time()
+	_signups_all = _signups_all.filter(func(t): return now - int(t) < 600)
+	var mine: Array = _signups_by_ip.get(address, []).filter(func(t): return now - int(t) < 3600)
+	_signups_by_ip[address] = mine
+	if mine.size() >= gs.cfg.web_signups_per_hour:
+		return "address"
+	if _signups_all.size() >= gs.cfg.signups_per_10min:
+		return "global"
+	return ""
+
+func signup_done(address: String) -> void:
+	var now := gs.unix_time()
+	_signups_all.append(now)
+	var mine: Array = _signups_by_ip.get(address, [])
+	mine.append(now)
+	_signups_by_ip[address] = mine
+
+## Why an account name is refused ("" = fine). Letters, digits or _, 3-20, at least one letter,
+## not one character repeated ("aaaaaaa", "1111") (D-082).
+func account_problem(acc: String) -> String:
+	if _account_re.search(acc) == null:
+		return "Account: 3-20 characters, letters, digits or _."
+	if not RegEx.create_from_string("[a-z]").search(acc):
+		return "Account: use at least one letter."
+	if acc.replace(acc[0], "") == "":
+		return "Account: not the same character repeated."
+	return ""
+
+## Why a password is refused ("" = fine) (D-082): 8-64 characters, at least two kinds among
+## letters, digits and symbols, not one character repeated, not a well-known password, and
+## not containing the account name.
+static func password_problem(pw: String, acc := "") -> String:
+	if pw.length() < 8 or pw.length() > 64:
+		return "Password must have 8 to 64 characters."
+	var kinds := 0
+	if RegEx.create_from_string("[A-Za-z]").search(pw): kinds += 1
+	if RegEx.create_from_string("[0-9]").search(pw): kinds += 1
+	if RegEx.create_from_string("[^A-Za-z0-9]").search(pw): kinds += 1
+	if kinds < 2:
+		return "Password: mix letters with digits or symbols."
+	if pw.replace(pw[0], "") == "":
+		return "Password: not the same character repeated."
+	if COMMON_PASSWORDS.has(pw.to_lower()):
+		return "That password is too common. Choose another."
+	if acc.length() >= 3 and pw.to_lower().contains(acc.to_lower()):
+		return "The password must not contain the account name."
+	return ""
 
 ## Validates and saves a new account. Shared by the game protocol and the website (WebApi),
 ## which also sends an e-mail (the game does not ask for one; it can be added on the site).
 ## Returns {"account": name} on success, or {"code": ..., "text": ...}.
 func create_account(account: String, pw: String, via: String, email := "") -> Dictionary:
 	var acc := account.strip_edges().to_lower()
-	if _account_re.search(acc) == null:
-		return {"code": "bad_account", "text": "Account: 3-20 characters, letters, digits or _."}
-	if pw.length() < 6 or pw.length() > 64:
-		return {"code": "bad_password", "text": "Password must have 6 to 64 characters."}
+	var bad_acc := account_problem(acc)
+	if bad_acc != "":
+		return {"code": "bad_account", "text": bad_acc}
+	var bad_pw := password_problem(pw, acc)
+	if bad_pw != "":
+		return {"code": "bad_password", "text": bad_pw}
 	email = email.strip_edges().to_lower()
 	if email != "" and not valid_email(email):
 		return {"code": "bad_email", "text": "Invalid e-mail address."}

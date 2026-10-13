@@ -156,6 +156,12 @@ class ServerConfig:
 	var http_cors_origin := ""
 	## Accounts one network address may create through the website per hour.
 	var web_signups_per_hour := 3
+	## New accounts from all addresses together in 10 minutes (D-082): a flood from many
+	## addresses (each under its own limit) cannot fill the disk, burn CPU on password hashing
+	## or spend the e-mail quota. Game and website count together.
+	var signups_per_10min := 20
+	## One in-game sign-up attempt per connection in this time (D-082).
+	var register_interval_ms := 2000
 	## Public servers: accounts are made on the website and play only after confirming their
 	## e-mail. In-game sign-up is closed (it has no e-mail). Off for local and test servers.
 	var require_email_confirmation := false

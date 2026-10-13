@@ -9,6 +9,7 @@ extends RefCounted
 
 class Session extends RefCounted:
 	var id := 0
+	var last_register_ms := -100000   # D-082: one in-game sign-up attempt per register_interval_ms
 	var address := ""
 	var greeted := false
 	var account := ""              # set after successful login

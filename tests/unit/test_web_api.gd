@@ -49,6 +49,7 @@ func test_register_rules_match_the_game() -> void:
 	assert_false(tw.gs.persistence.account_exists("botty"))
 
 func test_signups_per_address_are_limited() -> void:
+	tw.gs.cfg.web_signups_per_hour = 3            # the real limit (TestWorld relaxes it, D-082)
 	for i in tw.gs.cfg.web_signups_per_hour:
 		assert_eq(_register("user_%d" % i, "secret123").status, 201)
 	var r := _register("one_more", "secret123")

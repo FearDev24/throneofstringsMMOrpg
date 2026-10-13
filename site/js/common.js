@@ -8,7 +8,7 @@
   // Error codes from AuthService / WebApi, in the site's language.
   var ERRORS = {
     bad_account: "Nome de conta inválido: use de 3 a 20 letras, números ou _.",
-    bad_password: "A senha precisa ter de 6 a 64 caracteres.",
+    bad_password: "Senha fraca: use 8 a 64 caracteres misturando letras com números ou símbolos, sem repetir um só caractere e sem o nome da conta.",
     bad_email: "Digite um e-mail válido.",
     account_taken: "Esse nome de conta já existe. Escolha outro.",
     bad_login: "Conta ou senha incorretas.",

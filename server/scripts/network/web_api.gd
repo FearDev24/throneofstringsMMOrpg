@@ -41,7 +41,6 @@ var gs: GameServer
 var server: TCPServer = null
 var _conns: Array[Conn] = []
 var _hits := {}       # ip -> Array of ms of recent requests (last minute)
-var _signups := {}    # ip -> Array of unix times of accounts created (last hour)
 var _tokens := {}     # token -> {"account", "expires"} (unix time)
 var _mail_last := {}  # "kind:account" -> unix time of the last e-mail of that kind
 var _forgot := {}     # ip -> Array of unix times of password reset requests (last hour)
@@ -395,8 +394,9 @@ func _reset_password(m: Dictionary, ip: String) -> Dictionary:
 	var r: Dictionary = doc.get("password_reset", {}) if doc is Dictionary else {}
 	if r.is_empty() or not _token_ok(str(m.get("token", "")), r):
 		return _res(400, "bad_token", "This link is invalid or has expired.")
-	if pw.length() < 6 or pw.length() > 64:
-		return _res(400, "bad_password", "Password must have 6 to 64 characters.")
+	var bad_pw := AuthService.password_problem(pw, acc)
+	if bad_pw != "":
+		return _res(400, "bad_password", bad_pw)
 	doc.erase("password_reset")
 	doc["password"] = PasswordHasher.hash_password(pw, gs.cfg.password_iterations)
 	if not _save_account(acc, doc):
@@ -458,16 +458,16 @@ func _register(body: String, ip: String) -> Dictionary:
 		return _res(400, "bad_request", "Rejected.")       # honeypot field filled in by a bot
 	if str(m.get("email", "")).strip_edges() == "":
 		return _res(400, "bad_email", "An e-mail address is required.")
-	var now := gs.unix_time()
-	var recent: Array = _signups.get(ip, []).filter(func(t): return now - int(t) < 3600)
-	_signups[ip] = recent
-	if recent.size() >= gs.cfg.web_signups_per_hour:
-		return _res(429, "rate_limited", "Too many accounts from this address. Try again later.")
+	# the same limits as in game, counted together (D-082): per address and for everyone
+	var why := gs.auth.signup_limited(ip)
+	if why != "":
+		gs.log.warn("auth", "web sign-up refused (%s) from %s" % [why, ip])
+		return _res(429, "rate_limited", "Too many accounts from this address. Try again later." if why == "address" else "Too many new accounts right now. Try again later.")
 	var r := gs.auth.create_account(str(m.get("account", "")).left(32), str(m.get("password", "")).left(128),
 		"web " + ip, str(m.get("email", "")).left(256))
 	if r.has("code"):
 		return _res(409 if r.code == "account_taken" else 400, r.code, r.text)
-	recent.append(now)
+	gs.auth.signup_done(ip)
 	var doc = gs.persistence.load_account(r.account)
 	if doc is Dictionary:
 		_send_confirmation(r.account, doc)

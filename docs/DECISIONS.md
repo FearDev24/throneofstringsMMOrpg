@@ -810,3 +810,26 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - Fixed: reading a window size that was never saved printed an engine error each time.
 - Integration 17c is deterministic (a creature past Crushing Blow's reach is made when none is
   in view).
+
+## D-081 — Dialogue windows appear at their size
+- The NPC window measured its height two frames after opening, so it flashed at the default size
+  and shrank. Auto-height windows stay invisible until the first fit (or 0.3 s), then appear
+  at their final size, centred on it.
+
+## D-082 — Account creation hardening
+- **Why:** a player's report: an account "aaaaaaaaaaa" with the password "aaaaaaaaaa" could be
+  made, and nothing limited how many accounts a script could create (each one costs a PBKDF2
+  hash, a file and, on the website, a confirmation e-mail).
+- **Names** (`AuthService.account_problem`): 3-20 letters/digits/_, at least one letter, not
+  one character repeated.
+- **Passwords** (`AuthService.password_problem`, sign-up and password reset): 8-64 characters,
+  at least two kinds among letters, digits and symbols, not one character repeated, not a
+  well-known password, not containing the account name. Existing accounts keep their passwords.
+- **Limits, game and website counted together** (`signup_limited` / `signup_done`): 3 new
+  accounts per address per hour (`web_signups_per_hour`), 20 from all addresses per 10 minutes
+  (`signups_per_10min`), and in game one sign-up attempt per connection every 2 s
+  (`register_interval_ms`). Refusals are logged.
+- The public server already closes in-game sign-up (`require_email_confirmation`): accounts are
+  made on the website, which also has a honeypot field and asks for an e-mail.
+- **Open (proposed):** remove accounts whose e-mail was never confirmed and that have no
+  characters after N days.

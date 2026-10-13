@@ -37,7 +37,7 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var pw = form.password.value;
-    if (pw.length < 6 || pw.length > 64) return msg("#reset-msg", "A senha precisa ter de 6 a 64 caracteres.", false);
+    if (pw.length < 8 || pw.length > 64) return msg("#reset-msg", "A senha precisa ter de 8 a 64 caracteres.", false);
     if (pw !== form.password2.value) return msg("#reset-msg", "As senhas não são iguais.", false);
     var b = form.querySelector("button");
     b.disabled = true;

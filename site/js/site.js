@@ -83,7 +83,7 @@
     var pw = form.password.value;
     if (!/^[a-z0-9_]{3,20}$/.test(account)) return show("Nome de conta inválido: use de 3 a 20 letras, números ou _.", false);
     if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(email)) return show("Digite um e-mail válido.", false);
-    if (pw.length < 6 || pw.length > 64) return show("A senha precisa ter de 6 a 64 caracteres.", false);
+    if (pw.length < 8 || pw.length > 64) return show("A senha precisa ter de 8 a 64 caracteres.", false);
     if (pw !== form.password2.value) return show("As senhas não são iguais.", false);
     var button = form.querySelector("button");
     button.disabled = true;

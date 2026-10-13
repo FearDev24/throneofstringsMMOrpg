@@ -117,7 +117,7 @@ func test_cannot_enter_other_accounts_character() -> void:
 	assert_eq(tw.gs.sessions[s2].player, null)
 
 func test_wrong_password_and_bruteforce_kick() -> void:
-	_login_flow("victim", "correctpw")
+	_login_flow("victim", "correct-pw1")       # D-082: letters with a digit or symbol
 	var s := _session()
 	tw.gs.handle_message(s, {"t": Proto.C_HELLO, "v": Proto.VERSION})
 	for i in 5:

@@ -22,7 +22,7 @@ func _last(s: int, t: String):
 	return out
 
 ## A GM account with a phone secret and recovery words, as the owner setupgd makes it.
-func _make_gm(acc := "boss", pw := "bosspass1") -> Dictionary:
+func _make_gm(acc := "boss", pw := "thr0ne-key") -> Dictionary:     # D-082: no account name in it
 	var s := _session()
 	tw.gs.handle_message(s, {"t": Proto.C_REGISTER, "account": acc, "password": pw})
 	var secret := Totp.new_secret()
