@@ -11,6 +11,9 @@ var xp := 0
 var skills := {}                    # skill id -> {"level": int, "tries": float}
 var inventory: Array = []           # [{id, count, charges?, tier?}]
 var equipment := {}                 # slot -> {id, count, charges?}
+var bag := {}                       # the backpack worn (D-074): {} or {id, items: [stacks]}
+var extra_slots := 0                # inventory slots bought with lodge points (D-074)
+var loot_filter := {"mode": "off", "items": []}   # off | skip | only (D-074)
 ## Money is coins in the backpack (D-060): this reads their value. Setting it replaces the
 ## coins with the fewest coins worth the value (tests, GM); in play use InventoryService
 ## pay / add_money, which respect the backpack's room.
@@ -34,6 +37,7 @@ var deaths := 0
 var fight_mode := "chase"
 var dev_offline_bonus_minutes := 0  # admin-only: simulates extra offline time on next login
 var tutorial := {}                  # {step, skipped, tips} (TutorialService, docs/ONBOARDING.md)
+var xp_table := ""                  # the experience table the level was computed on (D-073)
 var arrival := false                # never entered the world yet: the client plays the arrival through the Portal
 
 # ---- runtime (never persisted) -----------------------------------------------
@@ -160,6 +164,7 @@ func to_record() -> Dictionary:
 		"name": name, "account": account, "vocation": vocation_id, "level": level, "xp": xp,
 		"hp": hp, "mana": mana, "skills": skills.duplicate(true),
 		"inventory": inventory.duplicate(true), "equipment": equipment.duplicate(true),
+		"bag": bag.duplicate(true), "extra_slots": extra_slots, "loot_filter": loot_filter.duplicate(true),
 		"storage": storage.duplicate(true), "bank": bank, "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
@@ -172,7 +177,7 @@ func to_record() -> Dictionary:
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
 		"created_at": created_at, "deaths": deaths, "fight_mode": fight_mode,
 		"dev_offline_bonus_minutes": dev_offline_bonus_minutes, "facing_left": facing_left,
-		"tutorial": tutorial.duplicate(true), "arrival": arrival, "version": 1,
+		"tutorial": tutorial.duplicate(true), "arrival": arrival, "xp_table": xp_table, "version": 1,
 	}
 
 static func from_record(r: Dictionary) -> ServerPlayer:
@@ -186,6 +191,17 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	p.mana = int(r.get("mana", 0))
 	p.skills = _int_skills(r.get("skills", {}))
 	p.inventory = _int_stacks(r.get("inventory", []))
+	var bg = r.get("bag", {})
+	if bg is Dictionary and str(bg.get("id", "")) != "":
+		p.bag = {"id": str(bg["id"]), "items": _int_stacks(bg.get("items", []))}
+	p.extra_slots = maxi(0, int(r.get("extra_slots", 0)))
+	var lf = r.get("loot_filter", {})
+	if lf is Dictionary:
+		var mode := str(lf.get("mode", "off"))
+		var ids: Array = []
+		for x in (lf.get("items", []) if lf.get("items") is Array else []):
+			ids.append(str(x))
+		p.loot_filter = {"mode": mode if mode in ["off", "skip", "only"] else "off", "items": ids}
 	p.equipment = {}
 	var eq = r.get("equipment", {})
 	if eq is Dictionary:
@@ -276,6 +292,7 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	p.facing_left = bool(r.get("facing_left", false))
 	p.tutorial = TutorialService.normalized(r.get("tutorial"))
 	p.arrival = bool(r.get("arrival", false))
+	p.xp_table = str(r.get("xp_table", ""))
 	return p
 
 static func _int_stack(s: Dictionary) -> Dictionary:

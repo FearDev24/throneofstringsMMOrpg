@@ -227,7 +227,8 @@ func _buff_payload(p: ServerPlayer) -> Dictionary:
 
 func inv_payload(p: ServerPlayer) -> Dictionary:
 	return {"t": Proto.S_INV, "items": p.inventory.duplicate(true), "eq": p.equipment.duplicate(true),
-		"gold": p.gold, "slots": data.combat.player_inventory_slots}
+		"gold": p.gold, "slots": inventory.slots(p), "extra": p.extra_slots,
+		"bag": p.bag.duplicate(true), "bag_slots": inventory.bag_slots(p)}
 
 func anticheat(p_or_session, what: String) -> void:
 	var who := ""
@@ -320,6 +321,8 @@ func _register_routes() -> void:
 	_route(Proto.C_INV_MOVE, ST_GAME, func(s, m): inventory.move(s.player, Proto.get_int(m, "from", -1), Proto.get_int(m, "to", -1)))
 	_route(Proto.C_INV_SORT, ST_GAME, func(s, _m): inventory.sort(s.player))
 	_route(Proto.C_INV_DISCARD, ST_GAME, func(s, m): inventory.discard(s.player, Proto.get_int(m, "inv"), Proto.get_int(m, "count")))
+	_route(Proto.C_BAG, ST_GAME, func(s, m): inventory.handle_bag(s.player, m))
+	_route(Proto.C_LOOT_FILTER, ST_GAME, func(s, m): loot.handle_filter(s.player, m))
 	_route(Proto.C_USE_RUNE, ST_GAME, func(s, m): spells.use_rune(s.player, Proto.get_str(m, "item", 32), Proto.get_int(m, "target"), Vector2i(Proto.get_int(m, "x", -1), Proto.get_int(m, "y", -1))))
 	_route(Proto.C_CORPSE_OPEN, ST_GAME, func(s, m): loot.open_corpse(s.player, Proto.get_int(m, "id")))
 	_route(Proto.C_CORPSE_TAKE, ST_GAME, func(s, m): loot.take(s.player, Proto.get_int(m, "id"), Proto.get_int(m, "index", -1)))

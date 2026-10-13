@@ -10,7 +10,8 @@ class MenuWindow extends GameWindow:
 		"Party": "party", "Hotkeys (set up the bar)": "!keys", "Bestiary": "bestiary", "Bosstiary": "bosstiary",
 		"Daily chest": "daily", "Achievements": "achievements", "Guild": "guild", "Friends": "friends", "Help & Codex": "codex", "GM Panel": "admin",
 		"Outfit": "@items/cloth_robe", "Chat log": "@ui/icon_list", "Quest tracker": "@items/etched_rubbing",
-		"Hunters' Lodge": "@items/huntmasters_fang"}
+		"Hunters' Lodge": "@items/huntmasters_fang",
+		"Loot list": "@items/leather_backpack", "What's new": "@items/etched_rubbing"}
 	static var _blank: Texture2D
 	## Every entry gets an icon (or the same empty space), so the names line up.
 	func _iconize(b: Button, label: String) -> void:
@@ -68,6 +69,8 @@ class MenuWindow extends GameWindow:
 				["Achievements", func(): h.toggle_window("achievements"); close()],
 				["Guild", func(): h.toggle_window("guild"); close()],
 				["Friends", func(): h.toggle_window("friends"); close()],
+				["Loot list", func(): h.toggle_window("lootfilter"); close()],
+				["What's new", func(): h.open_window("whatsnew")],
 				["Help & Codex", func(): h.open_window("codex")],
 				["GM Panel", func(): h.open_window("admin")],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
@@ -343,9 +346,11 @@ class InventoryWindow extends GameWindow:
 		else:
 			super(p_gc, "Inventory", Vector2(290, 216), "inventory")
 		dock = "left"
+		if mode != "eq":
+			send({"t": Proto.C_LOOT_FILTER, "op": "get"})
 		refresh()
 	func on_state_changed(w: String) -> void:
-		if w in ["inv", "storage", "training", "self"]: refresh()
+		if w in ["inv", "storage", "training", "self", "loot_filter"]: refresh()
 
 	func _sel_stack() -> Dictionary:
 		var inv := state().inv
@@ -355,6 +360,12 @@ class InventoryWindow extends GameWindow:
 		if sel_src == "eq":
 			var v = inv.get("eq", {}).get(sel_slot)
 			return v if v is Dictionary else {}
+		var bag: Dictionary = inv.get("bag", {})
+		if sel_src == "bag":
+			var bi: Array = bag.get("items", [])
+			return bi[sel_index] if sel_index >= 0 and sel_index < bi.size() else {}
+		if sel_src == "worn" and not bag.is_empty():
+			return {"id": str(bag.get("id", "")), "count": 1}
 		return {}
 
 	func refresh() -> void:
@@ -443,13 +454,21 @@ class InventoryWindow extends GameWindow:
 			var sname: String = e[0]
 			var st: Dictionary = {}
 			if eq.get(sname) is Dictionary: st = eq[sname]
+			if sname == "backpack" and not inv.get("bag", {}).is_empty():
+				st = {"id": str(inv["bag"].get("id", "")), "count": 1}     # the worn backpack (D-074)
 			var cell := ItemSlot.new(st, "eq" if sname != "backpack" else "", -1, sname)
 			cell.silhouette = sname
 			cell.custom_minimum_size = Vector2(cs, cs)
 			cell.size = cell.custom_minimum_size
 			cell.position = Vector2(e[1] * dx, e[2] * dy + (0 if e[1] == 1 else half))
 			if sname == "backpack":
-				cell.tooltip_text = "Backpack (%d slots)" % cap
+				var bag: Dictionary = inv.get("bag", {})
+				if not bag.is_empty():
+					cell.tapped.connect(func(_c): _select("worn", -1, "backpack"))
+				cell.tooltip_text = Lang.t("Backpack (%d slots)" % int(inv.get("bag_slots", 0))) if not bag.is_empty() else Lang.t("No backpack worn. Brom sells one.")
+				cell.accepts = func(d): return d["src"] == "inv" and _is_bag(str(d["id"]))
+				cell.dropped = func(d): send({"t": Proto.C_BAG, "op": "wear", "inv": int(d["index"])})
+				cell.selected = sel_src == "worn"
 			else:
 				cell.accepts = func(d): return d["src"] == "inv" and _slot_of(str(d["id"])) == sname
 				cell.dropped = func(d): send({"t": Proto.C_EQUIP, "inv": int(d["index"])})
@@ -480,7 +499,7 @@ class InventoryWindow extends GameWindow:
 		var right := VBoxContainer.new()
 		hb.add_child(right)
 		var head := HBoxContainer.new()
-		var hl := UiKit.label("Backpack  %d/%d" % [items.size(), cap], 8, UiKit.C_ACCENT)
+		var hl := UiKit.label(Lang.t("Inventory  %d/%d" % [items.size(), cap]), 8, UiKit.C_ACCENT)
 		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(hl)
 		var sb := UiKit.button("Sort", func(): send({"t": Proto.C_INV_SORT}); sel_src = "", 34, 13)
@@ -501,12 +520,40 @@ class InventoryWindow extends GameWindow:
 			var st2: Dictionary = items[i] if i < items.size() else {}
 			var c := ItemSlot.new(st2, "inv", i)
 			var to := mini(i, items.size())
-			c.accepts = func(d): return d["src"] in ["inv", "eq", "store"]
+			c.accepts = func(d): return d["src"] in ["inv", "eq", "store", "bag"]
 			c.dropped = func(d): _drop_into_backpack(d, to)
 			if not st2.is_empty():
 				c.tapped.connect(func(_c): _select("inv", i, ""))
 			c.selected = sel_src == "inv" and sel_index == i
 			grid.add_child(c)
+		# the worn backpack: a store of its own, under the inventory (D-074)
+		var bag: Dictionary = state().inv.get("bag", {})
+		if bag.is_empty():
+			return
+		var bitems: Array = bag.get("items", [])
+		var bcap := int(state().inv.get("bag_slots", 0))
+		var bd := GameData.get_instance().item(str(bag.get("id", "")))
+		var bl := UiKit.label("%s  %d/%d" % [bd.name if bd else Lang.t("Backpack"), bitems.size(), bcap], 8, UiKit.C_ACCENT)
+		bl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		right.add_child(bl)
+		var bgrid := GridContainer.new()
+		bgrid.columns = 7
+		bgrid.add_theme_constant_override("h_separation", 1)
+		bgrid.add_theme_constant_override("v_separation", 1)
+		right.add_child(bgrid)
+		for j in bcap:
+			var st4: Dictionary = bitems[j] if j < bitems.size() else {}
+			var bc := ItemSlot.new(st4, "bag", j)
+			bc.accepts = func(d): return d["src"] == "inv"
+			bc.dropped = func(d): send({"t": Proto.C_BAG, "op": "put", "inv": int(d["index"]), "count": 0}); sel_src = ""
+			if not st4.is_empty():
+				bc.tapped.connect(func(_c): _select("bag", j, ""))
+			bc.selected = sel_src == "bag" and sel_index == j
+			bgrid.add_child(bc)
+
+	static func _is_bag(id: String) -> bool:
+		var d := GameData.get_instance().item(id)
+		return d != null and d.type == "container"
 
 	func _details() -> void:
 		var st3 := _sel_stack()
@@ -520,8 +567,15 @@ class InventoryWindow extends GameWindow:
 		var d3 := GameData.get_instance().item(str(st3["id"]))
 		text(describe_item(d3, st3), 8)
 		var acts: Array = []
+		var worn: bool = not state().inv.get("bag", {}).is_empty()
 		if sel_src == "eq":
 			acts.append(UiKit.button("Unequip", func(): send({"t": Proto.C_UNEQUIP, "slot": sel_slot}); sel_src = "", 56, 16))
+		elif sel_src == "worn":
+			acts.append(UiKit.button("Take off", func(): send({"t": Proto.C_BAG, "op": "remove"}); sel_src = "", 56, 16))
+			text("Empty it first: it comes off into your inventory.", 7, UiKit.C_MUTED)
+		elif sel_src == "bag":
+			acts.append(UiKit.button("To inventory", func(): send({"t": Proto.C_BAG, "op": "take", "index": sel_index, "count": 0}); sel_src = "", 72, 16))
+			acts.append(UiKit.button("Discard", func(): _discard_armed = sel_index; refresh(); _scroll_to_end(), 56, 16))
 		elif d3:
 			if d3.type == "potion":
 				acts.append(UiKit.button("Use", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}), 50, 16))
@@ -535,15 +589,21 @@ class InventoryWindow extends GameWindow:
 				acts.append(UiKit.button("Use", func(): gc.hud.use_rune(rid), 50, 16))
 			elif d3.equip_slot() != "":
 				acts.append(UiKit.button("Equip", func(): send({"t": Proto.C_EQUIP, "inv": sel_index}); sel_src = "", 50, 16))
+			elif d3.type == "container":
+				acts.append(UiKit.button("Wear", func(): send({"t": Proto.C_BAG, "op": "wear", "inv": sel_index}); sel_src = "", 44, 16))
+			if worn and sel_src == "inv" and d3.type != "container":
+				acts.append(UiKit.button("To backpack", func(): send({"t": Proto.C_BAG, "op": "put", "inv": sel_index, "count": 0}); sel_src = "", 72, 16))
 			if not state().storage.is_empty():
 				acts.append(UiKit.button("Deposit", func(): send({"t": Proto.C_STORAGE_DEPOSIT, "inv": sel_index, "count": 0}); sel_src = "", 56, 16))
 			if d3.training:
 				acts.append(UiKit.button("Train (tap dummy)", func(): gc.hud.notify("Tap a Training Dummy next to you."), 90, 16))
 			if sel_src == "inv":
 				acts.append(UiKit.button("Discard", func(): _discard_armed = sel_index; refresh(); _scroll_to_end(), 56, 16))
+		if d3 and sel_src in ["inv", "bag"] and not Coins.is_coin(d3.id):
+			acts.append(_loot_list_button(d3.id))
 		# discarding asks once more, in place of the buttons (so it is always in view): the
 		# items are destroyed
-		if sel_src == "inv" and _discard_armed == sel_index:
+		if sel_src in ["inv", "bag"] and _discard_armed == sel_index:
 			var n := int(st3.get("count", 1))
 			text("Throw it away? It is destroyed for good.", 7, UiKit.C_BAD)
 			var conf: Array = []
@@ -564,7 +624,10 @@ class InventoryWindow extends GameWindow:
 		await get_tree().process_frame
 		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 	func _discard(count: int) -> void:
-		send({"t": Proto.C_INV_DISCARD, "inv": sel_index, "count": count})
+		if sel_src == "bag":
+			send({"t": Proto.C_BAG, "op": "discard", "index": sel_index, "count": count})
+		else:
+			send({"t": Proto.C_INV_DISCARD, "inv": sel_index, "count": count})
 		_discard_armed = -1
 		sel_src = ""
 
@@ -573,13 +636,28 @@ class InventoryWindow extends GameWindow:
 			sel_src = ""
 		else:
 			sel_src = src; sel_index = idx; sel_slot = sname
+		_discard_armed = -1
 		refresh()
+
+	## Adds or takes an item off the loot list (LootFilterWindow says what the list does).
+	func _loot_list_button(id: String) -> Button:
+		var lf: Dictionary = state().loot_filter
+		var listed: bool = lf.get("items", []).has(id)
+		var mode := str(lf.get("mode", "off"))
+		var label := "Loot list: remove" if listed else ("Never loot this" if mode != "only" else "Loot only this: add")
+		var b := UiKit.button(label, func():
+			send({"t": Proto.C_LOOT_FILTER, "op": "remove" if listed else "add", "item": id})
+			if not listed and mode == "off":
+				send({"t": Proto.C_LOOT_FILTER, "op": "mode", "mode": "skip"}), 92, 16)
+		b.tooltip_text = Lang.t("The loot list decides what Take all and Quick loot pick up. Menu > Loot list.")
+		return b
 
 	func _drop_into_backpack(d: Dictionary, to: int) -> void:
 		match str(d["src"]):
 			"eq": send({"t": Proto.C_UNEQUIP, "slot": str(d["slot"])})
 			"inv": send({"t": Proto.C_INV_MOVE, "from": int(d["index"]), "to": to})
 			"store": send({"t": Proto.C_STORAGE_WITHDRAW, "index": int(d["index"]), "count": 0})
+			"bag": send({"t": Proto.C_BAG, "op": "take", "index": int(d["index"]), "count": 0})
 		sel_src = ""
 
 	static func _slot_of(id: String) -> String:
@@ -604,6 +682,7 @@ class InventoryWindow extends GameWindow:
 		if not d.consumable.is_empty():
 			if d.consumable.has("heal_hp"): t += "  heals %d-%d HP" % [int(d.consumable["heal_hp"][0]), int(d.consumable["heal_hp"][1])]
 			if d.consumable.has("heal_mana"): t += "  restores %d-%d mana" % [int(d.consumable["heal_mana"][0]), int(d.consumable["heal_mana"][1])]
+		if d.type == "container": t += "  (%d slots)" % d.slots
 		if d.level_req > 0: t += "  · level %d" % d.level_req
 		if not d.vocations.is_empty(): t += "  · " + ", ".join(d.vocations)
 		if st.has("charges"): t += "  · %d charges" % int(st["charges"])

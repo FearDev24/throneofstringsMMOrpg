@@ -1,0 +1,23 @@
+{
+  "_notes": "The What's new window (client/scripts/ui/whats_new_window.gd). Newest first. A player sees it once after entering the world with a client whose newest entry id they have not seen (ui_prefs [news] seen). Texts in both languages.",
+  "entries": [
+    {"id": "2026-10-13", "date": "2026-10-13",
+     "title": {"en": "Backpacks, the loot list and a new experience table", "pt_BR": "Mochilas, lista de loot e nova tabela de experiência"},
+     "items": [
+       {"en": "Experience table: levels now follow the classic table, so each level takes longer. Your experience was kept and your level recalculated from it.",
+        "pt_BR": "Tabela de experiência: os níveis seguem a tabela clássica, cada nível demora mais. Sua experiência foi mantida e seu nível recalculado a partir dela."},
+       {"en": "Backpacks: Brom sells a Leather Backpack (15 slots). Wear it and it becomes a store of its own, under your inventory.",
+        "pt_BR": "Mochilas: o Brom vende a Leather Backpack (15 espaços). Vista-a e ela vira um espaço próprio, abaixo do seu inventário."},
+       {"en": "Hunters' Lodge: spend lodge points on +5 inventory slots (up to +20) or on the Woven Pack (30 slots). Your rank keeps every point earned.",
+        "pt_BR": "Cabana dos Caçadores: gaste pontos de task em +5 espaços de inventário (até +20) ou na Woven Pack (30 espaços). Seu rank conta todos os pontos ganhos."},
+       {"en": "Loot list (Menu > Loot list): choose items Take all and Quick loot leave behind, or loot only the ones you list. Money is always looted.",
+        "pt_BR": "Lista de loot (Menu > Lista de loot): escolha itens que o Pegar tudo e o Loot rápido deixam para trás, ou pegue só os da lista. Dinheiro é sempre pego."},
+       {"en": "Friends list, throwing items away and completed quests in their own tab, from your tickets.",
+        "pt_BR": "Lista de amigos, jogar itens fora e missões concluídas numa aba própria, a pedido dos seus tickets."},
+       {"en": "Chapter I, The Awakening: arrive through the Great Portal and meet the Herald.",
+        "pt_BR": "Capítulo I, O Despertar: chegue pelo Grande Portal e conheça o Arauto."},
+       {"en": "Characters face the way they walk and attack, in four directions.",
+        "pt_BR": "Os personagens olham para onde andam e atacam, em quatro direções."}
+     ]}
+  ]
+}

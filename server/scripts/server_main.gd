@@ -77,6 +77,9 @@ func start() -> bool:
 	# announced restart reached zero: everyone is saved and gone; stop like a clean shutdown,
 	# after the current tick (it is called from inside gs.tick)
 	gs.quit_cb = func(): _quit_after_restart.call_deferred()
+	var moved := gs.player_sessions.migrate_saved_levels()
+	if moved > 0:
+		log.info("persist", "%d saved characters moved to the %s experience table" % [moved, data.combat.xp_curve])
 	gs.announce.host = self               # Discord posts run as HTTP requests under this node
 	gs.announce.on_start()
 	net = ServerNet.new(gs)

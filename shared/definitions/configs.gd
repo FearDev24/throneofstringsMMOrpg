@@ -39,6 +39,8 @@ class CombatConfig:
 	var logout_linger_ms := 60000
 	var player_inventory_slots := 30
 	var storage_slots := 60
+	## "tibia": the classic table, (50/3)(L^3 - 6L^2 + 17L - 12) (D-073); "power": base * (L-1)^exponent.
+	var xp_curve := "power"
 	var xp_curve_base := 50.0
 	var xp_curve_exponent := 2.0
 	var max_level := 200

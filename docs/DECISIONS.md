@@ -678,3 +678,31 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   sanctuary; new characters wake in front of the Portal (deaths still wake in the temple).
 - **Story rules:** the Corrupted Weaver is never named; no central mystery gets an answer.
 - See docs/CHAPTER_1.md and docs/lore/.
+
+## D-073 — The classic experience table
+- **Why:** players levelled too fast on `50·(L−1)²` (a level-99 character had the experience of
+  a level 32 on the classic table). The owner asked for Tibia's table.
+- **Table:** `xp(L) = 50/3 · (L³ − 6L² + 17L − 12)` (level 8 = 4,200, 20 = 98,800, 50 = 1,847,300,
+  100 = 15,694,800). `config_combat.json` `"xp_curve": "tibia"`; `"power"` keeps the old curve.
+- **Moving characters:** experience is kept, the level becomes the one it reaches. Done once at
+  server start for every saved character (`PlayerSessionService.migrate_saved_levels`) and again
+  at login for any record whose `xp_table` differs. Vitals follow the new level at login.
+- **Consequence:** content gated by level (items 60–100, the Frayed Ruins, high tasks, bosses) is
+  now much further away. Monster experience and level requirements need a balance pass.
+
+## D-074 — Backpacks, lodge-point slots, the loot list, What's new
+- **Inventory and backpack are separate stores.** The inventory comes with the character
+  (30 slots); lodge points add +5 per 10 points, up to +20. A backpack is an item (`type
+  "container"`, `slots`) worn in the doll's backpack cell: its items live inside it
+  (`p.bag = {id, items}`). Leather Backpack: 15 slots, Brom, 500 gold. Woven Pack: 30 slots,
+  25 lodge points. A backpack comes off only when empty.
+- New items fill the inventory, then the backpack (coins stay in the inventory: they pay).
+  Counting and paying with items (quests, deliveries) look in both.
+- **Lodge points:** the rank keeps every point earned; spending only lowers `points − spent`.
+- **Loot list:** off / skip listed / only listed (up to 100 items), saved on the character. It
+  applies to Take all and Quick loot; money is always taken; one stack taken by hand ignores it.
+- **What's new:** `resources/data/whats_new.json`, shown once per new entry after entering the
+  world (ui_prefs `[news] seen`); Menu > What's new.
+- The Herald outfit is hidden (`"hidden": true`) until the beta pass; its quests are parked in
+  docs/parked/.
+- See docs/BACKPACKS.md.

@@ -896,6 +896,9 @@ func _on_enter_ok() -> void:
 			var scene := ArrivalScene.new()
 			hud.add_child(scene)
 			scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			WhatsNewWindow.mark_seen()              # a new player has nothing to catch up on
+		elif WhatsNewWindow.unseen() and not cinematic:
+			hud.call_deferred("open_window", "whatsnew")   # once after an update (D-074)
 	else:
 		hud.resync_input()          # reconnected: the joystick / keys may still be held
 	get_window().title = "%s — %s" % [Fe4rConst.GAME_NAME, str(state.me.get("name", ""))]

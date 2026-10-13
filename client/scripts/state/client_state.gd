@@ -58,6 +58,7 @@ var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var restart := {}                    # announced restart (S_RESTART, docs/RESTART.md): {left, reason}
 var cash := {}                       # Store, premium and sponsor rewards (S_CASH, docs/STORE.md)
+var loot_filter := {"mode": "off", "items": [], "max": 100}   # S_LOOT_FILTER (D-074)
 var friends := {}                    # the friends list (S_FRIENDS, docs/FRIENDS.md)
 var ad := {}                         # a sponsor break that just started (S_AD)
 var ticket := {}                     # own tickets and limits (S_TICKET, docs/TICKETS.md)
@@ -188,6 +189,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_FRIENDS:
 			friends = msg
 			changed.emit("friends")
+		Proto.S_LOOT_FILTER:
+			loot_filter = msg
+			changed.emit("loot_filter")
 		Proto.S_AD:
 			ad = msg
 			changed.emit("ad")

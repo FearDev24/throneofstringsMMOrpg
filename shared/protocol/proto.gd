@@ -31,6 +31,9 @@ const C_USE_RUNE := "use_rune"         # {item, target} or {item, x, y}: throw a
 const C_INV_SORT := "inv_sort"         # {} sort the backpack (type, then name) and merge stacks
 const C_INV_DISCARD := "inv_discard"   # {inv, count (0 = the whole stack)} destroy items to make room (ticket)
 const C_FRIENDS := "friends"           # {op: get|add|remove, name} the friends list (docs/FRIENDS.md)
+const C_BAG := "bag"                   # {op: wear|remove|put|take|discard, inv, index, count} the backpack (D-074)
+const C_LOOT_FILTER := "loot_filter"   # {op: get|add|remove|mode|clear, item, mode: off|skip|only} (D-074)
+const S_LOOT_FILTER := "loot_filter_s" # {mode, items, max}
 const S_FRIENDS := "friends_s"         # {list: [{name, online, level, voc, gone?}], max}
 const C_CORPSE_OPEN := "corpse_open"   # {id}
 const C_CORPSE_TAKE := "corpse_take"   # {id, index}  (index -1 = everything)

@@ -61,6 +61,10 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 		gs.send_session(s.id, {"t": Proto.S_ERROR, "code": "server", "text": "Invalid vocation."})
 		return
 	p.sprite = p.voc.sprite if p.voc.sprite != "" else p.vocation_id
+	if p.xp_table != gs.data.combat.xp_curve:
+		# saved on another experience table (D-073): the experience stays, the level follows it
+		p.level = gs.data.level_for_xp(p.xp)
+		p.xp_table = gs.data.combat.xp_curve
 	# a record whose experience is below its level (edited data) starts at the level's floor
 	p.xp = maxi(p.xp, gs.data.xp_for_level(p.level))
 	gs.outfits.apply(p, false)                   # the outfit worn (docs/OUTFITS.md)
@@ -113,6 +117,27 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	if bool(gs.daily.status(p)["can_claim"]):     # today's chest waits: the client shows it
 		gs.daily.send(p)
 	save_player(p)
+
+## Server start: every saved character on another experience table gets the level its
+## experience reaches on the current one (D-073), so the ranking and the friends list are right
+## before anyone logs in. Logging in does the same for a record this missed. Returns how many.
+func migrate_saved_levels() -> int:
+	var table := gs.data.combat.xp_curve
+	var n := 0
+	for k in gs.persistence.character_keys():
+		var r = gs.persistence.backend.load_doc("characters", k)
+		if not (r is Dictionary) or str(r.get("xp_table", "")) == table:
+			continue
+		var before := int(r.get("level", 1))
+		var lv := gs.data.level_for_xp(int(r.get("xp", 0)))
+		r["level"] = lv
+		r["xp"] = maxi(int(r.get("xp", 0)), gs.data.xp_for_level(lv))
+		r["xp_table"] = table
+		if gs.persistence.backend.save_doc("characters", k, r):
+			n += 1
+			if before != lv:
+				gs.log.info("persist", "experience table %s: %s level %d -> %d" % [table, str(r.get("name", k)), before, lv])
+	return n
 
 func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	var self_state := gs.self_payload(p)

@@ -1,0 +1,38 @@
+{
+  "id": "leather_backpack",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Leather Backpack (tools/art/backpack_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "brown_lo",
+    "L": "wood_hi",
+    "T": "wood",
+    "M": "wood_lo",
+    "D": "brown_lo",
+    "B": "gold",
+    "b": "gold_lo",
+    "S": "brown"
+  },
+  "frames": [
+    [
+      "................",
+      "......HHHH......",
+      ".....H....H.....",
+      "....LLLLLLLL....",
+      "...LTTTTTTTTM...",
+      "...LTTTTTTTTM...",
+      "...MMMMBBMMMM...",
+      "...LTTTbBTTTM...",
+      "..LLTTTTTTTTMM..",
+      "..LTTTTSSTTTTM..",
+      "..LTTTTSSTTTTM..",
+      "..LTTTTSSTTTMM..",
+      "..MTTTTSSTTMMM..",
+      "..MMMMMSSMMMMD..",
+      "...DDDDDDDDDD...",
+      "................"
+    ]
+  ]
+}

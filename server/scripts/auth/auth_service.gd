@@ -178,7 +178,7 @@ func new_character_record(name: String, account: String, voc_id: String) -> Dict
 		"name": name, "account": account, "vocation": voc_id, "level": 1, "xp": 0,
 		"hp": voc.base_hp, "mana": voc.base_mana, "skills": skills, "inventory": inv, "equipment": equipment,
 		"storage": [], "quests": {"awakening": {"state": "active", "progress": {}}},     # Chapter I starts at once
-		"map": start_map.id, "x": start.x, "y": start.y, "arrival": true,
+		"map": start_map.id, "x": start.x, "y": start.y, "arrival": true, "xp_table": data.combat.xp_curve,
 		"stamina_minutes": float(data.stamina.max_stamina_minutes),
 		"offline_training": {"skill": "", "started_at": 0, "minutes_available": float(data.training.offline_max_minutes), "counter_updated_at": now_u},
 		"last_logout_at": now_u, "created_at": now_u, "deaths": 0, "fight_mode": "chase",

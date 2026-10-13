@@ -40,7 +40,7 @@ func refresh() -> void:
 		bar.value = 100.0 * (int(h.get("points", 0)) - prev) / maxf(1.0, int(nx["points"]) - prev)
 		body.add_child(bar)
 	var tabs: Array = []
-	for t in [["tasks", "Tasks"], ["weekly", "Weekly"], ["travel", "Travel"], ["shop", "Rank shop"], ["ranks", "Ranks & perks"]]:
+	for t in [["tasks", "Tasks"], ["weekly", "Weekly"], ["travel", "Travel"], ["shop", "Shop"], ["ranks", "Ranks & perks"]]:
 		var id: String = t[0]
 		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; refresh(), 0, 15))
 	row(tabs)
@@ -214,6 +214,29 @@ func _shop(h: Dictionary) -> void:
 		if npc_id != 0 and r >= need:
 			acts.append(UiKit.button("Buy", func(): send({"t": Proto.C_HUNT_BUY, "npc": npc_id, "item": iid}), 36, 15))
 		row(acts)
+	# spending lodge points: the rank keeps every point earned, only what is left to spend drops
+	text(Lang.t("Lodge points to spend: %d (your rank counts all %d earned)" % [int(h.get("spendable", 0)), int(h.get("points", 0))]), 8, UiKit.C_ACCENT)
+	for o in h.get("point_shop", []):
+		var oid := str(o["id"])
+		var cost := int(o["points"])
+		var icon := ItemSlot.big({"id": str(o.get("item", "leather_backpack")), "count": 1}, "shop")
+		var line := "%s  ·  %s" % [Lang.t(str(o["name"])), Lang.t("%d points" % cost)]
+		var sub := Lang.t(str(o.get("text", "")))
+		var maxed := false
+		if oid == "slots":
+			var have := int(h.get("extra_slots", 0))
+			sub += "  " + Lang.t("Now +%d of +%d." % [have, int(h.get("max_extra", 20))])
+			maxed = have >= int(h.get("max_extra", 20))
+		var info := UiKit.vbox([UiKit.label(line, 8), UiKit.label(sub, 7, UiKit.C_MUTED)])
+		info.get_child(0).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		info.get_child(1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_wrap(info)
+		var acts2: Array = [icon, info]
+		if npc_id != 0 and not maxed and int(h.get("spendable", 0)) >= cost:
+			acts2.append(UiKit.button("Trade", func(): send({"t": Proto.C_HUNT_BUY, "npc": npc_id, "item": oid}), 40, 15))
+		row(acts2)
+	if npc_id == 0:
+		text("Talk to a Huntmaster to buy.", 7, UiKit.C_MUTED)
 
 func _ranks(h: Dictionary) -> void:
 	var r := int(h.get("rank", 0))

@@ -50,6 +50,12 @@
     {"item": "trophy_greaves",     "rank": 4, "price": 90000},
     {"item": "huntmasters_fang",   "rank": 5, "price": 150000}
   ],
+  "point_shop": [
+    {"id": "slots", "name": "+5 inventory slots", "points": 10, "max": 4,
+     "text": "Five more slots in your own inventory, for good (up to +20)."},
+    {"id": "woven_backpack", "item": "woven_backpack", "name": "Woven Pack", "points": 25,
+     "text": "A backpack of 30 slots, apart from your inventory."}
+  ],
   "perks": [
     {"rank": 1, "name": "Hunter's title", "text": "Your hunter rank shows on your character and when others look at you."},
     {"rank": 1, "name": "Rank shop", "text": "The Huntmaster sells gear only hunters of your rank may buy."},

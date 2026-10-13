@@ -35,6 +35,43 @@ func _huntmaster_near(p: ServerPlayer, npc_id: int) -> bool:
 func points(p: ServerPlayer) -> int:
 	return int(p.hunting.get("points", 0))
 
+## Points earned keep the rank; spending (D-074) only lowers what is left to spend.
+func spendable(p: ServerPlayer) -> int:
+	return maxi(0, points(p) - int(p.hunting.get("spent", 0)))
+
+## The point shop (hunting.json "point_shop"): extra inventory slots and the Woven Pack.
+func spend(p: ServerPlayer, npc_id: int, offer_id: String) -> void:
+	if not _huntmaster_near(p, npc_id):
+		return
+	var o := {}
+	for e in cfg.get("point_shop", []):
+		if str(e["id"]) == offer_id:
+			o = e
+	if o.is_empty():
+		gs.anticheat(p, "hunt point offer"); return
+	var cost := int(o["points"])
+	if spendable(p) < cost:
+		gs.notice(p, "You need %d lodge points to spend." % cost, "error"); return
+	if offer_id == "slots":
+		if p.extra_slots >= InventoryService.MAX_EXTRA_SLOTS:
+			gs.notice(p, "Your inventory cannot grow any more.", "error"); return
+		p.extra_slots = mini(InventoryService.MAX_EXTRA_SLOTS, p.extra_slots + 5)
+		gs.notice(p, "Your inventory now has %d slots." % gs.inventory.slots(p), "info")
+	else:
+		var iid := str(o.get("item", ""))
+		if gs.data.item(iid) == null:
+			return
+		if not gs.inventory.can_fit(p, iid, 1):
+			gs.notice(p, "Your inventory is full.", "error"); return
+		gs.inventory.add_item(p, iid, 1)
+		gs.notice(p, "The Huntmaster gives you a %s." % gs.data.item(iid).name, "trade")
+	p.hunting["spent"] = int(p.hunting.get("spent", 0)) + cost
+	p.dirty_inv = true
+	p.dirty_self = true
+	gs.log.info("hunt", "%s spent %d lodge points on %s" % [p.name, cost, offer_id])
+	gs.player_sessions.save_player(p)
+	send(p)
+
 ## 0 = no rank yet, 1..5 = index in ranks + 1.
 func rank_of(pts: int) -> int:
 	var r := 0
@@ -146,6 +183,10 @@ func buy(p: ServerPlayer, npc_id: int, item_id: String) -> void:
 		if str(e["item"]) == item_id:
 			entry = e
 	if entry.is_empty():
+		for e2 in cfg.get("point_shop", []):
+			if str(e2["id"]) == item_id:
+				spend(p, npc_id, item_id)       # an offer paid with lodge points
+				return
 		gs.anticheat(p, "hunt shop item"); return
 	if rank_of(points(p)) < int(entry["rank"]):
 		gs.notice(p, "Only a %s or higher may buy that." % rank_name(int(entry["rank"])), "error"); return
@@ -294,5 +335,7 @@ func send(p: ServerPlayer) -> void:
 	gs.send(p, {"t": Proto.S_HUNT, "points": pts, "rank": r, "title": rank_name(r),
 		"next": ranks[r] if r < ranks.size() else {}, "ranks": ranks, "tasks": list,
 		"max_active": int(cfg.get("max_active", 3)), "shop": cfg.get("shop", []), "perks": cfg.get("perks", []), "gold": p.gold,
+		"spendable": spendable(p), "point_shop": cfg.get("point_shop", []), "extra_slots": p.extra_slots,
+		"max_extra": InventoryService.MAX_EXTRA_SLOTS,
 		"perk_ranks": cfg.get("perk_ranks", {}), "trails": trails, "levers": levers,
 		"fees": [int(cfg.get("travel", {}).get("trail_fee", 100)), int(cfg.get("travel", {}).get("lever_fee", 300))]})

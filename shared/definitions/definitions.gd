@@ -112,6 +112,7 @@ class ItemDefinition:
 	var rune := ""                 # rune items: id of the rune spell they cast
 	var rarity := "common"         # common|uncommon|rare|epic|legendary (client look only)
 	var fx := ""                   # icon effect in the UI: embers|frost|spark|venom|nature|holy|arcane|bubbles
+	var slots := 0                 # containers (backpacks, D-074): how many stacks they hold
 	var stack_icons := {}          # min count -> icon: a bigger pile drawn for more coins (D-060)
 	var set_id := ""               # filled by GameData from item_sets.json ("" = no set)
 	static func from_dict(d: Dictionary) -> ItemDefinition:

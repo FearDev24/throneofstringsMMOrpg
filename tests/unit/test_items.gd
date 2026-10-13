@@ -136,6 +136,9 @@ func _lodge_shop() -> Array:
 	var d = DefUtil.load_json(GameData.DATA_DIR + "hunting.json")
 	for e in (d.get("shop", []) if d is Dictionary else []):
 		out.append(str(e["item"]))
+	for e in (d.get("point_shop", []) if d is Dictionary else []):   # bought with lodge points (D-074)
+		if e.has("item"):
+			out.append(str(e["item"]))
 	return out
 
 func test_shops_sell_only_common_and_uncommon() -> void:

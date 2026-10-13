@@ -1,0 +1,38 @@
+{
+  "id": "woven_backpack",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Woven Pack of the Hunters' Lodge (tools/art/backpack_art.py).",
+  "palette": {
+    ".": "transparent",
+    "H": "moss_lo",
+    "L": "moss_hi",
+    "T": "moss",
+    "M": "moss_lo",
+    "D": "db_darkolive",
+    "y": "gold_hi",
+    "K": "bone_hi",
+    "k": "bone"
+  },
+  "frames": [
+    [
+      "................",
+      "......HHHH......",
+      ".....H....H.....",
+      "....LLLLLLLL....",
+      "...LTyTTyTTyM...",
+      "...LTTTTTTTTM...",
+      "...MMMMKKMMMM...",
+      "...LTTTkKTTTM...",
+      "..LLTyTTTTyTMM..",
+      "..LTTTTTTTTTTM..",
+      "..LyyyyyyyyyyM..",
+      "..LTTTTTTTTTMM..",
+      "..MTyTTTTTyMMM..",
+      "..MMMMMMMMMMMD..",
+      "...DDDDDDDDDD...",
+      "................"
+    ]
+  ]
+}

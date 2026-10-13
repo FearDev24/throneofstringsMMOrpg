@@ -133,7 +133,18 @@ func spell_by_words(voc_id: String, words: String) -> Defs.SpellDefinition:
 func xp_for_level(level: int) -> int:
 	if level <= 1:
 		return 0
+	if combat.xp_curve == "tibia":
+		# Tibia's table (D-073): level 8 = 4,200, 20 = 98,800, 50 = 1,847,300, 100 = 15,694,800
+		var l := level
+		return 50 * (l * l * l - 6 * l * l + 17 * l - 12) / 3
 	return int(floor(combat.xp_curve_base * pow(float(level - 1), combat.xp_curve_exponent)))
+
+## The level a total of experience reaches on the current table.
+func level_for_xp(xp: int) -> int:
+	var l := 1
+	while l < combat.max_level and xp_for_level(l + 1) <= xp:
+		l += 1
+	return l
 
 ## Cross-reference validation. Returns a list of human-readable problems (empty = ok).
 ## Protection zones that are not tiles: the safe area around each boss lever (bosses.json).
@@ -209,6 +220,8 @@ func validate() -> Array[String]:
 			if not (ad is Array and ad.size() == 2 and oids.has(str(ad[0])) and int(ad[1]) >= 1 and int(ad[1]) <= int(oids[str(ad[0])])):
 				errs.append("quest %s: bad addon reward %s" % [q.id, ad])
 	for o in outfits_cfg.get("outfits", []):
+		if bool(o.get("hidden", false)):
+			continue      # not in the game yet; its quests are parked (docs/parked/)
 		if not bool(o.get("base", false)) and not quests.has(str(o.get("quest", ""))):
 			errs.append("outfit %s: unknown quest %s" % [o.get("id", ""), o.get("quest", "")])
 		for a in o.get("addons", []):

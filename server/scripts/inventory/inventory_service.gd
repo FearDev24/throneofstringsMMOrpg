@@ -9,7 +9,112 @@ func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
 func slots(p: ServerPlayer) -> int:
-	return gs.data.combat.player_inventory_slots
+	return gs.data.combat.player_inventory_slots + p.extra_slots
+
+## Most inventory slots lodge points can add (D-074).
+const MAX_EXTRA_SLOTS := 20
+
+# ---- the backpack (D-074): a second store, apart from the inventory ------------------------
+## How many stacks the worn backpack holds (0 = none worn).
+func bag_slots(p: ServerPlayer) -> int:
+	if p.bag.is_empty():
+		return 0
+	var d := gs.data.item(str(p.bag["id"]))
+	return d.slots if d else 0
+
+func bag_items(p: ServerPlayer) -> Array:
+	return p.bag["items"] if not p.bag.is_empty() else []
+
+## Wearing a backpack from the inventory; a worn one (empty) goes back in its place.
+func wear_bag(p: ServerPlayer, idx: int) -> void:
+	if idx < 0 or idx >= p.inventory.size():
+		gs.anticheat(p, "bag wear invalid index"); return
+	var d := gs.data.item(str(p.inventory[idx]["id"]))
+	if d == null or d.type != "container":
+		gs.notice(p, "You cannot wear that.", "error"); return
+	if not bag_items(p).is_empty():
+		gs.notice(p, "Empty your backpack first.", "error"); return
+	var old := str(p.bag.get("id", ""))
+	_take_from_stack(p.inventory, idx, 1)
+	p.bag = {"id": d.id, "items": []}
+	if old != "":
+		p.inventory.insert(mini(idx, p.inventory.size()), {"id": old, "count": 1})
+	p.dirty_inv = true
+	gs.notice(p, "You put on the %s (%d slots)." % [d.name, d.slots], "info")
+
+## Taking the backpack off (it must be empty) into the inventory.
+func remove_bag(p: ServerPlayer) -> void:
+	if p.bag.is_empty():
+		return
+	if not bag_items(p).is_empty():
+		gs.notice(p, "Empty your backpack first.", "error"); return
+	if free_slots(p) <= 0:
+		gs.notice(p, "Your inventory is full.", "error"); return
+	p.inventory.append({"id": str(p.bag["id"]), "count": 1})
+	p.bag = {}
+	p.dirty_inv = true
+
+## Inventory stack -> backpack (count 0 = the whole stack).
+func put_in_bag(p: ServerPlayer, idx: int, count: int) -> void:
+	if idx < 0 or idx >= p.inventory.size():
+		gs.anticheat(p, "bag put invalid index"); return
+	if p.bag.is_empty():
+		gs.notice(p, "You are not wearing a backpack.", "error"); return
+	_move_stack(p, p.inventory, idx, count, bag_items(p), bag_slots(p), "Your backpack is full.")
+
+## Backpack stack -> inventory (count 0 = the whole stack).
+func take_from_bag(p: ServerPlayer, idx: int, count: int) -> void:
+	if idx < 0 or idx >= bag_items(p).size():
+		gs.anticheat(p, "bag take invalid index"); return
+	_move_stack(p, bag_items(p), idx, count, p.inventory, slots(p), "Your inventory is full.")
+
+func _move_stack(p: ServerPlayer, from: Array, idx: int, count: int, to: Array, cap: int, full: String) -> void:
+	var st: Dictionary = from[idx]
+	var have := int(st.get("count", 1))
+	var n := have if count <= 0 else clampi(count, 1, have)
+	var id := str(st["id"])
+	var d := gs.data.item(id)
+	var moved := 0
+	if d and d.stackable and not st.has("charges"):
+		moved = n - add_to_list(to, cap, id, n)
+	elif to.size() < cap:
+		to.append(st.duplicate(true))          # one whole stack (tier, charges kept)
+		moved = n
+	if moved <= 0:
+		gs.notice(p, full, "error"); return
+	if moved >= have:
+		from.remove_at(idx)
+	else:
+		st["count"] = have - moved
+	p.dirty_inv = true
+	p.dirty_self = true
+
+## Throwing away from the backpack (same rules as the inventory).
+func discard_from_bag(p: ServerPlayer, idx: int, count: int) -> void:
+	var items := bag_items(p)
+	if idx < 0 or idx >= items.size():
+		gs.anticheat(p, "bag discard invalid index"); return
+	var st: Dictionary = items[idx]
+	var have := int(st.get("count", 1))
+	var n := have if count <= 0 else clampi(count, 1, have)
+	if n >= have:
+		items.remove_at(idx)
+	else:
+		st["count"] = have - n
+	p.dirty_inv = true
+	var d := gs.data.item(str(st["id"]))
+	gs.log.info("inventory", "%s discarded %dx %s from the backpack" % [p.name, n, str(st["id"])])
+	gs.notice(p, "You threw away %dx %s." % [n, d.name if d else str(st["id"])], "info")
+
+## bag {op: wear | remove | put | take | discard, inv, index, count}
+func handle_bag(p: ServerPlayer, m: Dictionary) -> void:
+	match Proto.get_str(m, "op", 12):
+		"wear": wear_bag(p, Proto.get_int(m, "inv", -1))
+		"remove": remove_bag(p)
+		"put": put_in_bag(p, Proto.get_int(m, "inv", -1), Proto.get_int(m, "count"))
+		"take": take_from_bag(p, Proto.get_int(m, "index", -1), Proto.get_int(m, "count"))
+		"discard": discard_from_bag(p, Proto.get_int(m, "index", -1), Proto.get_int(m, "count"))
+		_: gs.anticheat(p, "bag op")
 
 func free_slots(p: ServerPlayer) -> int:
 	return maxi(0, slots(p) - p.inventory.size())
@@ -49,25 +154,42 @@ func can_fit_list(list: Array, capacity: int, id: String, count: int) -> bool:
 
 func add_item(p: ServerPlayer, id: String, count: int, charges := -1, tier := 0) -> int:
 	var left := add_to_list(p.inventory, slots(p), id, count, charges, tier)
+	if left > 0 and not p.bag.is_empty() and not Coins.is_coin(id):
+		left = add_to_list(bag_items(p), bag_slots(p), id, left, charges, tier)
 	if left != count:
 		p.dirty_inv = true
 	return left
 
 func can_fit(p: ServerPlayer, id: String, count: int) -> bool:
-	return can_fit_list(p.inventory, slots(p), id, count)
+	var inv := p.inventory.duplicate(true)
+	var left := add_to_list(inv, slots(p), id, count)
+	if left > 0 and not p.bag.is_empty() and not Coins.is_coin(id):
+		left = add_to_list(bag_items(p).duplicate(true), bag_slots(p), id, left)
+	return left == 0
 
+## Counts the inventory and the backpack.
 func count_item(p: ServerPlayer, id: String) -> int:
 	var n := 0
-	for st in p.inventory:
+	for st in p.inventory + bag_items(p):
 		if st["id"] == id:
 			n += int(st["count"])
 	return n
 
+## Takes from the inventory first, then the backpack.
 func remove_item(p: ServerPlayer, id: String, count: int) -> bool:
 	if count_item(p, id) < count:
 		return false
+	var in_inv := 0
+	for st in p.inventory:
+		if st["id"] == id:
+			in_inv += int(st["count"])
+	if count > in_inv:
+		remove_from_list(bag_items(p), id, count - in_inv)
+		count = in_inv
 	var left := count
 	for i in range(p.inventory.size() - 1, -1, -1):
+		if left <= 0:
+			break
 		var st: Dictionary = p.inventory[i]
 		if st["id"] != id:
 			continue
@@ -347,6 +469,8 @@ func use_index(p: ServerPlayer, idx: int) -> void:
 		gs.equipment.equip(p, idx)
 	elif d.type == "training":
 		gs.notice(p, "Stand next to a Training Dummy and tap it to train.")
+	elif d.type == "container":
+		wear_bag(p, idx)
 	else:
 		gs.notice(p, "You cannot use this item.")
 

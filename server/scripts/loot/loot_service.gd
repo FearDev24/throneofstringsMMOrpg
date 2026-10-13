@@ -133,6 +133,9 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 		if index == -2 and not Coins.is_coin(id):
 			i += 1
 			continue
+		if index == -1 and not wanted(p, id):          # the loot filter (D-074): left in the corpse
+			i += 1
+			continue
 		var want := int(it["count"])
 		var left := gs.inventory.add_item(p, id, want)
 		var taken := want - left
@@ -162,6 +165,49 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 	if got["full"]:
 		gs.notice(p, "Your inventory is full.", "error")
 	return got
+
+# ---- loot filter (D-074): like the classic quick-loot lists ------------------------------
+## "skip": everything but the listed items; "only": only the listed items; "off": everything.
+## Money is always taken. Taking one stack by hand ignores the filter.
+const FILTER_MAX := 100
+
+func wanted(p: ServerPlayer, id: String) -> bool:
+	if Coins.is_coin(id):
+		return true
+	var mode := str(p.loot_filter.get("mode", "off"))
+	var listed: bool = p.loot_filter.get("items", []).has(id)
+	if mode == "skip":
+		return not listed
+	if mode == "only":
+		return listed
+	return true
+
+func handle_filter(p: ServerPlayer, m: Dictionary) -> void:
+	var items: Array = p.loot_filter.get("items", [])
+	match Proto.get_str(m, "op", 8):
+		"add":
+			var id := Proto.get_str(m, "item", 40)
+			if gs.data.item(id) == null or Coins.is_coin(id):
+				gs.anticheat(p, "loot filter item"); return
+			if items.size() >= FILTER_MAX:
+				gs.notice(p, "The loot list is full (%d items)." % FILTER_MAX, "error"); return
+			if not items.has(id):
+				items.append(id)
+		"remove":
+			items.erase(Proto.get_str(m, "item", 40))
+		"clear":
+			items.clear()
+		"mode":
+			var mode := Proto.get_str(m, "mode", 8)
+			if not mode in ["off", "skip", "only"]:
+				gs.anticheat(p, "loot filter mode"); return
+			p.loot_filter["mode"] = mode
+		"get":
+			pass
+		_:
+			gs.anticheat(p, "loot filter op"); return
+	p.loot_filter["items"] = items
+	gs.send(p, {"t": Proto.S_LOOT_FILTER, "mode": p.loot_filter["mode"], "items": items.duplicate(), "max": FILTER_MAX})
 
 func quick_loot(p: ServerPlayer) -> Dictionary:
 	var total := {"gold": 0, "items": [], "corpses": 0}

@@ -34,6 +34,7 @@
   "logout_linger_ms": 60000,
   "player_inventory_slots": 30,
   "storage_slots": 60,
+  "xp_curve": "tibia",
   "xp_curve_base": 50.0,
   "xp_curve_exponent": 2.0,
   "max_level": 200

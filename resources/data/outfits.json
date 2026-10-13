@@ -23,6 +23,6 @@
     {"id": "ranger", "name": "Ranger", "sprite": "outfit_ranger", "quest": "outfit_ranger", "dye": {"primary": ["#8f974a", "#4b692f"], "secondary": ["#d9a066", "#8f563b"]}, "addons": [{"name": "Leaf Band", "quest": "addon_ranger_1"}, {"name": "Quiver", "quest": "addon_ranger_2"}]},
     {"id": "warden", "name": "Warden", "sprite": "outfit_warden", "quest": "outfit_warden", "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": []}, "addons": [{"name": "Crest Plume", "quest": "addon_warden_1"}, {"name": "Watch Cape", "quest": "addon_warden_2"}]},
     {"id": "thread_weaver", "name": "Thread Weaver", "sprite": "outfit_thread_weaver", "quest": "outfit_thread_weaver", "dye": {"primary": ["#76428a", "#45283c"], "secondary": ["#d77bba"]}, "addons": [{"name": "Loom Circlet", "quest": "addon_thread_weaver_1"}, {"name": "Thread Shawl", "quest": "addon_thread_weaver_2"}]},
-    {"id": "herald", "name": "Herald", "sprite": "outfit_herald", "quest": "outfit_herald", "aura": true, "dye": {"primary": ["#639bff", "#5b6ee1"], "secondary": ["#fcc501", "#8a6f30"]}, "addons": [{"name": "Second Wings", "quest": "addon_herald_1"}, {"name": "Crown of Eyes", "quest": "addon_herald_2"}]}
+    {"id": "herald", "name": "Herald", "sprite": "outfit_herald", "quest": "outfit_herald", "aura": true, "hidden": true, "dye": {"primary": ["#639bff", "#5b6ee1"], "secondary": ["#fcc501", "#8a6f30"]}, "addons": [{"name": "Second Wings", "quest": "addon_herald_1"}, {"name": "Crown of Eyes", "quest": "addon_herald_2"}]}
   ]
 }
