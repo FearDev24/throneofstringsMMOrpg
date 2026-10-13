@@ -72,6 +72,7 @@ func spawn_player(name: String, voc := "warrior", map_id := "town", pos := Vecto
 func spawn_monster(id: String, map_id: String, pos: Vector2i) -> ServerMonster:
 	var m := ServerMonster.new(gs.data.monsters[id])
 	m.spawn_pos = pos
+	m.chase = SpawnService.chase_profile(m.def, null, gs.data.maps[map_id])     # the map's pursuit profile (D-084)
 	gs.world.add_monster(m, map_id, pos)
 	return m
 

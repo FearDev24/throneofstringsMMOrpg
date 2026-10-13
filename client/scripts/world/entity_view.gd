@@ -370,6 +370,9 @@ func _process(delta: float) -> void:
 		sprite.offset.y = oy
 	if kind == "c":
 		_glow_step(delta)
+	elif lit:
+		_glow_t += delta
+		queue_redraw()
 	if _aura:
 		queue_redraw()
 	if targeted or followed:
@@ -379,6 +382,19 @@ func _process(delta: float) -> void:
 		if st != _ring_step:
 			_ring_step = st
 			queue_redraw()
+
+## Dungeon object open or lit for this character (S_DUNGEON, D-084): embers rising from it
+## and a warm pulse at its base. Only the character who earned it sees it.
+var lit := false
+func _draw_lit(w: float, top: float) -> void:
+	var hw := w * 0.5
+	var pulse := 0.55 + 0.45 * sin(_glow_t * 2.5)
+	draw_rect(Rect2(-hw + 3, -3, w - 6, 2), Color(1.0, 0.62, 0.2, 0.35 * pulse))
+	for i in 4:
+		var ph := fmod(_glow_t * 0.7 + i * 0.25, 1.0)
+		var x := roundf(-hw * 0.45 + (i * 7 % 11) - 4 + sin(_glow_t * 3.0 + i) * 1.5)
+		var y := roundf(lerpf(-4.0, top + 6.0, ph))
+		draw_rect(Rect2(Vector2(x, y), Vector2(1, 1)), Color(1.0, 0.85 - ph * 0.4, 0.35, 1.0 - ph))
 
 ## Loot highlight: a corpse that still holds loot gets a soft pulsing gold frame until it
 ## is emptied (the server marks it "empty").
@@ -397,6 +413,8 @@ func _draw() -> void:
 	var top := -float(_sprite_h) - _lift
 	if _aura:
 		_draw_aura(top)
+	if kind == "o" and lit:
+		_draw_lit(w, top)
 	if kind == "c" and not bool(data.get("empty", true)):
 		# three gold twinkles over the body, out of phase ("loot here")
 		var hw := w * 0.5

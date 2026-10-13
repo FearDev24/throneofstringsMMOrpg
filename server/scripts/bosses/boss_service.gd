@@ -15,6 +15,9 @@ var cfg := {}
 var by_id := {}                    # boss id -> config entry
 var _rooms := {}                   # room map id -> {boss, until (ms)}
 var _pending := {}                 # room map id -> {boss, group ids, at (ms)}: pulled, going in
+## Who really took part in the current fight of a room (D-084): damaged a monster there, or
+## healed / supported another player there. Standing in the room is not enough.
+var _fighters := {}                # room map id -> {player id: true}
 const ENTER_DELAY_MS := 700        # the lever is seen moving before the group goes in
 
 func _init(p_gs: GameServer) -> void:
@@ -107,6 +110,7 @@ func _enter(room: String, pend: Dictionary) -> void:
 		var rm := gs.world.get_map(room)
 		boss.aggro_override = maxi(rm.w, rm.h)      # the group is noticed as soon as it walks in (D-070)
 	_rooms[room] = {"boss": str(b["id"]), "until": gs.now_ms + int(cfg.get("room_minutes", 30)) * 60000}
+	_fighters[room] = {}
 	gs.log.info("boss", "%s pulled the %s lever: %s go in" % [pend["puller"], b["id"], ", ".join(group.map(func(x): return x.name))])
 	if boss == null:
 		gs.log.warn("boss", "could not spawn %s in %s" % [b["id"], room])
@@ -138,6 +142,30 @@ func tick() -> void:
 			gs.world.change_map(pl, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))
 			gs.notice(pl, "Your time in the lair is over.", "info")
 		_rooms.erase(room)
+		_fighters.erase(room)
+
+## Participation in a boss fight (D-084): `p` damaged a monster of map `map_id`, or healed /
+## buffed `helped`, both inside the same boss room.
+func note_fight(p: ServerPlayer, helped: ServerPlayer = null, map_id := "") -> void:
+	var room := map_id if map_id != "" else p.map_id
+	if not _fighters.has(room) or p.map_id != room:
+		return
+	if helped != null and helped.map_id != room:
+		return
+	_fighters[room][p.id] = true
+
+## A valid victory (D-084): in the room when the boss falls, alive, and took part (damage,
+## healing or support during this fight). Those players earn the boss's `victory_flag`.
+func victors(m: ServerMonster) -> Array:
+	var out: Array = []
+	var took_part: Dictionary = _fighters.get(m.map_id, {})
+	var rm := gs.world.get_map(m.map_id)
+	if rm == null:
+		return out
+	for pl in rm.players.values():
+		if pl.is_alive() and (took_part.has(pl.id) or m.damage_by_player.has(pl.id)):
+			out.append(pl)
+	return out
 
 # ---- Bosstiary -------------------------------------------------------------------------
 func seen(p: ServerPlayer, boss_id: String) -> void:
@@ -154,6 +182,11 @@ func on_kill(m: ServerMonster) -> void:
 		if who != null:
 			names.append(who.name)
 	gs.announce.on_boss_killed(m.def.name, m.def.id, names)
+	var flag := str(by_id.get(m.def.id, {}).get("victory_flag", ""))
+	if flag != "":
+		for v in victors(m):
+			if gs.dungeons.grant(v, flag):
+				gs.notice(v, str(by_id[m.def.id].get("victory_text", "A new way opens for you.")), "info")
 	for pid in m.damage_by_player:
 		var p := gs.world.get_player(pid)
 		if p == null:

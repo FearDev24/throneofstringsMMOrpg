@@ -68,6 +68,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	# a record whose experience is below its level (edited data) starts at the level's floor
 	p.xp = maxi(p.xp, gs.data.xp_for_level(p.level))
 	gs.outfits.apply(p, false)                   # the outfit worn (docs/OUTFITS.md)
+	gs.dungeons.migrate(p)                       # earlier boss victories open their shortcuts (D-084)
 	p.id = gs.world.new_id()
 	p.session_id = s.id
 	p.is_admin = false
@@ -149,6 +150,7 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	gs.quests.send_log(p)
 	gs.party.send_party_state_to(p)
 	gs.tutorial.send_state(p)
+	gs.dungeons.send_state(p)
 	gs.system_msg(p, gs.cfg.motd)
 	if gs.restart.active():
 		gs.restart.send(p)            # a restart is counting down: show it to who just arrived

@@ -63,7 +63,7 @@ func talk(p: ServerPlayer, npc_id: int, topic: String, say := "") -> void:
 		gs.send(p, {"t": Proto.S_NPC, "npc": npc_id, "close": true})
 		return
 	if d.topics.has(t):
-		text = str(d.topics[t])
+		text = hint(p, d, t)
 	elif t == "trade" and (not d.sells.is_empty() or not d.buys.is_empty()):
 		text = "Take a look at my offers."
 	elif t == "quest":
@@ -79,6 +79,20 @@ func talk(p: ServerPlayer, npc_id: int, topic: String, say := "") -> void:
 	if t == "trade":
 		msg["shop"] = shop_dict(p, d)
 	gs.send(p, msg)
+
+## A topic's answer. A list of answers is a progressive hint (D-084): the first time a
+## character asks, the vague one; asking again gives the next, more precise one, and the last
+## stays (nobody stays lost). Counted per character and topic (ServerPlayer.flags).
+func hint(p: ServerPlayer, d: Defs.NpcDefinition, t: String) -> String:
+	var v = d.topics[t]
+	if not (v is Array):
+		return str(v)
+	if v.is_empty():
+		return ""
+	var key := "hint.%s.%s" % [d.id, t]
+	var n := int(p.flags.get(key, 0))
+	p.flags[key] = mini(n + 1, v.size() - 1)
+	return str(v[mini(n, v.size() - 1)])
 
 func shop_dict(p: ServerPlayer, d: Defs.NpcDefinition) -> Dictionary:
 	var sells: Array = []

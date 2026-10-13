@@ -71,6 +71,8 @@ var npc := {}
 var chat_log: Array = []
 var last_report := {}
 var tutorial := {}                 # {step, index, count, done, skipped, tips} (docs/ONBOARDING.md)
+var dungeon_lit := {}               # object id -> true: dungeon objects open for this character (S_DUNGEON)
+var reading := {}                   # the last sign / book read (S_READ): {title, text}
 
 func me_entity() -> Dictionary:
 	return entities.get(player_id, {})
@@ -155,6 +157,14 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_NPC:
 			npc = {} if msg.get("close", false) else msg
 			changed.emit("npc")
+		Proto.S_READ:
+			reading = {"title": str(msg.get("title", "")), "text": str(msg.get("text", ""))}
+			changed.emit("read")
+		Proto.S_DUNGEON:
+			dungeon_lit = {}
+			for i in msg.get("lit", []):
+				dungeon_lit[int(i)] = true
+			changed.emit("dungeon")
 		Proto.S_BOSSTIARY:
 			bosstiary = {"entries": msg.get("entries", []), "stages": msg.get("stages", [])}
 			changed.emit("bosstiary")

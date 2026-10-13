@@ -1,0 +1,35 @@
+{
+  "id": "fort_wall_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc fortress wall front: mud brick and timber. (tools/art/orc_fortress_art.py, from dungeon_wall_face)",
+  "palette": {
+    ".": "transparent",
+    "l": "db_tan",
+    "h": "db_brown",
+    "b": "db_umber",
+    "p": "db_plum",
+    "n": "db_night"
+  },
+  "frames": [
+    [
+      "llllllllllllllll",
+      "hhhhhhhhhhhhhhhh",
+      "nnnnnnnnnnnnnnnn",
+      "hhhhhbbnhhhhhbbn",
+      "bbbbbbpnbbbbbbpn",
+      "nnnnnnnnnnnnnnnn",
+      "bnhhhhhbbnhhhhhb",
+      "pnbbbbbbpnbbbbbb",
+      "nnnnnnnnnnnnnnnn",
+      "hhhbbnhhhhhbbnhh",
+      "pbbppnbpbbbbpnbb",
+      "nnnnnnnnnnnnnnnn",
+      "bnhhhhhbbnhhhhhb",
+      "pnbbbbbbpnbbbbbb",
+      "pppppppppppppppp",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

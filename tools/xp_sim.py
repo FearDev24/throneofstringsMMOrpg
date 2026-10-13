@@ -79,6 +79,7 @@ INTENDED_LEVEL = {
     "stonejaw": 18, "bog_lurker": 20, "orc": 21, "sandcoil": 23, "hollow_wraith": 36,
     "scorchback": 42, "glacier_brute": 44, "spindle_hound": 62, "frayed_revenant": 65,
     "loomstalker": 67, "threadbound_sentinel": 72,
+    "orc_archer": 22, "orc_guard": 24, "orc_shaman": 26, "orc_brute": 30,      # Orc Fortress (D-084)
 }
 BOSS_LEVEL = {"orc_chief": 25, "mire_matriarch": 32, "hoarfrost_wyrm": 42, "unspooler": 75}
 
@@ -330,6 +331,8 @@ def monster_dps_on(voc, level, m):
         d -= arm / 2
     d = max(0.0, d) / period
     for a in m.get("abilities", []):
+        if "damage" not in a:          # heals (orc shaman, D-084) hurt nobody
+            continue
         dd = (a["damage"][0] + a["damage"][1]) / 2
         if a.get("element", "physical") == "physical":
             dd = max(0.0, dd - arm / 2)

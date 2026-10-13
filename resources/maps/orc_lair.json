@@ -16,10 +16,10 @@
         3,
         10
       ],
-      "to_map": "ashen_dungeon",
+      "to_map": "orc_fortress",
       "to_pos": [
-        56,
-        40
+        65,
+        8
       ]
     }
   ],

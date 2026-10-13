@@ -25,6 +25,11 @@ var slow_factor := 1.0
 var last_damage_at := {}            # player id -> ms
 var furious := false                # Furious creature (ForgeService.make_furious): red name, stronger, drops forge material
 var fury_until := 0
+## Pursuit profile (D-084): the monster's own, completed by its spawn's and its map's.
+## {} = the classic chase (gives up as soon as the target is aggro_radius*2+2 away).
+var chase := {}
+var last_contact_ms := 0            # last time its target was within lose_distance
+var catching_up := false            # chasing a target more than 2 tiles away (catch_up stride)
 
 func _init(d: Defs.MonsterDefinition = null) -> void:
 	kind = Kind.MONSTER

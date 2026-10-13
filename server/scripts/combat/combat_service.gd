@@ -208,6 +208,8 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 	amount = clampi(gs.forge.outgoing(att, m, amount), 0, m.hp)    # Rend / Ascend (item tiers)
 	m.damage_by_player[att.id] = int(m.damage_by_player.get(att.id, 0)) + amount
 	m.last_damage_at[att.id] = gs.now_ms
+	if amount > 0:
+		gs.bosses.note_fight(att, null, m.map_id)      # boss room participation (D-084)
 	gs.monster_ai.on_attacked(m, att)
 	if amount <= 0:
 		return
@@ -277,6 +279,8 @@ func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
 	# Healing an involved party member counts as participation for Shared Experience.
 	if healer != target and gs.party.same_party(healer, target) and target.is_battle_locked(gs.now_ms):
 		healer.last_party_contribution_at = gs.now_ms
+	if healer != target and real > 0:
+		gs.bosses.note_fight(healer, target)          # healing the group in a boss room (D-084)
 	return real
 
 # ---- deaths -----------------------------------------------------------------------

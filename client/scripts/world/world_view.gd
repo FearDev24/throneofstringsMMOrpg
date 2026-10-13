@@ -677,8 +677,13 @@ func _on_state_changed(what: String) -> void:
 	if what in ["target", "follow", "party", "party_list"]:
 		for v in views.values():
 			_refresh_marks(v)
+	if what == "dungeon":
+		for v in views.values():
+			if v.kind == "o":
+				_refresh_marks(v)
 
 func _refresh_marks(v: EntityView) -> void:
+	v.lit = v.kind == "o" and state.dungeon_lit.has(v.id)          # D-084
 	v.targeted = v.id == state.target_id
 	v.followed = v.id == state.follow_id
 	var pt := int(v.data.get("pt", 0))

@@ -8,6 +8,9 @@ var w := 0
 var h := 0
 var walk := PackedByteArray()
 var pz := PackedByteArray()
+## Tiles no monster may enter (D-084): map `monster_block` rects (a dungeon's entrance hall,
+## a shortcut room) and every teleport tile. Like PZ, but players can fight there.
+var nomon := PackedByteArray()
 var block_proj := PackedByteArray()
 var astar_player := AStarGrid2D.new()
 var astar_monster := AStarGrid2D.new()   # PZ tiles are solid for monsters
@@ -29,7 +32,17 @@ func _init(d: Defs.MapDefinition, data: GameData) -> void:
 	id = d.id
 	w = d.width
 	h = d.height
-	walk.resize(w * h); pz.resize(w * h); block_proj.resize(w * h)
+	walk.resize(w * h); pz.resize(w * h); block_proj.resize(w * h); nomon.resize(w * h)
+	for r in d.monster_block:
+		if r is Array and r.size() == 4:
+			for yy in range(int(r[1]), int(r[3]) + 1):
+				for xx in range(int(r[0]), int(r[2]) + 1):
+					if xx >= 0 and yy >= 0 and xx < w and yy < h:
+						nomon[yy * w + xx] = 1
+	for t in d.teleports:
+		var tq := GridUtil.arr_to_v2i(t.get("pos"))
+		if tq.x >= 0 and tq.y >= 0 and tq.x < w and tq.y < h:
+			nomon[tq.y * w + tq.x] = 1
 	for a in [astar_player, astar_monster]:
 		a.region = Rect2i(0, 0, w, h)
 		a.cell_size = Vector2(1, 1)
@@ -50,7 +63,7 @@ func _init(d: Defs.MapDefinition, data: GameData) -> void:
 			if not t.walkable:
 				astar_player.set_point_solid(Vector2i(x, y), true)
 				astar_monster.set_point_solid(Vector2i(x, y), true)
-			elif pz[i] == 1:
+			elif pz[i] == 1 or nomon[i] == 1:
 				astar_monster.set_point_solid(Vector2i(x, y), true)
 	for t in d.teleports:
 		teleports[GridUtil.arr_to_v2i(t.get("pos"))] = {"map": str(t.get("to_map", "")), "pos": GridUtil.arr_to_v2i(t.get("to_pos"))}
@@ -63,6 +76,10 @@ func is_walkable(p: Vector2i) -> bool:
 
 func is_pz(p: Vector2i) -> bool:
 	return in_bounds(p) and pz[p.y * w + p.x] == 1
+
+## A tile monsters never enter: protection zones, `monster_block` areas and teleports (D-084).
+func monster_barred(p: Vector2i) -> bool:
+	return in_bounds(p) and (pz[p.y * w + p.x] == 1 or nomon[p.y * w + p.x] == 1)
 
 func blocks_projectile(p: Vector2i) -> bool:
 	if not in_bounds(p) or block_proj[p.y * w + p.x] == 1:
@@ -87,7 +104,7 @@ func remove_field(f: WorldEntities.Field) -> void:
 		var i := f.pos.y * w + f.pos.x
 		if walk[i] == 1 and not objects_at.has(f.pos):
 			astar_player.set_point_solid(f.pos, false)
-			if pz[i] == 0:
+			if pz[i] == 0 and nomon[i] == 0:
 				astar_monster.set_point_solid(f.pos, false)
 	elif fields_at.get(f.pos) == f:
 		fields_at.erase(f.pos)
@@ -145,7 +162,7 @@ func creatures_at(p: Vector2i) -> Array:
 func is_blocked_for(mover: Creature, p: Vector2i) -> bool:
 	if not is_walkable(p):
 		return true
-	if mover.is_monster() and is_pz(p):
+	if mover.is_monster() and monster_barred(p):
 		return true
 	if mover is ServerMonster and fields_at.has(p) and not SpellService.can_enter_field(mover, fields_at[p]):
 		return true                      # classic: only immune / field-walkers / enraged monsters step in
@@ -205,7 +222,7 @@ func find_free_tile_near(p: Vector2i, radius: int, for_monster: bool, rng: Rando
 			var q := Vector2i(xx, yy)
 			if not is_walkable(q) or teleports.has(q):
 				continue
-			if for_monster and is_pz(q):
+			if for_monster and monster_barred(q):
 				continue
 			var occupied := false
 			for c in creatures_at(q):

@@ -1,0 +1,38 @@
+{
+  "id": "shaman_fetish",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Shaman's fetish: a little skull on a stick, red thread and feathers. (tools/art/orc_fortress_art.py)",
+  "palette": {
+    ".": "transparent",
+    "H": "bone",
+    "K": "db_night",
+    "R": "db_crimson",
+    "W": "db_brown",
+    "h": "bone_hi",
+    "p": "db_pink",
+    "r": "db_rose",
+    "t": "db_tan"
+  },
+  "frames": [
+    [
+      "................",
+      "......hh........",
+      ".....hHHh.......",
+      ".....hKKh.......",
+      "......HH........",
+      "......RR........",
+      ".....RrrR.......",
+      "....R.RR.R......",
+      "...t..RR..t.....",
+      "..tt..WW..tt....",
+      "......WW........",
+      "......WW........",
+      ".....pRRp.......",
+      "......RR........",
+      "................",
+      "................"
+    ]
+  ]
+}

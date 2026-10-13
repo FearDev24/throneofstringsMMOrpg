@@ -991,6 +991,10 @@ func _on_state_changed(what: String) -> void:
 		"corpse":
 			if not state.corpse.is_empty():
 				open_window("corpse")
+		"read":
+			# a sign, tablet or book: its paragraphs in a window that can be read again by using it
+			var paras: Array = Array(str(state.reading.get("text", "")).split("\n\n"))
+			_show_message(str(state.reading.get("title", "")), paras.map(func(t): return Lang.t(t)))
 		"storage":
 			if not state.storage.is_empty() and not windows.has("market"):     # the market replaces the depot view
 				open_window("storage")
@@ -1462,6 +1466,8 @@ func look_at_tile(t: Vector2i) -> void:
 		"o":
 			text = "You see %s." % {"depot": "a depot chest (drag items onto it to store them)",
 				"training_dummy": "a training dummy", "training_statue": "a training statue",
+				"sign": n + " (use it to read)", "altar": n + " (use it to make an offering)",
+				"mechanism": n + " (use it to sound it)", "seal": n, "gate": n, "portal": n,
 				"forge": "the Weaver's Anvil (item tiers: fusion, transfer, soul threads)"}.get(str(e.get("obj", "")), n.to_lower())
 		_:
 			var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
@@ -1500,6 +1506,8 @@ func _do_interact(e: Dictionary) -> void:
 				"training_statue": open_window("offline", id)
 				"boss_lever": gc.send({"t": Proto.C_BOSS_LEVER, "obj": id})
 				"forge": gc.send({"t": Proto.C_FORGE_OPEN, "obj": id})
+				"sign", "altar", "mechanism", "seal", "gate", "portal":
+					gc.send({"t": Proto.C_OBJECT_USE, "obj": id})       # dungeon objects (D-084)
 		"p":
 			if id != state.player_id:
 				open_window("player_actions", e)

@@ -19,14 +19,21 @@ class ServerNpc extends Creature:
 		s["npc"] = def.id if def else ""
 		return s
 
-## Interactive map object: training_dummy | training_statue | depot. Blocks movement.
+## Interactive map object: training_dummy | training_statue | depot | forge | boss_lever, and
+## the dungeon objects of DungeonService (D-084): sign, altar, mechanism, seal, gate, portal.
+## Blocks movement. `props` = the map entry's other keys (key, sprite, name, text...).
 class WorldObject extends RefCounted:
 	var id := 0
 	var type := ""
 	var map_id := ""
 	var pos := Vector2i.ZERO
+	var props := {}
 	func net_state() -> Dictionary:
-		return {"id": id, "k": "o", "n": type.capitalize(), "s": type, "sz": 16, "x": pos.x, "y": pos.y, "hp": 100, "fl": false, "st": 0, "obj": type}
+		var s := {"id": id, "k": "o", "n": str(props.get("name", type.capitalize())), "s": str(props.get("sprite", type)), "sz": 16,
+			"x": pos.x, "y": pos.y, "hp": 100, "fl": false, "st": 0, "obj": type}
+		if props.has("key"):
+			s["key"] = str(props["key"])
+		return s
 
 ## Rune field (fire/energy/venom: hurts monsters standing on it) or barrier (arcane wall /
 ## bramble growth: blocks walking, the wall also blocks missiles). Expires by itself.

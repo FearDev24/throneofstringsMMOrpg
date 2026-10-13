@@ -66,6 +66,7 @@ func _try_spawn(sp: SpawnPoint, slot: Slot) -> void:
 	var mon := ServerMonster.new(mdef)
 	mon.spawn_id = sp.def.id
 	mon.spawn_pos = tile
+	mon.chase = chase_profile(mdef, sp.def, gs.data.maps.get(sp.map_id))
 	gs.world.add_monster(mon, sp.map_id, tile)
 	slot.monster_id = mon.id
 	slot.spawned_once = true
@@ -82,6 +83,16 @@ func on_monster_died(m: ServerMonster) -> void:
 	slot.monster_id = 0
 	slot.respawn_at = gs.now_ms + sp.def.respawn_seconds * 1000
 
+## Pursuit profile of a monster (D-084): the spawn's keys win over the creature's, the
+## creature's over the map's. Keys: lose_distance (tiles), give_up_ms, max_chase (tiles from
+## its spawn). Empty = the classic chase.
+static func chase_profile(mdef: Defs.MonsterDefinition, sd: Defs.SpawnDefinition, md: Defs.MapDefinition) -> Dictionary:
+	var out := {}
+	for src in [md.chase if md else {}, mdef.chase, sd.chase if sd else {}]:
+		for k in src:
+			out[k] = src[k]
+	return out
+
 ## Admin/dev helper: spawns a monster outside any spawn zone.
 func spawn_free(monster_id: String, map_id: String, pos: Vector2i) -> ServerMonster:
 	var mdef: Defs.MonsterDefinition = gs.data.monsters.get(monster_id)
@@ -93,6 +104,7 @@ func spawn_free(monster_id: String, map_id: String, pos: Vector2i) -> ServerMons
 		return null
 	var mon := ServerMonster.new(mdef)
 	mon.spawn_pos = tile
+	mon.chase = chase_profile(mdef, null, map.def)
 	gs.world.add_monster(mon, map_id, tile)
 	return mon
 

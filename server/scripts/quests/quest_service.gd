@@ -23,11 +23,14 @@ func progress(p: ServerPlayer, q: Defs.QuestDefinition, i: int) -> int:
 	match str(o.get("type", "")):
 		"collect":
 			return mini(gs.inventory.count_item(p, str(o["item"])), int(o.get("count", 1)))
+		"flag":
+			# a lasting flag earned in the world (a dungeon altar, a seal: DungeonService, D-084)
+			return 1 if p.flags.has(str(o.get("flag", ""))) else 0
 		_:
 			return int(p.quests.get(q.id, {}).get("progress", {}).get(str(i), 0))
 
 func needed(o: Dictionary) -> int:
-	return 1 if str(o.get("type", "")) in ["reach", "talk"] else int(o.get("count", 1))
+	return 1 if str(o.get("type", "")) in ["reach", "talk", "flag"] else int(o.get("count", 1))
 
 func is_complete(p: ServerPlayer, q: Defs.QuestDefinition) -> bool:
 	for i in q.objectives.size():
@@ -291,6 +294,7 @@ func send_log(p: ServerPlayer) -> void:
 				"collect": label = "Collect %s" % gs.data.item(str(o["item"])).name
 				"reach": label = "Reach %s" % (str(o["label"]) if o.has("label") else gs.data.maps[str(o["map"])].name)
 				"talk": label = str(o["label"]) if o.has("label") else "Talk to %s" % npc_name
+				"flag": label = str(o.get("label", ""))
 				"deliver": label = "Bring %s to %s" % [gs.data.item(str(o["item"])).name, npc_name]
 			var e := {"text": label, "cur": progress(p, q, i), "need": needed(o)}
 			if o.has("npc"):

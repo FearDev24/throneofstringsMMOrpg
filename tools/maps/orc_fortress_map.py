@@ -1,0 +1,260 @@
+"""Orc Fortress (Update 2.0, D-084, docs/DUNGEONS.md): writes resources/maps/orc_fortress.json
+and adds the fortress gatehouse to resources/maps/bramble_hills.json.
+
+    PYTHONUTF8=1 python tools/maps/orc_fortress_map.py
+
+The JSON it writes is the map the game loads (it can be hand-edited afterwards). Layout, top
+to bottom (84 x 70):
+
+  E  Guard Hall (y 3-9)            F  Lever room (x 60-74, PZ)  <- Chief's Seal door
+  ---- Tribute Gate (needs the war altar) ----
+  North Gallery (y 11-13): connects both halls (the main loop)
+  C  West Barracks (x 4-30)   D  Ritual Chambers (x 35-49)   C  East Barracks (x 54-80)
+  B  War Yard (y 37-51): two short solo loops around barricade blocks
+  A  Entrance hall (y 56-66), side door -> shortcut room -> portal to the lever room
+
+Main loop: Yard -> West Barracks -> Gallery -> East Barracks -> Yard (both ways).
+"""
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MAPS = os.path.join(ROOT, "resources", "maps")
+W, H = 84, 70
+WALL, FLOOR, STONE = "7", "6", "d"
+BANNER, RACK, BARRICADE, BRAZIER, BONES = "1", "2", "3", "4", "5"
+
+
+class Grid:
+    def __init__(self, w, h, fill):
+        self.w, self.h = w, h
+        self.g = [[fill] * w for _ in range(h)]
+
+    def rect(self, x0, y0, x1, y1, ch):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if 0 <= x < self.w and 0 <= y < self.h:
+                    self.g[y][x] = ch
+
+    def put(self, x, y, ch):
+        self.g[y][x] = ch
+
+    def at(self, x, y):
+        return self.g[y][x]
+
+    def rows(self):
+        return ["".join(r) for r in self.g]
+
+
+def fortress():
+    g = Grid(W, H, WALL)
+    # ---- A: entrance hall + exit + side door room
+    g.rect(33, 56, 51, 66, FLOOR)
+    g.rect(41, 67, 43, 67, FLOOR)                 # the way out (teleport at 42,67)
+    g.rect(40, 52, 44, 55, FLOOR)                 # corridor up to the yard
+    g.rect(54, 57, 58, 63, STONE)                 # shortcut room (behind the side door at 52,60)
+    g.put(53, 60, STONE); g.put(52, 60, STONE)   # the side door stands at 52,60
+    for x, y in [(34, 57), (50, 57), (34, 65), (50, 65)]:
+        g.put(x, y, BRAZIER)
+    for x in (36, 38, 46, 48):
+        g.put(x, 56, BANNER)
+    g.put(34, 61, BONES); g.put(50, 62, RACK)
+    # ---- B: war yard
+    g.rect(6, 37, 78, 51, FLOOR)
+    for (bx0, by0, bx1, by1) in [(16, 42, 24, 46), (60, 42, 68, 46)]:   # solo loops: barricade blocks
+        g.rect(bx0, by0, bx1, by1, WALL)
+        for x in range(bx0, bx1 + 1):
+            g.put(x, by0 - 1, BARRICADE) if x % 2 == 0 else None
+        g.put(bx0 + 4, by0 - 1, FLOOR)
+    for x in range(30, 55, 6):                    # weapon racks and braziers along the yard
+        g.put(x, 51, RACK)
+        g.put(x + 3, 37, BRAZIER)
+    g.put(7, 50, BONES); g.put(77, 50, BONES); g.put(7, 38, BANNER); g.put(77, 38, BANNER)
+    # passages from the yard north (west hall, ritual chambers, east hall)
+    g.rect(9, 33, 14, 36, FLOOR)
+    g.rect(40, 33, 44, 36, STONE)
+    g.rect(70, 33, 75, 36, FLOOR)
+    # ---- C: barracks halls, with pillars
+    for (hx0, hx1) in [(4, 30), (54, 80)]:
+        g.rect(hx0, 15, hx1, 32, FLOOR)
+        for px in range(hx0 + 5, hx1 - 2, 7):
+            for py in (19, 26):
+                g.rect(px, py, px + 1, py + 1, WALL)
+        g.put(hx0 + 2, 31, RACK); g.put(hx1 - 2, 31, RACK)
+        g.put(hx0 + 13, 15, BRAZIER); g.put(hx0 + 14, 32, BONES)
+    # ---- north gallery (top of the main loop)
+    g.rect(4, 11, 80, 13, FLOOR)
+    g.rect(9, 14, 14, 14, FLOOR)
+    g.rect(70, 14, 75, 14, FLOOR)
+    for x in (20, 32, 52, 64):
+        g.put(x, 11, BANNER)
+    # ---- D: ritual chambers (dark stone)
+    g.rect(35, 17, 49, 32, STONE)
+    g.rect(40, 14, 44, 16, STONE)                 # from the gallery
+    g.rect(41, 18, 43, 20, STONE)                 # altar dais
+    for x, y in [(37, 18), (47, 18), (37, 31), (47, 31)]:
+        g.put(x, y, BRAZIER)
+    g.rect(38, 24, 39, 25, WALL); g.rect(45, 24, 46, 25, WALL)    # ritual pillars
+    g.put(36, 22, BONES); g.put(48, 22, BONES)
+    # ---- E: guard hall + Tribute Gate (42,10)
+    g.rect(28, 3, 56, 9, FLOOR)
+    g.put(42, 10, FLOOR)                          # the gate object stands here
+    for x in (30, 54):
+        g.put(x, 3, BANNER)
+    g.put(36, 3, RACK); g.put(48, 3, RACK); g.put(29, 9, BRAZIER); g.put(55, 9, BRAZIER)
+    g.rect(35, 5, 36, 6, WALL); g.rect(48, 5, 49, 6, WALL)
+    # ---- F: lever room + Chief's Seal (58,6)
+    g.rect(60, 3, 74, 9, STONE)
+    g.put(58, 6, STONE); g.put(57, 6, FLOOR); g.put(59, 6, STONE)
+    g.put(60, 3, BANNER); g.put(74, 3, BANNER); g.put(60, 9, BRAZIER); g.put(74, 9, BRAZIER)
+    return g
+
+
+def sign(x, y, sprite, title, text):
+    return {"type": "sign", "pos": [x, y], "sprite": sprite, "name": title, "title": title, "text": text}
+
+
+OBJECTS = [
+    # ---- A: entrance
+    sign(39, 58, "orc_tablet", "Scout's Warning",
+         "Carved under the orc marks, in a Hollowmere hand: \"The Hold is a ring. The yard below, two barracks to the sides, a gallery on top. Pull them round the ring and they follow; the archers keep their distance.\"\n\n"
+         "\"Their shamans and brutes guard a dark chamber in the middle. Beyond the gallery there is an iron gate no blade opens.\""),
+    sign(36, 64, "orc_tablet", "The War Chant (broken)",
+         "A stone tablet, cracked in two. The upper half reads: \"The HORN wakes the sleeping clans. Then the AXE is raised...\"\n\n"
+         "The rest lies broken off. Someone scratched under it: \"the other half went to the shamans' chamber\"."),
+    {"type": "gate", "pos": [52, 60], "sprite": "orc_side_door", "name": "Side Door", "a": [51, 60], "b": [53, 60],
+     "requires_any": ["flag:orc_fortress.shortcut"],
+     "denied": "A heavy side door, barred from the other side. Only those who beat the Orc Chief know how it opens."},
+    {"type": "portal", "pos": [57, 60], "sprite": "orc_portal", "name": "War Portal", "to_map": "orc_fortress", "to_pos": [65, 8],
+     "requires_any": ["flag:orc_fortress.shortcut"], "denied": "The portal stays dark for you."},
+    # ---- B: war yard
+    {"type": "mechanism", "pos": [42, 39], "sprite": "orc_totem_banner", "name": "Banner Totem", "key": "banner",
+     "puzzle": "orc_fortress.chant", "step": 4, "steps": 4, "share": 8,
+     "ok_text": "The banner totem cracks like cloth in the wind.", "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+     "solved_text": "The totems already sang for you.", "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."},
+    sign(8, 48, "orc_banner_sign", "Torn Banner", "Orc letters painted in blood: \"Strong ones stand in the yard. Strongest guard the Chief.\" A Hollowmere scout added: \"Fight them where the walls cover your back.\""),
+    # ---- C: barracks
+    {"type": "mechanism", "pos": [5, 16], "sprite": "orc_totem_horn", "name": "Horn Totem", "key": "horn",
+     "puzzle": "orc_fortress.chant", "step": 1, "steps": 4, "share": 8,
+     "ok_text": "A low horn note rolls through the barracks.", "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+     "solved_text": "The totems already sang for you.", "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."},
+    {"type": "mechanism", "pos": [79, 16], "sprite": "orc_totem_axe", "name": "Axe Totem", "key": "axe",
+     "puzzle": "orc_fortress.chant", "step": 2, "steps": 4, "share": 8,
+     "ok_text": "Iron rings as the carved axe trembles.", "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+     "solved_text": "The totems already sang for you.", "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."},
+    sign(8, 31, "orc_tablet", "Barracks Roster", "Scratched tallies and orc names. At the bottom, a crude drawing: a horn on the west wall of the west barracks, an axe on the east wall of the east barracks."),
+    # ---- D: ritual chambers
+    {"type": "altar", "pos": [42, 19], "sprite": "war_altar", "name": "War Altar", "key": "war_altar",
+     "flag": "orc_fortress.altar", "share": 8,
+     "needs": [{"id": "orc_tusk", "count": 5}, {"id": "shaman_fetish", "count": 1}, {"id": "brute_collar", "count": 1}],
+     "done_text": "The war altar drinks the tribute and bursts into red flame. Far above, the Tribute Gate unbars itself.",
+     "lit_text": "The war altar already burns for you."},
+    sign(39, 19, "orc_lectern", "Tribute of War",
+         "A shaman's book lies open on a bone lectern: \"Feed the war altar as the old chiefs did: five tusks from our warriors, the fetish of a shaman, the iron collar of a brute. Then the gate of the Guard opens to the worthy.\"\n\n"
+         "\"Shamans keep their fetish close; brutes wear their collar until they die.\""),
+    {"type": "mechanism", "pos": [36, 30], "sprite": "orc_totem_skull", "name": "Skull Totem", "key": "skull",
+     "puzzle": "orc_fortress.chant", "step": 3, "steps": 4, "share": 8,
+     "ok_text": "The skull totem's eyes flicker with green fire.", "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+     "solved_text": "The totems already sang for you.", "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."},
+    sign(48, 29, "orc_tablet", "The War Chant (lower half)",
+         "The other half of the broken tablet: \"...Then the SKULL of the foe is laid down. Last, the BANNER rises over the Hold, and the Chief's door hears the chant.\"\n\n"
+         "Under it: \"Horn, axe, skull, banner. Sound them in that order, or the totems fall silent.\""),
+    # ---- gallery / E: guard hall
+    {"type": "gate", "pos": [42, 10], "sprite": "orc_iron_gate", "name": "Tribute Gate", "a": [42, 11], "b": [42, 9],
+     "requires": ["flag:orc_fortress.altar"],
+     "denied": "An iron gate with an empty fire bowl in its lock. Words burnt above it: \"Tribute first.\""},
+    {"type": "seal", "pos": [58, 6], "sprite": "chief_seal", "name": "Chief's Seal", "a": [57, 6], "b": [59, 6],
+     "flag": "orc_fortress.seal", "requires": ["flag:orc_fortress.altar", "flag:orc_fortress.chant"],
+     "labels": {"flag:orc_fortress.altar": "the war altar's flame", "flag:orc_fortress.chant": "the War Chant"},
+     "denied": "Two sockets are carved in the Chief's Seal.",
+     "done_text": "Flame and chant meet in the seal. It splits down the middle and the door swings open."},
+    sign(50, 8, "orc_tablet", "Guard's Oath", "\"No one passes the Chief's Seal without the altar's flame and the War Chant. So swore the Guard.\""),
+    # ---- F: lever room: the Orc Chief's lever (bosses.json names its plates, exit and PZ)
+    {"type": "boss_lever", "pos": [73, 6]},
+    {"type": "portal", "pos": [61, 8], "sprite": "orc_portal", "name": "Way Out", "to_map": "orc_fortress", "to_pos": [42, 64],
+     "denied": "", "no_battle": False},
+    sign(66, 3, "orc_banner_sign", "The Chief's Banner", "The crowned skull of the Orc Chief, painted over a hundred tallies. Pull the lever with your group standing on the plates; the Chief takes one group at a time."),
+]
+
+CHASE = {"lose_distance": 14, "give_up_ms": 7000, "max_chase": 45, "catch_up": 0.8}
+
+
+def sp(sid, mon, x, y, r, n, resp):
+    return {"id": "orc_fortress_" + sid, "monster": mon, "center": [x, y], "radius": r, "count": n, "respawn_seconds": resp}
+
+
+SPAWNS = [
+    # B: war yard (solo): a few warriors per loop, one archer, guards in the middle
+    sp("yard_w", "orc", 11, 44, 3, 3, 75), sp("yard_w_arch", "orc_archer", 20, 49, 2, 1, 75),
+    sp("yard_e", "orc", 73, 44, 3, 3, 75), sp("yard_e_arch", "orc_archer", 64, 49, 2, 1, 75),
+    sp("yard_mid", "orc_guard", 42, 45, 3, 2, 90), sp("yard_gate", "orc", 42, 49, 2, 2, 75),
+    # C: barracks (team): dense, melee + ranged + a shaman
+    sp("west_n", "orc", 10, 22, 3, 4, 70), sp("west_guard", "orc_guard", 22, 22, 3, 2, 85),
+    sp("west_arch", "orc_archer", 16, 29, 3, 2, 80), sp("west_sham", "orc_shaman", 26, 29, 2, 1, 90),
+    sp("west_s", "orc", 8, 29, 2, 3, 70),
+    sp("east_n", "orc", 74, 22, 3, 4, 70), sp("east_guard", "orc_guard", 62, 22, 3, 2, 85),
+    sp("east_arch", "orc_archer", 68, 29, 3, 2, 80), sp("east_sham", "orc_shaman", 58, 29, 2, 1, 90),
+    sp("east_s", "orc", 76, 29, 2, 3, 70),
+    # gallery
+    sp("gal_w", "orc", 22, 12, 3, 2, 75), sp("gal_e", "orc", 62, 12, 3, 2, 75),
+    # D: ritual chambers (carriers of the ritual items)
+    sp("rit_sham", "orc_shaman", 40, 27, 3, 2, 90), sp("rit_brute", "orc_brute", 45, 28, 2, 1, 100),
+    # E: guard hall (needs the altar): the strongest
+    sp("guard_w", "orc_brute", 32, 6, 2, 2, 100), sp("guard_mid", "orc_guard", 42, 5, 3, 3, 90),
+    sp("guard_e", "orc_brute", 52, 6, 2, 1, 100), sp("guard_arch", "orc_archer", 44, 8, 2, 1, 85),
+]
+
+
+def build():
+    g = fortress()
+    data = {
+        "id": "orc_fortress", "name": "Orc Fortress", "area_type": "dungeon", "width": W, "height": H,
+        "spawn_point": [42, 64],
+        "npcs": [],
+        "objects": OBJECTS,
+        "teleports": [{"pos": [42, 67], "to_map": "bramble_hills", "to_pos": [9, 50]}],
+        "spawns": SPAWNS,
+        "monster_block": [[33, 56, 51, 66], [53, 57, 58, 63], [41, 67, 43, 67]],
+        "chase": CHASE,
+        "rows": g.rows(),
+    }
+    with open(os.path.join(MAPS, "orc_fortress.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def gatehouse():
+    """The fortress gate in the south-west of Bramble Hills: a small orc palisade with the
+    iron Fortress Gate on its north wall and a trail up to the road."""
+    path = os.path.join(MAPS, "bramble_hills.json")
+    d = json.load(open(path, encoding="utf-8"))
+    rows = [list(r) for r in d["rows"]]
+    for y in range(31, 53):                       # trail from the road
+        rows[y][9] = ":"
+    for y in range(45, 54):
+        for x in range(4, 15):
+            edge = x in (4, 14) or y in (45, 53)
+            rows[y][x] = WALL if edge else FLOOR
+    rows[53][9] = FLOOR; rows[53][8] = FLOOR; rows[53][10] = FLOOR       # the opening south
+    rows[45][9] = FLOOR                                                  # the gate stands here
+    rows[46][6] = BANNER; rows[46][12] = BANNER; rows[51][5] = BONES; rows[48][13] = BRAZIER; rows[48][5] = BRAZIER
+    d["rows"] = ["".join(r) for r in rows]
+    objs = [o for o in d.get("objects", []) if o.get("key") not in ("fortress_gate", "fortress_marker")]
+    objs.append({"type": "portal", "pos": [9, 45], "sprite": "orc_fortress_gate", "name": "Fortress Gate", "key": "fortress_gate",
+                 "to_map": "orc_fortress", "to_pos": [42, 64], "requires": ["quest:fortress_open"],
+                 "denied": "A huge iron gate set in the cliff, its lock shaped like an orc horn. Captain Brannoc in Hollowmere wants to know about this place."})
+    objs.append({"type": "sign", "pos": [7, 50], "sprite": "orc_tablet", "name": "Scout's Marker", "key": "fortress_marker", "title": "Scout's Marker",
+                 "text": "A Hollowmere scout's marker: \"Orc fortress beyond this gate. The orcs open it with a horn call. Report to Captain Brannoc.\""})
+    d["objects"] = objs
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+# After running: re-save through the map editor's writer so the files are byte-identical to
+# what the editor writes (tests/unit/test_map_editor.gd):
+#   godot --headless --path . --script res://tools/resave_maps.gd -- orc_fortress bramble_hills
+if __name__ == "__main__":
+    build()
+    gatehouse()
+    print("orc_fortress.json and the bramble_hills gatehouse written")

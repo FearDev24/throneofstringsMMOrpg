@@ -11,11 +11,15 @@
   "npcs": [],
   "objects": [
     {
-      "type": "boss_lever",
+      "type": "sign",
       "pos": [
         58,
         38
-      ]
+      ],
+      "sprite": "orc_tablet",
+      "name": "Abandoned War Camp",
+      "title": "Abandoned War Camp",
+      "text": "Cold fire pits, a broken throne of shields, and fresh tracks leading out of the dungeon. The orcs have left this place.\n\nScratched on the wall in orc marks, beside a crude map: a ring-shaped fortress among the brambles, south-west of the road."
     }
   ],
   "teleports": [

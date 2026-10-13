@@ -77,6 +77,9 @@ const C_BOSS_LEVER := "boss_lever"       # {obj} pull a boss lever (standing on 
 const C_BOSSTIARY_GET := "bosstiary_get" # {} -> S_BOSSTIARY
 const S_BOSSTIARY := "bosstiary"         # {entries: [{id, seen, kills, bonus, next, cooldown, map, hp}], stages}
 const C_FORGE_OPEN := "forge_open"       # {obj} open the Weaver's Anvil -> S_FORGE
+const C_OBJECT_USE := "obj_use"          # {obj} use a dungeon object: sign, altar, mechanism, seal, gate, portal (D-084)
+const S_READ := "read"                   # {title, text} what a sign, book or tablet says
+const S_DUNGEON := "dungeon"             # {map, lit: [object ids]} dungeon objects open/lit for this character
 const C_FORGE_FUSE := "forge_fuse"       # {a, b, hs, hp} backpack indexes; hs/hp = spend a loom heart for success/protection
 const C_FORGE_TRANSFER := "forge_transfer" # {src, dst} backpack indexes
 const C_FORGE_CONVERT := "forge_convert" # {kind: knots|heart|cap}

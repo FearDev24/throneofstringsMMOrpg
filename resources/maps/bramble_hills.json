@@ -9,7 +9,50 @@
     4
   ],
   "npcs": [],
-  "objects": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        7,
+        50
+      ],
+      "sprite": "orc_tablet",
+      "name": "Scout's Marker",
+      "title": "Scout's Marker",
+      "text": "A Hollowmere scout's marker: \"Orc fortress beyond this gate. The orcs open it with a horn call. Report to Captain Brannoc.\""
+    },
+    {
+      "type": "portal",
+      "pos": [
+        9,
+        45
+      ],
+      "sprite": "orc_fortress_gate",
+      "name": "Fortress Gate",
+      "key": "fortress_gate",
+      "to_map": "orc_fortress",
+      "to_pos": [
+        42,
+        64
+      ],
+      "requires": [
+        "quest:fortress_open"
+      ],
+      "denied": "A huge iron gate set in the cliff, its lock shaped like an orc horn. Captain Brannoc in Hollowmere wants to know about this place."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        7,
+        50
+      ],
+      "sprite": "orc_tablet",
+      "name": "Scout's Marker",
+      "key": "fortress_marker",
+      "title": "Scout's Marker",
+      "text": "A Hollowmere scout's marker: \"Orc fortress beyond this gate. The orcs open it with a horn call. Report to Captain Brannoc.\""
+    }
+  ],
   "teleports": [
     {
       "pos": [
@@ -178,29 +221,29 @@
     "TT.s.,s..........ss.ss..s.,s........s.,ss..Tr,,s:.....rs.rs.....ss,,..s.s...ss..rs....Tsss...sTT",
     "TT..s..,ssTsss..s,......s..s,s..T..s.s.,.s...,..:...,.s...,.s.s......Ts.s.....r.s,..ss.ss...s.TT",
     "TT>,r.s....sTsssTs.,:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::s..,r.s...ss.TT",
-    "TT.T.....s..s.......r.,.s.s...s..,..s..ss.,s,.....ss,rs..s..sr..sr..s......,,rs.:.s...s,,r.sT.TT",
-    "TT..sr.ss,s.,...rr...s...ss.,sss..s...s.s.s.srSSS,...,..s...s.,sss.,s.TT..s.,,s.:,.,...s...,,sTT",
-    "TTs...,...srr.s....,..,...s...Ts,..ss.,.ss,T..SSSss,r.,T....ss,...,.s..,ss......:...,,..r....sTT",
-    "TTs..s.,....s.s,s,s,.s.sT.s....s.s......s...TsSSS..s,......ssrT,......s.....s..s:.....,,..,.,.TT",
-    "TTr.....s.s,..ss.s.......,s..s...s..s,s.s..s.ss...s..s,r.ssss......s.....,..s.,.:.s.s...T,rrrTTT",
-    "TT,,T...s.,.s.ss..,s..r.s.ss......s.,..ss...r.,.,...,s...T.ss,..ss.......,.,.s..:....,.....sT.TT",
-    "TTsr..,..s.s......Ts.ss...s.r,...,......s.ss.,,,....Ts.,s.s.ss..s.s.r........,..:..s.s..Tss...TT",
-    "TT..,rTs.s.s....s..ssr.T.ss.......s.Ts.ss.,.s..ss,s..s.r...rs....s.......ss.sr..:..s.r.s.....rTT",
-    "TTsss.....,.......,s.Ts...s.s.r...r,ss..s.....r,,.s.sT.,..s.s,s.s....,..,...,...:.s.s..s....s.TT",
-    "TTs..s...sT...........s...s....s...sT.,.s,...s..rT.s...sssssssss.....ss.s...,...:...r.sss.s...TT",
-    "TT..r,.ss..s....s.srTr.sssssss..s.s.....s.r.,s..s..rTs.ssssssssss...sss...ss,.s.:sss..,....,s.TT",
-    "TT.s..,..,..s.,.rs...,sssssssss.....s.r.s..s,..sr,....,ssssssssss..s..s.s.ss...r:..r..s..,.T..TT",
-    "TT..s.sss.s..,sss.r.ssssssssssssrs,,.ssTs...r..s..s..s.,sssssssss.s......,,,s..s:.r.s........sTT",
-    "TTs....r.......,,.,..sssssssssss..T..r..s.,s...r.....sTsssssssssss..T..,......ss:.,.,..,.,....TT",
-    "TT..r...........s....sssssssssss.s.s.r,.s..rs...sss.,.r.sssssssss....sr..srs.s.,:sT..s.s.s....TT",
-    "TT.s.....rss.s.ss.,.sssssssssssss.r,r..ss.....s.ss...s..ssssssssss.r...rsTs.,s..:r....s.s.,.r.TT",
-    "TT...s...s.......Ts..sssssssssss.T.,.,,.ss.....r...sss..sssssssss..s.s..ss.s.,..:T,Tss.,rs,,.rTT",
-    "TT....,,T..sr........sssssssssss.Ts.s..rs..s.,.s....s....sssssss.,s..ss,...r.ss.:.s.,s...rr,..TT",
-    "TT.ss.T.s..s...s..Ts.sssssssssss..ss....s,s....rss..s....,,.s..rsr..r.ss....s..r:ss.r.....,...TT",
-    "TT.T..T..r.s....s.s.,.sssssssss.s,...ssssssss.ss.,......sss..s....s.s.ss.....s..:.r........,..TT",
-    "TTs..ss...ss.r.........sssssss......sssssssss.,.....,.s.s,s..,.,T..,..ss.,,..T,.:.........s...TT",
-    "TT......,....,,..s,..,..sTs......T..sssssssss....,.....rs..,Tssr..r...,.s.s.....:..s....s..s,.TT",
-    "TT.....Ts..s,T....,...,...s.s...,..rsssssssss.T.,s......rsTr...ss..,...,....,rr.:srT.,.....ss.TT",
+    "TT.T.....:..s.......r.,.s.s...s..,..s..ss.,s,.....ss,rs..s..sr..sr..s......,,rs.:.s...s,,r.sT.TT",
+    "TT..sr.ss:s.,...rr...s...ss.,sss..s...s.s.s.srSSS,...,..s...s.,sss.,s.TT..s.,,s.:,.,...s...,,sTT",
+    "TTs...,..:srr.s....,..,...s...Ts,..ss.,.ss,T..SSSss,r.,T....ss,...,.s..,ss......:...,,..r....sTT",
+    "TTs..s.,.:..s.s,s,s,.s.sT.s....s.s......s...TsSSS..s,......ssrT,......s.....s..s:.....,,..,.,.TT",
+    "TTr.....s:s,..ss.s.......,s..s...s..s,s.s..s.ss...s..s,r.ssss......s.....,..s.,.:.s.s...T,rrrTTT",
+    "TT,,T...s:,.s.ss..,s..r.s.ss......s.,..ss...r.,.,...,s...T.ss,..ss.......,.,.s..:....,.....sT.TT",
+    "TTsr..,..:.s......Ts.ss...s.r,...,......s.ss.,,,....Ts.,s.s.ss..s.s.r........,..:..s.s..Tss...TT",
+    "TT..,rTs.:.s....s..ssr.T.ss.......s.Ts.ss.,.s..ss,s..s.r...rs....s.......ss.sr..:..s.r.s.....rTT",
+    "TTsss....:,.......,s.Ts...s.s.r...r,ss..s.....r,,.s.sT.,..s.s,s.s....,..,...,...:.s.s..s....s.TT",
+    "TTs..s...:T...........s...s....s...sT.,.s,...s..rT.s...sssssssss.....ss.s...,...:...r.sss.s...TT",
+    "TT..r,.ss:.s....s.srTr.sssssss..s.s.....s.r.,s..s..rTs.ssssssssss...sss...ss,.s.:sss..,....,s.TT",
+    "TT.s..,..:..s.,.rs...,sssssssss.....s.r.s..s,..sr,....,ssssssssss..s..s.s.ss...r:..r..s..,.T..TT",
+    "TT..s.sss:s..,sss.r.ssssssssssssrs,,.ssTs...r..s..s..s.,sssssssss.s......,,,s..s:.r.s........sTT",
+    "TTs....r.:.....,,.,..sssssssssss..T..r..s.,s...r.....sTsssssssssss..T..,......ss:.,.,..,.,....TT",
+    "TT..77777677777.s....sssssssssss.s.s.r,.s..rs...sss.,.r.sssssssss....sr..srs.s.,:sT..s.s.s....TT",
+    "TT.s76166666167ss.,.sssssssssssss.r,r..ss.....s.ss...s..ssssssssss.r...rsTs.,s..:r....s.s.,.r.TT",
+    "TT..76666666667..Ts..sssssssssss.T.,.,,.ss.....r...sss..sssssssss..s.s..ss.s.,..:T,Tss.,rs,,.rTT",
+    "TT..74666666647......sssssssssss.Ts.s..rs..s.,.s....s....sssssss.,s..ss,...r.ss.:.s.,s...rr,..TT",
+    "TT.s76666666667s..Ts.sssssssssss..ss....s,s....rss..s....,,.s..rsr..r.ss....s..r:ss.r.....,...TT",
+    "TT.T76666666667.s.s.,.sssssssss.s,...ssssssss.ss.,......sss..s....s.s.ss.....s..:.r........,..TT",
+    "TTs.75666666667........sssssss......sssssssss.,.....,.s.s,s..,.,T..,..ss.,,..T,.:.........s...TT",
+    "TT..76666666667..s,..,..sTs......T..sssssssss....,.....rs..,Tssr..r...,.s.s.....:..s....s..s,.TT",
+    "TT..77776667777...,...,...s.s...,..rsssssssss.T.,s......rsTr...ss..,...,....,rr.:srT.,.....ss.TT",
     "TTsTssss.,ss..s..,s.ss.s.r.s....ss.sssssssssss.s.....s....sr..,s.s.....ss.s..sr.>sr.r.........TT",
     "TT.s..sss.s.T..s.s.......s....,,....ssssssssssr....,T..s.s......s.s.,.........r,s.r...s..s..,.TT",
     "TTr...s......s....sT...r.....srs.ss.sssssssss.,.r,..ss..s......ssssss..,..sr.rrrrrrr.ss...s...TT",

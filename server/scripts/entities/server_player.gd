@@ -37,6 +37,9 @@ var deaths := 0
 var fight_mode := "chase"
 var dev_offline_bonus_minutes := 0  # admin-only: simulates extra offline time on next login
 var tutorial := {}                  # {step, skipped, tips} (TutorialService, docs/ONBOARDING.md)
+## Lasting progress flags (D-084, DungeonService): "orc_fortress.altar" -> unix time it was
+## earned. Dungeon puzzles, seals and shortcuts; never reset by the server.
+var flags := {}
 var xp_table := ""                  # the experience table the level was computed on (D-073)
 var arrival := false                # never entered the world yet: the client plays the arrival through the Portal
 
@@ -178,6 +181,7 @@ func to_record() -> Dictionary:
 		"created_at": created_at, "deaths": deaths, "fight_mode": fight_mode,
 		"dev_offline_bonus_minutes": dev_offline_bonus_minutes, "facing_left": facing_left,
 		"tutorial": tutorial.duplicate(true), "arrival": arrival, "xp_table": xp_table, "version": 1,
+		"flags": flags.duplicate(),
 	}
 
 static func from_record(r: Dictionary) -> ServerPlayer:
@@ -291,6 +295,11 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	p.dev_offline_bonus_minutes = int(r.get("dev_offline_bonus_minutes", 0))
 	p.facing_left = bool(r.get("facing_left", false))
 	p.tutorial = TutorialService.normalized(r.get("tutorial"))
+	var fl = r.get("flags", {})                  # absent in saves from before D-084
+	if fl is Dictionary:
+		for k in fl:
+			if k is String and k.length() <= 64:
+				p.flags[k] = int(fl[k]) if (fl[k] is int or fl[k] is float) else 1
 	p.arrival = bool(r.get("arrival", false))
 	p.xp_table = str(r.get("xp_table", ""))
 	return p

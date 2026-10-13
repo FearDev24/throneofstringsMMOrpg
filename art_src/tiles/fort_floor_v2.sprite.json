@@ -1,0 +1,35 @@
+{
+  "id": "fort_floor_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc fortress floor: trodden red earth between worn flagstones. (tools/art/orc_fortress_art.py, from dungeon_floor_v2)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_brown",
+    "h": "db_tan",
+    "d": "db_umber",
+    "j": "db_bronze",
+    "s": "db_umber"
+  },
+  "frames": [
+    [
+      "hhhhhmmjhmhhmhmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmsmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmsmmjmmmmmsmj",
+      "mmmmmmmjdddddddj",
+      "mmmmmmmjjjjjjjjj",
+      "mmssmmmjhmmhhmmj",
+      "mmmmmmmjmmmmmmmj",
+      "mmmmmmmjmmmmmmmj",
+      "msmmsmmjmmmmmssj",
+      "msmmmmmjmmmmsmmj",
+      "mmmmmmmjmmmmmmmj",
+      "dddddddjdddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

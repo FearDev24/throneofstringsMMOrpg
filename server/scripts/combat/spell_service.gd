@@ -116,6 +116,8 @@ func cast(p: ServerPlayer, spell_id: String, target_id: int) -> void:
 			for f in friends:
 				f.buffs[str(s.buff.get("stat", ""))] = {"amount": float(s.buff.get("amount", 0)), "until": now + int(s.buff.get("duration_ms", 10000))}
 				f.dirty_self = true
+				if f != p:
+					gs.bosses.note_fight(p, f)         # supporting the group in a boss room (D-084)
 				gs.fx(f.map_id, "buff", p.id, f.id, 0, {"spell": s.id})
 		"heal_over_time":
 			var r := _range(p, s)

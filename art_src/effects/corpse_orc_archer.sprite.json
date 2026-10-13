@@ -1,0 +1,43 @@
+{
+  "id": "corpse_orc_archer",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead orc archer in leather, hood fallen off. (tools/art/orc_fortress_art.py, from corpse_orc)",
+  "palette": {
+    ".": "transparent",
+    "s": "moss_hi",
+    "S": "moss",
+    "n": "moss_lo",
+    "g": "moss_hi",
+    "G": "moss",
+    "D": "moss_lo",
+    "k": "db_charcoal",
+    "A": "db_brown",
+    "a": "db_umber",
+    "z": "db_stone",
+    "t": "db_umber",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........sSn....",
+      "...gggGD..nn....",
+      ".AAgkkGD........",
+      ".aaaaaaaazGG....",
+      "..zttttttzrRr...",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

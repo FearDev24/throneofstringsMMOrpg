@@ -53,7 +53,7 @@ func test_interactive_objects_rise_above_their_tile() -> void:
 	var types := {}
 	for m in GameData.get_instance().maps.values():
 		for o in m.objects:
-			types[str(o.get("type", ""))] = true
+			types[str(o.get("sprite", o.get("type", "")))] = true      # dungeon objects name their art (D-084)
 	for ty in types:
 		_check_standing("objects", ty, 16, "object %s" % ty)
 

@@ -37,17 +37,22 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 	var d := mon.def
 	match mon.state:
 		ServerMonster.State.IDLE, ServerMonster.State.ACQUIRE_TARGET:
+			mon.catching_up = false
 			mon.state = ServerMonster.State.ACQUIRE_TARGET
 			var t: ServerPlayer = _find_target(mon, map) if d.aggressive else null
 			if t:
 				mon.target_id = t.id
+				mon.last_contact_ms = now
 				mon.state = ServerMonster.State.CHASE
 			else:
 				mon.state = ServerMonster.State.IDLE
 				_wander(mon, map)
 		ServerMonster.State.CHASE, ServerMonster.State.ATTACK:
 			var t2 := gs.world.get_player(mon.target_id)
-			if mon.leash_override != 0 and GridUtil.dist(mon.pos, mon.spawn_pos) > (mon.leash_override if mon.leash_override > 0 else d.leash_radius):
+			# leash: too far from its spawn, it walks back. A pursuit profile's max_chase (D-084)
+			# replaces leash_radius, so a lure can bring it across a hunt, but not across the world.
+			var leash := mon.leash_override if mon.leash_override > 0 else int(mon.chase.get("max_chase", d.leash_radius))
+			if mon.leash_override != 0 and GridUtil.dist(mon.pos, mon.spawn_pos) > leash:
 				_start_return(mon)
 				return
 			if not _valid_target(mon, t2, map):
@@ -59,7 +64,12 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 					mon.state = ServerMonster.State.RETURN if GridUtil.dist(mon.pos, mon.spawn_pos) > 2 else ServerMonster.State.IDLE
 				return
 			var dist := GridUtil.dist(mon.pos, t2.pos)
+			# ranged creatures that keep their distance step back from a player at their side
+			if d.keep_distance > 0 and d.attack_range > 1 and dist < d.keep_distance and now >= mon.next_move_at \
+					and not d.stationary and _step_back(mon, t2, map):
+				dist = GridUtil.dist(mon.pos, t2.pos)
 			var los := d.attack_range <= 1 or map.has_los(mon.pos, t2.pos)
+			mon.catching_up = dist > 2 and mon.chase.has("catch_up")
 			if dist <= d.attack_range and los:
 				mon.state = ServerMonster.State.ATTACK
 				_attack(mon, t2)
@@ -84,6 +94,7 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 				return   # a hit thrown back (Mirror Ward charm) can kill it during its own attack
 			_abilities(mon, map)
 		ServerMonster.State.RETURN:
+			mon.catching_up = false
 			if GridUtil.dist(mon.pos, mon.spawn_pos) <= 1:
 				_arrive_home(mon)
 			elif now >= mon.next_move_at:
@@ -138,6 +149,7 @@ func _pick_slot(mon: ServerMonster, t: Creature, map: MapInstance) -> Vector2i:
 	return best
 
 func _start_return(mon: ServerMonster) -> void:
+	mon.catching_up = false
 	mon.target_id = 0
 	mon.state = ServerMonster.State.RETURN
 	mon.path.clear()
@@ -149,15 +161,41 @@ func _arrive_home(mon: ServerMonster) -> void:
 		mon.damage_by_player.clear()
 		gs.world.mark_dirty(mon)
 
+## Still worth chasing? Classic: while the target is within aggro_radius*2+2. With a pursuit
+## profile (D-084): while it is within lose_distance, and for give_up_ms after it last was,
+## so a lure that pulls ahead for a moment is not dropped. A target inside a tile monsters
+## may not enter (PZ, entrance halls, the lever room) gives no contact.
 func _valid_target(mon: ServerMonster, t: ServerPlayer, map: MapInstance) -> bool:
-	return t != null and t.is_alive() and t.map_id == mon.map_id and not map.is_pz(t.pos) and not t.gm_on("ghost") \
-		and GridUtil.dist(mon.pos, t.pos) <= (mon.aggro_override if mon.aggro_override > 0 else mon.def.aggro_radius * 2 + 2)
+	if t == null or not t.is_alive() or t.map_id != mon.map_id or map.is_pz(t.pos) or t.gm_on("ghost"):
+		return false
+	var dist := GridUtil.dist(mon.pos, t.pos)
+	if mon.aggro_override > 0:
+		return dist <= mon.aggro_override
+	if dist <= int(mon.chase.get("lose_distance", mon.def.aggro_radius * 2 + 2)) and not map.monster_barred(t.pos):
+		mon.last_contact_ms = gs.now_ms
+		return true
+	return gs.now_ms - mon.last_contact_ms < int(mon.chase.get("give_up_ms", 0))
+
+## Ranged creature with keep_distance: one step to the free tile farthest from the target that
+## still has it in range and in sight. False when there is none (cornered: it keeps shooting).
+func _step_back(mon: ServerMonster, t: Creature, map: MapInstance) -> bool:
+	var best_d := 0
+	var cur := GridUtil.dist(mon.pos, t.pos)
+	var dir := 0
+	for dd in range(1, Fe4rConst.DIR_MAX + 1):
+		var q := mon.pos + Fe4rConst.dir_vec(dd)
+		var nd := GridUtil.dist(q, t.pos)
+		if nd <= cur or nd <= best_d or nd > mon.def.attack_range or map.is_blocked_for(mon, q) or not map.has_los(q, t.pos):
+			continue
+		best_d = nd
+		dir = dd
+	return dir != 0 and gs.world.try_step(mon, dir)
 
 func _find_target(mon: ServerMonster, map: MapInstance) -> ServerPlayer:
 	var best: ServerPlayer = null
 	var best_d := 999
 	for p in map.players.values():
-		if not p.is_alive() or map.is_pz(p.pos) or p.gm_on("ghost"):
+		if not p.is_alive() or map.monster_barred(p.pos) or p.gm_on("ghost"):
 			continue
 		var dd := GridUtil.dist(mon.pos, p.pos)
 		if dd <= (mon.aggro_override if mon.aggro_override > 0 else mon.def.aggro_radius) and dd < best_d:
@@ -171,6 +209,7 @@ func on_attacked(mon: ServerMonster, attacker: ServerPlayer) -> void:
 	var cur := gs.world.get_player(mon.target_id)
 	if cur == null or not cur.is_alive() or cur.map_id != mon.map_id:
 		mon.target_id = attacker.id
+		mon.last_contact_ms = gs.now_ms
 		mon.state = ServerMonster.State.CHASE
 
 ## Taunt: the monster drops its current target and chases the taunter.
@@ -178,6 +217,7 @@ func taunt(mon: ServerMonster, p: ServerPlayer) -> void:
 	if not mon.is_alive() or mon.state == ServerMonster.State.RETURN:
 		return
 	mon.target_id = p.id
+	mon.last_contact_ms = gs.now_ms
 	mon.state = ServerMonster.State.CHASE
 
 func _wander(mon: ServerMonster, map: MapInstance) -> void:
@@ -211,7 +251,11 @@ func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 	var now := gs.now_ms
 	for i in mon.def.abilities.size():
 		var a: Dictionary = mon.def.abilities[i]
-		if str(a.get("type", "")) != "aoe":
+		var atype := str(a.get("type", ""))
+		if atype == "bolt" or atype == "heal":
+			_special(mon, map, i, a, atype)
+			continue
+		if atype != "aoe":
 			continue
 		var ready := int(mon.ability_ready_at.get(i, -1))
 		if ready < 0:
@@ -230,6 +274,50 @@ func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 				var dmg := gs.rng.randi_range(int(a["damage"][0]), int(a["damage"][1]))
 				var res := CombatFormula.vs_player(gs.rng, dmg, el, false, 0, 0, gs.combat.total_armor(p), gs.data.combat)
 				gs.combat.damage_player(p, int(res["damage"]), mon, el, false)
+
+## Abilities beside the area hit (D-084):
+## - bolt {range, damage, element, interval_ms}: a spell at a player in range and in sight,
+##   preferring one that is NOT its current target (shamans pressing the back line);
+## - heal {radius, amount, interval_ms}: heals the most hurt creature nearby (itself
+##   included, bosses excluded), only once one has lost at least a quarter of its health.
+func _special(mon: ServerMonster, map: MapInstance, i: int, a: Dictionary, atype: String) -> void:
+	var now := gs.now_ms
+	var ready := int(mon.ability_ready_at.get(i, -1))
+	if ready < 0:
+		mon.ability_ready_at[i] = now + int(a.get("interval_ms", 6000)) / 2
+		return
+	if now < ready:
+		return
+	if atype == "heal":
+		var hurt: ServerMonster = null
+		for c in map.creatures.values():
+			if c is ServerMonster and c.is_alive() and not c.def.is_boss and GridUtil.dist(c.pos, mon.pos) <= int(a.get("radius", 3)) \
+					and c.hp * 4 <= c.max_hp * 3 and (hurt == null or float(c.hp) / c.max_hp < float(hurt.hp) / hurt.max_hp):
+				hurt = c
+		if hurt == null:
+			return
+		mon.ability_ready_at[i] = now + int(a.get("interval_ms", 6000))
+		var amount := gs.rng.randi_range(int(a["amount"][0]), int(a["amount"][1]))
+		hurt.hp = mini(hurt.max_hp, hurt.hp + amount)
+		gs.world.mark_dirty(hurt)
+		gs.fx(mon.map_id, "heal", mon.id, hurt.id, amount)
+		return
+	var picks: Array = []
+	for p in map.players.values():
+		if p.is_alive() and not map.is_pz(p.pos) and not p.gm_on("ghost") and GridUtil.dist(p.pos, mon.pos) <= int(a.get("range", 5)) \
+				and map.has_los(mon.pos, p.pos):
+			picks.append(p)
+	if picks.is_empty():
+		return
+	var others := picks.filter(func(x): return x.id != mon.target_id)
+	var pool: Array = others if not others.is_empty() else picks
+	var victim: ServerPlayer = pool[gs.rng.randi_range(0, pool.size() - 1)]
+	mon.ability_ready_at[i] = now + int(a.get("interval_ms", 6000))
+	var el := str(a.get("element", "fire"))
+	gs.fx(mon.map_id, "shot", mon.id, victim.id, 0, {"el": el})
+	var dmg := gs.rng.randi_range(int(a["damage"][0]), int(a["damage"][1]))
+	var res := CombatFormula.vs_player(gs.rng, dmg, el, false, 0, 0, gs.combat.total_armor(victim), gs.data.combat)
+	gs.combat.damage_player(victim, int(res["damage"]), mon, el, false)
 
 ## The map just emptied: every monster away from its spot (or still on a target) goes home.
 func _settle(map: MapInstance) -> void:

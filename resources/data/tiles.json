@@ -63,6 +63,13 @@
     {"id": "fern", "symbol": "E", "walkable": false, "pz": false, "blocks_projectile": false, "color": "6abe30", "ground": "auto", "decor": ["fern"]},
     {"id": "stalagmite", "symbol": "K", "walkable": false, "pz": false, "blocks_projectile": true, "color": "696a6a", "ground": "auto", "decor": ["stalagmite"]},
     {"id": "woodpile", "symbol": "h", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["woodpile"]},
-    {"id": "woven_stone", "symbol": "&", "walkable": false, "pz": false, "blocks_projectile": true, "color": "847e87", "ground": "auto", "decor": ["woven_stone"]}
+    {"id": "woven_stone", "symbol": "&", "walkable": false, "pz": false, "blocks_projectile": true, "color": "847e87", "ground": "auto", "decor": ["woven_stone"]},
+    {"id": "fort_floor", "symbol": "6", "walkable": true, "pz": false, "blocks_projectile": false, "color": "663931", "border": 11},
+    {"id": "fort_wall", "symbol": "7", "walkable": false, "pz": false, "blocks_projectile": true, "color": "45283c", "autoface": true, "height_px": 8},
+    {"id": "orc_banner", "symbol": "1", "walkable": false, "pz": false, "blocks_projectile": false, "color": "ac3232", "ground": "auto", "decor": ["orc_banner"]},
+    {"id": "weapon_rack", "symbol": "2", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["weapon_rack"]},
+    {"id": "barricade", "symbol": "3", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["barricade"]},
+    {"id": "brazier", "symbol": "4", "walkable": false, "pz": false, "blocks_projectile": false, "color": "df7126", "ground": "auto", "decor": ["brazier"]},
+    {"id": "bone_pile", "symbol": "5", "walkable": false, "pz": false, "blocks_projectile": false, "color": "eec39a", "ground": "auto", "decor": ["bone_pile"]}
   ]
 }

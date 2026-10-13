@@ -1,0 +1,690 @@
+{
+  "id": "orc_fortress",
+  "name": "Orc Fortress",
+  "area_type": "dungeon",
+  "width": 84,
+  "height": 70,
+  "spawn_point": [
+    42,
+    64
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        39,
+        58
+      ],
+      "sprite": "orc_tablet",
+      "name": "Scout's Warning",
+      "title": "Scout's Warning",
+      "text": "Carved under the orc marks, in a Hollowmere hand: \"The Hold is a ring. The yard below, two barracks to the sides, a gallery on top. Pull them round the ring and they follow; the archers keep their distance.\"\n\n\"Their shamans and brutes guard a dark chamber in the middle. Beyond the gallery there is an iron gate no blade opens.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        36,
+        64
+      ],
+      "sprite": "orc_tablet",
+      "name": "The War Chant (broken)",
+      "title": "The War Chant (broken)",
+      "text": "A stone tablet, cracked in two. The upper half reads: \"The HORN wakes the sleeping clans. Then the AXE is raised...\"\n\nThe rest lies broken off. Someone scratched under it: \"the other half went to the shamans' chamber\"."
+    },
+    {
+      "type": "gate",
+      "pos": [
+        52,
+        60
+      ],
+      "sprite": "orc_side_door",
+      "name": "Side Door",
+      "a": [
+        51,
+        60
+      ],
+      "b": [
+        53,
+        60
+      ],
+      "requires_any": [
+        "flag:orc_fortress.shortcut"
+      ],
+      "denied": "A heavy side door, barred from the other side. Only those who beat the Orc Chief know how it opens."
+    },
+    {
+      "type": "portal",
+      "pos": [
+        57,
+        60
+      ],
+      "sprite": "orc_portal",
+      "name": "War Portal",
+      "to_map": "orc_fortress",
+      "to_pos": [
+        65,
+        8
+      ],
+      "requires_any": [
+        "flag:orc_fortress.shortcut"
+      ],
+      "denied": "The portal stays dark for you."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        42,
+        39
+      ],
+      "sprite": "orc_totem_banner",
+      "name": "Banner Totem",
+      "key": "banner",
+      "puzzle": "orc_fortress.chant",
+      "step": 4,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "The banner totem cracks like cloth in the wind.",
+      "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+      "solved_text": "The totems already sang for you.",
+      "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        8,
+        48
+      ],
+      "sprite": "orc_banner_sign",
+      "name": "Torn Banner",
+      "title": "Torn Banner",
+      "text": "Orc letters painted in blood: \"Strong ones stand in the yard. Strongest guard the Chief.\" A Hollowmere scout added: \"Fight them where the walls cover your back.\""
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        5,
+        16
+      ],
+      "sprite": "orc_totem_horn",
+      "name": "Horn Totem",
+      "key": "horn",
+      "puzzle": "orc_fortress.chant",
+      "step": 1,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "A low horn note rolls through the barracks.",
+      "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+      "solved_text": "The totems already sang for you.",
+      "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        79,
+        16
+      ],
+      "sprite": "orc_totem_axe",
+      "name": "Axe Totem",
+      "key": "axe",
+      "puzzle": "orc_fortress.chant",
+      "step": 2,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "Iron rings as the carved axe trembles.",
+      "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+      "solved_text": "The totems already sang for you.",
+      "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        8,
+        31
+      ],
+      "sprite": "orc_tablet",
+      "name": "Barracks Roster",
+      "title": "Barracks Roster",
+      "text": "Scratched tallies and orc names. At the bottom, a crude drawing: a horn on the west wall of the west barracks, an axe on the east wall of the east barracks."
+    },
+    {
+      "type": "altar",
+      "pos": [
+        42,
+        19
+      ],
+      "sprite": "war_altar",
+      "name": "War Altar",
+      "key": "war_altar",
+      "flag": "orc_fortress.altar",
+      "share": 8,
+      "needs": [
+        {
+          "id": "orc_tusk",
+          "count": 5
+        },
+        {
+          "id": "shaman_fetish",
+          "count": 1
+        },
+        {
+          "id": "brute_collar",
+          "count": 1
+        }
+      ],
+      "done_text": "The war altar drinks the tribute and bursts into red flame. Far above, the Tribute Gate unbars itself.",
+      "lit_text": "The war altar already burns for you."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        39,
+        19
+      ],
+      "sprite": "orc_lectern",
+      "name": "Tribute of War",
+      "title": "Tribute of War",
+      "text": "A shaman's book lies open on a bone lectern: \"Feed the war altar as the old chiefs did: five tusks from our warriors, the fetish of a shaman, the iron collar of a brute. Then the gate of the Guard opens to the worthy.\"\n\n\"Shamans keep their fetish close; brutes wear their collar until they die.\""
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        36,
+        30
+      ],
+      "sprite": "orc_totem_skull",
+      "name": "Skull Totem",
+      "key": "skull",
+      "puzzle": "orc_fortress.chant",
+      "step": 3,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "The skull totem's eyes flicker with green fire.",
+      "done_text": "The four totems sing the War Chant together. A seal on the Chief's door glows.",
+      "solved_text": "The totems already sang for you.",
+      "wrong_text": "The totems fall silent. The War Chant must start again from the first verse."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        48,
+        29
+      ],
+      "sprite": "orc_tablet",
+      "name": "The War Chant (lower half)",
+      "title": "The War Chant (lower half)",
+      "text": "The other half of the broken tablet: \"...Then the SKULL of the foe is laid down. Last, the BANNER rises over the Hold, and the Chief's door hears the chant.\"\n\nUnder it: \"Horn, axe, skull, banner. Sound them in that order, or the totems fall silent.\""
+    },
+    {
+      "type": "gate",
+      "pos": [
+        42,
+        10
+      ],
+      "sprite": "orc_iron_gate",
+      "name": "Tribute Gate",
+      "a": [
+        42,
+        11
+      ],
+      "b": [
+        42,
+        9
+      ],
+      "requires": [
+        "flag:orc_fortress.altar"
+      ],
+      "denied": "An iron gate with an empty fire bowl in its lock. Words burnt above it: \"Tribute first.\""
+    },
+    {
+      "type": "seal",
+      "pos": [
+        58,
+        6
+      ],
+      "sprite": "chief_seal",
+      "name": "Chief's Seal",
+      "a": [
+        57,
+        6
+      ],
+      "b": [
+        59,
+        6
+      ],
+      "flag": "orc_fortress.seal",
+      "requires": [
+        "flag:orc_fortress.altar",
+        "flag:orc_fortress.chant"
+      ],
+      "labels": {
+        "flag:orc_fortress.altar": "the war altar's flame",
+        "flag:orc_fortress.chant": "the War Chant"
+      },
+      "denied": "Two sockets are carved in the Chief's Seal.",
+      "done_text": "Flame and chant meet in the seal. It splits down the middle and the door swings open."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        50,
+        8
+      ],
+      "sprite": "orc_tablet",
+      "name": "Guard's Oath",
+      "title": "Guard's Oath",
+      "text": "\"No one passes the Chief's Seal without the altar's flame and the War Chant. So swore the Guard.\""
+    },
+    {
+      "type": "boss_lever",
+      "pos": [
+        73,
+        6
+      ]
+    },
+    {
+      "type": "portal",
+      "pos": [
+        61,
+        8
+      ],
+      "sprite": "orc_portal",
+      "name": "Way Out",
+      "to_map": "orc_fortress",
+      "to_pos": [
+        42,
+        64
+      ],
+      "denied": "",
+      "no_battle": false
+    },
+    {
+      "type": "sign",
+      "pos": [
+        66,
+        3
+      ],
+      "sprite": "orc_banner_sign",
+      "name": "The Chief's Banner",
+      "title": "The Chief's Banner",
+      "text": "The crowned skull of the Orc Chief, painted over a hundred tallies. Pull the lever with your group standing on the plates; the Chief takes one group at a time."
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        42,
+        67
+      ],
+      "to_map": "bramble_hills",
+      "to_pos": [
+        9,
+        50
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "orc_fortress_yard_w",
+      "monster": "orc",
+      "center": [
+        11,
+        44
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_yard_w_arch",
+      "monster": "orc_archer",
+      "center": [
+        20,
+        49
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_yard_e",
+      "monster": "orc",
+      "center": [
+        73,
+        44
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_yard_e_arch",
+      "monster": "orc_archer",
+      "center": [
+        64,
+        49
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_yard_mid",
+      "monster": "orc_guard",
+      "center": [
+        42,
+        45
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "orc_fortress_yard_gate",
+      "monster": "orc",
+      "center": [
+        42,
+        49
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_west_n",
+      "monster": "orc",
+      "center": [
+        10,
+        22
+      ],
+      "radius": 3,
+      "count": 4,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "orc_fortress_west_guard",
+      "monster": "orc_guard",
+      "center": [
+        22,
+        22
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "orc_fortress_west_arch",
+      "monster": "orc_archer",
+      "center": [
+        16,
+        29
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "orc_fortress_west_sham",
+      "monster": "orc_shaman",
+      "center": [
+        26,
+        29
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "orc_fortress_west_s",
+      "monster": "orc",
+      "center": [
+        8,
+        29
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "orc_fortress_east_n",
+      "monster": "orc",
+      "center": [
+        74,
+        22
+      ],
+      "radius": 3,
+      "count": 4,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "orc_fortress_east_guard",
+      "monster": "orc_guard",
+      "center": [
+        62,
+        22
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "orc_fortress_east_arch",
+      "monster": "orc_archer",
+      "center": [
+        68,
+        29
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "orc_fortress_east_sham",
+      "monster": "orc_shaman",
+      "center": [
+        58,
+        29
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "orc_fortress_east_s",
+      "monster": "orc",
+      "center": [
+        76,
+        29
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "orc_fortress_gal_w",
+      "monster": "orc",
+      "center": [
+        22,
+        12
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_gal_e",
+      "monster": "orc",
+      "center": [
+        62,
+        12
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "orc_fortress_rit_sham",
+      "monster": "orc_shaman",
+      "center": [
+        40,
+        27
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "orc_fortress_rit_brute",
+      "monster": "orc_brute",
+      "center": [
+        45,
+        28
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 100
+    },
+    {
+      "id": "orc_fortress_guard_w",
+      "monster": "orc_brute",
+      "center": [
+        32,
+        6
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 100
+    },
+    {
+      "id": "orc_fortress_guard_mid",
+      "monster": "orc_guard",
+      "center": [
+        42,
+        5
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "orc_fortress_guard_e",
+      "monster": "orc_brute",
+      "center": [
+        52,
+        6
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 100
+    },
+    {
+      "id": "orc_fortress_guard_arch",
+      "monster": "orc_archer",
+      "center": [
+        44,
+        8
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 85
+    }
+  ],
+  "monster_block": [
+    [
+      33,
+      56,
+      51,
+      66
+    ],
+    [
+      53,
+      57,
+      58,
+      63
+    ],
+    [
+      41,
+      67,
+      43,
+      67
+    ]
+  ],
+  "chase": {
+    "lose_distance": 14,
+    "give_up_ms": 7000,
+    "max_chase": 45,
+    "catch_up": 0.8
+  },
+  "rows": [
+    "777777777777777777777777777777777777777777777777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777777777777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777777777777777777777777777777777777777777777777",
+    "7777777777777777777777777777661666662666666666662666661667771ddddddddddddd1777777777",
+    "777777777777777777777777777766666666666666666666666666666777ddddddddddddddd777777777",
+    "777777777777777777777777777766666667766666666666776666666777ddddddddddddddd777777777",
+    "7777777777777777777777777777666666677666666666667766666666ddddddddddddddddd777777777",
+    "777777777777777777777777777766666666666666666666666666666777ddddddddddddddd777777777",
+    "777777777777777777777777777766666666666666666666666666666777ddddddddddddddd777777777",
+    "7777777777777777777777777777646666666666666666666666666467774ddddddddddddd4777777777",
+    "777777777777777777777777777777777777777777677777777777777777777777777777777777777777",
+    "777766666666666666661666666666661666666666666666666616666666666616666666666666666777",
+    "777766666666666666666666666666666666666666666666666666666666666666666666666666666777",
+    "777766666666666666666666666666666666666666666666666666666666666666666666666666666777",
+    "7777777776666667777777777777777777777777ddddd777777777777777777777777766666677777777",
+    "7777666666666666646666666666666777777777ddddd777777777666666666666646666666666666777",
+    "7777666666666666666666666666666777777777ddddd777777777666666666666666666666666666777",
+    "77776666666666666666666666666667777ddddddddddddddd7777666666666666666666666666666777",
+    "77776666666666666666666666666667777dd4ddddddddd4dd7777666666666666666666666666666777",
+    "77776666677666667766666776666667777ddddddddddddddd7777666667766666776666677666666777",
+    "77776666677666667766666776666667777ddddddddddddddd7777666667766666776666677666666777",
+    "77776666666666666666666666666667777ddddddddddddddd7777666666666666666666666666666777",
+    "77776666666666666666666666666667777d5ddddddddddd5d7777666666666666666666666666666777",
+    "77776666666666666666666666666667777ddddddddddddddd7777666666666666666666666666666777",
+    "77776666666666666666666666666667777ddd77ddddd77ddd7777666666666666666666666666666777",
+    "77776666666666666666666666666667777ddd77ddddd77ddd7777666666666666666666666666666777",
+    "77776666677666667766666776666667777ddddddddddddddd7777666667766666776666677666666777",
+    "77776666677666667766666776666667777ddddddddddddddd7777666667766666776666677666666777",
+    "77776666666666666666666666666667777ddddddddddddddd7777666666666666666666666666666777",
+    "77776666666666666666666666666667777ddddddddddddddd7777666666666666666666666666666777",
+    "77776666666666666666666666666667777ddddddddddddddd7777666666666666666666666666666777",
+    "77776626666666666666666666662667777dd4ddddddddd4dd7777662666666666666666666666266777",
+    "77776666666666666656666666666667777ddddddddddddddd7777666666666666665666666666666777",
+    "7777777776666667777777777777777777777777ddddd777777777777777777777777766666677777777",
+    "7777777776666667777777777777777777777777ddddd777777777777777777777777766666677777777",
+    "7777777776666667777777777777777777777777ddddd777777777777777777777777766666677777777",
+    "7777777776666667777777777777777777777777ddddd777777777777777777777777766666677777777",
+    "777777666666666666666666666666666466666466666466666466666466666666666666666666677777",
+    "777777616666666666666666666666666666666666666666666666666666666666666666666661677777",
+    "777777666666666666666666666666666666666666666666666666666666666666666666666666677777",
+    "777777666666666666666666666666666666666666666666666666666666666666666666666666677777",
+    "777777666666666636366636366666666666666666666666666666666666363666363666666666677777",
+    "777777666666666677777777766666666666666666666666666666666666777777777666666666677777",
+    "777777666666666677777777766666666666666666666666666666666666777777777666666666677777",
+    "777777666666666677777777766666666666666666666666666666666666777777777666666666677777",
+    "777777666666666677777777766666666666666666666666666666666666777777777666666666677777",
+    "777777666666666677777777766666666666666666666666666666666666777777777666666666677777",
+    "777777666666666666666666666666666666666666666666666666666666666666666666666666677777",
+    "777777666666666666666666666666666666666666666666666666666666666666666666666666677777",
+    "777777666666666666666666666666666666666666666666666666666666666666666666666666677777",
+    "777777656666666666666666666666666666666666666666666666666666666666666666666665677777",
+    "777777666666666666666666666666266666266666266666266666266666666666666666666666677777",
+    "777777777777777777777777777777777777777766666777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777766666777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777766666777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777766666777777777777777777777777777777777777777",
+    "777777777777777777777777777777777666161666666616166677777777777777777777777777777777",
+    "777777777777777777777777777777777646666666666666664677ddddd7777777777777777777777777",
+    "777777777777777777777777777777777666666666666666666677ddddd7777777777777777777777777",
+    "777777777777777777777777777777777666666666666666666677ddddd7777777777777777777777777",
+    "7777777777777777777777777777777776666666666666666666ddddddd7777777777777777777777777",
+    "777777777777777777777777777777777656666666666666666677ddddd7777777777777777777777777",
+    "777777777777777777777777777777777666666666666666662677ddddd7777777777777777777777777",
+    "777777777777777777777777777777777666666666666666666677ddddd7777777777777777777777777",
+    "777777777777777777777777777777777666666666666666666677777777777777777777777777777777",
+    "777777777777777777777777777777777646666666666666664677777777777777777777777777777777",
+    "777777777777777777777777777777777666666666666666666677777777777777777777777777777777",
+    "777777777777777777777777777777777777777776667777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777777777777777777777777777777777777777777777777",
+    "777777777777777777777777777777777777777777777777777777777777777777777777777777777777"
+  ]
+}

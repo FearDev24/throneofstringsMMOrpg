@@ -1,0 +1,34 @@
+{
+  "id": "fort_wall_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc fortress wall seen from above: dark timber caps. (tools/art/orc_fortress_art.py, from dungeon_wall_v2)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_brown",
+    "b": "db_umber",
+    "p": "db_plum",
+    "n": "db_night"
+  },
+  "frames": [
+    [
+      "hhhhhhhnhhhhhhhn",
+      "hbbbbbpnhbbbbbpn",
+      "hbbbnbpnhbbbbbpn",
+      "hbbbhnnnhbbbbbpn",
+      "hbbbbhhnhbbbbbpn",
+      "hbbbbbpnhbbbbbpn",
+      "hppppppnhppppppn",
+      "nnnnnnnnnnnnnnnn",
+      "hhhnhhhhhhhnhhhh",
+      "bbpnhbbbbbpnhbbb",
+      "bbpnhbbbbbpnhbbb",
+      "bbpnhbbbbbpnhbbb",
+      "bbpnhbbbbbpnhbbb",
+      "bbpnhbbbbbpnhbbb",
+      "pppnhppppppnhppp",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

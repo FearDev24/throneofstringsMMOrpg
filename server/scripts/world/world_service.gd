@@ -29,6 +29,9 @@ func setup() -> void:
 			wo.type = str(o.get("type", ""))
 			wo.map_id = mid
 			wo.pos = GridUtil.arr_to_v2i(o.get("pos"))
+			for k in o:
+				if k != "type" and k != "pos":
+					wo.props[k] = o[k]           # dungeon objects: key, sprite, name, text... (D-084)
 			m.add_object(wo)
 			objects[wo.id] = wo
 		for n in mdef.npcs:
@@ -162,9 +165,13 @@ func step_ms_for(c: Creature) -> int:
 	if c is ServerPlayer:
 		return gs.combat.player_step_ms(c)
 	if c is ServerMonster:
+		var base: int = c.def.step_ms
+		if c.catching_up:
+			# pursuit stride (D-084): a lured monster closes the gap at about walking speed
+			base = int(base * float(c.chase.get("catch_up", 1.0)))
 		if gs.now_ms < c.slow_until:
-			return int(c.def.step_ms * c.slow_factor)     # Binding Rune
-		return c.def.step_ms
+			return int(base * c.slow_factor)     # Binding Rune
+		return base
 	return 400
 
 ## One authoritative step. Returns true when the creature moved.
@@ -348,6 +355,22 @@ func _cancel_follow(p: ServerPlayer, why: String) -> void:
 	set_follow(p, 0)
 	gs.notice(p, why)
 
+## Moves a player a few tiles on its own map (through a dungeon door, D-084): the client sees
+## it slide there like a step. Teleport tiles on the destination are not triggered.
+func move_player_to(p: ServerPlayer, to: Vector2i) -> void:
+	var m := get_map(p.map_id)
+	if m == null or m.is_blocked_for(p, to):
+		return
+	m.move_creature(p, to)
+	p.path.clear()
+	p.move_dir = 0
+	p.walk_goal = Vector2i(-1, -1)
+	p.last_step_ms = gs.data.combat.player_step_ms * 2
+	p.next_move_at = gs.now_ms + gs.data.combat.player_step_ms
+	p.dirty_self = true
+	mark_dirty(p)
+	gs.quests.on_step(p)
+
 # ---- map transitions -------------------------------------------------------------
 func change_map(p: ServerPlayer, map_id: String, pos: Vector2i) -> void:
 	var dest := get_map(map_id)
@@ -372,6 +395,7 @@ func change_map(p: ServerPlayer, map_id: String, pos: Vector2i) -> void:
 	p.dirty_self = true
 	gs.send(p, {"t": Proto.S_MAP_ENTER, "map": map_id, "x": p.pos.x, "y": p.pos.y, "entities": gs.interest.snapshot(p)})
 	gs.quests.on_map_enter(p, map_id)
+	gs.dungeons.send_state(p)                # which doors, seals and altars are open for it (D-084)
 	gs.hunting.on_map_enter(p, map_id)       # hunting grounds reached (trail shortcut)
 	gs.log.debug("world", "%s -> %s %s" % [p.name, map_id, p.pos])
 

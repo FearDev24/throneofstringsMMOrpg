@@ -23,11 +23,39 @@
     ]},
     {"id": "orc", "gold": [10, 35], "gold_chance": 0.95, "entries": [
       {"item": "orc_tusk", "chance": 0.4, "min": 1, "max": 1},
+      {"item": "orc_war_orders", "chance": 0.3, "min": 1, "max": 1, "quest": "fortress_orders"},
       {"item": "chain_armor", "chance": 0.03, "min": 1, "max": 1},
       {"item": "battle_axe", "chance": 0.02, "min": 1, "max": 1},
       {"item": "iron_shield", "chance": 0.03, "min": 1, "max": 1},
       {"item": "iron_legs", "chance": 0.04, "min": 1, "max": 1},
       {"item": "health_potion", "chance": 0.1, "min": 1, "max": 2}
+    ]},
+    {"id": "orc_archer", "gold": [8, 30], "gold_chance": 0.95, "entries": [
+      {"item": "orc_tusk", "chance": 0.3, "min": 1, "max": 1},
+      {"item": "arrow", "chance": 0.5, "min": 5, "max": 15},
+      {"item": "orc_war_orders", "chance": 0.3, "min": 1, "max": 1, "quest": "fortress_orders"},
+      {"item": "long_bow", "chance": 0.015, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.1, "min": 1, "max": 1}
+    ]},
+    {"id": "orc_guard", "gold": [15, 45], "gold_chance": 0.95, "entries": [
+      {"item": "orc_tusk", "chance": 0.35, "min": 1, "max": 1},
+      {"item": "iron_shield", "chance": 0.05, "min": 1, "max": 1},
+      {"item": "chain_armor", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "iron_legs", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.12, "min": 1, "max": 2}
+    ]},
+    {"id": "orc_shaman", "gold": [15, 40], "gold_chance": 0.95, "entries": [
+      {"item": "shaman_fetish", "chance": 0.22, "min": 1, "max": 1},
+      {"item": "orc_tusk", "chance": 0.2, "min": 1, "max": 1},
+      {"item": "mana_potion", "chance": 0.2, "min": 1, "max": 2},
+      {"item": "ember_wand", "chance": 0.01, "min": 1, "max": 1}
+    ]},
+    {"id": "orc_brute", "gold": [25, 60], "gold_chance": 1.0, "entries": [
+      {"item": "brute_collar", "chance": 0.25, "min": 1, "max": 1},
+      {"item": "orc_tusk", "chance": 0.45, "min": 1, "max": 2},
+      {"item": "battle_axe", "chance": 0.04, "min": 1, "max": 1},
+      {"item": "war_hammer", "chance": 0.02, "min": 1, "max": 1},
+      {"item": "strong_health_potion", "chance": 0.1, "min": 1, "max": 1}
     ]},
     {"id": "orc_chief", "gold": [150, 400], "gold_chance": 1.0, "entries": [
       {"item": "chief_signet", "chance": 1.0, "min": 1, "max": 1},

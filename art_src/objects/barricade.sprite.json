@@ -1,0 +1,51 @@
+{
+  "id": "barricade",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Barricade: sharpened stakes lashed to cross beams. (tools/art/orc_fortress_art.py)",
+  "palette": {
+    ".": "transparent",
+    "K": "db_night",
+    "W": "db_brown",
+    "Z": "db_bronze",
+    "t": "db_tan",
+    "w": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".......t.......t.......t........",
+      "......ttw.....ttw.....ttw.......",
+      "......tWw.....tWw.....tWw.......",
+      "......tWw..t..tWw..t..tWw.......",
+      "......tWw.ttw.tWw.ttw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      ".....ZZZZZZZZZZZZZZZZZZZZZw.....",
+      ".....wwwwwwwwwwwwwwwwwwwwww.....",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      ".....ZZZZZZZZZZZZZZZZZZZZZw.....",
+      ".....wwwwwwwwwwwwwwwwwwwwww.....",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......tWw.tWw.tWw.tWw.tWw.......",
+      "......www.www.www.www.www.......",
+      "....wwwwwwwwwwwwwwwwwwwwwwww....",
+      "....KKKKKKKKKKKKKKKKKKKKKKKK...."
+    ]
+  ]
+}

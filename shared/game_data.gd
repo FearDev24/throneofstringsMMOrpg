@@ -214,7 +214,8 @@ func validate() -> Array[String]:
 				elif o.has("topic") and not tn.topics.has(str(o["topic"])): errs.append("quest %s: npc %s has no topic %s" % [q.id, tn.id, o["topic"]])
 				if str(o.get("text", "")) == "" and not o.has("topic"): errs.append("quest %s: %s objective needs the npc's text" % [q.id, t])     # a topic answers by itself
 			if t == "deliver" and not items.has(str(o.get("item", ""))): errs.append("quest %s: unknown deliver item" % q.id)
-			if not (t in ["kill", "collect", "reach", "talk", "deliver"]): errs.append("quest %s: unknown objective type %s" % [q.id, t])
+			if t == "flag" and str(o.get("flag", "")) == "": errs.append("quest %s: flag objective without a flag" % q.id)
+			if not (t in ["kill", "collect", "reach", "talk", "deliver", "flag"]): errs.append("quest %s: unknown objective type %s" % [q.id, t])
 		for it in q.rewards.get("items", []) + q.start_items:
 			if not items.has(str(it.get("id", ""))): errs.append("quest %s: unknown reward item" % q.id)
 		if not npcs.has(q.giver) or not npcs[q.giver].quests.has(q.id): errs.append("quest %s: giver %s does not offer it" % [q.id, q.giver])

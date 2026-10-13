@@ -1,0 +1,43 @@
+{
+  "id": "corpse_orc_guard",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead orc guard in heavy plate, steel helm beside it. (tools/art/orc_fortress_art.py, from corpse_orc)",
+  "palette": {
+    ".": "transparent",
+    "s": "steel_hi",
+    "S": "steel_hi",
+    "n": "steel",
+    "g": "moss_hi",
+    "G": "moss",
+    "D": "moss_lo",
+    "k": "db_charcoal",
+    "A": "db_steel",
+    "a": "db_slate",
+    "z": "db_stone",
+    "t": "db_umber",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........sSn....",
+      "...gggGD..nn....",
+      ".AAgkkGD........",
+      ".aaaaaaaazGG....",
+      "..zttttttzrRr...",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

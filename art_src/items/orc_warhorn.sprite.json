@@ -1,0 +1,35 @@
+{
+  "id": "orc_warhorn",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Orc warhorn forged by Hilda from orc tusks, bronze mouthpiece. (tools/art/orc_fortress_art.py)",
+  "palette": {
+    ".": "transparent",
+    "H": "bone",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "h": "bone_hi",
+    "n": "bone_lo"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      ".............n..",
+      "...........nHh..",
+      ".........nHHh...",
+      ".......nHHhh....",
+      "......HHhh......",
+      ".....HHh........",
+      "....ZHh.........",
+      "...ZZh..........",
+      "..ZYZ...........",
+      "..ZZ............",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

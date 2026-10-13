@@ -1,0 +1,43 @@
+{
+  "id": "corpse_orc_shaman",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead orc shaman in a plum robe, feather crown fallen. (tools/art/orc_fortress_art.py, from corpse_orc)",
+  "palette": {
+    ".": "transparent",
+    "s": "red_hi",
+    "S": "red",
+    "n": "red_lo",
+    "g": "moss_hi",
+    "G": "moss",
+    "D": "moss_lo",
+    "k": "db_charcoal",
+    "A": "db_mauve",
+    "a": "db_plum",
+    "z": "db_stone",
+    "t": "db_umber",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........sSn....",
+      "...gggGD..nn....",
+      ".AAgkkGD........",
+      ".aaaaaaaazGG....",
+      "..zttttttzrRr...",
+      "...rRRRRRRRRr...",
+      "................"
+    ]
+  ]
+}

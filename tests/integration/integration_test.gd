@@ -481,12 +481,13 @@ func run() -> void:
 	await admin(A, "/skill sword 80")
 	await admin(A, "/skill shielding 70")
 	await admin(B, "/level 40")
-	# the only way in: both stand on the lever plates (A on plate 1) and A pulls (docs/BOSSES.md)
-	await tp(A, "ashen_dungeon", 55, 40)
+	# the only way in: both stand on the lever plates (A on plate 1) and A pulls (docs/BOSSES.md);
+	# since Update 2.0 (D-084) the Orc Chief's lever stands in the Orc Fortress's lever room
+	await tp(A, "orc_fortress", 65, 8)
 	await admin(A, "/freeze")                 # the dungeon's monsters must not stand on the plates
 	await admin(A, "/kill 8")
-	await tp(B, "ashen_dungeon", 56, 38)
-	await tp(A, "ashen_dungeon", 57, 38)
+	await tp(B, "orc_fortress", 71, 6)
+	await tp(A, "orc_fortress", 72, 6)
 	await wait_s(0.5)
 	var lever := A.find_entity("o", "Boss Lever")
 	check("48a boss lever in front of the plates", not lever.is_empty())

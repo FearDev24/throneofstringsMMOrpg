@@ -10,8 +10,9 @@ var _next_check := 0
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
 
-## `item_mult` scales every item chance (Magpie charm, D-045).
-func roll(table_id: String, item_mult := 1.0) -> Dictionary:
+## `item_mult` scales every item chance (Magpie charm, D-045). An entry with "quest" drops
+## only while the corpse's owner has that quest active (D-084: quest papers, no junk later).
+func roll(table_id: String, item_mult := 1.0, owner: ServerPlayer = null) -> Dictionary:
 	var out := {"gold": 0, "items": []}
 	var lt: Defs.LootTableDefinition = gs.data.loot_tables.get(table_id)
 	if lt == null:
@@ -19,6 +20,8 @@ func roll(table_id: String, item_mult := 1.0) -> Dictionary:
 	if gs.rng.randf() < lt.gold_chance:
 		out["gold"] = gs.rng.randi_range(int(lt.gold[0]), int(lt.gold[1]))
 	for e in lt.entries:
+		if e.has("quest") and (owner == null or gs.quests.state_of(owner, str(e["quest"])) != "active"):
+			continue
 		if gs.rng.randf() < float(e.get("chance", 0.0)) * item_mult:
 			out["items"].append({"id": str(e["item"]), "count": gs.rng.randi_range(int(e.get("min", 1)), int(e.get("max", 1)))})
 	return out
@@ -46,7 +49,7 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	var mult := float(bonus["item_mult"])
 	if m.def.is_boss:
 		mult *= gs.bosses.loot_mult(top, m.def.id)   # Bosstiary stage of the corpse's owner
-	var r := roll(m.def.loot_table, mult)
+	var r := roll(m.def.loot_table, mult, top)
 	# gold drops as coins (items, D-060) at the top of the corpse, in the fewest coins: a boss's
 	# 650 gold is 6 Platinum Marks and 50 Gold Marks, not 7 slots of Gold Marks (D-068)
 	var coins := int(round(int(r["gold"]) * float(bonus["gold_mult"])))

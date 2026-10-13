@@ -56,7 +56,7 @@ func test_every_monster_is_complete() -> void:
 		for f in m.walks_on_fields:
 			assert_true(str(f) in ["fire", "energy", "earth"], "%s: walks_on_fields %s" % [m.id, f])
 		for ab in m.abilities:
-			assert_eq(str(ab.get("type", "")), "aoe", "%s: ability type the AI knows" % m.id)
+			assert_true(str(ab.get("type", "")) in ["aoe", "bolt", "heal"], "%s: ability type the AI knows" % m.id)
 			assert_true(str(ab.get("element", "physical")) in ELEMENTS, "%s: ability element" % m.id)
 		assert_eq(m.is_boss, m.bestiary_class == "boss", "%s: boss flag matches its bestiary class" % m.id)
 		assert_eq(m.size, 32 if m.is_boss else 16, "%s: 16x16 creature / 32x32 boss" % m.id)

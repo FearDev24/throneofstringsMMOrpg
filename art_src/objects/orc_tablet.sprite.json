@@ -1,0 +1,50 @@
+{
+  "id": "orc_tablet",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Carved stone tablet (readable). (tools/art/orc_fortress_art.py)",
+  "palette": {
+    ".": "transparent",
+    "B": "db_steel",
+    "C": "db_slate",
+    "E": "db_stone",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...........EEEEEEEEEE...........",
+      "..........EEEEEEEEEEEE..........",
+      ".........EEEEEEEEEEEEEK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCBCCCCCCCCCK.........",
+      ".........ECCKKKKKKKKCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCCCCBCCCCCCK.........",
+      ".........ECCKKKKKKKKCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCCCBCCCCCCCK.........",
+      ".........ECCKKKKKKKKCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCCBCCCCCCCCK.........",
+      ".........ECCKKKKKKKKCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCBCCCCCCCCCK.........",
+      ".........ECCKKKKKKKKCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........ECCCCCCCCCCCCK.........",
+      ".........KKKKKKKKKKKKKK.........",
+      ".......CCCCCCCCCCCCCCCCCK.......",
+      ".......KKKKKKKKKKKKKKKKKK.......",
+      ".......KKKKKKKKKKKKKKKKKK......."
+    ]
+  ]
+}

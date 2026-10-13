@@ -180,6 +180,10 @@ class MonsterDefinition:
 	var is_boss := false
 	var aggressive := true
 	var stationary := false        # never walks (practice dummies): no wandering, no chasing
+	## Pursuit profile (D-084, docs/MONSTERS.md "Lures"): {lose_distance, give_up_ms, max_chase}.
+	## The spawn's and the map's profile complete it; empty everywhere = the classic chase.
+	var chase := {}
+	var keep_distance := 0         # ranged: steps back when a player comes closer than this
 	var description := ""        # bestiary text (shown from stage 1)
 	static func from_dict(d: Dictionary) -> MonsterDefinition:
 		var o := MonsterDefinition.new(); DefUtil.fill(o, d); return o
@@ -275,6 +279,7 @@ class SpawnDefinition:
 	var count := 1
 	var respawn_seconds := 60
 	var block_radius := -1          # -1 = CombatConfig.respawn_block_radius_tiles
+	var chase := {}                 # pursuit profile for this spawn's monsters (D-084)
 	static func from_dict(d: Dictionary) -> SpawnDefinition:
 		var o := SpawnDefinition.new(); DefUtil.fill(o, d); return o
 
@@ -297,6 +302,8 @@ class MapDefinition:
 	var ambient := []              # optional [r, g, b] world tint; default by area_type (client)
 	var roofs := []                # [{x, y, w, h, style}] client-only: drawn over houses, hidden while the player is inside
 	var decor := []                # [{sprite, x, y, w, h}] client-only big sprites (fountain...); tiles below carry collision
+	var monster_block := []        # [[x0, y0, x1, y1]] areas monsters never enter (D-084)
+	var chase := {}                # pursuit profile for every monster of this map (D-084)
 	static func from_dict(d: Dictionary) -> MapDefinition:
 		var o := MapDefinition.new(); DefUtil.fill(o, d)
 		o.spawns = []
