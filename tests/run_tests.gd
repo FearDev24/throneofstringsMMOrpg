@@ -41,6 +41,7 @@ func _run() -> void:
 			inst.current = "%s::%s" % [f.get_basename(), name]
 			inst.before_each()
 			inst.call(name)
+			inst.after_each()        # the cleanup a test asks for (never called before D-076)
 			total += 1
 			checks += inst.checks
 			if inst.failures.is_empty():
@@ -50,4 +51,7 @@ func _run() -> void:
 				for e in inst.failures:
 					print("  FAIL ", e)
 	print("\n%d tests, %d checks, %d failed (%d ms)" % [total, checks, failed, Time.get_ticks_msec() - t0])
+	# A script Translation still registered when the engine shuts down crashes the exit
+	# (0xC0000005, D-076): unhook it, as the game client does in _exit_tree.
+	Lang.shutdown()
 	quit(1 if failed > 0 else 0)

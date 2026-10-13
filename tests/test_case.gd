@@ -10,6 +10,10 @@ var checks := 0
 func before_each() -> void:
 	pass
 
+## Called after each test by tests/run_tests.gd (cleanup: temp folders, the language).
+func after_each() -> void:
+	pass
+
 func fail(msg: String) -> void:
 	failures.append("%s: %s" % [current, msg])
 
