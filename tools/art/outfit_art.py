@@ -165,6 +165,91 @@ OUTFITS["warden"] = {
 }
 
 
+# ------------------------------------------------------------------ herald (Chapter I, the Herald's own look)
+OUTFITS["herald"] = {
+    "notes": "Herald: a white hooded vestment with a gold circlet, eyes woven into the cloth, a pair of "
+             "pale wings behind the shoulders and a gold staff crowned by an open eye. In game a soft "
+             "light surrounds whoever wears it (EntityView).",
+    "pal": {**SKIN, "w": "white", "i": "db_ice", "I": "db_sky", "u": "db_blue", "W": "white", "n": "db_navy",
+            "y": "gold", "Y": "gold_hi", "o": "gold_lo"},
+    "rows": [
+        "................",
+        ".....wwwy...Y...",
+        "..I.wiwwwi.YnY..",
+        ".IWwwwwwwwi.y...",
+        ".IWwwwwwiiu.y...",
+        ".IWwwiiiiuu.y...",
+        ".IWuyyYyyyo.y...",
+        ".IIusesseSu.y...",
+        ".IuusSsTsSu.y...",
+        "..u.TTyyTT.sys..",
+        "..uwwiInIiwsy...",
+        "..uwiiwyywiiy...",
+        "...wInIwwiwiy...",
+        "...wiiwiiwi.y...",
+        "...oo..oo...o...",
+        "................",
+    ],
+    "legs": {"walk_a": ["..wii.wiiw..y...", "..oo....oo..o..."],
+             "walk_b": ["...wiiwiiw..y...", "....oooo....o..."]},
+    "tool": [(12, 1), (11, 2), (12, 2), (13, 2), (12, 3), (12, 4), (12, 5), (12, 6), (12, 7), (12, 8)],
+    "tip": (12, 1),
+    "dye": {"primary": ["db_sky", "db_blue"], "secondary": ["gold", "gold_lo"]},
+    "addons": [
+        {"name": "Second Wings", "pixels": [(1, 1, "W"), (2, 1, "I"), (1, 2, "I")], "pal": {}},
+        {"name": "Crown of Eyes", "pixels": [(4, 1, "y"), (5, 1, "n"), (6, 1, "y"), (7, 1, "Y"), (8, 1, "y"), (9, 1, "n"), (10, 1, "y")], "pal": {}},
+    ],
+    "views": {
+        "s": {"rows": [
+            "................",
+            "...Y....ww......",
+            "..YnY..wwww.....",
+            ".I.y..wwwwwi..I.",
+            ".WIy.wwwwwwiiIW.",
+            ".WIywwiiiiiiiIW.",
+            ".WIyuyyYyyyyuIW.",
+            ".IIyussessesuII.",
+            ".IuyusSsTsSsuuI.",
+            "..uy.TTyyyTT.u..",
+            "..uswiwInIwiwsu.",
+            "...ywiiwyywiiw..",
+            "...ywInIwwInIw..",
+            "...o.wii.iiw....",
+            ".....oo...oo....",
+            "................"],
+            "legs": {"walk_a": ["...o.wii.iiw....", ".....oo........."],
+                     "walk_b": ["...o.wii.iiw....", "..........oo...."]},
+            "tool": [(3, 1), (2, 2), (3, 2), (4, 2)] + [(3, y) for y in range(3, 13)], "tip": (3, 1),
+            "eyes": [(7, 7), (10, 7)],
+            "addons": [[(1, 3, "W"), (14, 3, "W"), (13, 2, "I"), (14, 2, "W")],
+                       [(6, 1, "y"), (7, 1, "n"), (8, 1, "Y"), (9, 1, "Y"), (10, 1, "n"), (11, 1, "y")]]},
+        "n": {"rows": [
+            "................",
+            ".........ww.Y...",
+            "........wwwYnY..",
+            ".I.....wwwwwy.I.",
+            ".WI..wwwwwwwyIW.",
+            ".WIIwwwwwwwiyIW.",
+            ".WIIiwwwwwwiyIW.",
+            ".IIuiwwwwwiiyII.",
+            ".Iuuiiwwwiiiyuu.",
+            "..uu.TwwwT.syu..",
+            "..u.wiwInIwiyu..",
+            "....wiiwwwiiy...",
+            "....wInIwInIy...",
+            ".....wii.iiwo...",
+            ".....oo...oo....",
+            "................"],
+            "legs": {"walk_a": [".....wii.iiwo...", ".....oo........."],
+                     "walk_b": [".....wii.iiwo...", "..........oo...."]},
+            "tool": [(12, 1), (11, 2), (12, 2), (13, 2)] + [(12, y) for y in range(3, 13)], "tip": (12, 1),
+            "eyes": [],
+            "addons": [[(1, 2, "W"), (2, 2, "I"), (1, 1, "W"), (14, 2, "W"), (14, 1, "W")],
+                       [(6, 1, "y"), (7, 1, "Y"), (8, 1, "n"), (9, 1, "y"), (10, 1, "y")]]},
+    },
+}
+
+
 # ------------------------------------------------------------------ front (south) and back (north) views
 # (docs/ANIMATION.md, "Directions"). Same colours as the side view, so the dye shader works on
 # them too. Front: the tool in the right hand (screen left); back: in the right hand (screen

@@ -29,6 +29,9 @@ const C_UNEQUIP := "unequip"           # {slot}
 const C_INV_MOVE := "inv_move"         # {from, to} reorder backpack slots (drag & drop)
 const C_USE_RUNE := "use_rune"         # {item, target} or {item, x, y}: throw a rune (docs/RUNES.md)
 const C_INV_SORT := "inv_sort"         # {} sort the backpack (type, then name) and merge stacks
+const C_INV_DISCARD := "inv_discard"   # {inv, count (0 = the whole stack)} destroy items to make room (ticket)
+const C_FRIENDS := "friends"           # {op: get|add|remove, name} the friends list (docs/FRIENDS.md)
+const S_FRIENDS := "friends_s"         # {list: [{name, online, level, voc, gone?}], max}
 const C_CORPSE_OPEN := "corpse_open"   # {id}
 const C_CORPSE_TAKE := "corpse_take"   # {id, index}  (index -1 = everything)
 const C_QUICK_LOOT := "quick_loot"

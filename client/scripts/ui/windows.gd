@@ -8,7 +8,7 @@ class MenuWindow extends GameWindow:
 	const ICON_IDS := {"Ideas & Tickets": "ticket", "Store & Premium": "cash", "Inventory": "inventory",
 		"Character & Skills": "character", "Spellbook": "spellbook", "Quests": "quests", "Hunt Analyzer": "analyzer",
 		"Party": "party", "Hotkeys (set up the bar)": "!keys", "Bestiary": "bestiary", "Bosstiary": "bosstiary",
-		"Daily chest": "daily", "Achievements": "achievements", "Guild": "guild", "Help & Codex": "codex", "GM Panel": "admin",
+		"Daily chest": "daily", "Achievements": "achievements", "Guild": "guild", "Friends": "friends", "Help & Codex": "codex", "GM Panel": "admin",
 		"Outfit": "@items/cloth_robe", "Chat log": "@ui/icon_list", "Quest tracker": "@items/etched_rubbing",
 		"Hunters' Lodge": "@items/huntmasters_fang"}
 	static var _blank: Texture2D
@@ -67,6 +67,7 @@ class MenuWindow extends GameWindow:
 				["Daily chest", func(): h.toggle_window("daily"); close()],
 				["Achievements", func(): h.toggle_window("achievements"); close()],
 				["Guild", func(): h.toggle_window("guild"); close()],
+				["Friends", func(): h.toggle_window("friends"); close()],
 				["Help & Codex", func(): h.open_window("codex")],
 				["GM Panel", func(): h.open_window("admin")],
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
@@ -538,7 +539,34 @@ class InventoryWindow extends GameWindow:
 				acts.append(UiKit.button("Deposit", func(): send({"t": Proto.C_STORAGE_DEPOSIT, "inv": sel_index, "count": 0}); sel_src = "", 56, 16))
 			if d3.training:
 				acts.append(UiKit.button("Train (tap dummy)", func(): gc.hud.notify("Tap a Training Dummy next to you."), 90, 16))
-		row(acts)
+			if sel_src == "inv":
+				acts.append(UiKit.button("Discard", func(): _discard_armed = sel_index; refresh(); _scroll_to_end(), 56, 16))
+		# discarding asks once more, in place of the buttons (so it is always in view): the
+		# items are destroyed
+		if sel_src == "inv" and _discard_armed == sel_index:
+			var n := int(st3.get("count", 1))
+			text("Throw it away? It is destroyed for good.", 7, UiKit.C_BAD)
+			var conf: Array = []
+			if n > 1:
+				conf.append(UiKit.button("Discard 1", func(): _discard(1), 64, 16))
+			var all := UiKit.button(Lang.t("Discard all (%d)" % n) if n > 1 else "Discard", func(): _discard(0), 84, 16)
+			all.add_theme_color_override("font_color", UiKit.C_BAD)
+			conf.append(all)
+			conf.append(UiKit.button("Keep", func(): _discard_armed = -1; refresh(), 44, 16))
+			row(conf)
+		else:
+			row(acts)
+
+	var _discard_armed := -1
+	## Brings the bottom of the window (the discard confirmation) into view.
+	func _scroll_to_end() -> void:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	func _discard(count: int) -> void:
+		send({"t": Proto.C_INV_DISCARD, "inv": sel_index, "count": count})
+		_discard_armed = -1
+		sel_src = ""
 
 	func _select(src: String, idx: int, sname: String) -> void:
 		if sel_src == src and sel_index == idx and sel_slot == sname:
@@ -622,27 +650,93 @@ class CharacterWindow extends GameWindow:
 # ------------------------------------------------------------------------------ quests
 class QuestWindow extends GameWindow:
 	const KIND_PREFIX := {"main": "Main: ", "daily": "Daily: ", "story": "Story: "}
+	var tab := "quest"
+	var expanded := {}
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Quests", Vector2(250, 200), "quests")
+		super(p_gc, "Quests", Vector2(270, 240), "quests")
 		send({"t": Proto.C_QUEST_LOG})
+		send({"t": Proto.C_HUNT_GET})
 		refresh()
 	func on_state_changed(w: String) -> void:
-		if w in ["quests", "inv"]: refresh()
+		if w in ["quests", "hunt", "tracking"]: refresh()
+		if w == "inv" and not gc.hud.windows.has("tracker"):
+			send({"t": Proto.C_QUEST_LOG})
 	func refresh() -> void:
+		var old_scroll := scroll.scroll_vertical
 		UiKit.clear(body)
-		if state().quests.is_empty():
-			text("No quests yet. Look for a gold \"!\" over the people of Hollowmere.", 8, UiKit.C_MUTED)
-		for q in state().quests:
-			var st := str(q.get("state", ""))
-			var col := UiKit.C_GOOD if st == "done" else (UiKit.C_ACCENT if q.get("complete", false) else UiKit.C_TEXT)
-			var tag := "DONE" if st == "done" else ("COMPLETE — return to %s" % q.get("giver", "") if q.get("complete", false) else "active")
-			# each piece translated on its own (the glued line would not match the catalog)
-			var head := text("%s%s  [%s]" % [Lang.t(str(KIND_PREFIX.get(str(q.get("kind", "")), ""))), Lang.t(str(q.get("name", ""))), Lang.t(tag)], 8, col)
-			head.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			if st != "done":
-				text(str(q.get("description", "")), 7, UiKit.C_MUTED)
-				for o in q.get("objectives", []):
-					text("   • %s: %d/%d" % [o["text"], int(o["cur"]), int(o["need"])], 7)
+		var tabs: Array = []
+		for item in [["quest", "Quests"], ["hunt", "Hunting tasks"], ["done", "Completed"]]:
+			var id: String = item[0]
+			var b := UiKit.button(item[1], func(): tab = id; scroll.scroll_vertical = 0; refresh(), 0, 20)
+			b.toggle_mode = true
+			b.set_pressed_no_signal(tab == id)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tabs.append(b)
+		row(tabs)
+		text("Choose what appears in your tracker.", 7, UiKit.C_MUTED)
+		row([UiKit.button("Open tracker", func(): gc.hud.open_window("tracker"), 0, 20)])
+		var entries := MissionTracking.entries(state(), tab == "done")
+		var shown := 0
+		for entry in entries:
+			if tab != "done" and entry["source"] != tab:
+				continue
+			shown += 1
+			MissionCard.add(body, entry, gc.hud, false)
+			var key: String = entry["key"]
+			if str(entry["description"]) != "":
+				row([UiKit.button("Hide details" if expanded.has(key) else "Details", func():
+					if expanded.has(key): expanded.erase(key)
+					else: expanded[key] = true
+					refresh(), 0, 17)])
+				if expanded.has(key): text(str(entry["description"]), 7, UiKit.C_MUTED)
+		if shown == 0:
+			text("No active hunting tasks. Visit a Huntmaster." if tab == "hunt" else ("No completed quests yet." if tab == "done" else "No active quests."), 8, UiKit.C_MUTED)
+		if tab == "hunt":
+			row([UiKit.button("Hunters' Lodge", func(): gc.hud.open_window("hunt"), 0, 20)])
+		scroll.set_deferred("scroll_vertical", old_scroll)
+
+## Shared compact cards: translated objective name, authoritative counter and a quiet bar.
+class MissionCard:
+	static func add(parent: VBoxContainer, entry: Dictionary, hud: GameHud, compact: bool) -> void:
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", UiKit.box(Color("17171f"), Color("403b36"), 1, 0, 6))
+		parent.add_child(panel)
+		var content := VBoxContainer.new()
+		content.add_theme_constant_override("separation", 4)
+		panel.add_child(content)
+		var head := HBoxContainer.new()
+		content.add_child(head)
+		var title := UiKit.label(str(entry["name"]), 8, UiKit.C_GOOD if entry["complete"] else UiKit.C_TEXT)
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		head.add_child(title)
+		if not entry["done"]:
+			var key: String = entry["key"]
+			var tracked := hud.mission_tracking.has(key)
+			var toggle := UiKit.button("×" if compact else ("Tracking" if tracked else "Track"), func(): hud.set_mission_tracked(key, not tracked), 20, 20)
+			toggle.tooltip_text = "Stop tracking" if tracked else "Show in tracker"
+			toggle.set_meta("mission_key", key)
+			toggle.toggle_mode = not compact
+			toggle.set_pressed_no_signal(tracked and not compact)
+			head.add_child(toggle)
+		for objective in entry["objectives"]:
+			var need := maxi(1, int(objective.get("need", 1)))
+			var current := clampi(int(objective.get("cur", 0)), 0, need)
+			var line := HBoxContainer.new()
+			content.add_child(line)
+			var label := UiKit.label(str(objective.get("text", "")), 7, UiKit.C_MUTED if current == need else UiKit.C_TEXT)
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			line.add_child(label)
+			line.add_child(UiKit.label("%d / %d" % [current, need], 7, UiKit.C_GOOD if current == need else UiKit.C_ACCENT))
+			var progress := UiKit.bar(UiKit.C_GOOD if current == need else Color("aa874d"), 0, 3)
+			progress.value = 100.0 * current / need
+			progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			content.add_child(progress)
+		if str(entry["status"]) != "":
+			var status := UiKit.label(str(entry["status"]), 7, UiKit.C_GOOD)
+			status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			content.add_child(status)
 
 # ------------------------------------------------------------------------------ bestiary
 ## Every creature, with kills and three stages; each stage unlocks more of its entry:
@@ -765,34 +859,25 @@ class BestiaryWindow extends GameWindow:
 # ------------------------------------------------------------------------------ quest tracker
 ## Compact list of the active quests' objectives (dockable; refreshes itself while open).
 class QuestTrackerWindow extends GameWindow:
-	var _acc := 0.0
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Quest Tracker", Vector2(200, 110), "tracker")
+		super(p_gc, "Quest Tracker", Vector2(200, 220) if p_gc.hud.pc else Vector2(180, 165), "tracker")
+		dock = "left"
 		send({"t": Proto.C_QUEST_LOG})
+		send({"t": Proto.C_HUNT_GET})
 		refresh()
-	func _process(delta: float) -> void:
-		_acc += delta
-		if _acc > 3.0:
-			_acc = 0.0
-			send({"t": Proto.C_QUEST_LOG})
 	func on_state_changed(w: String) -> void:
-		if w == "quests": refresh()
+		if w in ["quests", "hunt", "tracking"]: refresh()
+		if w == "inv": send({"t": Proto.C_QUEST_LOG})
 	func refresh() -> void:
+		var old_scroll := scroll.scroll_vertical
 		UiKit.clear(body)
-		var any := false
-		for q in state().quests:
-			if str(q.get("state", "")) == "done":
-				continue
-			any = true
-			if q.get("complete", false):
-				text("%s: return to %s" % [q.get("name", ""), q.get("giver", "")], 7, UiKit.C_GOOD)
-				continue
-			text(str(q.get("name", "")), 7, UiKit.C_ACCENT)
-			for o in q.get("objectives", []):
-				var done := int(o["cur"]) >= int(o["need"])
-				text("  %s %s  %d/%d" % ["✓" if done else "•", o["text"], mini(int(o["cur"]), int(o["need"])), int(o["need"])], 7, UiKit.C_MUTED if done else UiKit.C_TEXT)
-		if not any:
-			text("No active quests.", 7, UiKit.C_MUTED)
+		var entries: Array = gc.hud.mission_tracking.visible_entries(state())
+		for entry in entries:
+			MissionCard.add(body, entry, gc.hud, true)
+		if entries.is_empty():
+			text("Choose quests or hunting tasks in Missions to track them here.", 7, UiKit.C_MUTED)
+		row([UiKit.button("Choose missions", func(): gc.hud.open_window("quests"), 0, 19)])
+		scroll.set_deferred("scroll_vertical", old_scroll)
 
 # ------------------------------------------------------------------------------ analyzer
 class AnalyzerWindow extends GameWindow:

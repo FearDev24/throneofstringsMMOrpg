@@ -11,6 +11,7 @@ var dock := "center"           # center | left | right (initial placement)
 var user_moved := false        # dragged by its title bar: keep the player's position
 var _drag_from := Vector2.INF
 var _bar: HBoxContainer
+var _rule: Control
 var _min_btn: Button = null
 var docked := false            # PC: lives in a side column; dragging picks a column slot
 
@@ -20,6 +21,7 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 	custom_minimum_size = min_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 5)
 	add_child(root)
 	var bar := HBoxContainer.new()
 	_bar = bar
@@ -35,17 +37,21 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 	lead.custom_minimum_size.x = inset
 	bar.add_child(lead)
 	bar.add_child(title_label)
-	bar.add_child(UiKit.button("X", close, 16, 14))
+	var close_button := UiKit.button("×", close, 20, 18)
+	close_button.tooltip_text = "Close"
+	bar.add_child(close_button)
 	var tail := Control.new()
 	tail.custom_minimum_size.x = inset - 3.0
 	bar.add_child(tail)
-	root.add_child(UiKit.thread_rule())
+	_rule = UiKit.thread_rule()
+	root.add_child(_rule)
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(min_size.x - 8, min_size.y - 24)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
 	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 5)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	AudioService.ui("ui_open")
@@ -77,6 +83,10 @@ func _on_title_input(event: InputEvent) -> void:
 ## its title bar (the column keeps its panel, nothing becomes black).
 func set_docked() -> void:
 	docked = true
+	# The outer sidebar already has the ornate bronze frame. Keep nested windows quiet.
+	add_theme_stylebox_override("panel", UiKit.box(Color("15141c"), Color("504536"), 1, 0, 7))
+	title_label.add_theme_color_override("font_color", Color("dbc79f"))
+	_rule.visible = false
 	if _min_btn:
 		return
 	var full_h := custom_minimum_size.y

@@ -58,6 +58,7 @@ var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var restart := {}                    # announced restart (S_RESTART, docs/RESTART.md): {left, reason}
 var cash := {}                       # Store, premium and sponsor rewards (S_CASH, docs/STORE.md)
+var friends := {}                    # the friends list (S_FRIENDS, docs/FRIENDS.md)
 var ad := {}                         # a sponsor break that just started (S_AD)
 var ticket := {}                     # own tickets and limits (S_TICKET, docs/TICKETS.md)
 var ach := {}                        # achievements (S_ACH)
@@ -184,6 +185,9 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_CASH:
 			cash = msg
 			changed.emit("cash")
+		Proto.S_FRIENDS:
+			friends = msg
+			changed.emit("friends")
 		Proto.S_AD:
 			ad = msg
 			changed.emit("ad")

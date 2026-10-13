@@ -84,6 +84,7 @@ var metrics: MetricsService
 var botwatch: BotWatch
 var announce: AnnounceService
 var shop: CashShopService
+var friends: FriendService
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
 
@@ -148,6 +149,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	botwatch = BotWatch.new(self)
 	announce = AnnounceService.new(self)
 	shop = CashShopService.new(self)
+	friends = FriendService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -287,6 +289,7 @@ func _register_routes() -> void:
 	_route(Proto.C_DAILY_GET, ST_GAME, func(s, _m): daily.send(s.player))
 	_route(Proto.C_TICKET_GET, ST_GAME, func(s, _m): tickets.send(s.player))
 	_route(Proto.C_CASH_GET, ST_GAME, func(s, _m): shop.send(s.player))
+	_route(Proto.C_FRIENDS, ST_GAME, func(s, m): friends.handle(s.player, m))
 	_route(Proto.C_CASH_BUY, ST_GAME, func(s, m): shop.buy(s.player, m))
 	_route(Proto.C_AD_START, ST_GAME, func(s, m): shop.ad_start(s.player, m))
 	_route(Proto.C_AD_DONE, ST_GAME, func(s, m): shop.ad_done(s.player, m))
@@ -316,6 +319,7 @@ func _register_routes() -> void:
 	_route(Proto.C_UNEQUIP, ST_GAME, func(s, m): equipment.unequip(s.player, Proto.get_str(m, "slot", 16)))
 	_route(Proto.C_INV_MOVE, ST_GAME, func(s, m): inventory.move(s.player, Proto.get_int(m, "from", -1), Proto.get_int(m, "to", -1)))
 	_route(Proto.C_INV_SORT, ST_GAME, func(s, _m): inventory.sort(s.player))
+	_route(Proto.C_INV_DISCARD, ST_GAME, func(s, m): inventory.discard(s.player, Proto.get_int(m, "inv"), Proto.get_int(m, "count")))
 	_route(Proto.C_USE_RUNE, ST_GAME, func(s, m): spells.use_rune(s.player, Proto.get_str(m, "item", 32), Proto.get_int(m, "target"), Vector2i(Proto.get_int(m, "x", -1), Proto.get_int(m, "y", -1))))
 	_route(Proto.C_CORPSE_OPEN, ST_GAME, func(s, m): loot.open_corpse(s.player, Proto.get_int(m, "id")))
 	_route(Proto.C_CORPSE_TAKE, ST_GAME, func(s, m): loot.take(s.player, Proto.get_int(m, "id"), Proto.get_int(m, "index", -1)))

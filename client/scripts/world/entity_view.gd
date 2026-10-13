@@ -236,6 +236,9 @@ func _apply_dye(e: Dictionary) -> void:
 	if kind != "p" or sprite == null:
 		return
 	sprite.material = OutfitLook.material(str(e.get("of", "")), e.get("oc", [0, 0]))
+	# an outfit with an aura (outfits.json "aura": the Herald's) glows around its wearer
+	_aura = bool(OutfitLook.outfit(str(e.get("of", ""))).get("aura", false))
+	queue_redraw()
 
 ## Pose frame lists from sprites.json, kept only when this sheet really has every frame
 ## (old 3-frame sheets simply play no pose).
@@ -367,6 +370,8 @@ func _process(delta: float) -> void:
 		sprite.offset.y = oy
 	if kind == "c":
 		_glow_step(delta)
+	if _aura:
+		queue_redraw()
 	if targeted or followed:
 		# target ring: the corner brackets step out and back by a pixel (4 steps a second)
 		_ring_t += delta
@@ -390,6 +395,8 @@ func _glow_step(delta: float) -> void:
 func _draw() -> void:
 	var w := float(sprite.texture.get_width() / frames) if sprite and sprite.texture else 16.0
 	var top := -float(_sprite_h) - _lift
+	if _aura:
+		_draw_aura(top)
 	if kind == "c" and not bool(data.get("empty", true)):
 		# three gold twinkles over the body, out of phase ("loot here")
 		var hw := w * 0.5
@@ -432,6 +439,25 @@ func _draw() -> void:
 		if gld != "":                                   # guild above the name (D-066)
 			draw_string_outline(f, Vector2(-40, top - 11), gld, HORIZONTAL_ALIGNMENT_CENTER, 80, 5, 2, Color(0, 0, 0, 0.85))
 			draw_string(f, Vector2(-40, top - 11), gld, HORIZONTAL_ALIGNMENT_CENTER, 80, 5, Color(0.78, 0.62, 1.0))
+
+## The Herald outfit's aura (drawn before the sprite, so it stays behind the body): a soft
+## glow round the body, a ring of light on the ground that breathes, and three motes of gold
+## circling the wearer.
+var _aura := false
+func _draw_aura(top: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0 + _phase_ms / 1000.0
+	var pulse := 0.5 + 0.5 * sin(t * 2.2)
+	var c := Vector2(0, top + _sprite_h * 0.55)
+	for k in 4:
+		draw_circle(c, 11.0 - k * 2.5, Color(1.0, 0.93, 0.65, 0.07 + 0.04 * pulse))
+	draw_set_transform(Vector2(0, -_lift + 1), 0.0, Vector2(1.0, 0.4))
+	draw_arc(Vector2.ZERO, 8.0 + pulse, 0, TAU, 28, Color(0.7, 0.88, 1.0, 0.5 + 0.3 * pulse), 1.0)
+	draw_set_transform(Vector2.ZERO)
+	for i in 3:
+		var a := t * 1.4 + i * TAU / 3.0
+		var p := c + Vector2(cos(a) * 9.0, sin(a) * 4.0 - 3.0)
+		draw_rect(Rect2(p.round(), Vector2(1, 1)), Color(1.0, 0.97, 0.7, 1.0))
+		draw_rect(Rect2(p.round() - Vector2(1, 0), Vector2(3, 1)), Color(1.0, 0.85, 0.4, 0.35))
 
 ## Facing arrow (own character only): the side the character looks at, where waves and beams
 ## go. A small gold chevron with a dark outline, beside the body (left/right), under the feet

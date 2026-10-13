@@ -66,6 +66,7 @@ var _assign_spell := ""            # spell waiting for a slot tap (from the Spel
 const SPELL_SLOTS := 6
 const SPELLBAR_CFG := "user://spellbar.cfg"
 var windows := {}
+var mission_tracking: MissionTracking
 var world_drop: WorldDrop        # catches items dragged out of a window onto the map
 ## PC layout: the map sits in a clean frame; panels live around it (right sidebar with
 ## vitals, minimap, battle list and docked windows; bottom strip with chat and hotbar).
@@ -82,7 +83,7 @@ var dock: VBoxContainer
 var side_bg_left: Panel
 var dock_left_scroll: ScrollContainer
 var dock_left: VBoxContainer
-const DOCK_LEFT := ["analyzer", "quests", "party", "character"]
+const DOCK_LEFT := ["analyzer", "quests", "tracker", "party", "character"]
 const COL_MIN := 300.0
 var top_bars: HudWidgets.TopBars
 var menu_grid: GridContainer
@@ -106,12 +107,14 @@ var _ctx: Dictionary = {}
 func setup(p_gc: Node) -> void:
 	gc = p_gc
 	state = gc.state
+	mission_tracking = MissionTracking.new(gc.UI_PREFS, str(state.me.get("name", "")))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_load_hud_prefs()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if pc:
 		side_bg = Panel.new(); side_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(side_bg)
 		bottom_bg = Panel.new(); bottom_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bottom_bg)
+		bottom_bg.add_theme_stylebox_override("panel", UiKit.box(Color("11121a"), Color("403b36"), 1, 0, 4))
 	vignette = HudWidgets.DangerVignette.new(state); add_child(vignette)
 	vitals = HudWidgets.Vitals.new(state); add_child(vitals)
 	party_list = HudPanels.PartyList.new(state); add_child(party_list)
@@ -240,7 +243,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["Friends", "friends"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -297,6 +300,10 @@ func setup(p_gc: Node) -> void:
 			b.visible = false
 		move_child(world_drop, 0)
 		chat.enable_tabs()
+		chat.set_log_collapsed(bool(_read_hud_pref("compact_chat", false)))
+		chat.compact_changed.connect(func(collapsed):
+			_save_hud_pref("compact_chat", collapsed)
+			_layout())
 		drop_marker = ColorRect.new()
 		drop_marker.color = UiKit.C_ACCENT
 		drop_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -317,6 +324,20 @@ func setup(p_gc: Node) -> void:
 	_refresh_spells()
 	_layout()
 	call_deferred("_layout")
+	if not mission_tracking.selected.is_empty():
+		call_deferred("open_window", "tracker")
+
+func set_mission_tracked(key: String, enabled: bool) -> void:
+	mission_tracking.set_tracked(key, enabled)
+	if enabled:
+		open_window("tracker")
+	for w in windows.values():
+		w.on_state_changed("tracking")
+
+func _read_hud_pref(key: String, fallback):
+	var cfg := ConfigFile.new()
+	cfg.load(gc.UI_PREFS)
+	return cfg.get_value("hud", key, fallback)
 
 func _tb(label: String, sz: int, is_round: bool, cb: Callable) -> TouchButton:
 	var b := TouchButton.new(label, sz, is_round)
@@ -537,15 +558,18 @@ func _layout_pc() -> void:
 	# takes whatever height is left
 	var slot := 37.0
 	var row := spell_btns
+	# One centered action strip. Utility controls belong to the chat header below it.
+	var start_x := wr.position.x + floorf((wr.size.x - (row.size() * slot - 3)) * 0.5)
 	for i in row.size():
-		row[i].position = Vector2(wr.position.x + 2 + i * slot, by + 3)
+		row[i].position = Vector2(start_x + i * slot, by + 5)
 	zoom_box.reset_size()
-	zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 2, by + 8)
-	var cy := by + 3 + slot + 3
-	chat.log_label.custom_minimum_size = Vector2(wr.size.x - 6, maxf(24.0, H - cy - 42))
-	chat.input.custom_minimum_size.x = wr.size.x - 76
+	var cy := by + slot + 9
+	zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 9, cy + 1)
+	chat.log_label.custom_minimum_size = Vector2(wr.size.x - 18, clampf(H - cy - 65, 24.0, 92.0))
+	chat.input.custom_minimum_size.x = 120
+	chat.custom_minimum_size.x = wr.size.x - 18
 	chat.reset_size()
-	chat.position = Vector2(wr.position.x + 1, cy)
+	chat.position = Vector2(wr.position.x + 9, cy)
 	for w in windows.values():
 		if not (w.get_parent() in [dock, dock_left]):
 			_center(w)
@@ -612,6 +636,8 @@ func _center(w: Control) -> void:
 		w.position.x = 4
 	elif w is GameWindow and w.dock == "right":
 		w.position.x = vs.x - w.size.x - 4
+	if w is GameWindow and w.window_id == "tracker":
+		w.position.y = minf(68.0, maxf(2.0, vs.y - w.size.y - 4))
 	w.position.y = maxf(2.0, w.position.y)
 
 # ---- windows ---------------------------------------------------------------------
@@ -662,6 +688,7 @@ func open_window(id: String, arg = null) -> void:
 		"daily": w = DailyWindow.new(gc)
 		"ticket": w = TicketWindow.new(gc)
 		"cash": w = CashShopWindow.new(gc)
+		"friends": w = FriendsWindow.new(gc)
 		"ad_break": w = CashShopWindow.AdBreakWindow.new(gc, state.ad)
 		"outfit": w = OutfitWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
@@ -695,7 +722,7 @@ const MENU_ICONS := {"inventory": "items/iron_helmet", "backpack": "ui/menu_bag"
 	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/status_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
 	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
-	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "admin": "items/rimeguard_shield"}
+	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "friends": "ui/menu_party", "admin": "items/rimeguard_shield"}
 
 func menu_icon(id: String) -> Texture2D:
 	if id == "character":                       # your own character

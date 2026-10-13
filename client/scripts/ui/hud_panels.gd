@@ -189,6 +189,9 @@ class MemberRow extends Control:
 ## Chat log (last lines) + channel selector + input.
 class ChatBox extends VBoxContainer:
 	signal send_text(ch: String, text: String)
+	signal compact_changed(collapsed: bool)
+	var collapse_button: Button
+	var log_collapsed := false
 	var state: ClientState
 	var log_label: RichTextLabel
 	var input: LineEdit
@@ -258,7 +261,20 @@ class ChatBox extends VBoxContainer:
 			b.toggle_mode = true
 			bar.add_child(b)
 			tab_btns[id] = b
+		collapse_button = UiKit.button("–", func():
+			set_log_collapsed(not log_collapsed)
+			compact_changed.emit(log_collapsed), 22, 18)
+		bar.add_child(collapse_button)
 		_set_tab("chat")
+
+	func set_log_collapsed(collapsed: bool) -> void:
+		log_collapsed = collapsed
+		log_label.visible = not collapsed
+		if collapse_button:
+			collapse_button.text = "+" if collapsed else "–"
+			collapse_button.tooltip_text = "Show chat history" if collapsed else "Hide chat history"
+		_render()
+		reset_size()
 
 	func _set_tab(id: String) -> void:
 		tab = id
@@ -300,7 +316,7 @@ class ChatBox extends VBoxContainer:
 			# unread marker on the other tab, current tab marked as the pressed one
 			for id in tab_btns:
 				var n := state.chat_log.filter(func(l): return _in_tab(l, id)).size()
-				if id == tab:
+				if id == tab and not log_collapsed:
 					_seen[id] = n
 				var b: Button = tab_btns[id]
 				var label := "Chat" if id == "chat" else "Server Log"

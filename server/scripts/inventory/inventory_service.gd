@@ -114,6 +114,23 @@ func sort(p: ServerPlayer) -> void:
 	p.inventory = merged
 	p.dirty_inv = true
 
+## Players' request (ticket): throw items away when the backpack is full. The items are
+## destroyed (there are no items lying on the ground in Strings). count 0 = the whole stack.
+func discard(p: ServerPlayer, index: int, count: int) -> void:
+	if index < 0 or index >= p.inventory.size():
+		gs.anticheat(p, "inv_discard invalid index"); return
+	var st: Dictionary = p.inventory[index]
+	var have := int(st.get("count", 1))
+	var n := have if count <= 0 else clampi(count, 1, have)
+	var d := gs.data.item(str(st["id"]))
+	if n >= have:
+		p.inventory.remove_at(index)
+	else:
+		st["count"] = have - n
+	p.dirty_inv = true
+	gs.log.info("inventory", "%s discarded %dx %s" % [p.name, n, str(st["id"])])
+	gs.notice(p, "You threw away %dx %s." % [n, d.name if d else str(st["id"])], "info")
+
 func move(p: ServerPlayer, from: int, to: int) -> void:
 	if from < 0 or from >= p.inventory.size() or to < 0:
 		gs.anticheat(p, "inv_move invalid index"); return
