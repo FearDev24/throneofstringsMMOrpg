@@ -56,7 +56,7 @@ static func build(d: Defs.ItemDefinition, st: Dictionary) -> Control:
 		kind = {"sword": "Sword", "axe": "Axe", "club": "Club", "distance": "Bow", "wand": "Wand"}.get(d.weapon.category, "Weapon")
 		if d.weapon.two_handed:
 			kind += ", two-handed"
-	head.add_child(UiKit.label("%s  ·  %s" % [d.rarity.capitalize(), kind], 7, Color(rc, 0.85) if tier >= 1 else UiKit.C_MUTED))
+	head.add_child(UiKit.label("%s  ·  %s" % [Lang.t(d.rarity.capitalize()), Lang.t(kind)], 7, Color(rc, 0.85) if tier >= 1 else UiKit.C_MUTED))
 	card.add_child(Divider.new(rc if tier >= 1 else UiKit.C_FRAME_GOLD))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 0)

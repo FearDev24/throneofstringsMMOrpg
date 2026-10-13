@@ -138,6 +138,18 @@ class InterfaceWindow extends GameWindow:
 		cam.add_child(UiKit.button("Closer", func(): gc.step_mobile_zoom(1), 60, 22))
 		body.add_child(cam)
 		_show(slider.value)
+		# text size for every window, tooltip and name (D-078), saved with the UI prefs
+		text("Text size", 9, UiKit.C_ACCENT)
+		var ts := HBoxContainer.new()
+		ts.add_theme_constant_override("separation", 4)
+		for i in UiKit.TEXT_SIZES.size():
+			var n: int = i
+			var b := UiKit.button(UiKit.TEXT_SIZES[n], func(): gc.set_text_size(n), 64, 22)
+			if n == UiKit.text_size:
+				b.disabled = true
+				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
+			ts.add_child(b)
+		body.add_child(ts)
 		text("Show on screen", 9, UiKit.C_ACCENT)
 		for id in h.HIDEABLE:
 			var key: String = id
@@ -565,7 +577,8 @@ class InventoryWindow extends GameWindow:
 			text(hint, 7, UiKit.C_MUTED)
 			return
 		var d3 := GameData.get_instance().item(str(st3["id"]))
-		text(describe_item(d3, st3), 8)
+		for ln in describe_lines(d3, st3):               # D-078: one fact per line, not one long run
+			text(ln[0], int(ln[1]), ln[2])
 		var acts: Array = []
 		var worn: bool = not state().inv.get("bag", {}).is_empty()
 		if sel_src == "eq":
@@ -663,6 +676,55 @@ class InventoryWindow extends GameWindow:
 	static func _slot_of(id: String) -> String:
 		var d := GameData.get_instance().item(id)
 		return d.equip_slot() if d else ""
+
+	## The selected item for the details pane (D-078): the name, then what it does, then what it
+	## needs, then what it is worth, each on its own line so they can be read at a glance.
+	## [text, size, colour] rows; the texts go through the catalog as whole sentences.
+	static func describe_lines(d: Defs.ItemDefinition, st: Dictionary) -> Array:
+		if d == null:
+			return [[str(st.get("id", "")), 9, UiKit.C_TEXT]]
+		var out: Array = []
+		var n := int(st.get("count", 1))
+		var title := d.name if n <= 1 else "%d %s%s" % [n, d.name, "s" if Coins.is_coin(d.id) else ""]
+		out.append([title, 9, UiKit.C_ACCENT])
+		var does: PackedStringArray = []
+		if Coins.is_coin(d.id):
+			does.append(Lang.t("Worth %s gold" % UiKit.fmt_num(int(Coins.VALUE[d.id]) * n)))
+		if d.weapon:
+			if d.weapon.category == "wand":
+				does.append(Lang.t("%s damage %d-%d, %d mana a shot" % [d.weapon.element.capitalize(), int(d.weapon.damage[0]), int(d.weapon.damage[1]), d.weapon.mana_cost]))
+			else:
+				does.append(Lang.t("Attack %d" % d.weapon.attack) + ((", " + Lang.t("defense %d" % d.weapon.defense)) if d.weapon.defense > 0 else "") + ", " + Lang.t("range %d" % d.weapon.range_tiles))
+			if d.weapon.two_handed:
+				does.append(Lang.t("Two-handed"))
+		if d.armor:
+			does.append(Lang.t("Defense %d" % d.armor.defense) if d.armor.slot == "shield" else Lang.t("Armor %d" % d.armor.armor))
+		if not d.ammo.is_empty():
+			does.append(Lang.t("Attack +%d" % int(d.ammo.get("attack", 0))))
+		if d.consumable.has("heal_hp"):
+			does.append(Lang.t("Heals %d-%d HP" % [int(d.consumable["heal_hp"][0]), int(d.consumable["heal_hp"][1])]))
+		if d.consumable.has("heal_mana"):
+			does.append(Lang.t("Restores %d-%d mana" % [int(d.consumable["heal_mana"][0]), int(d.consumable["heal_mana"][1])]))
+		if d.type == "container":
+			does.append(Lang.t("Holds %d items" % d.slots))
+		if st.has("charges"):
+			does.append(Lang.t("%d charges left" % int(st["charges"])))
+		for t in does:
+			out.append([t, 8, UiKit.C_TEXT])
+		var needs: PackedStringArray = []
+		if d.level_req > 0:
+			needs.append(Lang.t("Level %d" % d.level_req))
+		if not d.vocations.is_empty():
+			var names: PackedStringArray = []
+			for v in d.vocations:
+				var vd: Defs.VocationDefinition = GameData.get_instance().vocations.get(v)
+				names.append(vd.name if vd else str(v))
+			needs.append(", ".join(names))
+		if not needs.is_empty():
+			out.append([Lang.t("Requires: %s" % "  ·  ".join(needs)), 8, Color(1.0, 0.75, 0.55)])
+		if d.value > 0:
+			out.append([Lang.t("Sells for %s gold" % UiKit.fmt_num(d.value)), 8, UiKit.C_MUTED])
+		return out
 
 	static func describe_item(d: Defs.ItemDefinition, st: Dictionary) -> String:
 		if d == null:
@@ -767,7 +829,7 @@ class QuestWindow extends GameWindow:
 					if expanded.has(key): expanded.erase(key)
 					else: expanded[key] = true
 					refresh(), 0, 17)])
-				if expanded.has(key): text(str(entry["description"]), 7, UiKit.C_MUTED)
+				if expanded.has(key): text(str(entry["description"]), 8, UiKit.C_TEXT)     # D-078: the quest text in body size, full contrast
 		if shown == 0:
 			text("No active hunting tasks. Visit a Huntmaster." if tab == "hunt" else ("No completed quests yet." if tab == "done" else "No active quests."), 8, UiKit.C_MUTED)
 		if tab == "hunt":

@@ -12,6 +12,8 @@
         "pt_BR": "Missões e tasks de caça foram ajustadas à tabela de experiência."},
        {"en": "Parties of new players: the vocation bonus of shared experience now counts on the first creatures too.",
         "pt_BR": "Grupos de iniciantes: o bônus de vocações da experiência compartilhada agora vale também nas primeiras criaturas."},
+       {"en": "Easier reading: bigger text on PC, clearer windows and item details, and a Text size setting (Menu > Interface).",
+        "pt_BR": "Leitura mais fácil: texto maior no PC, janelas e detalhes de itens mais claros, e a opção Tamanho do texto (Menu > Interface)."},
        {"en": "Spells are cast from the hotkey bar and the spell book only; typing their words in chat no longer casts them.",
         "pt_BR": "As magias são lançadas só pela barra de atalhos e pelo livro de magias; digitar as palavras no chat não lança mais."},
        {"en": "Dying costs 5% of your experience, but never more than half of your current level.",

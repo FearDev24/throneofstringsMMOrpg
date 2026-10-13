@@ -112,9 +112,11 @@ static func draw_bar(ci: CanvasItem, r: Rect2, frac: float, col: Color, text := 
 		ci.draw_rect(r, o, false, 1.0)
 	if text != "":
 		var font := ThemeDB.fallback_font
-		var y := r.position.y + r.size.y * 0.5 + fs * 0.36
-		ci.draw_string_outline(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), 3, Color(0, 0, 0, 0.9))
-		ci.draw_string(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, tsz(fs), Color(1, 1, 1))
+		# the value fits the bar: at most 4 px taller than it (D-078)
+		var px := mini(tsz_hud(fs), int(r.size.y) + 4) if text_boost > 0 else tsz_hud(fs)
+		var y := r.position.y + r.size.y * 0.5 + px * 0.36       # centred on the drawn size
+		ci.draw_string_outline(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, px, 3, Color(0, 0, 0, 0.9))
+		ci.draw_string(font, Vector2(r.position.x, y), Lang.t(text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, px, Color(1, 1, 1))
 
 ## The gold thread under a window's title: a stitched line that fades at both ends, with a
 ## small knot in the middle (the logo's thread).
@@ -163,19 +165,44 @@ static func box(bg: Color, border := C_BORDER, bw := 1, radius := 2, pad := 3) -
 	s.content_margin_bottom = pad
 	return s
 
-## PC layout: the interface runs at 1x on a 1080p screen, so every text size gets a boost
-## (and a floor) to stay readable. 0 on mobile, where the whole screen is scaled up.
+## PC layout: the interface runs at 1x on 1366x768 and on 1080p screens, so every text size
+## gets a boost and a floor to stay readable (D-078: floor 12 px, was 10). 0 on mobile, where
+## the whole screen is scaled up.
 static var text_boost := 0
-static var _theme_boost := -1
+static var _theme_key := -1
+## Smallest text on PC (real pixels): the size 7 "detail" text (tooltips, descriptions,
+## requirements) used to land at 10 px, which players found hard to read.
+const PC_TEXT_FLOOR := 12
+## The player's text size (Menu > Interface > Text size, ui_prefs [ui] text_size, D-078):
+## 0 normal, 1 large, 2 larger. Every text that goes through tsz() follows it.
+static var text_size := 0
+const TEXT_SIZES := ["Normal", "Large", "Larger"]
 
-## Font size to use for a design size `n` (all UI text goes through this).
+## Font size to use for a design size `n` (all UI text goes through this). PC: +2 px per
+## text-size step; mobile (whole screen scaled up, ~2-3x): +1 design px per step.
 static func tsz(n: int) -> int:
-	return n if text_boost == 0 else maxi(10, n + text_boost)
+	if text_boost == 0:
+		return n + text_size
+	return maxi(PC_TEXT_FLOOR + 2 * text_size, n + text_boost + 2 * text_size)
+
+## Text drawn inside small fixed HUD boxes (bar values, hotkey labels, stack counts, battle
+## list rows, the player frame): those boxes do not grow, so their text keeps the size it was
+## designed for and follows the player's text size by 1 px a step (D-078).
+static func tsz_hud(n: int) -> int:
+	if text_boost == 0:
+		return n             # mobile: the touch controls are already big; their labels must fit
+	return maxi(10, n + 3) + text_size
+
+## How much bigger windows should be on PC so the larger text keeps the same lines per row
+## (body text 12 px was the size the windows were designed for). 1 on mobile.
+static func layout_k() -> float:
+	return 1.0 if text_boost == 0 else float(tsz(9)) / 12.0
 
 static func theme() -> Theme:
-	if _theme and _theme_boost == text_boost:
+	var key := text_boost * 10 + text_size
+	if _theme and _theme_key == key:
 		return _theme
-	_theme_boost = text_boost
+	_theme_key = key
 	var t := Theme.new()
 	t.default_font_size = tsz(FONT_SIZE)
 	var panel := BronzeStyleBox.new()
@@ -189,6 +216,10 @@ static func theme() -> Theme:
 	t.set_color("font_color", "Button", C_TEXT)
 	t.set_color("font_disabled_color", "Button", C_MUTED.darkened(0.3))
 	t.set_color("font_color", "Label", C_TEXT)
+	# a little air between wrapped lines (descriptions, dialogue, quest text) (D-078)
+	t.set_constant("line_spacing", "Label", (2 if text_boost > 0 else 1) + text_size)
+	t.set_font_size("font_size", "TooltipLabel", tsz(8))
+	t.set_color("font_color", "TooltipLabel", C_TEXT)
 	t.set_stylebox("normal", "LineEdit", BronzeStyleBox.new(Color(0.03, 0.02, 0.05, 0.75), 3, true, Color("8a6f30")))
 	t.set_stylebox("focus", "LineEdit", box(Color(0, 0, 0, 0.6), C_ACCENT, 1, 2, 3))
 	t.set_color("font_color", "LineEdit", C_TEXT)

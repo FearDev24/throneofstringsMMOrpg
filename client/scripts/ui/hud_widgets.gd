@@ -49,13 +49,13 @@ class Vitals extends Control:
 		var br := Rect2(pr.end.x - bw + 3, pr.end.y - 8, bw, 10)
 		draw_rect(br, Color(0.12, 0.08, 0.04))
 		draw_rect(br, UiKit.C_FRAME_GOLD, false, 1.0)
-		draw_string_outline(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz(7), 2, Color(0, 0, 0))
-		draw_string(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz(7), UiKit.C_ACCENT)
+		draw_string_outline(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz_hud(7), 2, Color(0, 0, 0))
+		draw_string(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz_hud(7), UiKit.C_ACCENT)
 		# name + bars
 		var x0 := 44.0
 		var bw2 := size.x - x0 - 5
-		draw_string_outline(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz(7), 2, Color(0, 0, 0, 0.9))
-		draw_string(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz(7), UiKit.C_TEXT)
+		draw_string_outline(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz_hud(7), 2, Color(0, 0, 0, 0.9))
+		draw_string(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz_hud(7), UiKit.C_TEXT)
 		var hp := float(m.get("hp", 0)); var mhp := maxf(1, float(m.get("max_hp", 1)))
 		var mp := float(m.get("mana", 0)); var mmp := maxf(1, float(m.get("max_mana", 1)))
 		UiKit.draw_bar(self, Rect2(x0, 12, bw2, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], 7, trail.hp)
@@ -63,7 +63,7 @@ class Vitals extends Control:
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
 		var xf := clampf((float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), 0.0, 1.0)
 		UiKit.draw_bar(self, Rect2(x0, 32, bw2 - 22, 4), xf, UiKit.C_XP)
-		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, UiKit.tsz(6), UiKit.C_XP)
+		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, UiKit.tsz_hud(6), UiKit.C_XP)
 		var st := int(m.get("stamina", 0))
 		var scol := UiKit.C_ST if st > 2340 else (Color(0.9, 0.85, 0.3) if st >= 840 else UiKit.C_BAD)
 		UiKit.draw_bar(self, Rect2(x0, 37, bw2 - 22, 3), st / 2520.0, scol)

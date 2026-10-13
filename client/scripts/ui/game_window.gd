@@ -18,6 +18,10 @@ var docked := false            # PC: lives in a side column; dragging picks a co
 func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "") -> void:
 	gc = p_gc
 	window_id = p_id if p_id != "" else title.to_lower()
+	if UiKit.text_boost > 0 and UiKit.layout_k() > 1.0:
+		# bigger text keeps its lines per row (D-078), never wider/taller than the screen
+		var vs: Vector2 = p_gc.get_viewport().get_visible_rect().size if p_gc and p_gc.is_inside_tree() else Vector2(1366, 768)
+		min_size = Vector2(minf(min_size.x * UiKit.layout_k(), vs.x * 0.45), minf(min_size.y * UiKit.layout_k(), vs.y - 120))
 	custom_minimum_size = min_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var root := VBoxContainer.new()

@@ -231,16 +231,29 @@ func run() -> void:
 	check("17b same hotkey during the cooldown: exhausted", ex != null and str(ex.get("text", "")).contains("exhausted") and _spell_fx(A, "bruise_bane") == fx_a + 1)
 	var far := {}
 	for e in A.state.entities.values():
-		if str(e.get("k", "")) == "m" and GridUtil.dist(A.pos(), Vector2i(int(e.get("x", 0)), int(e.get("y", 0)))) > 3:
+		var dd := GridUtil.dist(A.pos(), Vector2i(int(e.get("x", 0)), int(e.get("y", 0))))
+		if str(e.get("k", "")) == "m" and dd > 3 and dd <= 10:      # past the spell's reach, inside targeting range (12)
 			far = e
 			break
 	if not far.is_empty():
 		notes = A.count(Proto.S_NOTICE)
 		await wait_s(2.1)                      # attack-group cooldown of the previous casts
 		A.send({"t": Proto.C_CAST, "spell": "crushing_blow", "target": int(far["id"])})
-		await wait_until(func(): return A.count(Proto.S_NOTICE) > notes, 2.0)
-		var rn = A.last(Proto.S_NOTICE)
-		check("17c hotkey target out of range is refused by the server", rn != null and (str(rn.get("text", "")).contains("range") or str(rn.get("text", "")).contains("sight")), str(rn))
+		# other notices (an achievement for the rat) may arrive meanwhile: look for the refusal
+		var refused := func() -> String:
+			var seen := 0
+			for m in A.inbox:
+				if m["t"] == Proto.S_NOTICE:
+					seen += 1
+					var tx := str(m.get("text", ""))
+					if seen > notes and (tx.contains("range") or tx.contains("sight")):
+						return tx
+			return ""
+		await wait_until(func(): return refused.call() != "", 3.0)
+		if refused.call() == "":
+			for m in A.inbox:
+				if m["t"] == Proto.S_NOTICE: print("    diag17c: ", m)
+		check("17c hotkey target out of range is refused by the server", refused.call() != "", refused.call())
 	else:
 		check("17c hotkey target out of range is refused by the server", false, "no far monster in view")
 	await wait_s(0.45)

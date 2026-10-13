@@ -128,8 +128,8 @@ class BattleRow extends Control:
 		var tex := AssetRegistry.texture(cat, str(e.get("s", "")))
 		draw_texture_rect_region(tex, Rect2(1, 1, 13, 13), UiKit.first_frame(tex))
 		var f := ThemeDB.fallback_font
-		draw_string(f, Vector2(16, 8), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 30, UiKit.tsz(7), Color(1, 1, 1))
-		draw_string(f, Vector2(size.x - 14, 8), str(dist), HORIZONTAL_ALIGNMENT_RIGHT, 12, UiKit.tsz(6), UiKit.C_MUTED)
+		draw_string(f, Vector2(16, 8), str(e.get("n", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 30, UiKit.tsz_hud(7), Color(1, 1, 1))
+		draw_string(f, Vector2(size.x - 14, 8), str(dist), HORIZONTAL_ALIGNMENT_RIGHT, 12, UiKit.tsz_hud(6), UiKit.C_MUTED)
 		var hp := int(e.get("hp", 100))
 		UiKit.draw_bar(self, Rect2(16, 10, size.x - 18, 4), hp / 100.0, Color(0.25, 0.8, 0.25) if hp > 50 else (Color(0.95, 0.7, 0.2) if hp > 25 else UiKit.C_HP))
 
@@ -178,7 +178,7 @@ class MemberRow extends Control:
 		var voc := str(m.get("voc", "")).substr(0, 3).to_upper()
 		var dist := int(m.get("dist", -1))
 		var dtxt := ("%dt" % dist) if dist >= 0 else "--"
-		draw_string(f, Vector2(2, 7), "%s%s %s L%d %s" % ["★" if m.get("leader", false) else "", str(m.get("name", "")), voc, int(m.get("level", 0)), dtxt], HORIZONTAL_ALIGNMENT_LEFT, size.x - 10, UiKit.tsz(6), name_col)
+		draw_string(f, Vector2(2, 7), "%s%s %s L%d %s" % ["★" if m.get("leader", false) else "", str(m.get("name", "")), voc, int(m.get("level", 0)), dtxt], HORIZONTAL_ALIGNMENT_LEFT, size.x - 10, UiKit.tsz_hud(6), name_col)
 		draw_rect(Rect2(2, 10, 90, 2), Color(0, 0, 0, 0.8))
 		draw_rect(Rect2(2, 10, 90 * int(m.get("hp", 0)) / 100.0, 2), UiKit.C_HP)
 		draw_rect(Rect2(2, 13, 90, 2), Color(0, 0, 0, 0.8))

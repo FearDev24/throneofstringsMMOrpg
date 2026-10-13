@@ -112,6 +112,7 @@ func _ready() -> void:
 		hud_never_ask = bool(uc.get_value("ui", "never_ask", false))
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
 		predict_moves = bool(uc.get_value("net", "predict", false))
+		UiKit.text_size = clampi(int(uc.get_value("ui", "text_size", 0)), 0, UiKit.TEXT_SIZES.size() - 1)
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
 	# language (docs/LANGUAGES.md): the saved choice, else the system's; --lang= overrides it
@@ -126,6 +127,8 @@ func _ready() -> void:
 			var wh := a.get_slice("=", 1).split("x")
 			if wh.size() == 2:
 				get_window().size = Vector2i(int(wh[0]), int(wh[1]))
+		elif a.begins_with("--text-size="):             # tests: 0 normal, 1 large, 2 larger (not saved)
+			UiKit.text_size = clampi(int(a.get_slice("=", 1)), 0, UiKit.TEXT_SIZES.size() - 1)
 		elif a.begins_with("--lang-report="):
 			Lang.report_path = a.get_slice("=", 1)
 	Lang.set_language(lang if Lang.LANGS.has(lang) else Lang.default_language())
@@ -516,7 +519,7 @@ func _build_hud() -> void:
 	if hud:
 		hud.queue_free()
 	# PC: bigger text (the UI is 1x there) and names drawn by the HUD at screen resolution
-	UiKit.text_boost = 3 if pc_layout else 0
+	UiKit.text_boost = 4 if pc_layout else 0     # D-078: was 3 (PC text floor 12 px, see UiKit.tsz)
 	ui_root.theme = UiKit.theme()
 	EntityView.names_in_ui = pc_layout
 	if world:
@@ -646,6 +649,25 @@ func set_hud_pref(p: String, never_ask := false) -> void:
 	uc.save(UI_PREFS)
 	if world and _want_pc() != pc_layout:
 		_switch_layout()
+
+## Menu > Interface > Text size (D-078): saved in the UI prefs; the HUD is rebuilt with the
+## new sizes (windows reopen at the new size).
+func set_text_size(n: int) -> void:
+	n = clampi(n, 0, UiKit.TEXT_SIZES.size() - 1)
+	if n == UiKit.text_size:
+		return
+	UiKit.text_size = n
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("ui", "text_size", n)
+	uc.save(UI_PREFS)
+	ui_root.theme = UiKit.theme()
+	if world:
+		_switch_layout()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if hud:
+			hud.open_window("interface")       # back where the player was choosing
 
 ## Switch in two steps: apply the new screen scale, wait one frame so the window's
 ## stretch/input transform is up to date, then rebuild the HUD and the map frame.

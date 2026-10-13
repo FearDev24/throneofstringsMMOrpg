@@ -763,3 +763,18 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   that typed words are plain chat. Integration check 17 is now the hotkey cast (17-17d: cast,
   mana, cooldown, range, typed words are chat) and 48d checks another player's hotkey spell is
   synced.
+
+## D-078 — Readability: text size setting, PC text floor, opaque windows
+- **Why:** players found the text hard to read. On PC the interface runs at 1x on 1366x768 and
+  1080p, so the "detail" size used by tooltips, descriptions and requirements landed at 10 px.
+- **PC floor:** `UiKit.tsz`: PC text is at least 12 px (body 13); `text_boost` 3 -> 4.
+- **Text size setting** (Menu > Interface > Text size: Normal / Large / Larger), saved in
+  ui_prefs `[ui] text_size`, `--text-size=N` for tests. PC +2 px a step, mobile +1 design px a
+  step (the mobile screen is scaled 2-3x). Changing it rebuilds the HUD (`GameClient.set_text_size`).
+- **Windows grow with the text on PC** (`UiKit.layout_k`, capped to the screen); text in fixed
+  HUD boxes (bar values, hotkey labels, stack counts, battle/party rows, the player frame) uses
+  `UiKit.tsz_hud`: its designed size, +1 px a step on PC, unchanged on mobile.
+- **Line spacing** for wrapped labels (theme `line_spacing`), **window fill 0.97** (was 0.92: the
+  map showed through dialogue), quest descriptions in body size and full contrast, the selected
+  item's details one fact per line (`InventoryWindow.describe_lines`), rarity names translated.
+- Report: STRINGS_UI_READABILITY_REPORT.md. Test: tests/unit/test_readability.gd.

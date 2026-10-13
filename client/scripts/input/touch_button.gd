@@ -112,8 +112,8 @@ func _draw() -> void:
 		var ty := c.y + fs * 0.35 if icon == null else size.y - 3
 		var col := Color(1, 1, 1, 0.95 * a) if not disabled else Color(0.6, 0.6, 0.6)
 		var shown := Lang.t(text)                 # drawn by hand: translated here (docs/LANGUAGES.md)
-		draw_string_outline(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz(fs), 2, Color(0, 0, 0, 0.85 * a))
-		draw_string(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz(fs), col)
+		draw_string_outline(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz_hud(fs), 2, Color(0, 0, 0, 0.85 * a))
+		draw_string(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz_hud(fs), col)
 	if cooldown_frac > 0.0:
 		# a clock sweep: the dark part shrinks clockwise from 12 o'clock, with a lit edge
 		var a0 := -PI / 2 + TAU * (1.0 - cooldown_frac)
@@ -126,7 +126,7 @@ func _draw() -> void:
 		draw_colored_polygon(pts, Color(0, 0, 0, 0.6))
 		draw_line(c, _edge(c, rad if is_round else -1.0, a0), Color(1, 0.9, 0.6, 0.7), 1.0)
 		if cooldown_secs >= 1.0 and size.y >= 18:
-			var fs := UiKit.tsz(8)
+			var fs := UiKit.tsz_hud(8)
 			var t := str(int(cooldown_secs))
 			draw_string_outline(f, Vector2(0, c.y + fs * 0.36), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, 3, Color(0, 0, 0, 0.95))
 			draw_string(f, Vector2(0, c.y + fs * 0.36), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(1, 0.95, 0.8))
@@ -139,8 +139,8 @@ func _draw() -> void:
 			draw_rect(r.grow(-2), Color(1, 1, 0.85, _flash * 0.18))
 			draw_rect(r.grow(-1), fc, false, 2.0)
 	if badge != "":
-		draw_string_outline(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), 2, Color(0, 0, 0))
-		draw_string(f, Vector2(0, 1 + UiKit.tsz(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz(7), Color(1, 1, 0.8))
+		draw_string_outline(f, Vector2(0, 1 + UiKit.tsz_hud(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz_hud(7), 2, Color(0, 0, 0))
+		draw_string(f, Vector2(0, 1 + UiKit.tsz_hud(7)), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, UiKit.tsz_hud(7), Color(1, 1, 0.8))
 	draw_set_transform(Vector2.ZERO)
 
 ## Where a ray from the centre at `ang` leaves the button: on the circle (`rad` > 0) or on

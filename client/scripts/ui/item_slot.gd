@@ -229,8 +229,8 @@ func _draw() -> void:
 		if label != "":
 			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x
 			var p := Vector2(size.x - w - 1.5, size.y - 2)
-			draw_string_outline(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz(7), 2, Color(0, 0, 0, 0.9))
-			draw_string(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz(7), Color(1, 1, 1))
+			draw_string_outline(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz_hud(7), 2, Color(0, 0, 0, 0.9))
+			draw_string(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz_hud(7), Color(1, 1, 1))
 	if _flash > 0.0:
 		var k2 := _flash / 0.6
 		draw_rect(r, Color(1, 0.95, 0.75, 0.25 * k2))
@@ -254,7 +254,7 @@ func _draw_tier_badge(f: Font, t: int) -> void:
 	draw_colored_polygon(inner, C_TIER.darkened(0.25))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s + 1), c + Vector2(0, 0), c + Vector2(-s + 1, 0)]), C_TIER.lightened(0.2))
 	var txt := str(t)
-	var fs := UiKit.tsz(6)
+	var fs := UiKit.tsz_hud(6)
 	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var p := Vector2(c.x - w * 0.5, c.y + fs * 0.36)
 	draw_string_outline(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 2, Color(0.12, 0.02, 0.12))

@@ -3,11 +3,11 @@ extends StyleBox
 ## Panel/window style matching UiKit.draw_frame: dark fill with a top sheen, black
 ## outline, 2-px bronze bevel (lit top-left), inner shadow line and corner rivets.
 
-var fill := Color(0.07, 0.06, 0.09, 0.92)
+var fill := Color(0.07, 0.06, 0.09, 0.97)          # D-078: was 0.92 (busy map art showed through text)
 var small := false             # buttons / inputs: 1-px bevel, no rivets, no drop shadow
 var lit_col := Color("d9a066")
 
-func _init(p_fill := Color(0.07, 0.06, 0.09, 0.92), margin := 6.0, p_small := false, p_lit := Color("d9a066")) -> void:
+func _init(p_fill := Color(0.07, 0.06, 0.09, 0.97), margin := 6.0, p_small := false, p_lit := Color("d9a066")) -> void:
 	fill = p_fill
 	small = p_small
 	lit_col = p_lit
