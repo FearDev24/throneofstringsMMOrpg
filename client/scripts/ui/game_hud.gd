@@ -316,9 +316,11 @@ func setup(p_gc: Node) -> void:
 		# the battle list lives in the side column like any docked window
 		remove_child(battle_list)
 		dock.add_child(battle_list)
-		call_deferred("open_window", "analyzer")
+		# the Hunt Analyzer waits for the quest log: a newcomer starts without it (D-083)
 		call_deferred("open_window", "backpack")
 		call_deferred("open_window", "inventory")
+		if is_inside_tree():
+			get_tree().create_timer(3.0).timeout.connect(_first_quest_log)   # no log at all: as before
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
 	_refresh_spells()
@@ -326,6 +328,36 @@ func setup(p_gc: Node) -> void:
 	call_deferred("_layout")
 	if not mission_tracking.selected.is_empty():
 		call_deferred("open_window", "tracker")
+
+## The first quest log after entering decides the starting layout (D-083). A newcomer (its
+## first story quest not handed in) follows the story in the tracker and, on PC, starts
+## without the empty Hunt Analyzer and with the biggest map that still leaves a window
+## column (only if this client never chose a map size). Everyone else gets the analyzer
+## as before; saved tracking choices and map sizes are never touched.
+var _layout_decided := false
+
+func _first_quest_log() -> void:
+	if _layout_decided or not is_inside_tree():
+		return
+	_layout_decided = true
+	var newcomer := MissionTracking.is_newcomer(state)
+	var zoom_pref = gc.get("map_zoom_pref")
+	if pc and newcomer and zoom_pref != null and float(zoom_pref) <= 0.0 and float(gc.map_zoom_max) > 1.0:
+		gc.zoom_map(float(gc.map_zoom_max) - float(gc.map_zoom) * float(get_tree().root.content_scale_factor))
+	if pc and not newcomer:
+		open_window("analyzer")
+		var w: GameWindow = windows.get("analyzer")
+		if w and w.get_parent() == dock:
+			dock.move_child(w, dock.get_child_count() - 1)    # under the backpack, where it always was
+	# a character that follows the story sees it from the start (even the tracker was closed)
+	if mission_tracking.follow_story(state) or (mission_tracking.follows_story() and not mission_tracking.visible_entries(state).is_empty()):
+		open_window("tracker")
+
+## Later quest logs: a story quest that just began is tracked, and the tracker shown once
+## for it (closing the tracker is respected until the next story quest).
+func _follow_story() -> void:
+	if mission_tracking.follow_story(state):
+		open_window("tracker")
 
 func set_mission_tracked(key: String, enabled: bool) -> void:
 	mission_tracking.set_tracked(key, enabled)
@@ -638,6 +670,11 @@ func _center(w: Control) -> void:
 		w.position.x = vs.x - w.size.x - 4
 	if w is GameWindow and w.window_id == "tracker":
 		w.position.y = minf(68.0, maxf(2.0, vs.y - w.size.y - 4))
+		# phone (D-083): the tracker ends above the joystick and its TURN button, so walking
+		# stays possible with it open (its list scrolls); a size the player set is kept
+		var limit := btn_turn.position.y - 4.0
+		if not pc and not w._user_sized and w.position.y + w.size.y > limit and limit - w.position.y >= 60.0:
+			w._set_window_size(Vector2(w.size.x, limit - w.position.y))
 	w.position.y = maxf(2.0, w.position.y)
 
 # ---- windows ---------------------------------------------------------------------
@@ -944,6 +981,13 @@ func _on_state_changed(what: String) -> void:
 		"npc":
 			if not state.npc.is_empty():
 				open_window("npc")
+		"quests":
+			if not _layout_decided:
+				# after the backpack and equipment are docked (deferred at setup): the tracker
+				# then sits on top of the column, in sight
+				call_deferred("_first_quest_log")
+			else:
+				_follow_story()
 		"corpse":
 			if not state.corpse.is_empty():
 				open_window("corpse")

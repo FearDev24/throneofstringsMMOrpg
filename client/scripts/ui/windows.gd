@@ -1161,6 +1161,42 @@ class NpcWindow extends GameWindow:
 			refresh()
 	func _npc_id() -> int:
 		return int(state().npc.get("npc", 0))
+	## Walking away ends the conversation (D-083): once the player has moved and the NPC is
+	## out of its talk range (or out of sight), the window closes instead of covering the map
+	## (the server would refuse its buttons from there anyway). An NPC that wanders a step
+	## while the player stands still does not close it.
+	var _acc := 0.0
+	var _from := Vector2i(-99999, -99999)
+	var _speech_h := 0.0
+	var _speech_npc := 0
+	var _speech: Label = null
+	## Measured once the window has its final width and height (not while it is being laid out).
+	func _after_fit() -> void:
+		if is_instance_valid(_speech):
+			_speech_h = maxf(_speech_h, _speech.size.y)
+	func _process(delta: float) -> void:
+		_acc += delta
+		if _acc < 0.25:
+			return
+		_acc = 0.0
+		if gone():
+			state().npc = {}
+			close()
+	func gone() -> bool:
+		var st := state()
+		if st.npc.is_empty():
+			return false
+		var me := st.my_tile()
+		if _from.x == -99999:
+			_from = me
+		if me == _from:
+			return false
+		var e: Dictionary = st.entities.get(_npc_id(), {})
+		if e.is_empty():
+			return true
+		var d: Defs.NpcDefinition = GameData.get_instance().npcs.get(str(e.get("npc", "")))
+		var reach := d.talk_range if d else 3
+		return GridUtil.dist(me, Vector2i(int(e.get("x", 0)), int(e.get("y", 0)))) > reach
 	func refresh() -> void:
 		UiKit.clear(body)
 		var n := state().npc
@@ -1172,6 +1208,13 @@ class NpcWindow extends GameWindow:
 		title_label.text = str(n.get("name", "NPC"))
 		var speech := text(str(n.get("text", "")), 9)
 		speech.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86))
+		# D-083: the speech keeps the height of the longest line said in this conversation, so
+		# a shorter answer does not pull the answers up under the pointer
+		if _npc_id() != _speech_npc:
+			_speech_npc = _npc_id()
+			_speech_h = 0.0
+		speech.custom_minimum_size.y = _speech_h
+		_speech = speech
 		var replies: Array = []
 		for t in n.get("topics", []):
 			if str(t).ends_with("?"):

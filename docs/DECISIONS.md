@@ -833,3 +833,26 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   made on the website, which also has a honeypot field and asks for an e-mail.
 - **Open (proposed):** remove accounts whose e-mail was never confirmed and that have no
   characters after N days.
+
+## D-083 — Update 1.4A: one direction for newcomers, story tracker, NPC windows, first layout
+- **Why:** the first-30-minutes audit (STRINGS_UPDATE_1_3_NEW_PLAYER_AUDIT.md): Wren sent new
+  players north to the Herald while the tutorial card sent them east to the practice yard;
+  the active story quest was invisible; NPC windows stayed open over the map after walking
+  away and jumped at each answer; the PC layout opened an empty Hunt Analyzer.
+- **Tutorial order:** a new step "Meet the Herald" between Wren and the yard (8 steps). It is
+  done when The Awakening (`onboarding.json` `story_quest`) is handed in; talking to the
+  Herald also completes "Meet Guide Wren". Steps carry a `goal` spot (the yard or {map, x, y})
+  for the compass. Saves at a later step are unaffected; a save at "herald" whose quest is
+  already done passes it at once. No NPC line, quest, reward or XP changed.
+- **Story tracker** (`MissionTracking.follow_story`): decided once per character on its first
+  quest log: follow the story if its first story quest is not handed in and it never saved
+  tracking choices. Each active story quest is then tracked and the tracker shown; untracking
+  a quest stops it. Saved choices are never overwritten.
+- **NPC windows:** close once the player has moved and the NPC is beyond its `talk_range` (or
+  out of sight); an NPC wandering while the player stands still keeps it. Dialogue windows
+  are centred once, then keep their top; the speech keeps the height of the longest line of
+  the conversation, so answers never move up under the pointer.
+- **Newcomer layout (PC):** no Hunt Analyzer until the first story quest is handed in; the map
+  takes the biggest size that leaves a window column, only if the client never chose one
+  (saved like Ctrl + wheel). Others: analyzer as before (decided on the first quest log, 3 s
+  fallback). Phone: the tracker ends above the joystick.

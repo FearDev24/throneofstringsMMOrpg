@@ -84,8 +84,11 @@ func handle(p: ServerPlayer, m: Dictionary) -> void:
 
 # ---- events from other services --------------------------------------------------------
 ## NpcService.talk: a conversation with the guide completes "talk".
+## Talking to the guide, or straight to the Herald she sends everyone to (D-083): a newcomer
+## who walks to the Herald first is not left on "meet the guide".
 func on_npc_talk(p: ServerPlayer, npc_def_id: String) -> void:
-	if step_of(p) == "talk" and npc_def_id == str(Onboarding.data().get("guide_npc", "")):
+	var d := Onboarding.data()
+	if step_of(p) == "talk" and npc_def_id in [str(d.get("guide_npc", "")), str(d.get("herald_npc", ""))]:
 		_advance(p)
 
 ## BestiaryService.send: the player opened the bestiary.
@@ -129,7 +132,7 @@ func _check(p: ServerPlayer) -> void:
 		var d := Onboarding.data()
 		_snap[p.id] = {"step": step, "map": p.map_id, "pos": p.pos, "cds": p.cooldowns.duplicate(),
 			"kills": int(p.bestiary.get(str(d.get("practice_monster", "")), 0))}
-		if step == "loot" or step == "equip":
+		if step in ["loot", "equip", "herald"]:
 			_check_now(p, step, _snap[p.id])     # may already be true: no need to wait
 		return
 	_check_now(p, step, s)
@@ -147,6 +150,9 @@ func _check_now(p: ServerPlayer, step: String, s: Dictionary) -> void:
 			ok = _has_item(p, item)
 		"equip":
 			ok = _wears(p, item)
+		"herald":
+			# the first story quest handed in to the Herald (D-083)
+			ok = gs.quests.state_of(p, str(d.get("story_quest", ""))) == "done"
 		"use":
 			var before: Dictionary = s["cds"]
 			for k in p.cooldowns:

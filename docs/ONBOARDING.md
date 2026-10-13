@@ -17,17 +17,29 @@ to stay. Decision: D-047 (branch `cloud/onboarding`). Screenshots: `docs/art_scr
   (`config_character.json`), unchanged; the server still validates every request, and
   `test_onboarding_hud::test_name_rules_match_the_server` checks client and server agree.
 
-## 2. Guided start in Hollowmere (7 steps)
+## 2. Guided start in Hollowmere (8 steps)
 | # | Step | Done when (checked by the server) | Hint points at (Mobile / PC) |
 |---|---|---|---|
 | 1 | Find your feet | the character is 3+ tiles from where the step began | joystick / your character |
-| 2 | Meet Guide Wren | `npc_talk` with the guide NPC | Wren on the map + TALK button / Wren |
-| 3 | Beat a straw dummy | the bestiary kill count of the Straw Dummy grows | nearest dummy (compass arrow while far) + ATK / the Space hotkey slot |
-| 4 | Loot what it dropped | the Recruit Cap is in the backpack (or worn) | open loot window or the remains + LOOT / the F slot |
-| 5 | Wear your Recruit Cap | the cap is equipped | MENU → Inventory → the cap → Equip / the cap in the docked backpack → Equip |
-| 6 | Drink a potion or cast a spell | a cooldown started (potion or spell) | HP button / the F1 slot |
-| 7 | Open the Bestiary | `bestiary_get` | MENU → Bestiary / the Beasts button |
+| 2 | Meet Guide Wren | `npc_talk` with the guide NPC (or straight with the Herald) | Wren on the map + TALK button / Wren |
+| 3 | Meet the Herald | The Awakening (`story_quest`) handed in to the Herald | the Herald (compass arrow to the sanctuary while far) |
+| 4 | Beat a straw dummy | the bestiary kill count of the Straw Dummy grows | nearest dummy (compass arrow while far) + ATK / the Space hotkey slot |
+| 5 | Loot what it dropped | the Recruit Cap is in the backpack (or worn) | open loot window or the remains + LOOT / the F slot |
+| 6 | Wear your Recruit Cap | the cap is equipped | MENU → Inventory → the cap → Equip / the cap in the docked backpack → Equip |
+| 7 | Drink a potion or cast a spell | a cooldown started (potion or spell) | HP button / the F1 slot |
+| 8 | Open the Bestiary | `bestiary_get` | MENU → Bestiary / the Beasts button |
 Then a "You are ready" card points at Help & Codex and at the Greenwood road.
+
+**One direction at a time (D-083).** Wren tells every newcomer to find the Herald, so the
+tutorial does the same: the practice yard comes only after The Awakening is handed in, and
+talking to the Herald first also counts for step 2.
+
+**First layout of a newcomer (D-083).** A character whose first story quest is not handed in
+follows the story in the **quest tracker** (each story quest is tracked as it begins; decided
+once per character, never over choices the player already saved; untracking stops it). On PC
+it starts **without the Hunt Analyzer** (empty for a newcomer) and, if this client never chose
+a map size, with the biggest map that still leaves a window column. On a phone the tracker ends
+above the joystick. Existing characters keep the analyzer and their layout.
 
 - **Guide Wren** (`npcs.json` `guide`, sprite `assets/npcs/guide.png`) stands by the Great Portal,
   next to the arrival point where new characters wake (Chapter I, docs/CHAPTER_1.md). Her topics explain the yard, looting, potions and where to hunt next.

@@ -241,16 +241,19 @@ func _process(delta: float) -> void:
 	var specs: Array = []
 	if card.visible:
 		specs.append_array(Onboarding.anchors(current_entry(), hud.pc))
-		# the practice yard: point at it until a dummy is in sight
-		if active() and str(current_entry().get("goal", "")) == "yard" and state.map_id == str(Onboarding.data().get("yard", {}).get("map", "")):
-			specs.append("~yard")
+		# the step's spot (the practice yard, the Herald's sanctuary): point at it until what
+		# the step is about is in sight
+		var goal := Onboarding.goal(current_entry()) if active() else {}
+		if not goal.is_empty() and state.map_id == str(goal.get("map", "")):
+			specs.append("~goal")
 	if _tip != "":
 		specs.append_array(Onboarding.anchors(Onboarding.tip(_tip), hud.pc))
 	var have_world := false
 	for spec in specs:
-		if spec == "~yard":
+		if spec == "~goal":
 			if not have_world and gc.world:
-				var y := Onboarding.yard_tile()
+				var gt := Onboarding.goal(current_entry())
+				var y := Vector2i(int(gt.get("x", 0)), int(gt.get("y", 0)))
 				_marks.append({"rect": HintAnchors.tile_rect(hud, Vector2(y) * 16 + Vector2(8, 8)), "world": true})
 			continue
 		var r := HintAnchors.resolve(hud, str(spec))

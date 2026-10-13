@@ -96,6 +96,7 @@ func _ready() -> void:
 		get_tree().create_timer(0.3).timeout.connect(_reveal)
 
 var _hidden_until_fit := false
+var _placed := false             # auto_height: centred once, on its first fit (D-083)
 
 func _reveal() -> void:
 	if _hidden_until_fit and is_instance_valid(self):
@@ -144,8 +145,21 @@ func fit_to_content() -> void:
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	if gc and gc.hud and not user_moved:
-		gc.hud._center(self)
+		if not _placed:
+			gc.hud._center(self)
+			_placed = true
+		else:
+			# D-083: later fits keep the top where it is (the answers do not jump under the
+			# pointer); the window only moves up if its bottom would pass the screen
+			var bottom := area.y - SCREEN_MARGIN
+			if position.y + size.y > bottom:
+				position.y = maxf(SCREEN_MARGIN, bottom - size.y)
+	_after_fit()
 	_reveal()
+
+## Hook for dialogue windows: runs after each fit, with the window at its final size.
+func _after_fit() -> void:
+	pass
 
 ## Label | value pairs in a grid (stats, D-080): the label quiet, the number bright and easy
 ## to find; `cols` pairs per line (1 in narrow panels).

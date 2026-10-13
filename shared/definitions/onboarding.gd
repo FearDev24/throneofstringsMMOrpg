@@ -54,3 +54,10 @@ static func anchors(entry: Dictionary, pc: bool) -> Array:
 static func yard_tile() -> Vector2i:
 	var y: Dictionary = data().get("yard", {})
 	return Vector2i(int(y.get("x", 0)), int(y.get("y", 0)))
+
+## The map spot a step leads to ({map, x, y}; {} = none): "yard" or its own {map, x, y} (D-083).
+static func goal(entry: Dictionary) -> Dictionary:
+	var g = entry.get("goal", null)
+	if str(g) == "yard":
+		return data().get("yard", {})
+	return g if g is Dictionary else {}

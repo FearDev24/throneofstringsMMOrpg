@@ -102,6 +102,7 @@ func test_new_character_starts_the_tutorial_and_old_saves_do_not() -> void:
 func test_whole_tutorial_through_real_intents() -> void:
 	var town: Defs.MapDefinition = tw.gs.data.maps["town"]
 	var p := tw.spawn_player("Rookie", "warrior", "town", town.spawn_point)
+	p.quests["awakening"] = {"state": "active", "progress": {}}     # as for every new character
 	_tick()
 	assert_eq(_step(p), "move")
 	# 1. walk (the server moves the character at its own speed)
@@ -122,8 +123,12 @@ func test_whole_tutorial_through_real_intents() -> void:
 	tw.send(p, {"t": Proto.C_WALK_TO, "x": g.pos.x, "y": g.pos.y, "r": 1})
 	tw.advance(4000)
 	tw.send(p, {"t": Proto.C_NPC_TALK, "npc": g.id, "topic": ""})
-	assert_eq(_step(p), "attack", "talked to the guide")
-	assert_eq(str(tw.last(p, Proto.S_TUTORIAL)["step"]), "attack", "client told")
+	assert_eq(_step(p), "herald", "talked to the guide: next, the Herald she speaks of (D-083)")
+	assert_eq(str(tw.last(p, Proto.S_TUTORIAL)["step"]), "herald", "client told")
+	# 3. the Herald: its three questions, then The Awakening handed in
+	_hand_in_awakening(p)
+	_tick()
+	assert_eq(_step(p), "attack", "The Awakening handed in: now the practice yard")
 	# 3. beat a straw dummy in the practice yard
 	var d := _kill_dummy(p)
 	assert_false(d.is_alive(), "dummy beaten by auto-attack rounds")
@@ -157,6 +162,46 @@ func test_whole_tutorial_through_real_intents() -> void:
 	# finished = saved right away, and never shown again
 	var rec: Dictionary = tw.gs.persistence.load_character("Rookie")
 	assert_eq(str(rec["tutorial"]["step"]), Onboarding.DONE, "saved with the character")
+
+## Asks the Herald its three questions and hands in The Awakening, like the NPC window does.
+func _hand_in_awakening(p: ServerPlayer) -> void:
+	var h := _npc("herald")
+	tw.gs.world.get_map("town").move_creature(p, h.pos + Vector2i(0, 2))
+	for topic in ["where am i?", "who brought me here?", "can i go home?"]:
+		tw.send(p, {"t": Proto.C_NPC_TALK, "npc": h.id, "topic": topic})
+	tw.send(p, {"t": Proto.C_QUEST_TURN_IN, "npc": h.id, "quest": "awakening"})
+	assert_eq(tw.gs.quests.state_of(p, "awakening"), "done", "The Awakening handed in")
+
+func test_wren_the_herald_and_the_hints_point_the_same_way() -> void:
+	# D-083: a newcomer who walks straight to the Herald is not left on "meet Wren"
+	var town: Defs.MapDefinition = tw.gs.data.maps["town"]
+	var p := tw.spawn_player("Hasty", "archer", "town", town.spawn_point)
+	p.quests["awakening"] = {"state": "active", "progress": {}}
+	p.tutorial["step"] = "talk"
+	_tick()
+	var h := _npc("herald")
+	tw.gs.world.get_map("town").move_creature(p, h.pos + Vector2i(0, 2))
+	tw.send(p, {"t": Proto.C_NPC_TALK, "npc": h.id, "topic": ""})
+	assert_eq(_step(p), "herald", "the Herald counts for the guide step")
+	_tick()
+	assert_eq(_step(p), "herald", "only talking is not enough: The Awakening must be handed in")
+	_hand_in_awakening(p)
+	_tick()
+	assert_eq(_step(p), "attack")
+	# the yard comes only after the Herald: the "attack" hint never shows while Wren and the
+	# Herald still send the player north
+	var ids := Onboarding.step_ids()
+	assert_lt(ids.find("talk"), ids.find("herald"))
+	assert_lt(ids.find("herald"), ids.find("attack"))
+	assert_eq(Onboarding.goal(Onboarding.step("herald")).get("map", ""), "town", "the compass points at the sanctuary")
+	assert_eq(Vector2i(int(Onboarding.goal(Onboarding.step("attack")).get("x", 0)), int(Onboarding.goal(Onboarding.step("attack")).get("y", 0))), Onboarding.yard_tile())
+	# a character that already handed it in (an older save) passes the step at once
+	var old := tw.spawn_player("Veteran", "mage", "town", town.spawn_point)
+	old.quests["awakening"] = {"state": "done", "progress": {}}
+	old.tutorial["step"] = "herald"
+	_tick()
+	_tick()
+	assert_eq(_step(old), "attack", "nothing to do at the Herald: on to the yard")
 
 func test_steps_cannot_be_faked_or_skipped_ahead() -> void:
 	var p := tw.spawn_player("Cheater", "mage", "town", tw.gs.data.maps["town"].spawn_point)
