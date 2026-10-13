@@ -129,20 +129,42 @@ func spell_by_words(voc_id: String, words: String) -> Defs.SpellDefinition:
 			return sp
 	return null
 
+## Levels have no maximum (D-075). The only ceiling is the 64-bit integer that holds the
+## experience: the table reaches it at level 821,009 (about 9.2 x 10^18 experience). Above that
+## xp_for_level saturates at XP_MAX instead of overflowing, so nothing can loop or wrap.
+const XP_MAX := 9223372036854775807
+const TABLE_MAX_LEVEL := 821009
+
 ## XP needed to REACH `level` (level 1 = 0). Curve is data-driven (CombatConfig).
 func xp_for_level(level: int) -> int:
 	if level <= 1:
 		return 0
 	if combat.xp_curve == "tibia":
-		# Tibia's table (D-073): level 8 = 4,200, 20 = 98,800, 50 = 1,847,300, 100 = 15,694,800
+		# Tibia's table (D-073): level 8 = 4,200, 20 = 98,800, 50 = 1,847,300, 100 = 15,694,800,
+		# 200 = 129,389,800, 1000 = 16,566,949,800. L^3 - 6L^2 + 17L - 12 is always a multiple
+		# of 3 (it is L^3 - L mod 3), so dividing first keeps the result exact and in range.
+		if level > TABLE_MAX_LEVEL:
+			return XP_MAX
 		var l := level
-		return 50 * (l * l * l - 6 * l * l + 17 * l - 12) / 3
-	return int(floor(combat.xp_curve_base * pow(float(level - 1), combat.xp_curve_exponent)))
+		return 50 * ((l * l * l - 6 * l * l + 17 * l - 12) / 3)
+	var v := combat.xp_curve_base * pow(float(level - 1), combat.xp_curve_exponent)
+	return XP_MAX if v >= 9.2e18 else int(floor(v))
 
-## The level a total of experience reaches on the current table.
+## XP from `level` to `level + 1` (on the Tibia table: 50 * (L^2 - 3L + 4)).
+func xp_to_next(level: int) -> int:
+	return xp_for_level(level + 1) - xp_for_level(level)
+
+## The level a total of experience reaches on the current table (no maximum). Starts from the
+## cube-root estimate and corrects it, so it costs a few steps at any level.
 func level_for_xp(xp: int) -> int:
+	if xp <= 0:
+		return 1
 	var l := 1
-	while l < combat.max_level and xp_for_level(l + 1) <= xp:
+	if combat.xp_curve == "tibia":
+		l = clampi(int(pow(float(xp) * 3.0 / 50.0, 1.0 / 3.0)), 1, TABLE_MAX_LEVEL)
+	while l > 1 and xp_for_level(l) > xp:
+		l -= 1
+	while l < TABLE_MAX_LEVEL and xp_for_level(l + 1) <= xp:
 		l += 1
 	return l
 

@@ -23,6 +23,7 @@
   "loot_range": 1,
   "chase_repath_ms": 600,
   "death_xp_loss_ratio": 0.05,
+  "death_xp_max_level_share": 0.5,
   "shielding_tries_per_block": 1.0,
   "weapon_tries_per_attack": 1.0,
   "player_step_ms": 250,
@@ -36,6 +37,5 @@
   "storage_slots": 60,
   "xp_curve": "tibia",
   "xp_curve_base": 50.0,
-  "xp_curve_exponent": 2.0,
-  "max_level": 200
+  "xp_curve_exponent": 2.0
 }

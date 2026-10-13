@@ -706,3 +706,22 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - The Herald outfit is hidden (`"hidden": true`) until the beta pass; its quests are parked in
   docs/parked/.
 - See docs/BACKPACKS.md.
+
+## D-075 — Update 1: experience rebalance, no level cap, death penalty
+- **No maximum level.** `max_level` is gone (config, ExperienceService, GameData). The table is
+  computed for any level; the only ceiling is the 64-bit integer holding the experience
+  (`GameData.TABLE_MAX_LEVEL` = 821,009, about 9.2 x 10^18 XP), where it saturates instead of
+  wrapping. Saves are JSON: experience is exact up to 2^53 (about level 81,000).
+- **Step formula:** XP from L to L+1 = `50 * (L^2 - 3L + 4)` (`GameData.xp_to_next`).
+- **Monsters:** calibrated by `tools/xp_sim.py`: target hours per level at each monster's
+  intended level x the modelled seconds per kill (all combat stats, rest and walking), kept within
+  +-30% of the old value and within the creatures' design rules (0.25-0.65 XP per HP, at most
+  0.8 gold of loot per XP). Written by `tools/xp_rebalance.py` (old values in
+  docs/xp_update01_before.json).
+- **Bosses:** half a level at the boss's intended level (Orc Chief 25, Matriarch 32, Wyrm 42,
+  Unspooler 75). Stats, abilities and the 20 h cooldown unchanged.
+- **Quests:** the same share of the three levels from the quest's level as before (the
+  test_quests rule). **Hunting tasks:** 25% of the XP of their kills.
+- **Death:** `min(5% of the total XP, 50% of the current level's XP)` (`death_xp_max_level_share`).
+  Same as before below about level 30; above it a death costs at most half a level.
+- Report: STRINGS_UPDATE_01_XP_REPORT.md. Simulation: `python tools/xp_sim.py --markdown`.

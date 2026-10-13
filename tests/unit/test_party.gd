@@ -161,11 +161,14 @@ func test_shared_kill_distributes_to_all_members() -> void:
 	var xb := b.xp
 	tw.advance(30000)
 	assert_false(wolf.is_alive())
-	# wolf 20 xp, 2 vocations -> 26 -> 13 each
-	assert_eq(a.xp - xa, 13)
-	assert_eq(b.xp - xb, 13, "member who did not hit this monster still shares")
+	# the wolf's XP, x1.3 for 2 vocations when it is worth at least shared_xp_min_monster_xp,
+	# split in two (e.g. 20 xp -> 26 -> 13 each)
+	var bonus := 1.3 if wolf.def.xp >= tw.gs.data.party.shared_xp_min_monster_xp else 1.0
+	var each := int(round(wolf.def.xp * bonus / 2.0))
+	assert_eq(a.xp - xa, each)
+	assert_eq(b.xp - xb, each, "member who did not hit this monster still shares")
 	var rep := tw.gs.hunt.party_report(pt)
-	assert_eq(int(rep["total"]["xp"]), 26, "party analyzer total xp")
+	assert_eq(int(rep["total"]["xp"]), 2 * each, "party analyzer total xp")
 	assert_eq(int(rep["total"]["kills"]["Wolf"]), 1)
 	assert_gt(int(rep["members"][0]["stats"]["damage_dealt"]), 0, "damage per member")
 
@@ -180,8 +183,8 @@ func test_without_shared_xp_goes_by_damage() -> void:
 	var xa := a.xp
 	var xb := b.xp
 	tw.gs.experience.distribute_monster_xp(wolf)
-	assert_eq(a.xp - xa, 15, "75% of damage -> 75% xp")
-	assert_eq(b.xp - xb, 5)
+	assert_eq(a.xp - xa, int(round(wolf.def.xp * 0.75)), "75% of damage -> 75% xp")
+	assert_eq(b.xp - xb, int(round(wolf.def.xp * 0.25)))
 
 func test_follow_party_member() -> void:
 	var a := tw.spawn_player("Guide", "warrior", "greenwood", Vector2i(10, 31))

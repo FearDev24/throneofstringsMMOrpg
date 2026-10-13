@@ -28,6 +28,10 @@ class CombatConfig:
 	var loot_range := 1
 	var chase_repath_ms := 600
 	var death_xp_loss_ratio := 0.05
+	## A death costs death_xp_loss_ratio of the total experience, but never more than this share
+	## of the XP of the current level (D-075): on the cubic table 5% of the total grows into
+	## several levels; this keeps a death under one level at any level.
+	var death_xp_max_level_share := 0.5
 	var shielding_tries_per_block := 1.0
 	var weapon_tries_per_attack := 1.0
 	var player_step_ms := 250
@@ -43,7 +47,6 @@ class CombatConfig:
 	var xp_curve := "power"
 	var xp_curve_base := 50.0
 	var xp_curve_exponent := 2.0
-	var max_level := 200
 
 class StaminaConfig:
 	var max_stamina_minutes := 2520

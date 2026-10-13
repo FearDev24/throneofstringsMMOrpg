@@ -326,6 +326,8 @@ class Data:
     def xp_for_level(self, level: int) -> int:
         if level <= 1:
             return 0
+        if self.combat.get("xp_curve") == "tibia":
+            return 50 * ((level ** 3 - 6 * level ** 2 + 17 * level - 12) // 3)
         return int(self.combat["xp_curve_base"] * (level - 1) ** self.combat["xp_curve_exponent"])
 
     def loot_value(self, mid: str) -> float:
@@ -1807,8 +1809,8 @@ class Site:
                ("runas", "Runas"), ("campos", "Campos"), ("bestiario", "Bestiário e charms"), ("chefes", "Chefes e Bosstiary"), ("grupo", "Grupo e XP compartilhada"),
                ("stamina", "Stamina"), ("treino", "Treino"), ("habilidades", "Habilidades"), ("espolio", "Espólio"), ("morte", "Morte e zona de proteção")]
         sec = []
-        lv = [2, 5, 10, 20, 30, 50, 100, int(c.get("max_level", 200))]
-        sec.append(("personagem", f"""<p>A experiência total para chegar ao nível N é <code>{fnum(c['xp_curve_base'])} × (N − 1)<sup>{fnum(c['xp_curve_exponent'])}</sup></code>. O nível máximo é {c.get('max_level', 200)}.</p>
+        lv = [2, 5, 10, 20, 30, 50, 100, 200, 500]
+        sec.append(("personagem", f"""<p>A experiência total para chegar ao nível N é <code>50 × (N³ − 6N² + 17N − 12) ÷ 3</code> (a tabela clássica); de um nível para o seguinte são <code>50 × (N² − 3N + 4)</code>. <strong>Não há nível máximo.</strong></p>
 {self.table(["Nível"] + [f'<th class="num">{x}</th>' for x in lv], ['<td>XP total</td>' + ''.join(f'<td class="num">{fnum(d.xp_for_level(x))}</td>' for x in lv)])}
 <p>Todo personagem começa em {self.a_map(d.character.get('start_map', 'town'))} com {fnum(d.character.get('start_gold', 0))} de ouro. Vida e mana crescem a cada nível conforme a <a href="{R}vocacoes/index.html">vocação</a>. Uma conta pode ter até {d.character.get('max_characters_per_account', 5)} personagens; nomes têm de {d.character.get('name_min', 3)} a {d.character.get('name_max', 16)} letras.</p>"""))
         step = c.get("player_step_ms", 250)
@@ -1902,7 +1904,7 @@ class Site:
 <li>Cada item tem sua própria chance, mostrada nas páginas das criaturas.</li>
 <li>A mochila tem {c['player_inventory_slots']} espaços e o depósito {c['storage_slots']}.</li></ul>"""))
         pz_tiles = [x["id"] for x in d.tiles if x.get("pz")]
-        sec.append(("morte", f"""<ul><li>Ao morrer você perde {fpct(c['death_xp_loss_ratio'])} da sua experiência total (pode até cair de nível) e volta em {self.a_map(d.character.get('home_map', 'town'))} com vida e mana cheias. Reforços ativos acabam. Você não perde itens.</li>
+        sec.append(("morte", f"""<ul><li>Ao morrer você perde {fpct(c['death_xp_loss_ratio'])} da sua experiência total, mas nunca mais que {fpct(c.get('death_xp_max_level_share', 1))} da experiência do seu nível atual (pode cair de nível) e volta em {self.a_map(d.character.get('home_map', 'town'))} com vida e mana cheias. Reforços ativos acabam. Você não perde itens.</li>
 <li><strong>Zona de proteção (PZ):</strong> a cidade, o templo, os jardins e as casas são protegidos. Criaturas não entram, ataques em área não atingem quem está lá e runas não podem ser usadas dentro.</li>
 <li>Se você cair em combate, o personagem fica no mundo até o combate acabar ({fms(c['logout_linger_ms'])}); entrar de novo retoma o mesmo personagem.</li></ul>
 <p class="small muted">Pisos protegidos no jogo: {len(pz_tiles)} tipos de chão (pedras da cidade, templo, madeira, jardins, escadas, grades e escadas do esgoto).</p>"""))

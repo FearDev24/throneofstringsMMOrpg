@@ -310,7 +310,7 @@ func _player_died(p: ServerPlayer, killer: Creature) -> void:
 	p.deaths += 1
 	p.hunt.deaths += 1
 	gs.hunt.party_record(p, "death", 1)
-	var loss := int(p.xp * c.death_xp_loss_ratio)
+	var loss := gs.experience.death_loss(p)       # D-075
 	gs.experience.lose_xp(p, loss)
 	gs.fx(p.map_id, "death", killer.id if killer else 0, p.id)
 	gs.log.info("combat", "%s died (killer %s, xp lost %d)" % [p.name, killer.name if killer else "?", loss])

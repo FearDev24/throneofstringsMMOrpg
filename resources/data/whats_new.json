@@ -1,6 +1,18 @@
 {
   "_notes": "The What's new window (client/scripts/ui/whats_new_window.gd). Newest first. A player sees it once after entering the world with a client whose newest entry id they have not seen (ui_prefs [news] seen). Texts in both languages.",
   "entries": [
+    {"id": "update-01-xp", "date": "Update 1",
+     "title": {"en": "No level cap, experience rebalanced", "pt_BR": "Sem nível máximo, experiência rebalanceada"},
+     "items": [
+       {"en": "There is no maximum level any more: you can keep levelling past 200.",
+        "pt_BR": "Não existe mais nível máximo: você pode continuar evoluindo depois do 200."},
+       {"en": "Creature experience was recalibrated by how long and how dangerous each fight is. Bosses are now worth half a level at their level.",
+        "pt_BR": "A experiência das criaturas foi recalibrada pelo tempo e pelo risco de cada luta. Os chefes agora valem meio nível no nível deles."},
+       {"en": "Quests and hunting tasks were adjusted to the experience table.",
+        "pt_BR": "Missões e tasks de caça foram ajustadas à tabela de experiência."},
+       {"en": "Dying costs 5% of your experience, but never more than half of your current level.",
+        "pt_BR": "Morrer custa 5% da sua experiência, mas nunca mais que metade do seu nível atual."}
+     ]},
     {"id": "2026-10-13", "date": "2026-10-13",
      "title": {"en": "Backpacks, the loot list and a new experience table", "pt_BR": "Mochilas, lista de loot e nova tabela de experiência"},
      "items": [

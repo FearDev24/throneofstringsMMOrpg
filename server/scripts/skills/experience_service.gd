@@ -21,11 +21,11 @@ func recalc_vitals(p: ServerPlayer) -> void:
 func gain_xp(p: ServerPlayer, amount: int) -> void:
 	if amount <= 0:
 		return
-	p.xp += amount
+	p.xp = GameData.XP_MAX if amount > GameData.XP_MAX - p.xp else p.xp + amount   # no wrap-around
 	p.hunt.xp += amount
 	gs.hunt.party_record(p, "xp", amount)
 	var leveled := false
-	while p.level < gs.data.combat.max_level and p.xp >= gs.data.xp_for_level(p.level + 1):
+	while p.level < GameData.TABLE_MAX_LEVEL and p.xp >= gs.data.xp_for_level(p.level + 1):   # no level cap (D-075)
 		p.level += 1
 		leveled = true
 		p.hp += p.voc.hp_per_level
@@ -40,6 +40,15 @@ func gain_xp(p: ServerPlayer, amount: int) -> void:
 		gs.player_sessions.save_player(p)
 	p.dirty_self = true
 
+## Experience a death costs (D-075): death_xp_loss_ratio of the total, at most
+## death_xp_max_level_share of the XP of the current level. Below about level 30 the first
+## rule is the smaller (as before); above it a death costs at most half a level.
+func death_loss(p: ServerPlayer) -> int:
+	var c := gs.data.combat
+	var by_total := int(p.xp * c.death_xp_loss_ratio)
+	var by_level := int(gs.data.xp_to_next(p.level) * c.death_xp_max_level_share)
+	return maxi(0, mini(by_total, by_level))
+
 func lose_xp(p: ServerPlayer, amount: int) -> void:
 	p.xp = maxi(0, p.xp - amount)
 	while p.level > 1 and p.xp < gs.data.xp_for_level(p.level):
@@ -47,7 +56,7 @@ func lose_xp(p: ServerPlayer, amount: int) -> void:
 	recalc_vitals(p)
 
 func set_level(p: ServerPlayer, level: int) -> void:
-	p.level = clampi(level, 1, gs.data.combat.max_level)
+	p.level = clampi(level, 1, GameData.TABLE_MAX_LEVEL)
 	p.xp = gs.data.xp_for_level(p.level)
 	recalc_vitals(p)
 	p.hp = p.max_hp

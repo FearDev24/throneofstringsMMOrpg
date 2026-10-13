@@ -93,7 +93,8 @@ func test_numbers_follow_the_curve() -> void:
 	for m in gd.monsters.values():
 		var ratio := float(m.xp) / float(m.hp)
 		if m.is_boss:
-			assert_true(ratio >= 0.6 and ratio <= 0.85, "%s: boss XP/HP %.2f" % [m.id, ratio])
+			# D-075: a boss is worth half a level at its level, far above its HP (bounds in test_xp_update01)
+			assert_true(ratio >= 0.6, "%s: boss XP/HP %.2f" % [m.id, ratio])
 		else:
 			assert_true(ratio >= 0.25 and ratio <= 0.65, "%s: XP/HP %.2f" % [m.id, ratio])
 		var hit := float(m.attack[1])

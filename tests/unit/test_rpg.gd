@@ -119,7 +119,7 @@ func test_kill_quest_full_flow() -> void:
 	var pots := tw.gs.inventory.count_item(p, "health_potion")
 	tw.send(p, {"t": Proto.C_QUEST_TURN_IN, "npc": elsa.id, "quest": "rat_problem"})
 	assert_eq(tw.gs.quests.state_of(p, "rat_problem"), "done")
-	assert_eq(p.xp - xp0, 150)
+	assert_eq(p.xp - xp0, int(tw.gs.data.quests["rat_problem"].rewards["xp"]), "the quest's XP reward")
 	assert_eq(p.gold - gold0, 60)
 	assert_eq(tw.gs.inventory.count_item(p, "health_potion"), pots + 5)
 	tw.send(p, {"t": Proto.C_QUEST_ACCEPT, "npc": elsa.id, "quest": "rat_problem"})

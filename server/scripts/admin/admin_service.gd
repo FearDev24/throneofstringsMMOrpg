@@ -239,7 +239,7 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			gs.inventory.give_money(p, clampi(_i(a, 0, 1000), 0, 10000000))   # coins in the backpack (or depot)
 			return "Money: %d gold" % p.gold
 		"xp":
-			gs.experience.gain_xp(p, clampi(_i(a, 0, 100), 0, 100000000))
+			gs.experience.gain_xp(p, maxi(0, _i(a, 0, 100)))
 			return "XP: %d" % p.xp
 		"level":
 			gs.experience.set_level(p, _i(a, 0, p.level))
