@@ -778,3 +778,15 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   map showed through dialogue), quest descriptions in body size and full contrast, the selected
   item's details one fact per line (`InventoryWindow.describe_lines`), rarity names translated.
 - Report: STRINGS_UI_READABILITY_REPORT.md. Test: tests/unit/test_readability.gd.
+
+## D-079 — Button rows wrap; windows can be resized
+- **Why:** a player's report: the action buttons of a selected item (To backpack, Train, Discard,
+  Never loot this) were one row wider than the docked Backpack, so the whole side column
+  stretched. Players also wanted to see a window's content without scrolling.
+- **Button rows wrap** (`GameWindow.flow`, an HFlowContainer): item actions and the discard
+  confirmation, NPC topics, tabs (quests, bestiary, achievements, store, forge, lodge, market),
+  the loot-list modes and the party buttons fit the window's width, on as many lines as needed.
+- **Resize corner** on every window (`GameWindow.ResizeGrip`): floating windows grow in both
+  directions, windows docked in a PC side column grow in height (the column sets the width).
+  Bounded by the screen and by a small minimum; the text rewraps when the drag ends. Saved per
+  window in ui_prefs `[win_size]` (`<id>` or `<id>:docked`) and applied when it opens again.

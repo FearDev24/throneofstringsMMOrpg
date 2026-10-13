@@ -46,7 +46,7 @@ func refresh() -> void:
 		b.toggle_mode = true
 		b.set_pressed_no_signal(tab == id)
 		tabs.append(b)
-	row(tabs)
+	flow(tabs)
 	var skills: Array = c.get("skills", [])
 	if skill == "" or not skill in skills:
 		skill = str(skills[0]) if not skills.is_empty() else ""

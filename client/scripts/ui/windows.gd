@@ -224,7 +224,7 @@ class HotkeyWindow extends GameWindow:
 			b.toggle_mode = true
 			b.set_pressed_no_signal(tab == id)
 			tabs.append(b)
-		row(tabs)
+		flow(tabs)
 		var gd := GameData.get_instance()
 		match tab:
 			"spells":
@@ -626,9 +626,9 @@ class InventoryWindow extends GameWindow:
 			all.add_theme_color_override("font_color", UiKit.C_BAD)
 			conf.append(all)
 			conf.append(UiKit.button("Keep", func(): _discard_armed = -1; refresh(), 44, 16))
-			row(conf)
+			flow(conf)
 		else:
-			row(acts)
+			flow(acts)
 
 	var _discard_armed := -1
 	## Brings the bottom of the window (the discard confirmation) into view.
@@ -813,7 +813,7 @@ class QuestWindow extends GameWindow:
 			b.set_pressed_no_signal(tab == id)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tabs.append(b)
-		row(tabs)
+		flow(tabs)
 		text("Choose what appears in your tracker.", 7, UiKit.C_MUTED)
 		row([UiKit.button("Open tracker", func(): gc.hud.open_window("tracker"), 0, 20)])
 		var entries := MissionTracking.entries(state(), tab == "done")
@@ -909,7 +909,7 @@ class BestiaryWindow extends GameWindow:
 			tb.toggle_mode = true
 			tb.set_pressed_no_signal(tab == id)
 			tabs.append(tb)
-		row(tabs)
+		flow(tabs)
 		if tab == "charms":
 			charms_panel.build(self)
 			return
@@ -1174,7 +1174,7 @@ class NpcWindow extends GameWindow:
 			var nid := _npc_id()
 			topics.append(UiKit.button("Hunting tasks", func(): close(); gc.hud.open_window("hunt", nid), 0, 15))
 		topics.append(UiKit.button("Bye", func(): send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "bye"}), 0, 15))
-		row(topics)
+		flow(topics)
 		if tab == "bank" and n.get("bank", false):
 			_bank()
 		elif tab == "trade" and n.has("shop"):
@@ -1408,7 +1408,7 @@ class PartyWindow extends GameWindow:
 					if leader:
 						acts.append(UiKit.button("Lead", func(): send({"t": Proto.C_PARTY_PASS, "id": mid}), 28, 13))
 						acts.append(UiKit.button("Kick", func(): send({"t": Proto.C_PARTY_KICK, "id": mid}), 28, 13))
-				row(acts)
+				flow(acts)
 		if s.party == null or str(s.party.get("leader", "")) == my_name:
 			for e in s.entities.values():
 				if str(e.get("k", "")) != "p" or int(e["id"]) == s.player_id: continue

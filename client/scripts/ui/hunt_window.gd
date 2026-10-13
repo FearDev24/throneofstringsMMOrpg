@@ -43,7 +43,7 @@ func refresh() -> void:
 	for t in [["tasks", "Tasks"], ["weekly", "Weekly"], ["travel", "Travel"], ["shop", "Shop"], ["ranks", "Ranks & perks"]]:
 		var id: String = t[0]
 		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; refresh(), 0, 15))
-	row(tabs)
+	flow(tabs)
 	if npc_id == 0:
 		text("Taking tasks, buying and travel happen next to a Huntmaster (Hollowmere, by the east garden).", 7, UiKit.C_MUTED)
 	match tab:

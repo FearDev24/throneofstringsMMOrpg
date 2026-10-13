@@ -52,7 +52,7 @@ func refresh() -> void:
 			b.add_theme_color_override("font_color", UiKit.C_ACCENT)
 			b.text = "> " + t[1] + " <"
 		tabs.append(b)
-	row(tabs)
+	flow(tabs)
 	match tab:
 		"fusion": _fusion(cfg)
 		"transfer": _transfer(cfg)

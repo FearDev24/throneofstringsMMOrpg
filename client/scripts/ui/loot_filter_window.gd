@@ -32,7 +32,7 @@ func refresh() -> void:
 			b.add_theme_color_override("font_color", UiKit.C_ACCENT)
 			b.disabled = true
 		modes.append(b)
-	row(modes)
+	flow(modes)
 	var hint := {"off": "The list is kept but not used.", "skip": "Listed items stay in the corpse.",
 		"only": "Only listed items are picked up."}
 	text(hint.get(mode, ""), 7, UiKit.C_GOOD if mode != "off" else UiKit.C_MUTED)

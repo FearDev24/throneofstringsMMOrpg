@@ -36,7 +36,7 @@ func refresh() -> void:
 	for t in [["browse", "Browse"], ["mine", "My offers (%d)" % m.get("mine", []).size()], ["history", "History"]]:
 		var id: String = t[0]
 		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; state().market_item = {}; refresh(), 0, 15))
-	row(tabs)
+	flow(tabs)
 	match tab:
 		"browse":
 			if not state().market_item.is_empty():

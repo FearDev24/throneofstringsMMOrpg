@@ -14,6 +14,14 @@ var _bar: HBoxContainer
 var _rule: Control
 var _min_btn: Button = null
 var docked := false            # PC: lives in a side column; dragging picks a column slot
+var _grip: Control              # bottom-right corner: drag to resize (D-079)
+var _resize_from := Vector2.INF
+var _size_at_press := Vector2.ZERO
+var _base_size := Vector2.ZERO  # the size the window was designed with (its smallest)
+var _resized := false
+## Where the player's window sizes are kept (ui_prefs [win_size] <id>).
+const SIZE_SECTION := "win_size"
+const UI_PREFS_PATH := "user://ui_prefs.cfg"     # GameClient.UI_PREFS
 
 func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "") -> void:
 	gc = p_gc
@@ -58,7 +66,80 @@ func _init(p_gc: Node, title: String, min_size := Vector2(240, 160), p_id := "")
 	body.add_theme_constant_override("separation", 5)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
+	# resize corner (D-079): stretch the window instead of scrolling
+	_base_size = min_size
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_END
+	foot.add_theme_constant_override("separation", 0)
+	root.add_child(foot)
+	_grip = ResizeGrip.new()
+	_grip.tooltip_text = "Drag to resize"
+	_grip.gui_input.connect(_on_grip_input)
+	foot.add_child(_grip)
+	_apply_saved_size()
 	AudioService.ui("ui_open")
+
+## The bottom-right handle: three gold strokes; the cursor shows which way it stretches.
+class ResizeGrip extends Control:
+	var vertical_only := false
+	func _init() -> void:
+		custom_minimum_size = Vector2(14, 10)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		mouse_default_cursor_shape = Control.CURSOR_FDIAGSIZE
+	func _draw() -> void:
+		var c := Color(0.85, 0.66, 0.36, 0.85)
+		if vertical_only:
+			for i in 3:
+				draw_line(Vector2(3, 3 + i * 3), Vector2(size.x - 2, 3 + i * 3), c, 1.0)
+			return
+		for i in 3:
+			var k := 4.0 + i * 4.0
+			draw_line(Vector2(size.x - k, size.y - 1), Vector2(size.x - 1, size.y - k), c, 1.0)
+
+## Size of the scrolling area for a window size (the title bar and footer around it).
+func _scroll_for(win: Vector2) -> Vector2:
+	return Vector2(win.x - 8, win.y - 24)
+
+func _set_window_size(v: Vector2) -> void:
+	var vs := get_viewport_rect().size if is_inside_tree() else Vector2(4096, 4096)
+	var w := v.x if not docked else custom_minimum_size.x
+	var smallest := Vector2(minf(_base_size.x, 200.0), minf(_base_size.y, 120.0))
+	var nv := Vector2(clampf(w, smallest.x, maxf(smallest.x, vs.x - 8)), clampf(v.y, smallest.y, maxf(smallest.y, vs.y - 30)))
+	custom_minimum_size = nv
+	scroll.custom_minimum_size = _scroll_for(nv)
+	reset_size()
+
+func _on_grip_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_resize_from = event.global_position
+			_size_at_press = custom_minimum_size
+		elif _resize_from != Vector2.INF:
+			_resize_from = Vector2.INF
+			_save_size()
+			refresh()                  # text wraps to the new width
+		accept_event()
+	elif event is InputEventMouseMotion and _resize_from != Vector2.INF:
+		var to_local := get_global_transform().affine_inverse()
+		var d: Vector2 = to_local.basis_xform(event.global_position - _resize_from)
+		_set_window_size(_size_at_press + (Vector2(0, d.y) if docked else d))
+		_resized = true
+		accept_event()
+
+func _save_size() -> void:
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS_PATH)
+	# docked windows keep the column's width: only their height is the player's
+	uc.set_value(SIZE_SECTION, window_id + (":docked" if docked else ""), custom_minimum_size if not docked else Vector2(0, custom_minimum_size.y))
+	uc.save(UI_PREFS_PATH)
+
+func _apply_saved_size() -> void:
+	var uc := ConfigFile.new()
+	if uc.load(UI_PREFS_PATH) != OK:
+		return
+	var v = uc.get_value(SIZE_SECTION, window_id + (":docked" if docked else ""), null)
+	if v is Vector2:
+		_set_window_size(Vector2(custom_minimum_size.x if docked or v.x <= 0 else v.x, v.y))
 
 ## Drag the window by its title bar (kept inside the screen).
 func _on_title_input(event: InputEvent) -> void:
@@ -93,6 +174,9 @@ func set_docked() -> void:
 	_rule.visible = false
 	if _min_btn:
 		return
+	_grip.vertical_only = true                 # the column sets the width; height is the player's
+	_grip.mouse_default_cursor_shape = Control.CURSOR_VSIZE
+	_apply_saved_size()
 	var full_h := custom_minimum_size.y
 	_min_btn = UiKit.button("–", func():
 		scroll.visible = not scroll.visible
@@ -128,6 +212,17 @@ func row(children: Array) -> HBoxContainer:
 	var h := UiKit.hbox(children)
 	body.add_child(h)
 	return h
+
+## A row of buttons that wraps to the window's width instead of widening it (D-079).
+func flow(children: Array) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 3)
+	f.add_theme_constant_override("v_separation", 3)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for c in children:
+		f.add_child(c)
+	body.add_child(f)
+	return f
 
 func text(t: String, size := 8, color := UiKit.C_TEXT) -> Label:
 	var l := UiKit.label(t, size, color)
