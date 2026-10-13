@@ -88,6 +88,19 @@ func _ready() -> void:
 	# after the HUD has placed it: a window added to a PC side column is docked right after
 	# entering the tree, and the column (not the screen) sets its size
 	call_deferred("_clamp_if_floating")
+	if auto_height and not _user_sized:
+		# its height is only known two frames later: show it then, already at its size, so
+		# it does not flash big and shrink (D-081); revealed anyway after 0.3 s
+		modulate.a = 0.0
+		_hidden_until_fit = true
+		get_tree().create_timer(0.3).timeout.connect(_reveal)
+
+var _hidden_until_fit := false
+
+func _reveal() -> void:
+	if _hidden_until_fit and is_instance_valid(self):
+		_hidden_until_fit = false
+		modulate.a = 1.0
 
 func _clamp_if_floating() -> void:
 	if not docked and is_inside_tree():
@@ -127,8 +140,12 @@ func fit_to_content() -> void:
 	scroll.custom_minimum_size.y = maxf(40.0, h - chrome)
 	size.y = 0.0
 	reset_size()
+	await get_tree().process_frame           # the new size is laid out: centre on it, not the old one
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	if gc and gc.hud and not user_moved:
 		gc.hud._center(self)
+	_reveal()
 
 ## Label | value pairs in a grid (stats, D-080): the label quiet, the number bright and easy
 ## to find; `cols` pairs per line (1 in narrow panels).
