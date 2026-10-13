@@ -856,3 +856,26 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   takes the biggest size that leaves a window column, only if the client never chose one
   (saved like Ctrl + wheel). Others: analyzer as before (decided on the first quest log, 3 s
   fallback). Phone: the tracker ends above the joystick.
+
+## D-084 — Update 2.0: Orc Fortress, lures and boxes, dungeon puzzles, Orc Chief lever moved
+- **What:** a public dungeon (map `orc_fortress`) that is a hunt (solo yard loops, a main loop
+  that runs both ways, a denser team route), an adventure (signs, progressive NPC hints, the
+  War Altar, the War Chant totems, the Chief's Seal) and the Orc Chief's new lever room, with a
+  shortcut earned by a real victory. Model for the next dungeons: docs/DUNGEONS.md.
+- **Lures:** pursuit profile (`chase`: lose_distance, give_up_ms, max_chase, catch_up) per map,
+  spawn or creature; `monster_block` areas and teleport tiles closed to monsters. Monsters
+  without a profile chase exactly as before (other maps unchanged).
+- **Boxes:** the existing slot reservation holds (tests with 3, 5 and 8, walls, a moving tank,
+  two groups); ranged creatures keep their distance (`keep_distance`). New abilities `bolt`
+  and `heal`.
+- **State:** lasting per-character flags (`ServerPlayer.flags`, saved); shared only with party
+  members who were there. Quest objective type `flag`. Loot entries with `quest` drop only
+  while that quest is active.
+- **Boss:** the Orc Chief's lever moved from the Ashen Dungeon (58,38) to the fortress lever room;
+  the Ashen Dungeon keeps an "abandoned war camp" sign there. `victory_flag` for participants
+  (damage, healing or support in the room, alive at the end); earlier Bosstiary kills
+  recognised once at login. Cooldown, room time, rewards, XP and the Bosstiary unchanged.
+- **Balance (model, tools/fortress_sim.py):** XP/h about 1.1-1.2x the level-25 target on the
+  solo yard loop and 1.2-1.6x on the lure routes (risk and coordination premium), against
+  0.8-0.9x for the best single-monster hunt outside; to be confirmed with in-game metrics and
+  tuned through spawn counts and respawn_seconds only.

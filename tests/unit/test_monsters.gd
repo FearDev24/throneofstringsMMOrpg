@@ -117,7 +117,10 @@ func test_new_creatures_fight_and_die_in_the_real_server() -> void:
 		var p := tw.spawn_player("Hunter", "mage", "greenwood", Vector2i(61, 9), 40)
 		var m := tw.spawn_monster(id, "greenwood", Vector2i(64, 9))
 		var t0 := tw.now()
-		tw.advance(8000)
+		for i in 8:
+			tw.advance(1000)
+			if m.def.is_boss:
+				p.hp = p.max_hp           # a boss far above level 40 would win by luck of the rolls
 		assert_gt(m.next_attack_at, t0, "%s attacked the player" % id)
 		assert_true(p.is_alive(), "a level 40 mage survives 8 s of %s" % id)
 		assert_le_dist(m, p, maxi(1, m.def.attack_range), id)

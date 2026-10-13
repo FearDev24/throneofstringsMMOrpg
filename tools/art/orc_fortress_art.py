@@ -83,8 +83,8 @@ def recolor(src_id, dst_id, mapping, notes):
     return True
 
 
-FLOOR_MAP = {"db_mauve": "db_brown", "db_steel": "db_tan", "db_slate": "db_umber", "db_stone": "db_bronze"}
-WALL_MAP = {"db_purple": "db_brown", "db_indigo": "db_umber", "db_plum": "db_plum", "db_mauve": "db_tan", "db_night": "db_night"}
+FLOOR_MAP = {"db_mauve": "db_tan", "db_steel": "db_peach", "db_slate": "db_brown", "db_stone": "db_bronze"}   # sandy, lighter than the walls
+WALL_MAP = {"db_purple": "db_umber", "db_indigo": "db_plum", "db_plum": "db_night", "db_mauve": "db_brown", "db_night": "db_black"}   # darker than the floor
 
 
 def tiles():

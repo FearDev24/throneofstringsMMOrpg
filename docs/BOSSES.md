@@ -27,7 +27,7 @@ Data: `resources/data/bosses.json`. Server: `server/scripts/bosses/boss_service.
 
 | Boss | Room | Lever |
 |---|---|---|
-| Orc Chief | Orc Chief's Lair | Ashen Dungeon, where the old portal was |
+| Orc Chief | Orc Chief's Lair | Orc Fortress lever room (Update 2.0, docs/DUNGEONS.md; the old lever in the Ashen Dungeon is gone) |
 | Hoarfrost Wyrm | Hoarfrost Wyrm Lair (new) | Frostfen Reach, north-east, where it used to roam |
 | Mire Matriarch | Mire Matriarch's Bog (new) | Frostfen Reach, south-east, where it used to roam |
 | Unspooler | The Unspooler's Loom | Frayed Ruins, the boss-floor court at the east end (D-068) |

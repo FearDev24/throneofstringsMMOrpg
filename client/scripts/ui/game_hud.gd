@@ -994,7 +994,15 @@ func _on_state_changed(what: String) -> void:
 		"read":
 			# a sign, tablet or book: its paragraphs in a window that can be read again by using it
 			var paras: Array = Array(str(state.reading.get("text", "")).split("\n\n"))
-			_show_message(str(state.reading.get("title", "")), paras.map(func(t): return Lang.t(t)))
+			for w0 in windows.values().duplicate():
+				if w0 is Windows.MessageWindow and w0.window_id.begins_with("read_"):
+					close_window(w0)                    # one sign at a time
+			var rw := Windows.MessageWindow.new(gc, str(state.reading.get("title", "")), paras.map(func(t): return Lang.t(t)), "read_%d" % Time.get_ticks_msec())
+			rw.close_when_far(state.my_tile())     # closes once the player walks away (D-084)
+			windows[rw.window_id] = rw
+			window_layer.add_child(rw)
+			_center(rw)
+			call_deferred("_center", rw)
 		"storage":
 			if not state.storage.is_empty() and not windows.has("market"):     # the market replaces the depot view
 				open_window("storage")

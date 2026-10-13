@@ -185,23 +185,23 @@ def sp(sid, mon, x, y, r, n, resp):
 
 SPAWNS = [
     # B: war yard (solo): a few warriors per loop, one archer, guards in the middle
-    sp("yard_w", "orc", 11, 44, 3, 3, 75), sp("yard_w_arch", "orc_archer", 20, 49, 2, 1, 75),
-    sp("yard_e", "orc", 73, 44, 3, 3, 75), sp("yard_e_arch", "orc_archer", 64, 49, 2, 1, 75),
-    sp("yard_mid", "orc_guard", 42, 45, 3, 2, 90), sp("yard_gate", "orc", 42, 49, 2, 2, 75),
+    sp("yard_w", "orc", 11, 44, 3, 3, 90), sp("yard_w_arch", "orc_archer", 20, 49, 2, 1, 90),
+    sp("yard_e", "orc", 73, 44, 3, 3, 90), sp("yard_e_arch", "orc_archer", 64, 49, 2, 1, 90),
+    sp("yard_mid", "orc_guard", 42, 45, 3, 2, 100), sp("yard_gate", "orc", 42, 49, 2, 2, 90),
     # C: barracks (team): dense, melee + ranged + a shaman
-    sp("west_n", "orc", 10, 22, 3, 4, 70), sp("west_guard", "orc_guard", 22, 22, 3, 2, 85),
-    sp("west_arch", "orc_archer", 16, 29, 3, 2, 80), sp("west_sham", "orc_shaman", 26, 29, 2, 1, 90),
-    sp("west_s", "orc", 8, 29, 2, 3, 70),
-    sp("east_n", "orc", 74, 22, 3, 4, 70), sp("east_guard", "orc_guard", 62, 22, 3, 2, 85),
-    sp("east_arch", "orc_archer", 68, 29, 3, 2, 80), sp("east_sham", "orc_shaman", 58, 29, 2, 1, 90),
-    sp("east_s", "orc", 76, 29, 2, 3, 70),
+    sp("west_n", "orc", 10, 22, 3, 3, 130), sp("west_guard", "orc_guard", 22, 22, 3, 2, 140),
+    sp("west_arch", "orc_archer", 16, 29, 3, 2, 130), sp("west_sham", "orc_shaman", 26, 29, 2, 1, 150),
+    sp("west_s", "orc", 8, 29, 2, 2, 130),
+    sp("east_n", "orc", 74, 22, 3, 3, 130), sp("east_guard", "orc_guard", 62, 22, 3, 2, 140),
+    sp("east_arch", "orc_archer", 68, 29, 3, 2, 130), sp("east_sham", "orc_shaman", 58, 29, 2, 1, 150),
+    sp("east_s", "orc", 76, 29, 2, 2, 130),
     # gallery
-    sp("gal_w", "orc", 22, 12, 3, 2, 75), sp("gal_e", "orc", 62, 12, 3, 2, 75),
+    sp("gal_w", "orc", 22, 12, 3, 1, 120), sp("gal_e", "orc", 62, 12, 3, 1, 120),
     # D: ritual chambers (carriers of the ritual items)
-    sp("rit_sham", "orc_shaman", 40, 27, 3, 2, 90), sp("rit_brute", "orc_brute", 45, 28, 2, 1, 100),
+    sp("rit_sham", "orc_shaman", 40, 27, 3, 2, 150), sp("rit_brute", "orc_brute", 45, 28, 2, 1, 160),
     # E: guard hall (needs the altar): the strongest
-    sp("guard_w", "orc_brute", 32, 6, 2, 2, 100), sp("guard_mid", "orc_guard", 42, 5, 3, 3, 90),
-    sp("guard_e", "orc_brute", 52, 6, 2, 1, 100), sp("guard_arch", "orc_archer", 44, 8, 2, 1, 85),
+    sp("guard_w", "orc_brute", 32, 6, 2, 2, 120), sp("guard_mid", "orc_guard", 42, 5, 3, 3, 110),
+    sp("guard_e", "orc_brute", 52, 6, 2, 1, 120), sp("guard_arch", "orc_archer", 44, 8, 2, 1, 110),
 ]
 
 

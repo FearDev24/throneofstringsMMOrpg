@@ -69,7 +69,8 @@ def from_code(folder, server=False):
 
 
 TEXT_KEYS = {"description", "greeting", "text", "title", "note", "hint", "label", "tip", "desc", "message", "msg",
-             "body", "motd", "farewell", "done_text", "progress_text", "complete_text", "accept_text", "reward_text", "subtitle"}
+             "body", "motd", "farewell", "done_text", "progress_text", "complete_text", "accept_text", "reward_text", "subtitle",
+             "victory_text"}
 NAME_FILES = {"quests.json", "achievements.json", "hunting.json", "skills.json", "charms.json", "daily.json", "forge.json",
               "onboarding.json", "vocations.json"}
 
@@ -92,6 +93,9 @@ def from_data():
                             out.setdefault(tk, f"data/{fn}:topic")
                             if isinstance(tv, str):
                                 out.setdefault(tv, f"data/{fn}:topic")
+                            elif isinstance(tv, list):          # progressive hints (D-084)
+                                for h in tv:
+                                    out.setdefault(str(h), f"data/{fn}:hint")
                         continue
                     walk(x, k, v)
             elif isinstance(v, list):
@@ -104,7 +108,21 @@ def from_data():
                 elif key in TEXT_KEYS or (key == "name" and fn in NAME_FILES and fn != "vocations.json"):
                     out.setdefault(v, f"data/{fn}:{key}")
         walk(data)
+    # dungeon objects in the maps (DungeonService, D-084): what signs say and what objects answer
+    mdir = os.path.join(ROOT, "resources", "maps")
+    for fn in sorted(os.listdir(mdir)):
+        if not fn.endswith(".json"):
+            continue
+        for o in json.load(open(os.path.join(mdir, fn), encoding="utf-8")).get("objects", []):
+            for k in MAP_OBJECT_TEXT:
+                if isinstance(o.get(k), str) and o[k] != "":
+                    out.setdefault(o[k], f"maps/{fn}:{k}")
+            for v in (o.get("labels") or {}).values():
+                out.setdefault(str(v), f"maps/{fn}:labels")
     return out
+
+
+MAP_OBJECT_TEXT = ("title", "text", "denied", "done_text", "lit_text", "ok_text", "wrong_text", "solved_text")
 
 
 def collect():

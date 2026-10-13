@@ -6,10 +6,10 @@
   "notes": "Orc fortress wall seen from above: dark timber caps. (tools/art/orc_fortress_art.py, from dungeon_wall)",
   "palette": {
     ".": "transparent",
-    "h": "db_brown",
-    "b": "db_umber",
-    "p": "db_plum",
-    "n": "db_night"
+    "h": "db_umber",
+    "b": "db_plum",
+    "p": "db_night",
+    "n": "db_black"
   },
   "frames": [
     [

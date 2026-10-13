@@ -6,11 +6,11 @@
   "notes": "Orc fortress wall front: mud brick and timber. (tools/art/orc_fortress_art.py, from dungeon_wall_face_v2)",
   "palette": {
     ".": "transparent",
-    "l": "db_tan",
-    "h": "db_brown",
-    "b": "db_umber",
-    "p": "db_plum",
-    "n": "db_night",
+    "l": "db_brown",
+    "h": "db_umber",
+    "b": "db_plum",
+    "p": "db_night",
+    "n": "db_black",
     "g": "db_olive"
   },
   "frames": [

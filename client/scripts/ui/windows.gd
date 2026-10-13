@@ -1550,6 +1550,19 @@ class MessageWindow extends GameWindow:
 		for l in lines:
 			text(str(l), 8)
 		body.add_child(UiKit.button("OK", close, 60, 16))
+	## A sign's text (D-084): it closes once the player walks away from where it was read.
+	var _origin := Vector2i(-99999, -99999)
+	var _acc := 0.0
+	func close_when_far(at: Vector2i) -> void:
+		_origin = at
+	func _process(delta: float) -> void:
+		if _origin.x == -99999:
+			return
+		_acc += delta
+		if _acc >= 0.25:
+			_acc = 0.0
+			if GridUtil.dist(state().my_tile(), _origin) > 3:
+				close()
 
 # ------------------------------------------------------------------------------ player actions
 class PlayerActionsWindow extends GameWindow:

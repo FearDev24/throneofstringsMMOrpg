@@ -6,11 +6,11 @@
   "notes": "Orc fortress floor: trodden red earth between worn flagstones. (tools/art/orc_fortress_art.py, from dungeon_floor)",
   "palette": {
     ".": "transparent",
-    "m": "db_brown",
-    "h": "db_tan",
-    "d": "db_umber",
+    "m": "db_tan",
+    "h": "db_peach",
+    "d": "db_brown",
     "j": "db_bronze",
-    "s": "db_umber"
+    "s": "db_brown"
   },
   "frames": [
     [
