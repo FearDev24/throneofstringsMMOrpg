@@ -229,12 +229,28 @@ func run() -> void:
 	await wait_until(func(): return A.count(Proto.S_NOTICE) > notes, 2.0)
 	var ex = A.last(Proto.S_NOTICE)
 	check("17b same hotkey during the cooldown: exhausted", ex != null and str(ex.get("text", "")).contains("exhausted") and _spell_fx(A, "bruise_bane") == fx_a + 1)
+	# a creature past Crushing Blow's reach but inside targeting range (12): one in view, or a
+	# rat spawned next to A, then A steps 8 tiles away along the path (and comes back after)
+	var reach: int = GameData.get_instance().spells["crushing_blow"].range_tiles
+	var back := A.pos()
 	var far := {}
 	for e in A.state.entities.values():
 		var dd := GridUtil.dist(A.pos(), Vector2i(int(e.get("x", 0)), int(e.get("y", 0))))
-		if str(e.get("k", "")) == "m" and dd > 3 and dd <= 10:      # past the spell's reach, inside targeting range (12)
+		if str(e.get("k", "")) == "m" and dd > reach + 1 and dd <= 11:
 			far = e
 			break
+	if far.is_empty():
+		await admin(A, "/spawn rat 1")
+		await wait_s(0.3)
+		var nearest := {}
+		for e in A.state.entities.values():
+			if str(e.get("k", "")) == "m" and (nearest.is_empty() or GridUtil.dist(A.pos(), Vector2i(int(e["x"]), int(e["y"]))) < GridUtil.dist(A.pos(), Vector2i(int(nearest["x"]), int(nearest["y"])))):
+				nearest = e
+		if not nearest.is_empty():
+			await tp(A, A.state.map_id, int(nearest["x"]) + reach + 3, int(nearest["y"]))
+			await wait_s(0.3)
+			if A.state.entities.has(int(nearest["id"])) and GridUtil.dist(A.pos(), Vector2i(int(A.state.entities[int(nearest["id"])]["x"]), int(A.state.entities[int(nearest["id"])]["y"]))) > reach:
+				far = A.state.entities[int(nearest["id"])]
 	if not far.is_empty():
 		notes = A.count(Proto.S_NOTICE)
 		await wait_s(2.1)                      # attack-group cooldown of the previous casts
@@ -254,6 +270,8 @@ func run() -> void:
 			for m in A.inbox:
 				if m["t"] == Proto.S_NOTICE: print("    diag17c: ", m)
 		check("17c hotkey target out of range is refused by the server", refused.call() != "", refused.call())
+		if A.pos() != back:
+			await tp(A, A.state.map_id, back.x, back.y)
 	else:
 		check("17c hotkey target out of range is refused by the server", false, "no far monster in view")
 	await wait_s(0.45)

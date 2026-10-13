@@ -790,3 +790,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   directions, windows docked in a PC side column grow in height (the column sets the width).
   Bounded by the screen and by a small minimum; the text rewraps when the drag ends. Saved per
   window in ui_prefs `[win_size]` (`<id>` or `<id>:docked`) and applied when it opens again.
+
+## D-080 — Update 1.2.1: dialogue windows fit their content, windows stay on screen, bigger side panels
+- **Dialogues** (`NpcWindow`, `GameWindow.auto_height` / `fit_to_content`): as tall as the
+  conversation (no large empty area), never taller than the screen (then it scrolls), unless the
+  player resized it. Three parts that never mix: the NPC's words; "Your answer" with the
+  questions and "Ask about <subject>" lines; a rule, then the actions (Trade, Quests, Change
+  money, Hunting tasks, Bye; "Back to the conversation" inside a tab).
+- **Windows stay on screen** (`_clamp_to_screen`, after docking is known; `_chrome` measures the
+  real title bar/footer height, which grows with the text size): a 1600x720 phone no longer
+  shows windows past the bottom edge; centring never goes above the top.
+- **Side panels on 1080p:** `text_boost` follows the usable screen height (4 below 860 px, 5 up
+  to 999, 6 from 1000): 14 px floor and 15 px body on 1920x1080. Docked windows' scroll areas
+  follow the column width (bigger text made them wider than the column).
+- **Stats as label | value lines** (`GameWindow.stats`): the Hunt Analyzer; the backpack's gold,
+  bank, armour and defence in a 2x2 grid.
+- **Opaque windows** (fill alpha 1.0). Item names stay English by design (official names, see
+  docs/LANGUAGES.md); rarity and type words are translated.
+- Fixed: reading a window size that was never saved printed an engine error each time.
+- Integration 17c is deterministic (a creature past Crushing Blow's reach is made when none is
+  in view).

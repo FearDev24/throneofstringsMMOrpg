@@ -631,7 +631,7 @@ func _center(w: Control) -> void:
 	if w is GameWindow and w.user_moved:
 		w.position = w.position.clamp(Vector2.ZERO, (vs - w.size).max(Vector2.ZERO))
 		return
-	w.position = ((vs - w.size) / 2).round()
+	w.position = ((vs - w.size) / 2).round().max(Vector2.ZERO)    # never above the screen (D-080)
 	if w is GameWindow and w.dock == "left":
 		w.position.x = 4
 	elif w is GameWindow and w.dock == "right":

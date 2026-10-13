@@ -522,7 +522,17 @@ class InventoryWindow extends GameWindow:
 			# PC: the character's numbers live here (the Inventory window is only the doll)
 			var inv := state().inv
 			var ad := _armor_def(inv.get("eq", {}))
-			right.add_child(UiKit.label("Gold %s   Bank %s   Armor %d   Def %d" % [UiKit.fmt_num(int(inv.get("gold", 0))), UiKit.fmt_num(int(state().me.get("bank", 0))), ad.x, ad.y], 7, UiKit.C_MUTED))
+			# D-080: two figures per line, label quiet and value bright (was one crowded line)
+			var g := GridContainer.new()
+			g.columns = 4
+			g.add_theme_constant_override("h_separation", 8)
+			for p in [[Lang.t("Gold"), UiKit.fmt_num(int(inv.get("gold", 0))), UiKit.C_ACCENT], [Lang.t("Bank"), UiKit.fmt_num(int(state().me.get("bank", 0))), UiKit.C_TEXT],
+					[Lang.t("Armor"), str(ad.x), UiKit.C_TEXT], [Lang.t("Defense"), str(ad.y), UiKit.C_TEXT]]:
+				g.add_child(UiKit.label(str(p[0]), 7, UiKit.C_MUTED))
+				var vl := UiKit.label(str(p[1]), 8, p[2])
+				vl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+				g.add_child(vl)
+			right.add_child(g)
 		var grid := GridContainer.new()
 		grid.columns = 7
 		grid.add_theme_constant_override("h_separation", 1)
@@ -1039,7 +1049,18 @@ class AnalyzerWindow extends GameWindow:
 		if w == "analyzer": refresh()
 	func _stats(s: Dictionary, header: String) -> void:
 		text(header, 8, UiKit.C_ACCENT)
-		text("Session %s    XP %s  (%s/h)" % [UiKit.fmt_ms(int(s.get("elapsed_ms", 0))), UiKit.fmt_num(int(s.get("xp", 0))), UiKit.fmt_num(int(s.get("xp_h", 0)))], 7)
+		# D-080: one figure per line, label and value apart (was four figures in one row)
+		var bal0 := int(s.get("balance", 0))
+		stats([[Lang.t("Session"), UiKit.fmt_ms(int(s.get("elapsed_ms", 0)))],
+			[Lang.t("Experience"), "%s  (%s/h)" % [UiKit.fmt_num(int(s.get("xp", 0))), UiKit.fmt_num(int(s.get("xp_h", 0)))]],
+			[Lang.t("Kills"), UiKit.fmt_num(int(s.get("kill_count", 0)))],
+			[Lang.t("Loot"), Lang.t("%s + %s gold" % [UiKit.fmt_num(int(s.get("loot_value", 0))), UiKit.fmt_num(int(s.get("gold", 0)))])],
+			[Lang.t("Supplies"), UiKit.fmt_num(int(s.get("supply_cost", 0)))],
+			[Lang.t("Balance"), "%s  (%s/h)" % [UiKit.fmt_num(bal0), UiKit.fmt_num(int(s.get("balance_h", 0)))], UiKit.C_GOOD if bal0 >= 0 else UiKit.C_BAD],
+			[Lang.t("Damage dealt"), UiKit.fmt_num(int(s.get("damage_dealt", 0)))],
+			[Lang.t("Damage taken"), UiKit.fmt_num(int(s.get("damage_taken", 0)))],
+			[Lang.t("Healing"), UiKit.fmt_num(int(s.get("healing", 0)))],
+			[Lang.t("Deaths"), str(int(s.get("deaths", 0)))]])
 		if not party_mode:
 			var me := state().me
 			var left := int(me.get("xp_next", 0)) - int(me.get("xp", 0))
@@ -1047,10 +1068,6 @@ class AnalyzerWindow extends GameWindow:
 			if xph > 0 and left > 0:
 				var mins := ceili(left * 60.0 / xph)
 				text("Next level in ~%s at this pace" % ("%d min" % mins if mins < 120 else "%.1f h" % (mins / 60.0)), 7, UiKit.C_ACCENT)
-		text("Kills %d    Loot %s + %s gold    Supplies %s" % [int(s.get("kill_count", 0)), UiKit.fmt_num(int(s.get("loot_value", 0))), UiKit.fmt_num(int(s.get("gold", 0))), UiKit.fmt_num(int(s.get("supply_cost", 0)))], 7)
-		var bal := int(s.get("balance", 0))
-		text("Balance %s  (%s/h)" % [UiKit.fmt_num(bal), UiKit.fmt_num(int(s.get("balance_h", 0)))], 8, UiKit.C_GOOD if bal >= 0 else UiKit.C_BAD)
-		text("Damage dealt %s   taken %s   healing %s   deaths %d" % [UiKit.fmt_num(int(s.get("damage_dealt", 0))), UiKit.fmt_num(int(s.get("damage_taken", 0))), UiKit.fmt_num(int(s.get("healing", 0))), int(s.get("deaths", 0))], 7)
 		var kills: Dictionary = s.get("kills", {})
 		if not kills.is_empty():
 			var parts: PackedStringArray = []
@@ -1132,6 +1149,7 @@ class NpcWindow extends GameWindow:
 		return out.substr(0, 1).to_upper() + out.substr(1)
 	func _init(p_gc: Node) -> void:
 		super(p_gc, "NPC", Vector2(300, 280) if UiKit.text_boost == 0 else Vector2(400, 400), "npc")
+		auto_height = true                   # as tall as the conversation (D-080)
 		refresh()
 	func on_state_changed(w: String) -> void:
 		if w == "npc":
@@ -1148,22 +1166,34 @@ class NpcWindow extends GameWindow:
 		var n := state().npc
 		if n.is_empty():
 			return
+		# D-080: three parts that never mix: what the NPC says (its name is the title), what the
+		# player can answer (questions and subjects, as dialogue lines) and what can be done
+		# (trade, quests, bank, hunting tasks, goodbye), under a rule.
 		title_label.text = str(n.get("name", "NPC"))
-		text(str(n.get("text", "")), 8)
-		var topics: Array = []
+		var speech := text(str(n.get("text", "")), 9)
+		speech.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86))
+		var replies: Array = []
 		for t in n.get("topics", []):
 			if str(t).ends_with("?"):
-				continue                     # a question the player can ask: listed below as a reply
-			topics.append(UiKit.button(str(t).capitalize(), func(): tab = "talk"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": str(t)}), 0, 15))
-		# the player's own lines (topics written as questions), one per row, like a dialogue
+				replies.append([str(t), Lang.t(NpcWindow.spoken(str(t)))])
 		for t in n.get("topics", []):
 			if not str(t).ends_with("?"):
-				continue
-			var q := UiKit.button("›  " + Lang.t(NpcWindow.spoken(str(t))), func(): tab = "talk"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": str(t)}), custom_minimum_size.x - 24, 17)
-			q.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			q.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			q.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
-			body.add_child(q)
+				replies.append([str(t), Lang.t("Ask about %s" % Lang.t(str(t).capitalize()))])
+		if not replies.is_empty() and tab == "talk":
+			text("Your answer", 7, UiKit.C_MUTED)
+			for r in replies:
+				var key: String = r[0]
+				var q := UiKit.button("›  " + str(r[1]), func(): tab = "talk"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": key}), 0, 18)
+				q.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+				q.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				q.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
+				body.add_child(q)
+		body.add_child(UiKit.thread_rule())
+		var topics: Array = []
+		if tab != "talk":
+			topics.append(UiKit.button("Back to the conversation", func(): tab = "talk"; refresh(), 0, 15))
 		if n.get("has_shop", false):
 			topics.append(UiKit.button("Trade", func(): tab = "trade"; send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "trade"}), 0, 15))
 		if not n.get("quests", []).is_empty():
@@ -1173,8 +1203,11 @@ class NpcWindow extends GameWindow:
 		if n.get("hunt", false):
 			var nid := _npc_id()
 			topics.append(UiKit.button("Hunting tasks", func(): close(); gc.hud.open_window("hunt", nid), 0, 15))
-		topics.append(UiKit.button("Bye", func(): send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "bye"}), 0, 15))
+		var bye := UiKit.button("Bye", func(): send({"t": Proto.C_NPC_TALK, "npc": _npc_id(), "topic": "bye"}), 0, 15)
+		bye.add_theme_color_override("font_color", UiKit.C_MUTED)
+		topics.append(bye)
 		flow(topics)
+		fit_to_content()
 		if tab == "bank" and n.get("bank", false):
 			_bank()
 		elif tab == "trade" and n.has("shop"):

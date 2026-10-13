@@ -519,7 +519,10 @@ func _build_hud() -> void:
 	if hud:
 		hud.queue_free()
 	# PC: bigger text (the UI is 1x there) and names drawn by the HUD at screen resolution
-	UiKit.text_boost = 4 if pc_layout else 0     # D-078: was 3 (PC text floor 12 px, see UiKit.tsz)
+	# PC text (D-078/D-080): 12 px floor on 1366x768; the interface stays 1x up to 1279 px of
+	# height, so taller screens get bigger text (1080p: 14 px floor, 15 px body)
+	var vh := float(get_window().size.y) / maxf(1.0, get_tree().root.content_scale_factor)
+	UiKit.text_boost = (4 + (2 if vh >= 1000.0 else (1 if vh >= 860.0 else 0))) if pc_layout else 0
 	ui_root.theme = UiKit.theme()
 	EntityView.names_in_ui = pc_layout
 	if world:

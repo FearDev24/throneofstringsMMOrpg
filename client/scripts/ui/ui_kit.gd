@@ -183,7 +183,8 @@ const TEXT_SIZES := ["Normal", "Large", "Larger"]
 static func tsz(n: int) -> int:
 	if text_boost == 0:
 		return n + text_size
-	return maxi(PC_TEXT_FLOOR + 2 * text_size, n + text_boost + 2 * text_size)
+	# design sizes below 8 share the floor (8 + boost: 12 px at 1366x768, 14 px at 1080p)
+	return maxi(8, n) + text_boost + 2 * text_size
 
 ## Text drawn inside small fixed HUD boxes (bar values, hotkey labels, stack counts, battle
 ## list rows, the player frame): those boxes do not grow, so their text keeps the size it was
