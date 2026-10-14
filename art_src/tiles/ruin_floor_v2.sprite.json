@@ -7,30 +7,30 @@
   "palette": {
     ".": "transparent",
     "m": "db_stone",
-    "h": "db_mauve",
+    "h": "db_slate",
     "d": "db_charcoal",
-    "j": "db_night",
-    "g": "db_olive",
+    "j": "db_charcoal",
+    "g": "db_darkolive",
     "o": "db_darkolive"
   },
   "frames": [
     [
-      "hhhhmjmhhmhhmhmj",
-      "mmmmmjmmmmmmmmmj",
-      "mmmmmgmmmmmmmmmj",
-      "mmmmmgmmommmmmmj",
-      "mmmmmgmooommmmmj",
-      "mmmmmjmmommmmmmj",
-      "mmmmmjdddddddddj",
-      "mmmmmjjjjjjjjjjj",
-      "mmmmmjhhhmmhhmmg",
-      "mmmmmjmmmmmmmmmj",
-      "mmmmmjmmmmmmmmmj",
-      "mmmmmjmmmmmmmmmj",
-      "mmmmmjmmmmmmmmmj",
-      "mmmmmjmmmmmmmmmj",
-      "dddddjdddddddddj",
-      "jjjjjjjjjjjjjjjj"
+      "hjjmmmmmdhmmmmdj",
+      "mmjmmmmmjjmmmdjh",
+      "mmmgmmdggggmdjhm",
+      "mmmgggghommjjhmm",
+      "mmmdghmooomdjmmm",
+      "mmmjhmmmomdjjmmm",
+      "mmdjjhmmmdjjjjmm",
+      "jjjjjjjjjjmmmdjj",
+      "mmmjjjhmmjmmdjhm",
+      "mmmmjhmmmjmddjmm",
+      "mmmdjmmmmjjdjhmm",
+      "mmmdjjmmjjjjjmmm",
+      "mmmjhhjjjjjjjjmm",
+      "mmjjmmmmjjhmhjjm",
+      "djjmmmmmjjmmmmjj",
+      "jjhmmmmmdhmmmmmd"
     ]
   ]
 }

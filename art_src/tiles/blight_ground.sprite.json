@@ -8,25 +8,24 @@
     ".": "transparent",
     "m": "db_plum",
     "d": "db_night",
-    "v": "db_purple",
-    "l": "db_lime"
+    "v": "db_purple"
   },
   "frames": [
     [
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmvmmmmmmm",
-      "mmmmmmmmmvvmmmmm",
-      "mmmmddmmmmmvmmmm",
-      "mmvmdddmmmmmmmmm",
-      "mmmvvdddmddmmmmm",
-      "mmmmmvmmmdddmmmm",
-      "mmmmmmmmmmdddmmm",
+      "mmmmmmmmvvmmmmmm",
+      "mmmmmmmmmmvvmmmm",
+      "mmmmddmmmmmmmmmm",
+      "mmmmdddmmmmmmmmm",
+      "mmmmmdddmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmlmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmlmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm"
     ]

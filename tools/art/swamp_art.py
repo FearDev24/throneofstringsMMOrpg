@@ -24,6 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ground_art import scatter, h01, grid, N, fbm, cave_top, cave_face, dungeon_top, dungeon_face, wrap_d  # noqa: E402
 from biome_art import blobs, LENSES  # noqa: E402
+from fort_ground_art import voronoi, stone_cell  # noqa: E402  (Art Pass 3.1: irregular stones)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "art_src")
@@ -137,23 +138,23 @@ RUIN_LAYOUTS = [
 ]
 
 
+RUIN_EDGE = [(0, 3.5), (0, 11.5), (5.5, 0), (12.5, 0)]
+
+
 def ruin_floor(seed, layout, detail=None):
+    """Drowned flagstones (Art Pass 3.1, D-090): big irregular slabs whose edge seeds are shared
+    by the family (no 8 px grid any more), joints one step darker with moss creeping out, damp
+    green stains and standing water in the low corners. `layout` (kept for the call sites) sets
+    how many slabs share the tile."""
+    pts, own, gap = voronoi(seed, RUIN_EDGE, 1 + layout % 3, 5.0, 11.0)
     g = grid("m")
-    for (x0, y0, w, h) in RUIN_LAYOUTS[layout]:
-        for y in range(y0, y0 + h):
-            for x in range(x0, x0 + w):
-                if x == x0 + w - 1 or y == y0 + h - 1:
-                    g[y][x] = "j"
-                elif y == y0 and x < x0 + w - 2:
-                    g[y][x] = "h" if h01(x, y, seed) < 0.7 else "m"
-                elif y == y0 + h - 2:
-                    g[y][x] = "d"
-                else:
-                    g[y][x] = "m"
-    for y in range(N):                                                # moss creeping out of the joints
+    for y in range(N):
+        for x in range(N):
+            stone_cell(g, pts, own, gap, x, y, ("j", "h", "d", "m"), joint=0.95)
+    for y in range(N):
         for x in range(N):
             if g[y][x] == "j" and fbm(x, y, seed, 505) > 0.56:
-                g[y][x] = "g"
+                g[y][x] = "g"                                         # moss in the joints
             elif g[y][x] in "md" and fbm(x, y, seed, 515) > 0.74:
                 g[y][x] = "o"                                         # damp green stain on the slab
     if detail == "puddle":
@@ -172,7 +173,7 @@ def ruin_floor(seed, layout, detail=None):
     return g
 
 
-RUIN_PAL = {"m": "db_stone", "h": "db_mauve", "d": "db_charcoal", "j": "db_night", "g": "db_olive",
+RUIN_PAL = {"m": "db_stone", "h": "db_slate", "d": "db_charcoal", "j": "db_charcoal", "g": "db_darkolive",
             "o": "db_darkolive", "w": "db_navy", "b": "db_teal", "k": "db_night", "p": "db_peach", "P": "db_tan", "r": "db_brown"}
 
 
@@ -184,10 +185,10 @@ def blight(seed, detail=None):
     g = grid("m")
     for y in range(N):
         for x in range(N):
-            if h01(x, y, seed + 5) > 0.995:
-                g[y][x] = "l"                                         # a sickly glowing speck
-    blobs(g, seed + 1, "d", 2 + int(h01(seed, 5, 1) * 2), "m")
-    scatter(g, seed + 3, VEINS, 2 + int(h01(seed, 3, 1) * 2), over="md")
+            if h01(x, y, seed + 5) > 0.998:
+                g[y][x] = "l"                                         # a sickly glowing speck (rare)
+    blobs(g, seed + 1, "d", 1 + int(h01(seed, 5, 1) * 2), "m")
+    scatter(g, seed + 3, VEINS[1:3], 1 + int(h01(seed, 3, 1) * 1.5), over="md")   # Art Pass 3.1: calmer
     if detail == "boil":                                              # a blister of corrupted slime
         scatter(g, seed + 41, [[".pp.", "pPPp", "pPPq", ".qq."]], 1, over="mdv")
     elif detail == "roots":                                           # dead roots, grey and brittle
@@ -206,8 +207,9 @@ def sanctum_floor(seed, layout, detail=None):
     g = ruin_floor(seed, layout)
     for y in range(N):
         for x in range(N):
-            if g[y][x] == "g":
-                g[y][x] = "v" if h01(x, y, seed + 3) < 0.7 else "c"     # pearl-lit roots in the joints
+            if g[y][x] == "g":                                        # pearl-lit roots in a few joints
+                r = h01(x, y, seed + 3)                                # (Art Pass 3.1: an accent, not a texture)
+                g[y][x] = "v" if r < 0.35 else ("c" if r < 0.42 else "j")
             elif g[y][x] == "o":
                 g[y][x] = "m"
     if detail == "pearl":                                             # a fallen pearl-glass shard
@@ -266,10 +268,10 @@ def roots_over(g, seed, ch="r", lit="R", count=2, top=3, bottom=14):
 
 
 # the rock mass reads darker than the floor beside it, so walls never blur into the ground
-PEATTOP_PAL = {"h": "db_plum", "m": "db_night", "d": "db_black", "k": "db_black", "r": "db_umber", "R": "db_brown"}
+PEATTOP_PAL = {"h": "db_umber", "m": "db_plum", "d": "db_night", "k": "db_night", "r": "db_umber", "R": "db_brown"}
 PEATFACE_PAL = {"h": "db_umber", "m": "db_plum", "d": "db_night", "k": "db_black", "n": "db_black",
                 "g": "db_darkolive", "G": "db_olive", "r": "db_bronze", "R": "db_tan"}
-RUINTOP_PAL = {"b": "db_night", "h": "db_charcoal", "p": "db_black", "n": "db_black", "g": "db_darkolive", "k": "db_black"}
+RUINTOP_PAL = {"b": "db_charcoal", "h": "db_stone", "p": "db_night", "n": "db_night", "g": "db_darkolive", "k": "db_black"}
 RUINFACE_PAL = {"l": "db_mauve", "h": "db_stone", "b": "db_charcoal", "p": "db_night", "n": "db_night",
                 "g": "db_olive", "k": "db_night", "G": "db_moss", "r": "db_darkolive", "R": "db_olive"}
 SANCTOP_PAL = {"h": "db_charcoal", "m": "db_night", "d": "db_black", "k": "db_black", "v": "db_teal", "c": "db_cyan"}
@@ -277,8 +279,17 @@ SANCFACE_PAL = {"h": "db_stone", "m": "db_charcoal", "d": "db_night", "k": "db_b
                 "g": "db_darkolive", "G": "db_teal", "v": "db_teal", "c": "db_cyan", "r": "db_darkolive", "R": "db_olive"}
 
 
+PEAT_TOP_EDGE = [(0, 4.5), (0, 11.5), (4.5, 0), (11.5, 0)]
+
+
 def peat_top(seed):
-    g = cave_top(seed)
+    """Peat and rock seen from above (Art Pass 3.1): rounded dark clods with lit top-left lips
+    instead of the brick-like cave top, a root or two crossing them."""
+    pts, own, gap = voronoi(seed, PEAT_TOP_EDGE, 2, 5.0, 11.0)
+    g = grid("m")
+    for y in range(N):
+        for x in range(N):
+            stone_cell(g, pts, own, gap, x, y, ("d", "h", "k", "m"), joint=1.1)
     scatter(g, seed + 11, [["R..", ".rr", "..r"], [".Rr", "r.."]], 1, over="hm")
     return g
 
@@ -292,8 +303,23 @@ def peat_face(seed, roots=2):
     return roots_over(g, seed, count=roots)
 
 
+RUIN_TOP_EDGE = [(0, 3.5), (0, 10.5), (6.5, 0), (12.5, 0)]
+
+
 def ruin_top(seed, moss=False):
-    return dungeon_top(seed, "moss" if moss else None)
+    """Abbey wall seen from above (Art Pass 3.1): irregular capstones two values darker than the
+    flagstones, so wall and floor read apart at a glance (audit A4/A9)."""
+    pts, own, gap = voronoi(seed, RUIN_TOP_EDGE, 2, 5.0, 11.0)
+    g = grid("b")
+    for y in range(N):
+        for x in range(N):
+            stone_cell(g, pts, own, gap, x, y, ("n", "h", "p", "b"), joint=1.0)
+    if moss:
+        for y in range(N):
+            for x in range(N):
+                if g[y][x] == "n" and fbm(x, y, seed, 909) > 0.62:
+                    g[y][x] = "g"
+    return g
 
 
 def ruin_face(seed, detail=None):
@@ -548,8 +574,8 @@ def build():
                   "Peat wall seen from above: dark umber clods on night cracks, a few roots.")
     out += family("peat_wall_face", [peat_face(3, 0), peat_face(17, 0), peat_face(29, 0)], PEATFACE_PAL,
                   "Peat wall front: lit peat lip, fibrous strata, moss low down, bronze roots hanging.")
-    out += family("ruin_wall", [cave_top(3), cave_top(17), cave_top(29)], {"h": "db_charcoal", "m": "db_night", "d": "db_black", "k": "db_black"},
-                  "Drowned abbey wall from above: charcoal capstones lit top-left, moss in the joints.")
+    out += family("ruin_wall", [ruin_top(3), ruin_top(17), ruin_top(29)], RUINTOP_PAL,
+                  "Drowned abbey wall from above: irregular capstones darker than the floor, moss in the joints.")
     out += family("ruin_wall_face", [ruin_face(3), ruin_face(17, "drip"), ruin_face(29, "roots")], RUINFACE_PAL,
                   "Drowned abbey wall front: mossy brick courses, a green drip streak, roots.")
     out += family("sanctum_wall", [sanctum_top(3), sanctum_top(17), sanctum_top(29)], SANCTOP_PAL,

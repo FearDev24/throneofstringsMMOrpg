@@ -6,29 +6,29 @@
   "notes": "Peat wall seen from above: dark umber clods on night cracks, a few roots. Variant 2. (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_plum",
-    "m": "db_night",
-    "d": "db_black",
-    "k": "db_black"
+    "h": "db_umber",
+    "m": "db_plum",
+    "d": "db_night",
+    "k": "db_night"
   },
   "frames": [
     [
-      "mmmmkmmmmmmdkmmm",
-      "mmmmkdddmdkkkmmm",
-      "mmmmkkkkkkkkkdmm",
-      "mmmdkkhmmmmddkmm",
-      "kkkkhmmmmmmmmkkk",
-      "hmmdkmmmmmmmdkhh",
-      "mmmmkkddddkkkhhh",
-      "mmmmkkkkkkkkkhhm",
-      "mmmmkhhhmmmmkhmm",
-      "mmmmkhhmmmmmkdmm",
-      "mmmmkhmmmmmmkkmm",
-      "mmmdkmmmmmmmdkmm",
-      "kkkkkkkddddddkkk",
-      "mmmdkkkkkkkkkhhh",
-      "mmmmkhhhmmmdkhhm",
-      "mmmmkhhmmmmmkhmm"
+      "dhmmmmmddmmmmmkd",
+      "hdmmmmmddmmmmkdh",
+      "mmdmmkddddmmkdhm",
+      "mmmddddmmmdddhmm",
+      "mmmkdhmmmmmkdmmm",
+      "mmmkdmmmmmmkdmmm",
+      "mmmdddmmmkkddmmm",
+      "dddddddddddddddd",
+      "ddddddhmmmmkdddd",
+      "mmmddhmmmmmmdhmm",
+      "mmmkdmmmmmmkdmmm",
+      "mmmkddmmmmkddmmm",
+      "mmkdhddkkddddmmm",
+      "mkdhmmmddhmmmdmm",
+      "kdhmmmmddmmmmmdk",
+      "dhmmmmmddmmmmmkd"
     ]
   ]
 }

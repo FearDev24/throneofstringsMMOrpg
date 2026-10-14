@@ -6,11 +6,11 @@
   "notes": "Leaf litter: olive forest floor, darker hollows, fallen leaves lit top-left. Variant 5. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
-    "m": "db_olive",
-    "d": "db_darkolive",
-    "o": "db_orange",
-    "r": "db_brown",
-    "y": "db_moss",
+    "m": "db_darkolive",
+    "d": "db_umber",
+    "o": "db_bronze",
+    "r": "db_umber",
+    "y": "db_olive",
     "t": "db_tan",
     "b": "db_bronze"
   },

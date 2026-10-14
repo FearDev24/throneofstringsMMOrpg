@@ -148,7 +148,10 @@ def leaf_litter(seed, detail=None):
     return g
 
 
-LEAF_PAL = {"m": "db_olive", "d": "db_darkolive", "o": "db_orange", "r": "db_brown", "y": "db_moss",
+# Art Pass 3.1 (D-090): the Rootwood Hollow's own floor (the only map that uses it widely):
+# darker and browner than the Verge's marsh grass, leaves rotting to bronze, so the two regions
+# no longer read as the same green field
+LEAF_PAL = {"m": "db_darkolive", "d": "db_umber", "o": "db_bronze", "r": "db_umber", "y": "db_olive",
             "t": "db_tan", "b": "db_bronze", "G": "db_green", "g": "db_olive", "k": "db_rose",
             "K": "db_crimson", "w": "db_peach"}
 

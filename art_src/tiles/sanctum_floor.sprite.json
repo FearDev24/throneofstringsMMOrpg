@@ -10,26 +10,26 @@
     "h": "db_stone",
     "d": "db_night",
     "j": "db_night",
-    "c": "db_cyan"
+    "v": "db_teal"
   },
   "frames": [
     [
-      "hhhhhhmjhhmhhhmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "dddddddjdddddddj",
-      "jjjjjjjjjjjjjjjj",
-      "hhhhhmmjmhhmhmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "dddddddjdddddddj",
-      "jjjjcjjjjjjjjjjj"
+      "hjjmmmmmdhmmmmdj",
+      "mmjmmmmmjjmmmdjh",
+      "mmmjmmmdjjmmdjhm",
+      "mmmjjdjjjjjjjhmm",
+      "mmmdjjhmmmmvjmmm",
+      "mmmdjmmmmmmmjmmm",
+      "mmdjhmmmmmmmjmmm",
+      "jjjjmmmmmmmmjjjj",
+      "mmmjhmmmmmmmjhmm",
+      "mmmmjmmmmmmjjmmm",
+      "mmmmjmmmmmdjhmmm",
+      "mmmdjjjjddjjhmmm",
+      "mmmjhmhmjjhhjjmm",
+      "mmjjmmmmjjmmhjjm",
+      "djjmmmmmjjmmmmjj",
+      "jjhmmmmmdhmmmmmd"
     ]
   ]
 }

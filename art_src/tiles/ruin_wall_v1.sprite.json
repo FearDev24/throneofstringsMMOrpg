@@ -3,32 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Drowned abbey wall from above: charcoal capstones lit top-left, moss in the joints. Variant 1. (tools/art/swamp_art.py)",
+  "notes": "Drowned abbey wall from above: irregular capstones darker than the floor, moss in the joints. Variant 1. (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_charcoal",
-    "m": "db_night",
-    "d": "db_black",
-    "k": "db_black"
+    "b": "db_charcoal",
+    "h": "db_stone",
+    "p": "db_night",
+    "n": "db_night"
   },
   "frames": [
     [
-      "mmmmkhmmmmmmkmmm",
-      "mmmmkmmmmmmmkmmm",
-      "mmmmkmmmmmmmkmmm",
-      "mmmdkdmmmdkkkdmm",
-      "kkkkkddkkkkdmkkk",
-      "hmmddkkhhhmmmkkh",
-      "mmmmmkhhhhmmmkhh",
-      "mmmmmkhhhmmmmkhm",
-      "mmmmmkkddmmmmkmm",
-      "mmmmmkkkkkkkkkmm",
-      "mmmmmkkkhmmdkkdm",
-      "mmmddkhhmmmmmdkm",
-      "kkkkkkkkmmmmmmkk",
-      "hmmdkhkkkkmmmkkh",
-      "mmmmkhhhmkkkkkhh",
-      "mmmmkhhmmmmkkhhm"
+      "nbnhbbbbbnbbbbpn",
+      "bbbnbbbbpnbbbpnh",
+      "bbbnbbbbpnbbpnhb",
+      "bbbpnbbpnnnnnhbb",
+      "bbbpnnnnhbhnnbbb",
+      "bbbbnnhhbbbbnbbb",
+      "nnnnnhhhbbbbbnnn",
+      "nnnnnnnhbbbbpnnn",
+      "bbbbnnnnnbnnnnbb",
+      "bbbbnnnnnnnnnhbb",
+      "bbbbnnnbbbbpnhbb",
+      "bbbpnnbbbbbpnbbb",
+      "bbbnnhnnbbpnnnbb",
+      "pbnnbbbbnnnhbbnn",
+      "nnnbbbbbbnhbbbbn",
+      "nnnbbbbbbnbbbbbn"
     ]
   ]
 }
