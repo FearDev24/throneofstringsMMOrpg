@@ -351,3 +351,17 @@ ul.cl-list { list-style: none; padding: 0; margin: 0; }
   .top-inner { gap: 8px; }
   .search { flex-basis: 100%; max-width: none; }
 }
+
+/* Guides (docs/guides): step-by-step dungeon walkthroughs with annotated screenshots */
+.guide { max-width: 1000px; font-size: 1.05em; }
+.guide h2 { margin-top: 1.8em; }
+.guide h3 { margin-top: 1.4em; }
+.guide ol > li, .guide ul > li { margin: .35em 0; }
+.guide blockquote { margin: 14px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
+  background: rgba(242,184,77,.08); border-radius: 0 4px 4px 0; }
+figure.shot { margin: 18px 0 22px; background: var(--slot-dark); border: 2px solid var(--gold-dk);
+  border-radius: 4px; overflow: hidden; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
+figure.shot img { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+figure.shot figcaption { padding: 8px 12px; font-size: .9em; color: var(--muted); border-top: 1px solid var(--gold-dk);
+  background: rgba(36,31,43,.85); }
+figure.shot figcaption strong { color: var(--gold-lit); }

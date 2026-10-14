@@ -1,0 +1,24 @@
+{
+  "_notes": "Spec for tools/wiki/annotate_shots.py (guide docs/guides/01_fortaleza_orc.md). src = raw PC 1366x768 screenshots of a scratch server (not committed); marks = [x, y, w, h] in screenshot pixels.",
+  "out_dir": "docs/guides/img/fortaleza_orc",
+  "crop": [0, 22, 965, 618],
+  "shots": [
+    {"src": "SHOTS/s01_brannoc.png", "out": "01_brannoc.png", "marks": [[483, 386, 430, 26], [299, 428, 58, 26]]},
+    {"src": "SHOTS/s02_camp.png", "out": "02_acampamento.png", "marks": [[830, 477, 44, 50], [483, 320, 330, 180]]},
+    {"src": "SHOTS/s03_gate.png", "out": "03_portao.png", "marks": [[231, 236, 44, 50], [183, 360, 40, 46], [231, 110, 36, 160]]},
+    {"src": "SHOTS/s04_entrance.png", "out": "04_entrada.png", "marks": [[411, 334, 40, 46], [339, 478, 40, 46], [723, 380, 40, 48], [843, 380, 40, 50], [483, 230, 120, 90]]},
+    {"src": "SHOTS/s05_tablet.png", "out": "05_tabua_quebrada.png", "marks": [[483, 320, 330, 180]]},
+    {"src": "SHOTS/s06_yard.png", "out": "06_patio_estandarte.png", "marks": [[483, 240, 40, 50]]},
+    {"src": "SHOTS/s07_horn.png", "out": "07_totem_trompa.png", "marks": [[135, 260, 40, 52]]},
+    {"src": "SHOTS/s08_axe.png", "out": "08_totem_machado.png", "marks": [[855, 260, 40, 52]]},
+    {"src": "SHOTS/s09_ritual.png", "out": "09_camaras_ritual.png", "marks": [[483, 215, 44, 50], [411, 215, 40, 46], [339, 476, 40, 52], [627, 455, 40, 46]]},
+    {"src": "SHOTS/s10_book.png", "out": "10_livro_tributo.png", "marks": [[483, 320, 330, 180]]},
+    {"src": "SHOTS/s11_lower.png", "out": "11_tabua_metade_baixo.png", "marks": [[483, 320, 330, 180]]},
+    {"src": "SHOTS/s12_altar.png", "out": "12_altar_aceso.png", "marks": [[483, 285, 46, 52], [640, 58, 630, 26]]},
+    {"src": "SHOTS/s13_chant.png", "out": "13_canto_completo.png", "marks": [[483, 265, 40, 52], [590, 58, 540, 26]]},
+    {"src": "SHOTS/s14_tribute.png", "out": "14_tribute_gate.png", "marks": [[483, 262, 44, 50], [867, 168, 44, 50]]},
+    {"src": "SHOTS/s15_seal.png", "out": "15_chiefs_seal.png", "marks": [[579, 168, 44, 50], [651, 212, 40, 56]]},
+    {"src": "SHOTS/s16_lever.png", "out": "16_sala_alavanca.png", "marks": [[639, 179, 120, 30], [711, 172, 36, 40], [423, 213, 40, 52], [351, 168, 44, 50]]},
+    {"src": "SHOTS/s17_side.png", "out": "17_porta_lateral.png", "marks": [[627, 380, 40, 48], [747, 380, 44, 50]]}
+  ]
+}

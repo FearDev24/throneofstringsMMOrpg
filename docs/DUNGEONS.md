@@ -22,6 +22,10 @@ Everything is data: the map JSON (`resources/maps/<id>.json`), `bosses.json`, `q
 4. **Check the hunt**: a model like `tools/fortress_sim.py` (lap time, monsters per lap,
    respawn back per lap, XP/h per group size, risk). Tune `count` and `respawn_seconds`.
 5. **Tests**: copy the shape of `tests/unit/test_orc_fortress.gd` and `test_lure_box.gd`.
+6. **Player guide (always, at the end):** `docs/guides/NN_<dungeon>.md` in pt-BR, published in
+   the wiki's Guias section: the access quests step by step, where each clue and mechanism is,
+   how to solve each puzzle, how to reach the lever room and earn the shortcut. Rebuild the
+   wiki (`python tools/wiki/build_wiki.py`). See docs/guides/README.md.
 
 ## Lures (pursuit profile)
 A map, a spawn or a creature may carry `"chase"` (the spawn's keys win over the creature's,

@@ -75,7 +75,8 @@ SECTIONS = [
 NAV = [
     ("Jogo", [("index.html#comecar", "Começando"), ("vocacoes/index.html", "Vocações"), ("mecanicas/index.html", "Mecânicas"),
               ("sistemas/index.html", "Sistemas")]),
-    ("Mundo", [("historia/index.html", "História"), ("mapas/index.html", "Mapas"), ("npcs/index.html", "NPCs"), ("missoes/index.html", "Missões")]),
+    ("Mundo", [("historia/index.html", "História"), ("mapas/index.html", "Mapas"), ("npcs/index.html", "NPCs"), ("missoes/index.html", "Missões"),
+               ("guias/index.html", "Guias")]),
     ("Combate", [("criaturas/index.html", "Criaturas"), ("chefes/index.html", "Chefes"), ("magias/index.html", "Magias e Runas"),
                  ("itens/index.html", "Itens")]),
     ("Strings", [("atualizacoes.html", "Atualizações"), ("screenshots.html", "Galeria"), ("jogar.html", "Jogar")]),
@@ -203,7 +204,10 @@ class Data:
         by_id = {m["id"]: m for m in maps}
         seen, todo = {home}, [home]
         while todo:
-            for t in by_id.get(todo.pop(), {}).get("teleports", []):
+            here = by_id.get(todo.pop(), {})
+            # dungeon portals (D-084: the Orc Fortress gate) lead to maps like teleports do
+            gates = [o for o in here.get("objects", []) if o.get("type") == "portal" and o.get("to_map")]
+            for t in here.get("teleports", []) + gates:
                 if t.get("to_map") in by_id and t["to_map"] not in seen:
                     seen.add(t["to_map"])
                     todo.append(t["to_map"])
@@ -377,6 +381,8 @@ def md_inline(s: str) -> str:
     s = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\*)", r"<em>\1</em>", s)
     s = re.sub(r"(?<![\w])_(?!\s)(.+?)(?<!\s)_(?![\w])", r"<em>\1</em>", s)
     s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', s)
+    # links to other wiki pages (guides, docs/guides/): [text](@@/mapas/orc_fortress.html)
+    s = re.sub(r"\[([^\]]+)\]\(@@/([a-z0-9_/#.-]+)\)", lambda m: f'<a href="{R}{m.group(2)}">{m.group(1)}</a>', s)
     return s
 
 
@@ -398,6 +404,12 @@ def markdown(text: str) -> str:
         st = line.strip()
         if not st:
             flush()
+            continue
+        m = re.match(r"^!\[([^\]]*)\]\(([a-z0-9_/.-]+\.(?:png|webp|jpg))\)$", st)
+        if m:                                       # a guide picture (docs/guides/img/...): a captioned figure
+            flush()
+            out.append(f'<figure class="shot"><a href="{R}img/guias/{m.group(2)}"><img src="{R}img/guias/{m.group(2)}" alt="{esc(m.group(1))}" loading="lazy"></a>'
+                       f'<figcaption>{md_inline(m.group(1))}</figcaption></figure>')
             continue
         m = re.match(r"^(#{1,6})\s+(.*)$", st)
         if m:
@@ -674,6 +686,7 @@ class Site:
         self.page_systems()
         self.page_mechanics()
         self.page_lore()
+        self.page_guides()
         self.page_changelog()
         self.page_screens()
         self.page_play()
@@ -2209,6 +2222,42 @@ class Site:
                 f'<section class="frame"><h2>Capítulos</h2><ol>{"".join(items)}</ol>'
                 f'<p class="muted">Próximos capítulos: em breve.</p></section>')
         self.add("historia/index.html", "História", body, "historia/index.html")
+
+    # ================================================================ guides
+    ## Step-by-step guides for players (docs/guides/NN_*.md, pt-BR): how to finish a dungeon's
+    ## quests and puzzles and reach its boss. One is written with every new dungeon
+    ## (docs/DUNGEONS.md). Rendered like the History chapters; README.md is skipped.
+    def guide_files(self) -> list:
+        gdir = os.path.join(self.root, "docs", "guides")
+        if not os.path.isdir(gdir):
+            return []
+        return [fn for fn in sorted(os.listdir(gdir)) if fn.endswith(".md") and fn.upper() != "README.MD" and re.match(r"^\d+", fn)]
+
+    def page_guides(self):
+        items = []
+        for fn in self.guide_files():
+            with open(os.path.join(self.root, "docs", "guides", fn), encoding="utf-8") as f:
+                text = f.read()
+            # its pictures (docs/guides/img/...) go to img/guias/ in the site
+            for pic in re.findall(r"^!\[[^\]]*\]\(([a-z0-9_/.-]+\.(?:png|webp|jpg))\)\s*$", text, re.M):
+                src = os.path.join(self.root, "docs", "guides", pic)
+                if os.path.isfile(src):
+                    self.copy_file(src, "img/guias/" + pic)
+                else:
+                    self.warn(f"guia {fn}: imagem {pic} não encontrada")
+            lines = text.splitlines()
+            title = next((ln.lstrip("#").strip() for ln in lines if ln.startswith("#")), os.path.splitext(fn)[0])
+            lead = next((ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")), "")
+            slug = slugify(re.sub(r"^\d+_", "", os.path.splitext(fn)[0]))
+            body = (f'<p class="crumbs"><a href="{R}guias/index.html">← todos os guias</a></p>'
+                    f'<article class="guide frame">{markdown(text)}</article>')
+            self.add(f"guias/{slug}.html", title, body, "guias/index.html", "Guia", "guia passo a passo masmorra dungeon")
+            items.append(f'<li><a href="{R}guias/{slug}.html">{esc(title)}</a><br><span class="muted">{md_inline(lead)}</span></li>')
+        if not items:
+            items.append('<li class="muted">Nenhum guia ainda.</li>')
+        body = ('<h1>Guias</h1><p class="lead">Passo a passo das masmorras: as missões de acesso, os enigmas lá dentro e '
+                f'como chegar à sala do chefe.</p><section class="frame"><ul>{"".join(items)}</ul></section>')
+        self.add("guias/index.html", "Guias", body, "guias/index.html")
 
     # ================================================================ changelog
     def changelog_entries(self) -> list:
