@@ -265,6 +265,27 @@ def lair():
         g.put(x, y, "^", force=True)
     room(g, 2, 9, 5, 11, "8")
     g.put(3, 10, "8", force=True)
+    # Art Pass 3.1 (D-090): her bog tells who lives here. Only the inner edge of the tree wall
+    # changes (tiles that already block): clutches of her spawn, fungus, the bones of those who
+    # came before, a wardens' lamp left behind, roots. The playable floor is the same.
+    # Groups, not single tiles: a tree standing on the tile below would hide a lone prop (its
+    # 32 px crown is y-sorted over it), so each group fills the edge down to an open tile.
+    EDGE = {
+        # west edge: spawn clutches and fungus by the way in, bones further south
+        (1, 4): "*", (1, 5): "(", (1, 6): "(",
+        (1, 13): "-", (1, 14): "(", (1, 15): "*",
+        # east edge: her clutches, a dead warden's lamp
+        (28, 4): "(", (28, 5): "*", (28, 6): "(",
+        (28, 13): "<", (28, 14): "-", (28, 15): "(",
+        # north edge (the tile below is mud: single props show)
+        (4, 1): "*", (7, 1): "(", (11, 1): "^", (15, 1): "(", (19, 1): "^", (23, 1): "*", (26, 1): "<",
+        # south edge: two-row groups down to the map's last row
+        (7, 22): "-", (7, 23): "(", (8, 22): "*", (8, 23): "*",
+        (20, 22): "(", (20, 23): "-", (21, 22): "*", (21, 23): "(",
+    }
+    for (x, y), ch in EDGE.items():
+        assert g.at(x, y) == "/", (x, y, g.at(x, y))
+        g.put(x, y, ch, force=True)
     rows = g.rows()
     data = {"id": "matriarch_lair", "name": "Mire Matriarch's Bog", "area_type": "boss", "width": 30, "height": 24,
             "spawn_point": [5, 10], "npcs": [], "objects": [],
