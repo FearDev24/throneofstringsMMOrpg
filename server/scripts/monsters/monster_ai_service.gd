@@ -35,6 +35,13 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 		return
 	mon.next_think_at = now + gs.data.combat.monster_think_ms
 	var d := mon.def
+	if mon.dash and now >= mon.next_move_at:
+		mon.dash = false
+		gs.world.mark_dirty(mon)
+	# a boss winding up a telegraphed skill does nothing else (BossMechanics, D-087)
+	if not mon.mech.is_empty() or gs.boss_mech.has(mon):
+		if mon.state in [ServerMonster.State.CHASE, ServerMonster.State.ATTACK] and gs.boss_mech.think(mon, map):
+			return
 	match mon.state:
 		ServerMonster.State.IDLE, ServerMonster.State.ACQUIRE_TARGET:
 			mon.catching_up = false
@@ -156,6 +163,8 @@ func _start_return(mon: ServerMonster) -> void:
 
 func _arrive_home(mon: ServerMonster) -> void:
 	mon.state = ServerMonster.State.IDLE
+	if gs.boss_mech.has(mon) and mon.mech.get("started", false):
+		gs.boss_mech.reset(mon)                     # nobody left to fight: the next fight starts over
 	if gs.data.combat.monster_return_regen and mon.hp < mon.max_hp:
 		mon.hp = mon.max_hp
 		mon.damage_by_player.clear()
@@ -236,11 +245,13 @@ func _attack(mon: ServerMonster, t: ServerPlayer) -> void:
 		return
 	var d := mon.def
 	var c := gs.data.combat
-	mon.next_attack_at = now + d.attack_interval_ms
+	mon.next_attack_at = now + int(d.attack_interval_ms * mon.attack_speed_mult)
 	var melee := d.attack_range <= 1
 	if not melee:
 		gs.fx(mon.map_id, "shot", mon.id, t.id, 0, {"el": d.attack_element})
 	var raw := gs.rng.randi_range(int(d.attack[0]), int(d.attack[1]))
+	if mon.dmg_mult != 1.0 and now < mon.dmg_mult_until:
+		raw = int(round(raw * mon.dmg_mult))          # a war cry (BossMechanics)
 	var res := CombatFormula.vs_player(gs.rng, raw, d.attack_element, melee,
 		gs.combat.shield_defense(t), gs.combat.effective_skill(t, "shielding"), gs.combat.total_armor(t), c)
 	if res["shield_used"]:

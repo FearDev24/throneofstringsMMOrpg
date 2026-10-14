@@ -27,7 +27,7 @@ func attack_range(p: ServerPlayer) -> int:
 	return w.weapon.range_tiles if w else 1
 
 func player_step_ms(p: ServerPlayer) -> int:
-	var haste := maxf(0.0, stat_bonus(p, "speed"))
+	var haste := maxf(-0.5, stat_bonus(p, "speed"))      # negative: slowed (a boss's charge, D-087)
 	var gm_speed := float(p.gm.get("speed", 1.0)) if p.is_admin else 1.0
 	return maxi(40, int(gs.data.combat.player_step_ms / (1.0 + haste) / maxf(0.25, gm_speed)))
 
@@ -289,6 +289,12 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 	m.hp = 0
 	m.state = ServerMonster.State.DEAD
 	gs.fx(m.map_id, "death", killer.id if killer else 0, m.id)
+	gs.boss_mech.on_death(m)                   # a boss: its wind-up is cancelled, its reinforcements leave
+	if m.summoned_by != 0:
+		# a boss's reinforcement (D-087): no experience, loot, bestiary, task or quest progress
+		gs.world.remove_creature(m)
+		gs.targets.on_creature_gone(m, "dead")
+		return
 	gs.experience.distribute_monster_xp(m)
 	for pid in m.damage_by_player:
 		var p := gs.world.get_player(pid)

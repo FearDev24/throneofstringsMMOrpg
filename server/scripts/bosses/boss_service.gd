@@ -103,6 +103,8 @@ func _enter(room: String, pend: Dictionary) -> void:
 		gs.notice(g, "You enter the lair of %s. You have %d minutes." % [boss_name, int(cfg.get("room_minutes", 30))], "info")
 	var boss := gs.spawns.spawn_free(str(b["id"]), room, GridUtil.arr_to_v2i(b["boss_pos"]))
 	if boss:
+		gs.boss_mech.reset(boss)                    # phases and skills (D-087)
+		gs.boss_mech.scale_for_group(boss, group.size())
 		# Closed room: it follows whoever fights it; with nobody to fight it walks back to its
 		# spot and heals (MonsterAI RETURN), and idles there.
 		boss.leash_override = 0
@@ -120,6 +122,7 @@ func _clear_room(room: String) -> void:
 	var rm := gs.world.get_map(room)
 	for c in rm.creatures.values():
 		if c is ServerMonster:
+			gs.boss_mech.on_death(c)          # a boss's pending marks are cleared on the clients
 			gs.spawns.on_monster_died(c)
 			gs.world.remove_creature(c)
 	for co in rm.corpses.values():
@@ -141,6 +144,9 @@ func tick() -> void:
 		for pl in rm.players.values():
 			gs.world.change_map(pl, str(b["lever_map"]), GridUtil.arr_to_v2i(b["exit"]))
 			gs.notice(pl, "Your time in the lair is over.", "info")
+		for c in rm.creatures.values():
+			if c is ServerMonster and gs.boss_mech.has(c):
+				gs.boss_mech.reset(c)               # marks and reinforcements go with the group
 		_rooms.erase(room)
 		_fighters.erase(room)
 

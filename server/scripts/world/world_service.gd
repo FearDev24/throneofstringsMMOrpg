@@ -236,6 +236,8 @@ func step_toward(c: Creature, goal: Vector2i, stop_range: int, for_monster: bool
 				if not SpellService.can_enter_field(c, m.fields_at[q]):
 					blocked.append(q)
 			avoid = avoid + blocked                     # walk around the fields it may not enter
+		if c is ServerPlayer and not m.danger.is_empty():
+			avoid = avoid + m.danger.keys()              # around a boss's marks (D-087)
 		c.path = m.find_path(for_monster, c.pos, goal, 60, avoid)
 		if c is ServerMonster:
 			c.no_path = c.path.is_empty()
@@ -244,6 +246,9 @@ func step_toward(c: Creature, goal: Vector2i, stop_range: int, for_monster: bool
 	if c.path.is_empty():
 		return _greedy_step(c, goal)
 	var nxt: Vector2i = c.path[0]
+	if c is ServerPlayer and m.danger.has(nxt):
+		c.path.clear()
+		return StepResult.BLOCKED                         # waits outside the marks until they land
 	var d := Fe4rConst.vec_dir(nxt - c.pos)
 	if d == Fe4rConst.Dir.NONE:
 		c.path.clear()
@@ -267,8 +272,11 @@ func _greedy_step(c: Creature, goal: Vector2i) -> int:
 		if delta.y != 0: options.append(Fe4rConst.Dir.DOWN if delta.y > 0 else Fe4rConst.Dir.UP)
 		if delta.x != 0: options.append(Fe4rConst.Dir.RIGHT if delta.x > 0 else Fe4rConst.Dir.LEFT)
 	var before := GridUtil.dist(c.pos, goal)
+	var m := get_map(c.map_id)
 	for d in options:
 		var to := c.pos + Fe4rConst.dir_vec(d)
+		if c is ServerPlayer and m.danger.has(to):
+			continue
 		if GridUtil.dist(to, goal) <= before and try_step(c, d):
 			return StepResult.MOVED
 	return StepResult.BLOCKED

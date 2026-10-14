@@ -30,6 +30,15 @@ var fury_until := 0
 var chase := {}
 var last_contact_ms := 0            # last time its target was within lose_distance
 var catching_up := false            # chasing a target more than 2 tiles away (catch_up stride)
+## Boss mechanics (D-087, BossMechanics): phase, cooldowns, the skill being wound up, the
+## reinforcements it called. {} for every other monster.
+var mech := {}
+var attack_speed_mult := 1.0        # < 1: attacks more often (a boss's last phase)
+var enraged := false                # last phase: drawn with a red aura
+var summoned_by := 0                # a boss's reinforcement: no XP, no loot, no bestiary
+var dmg_mult := 1.0                 # a war cry: hits harder until dmg_mult_until (set, never stacked)
+var dmg_mult_until := 0
+var dash := false                   # its last move was a charge: the client glides it there
 
 func _init(d: Defs.MonsterDefinition = null) -> void:
 	kind = Kind.MONSTER
@@ -50,4 +59,8 @@ func net_state() -> Dictionary:
 	if slow_until > 0:
 		s["sl"] = true
 	s["fury"] = furious              # always sent: a partial update must also clear it when it calms down
+	if enraged:
+		s["enr"] = true
+	if dash:
+		s["dash"] = true
 	return s

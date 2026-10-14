@@ -24,6 +24,9 @@ var fields := {}                          # id -> Field (rune fields and barrier
 var fields_at := {}                       # Vector2i -> Field (damaging fields)
 var barriers_at := {}                     # Vector2i -> Field (barriers block walking)
 var teleports := {}                       # Vector2i -> {map, pos}
+## Tiles a boss has marked and will hit (BossMechanics, D-087): Vector2i -> cast id. A player's
+## automatic walking (chase, follow, click-to-walk) never steps into them; keys still can.
+var danger := {}
 var net_dirty := {}                       # entity id -> true (pending replication)
 var net_removed: Array[int] = []
 

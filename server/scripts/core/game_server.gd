@@ -66,6 +66,7 @@ var npcs: NpcService
 var quests: QuestService
 var bestiary: BestiaryService
 var bosses: BossService
+var boss_mech: BossMechanics
 var dungeons: DungeonService
 var forge: ForgeService
 var market: MarketService
@@ -133,6 +134,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	quests = QuestService.new(self)
 	bestiary = BestiaryService.new(self)
 	bosses = BossService.new(self)
+	boss_mech = BossMechanics.new(self)
 	dungeons = DungeonService.new(self)
 	forge = ForgeService.new(self)
 	market = MarketService.new(self)
