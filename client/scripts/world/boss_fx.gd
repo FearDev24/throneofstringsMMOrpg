@@ -59,13 +59,19 @@ static func play(wv: WorldView, t: String, msg: Dictionary, src: EntityView) -> 
 				pl2.cells.erase(c)
 			pl2.queue_redraw()
 
-## The map's contaminated ground (one node, under the creatures; the map reload clears it).
+## The map's contaminated ground: the pools under the creatures (the map reload clears them)
+## and, above the creatures, the same tiles' green corners, so ground hidden under a big
+## sprite (the Mire Matriarch's 32 px body on 1366x768) still reads as poisoned (Art Pass 3.1).
 static func _pools(wv: WorldView) -> Pools:
 	var n = wv.floor_fx.get_node_or_null("BossPools")
 	if n == null:
 		n = Pools.new()
 		n.name = "BossPools"
 		wv.floor_fx.add_child(n)
+		var rim := Pools.new()
+		rim.src = n
+		rim.corners_only = true
+		wv.fx_layer.add_child(rim)
 	return n
 
 static func _tiles(msg: Dictionary) -> Array:
@@ -219,9 +225,16 @@ class Marks extends Node2D:
 ## whose time ran out disappears by itself (the server's "pool_end" usually comes first).
 class Pools extends Node2D:
 	var cells := {}                          # Vector2i -> Time.get_ticks_msec() when it dries up
+	var src: Pools = null                    # the copy above the creatures reads the floor's cells
+	var corners_only := false
 	func _ready() -> void:
 		z_index = 0
 	func _process(_dt: float) -> void:
+		if src != null:
+			if not is_instance_valid(src):
+				queue_free()                     # the map was reloaded: the floor pools are gone
+				return
+			cells = src.cells
 		if cells.is_empty():
 			return
 		var now := Time.get_ticks_msec()
@@ -234,6 +247,19 @@ class Pools extends Node2D:
 		for c in cells:
 			var o := Vector2(c.x * 16, c.y * 16)
 			var left := clampf((int(cells[c]) - now) / 2000.0, 0.0, 1.0)     # fades in its last two seconds
+			if corners_only:
+				# venom-green corner brackets with a dark edge, like the telegraph rims (D-088)
+				for k3 in 4:
+					var cx := 1.0 if k3 % 2 == 0 else 15.0
+					var cy := 1.0 if k3 < 2 else 15.0
+					var sx := 1.0 if k3 % 2 == 0 else -1.0
+					var sy := 1.0 if k3 < 2 else -1.0
+					for pass_ in 2:
+						var col := Color(0.08, 0.12, 0.04, 0.7 * left) if pass_ == 0 else Color(0.62, 0.98, 0.3, 0.9 * left)
+						var d := Vector2(sx, sy) * (0.0 if pass_ == 1 else 1.0)
+						draw_line(o + Vector2(cx, cy) + d, o + Vector2(cx + 4 * sx, cy) + d, col, 1.0)
+						draw_line(o + Vector2(cx, cy) + d, o + Vector2(cx, cy + 4 * sy) + d, col, 1.0)
+				continue
 			draw_rect(Rect2(o, Vector2(16, 16)), Color(0.2, 0.42, 0.08, 0.68 * left + 0.12))
 			for k2 in range(-12, 16, 8):              # a slick of venom streaks, never mistaken for a red mark
 				draw_line(o + Vector2(maxf(0.0, k2), maxf(0.0, -k2)), o + Vector2(minf(16.0, 16 + k2), minf(16.0, 16 - k2)), Color(0.55, 0.9, 0.25, 0.3 * left), 1.0)
