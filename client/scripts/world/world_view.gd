@@ -32,6 +32,16 @@ const TORCH_SPACING := 6
 static var _light_tex: Texture2D
 var player_light: PointLight2D
 var _torches: Array = []            # [Sprite2D torch, PointLight2D, phase]
+## Fire and lamp decor that lights its surroundings in dark areas (Art Pass 3.1, D-090: braziers,
+## campfires, the shamans' cauldron, the wardens' lamps). Same banded light as the torches, the
+## colour of what burns; only the ones near the player are switched on.
+const LIT_DECOR := {
+	"brazier": [Color(1.0, 0.55, 0.26), 0.75, 3.0],
+	"orc_campfire": [Color(1.0, 0.6, 0.3), 0.7, 2.6],
+	"orc_cauldron": [Color(0.55, 1.0, 0.4), 0.5, 1.6],
+	"stilt_lamp": [Color(0.62, 1.0, 0.52), 0.6, 2.2],
+}
+var _decor_lights: Array = []       # [PointLight2D, phase, energy, is a fire (sheds embers)]
 var _light_t := 0.0
 
 static var _tileset: TileSet = null
@@ -274,6 +284,7 @@ static func _shade_face(img: Image) -> void:
 ## Big per-cell decor (trees, bushes, boulders): 32 px sprites standing on the
 ## bottom-center of their tile, y-sorted with creatures so canopies overlap.
 func _add_decor(sprite_id: String, x: int, y: int) -> void:
+	_maybe_decor_light(sprite_id, x, y)
 	var tex := AssetRegistry.texture("objects", sprite_id)
 	var sp := Sprite2D.new()
 	sp.texture = tex
@@ -284,6 +295,15 @@ func _add_decor(sprite_id: String, x: int, y: int) -> void:
 	entity_layer.add_child(sp)
 	_decor_nodes.append(sp)
 	_occluders.append([sp, Rect2i(x - 1, y - 1, 3, 1)])
+
+func _maybe_decor_light(sprite_id: String, x: int, y: int) -> void:
+	if not LIT_DECOR.has(sprite_id) or map_def == null or not (map_def.area_type in DARK_AREAS):
+		return
+	var spec: Array = LIT_DECOR[sprite_id]
+	var l := _make_light(spec[0], float(spec[1]), float(spec[2]))
+	l.position = Vector2(x * TS + TS / 2, y * TS - 2)      # the fire sits above the base tile
+	add_child(l)
+	_decor_lights.append([l, float(_cell_hash(x, y) % 100) / 16.0, float(spec[1]), sprite_id in ["brazier", "orc_campfire"]])
 
 ## Depth for walls: the front row of a wall (the tile below it is not the same wall)
 ## rises `height_px` above its tile as a y-sorted sprite whenever there is walkable ground
@@ -508,6 +528,9 @@ func load_map(map_id: String) -> void:
 		tr[0].queue_free()
 		tr[1].queue_free()
 	_torches.clear()
+	for dl in _decor_lights:
+		dl[0].queue_free()
+	_decor_lights.clear()
 	if map_def == null:
 		return
 	tilemap.tile_set = tileset()
@@ -547,6 +570,7 @@ func load_map(map_id: String) -> void:
 				_maybe_tall(t, col, x, y)
 	# big decor sprites (fountain...), y-sorted with creatures by their base row
 	for d in map_def.decor:
+		_maybe_decor_light(str(d.get("sprite", "")), int(d.get("x", 0)), int(d.get("y", 0)) + int(d.get("h", 1)) - 1)
 		var tex := AssetRegistry.texture("objects", str(d.get("sprite", "")))
 		var sp := Sprite2D.new()
 		sp.texture = tex
@@ -1057,6 +1081,12 @@ func _update_lights(delta: float) -> void:
 		if near:
 			l.energy = 0.7 + 0.07 * sin(_light_t * 7.0 + ph) + 0.05 * sin(_light_t * 17.3 + ph * 2.0)
 			(tr[0] as Sprite2D).frame = int(_light_t * 8.0 + ph) % 3
+	for dl in _decor_lights:
+		var dlight: PointLight2D = dl[0]
+		var near2: bool = absf(dlight.position.x / TS - me.x) < 22 and absf(dlight.position.y / TS - me.y) < 14
+		dlight.enabled = near2
+		if near2:
+			dlight.energy = float(dl[2]) + 0.06 * sin(_light_t * 6.0 + float(dl[1])) + 0.04 * sin(_light_t * 15.1 + float(dl[1]) * 2.0)
 
 func _process(delta: float) -> void:
 	_update_lights(delta)

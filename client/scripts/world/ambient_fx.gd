@@ -157,6 +157,10 @@ func _spawn(delta: float, ct: Vector2i) -> void:
 			var l: PointLight2D = tr[1]
 			if l.enabled and embers.size() < MAX_EMBERS and randf() < 0.35:
 				embers.append([l.position + Vector2(randi_range(-1, 1), -3), 0.0, randf_range(0.5, 0.9)])
+		for dl in world._decor_lights:                   # braziers and campfires too (Art Pass 3.1)
+			var fl: PointLight2D = dl[0]
+			if bool(dl[3]) and fl.enabled and embers.size() < MAX_EMBERS and randf() < 0.3:
+				embers.append([fl.position + Vector2(randi_range(-2, 2), -4), 0.0, randf_range(0.5, 0.9)])
 	var dark: bool = world.map_def.area_type in WorldView.DARK_AREAS
 	_acc_leaf += delta
 	if _acc_leaf > 0.7 and not dark:
