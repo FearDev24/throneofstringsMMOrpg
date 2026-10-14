@@ -888,3 +888,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   mire_mother, addon_thread_weaver_1 (Loom Heart). Not offered and no "!" marker; a character
   that already has one active keeps its progress. They come back with their bosses' dungeons.
 - **Kept:** the boss monsters, their lairs, the Bosstiary entries, kills and cooldowns.
+
+## D-086 — One wiki: the game site's own
+- **Why:** the wiki existed twice (the game site's /wiki/ and a Netlify copy); the Netlify one was
+  what link previews and search engines pointed to (canonical and Open Graph links), and the two
+  could drift apart.
+- **What:** the official wiki is https://stringsmmo.duckdns.org/wiki/, served by Caddy on the
+  game's VM from the repository's `wiki/` folder; it goes out with every server update at no
+  extra cost. `tools/wiki/site.json` `site_url` points there. The wiki now always copies its
+  gallery pictures (about 4 MB), so it no longer depends on `docs/` (the gallery was broken on the
+  site). The Netlify site only redirects (301) every path to the same page of the official wiki;
+  the GitHub Pages workflow runs by hand only.

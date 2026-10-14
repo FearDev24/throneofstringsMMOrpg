@@ -3,9 +3,9 @@
 # "GitHub Actions"). No secrets are used.
 name: Wiki
 
+# The official wiki is the game site's own (https://stringsmmo.duckdns.org/wiki/, D-086): this
+# workflow only runs by hand, so no second copy of the wiki drifts out of date.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

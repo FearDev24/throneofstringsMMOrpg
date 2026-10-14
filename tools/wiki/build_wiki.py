@@ -457,9 +457,9 @@ class Site:
         self.cfg = load_site_config()
         for mid in self.d.private_maps:
             self.log(f"mapa interno fora da wiki: {mid}")
-        # Inside the repository the gallery links to docs/ screenshots instead of copying them;
-        # anywhere else (or with --copy-screens, used for GitHub Pages) they are copied.
-        self.inside_repo = os.path.commonpath([self.out, self.root]) == self.root and not copy_screens
+        # The gallery's pictures (about 4 MB) are always copied: the game's own site serves wiki/
+        # alone, so links back into docs/ would break there (2026-10-14).
+        self.inside_repo = False
 
     def log(self, msg: str):
         if not self.quiet:

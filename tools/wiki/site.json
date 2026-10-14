@@ -1,6 +1,6 @@
 {
   "_notes": "Configuração pública da wiki. site_url: endereço onde a wiki é publicada (Open Graph e link canônico). play_url: link oficial para jogar ou baixar o Strings; enquanto estiver vazio, o botão 'Jogar agora' leva à página jogar.html, que avisa que o link será publicado. Basta preencher play_url e gerar a wiki de novo.",
-  "site_url": "https://strings-wiki.netlify.app",
+  "site_url": "https://stringsmmo.duckdns.org/wiki",
   "play_url": "",
   "play_label": "Jogar agora"
 }
