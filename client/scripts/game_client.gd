@@ -48,10 +48,16 @@ var world_vp: SubViewport = null
 var _applied_ws := Vector2i.ZERO
 ## PC layout: whole-number zoom of the map inside its frame. The map is never stretched by a
 ## fraction; extra screen space goes to the window columns, like the classic desktop clients.
-## Map size on screen, in real screen pixels per world pixel (1.0, 1.25, ... ). The player
-## picks it with the zoom buttons / Ctrl + mouse wheel; 0 = automatic (largest whole zoom).
+## Map size on screen, in real screen pixels per world pixel: always a WHOLE number (1, 2, 3),
+## so every art pixel is the same square on screen (Art Pass 3.1, D-090; fractional zooms gave
+## 1- and 2-px columns). The player picks it with the zoom buttons / Ctrl + mouse wheel; 0 =
+## automatic (the largest whole zoom that shows the full 640 px wide view). A bigger zoom than
+## that is allowed when a view of at least MAP_VIEW_MIN still fits: the map then shows fewer
+## tiles instead of stretching (2x on 1366x768 shows about 33 x 18 tiles).
 var map_zoom_pref := 0.0
-var map_zoom_max := 1.0           # largest zoom that still leaves room for a window column
+var map_zoom_max := 1.0           # largest whole zoom the screen allows
+var map_zoom_full := 1.0          # largest whole zoom that shows the full-width view (automatic)
+const MAP_VIEW_MIN := Vector2i(480, 240)   # smallest map view a bigger zoom may leave (30 x 15 tiles)
 var map_zoom := 1.0               # the same zoom in UI (virtual) pixels, used for layout   # window size the PC scale was computed for
 const WORLD_VIEW := Vector2i(640, 360)
 ## PC: the map's view grows down to fill the screen above a compact hotbar + chat (D-070), at
@@ -500,18 +506,23 @@ func _apply_scale() -> void:
 			world.camera.zoom = Vector2.ONE
 	_applied_ws = ws
 	var v := Vector2i(ws.x / f, ws.y / f)
-	# PC: biggest whole map zoom that still leaves room for one window column and the chat
+	# PC: a whole map zoom that still leaves room for one window column and the chat
 	map_zoom = 1.0
 	if pc_layout:
-		# largest zoom (0.25 steps, real pixels) that leaves one window column and the chat
-		var r := 1.0
-		while WORLD_VIEW.x * (r + 0.25) / f + 310 <= v.x and WORLD_VIEW.y * (r + 0.25) / f + 150 <= v.y:
-			r += 0.25
-		map_zoom_max = r
-		var real := floorf(r) if map_zoom_pref <= 0 else clampf(map_zoom_pref, 1.0, r)
-		map_zoom = real / f
+		var full := 1
+		while WORLD_VIEW.x * (full + 1) / f + 310 <= v.x and WORLD_VIEW.y * (full + 1) / f + 150 <= v.y:
+			full += 1
+		var top := full
+		while (v.x - 310) * f / (top + 1) >= MAP_VIEW_MIN.x and (v.y - 22 - PC_BOTTOM_MIN) * f / (top + 1) >= MAP_VIEW_MIN.y:
+			top += 1
+		map_zoom_full = full
+		map_zoom_max = top
+		var real := full if map_zoom_pref <= 0 else clampi(roundi(map_zoom_pref), 1, top)
+		map_zoom = float(real) / f
+		var cols := mini(WORLD_VIEW.x, floori((v.x - 310) / map_zoom))
 		var rows := floori((v.y - 22 - PC_BOTTOM_MIN) / map_zoom)
-		world_view_px = Vector2i(WORLD_VIEW.x, clampi(rows, WORLD_VIEW.y, PC_VIEW_MAX_H))
+		var min_rows := WORLD_VIEW.y if real <= full else MAP_VIEW_MIN.y
+		world_view_px = Vector2i(cols - cols % 2, clampi(rows, min_rows, PC_VIEW_MAX_H))
 	else:
 		world_view_px = WORLD_VIEW
 
@@ -561,7 +572,7 @@ func _place_world() -> void:
 		if world.get_parent() != world_vp:
 			world.get_parent().remove_child(world)
 			world_vp.add_child(world)
-		# the 640x360 view is scaled as a whole (whole or 0.25-step zoom picked by the player)
+		# the view is scaled as a whole, by a whole number of screen pixels per art pixel
 		world_box.stretch = false
 		world_vp.size = world_view_px
 		world_box.size = Vector2(world_view_px)
@@ -592,8 +603,8 @@ func _on_window_resized() -> void:
 func zoom_map(step: float) -> void:
 	if not pc_layout or world == null:
 		return
-	var cur := map_zoom * float(get_tree().root.content_scale_factor)
-	map_zoom_pref = clampf(snappedf(cur + step, 0.25), 1.0, map_zoom_max)
+	var cur := roundi(map_zoom * float(get_tree().root.content_scale_factor))
+	map_zoom_pref = float(clampi(cur + (1 if step > 0 else -1), 1, int(map_zoom_max)))
 	var uc := ConfigFile.new()
 	uc.load(UI_PREFS)
 	uc.set_value("ui", "map_zoom", map_zoom_pref)
@@ -613,9 +624,9 @@ func _input(event: InputEvent) -> void:
 	# Ctrl + mouse wheel resizes the map (PC layout)
 	if pc_layout and event is InputEventMouseButton and event.pressed and event.ctrl_pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			zoom_map(0.25); get_viewport().set_input_as_handled()
+			zoom_map(1.0); get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			zoom_map(-0.25); get_viewport().set_input_as_handled()
+			zoom_map(-1.0); get_viewport().set_input_as_handled()
 
 ## Changes the game language and remembers it. Every text on screen follows at once (Godot
 ## re-reads its translations); windows built from formatted text are rebuilt.

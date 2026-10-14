@@ -270,8 +270,8 @@ func setup(p_gc: Node) -> void:
 		zoom_box.add_theme_constant_override("separation", 2)
 		var zl := UiKit.label("Map", 7, UiKit.C_MUTED)
 		zoom_box.add_child(zl)
-		zoom_box.add_child(UiKit.button("-", func(): gc.zoom_map(-0.25), 16, 16))
-		zoom_box.add_child(UiKit.button("+", func(): gc.zoom_map(0.25), 16, 16))
+		zoom_box.add_child(UiKit.button("-", func(): gc.zoom_map(-1.0), 16, 16))
+		zoom_box.add_child(UiKit.button("+", func(): gc.zoom_map(1.0), 16, 16))
 		add_child(zoom_box)
 		side_bg_left = Panel.new(); side_bg_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(side_bg_left); move_child(side_bg_left, 0)
