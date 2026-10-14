@@ -6,9 +6,9 @@
   "notes": "Venomtongue Toad (cave, venomous melee): a toad the size of a calf, wide and heavy across the frame, slate lit from the top-left sinking to purple and plum, glowing lime venom warts, a sickly olive throat, yellow eyes, venom dripping from the jaw. Attack: the black tongue whips out.",
   "palette": {
     ".": "transparent",
-    "g": "db_slate",
-    "G": "db_purple",
-    "D": "db_plum",
+    "g": "db_steel",
+    "G": "db_mauve",
+    "D": "db_purple",
     "K": "db_night",
     "y": "db_moss",
     "Y": "db_darkolive",

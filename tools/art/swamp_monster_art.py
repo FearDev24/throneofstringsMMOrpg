@@ -265,7 +265,8 @@ reg("mirelight_wisp", WISPG, mirelight,
 
 
 # ------------------------------------------------------------------ venomtongue toad (venomous melee)
-VTOAD = {"g": "db_slate", "G": "db_purple", "D": "db_plum", "K": "db_night", "y": "db_moss", "Y": "db_darkolive",
+VTOAD = {"g": "db_steel", "G": "db_mauve", "D": "db_purple",   # Art Pass 3.1: one value step up off the flagstones (A6)
+         "K": "db_night", "y": "db_moss", "Y": "db_darkolive",
          "e": "db_yellow", "m": "db_black", "l": "db_lime", "L": "db_green", "w": "db_mauve"}
 
 
@@ -380,7 +381,8 @@ reg("drowned_sentry", SENT, drowned_sentry,
 
 
 # ------------------------------------------------------------------ drowned chanter (support ranged)
-CHANT = {"r": "db_slate", "R": "db_stone", "q": "db_charcoal", "K": "db_night", "t": "db_teal", "c": "db_cyan",
+CHANT = {"r": "db_mauve", "R": "db_slate", "q": "db_stone",   # Art Pass 3.1: one value step up off the flagstones (A6)
+          "K": "db_night", "t": "db_teal", "c": "db_cyan",
          "w": "db_white", "b": "db_bronze", "B": "db_brown", "f": "db_mauve", "g": "db_olive"}
 
 

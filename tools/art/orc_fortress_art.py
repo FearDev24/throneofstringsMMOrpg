@@ -578,57 +578,104 @@ def put(f, pts, k):
             f[y][x] = k
 
 
+def drop_horns(f):
+    """The common orc's bone horns are its mark; the other ranks lose them."""
+    for y in range(5):
+        for x in range(16):
+            if f[y][x] in "hH" and (x < 3 or x > 8):
+                f[y][x] = "."
+
+
+def body_span(f, y, chars="aAzGgDtmW"):
+    xs = [x for x in range(11) if f[y][x] in chars]
+    return (min(xs), max(xs)) if xs else None
+
+
 def archer_edit(f, i):
+    """Lean and hooded (Art Pass 3.1): no horns, a pointed moss hood, a bow taller than he is."""
     clear_weapon(f)
+    drop_horns(f)
     for y in range(16):                                  # leather instead of plate, hood instead of helm
         for x in range(16):
             if f[y][x] in "aA": f[y][x] = "t"
             elif f[y][x] == "z": f[y][x] = "w"
             elif f[y][x] in "sSn" and y < 6: f[y][x] = "G"
-    bx = 12 if i != 6 else 13                            # bone bow on the right, string, arrow
-    put(f, [(bx + 1, 3), (bx + 2, 4), (bx + 2, 5), (bx + 2, 6), (bx + 2, 7), (bx + 2, 8), (bx + 2, 9), (bx + 2, 10), (bx + 1, 11)], "h")
-    put(f, [(bx, 4), (bx, 5), (bx, 6), (bx, 7), (bx, 8), (bx, 9), (bx, 10)], "q")
+    top = min((y for y in range(6) for x in range(11) if f[y][x] == "G"), default=3)
+    put(f, [(6, top - 1), (7, top - 1), (7, top - 2)], "G")       # the hood's point
+    put(f, [(8, top - 1)], "D")
+    bx = 12 if i != 6 else 13                            # long bone bow on the right, string, arrow
+    put(f, [(bx + 1, 1), (bx + 2, 2)] + [(bx + 2, y) for y in range(3, 12)] + [(bx + 1, 12), (bx + 1, 13)], "h")
+    put(f, [(bx, y) for y in range(2, 13)], "q")
     if i == 6:
-        put(f, [(bx - 2, 7), (bx - 1, 7)], "v")
+        put(f, [(bx - 3, 7), (bx - 2, 7), (bx - 1, 7)], "v")
 
 
 def guard_edit(f, i):
+    """Walled in steel (Art Pass 3.1): a closed great helm with a visor slit (no green face shows),
+    a tower shield from shoulder to shin that juts past the body, a spear."""
     clear_weapon(f)
+    drop_horns(f)
     for y in range(16):
-        for x in range(16):
-            if f[y][x] == "h": f[y][x] = "s"             # steel horns: a full helm
-            elif f[y][x] == "H": f[y][x] = "S"
-    put(f, [(x, y) for x in range(1, 4) for y in range(8, 13)], "y")      # tower shield (left), gold rim
-    put(f, [(x, y) for x in range(1, 3) for y in range(9, 12)], "a")
-    put(f, [(12, 2), (12, 3), (12, 4), (12, 5), (12, 6), (12, 7), (12, 8), (12, 9), (12, 10), (12, 11)], "w")   # spear
+        for x in range(11):
+            if y <= 4 and f[y][x] in "sSnhH": f[y][x] = "s" if x < 6 else "S"
+            elif 5 <= y <= 7 and f[y][x] in "gGDkeW": f[y][x] = "S" if x < 7 else "n"   # the visor plate
+    sp = body_span(f, 6, "sSn")
+    if sp:
+        put(f, [(x, 6) for x in range(sp[0] + 1, sp[1])], "k")                  # eye slit
+        put(f, [(x, 1) for x in range(sp[0] + 1, sp[1])], "s")                  # flat crown of the helm
+    put(f, [(x, y) for x in range(0, 4) for y in range(6, 14)], "y")            # tower shield (left), gold rim
+    put(f, [(x, y) for x in range(1, 3) for y in range(7, 13)], "a")
+    put(f, [(1, 9), (2, 9)], "y")                                               # boss band
+    put(f, [(12, y) for y in range(2, 13)], "w")                                # spear
     put(f, [(12, 0), (12, 1), (11, 1), (13, 1)], "s")
 
 
 def shaman_edit(f, i):
+    """Robed and crowned (Art Pass 3.1): a tall crown of red and white feathers, a plum robe that
+    falls to the ground (a triangle, no legs), a bone staff with a skull above his head."""
     clear_weapon(f)
+    drop_horns(f)
     for y in range(16):
         for x in range(16):
-            if f[y][x] in "sSn" and y < 6: f[y][x] = "R"    # red feather crown
-            elif f[y][x] in "aA": f[y][x] = "m"            # plum robe
+            if f[y][x] in "sSn" and y < 6: f[y][x] = "R"
+            elif f[y][x] in "aA": f[y][x] = "m"
             elif f[y][x] == "z": f[y][x] = "A"
             elif f[y][x] == "t": f[y][x] = "m"
-    put(f, [(13, y) for y in range(3, 14)], "w")          # bone staff with a skull
-    put(f, [(12, 1), (13, 1), (14, 1), (12, 2), (14, 2)], "h")
-    put(f, [(13, 2)], "e")
+    top = min((y for y in range(6) for x in range(11) if f[y][x] == "R"), default=3)
+    for k, x in enumerate((3, 5, 7, 9)):                 # feathers standing up from the crown
+        put(f, [(x, top - 1), (x, top - 2)], "R" if k % 2 == 0 else "W")
+        put(f, [(x, top - 3)], "W" if k % 2 == 0 else "R")
+    sp = body_span(f, 11, "mA")
+    if sp:
+        for y in range(12, 15):                          # the robe falls to the ground, flaring
+            w = y - 11
+            put(f, [(x, y) for x in range(max(0, sp[0] - w + 1), min(11, sp[1] + w))], "m")
+        put(f, [(x, 14) for x in range(max(0, sp[0] - 2), min(11, sp[1] + 3))], "A")   # hem
+    put(f, [(13, y) for y in range(3, 15)], "w")          # bone staff with a skull
+    put(f, [(12, 0), (13, 0), (14, 0), (12, 1), (14, 1), (12, 2), (13, 2), (14, 2)], "h")
+    put(f, [(13, 1)], "e")
     put(f, [(5, 10), (6, 10)], "e")                       # fetish glow on the chest
 
 
 def brute_edit(f, i):
+    """A wall of muscle (Art Pass 3.1): no helm, shoulders and arms broader than any other orc
+    (the silhouette fills the frame), an iron collar, a spiked club."""
     clear_weapon(f)
+    drop_horns(f)
     for y in range(16):
         for x in range(16):
-            if f[y][x] in "aA": f[y][x] = "G"             # bare green chest
-            elif f[y][x] in "sS" and y < 6: f[y][x] = "D"    # no helm: shaved head
-    put(f, [(x, 9) for x in range(2, 10)], "s")           # iron collar
-    put(f, [(x, 8) for x in range(3, 9)], "S")
+            if f[y][x] in "aA": f[y][x] = "G"
+            elif f[y][x] in "sS" and y < 6: f[y][x] = "D"
+    for y in range(8, 12):                               # broad shoulders and thick arms
+        sp = body_span(f, y, "GgDz")
+        if sp:
+            put(f, [(max(0, sp[0] - 1), y)], "g" if y < 10 else "G")
+            put(f, [(min(10, sp[1] + 1), y)], "D")
+    put(f, [(x, 9) for x in range(1, 10)], "s")           # iron collar
+    put(f, [(x, 8) for x in range(2, 9)], "S")
     put(f, [(12, y) for y in range(4, 13)], "w")          # big spiked club
     put(f, [(11, 1), (12, 1), (13, 1), (11, 2), (12, 2), (13, 2), (11, 3), (12, 3), (13, 3)], "t")
-    put(f, [(10, 2), (14, 2), (12, 0)], "h")
+    put(f, [(10, 2), (14, 2), (12, 0), (10, 1), (14, 3)], "h")
 
 
 # ---------------------------------------------------------------------------- item icons (16x16)

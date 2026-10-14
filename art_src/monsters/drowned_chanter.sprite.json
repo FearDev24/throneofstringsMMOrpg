@@ -6,9 +6,9 @@
   "notes": "Drowned Chanter (ruins, support caster): a drowned brother of the abbey, a tall narrow slate robe lit from the top-left, a deep pointed hood with no face and two teal points of light, a weed sash, a bronze lantern-censer with a cyan glow held out on a chain. Attack: the censer swings up, flaring.",
   "palette": {
     ".": "transparent",
-    "r": "db_slate",
-    "R": "db_stone",
-    "q": "db_charcoal",
+    "r": "db_mauve",
+    "R": "db_slate",
+    "q": "db_stone",
     "K": "db_night",
     "t": "db_teal",
     "c": "db_cyan",

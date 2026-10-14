@@ -759,7 +759,8 @@ sprite("stonejaw", STONE, sheet({p: stonejaw(p) for p in ORDER}),
        "short legs rippling while it walks. Attack: mandibles gape and snap forward.")
 
 # ---------------------------------------------------------------- ashen ghoul (dungeon, medium)
-GHOUL = {"W": "db_steel", "w": "db_mauve", "a": "db_slate", "A": "db_stone", "K": "db_charcoal",
+GHOUL = {"W": "db_ice", "w": "db_steel", "a": "db_mauve", "A": "db_slate",   # Art Pass 3.1: paler ash, off the dungeon slabs (A6)
+          "K": "db_charcoal",
          "e": "db_cyan", "k": "outline", "t": "db_umber", "T": "db_plum", "b": "bone_hi", "B": "bone",
          "m": "db_night"}
 def ashen_ghoul(pose):
