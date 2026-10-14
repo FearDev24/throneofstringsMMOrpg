@@ -268,9 +268,20 @@ func update_state(e: Dictionary) -> void:
 		sprite.self_modulate = Color(0.62, 0.78, 1.25) if bool(e.get("sl", false)) else Color.WHITE   # bound (Binding Rune)
 		if bool(e.get("fury", false)) and not bool(e.get("sl", false)):
 			sprite.self_modulate = Color(1.3, 0.72, 0.68)                # furious creature: a red flush
+		if bool(e.get("enr", false)) and not bool(e.get("sl", false)):
+			sprite.self_modulate = Color(1.35, 0.8, 0.72)                # a boss's last stand (D-087)
 	var nt := Vector2i(int(e["x"]), int(e["y"]))
 	if nt != tile:
-		if GridUtil.dist(nt, tile) > 2:
+		if GridUtil.dist(nt, tile) > 2 and bool(e.get("dash", false)):
+			# a boss's charge (D-087): a fast glide over the whole line, not a jump
+			_from = position
+			_to = tile_to_px(nt)
+			_t = 0.0
+			_dur = maxf(0.08, int(e.get("st", 300)) / 1000.0)
+			_walk_until_ms = Time.get_ticks_msec() + int(_dur * 1000.0) + 90
+			if nt.x != tile.x:
+				_face_left = nt.x < tile.x
+		elif GridUtil.dist(nt, tile) > 2:
 			position = tile_to_px(nt)
 			_from = position
 			_to = position
@@ -373,7 +384,7 @@ func _process(delta: float) -> void:
 	elif lit:
 		_glow_t += delta
 		queue_redraw()
-	if _aura:
+	if _aura or bool(data.get("enr", false)):
 		queue_redraw()
 	if targeted or followed:
 		# target ring: the corner brackets step out and back by a pixel (4 steps a second)
@@ -413,6 +424,8 @@ func _draw() -> void:
 	var top := -float(_sprite_h) - _lift
 	if _aura:
 		_draw_aura(top)
+	if bool(data.get("enr", false)):
+		_draw_rage(w, top)
 	if kind == "o" and lit:
 		_draw_lit(w, top)
 	if kind == "c" and not bool(data.get("empty", true)):
@@ -476,6 +489,21 @@ func _draw_aura(top: float) -> void:
 		var p := c + Vector2(cos(a) * 9.0, sin(a) * 4.0 - 3.0)
 		draw_rect(Rect2(p.round(), Vector2(1, 1)), Color(1.0, 0.97, 0.7, 1.0))
 		draw_rect(Rect2(p.round() - Vector2(1, 0), Vector2(3, 1)), Color(1.0, 0.85, 0.4, 0.35))
+
+## A boss's last stand (D-087): a red heat haze round its body, flickering embers rising.
+func _draw_rage(w: float, top: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var c := Vector2(0, top + _sprite_h * 0.6)
+	var pulse := 0.5 + 0.5 * sin(t * 6.0)
+	for k in 3:
+		draw_circle(c, w * 0.55 - k * 3.0, Color(1.0, 0.18, 0.1, 0.06 + 0.05 * pulse))
+	draw_set_transform(Vector2(0, -_lift + 1), 0.0, Vector2(1.0, 0.4))
+	draw_arc(Vector2.ZERO, w * 0.45 + pulse * 2.0, 0, TAU, 28, Color(1.0, 0.3, 0.15, 0.55 + 0.3 * pulse), 1.0)
+	draw_set_transform(Vector2.ZERO)
+	for i in 5:
+		var ph := fmod(t * 0.9 + i * 0.2, 1.0)
+		var p := Vector2(roundf(sin(i * 2.3 + t) * w * 0.35), roundf(lerpf(-2.0, top - 4.0, ph)))
+		draw_rect(Rect2(p, Vector2(1, 1)), Color(1.0, 0.6 - ph * 0.4, 0.2, 1.0 - ph))
 
 ## Facing arrow (own character only): the side the character looks at, where waves and beams
 ## go. A small gold chevron with a dark outline, beside the body (left/right), under the feet

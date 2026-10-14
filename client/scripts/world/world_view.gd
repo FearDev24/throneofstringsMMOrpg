@@ -43,6 +43,32 @@ static var _atlas_img: Image = null # tileset atlas (source for tall wall sprite
 static var _tall_tex := {}          # "col|h" -> ImageTexture
 var _occluders: Array = []          # [CanvasItem, Rect2i zone]: fades while it hides the own character
 var floor_fx: Node2D                # animated floor effects (portals), under creatures
+var boss_marks := {}                # cast id -> BossFx.Marks: a boss's marked tiles (D-087)
+var _shake_px := 0.0
+var _shake_dur := 0.0
+var _shake_left := 0.0
+var _flash_rect: ColorRect = null
+
+## A short camera shake (a boss's heavy blow). Strongest at once, fading out.
+func shake(px: float, dur: float) -> void:
+	if px >= _shake_px * clampf(_shake_left / maxf(0.01, _shake_dur), 0.0, 1.0):
+		_shake_px = px
+		_shake_dur = dur
+		_shake_left = dur
+
+## A short full-screen tint (a boss's phase change).
+func flash(col: Color, dur: float) -> void:
+	if _flash_rect == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 5
+		add_child(cl)
+		_flash_rect = ColorRect.new()
+		_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cl.add_child(_flash_rect)
+	_flash_rect.color = col
+	var tw := _flash_rect.create_tween()
+	tw.tween_property(_flash_rect, "color:a", 0.0, dur)
 var _floor_anims: Array = []        # Sprite2D with hframes, advanced together
 var _anim_t := 0.0
 var ambient_floor: AmbientFx
@@ -1048,6 +1074,12 @@ func _process(delta: float) -> void:
 			_show_predicted(sv, step)
 	if sv:
 		camera.position = clamp_camera(sv.position + Vector2(0, -8)).round()
+	if _shake_left > 0.0:
+		_shake_left -= delta
+		var k := _shake_px * clampf(_shake_left / maxf(0.01, _shake_dur), 0.0, 1.0)
+		camera.offset = Vector2(randf_range(-k, k), randf_range(-k, k)).round()
+	elif camera.offset != Vector2.ZERO:
+		camera.offset = Vector2.ZERO
 	_cull_acc += delta
 	if _cull_acc > 0.2:
 		_cull_acc = 0.0
@@ -1334,6 +1366,8 @@ func show_fx(msg: Dictionary) -> void:
 				_anim(dst.visual_center(), "fx_ice", 0.4)
 		"charm":
 			CharmFx.play(self, msg, dst)      # bestiary charm proc (D-045)
+		"tg", "tg_end", "tg_hit", "boss_shout", "boss_phase", "boss_summon_gone":
+			BossFx.play(self, t, msg, src)    # boss mechanics: marked tiles, blows, phases (D-087)
 		"tier":
 			# item tier effect (Weaver's Anvil, D-056): a thread-pink word over the creature
 			var tc := Color(0.95, 0.55, 0.88)

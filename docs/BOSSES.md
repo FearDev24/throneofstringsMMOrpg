@@ -32,6 +32,40 @@ Data: `resources/data/bosses.json`. Server: `server/scripts/bosses/boss_service.
 | Mire Matriarch | Mire Matriarch's Bog (new) | Frostfen Reach, south-east, where it used to roam |
 | Unspooler | The Unspooler's Loom | Frayed Ruins, the boss-floor court at the east end (D-068) |
 
+## Boss mechanics (Update 2.1, D-087)
+Data: `bosses.json` `mechanics`. Server: `server/scripts/bosses/boss_mechanics.gd` (BossMechanics).
+Client: `client/scripts/world/boss_fx.gd`. Only the Orc Chief has them for now.
+
+- **Marked skills:** the server picks the skill, fixes its tiles and its direction and sends them
+  (fx `tg`). The client paints exactly those tiles; when the wind-up ends the server hits
+  whoever is on them (`tg_hit`). A blow that will not land (the boss died, the room was cleared)
+  removes its marks (`tg_end`). Moving out of the red is always enough.
+- **Danger tiles:** while marked, the tiles are in `map.danger`. A player's automatic walking
+  (chase, follow, click-to-walk) never steps into them; keys still can.
+- **Phases:** each threshold triggers once per fight, with a banner and a roar. Leaving the room
+  empty (or the lever's next group) resets the fight.
+- **Group scaling (no level scaling):** HP +60% per player beyond the first; one extra reinforcement
+  per two extra players. Taken when the group enters.
+
+| Phase | HP | Skills | On entering |
+|---|---|---|---|
+| Warlord | 100-71% | Executioner's Strike, Brutal Charge | - |
+| Call of the Horde | 70-36% | + Earth Rupture, Dominating Roar | Call of War: 2 orc guards + 1 orc archer |
+| Last Stand | 35-0% | same (Rupture alternates cross / diagonals) | Last Call: 1 guard + 1 archer; fury: attacks 20% faster, cooldowns x0.75, red aura |
+
+| Skill | Area | Wind-up | Cooldown | Damage | Notes |
+|---|---|---|---|---|---|
+| Executioner's Strike | 3 tiles in front (8 directions) | 1.3 s | 9 s | 80-140 physical | only with the target adjacent |
+| Brutal Charge | a band up to 7 tiles in a straight line | 1.2 s | 15 s | 55-95 physical | stops at walls and at the first player it meets; slow 35% for 2 s; target 3+ tiles away |
+| Earth Rupture | cross (or diagonals) 6 tiles each arm | 1.5 s | 12 s | 50-85 earth | the boss's own tile is safe |
+| Dominating Roar | radius 9 | instant | 20 s | - | allies alive: +30% damage for 10 s, no stacking; the boss +15% |
+| Call of War / Last Call | free tiles near the boss | 1.5 s | once | - | at most 4 alive; no XP, loot, Bosstiary, tasks or quests; removed when the boss dies or the room empties |
+
+First special 4 s after the fight starts; at least 2.2 s between specials.
+
+GM: `/bossskill <skill>` makes the nearest mechanics boss cast that skill on you, `/bosshp <pct>`
+sets its HP (testing phases).
+
 ## Bosstiary
 - **The window** (PC "Bosses" button, or Menu > Bosstiary) lists every boss:
   - **met:** a boss whose room you went into, or that you helped kill. It shows its name, your

@@ -1,0 +1,155 @@
+class_name BossFx
+extends RefCounted
+## What players see of a boss's mechanics (BossMechanics, D-087). Only shows what the server
+## decided: "tg" marks tiles for `ms` (they fill up like a fuse and blink at the end), "tg_hit"
+## is the blow landing on the same tiles, "tg_end" removes the marks of a skill that will not
+## land (the boss died, the room was cleared). Also the war cry, the phase banner and the
+## reinforcements leaving.
+
+const RED := Color(0.93, 0.18, 0.15)
+const ORANGE := Color(1.0, 0.55, 0.12)
+const PURPLE := Color(0.62, 0.3, 0.75)
+const KIND_COL := {"front3": RED, "cross": ORANGE, "diagonal": ORANGE, "charge": RED, "summon": PURPLE}
+
+static func play(wv: WorldView, t: String, msg: Dictionary, src: EntityView) -> void:
+	match t:
+		"tg":
+			_mark(wv, msg, src)
+		"tg_end":
+			_unmark(wv, int(msg.get("id", 0)))
+		"tg_hit":
+			_unmark(wv, int(msg.get("id", 0)))
+			_hit(wv, msg, src)
+		"boss_shout":
+			if src:
+				src.play_pose("attack")
+				wv._anim(src.visual_center() + Vector2(0, -2), "fx_war_cry", 0.6, 0.0, 1.6)
+				wv._ring(src.position + Vector2(0, -3), int(msg.get("r", 6)), Color(0.9, 0.2, 0.15))
+				wv._float(src.visual_center() + Vector2(0, -26), str(msg.get("name", "")), Color(1, 0.45, 0.3), 1.2, true)
+				wv._fx_light(src.visual_center(), Color(1, 0.3, 0.2), 6.0, 1.2, 0.8)
+				wv.shake(2.0, 0.35)
+		"boss_phase":
+			var at := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0))))
+			if src:
+				at = src.visual_center()
+				src.play_pose("attack")
+			wv._float(at + Vector2(0, -34), Lang.t(str(msg.get("name", ""))).to_upper(), Color(1, 0.82, 0.3), 1.8, true)
+			wv._anim(at, "fx_war_cry", 0.7, 0.0, 2.0)
+			wv._fx_light(at, Color(1, 0.35, 0.2), 9.0, 1.6, 1.2)
+			wv.shake(3.0, 0.5)
+			wv.flash(Color(0.8, 0.12, 0.08, 0.22), 0.45)
+		"boss_summon_gone":
+			var p := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0))))
+			wv._anim(p + Vector2(0, -8), "fx_summon", 0.45, 0.0, 1.0, Color(1, 1, 1, 0.7))
+
+static func _tiles(msg: Dictionary) -> Array:
+	var flat: Array = msg.get("tiles", [])
+	var out: Array = []
+	for i in range(0, flat.size() - 1, 2):
+		out.append(Vector2i(int(flat[i]), int(flat[i + 1])))
+	return out
+
+static func _mark(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
+	var kind := str(msg.get("kind", ""))
+	var n := Marks.new()
+	n.id = int(msg.get("id", 0))
+	n.kind = kind
+	n.cells = _tiles(msg)
+	n.life = maxf(0.2, int(msg.get("ms", 1300)) / 1000.0)
+	n.color = KIND_COL.get(kind, RED)
+	wv.floor_fx.add_child(n)
+	wv.boss_marks[n.id] = n
+	var tw := n.create_tween()
+	tw.tween_property(n, "t", 1.0, n.life)
+	tw.tween_interval(0.6)                       # safety: a lost "tg_hit" never leaves marks behind
+	tw.tween_callback(func(): _unmark(wv, n.id))
+	if src:
+		src.play_pose("cast")                    # the boss raises its axe while the marks fill
+		if kind == "charge" and not n.cells.is_empty():
+			src.face_toward(EntityView.tile_to_px(n.cells[-1]))
+		elif kind == "front3" and not n.cells.is_empty():
+			src.face_toward(EntityView.tile_to_px(n.cells[0]))
+	if str(msg.get("name", "")) != "" and src:
+		wv._float(src.visual_center() + Vector2(0, -26), str(msg["name"]), Color(1, 0.6, 0.4), n.life)
+
+static func _unmark(wv: WorldView, id: int) -> void:
+	var n = wv.boss_marks.get(id)
+	if n != null and is_instance_valid(n):
+		n.queue_free()
+	wv.boss_marks.erase(id)
+
+static func _hit(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
+	var kind := str(msg.get("kind", ""))
+	var cells := _tiles(msg)
+	if src:
+		src.play_pose("attack")
+	match kind:
+		"front3":
+			var c := _center(cells)
+			wv._anim(c, "fx_axe_slam", 0.42, 0.0, 1.0)
+			for t in cells:
+				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_ground_crack", 0.5, 0.08)
+			wv._fx_light(c, Color(1, 0.85, 0.5), 3.0, 1.4, 0.4)
+			wv.shake(2.5, 0.25)
+		"cross", "diagonal":
+			var origin := src.tile if src else Vector2i.ZERO
+			for t in cells:
+				var d := float(GridUtil.dist(t, origin)) * 0.05     # the crack runs out from the boss
+				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_ground_crack", 0.55, d)
+			wv._fx_light(_center(cells), Color(0.85, 0.6, 0.3), 5.0, 1.0, 0.6)
+			wv.shake(3.0, 0.4)
+		"charge":
+			for i in cells.size():
+				wv._anim(EntityView.tile_to_px(cells[i]) + Vector2(0, -8), "fx_charge_dust", 0.4, i * 0.05)
+			wv.shake(2.0, 0.25)
+		"summon":
+			for t in cells:
+				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_summon", 0.6, 0.0, 1.2)
+			wv._fx_light(_center(cells), PURPLE, 4.0, 0.9, 0.6)
+
+static func _center(cells: Array) -> Vector2:
+	if cells.is_empty():
+		return Vector2.ZERO
+	var s := Vector2.ZERO
+	for t in cells:
+		s += EntityView.tile_to_px(t) + Vector2(0, -8)
+	return s / cells.size()
+
+## The marked tiles. A dark red floor, a bright rim that blinks faster near the end and a fill
+## that grows from the middle of each tile as the wind-up runs out (the fuse). The charge's band
+## gets arrows pointing its way; the summon marks are purple rings.
+class Marks extends Node2D:
+	var id := 0
+	var kind := ""
+	var cells: Array = []
+	var color := Color.RED
+	var life := 1.3
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+	func _ready() -> void:
+		z_index = 1
+	func _draw() -> void:
+		var u := clampf(t, 0.0, 1.0)
+		var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * (6.0 + 14.0 * u))
+		for c in cells:
+			var o := Vector2(c.x * 16, c.y * 16)
+			if kind == "summon":
+				draw_arc(o + Vector2(8, 9), 6.0, 0, TAU, 16, Color(color, 0.85 * blink), 1.0)
+				draw_arc(o + Vector2(8, 9), 3.0 + 3.0 * u, 0, TAU, 12, Color(color.lightened(0.3), 0.6), 1.0)
+				continue
+			# legible on any floor (the lair's is red): a strong fill, diagonal stripes, a dark
+			# outline and a bright rim that blinks faster as the blow comes
+			draw_rect(Rect2(o, Vector2(16, 16)), Color(color, 0.38 + 0.22 * u))
+			for k2 in range(-12, 16, 6):
+				draw_line(o + Vector2(maxf(0.0, k2), maxf(0.0, -k2)), o + Vector2(minf(16.0, 16 + k2), minf(16.0, 16 - k2)), Color(color.lightened(0.3), 0.35), 1.0)
+			var k := floorf(7.0 * u)
+			draw_rect(Rect2(o + Vector2(7 - k, 7 - k), Vector2(2 + k * 2, 2 + k * 2)), Color(1.0, 0.85, 0.4, 0.25 + 0.3 * u))
+			draw_rect(Rect2(o + Vector2(0.5, 0.5), Vector2(15, 15)), Color(0.08, 0.02, 0.02, 0.9), false, 1.0)
+			draw_rect(Rect2(o + Vector2(1.5, 1.5), Vector2(13, 13)), Color(1.0, 0.95, 0.6, 0.55 + 0.45 * blink), false, 1.0)
+			if kind == "charge" and cells.size() > 1:
+				var d: Vector2 = (Vector2(cells[-1]) - Vector2(cells[0])).normalized()
+				var m := o + Vector2(8, 8)
+				draw_line(m - d * 3 + d.orthogonal() * 3, m + d * 2, Color(1, 0.9, 0.7, 0.8), 1.0)
+				draw_line(m - d * 3 - d.orthogonal() * 3, m + d * 2, Color(1, 0.9, 0.7, 0.8), 1.0)

@@ -52,6 +52,8 @@ const COMMANDS := [
 	["/charmpts <n>", "Recebe charm points.", false],
 	["/charmluck", "Faz os charms dispararem sempre (teste).", true],
 	["/bosscd", "Zera os seus cooldowns de alavanca de chefe (teste).", true],
+	["/bossskill <habilidade>", "O chefe mais próximo usa essa habilidade em você (executioner, charge, rupture, shout, call_of_war, last_call).", true],
+	["/bosshp <porcentagem>", "Põe o chefe mais próximo nessa porcentagem de vida (testar as fases).", true],
 	["/partytest <jogador>", "Forma party com um jogador na hora.", false],
 	["/resetanalyzer", "Zera o Hunt Analyzer.", true],
 	["/who", "Lista os jogadores online.", true],

@@ -38,7 +38,7 @@ has all 7 elements.
 | Orc Guard | medium | 16 | 230 / 95 | 26 physical (6 minimum) | energy -15%, death -10% | physical +15% | - | Orc Fortress |
 | Orc Shaman | hard | 16 | 150 / 95 | 20 fire r4 (keeps 3 tiles away) | physical -10%, holy -20% | fire +30%, energy +20% | Cinder Bolt (fire bolt r5), Blood Mend (heals kin) | Orc Fortress |
 | Orc Brute | hard | 16 | 360 / 130 | 42 physical | ice -15%, death -10% | physical +10% | Ground Slam (physical r1) | Orc Fortress |
-| Orc Chief | boss | 32 | 1400 / 1000 | 55 physical | ice -10%, energy -10% | - | War Stomp (physical r2) | Orc Chief's Lair |
+| Orc Chief | boss | 32 | 4200 / 1000 | 55 physical | ice -10%, energy -10% | - | three phases and marked skills (docs/BOSSES.md, D-087) | Orc Chief's Lair |
 | Gloomwing | harmless | 16 | 18 / 6 | 5 physical | fire -10%, energy -10% | - | - | Hollowmere Sewers, Mossy Cave |
 | Mire Toad | harmless | 16 | 28 / 8 | 6 physical | ice -15%, energy -20% | earth +30% | - | Frostfen Reach (fen) |
 | Thornling | easy | 16 | 50 / 22 | 9 earth | fire -30% | earth +50% | - | Bramble Hills, Greenwood |

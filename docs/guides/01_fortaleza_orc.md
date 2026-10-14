@@ -158,6 +158,39 @@ O **totem da caveira** (3) está nas Câmaras do Ritual, no lado oeste, perto da
 - Depois de entrar, cada um espera **20 horas** para puxar de novo. Se outro grupo estiver lutando, a alavanca avisa que a arena está ocupada.
 - Vocês têm **30 minutos** na arena. A saída do covil volta para esta sala.
 
+### A luta contra o Orc Chief
+O Orc Chief luta em **três fases**. Antes de cada grande golpe ele **marca o chão de vermelho**: os quadrados marcados são exatamente os que serão atingidos, e sair deles basta para escapar. A marca vai se enchendo e pisca mais rápido quando o golpe está para cair. Andar sozinho (seguindo o alvo ou clicando no chão) nunca leva você para dentro de uma marca; com as setas você decide.
+
+![Golpe do Carrasco: três quadrados à frente do chefe.](img/fortaleza_orc/18_golpe_carrasco.png)
+
+1. **Golpe do Carrasco:** os 3 quadrados à frente do chefe, na direção em que ele olha (vale para as diagonais). Cai em cerca de 1,3 s e é o golpe mais forte. Só acontece quando alguém está colado nele: dê um passo para o lado ou para trás.
+2. **O nome do golpe** aparece sobre o chefe enquanto a marca enche.
+
+![Ruptura da Terra: uma cruz que sai do chefe.](img/fortaleza_orc/19_ruptura_terra.png)
+
+1. e 2. **Ruptura da Terra** (a partir da fase 2): rachaduras de até 6 quadrados em cruz; na fase 3 às vezes em **X** (diagonais). Leva 1,5 s. Fique na diagonal do chefe (ou na reta, quando a marca for em X).
+
+![Investida Brutal: uma faixa em linha reta.](img/fortaleza_orc/20_investida_brutal.png)
+
+1. **Investida Brutal:** uma faixa reta de até 7 quadrados na direção de quem está longe. Leva 1,2 s. O chefe corre pela faixa, para no primeiro jogador que encontrar e o deixa **lento** por 2 s. Paredes cortam a faixa. Saia para o lado.
+2. **O chefe** vira para a faixa antes de correr.
+
+![Chamado de Guerra: a fase 2 e os reforços.](img/fortaleza_orc/21_chamado_guerra.png)
+
+1. **Fase 2 (70% da vida), Chamado da Horda:** o aviso aparece no topo da tela.
+2. **Reforços:** dois guardas e um arqueiro orc saem de colunas de fumaça roxa. Não dão experiência nem saque e somem quando o chefe morre. A partir daqui ele também usa o **Grito de Dominação**: enquanto houver reforços vivos, eles batem 30% mais forte por 10 s. Derrube os reforços ou afaste o chefe deles.
+
+![Última Resistência: a fúria da fase 3.](img/fortaleza_orc/22_ultima_resistencia.png)
+
+1. **Fase 3 (35% da vida), Última Resistência:** chega mais um guarda e um arqueiro (no máximo 4 reforços vivos).
+2. **Fúria:** o chefe ganha uma aura vermelha, ataca 20% mais rápido e usa os golpes marcados com mais frequência. É a hora de ter vida e poções em dia.
+
+**Dicas por vocação**
+- **Warrior:** segure o chefe e os guardas, mas sempre saia da marca do Golpe do Carrasco; o escudo não bloqueia os golpes marcados.
+- **Archer e Mage:** fiquem longe, mas não alinhados com o chefe e o tanque: a Investida Brutal vem em linha reta.
+- **Cleric:** cure de lado, fora das retas; os reforços costumam correr atrás de quem cura.
+- **Grupo:** quanto mais gente, mais vida o chefe tem (+60% por jogador a mais) e mais reforços ele chama, mas o dano do grupo cresce mais rápido. Sozinho é possível a partir do nível 20 (Warrior e Cleric); Mages sozinhos devem esperar o nível 25 ou levar um parceiro.
+
 ## Parte 5: o atalho depois da primeira vitória
 Quem **participou de verdade** de uma vitória contra o Orc Chief ganha um atalho permanente. Conta quem estava vivo na arena quando ele caiu e causou dano, curou ou fortaleceu outro jogador durante a luta. Ficar parado na arena não conta.
 

@@ -899,3 +899,21 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   gallery pictures (about 4 MB), so it no longer depends on `docs/` (the gallery was broken on the
   site). The Netlify site only redirects (301) every path to the same page of the official wiki;
   the GitHub Pages workflow runs by hand only.
+
+## D-087 — Orc Chief: phases and marked skills (Update 2.1)
+- **Why:** the chief was a damage sponge with one stomp (about 7 damage per second against about
+  57 healing per second; a solo level-20 kill in about 35 s). The dungeon deserved a real fight
+  that rewards positioning without punishing a vocation.
+- **What:** BossMechanics (server, data in `bosses.json` `mechanics`): three phases (70% and 35%),
+  four marked skills (Executioner's Strike, Brutal Charge, Earth Rupture, Dominating Roar) and
+  two reinforcement calls. The server fixes the tiles and the direction when the mark appears and
+  hits only those tiles; the client paints exactly them (docs/BOSSES.md). Players' automatic
+  walking avoids marked tiles. HP 1400 -> 4200, +60% per extra player; one extra reinforcement per
+  two extra players; no level scaling or requirement. War Stomp removed.
+- **Kept:** the lever, 5 plates, 20-hour cooldown, 30-minute room, loot, XP, the Bosstiary and the
+  victory flag. Reinforcements give nothing and leave with the boss.
+- **Balance (bot that dodges, tests/unit/test_orc_chief_mechanics.gd):** at level 20 a warrior wins
+  solo in about 3 minutes, a cleric in about 2, an archer in about 4 with many potions; a mage
+  needs level 25 or a partner. Groups of 2, 3 and 5 win in about 2-2.5 minutes. Standing in the
+  marks costs about 1400 extra damage over a solo fight.
+- **GM:** `/bossskill <skill>`, `/bosshp <pct>`.

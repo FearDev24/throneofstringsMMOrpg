@@ -341,6 +341,40 @@ def death_large(r):
     thud = at(mix(tone(0.4, "sine", 70, 30, punch=1.0, gain=1.0), noise(0.5, r, lp=(800, 150), gain=0.8)), 0.7)
     return mix(roar, thud, noise(0.9, r, lp=500, gain=0.35, attack=0.1, curve=1.2))
 
+# ---- Orc Chief mechanics (D-087) ------------------------------------------------------------
+def boss_warn(r):
+    """A wind-up: a low growl rising, a metal scrape (the axe raised). Must be heard in a fight."""
+    growl = tone(0.75, "saw", 70, 120, vib=0.08, vib_rate=11, attack=0.05, curve=1.1, gain=0.55, lp=(700, 1400))
+    scrape = noise(0.55, r, hp=2500, gain=0.25, attack=0.2, curve=1.4)
+    return mix(growl, scrape)
+
+def boss_slam(r):
+    thud = tone(0.5, "sine", 85, 28, punch=1.0, gain=1.0)
+    crack = noise(0.35, r, lp=(3200, 400), gain=0.9, curve=2.2)
+    ring_ = at(tone(0.4, "tri", 620, 560, gain=0.18, curve=2.0), 0.02)
+    return mix(thud, crack, ring_)
+
+def boss_rupture(r):
+    out = mix(tone(0.8, "sine", 60, 25, punch=0.8, gain=1.0), noise(0.9, r, lp=(900, 120), gain=0.9, attack=0.01, curve=1.6))
+    for i in range(6):
+        out = mix(out, at(noise(0.08, r, lp=2500, gain=0.4), 0.08 + i * 0.09))     # rocks rattling
+    return out
+
+def boss_charge(r):
+    run = mix(*[at(tone(0.07, "sine", 90, 50, punch=1.0, gain=0.7), i * 0.09) for i in range(5)])
+    return mix(run, noise(0.6, r, lp=(1500, 300), gain=0.45, attack=0.05, curve=1.3))
+
+def boss_roar(r):
+    roar = tone(1.1, "saw", 140, 70, vib=0.06, vib_rate=7, attack=0.06, curve=1.0, gain=0.7, lp=(1600, 500))
+    low = tone(1.1, "square", 70, 45, duty=0.3, attack=0.08, curve=1.1, gain=0.35, lp=600)
+    return mix(roar, low, noise(1.0, r, lp=900, gain=0.3, attack=0.1, curve=1.2))
+
+def boss_phase(r):
+    """A war horn: two long brassy notes, the second higher."""
+    n1 = tone(0.6, "saw", 147, 147, vib=0.02, vib_rate=5, attack=0.06, sustain=0.6, curve=1.0, gain=0.6, lp=1400)
+    n2 = at(tone(0.9, "saw", 196, 196, vib=0.025, vib_rate=5, attack=0.06, sustain=0.6, curve=1.0, gain=0.6, lp=1600), 0.55)
+    return mix(n1, n2, at(tone(0.5, "sine", 60, 40, punch=0.8, gain=0.7), 0.55))
+
 def player_hurt(r):
     return mix(tone(0.14, "saw", 240, 170, gain=0.45, lp=(1500, 800), curve=1.8), noise(0.05, r, lp=1200, gain=0.3))
 

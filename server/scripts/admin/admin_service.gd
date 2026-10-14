@@ -159,6 +159,28 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 		"bosscd":
 			p.boss_cooldowns.clear()
 			return "Boss lever cooldowns cleared."
+		"bossskill", "bosshp":
+			# boss mechanics testing (D-087): the nearest boss with mechanics on this map
+			var boss: ServerMonster = null
+			for c in gs.world.get_map(p.map_id).creatures.values():
+				if c is ServerMonster and c.is_alive() and gs.boss_mech.has(c) and (boss == null or GridUtil.dist(c.pos, p.pos) < GridUtil.dist(boss.pos, p.pos)):
+					boss = c
+			if boss == null:
+				return "No boss with mechanics here."
+			if boss.mech.is_empty():
+				gs.boss_mech.reset(boss)
+			if cmd == "bosshp":
+				boss.hp = clampi(int(boss.max_hp * clampf(float(_i(a, 0, 100)) / 100.0, 0.01, 1.0)), 1, boss.max_hp)
+				gs.world.mark_dirty(boss)
+				return "%s at %d%% health." % [boss.def.name, _i(a, 0, 100)]
+			var sid := str(a[0]) if not a.is_empty() else ""
+			if not gs.boss_mech.cfg_of(boss).get("skills", {}).has(sid):
+				return "Skills: " + ", ".join(gs.boss_mech.cfg_of(boss).get("skills", {}).keys())
+			boss.target_id = p.id
+			boss.state = ServerMonster.State.CHASE
+			gs.boss_mech._cancel(boss)          # a mark already running is cleared on the clients too
+			gs.boss_mech._start(boss, gs.world.get_map(p.map_id), sid, p)
+			return "%s uses %s." % [boss.def.name, sid]
 		"full":
 			p.hp = p.max_hp; p.mana = p.max_mana; p.cooldowns.clear()
 			p.dirty_self = true; gs.world.mark_dirty(p)

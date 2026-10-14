@@ -503,6 +503,9 @@ func run() -> void:
 	check("48 boss present in boss room", not chief.is_empty() and bool(chief.get("boss", false)) and int(chief.get("sz", 0)) == 32)
 	var boss_dead := false
 	if not chief.is_empty():
+		# Update 2.1 (D-087): the chief has 4200 HP (+60% for the second player) and three phases;
+		# the fight starts at 40% so the network test sees phases 2 and 3 in its two minutes
+		await admin(A, "/bosshp 40")
 		A.send({"t": Proto.C_TARGET, "id": int(chief["id"])})
 		B.send({"t": Proto.C_FRIENDLY_TARGET, "id": A.state.player_id})
 		var t0 := Time.get_ticks_msec()
@@ -520,6 +523,12 @@ func run() -> void:
 		var ch2: Dictionary = A.state.entities.get(int(chief.get("id", 0)), {})
 		print("    diag: A map=%s hp=%s/%s deaths=%d chief_hp=%s%% target=%d B hp=%s map=%s" % [A.state.map_id, A.me().get("hp"), A.me().get("max_hp"), A.count(Proto.S_DEATH), ch2.get("hp", "?"), A.state.target_id, B.me().get("hp"), B.state.map_id])
 	check("48b boss defeated", boss_dead)
+	var phases := 0
+	var marks := 0
+	for m in A.inbox:
+		if m["t"] == Proto.S_FX and m["type"] == "boss_phase": phases += 1
+		if m["t"] == Proto.S_FX and m["type"] == "tg": marks += 1
+	check("48e boss phases and marked skills reach the client", phases >= 1 and marks >= 1, "%d phase banners, %d marked skills" % [phases, marks])
 	# multiplayer: the healer's hotkey spell on A was seen by A (cast by id from another client)
 	var b_heals := 0
 	for m in A.inbox:

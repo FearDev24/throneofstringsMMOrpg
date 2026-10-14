@@ -562,6 +562,19 @@ func _on_fx(msg: Dictionary) -> void:
 		"quest":
 			if _is_self(int(msg.get("dst", 0))):
 				play_self("quest")
+		"tg":                                     # a boss winds up a marked blow (D-087)
+			if str(msg.get("kind", "")) != "summon":
+				_at("boss_warn", src)
+		"tg_hit":
+			var kind := str(msg.get("kind", ""))
+			_at({"front3": "boss_slam", "cross": "boss_rupture", "diagonal": "boss_rupture", "charge": "boss_charge"}.get(kind, "portal"), src)
+		"boss_shout":
+			_at("boss_roar", src)
+		"boss_phase":
+			if not src.is_empty():
+				_at("boss_phase", src)
+			else:
+				play_self("boss_phase")
 
 func _on_spell(msg: Dictionary, src: Dictionary, dst: Dictionary, el: String) -> void:
 	var sd: Defs.SpellDefinition = GameData.get_instance().spells.get(str(msg.get("spell", "")))

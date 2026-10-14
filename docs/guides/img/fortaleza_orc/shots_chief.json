@@ -1,0 +1,12 @@
+{
+  "_notes": "Spec for tools/wiki/annotate_shots.py: the Orc Chief fight (Update 2.1, D-087) in docs/guides/01_fortaleza_orc.md. src = raw PC 1366x768 screenshots of a scratch server (not committed), taken with the GM commands /bossskill and /bosshp; marks = [x, y, w, h] in screenshot pixels.",
+  "out_dir": "docs/guides/img/fortaleza_orc",
+  "crop": [140, 40, 830, 590],
+  "shots": [
+    {"src": "SHOTS/a1_exec_mark.png", "out": "18_golpe_carrasco.png", "marks": [[495, 308, 34, 82], [512, 224, 130, 22]]},
+    {"src": "SHOTS/b1_rup_mark.png", "out": "19_ruptura_terra.png", "marks": [[519, 308, 316, 32], [519, 308, 32, 316]]},
+    {"src": "SHOTS/c1_charge_mark.png", "out": "20_investida_brutal.png", "marks": [[663, 308, 176, 32], [563, 292, 44, 52]]},
+    {"src": "SHOTS/d2_summon.png", "out": "21_chamado_guerra.png", "marks": [[483, 58, 190, 20], [645, 320, 120, 140]]},
+    {"src": "SHOTS/e2_rage.png", "out": "22_ultima_resistencia.png", "marks": [[483, 58, 150, 20], [615, 302, 70, 64]]}
+  ]
+}
