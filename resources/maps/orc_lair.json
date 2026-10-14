@@ -23,30 +23,7 @@
       ]
     }
   ],
-  "spawns": [
-    {
-      "id": "ol_guard_n",
-      "monster": "orc",
-      "center": [
-        16,
-        5
-      ],
-      "radius": 1,
-      "count": 1,
-      "respawn_seconds": 120
-    },
-    {
-      "id": "ol_guard_s",
-      "monster": "orc",
-      "center": [
-        16,
-        15
-      ],
-      "radius": 1,
-      "count": 1,
-      "respawn_seconds": 120
-    }
-  ],
+  "spawns": [],
   "rows": [
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",

@@ -917,3 +917,18 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   needs level 25 or a partner. Groups of 2, 3 and 5 win in about 2-2.5 minutes. Standing in the
   marks costs about 1400 extra damage over a solo fight.
 - **GM:** `/bossskill <skill>`, `/bosshp <pct>`.
+
+## D-088 — Orc Chief validation and polish (Update 2.1.1)
+- **Validated:** whole fights started at the lever with reference characters (tools/xp_sim.py gear
+  and skills) at levels 20, 25 and 35, solo and in groups of 2, 3 and 5, with a bot that reacts
+  450 ms or 700 ms after a mark appears (and misses one mark in four); everything wins; a level 80
+  wins alone in about 25 s. The 2.1 matrix gave the mage magic level 24 (the reference is 50), a
+  fire wand (the chief resists fire 20%), no Mana Ward or healing spells, and respawned the dead
+  inside the arena: its "mage cannot win at 20" was the model, not the game.
+- **Fixed:** the charge's slow erased an active haste (now its own "slow" buff, with its own
+  icon); two phases crossed by one blow lost the second reinforcement call; a marked skill could
+  box in a player surrounded by reinforcements (now it waits); the charge could run into empty
+  floor towards a player off its lines (now only on-line victims); two regular orcs respawned in
+  the arena mid-fight among the reinforcements (spawns removed from the lair); the phase notice
+  was English-only; /bossskill said "uses" when the skill could not start.
+- **Unchanged:** numbers in bosses.json (no human data yet that shows an imbalance).

@@ -180,6 +180,8 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			boss.state = ServerMonster.State.CHASE
 			gs.boss_mech._cancel(boss)          # a mark already running is cleared on the clients too
 			gs.boss_mech._start(boss, gs.world.get_map(p.map_id), sid, p)
+			if boss.mech.get("cast", {}).is_empty() and str(gs.boss_mech.cfg_of(boss)["skills"][sid].get("type", "")) != "shout":
+				return "%s cannot use %s now (no one where it would land, or no way out of it)." % [boss.def.name, sid]
 			return "%s uses %s." % [boss.def.name, sid]
 		"full":
 			p.hp = p.max_hp; p.mana = p.max_mana; p.cooldowns.clear()

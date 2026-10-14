@@ -23,6 +23,8 @@ func test_finished_server_messages_are_translated() -> void:
 	assert_eq(Lang.t("Adm Leo must wait 18 h 55 min before facing Unspooler again."),
 		"Adm Leo precisa esperar 18 h 55 min para enfrentar Unspooler de novo.")
 	assert_eq(Lang.t("Gold 76,255   Bank 3,500   Armor 1   Def 0"), "Ouro 76,255   Banco 3,500   Armadura 1   Def 0", "numbers with commas")
+	assert_eq(Lang.t("Orc Chief enters a new phase: Call of the Horde!"), "Orc Chief entra em uma nova fase: Chamado da Horda!",
+		"a boss's phase notice, with the phase name translated too (D-088)")
 
 func test_positional_values_and_plurals() -> void:
 	assert_eq(Lang.t("Killed 3 times · loot +10%"), "Derrotado 3 vez(es) · espólio +10%")

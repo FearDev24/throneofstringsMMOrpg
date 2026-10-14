@@ -56,12 +56,24 @@ Client: `client/scripts/world/boss_fx.gd`. Only the Orc Chief has them for now.
 | Skill | Area | Wind-up | Cooldown | Damage | Notes |
 |---|---|---|---|---|---|
 | Executioner's Strike | 3 tiles in front (8 directions) | 1.3 s | 9 s | 80-140 physical | only with the target adjacent |
-| Brutal Charge | a band up to 7 tiles in a straight line | 1.2 s | 15 s | 55-95 physical | stops at walls and at the first player it meets; slow 35% for 2 s; target 3+ tiles away |
+| Brutal Charge | a band up to 7 tiles in a straight line | 1.2 s | 15 s | 55-95 physical | stops at walls and at the first player it meets; slow 35% for 2 s (its own "slow" buff: a haste stays); target 3+ tiles away and on one of the 8 lines |
 | Earth Rupture | cross (or diagonals) 6 tiles each arm | 1.5 s | 12 s | 50-85 earth | the boss's own tile is safe |
 | Dominating Roar | radius 9 | instant | 20 s | - | allies alive: +30% damage for 10 s, no stacking; the boss +15% |
 | Call of War / Last Call | free tiles near the boss | 1.5 s | once | - | at most 4 alive; no XP, loot, Bosstiary, tasks or quests; removed when the boss dies or the room empties |
 
 First special 4 s after the fight starts; at least 2.2 s between specials.
+
+Fairness rules (Update 2.1.1, D-088):
+- **Always a way out:** a marked skill does not start while a player it would mark has no free
+  tile outside the marks next to them (walls, reinforcements); the boss tries again a second later.
+- **Phase openers queue:** crossing two thresholds with one blow still brings both calls.
+- **Only the encounter in the arena:** the lair has no regular monster spawns; every creature
+  besides the boss is one of its reinforcements.
+- Phase notices use a translatable text ("%s enters a new phase: %s!").
+- Marks also draw their corners above the creatures, so a tile under the boss's sprite or a name
+  tag still reads as marked.
+- Validation: `tests/unit/test_orc_chief_validation.gd` (whole fights from the lever with
+  reference characters, late reactions, clean-up, rewards).
 
 GM: `/bossskill <skill>` makes the nearest mechanics boss cast that skill on you, `/bosshp <pct>`
 sets its HP (testing phases).

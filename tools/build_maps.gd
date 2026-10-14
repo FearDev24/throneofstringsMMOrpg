@@ -299,8 +299,8 @@ func _lair() -> Dictionary:
 	c.put(3, 10, ">")
 	var spawns := [
 		_spawn("ol_chief", "orc_chief", Vector2i(18, 10), 1, 1, 300),
-		_spawn("ol_guard_n", "orc", Vector2i(16, 5), 1, 1, 120),
-		_spawn("ol_guard_s", "orc", Vector2i(16, 15), 1, 1, 120),
+		# no regular orcs in the arena (D-088): they respawned mid-fight among the chief's own
+		# reinforcements (BossMechanics), which now bring the guards
 	]
 	var extra := {
 		"teleports": [_tp(Vector2i(3, 10), "ashen_dungeon", Vector2i(56, 38))],

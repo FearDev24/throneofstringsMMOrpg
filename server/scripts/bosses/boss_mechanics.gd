@@ -76,6 +76,8 @@ func think(mon: ServerMonster, map: MapInstance) -> bool:
 		return false
 	mon.mech["started"] = true
 	_check_phase(mon, map)
+	if not mon.mech.get("cast", {}).is_empty():
+		return true                                     # a phase opener (reinforcements) just started
 	if now < int(mon.mech["next_at"]):
 		return false
 	var phase: Dictionary = _phases(mon)[int(mon.mech["phase"])]
@@ -107,12 +109,14 @@ func _check_phase(mon: ServerMonster, map: MapInstance) -> void:
 			gs.world.mark_dirty(mon)
 		gs.fx(mon.map_id, "boss_phase", mon.id, 0, cur + 1, {"name": str(ph.get("name", "")), "x": mon.pos.x, "y": mon.pos.y})
 		for p in map.players.values():
-			gs.notice(p, "%s: %s!" % [mon.def.name, str(ph.get("name", ""))], "info")
+			gs.notice(p, "%s enters a new phase: %s!" % [mon.def.name, str(ph.get("name", ""))], "info")
 		gs.log.info("boss", "%s enters phase %d (%s)" % [mon.def.name, cur + 1, ph.get("name", "")])
-		# a phase's own opening move (reinforcements) comes first, right away
+		# a phase's own opening move (reinforcements) comes first, as soon as the boss is free
 		for sid in ph.get("on_enter", []):
-			if mon.mech.get("cast", {}).is_empty():
-				_start(mon, map, str(sid), gs.world.get_player(mon.target_id))
+			mon.mech.get_or_add("pending", []).append(str(sid))
+	var pending: Array = mon.mech.get("pending", [])
+	if not pending.is_empty() and mon.mech.get("cast", {}).is_empty():
+		_start(mon, map, str(pending.pop_front()), gs.world.get_player(mon.target_id))
 
 func _cooldown_mult(mon: ServerMonster) -> float:
 	var ph: Dictionary = _phases(mon)[int(mon.mech["phase"])]
@@ -193,6 +197,9 @@ func _start(mon: ServerMonster, map: MapInstance, sid: String, target: ServerPla
 			return
 	if tiles.is_empty():
 		return
+	if kind != "summon" and not _escapable(map, tiles):
+		mon.mech["cd"][sid] = gs.now_ms + 1000           # cornered (walls, reinforcements): try again shortly
+		return
 	cast["tiles"] = tiles
 	cast["at"] = gs.now_ms + int(sk.get("windup_ms", 1300))
 	mon.mech["cast"] = cast
@@ -207,6 +214,21 @@ func _start(mon: ServerMonster, map: MapInstance, sid: String, target: ServerPla
 		gs.world.mark_dirty(mon)
 	gs.fx(mon.map_id, "tg", mon.id, 0, 0, {"id": cast["id"], "kind": kind, "tiles": _flat(tiles), "ms": int(sk.get("windup_ms", 1300)),
 		"name": str(sk.get("name", "")), "x": mon.pos.x, "y": mon.pos.y})
+
+## Fairness: everyone standing in the marks has at least one free tile next to them outside
+## the marks (not a wall, not a creature), so one step always saves them.
+func _escapable(map: MapInstance, tiles: Array) -> bool:
+	for t in tiles:
+		for p in _players_at(map, t):
+			var out := false
+			for d in range(1, 9):
+				var to: Vector2i = p.pos + Fe4rConst.dir_vec(d)
+				if not tiles.has(to) and map.is_walkable(to) and not map.is_blocked_for(p, to):
+					out = true
+					break
+			if not out:
+				return false
+	return true
 
 ## Resolution: the same tiles, the players standing on them now.
 func _resolve(mon: ServerMonster, map: MapInstance) -> void:
@@ -248,7 +270,7 @@ func _resolve(mon: ServerMonster, map: MapInstance) -> void:
 				_damage(mon, p, sk)
 				var slow := float(sk.get("slow", 0.0))
 				if slow > 0.0 and p.is_alive():
-					p.buffs["speed"] = {"amount": -slow, "until": gs.now_ms + int(sk.get("slow_ms", 2000))}
+					p.buffs["slow"] = {"amount": -slow, "until": gs.now_ms + int(sk.get("slow_ms", 2000))}   # a haste ("speed") stays
 					p.dirty_self = true
 			return
 	gs.fx(mon.map_id, "tg_hit", mon.id, 0, 0, {"id": cast["id"], "kind": str(cast["kind"]), "tiles": _flat(tiles),
@@ -357,8 +379,9 @@ func _charge_target(mon: ServerMonster, map: MapInstance, sk: Dictionary) -> Dic
 		if dist < int(sk.get("min_dist", 3)) or dist > int(sk.get("max_len", 7)):
 			continue
 		var d := dir8(p.pos - mon.pos)
-		if charge_path(map, mon.pos, d, int(sk.get("max_len", 7))).size() < 2:
-			continue
+		var path := charge_path(map, mon.pos, d, int(sk.get("max_len", 7)))
+		if path.size() < 2 or not path.has(p.pos):
+			continue                                    # only someone the band really reaches (D-088)
 		if dist > best_d:
 			best_d = dist
 			best = {"victim": p.id, "dir": d}

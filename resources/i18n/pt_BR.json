@@ -85,6 +85,7 @@
   "%s damage %d-%d  ·  %d mana per shot": "dano de %s %d-%d  ·  %d de mana por disparo",
   "%s damage %d-%d, %d mana a shot": "Dano de %s %d-%d, %d de mana por disparo",
   "%s declined your invitation.": "%s recusou o seu convite.",
+  "%s enters a new phase: %s!": "%s entra em uma nova fase: %s!",
   "%s gold": "%s de ouro",
   "%s invited you to %s.": "%s convidou você para %s.",
   "%s invited you to a party.": "%s convidou você para um grupo.",

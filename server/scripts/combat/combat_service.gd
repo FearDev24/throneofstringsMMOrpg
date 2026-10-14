@@ -27,7 +27,7 @@ func attack_range(p: ServerPlayer) -> int:
 	return w.weapon.range_tiles if w else 1
 
 func player_step_ms(p: ServerPlayer) -> int:
-	var haste := maxf(-0.5, stat_bonus(p, "speed"))      # negative: slowed (a boss's charge, D-087)
+	var haste := maxf(-0.5, stat_bonus(p, "speed") + p.buff_amount("slow", gs.now_ms))   # "slow": a boss's charge (D-087)
 	var gm_speed := float(p.gm.get("speed", 1.0)) if p.is_admin else 1.0
 	return maxi(40, int(gs.data.combat.player_step_ms / (1.0 + haste) / maxf(0.25, gm_speed)))
 

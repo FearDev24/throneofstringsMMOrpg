@@ -172,7 +172,7 @@ O Orc Chief luta em **três fases**. Antes de cada grande golpe ele **marca o ch
 
 ![Investida Brutal: uma faixa em linha reta.](img/fortaleza_orc/20_investida_brutal.png)
 
-1. **Investida Brutal:** uma faixa reta de até 7 quadrados na direção de quem está longe. Leva 1,2 s. O chefe corre pela faixa, para no primeiro jogador que encontrar e o deixa **lento** por 2 s. Paredes cortam a faixa. Saia para o lado.
+1. **Investida Brutal:** uma faixa reta de até 7 quadrados na direção de quem está longe e alinhado com ele (reta ou diagonal). Leva 1,2 s. O chefe corre pela faixa, para no primeiro jogador que encontrar e o deixa **lento** por 2 s. Paredes cortam a faixa. Saia para o lado.
 2. **O chefe** vira para a faixa antes de correr.
 
 ![Chamado de Guerra: a fase 2 e os reforços.](img/fortaleza_orc/21_chamado_guerra.png)
@@ -189,7 +189,7 @@ O Orc Chief luta em **três fases**. Antes de cada grande golpe ele **marca o ch
 - **Warrior:** segure o chefe e os guardas, mas sempre saia da marca do Golpe do Carrasco; o escudo não bloqueia os golpes marcados.
 - **Archer e Mage:** fiquem longe, mas não alinhados com o chefe e o tanque: a Investida Brutal vem em linha reta.
 - **Cleric:** cure de lado, fora das retas; os reforços costumam correr atrás de quem cura.
-- **Grupo:** quanto mais gente, mais vida o chefe tem (+60% por jogador a mais) e mais reforços ele chama, mas o dano do grupo cresce mais rápido. Sozinho é possível a partir do nível 20 (Warrior e Cleric); Mages sozinhos devem esperar o nível 25 ou levar um parceiro.
+- **Grupo:** quanto mais gente, mais vida o chefe tem (+60% por jogador a mais) e mais reforços ele chama, mas o dano do grupo cresce mais rápido. Sozinho é possível a partir do nível 20 com qualquer vocação bem equipada, usando as magias de cura e mantendo a vida e a mana em dia; Archers e Mages vão melhor mantendo distância do chefe.
 
 ## Parte 5: o atalho depois da primeira vitória
 Quem **participou de verdade** de uma vitória contra o Orc Chief ganha um atalho permanente. Conta quem estava vivo na arena quando ele caiu e causou dano, curou ou fortaleceu outro jogador durante a luta. Ficar parado na arena não conta.

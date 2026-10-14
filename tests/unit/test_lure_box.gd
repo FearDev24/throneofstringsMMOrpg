@@ -110,7 +110,8 @@ func test_monsters_give_up_when_the_player_really_gets_away() -> void:
 	tw.advance(int(tw.gs.data.maps[MAP].chase["give_up_ms"]) + 3000)
 	assert_ne(o.target_id, p.id, "no contact for give_up_ms: it gives up")
 	tw.advance(15000)
-	assert_true(GridUtil.dist(o.pos, o.spawn_pos) <= 2, "and walks back to its ground")
+	# back home it may idle-wander within its roaming radius (a loose monster: 3 tiles)
+	assert_true(GridUtil.dist(o.pos, o.spawn_pos) <= tw.gs.spawns.radius_of(o.spawn_id), "and walks back to its ground")
 	assert_false(tw.gs.world.get_map(MAP).monster_barred(o.pos), "never stepped into the hall")
 
 func test_a_lure_too_far_from_the_spawn_is_dropped() -> void:

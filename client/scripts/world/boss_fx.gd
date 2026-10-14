@@ -58,9 +58,20 @@ static func _mark(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
 	n.life = maxf(0.2, int(msg.get("ms", 1300)) / 1000.0)
 	n.color = KIND_COL.get(kind, RED)
 	wv.floor_fx.add_child(n)
+	# the same tiles' corners once more above the creatures: a tile under the boss's big sprite
+	# or a name tag still shows it is marked (D-088)
+	var rim := Marks.new()
+	rim.id = n.id
+	rim.kind = kind
+	rim.cells = n.cells
+	rim.color = n.color
+	rim.corners_only = true
+	wv.fx_layer.add_child(rim)
+	n.rim = rim
 	wv.boss_marks[n.id] = n
 	var tw := n.create_tween()
 	tw.tween_property(n, "t", 1.0, n.life)
+	tw.parallel().tween_property(rim, "t", 1.0, n.life)
 	tw.tween_interval(0.6)                       # safety: a lost "tg_hit" never leaves marks behind
 	tw.tween_callback(func(): _unmark(wv, n.id))
 	if src:
@@ -75,6 +86,8 @@ static func _mark(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
 static func _unmark(wv: WorldView, id: int) -> void:
 	var n = wv.boss_marks.get(id)
 	if n != null and is_instance_valid(n):
+		if n.rim != null and is_instance_valid(n.rim):
+			n.rim.queue_free()
 		n.queue_free()
 	wv.boss_marks.erase(id)
 
@@ -124,6 +137,8 @@ class Marks extends Node2D:
 	var cells: Array = []
 	var color := Color.RED
 	var life := 1.3
+	var corners_only := false             # the copy above the creatures: corner brackets only
+	var rim: Node2D = null
 	var t := 0.0:
 		set(v):
 			t = v
@@ -135,6 +150,17 @@ class Marks extends Node2D:
 		var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * (6.0 + 14.0 * u))
 		for c in cells:
 			var o := Vector2(c.x * 16, c.y * 16)
+			if corners_only:
+				if kind != "summon":
+					var col := Color(1.0, 0.95, 0.6, 0.45 + 0.45 * blink)
+					for k3 in 4:
+						var cx := 1.0 if k3 % 2 == 0 else 15.0
+						var cy := 1.0 if k3 < 2 else 15.0
+						var sx := 1.0 if k3 % 2 == 0 else -1.0
+						var sy := 1.0 if k3 < 2 else -1.0
+						draw_line(o + Vector2(cx, cy), o + Vector2(cx + 4 * sx, cy), col, 1.0)
+						draw_line(o + Vector2(cx, cy), o + Vector2(cx, cy + 4 * sy), col, 1.0)
+				continue
 			if kind == "summon":
 				draw_arc(o + Vector2(8, 9), 6.0, 0, TAU, 16, Color(color, 0.85 * blink), 1.0)
 				draw_arc(o + Vector2(8, 9), 3.0 + 3.0 * u, 0, TAU, 12, Color(color.lightened(0.3), 0.6), 1.0)

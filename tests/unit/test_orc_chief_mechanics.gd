@@ -169,7 +169,7 @@ func test_charge_rams_the_back_line_and_stops_in_front_of_it() -> void:
 	tw.advance(300)
 	assert_lt(back.hp, hp0, "rammed")
 	assert_eq(b.pos, Vector2i(14, 14), "stops in front of its victim, never on its tile")
-	assert_lt(float(back.buffs["speed"]["amount"]), 0.0, "slowed for a moment")
+	assert_lt(float(back.buffs["slow"]["amount"]), 0.0, "slowed for a moment (its own buff: a haste is kept, D-088)")
 	assert_eq(tw.gs.combat.player_step_ms(back), int(250 / 0.65), "35% slower")
 	tw.advance(2100)
 	assert_eq(tw.gs.combat.player_step_ms(back), 250, "and only for 2 s")
@@ -417,33 +417,8 @@ func test_a_group_of_three_wins_faster_than_alone() -> void:
 	assert_true(r["won"], "a level 25 trio wins")
 	assert_eq(int(r["phase"]), 2)
 
-## The balance matrix of the report (STRINGS_UPDATE_2_1_ORC_CHIEF.md): every vocation alone and
-## groups of 2, 3 and 5 at level 20 and 25, with the same simple bot (dodging). Printed, and
-## only the groups at the recommended level must win.
-func test_balance_matrix() -> void:
-	var gear := {"warrior": ["battle_axe", "axe"], "archer": ["long_bow", "distance"], "mage": ["ember_wand", "magic"], "cleric": ["sacred_rod", "magic"]}
-	var setups := [["warrior"], ["archer"], ["mage"], ["cleric"], ["warrior", "cleric"], ["warrior", "mage", "cleric"],
-		["warrior", "warrior", "archer", "mage", "cleric"]]
-	for lvl in [20, 25]:
-		for setup in setups:
-			tw = TestWorld.make()
-			tw.clear_monsters(ROOM)
-			var ps: Array = []
-			for i in setup.size():
-				var v: String = setup[i]
-				var p := _geared(_player("%s%d" % [v.capitalize(), i], Vector2i(9 - i, 9 + (i % 3)), v, lvl), gear[v][0], gear[v][1], lvl * 2)
-				if v == "warrior":
-					p.equipment["shield"] = {"id": "iron_shield", "count": 1}
-				if v == "archer":
-					tw.gs.inventory.add_item(p, "arrow", 100)
-					p.equipment["ammo"] = {"id": "arrow", "count": 100}
-				if v in ["mage", "cleric"]:
-					p.skills["magic"] = {"level": int(lvl * 1.2), "tries": 0.0}
-				ps.append(p)
-			var r := _fight(ps, true, 600)
-			print("    L%d %-36s %s" % [lvl, ", ".join(setup), r])
-			if lvl == 25 and setup.size() >= 3:
-				assert_true(r["won"], "L25 %s wins" % [setup])
+## The balance matrix lives in test_orc_chief_validation.gd (Update 2.1.1): reference characters
+## of tools/xp_sim.py, entering through the lever, real deaths and a late-reacting bot.
 
 func test_auto_chase_never_walks_into_the_marks_but_keys_can() -> void:
 	var b := _boss()
