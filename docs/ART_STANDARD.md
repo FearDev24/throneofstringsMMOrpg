@@ -18,18 +18,26 @@ Never draw big and downscale. Nearest-neighbour only: no bilinear, no anti-alias
 - Stretch mode `canvas_items`, aspect `expand`, **integer scale**: 2× at 1280×720, 3× on 1080p
   phones. Pixels stay square and crisp. This matches the user's reference (16×16 character shown at
   about 32–48 screen pixels).
+- **PC map zoom is always a whole number** (Art Pass 3.1, D-090). A fractional factor with
+  nearest filtering draws art pixels 1 and 2 screen pixels wide (measured: 60% of pixel runs of
+  odd width at 1.5×, 2% at 2×). Automatic = the largest whole zoom that shows the full 640 px view;
+  the player may pick a bigger whole zoom (zoom buttons, Ctrl + wheel) as long as a view of at
+  least 30×15 tiles fits, and the map then shows fewer tiles instead of stretching (1366×768:
+  1× shows the full view, 2× about 33×18 tiles). Old fractional preferences round to the nearest
+  whole zoom. Mobile already used a whole camera zoom.
 - The camera follows the player's interpolated position, rounded to whole pixels.
 
-## Characters: one side view only
-Movement is 4-directional, but the art has **only one lateral orientation**:
-- RIGHT: base sprite
-- LEFT: `flip_h = true`
-- UP / DOWN: keep the last horizontal facing
-- **Never** create North/South sprites for regular characters.
+## Characters and creatures: orientation and sheets
+(Updated in the Art Pass 3.1 to match the assets and docs/ANIMATION.md; the old text described
+3-frame 48×16 sheets and forbade front/back views.)
+- Side view facing RIGHT is the base; LEFT is `flip_h = true`.
+- The four vocations and the outfits also have a back view (`<id>_n`) and a front view
+  (`<id>_s`), used when walking up / down (docs/ANIMATION.md). Monsters and NPCs stay side or
+  3/4 views.
+- Player sheets: **8 frames of 16×16 (128×16)**: idle, 2 steps, blink, 2 attack, 2 cast.
 
 ### Spritesheet
-`[ IDLE ][ WALK_A ][ WALK_B ]`: 3 frames of 16×16 in a **48×16** PNG, facing RIGHT.
-Bosses use the same layout with 32×32 frames (96×32) or 48×48 frames (144×48).
+NPC sheets: `[ IDLE ][ WALK_A ][ WALK_B ]`, 3 frames of 16×16 in a **48×16** PNG, facing RIGHT.
 - Standing still plays the idle frames; walking alternates WALK_A / WALK_B.
 - Frame timing is data-driven per sprite in `resources/data/sprites.json`
   (`frame_ms`, `idle_frames`, `walk_frames`, as frame indices). This lets a 2-frame "breathing"
@@ -73,3 +81,30 @@ enforces it: a new asset that breaks a rule fails the test suite.
    Ground textures use clustered tones (no dithering); tone patches are small hand-shaped blobs, not noise thresholds. Walls read darker than the floor beside them. Raised details are lit on the top-left; grooves (cracks, joints) have a dark upper wall and a lit lower lip.
    Every variant tiles with every other variant.
    Map shapes follow a planned layout (symmetric gardens, straight avenues), never scattered patches.
+
+## Art Pass 3.1 rules (approved with D-090)
+Measured and applied in the Art Pass; they hold for every new asset.
+1. **Value per layer.** Floors are mid or dark (L ≈ 50–120 in DB32 luminance); wall tops are 1–2
+   value steps darker than the floor next to them; a creature differs from the floor of its
+   habitat by at least 15 L on average (check: `mean value` of the sprite without its outline
+   against the floor family).
+2. **No visible 16 px grid.** Repeating patterns (slabs, bricks, boards) never repeat on the
+   tile edge: stones are irregular cells whose edge seeds are shared by the family (Voronoi on a
+   torus), boards and stone courses run across the tile edge (end joints only inside a tile),
+   earth uses edge-pinned noise. Joints are one value step darker than the stone, not black.
+3. **A material per sector / region.** A dungeon sector (yard, barracks, gallery, ritual room)
+   or a region (Verge, Rootwood, grottos, drowned abbey, Sanctum) has its own dominant floor;
+   never the same floor with a colour filter.
+4. **Masses are never single tiles.** A cliff/rock tile `r` alone reads as a tombstone: loose
+   stones are boulders `O` (same collision). Decor props stand in small compositions at the
+   edges of a room, never on a lure route, a box or a spawn centre.
+5. **Arenas keep their playable floor.** Decor goes on tiles that already block (walls, the
+   tree ring) so the boss's fairness rules and telegraph marks are untouched; the middle stays
+   calm. Ground effects (poisoned pools) also draw corner brackets above the creatures, like the
+   telegraph rims, so a big sprite never hides them.
+6. **Interactive objects show their state in the art.** Objects with a lit / open state get a
+   `<sprite>_lit` frame the client swaps to (totem awake, altar burning, seal open, door ajar,
+   portal vortex), besides the glow; decorative props never look interactive.
+7. **Light comes from sources.** Braziers, campfires, cauldrons and lamps light their
+   surroundings in dark areas with the same banded light as torches, coloured by what burns.
+   No blur, no bloom, no continuous gradients.

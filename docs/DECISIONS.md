@@ -981,3 +981,36 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Balance (bots, tests/unit/test_mire_matriarch.gd):** four level-48 characters who read the
   ground win in about 2.2 minutes; a level 60 alone wins too, but standing in marks and pools
   roughly doubles the potions. These bots dodge perfectly: human data may ask for more.
+
+## D-090 — Art Pass 3.1: the same style, finished with more care
+- **Why:** the graphic audit (2026-10-14, C:\Projetos\STRINGS_GRAPHIC_STYLE_AUDIT.md) found a
+  technical scaling defect and places where the art lagged behind its own rules: fractional map
+  zoom, a bright brick "chequerboard" in the Orc Fortress, wall tops that repeated the floor, a
+  weak fortress entrance, flat puzzle objects, five orcs sharing one body, regions telling apart
+  only by colour, grey creatures on grey floors, uniform light.
+- **Rendering:** the PC map zoom is a whole number (1x, 2x, 3x); a bigger whole zoom than the
+  automatic one shows fewer tiles (at least 30 x 15) instead of stretching; fractional prefs
+  round. 1366x768 can choose 2x (about 33 x 18 tiles). Poisoned pools draw corner brackets above
+  the creatures so the Matriarch's body never hides them (visual only).
+- **Orc Fortress:** one floor per sector (tools/art/fort_ground_art.py: trodden earth yard,
+  barracks boards, ashlar gallery, dark ritual stone) and irregular wall tops darker than every
+  floor; a gatehouse with a cliff, a back wall over an inner bailey, towers, a palisade
+  forecourt and a trail that faces the gate; puzzle objects with volume and drawn `_lit` states;
+  occupation props in compositions at the room edges; the Orc Chief arena with its decor on the
+  walls (playable floor unchanged).
+- **Swamp and Sanctum:** the Rootwood's own dark forest floor, irregular drowned flagstones and
+  abbey wall tops, peat clods instead of brick tops, calmer blight, the Sanctum's pearl light as
+  an accent; the Matriarch's bog edge (blocking tiles only) shows clutches, fungus, bones and a
+  warden's lamp.
+- **Creatures:** orc ranks by silhouette (horned common orc, hooded archer with a tall bow,
+  visored guard behind a tower shield, feather-crowned robed shaman, broad bald brute); Ashen
+  Ghoul, Drowned Chanter and Venomtongue Toad one value step off their floor (measured).
+- **Light:** braziers, campfires, cauldrons and lamps cast banded light coloured by what burns
+  and shed embers within the existing particle budget.
+- **Kept:** DB32, 16 px, the 1 px outline, top-left light, chibi proportions, collisions,
+  spawns, routes, puzzles and boss mechanics. 127 lone cliff tiles in Bramble Hills became
+  boulders (same collision).
+- **Checked:** BFS on every changed map, fortress / boss / swamp / depth / map-editor tests,
+  real before/after captures at 1366x768 and 1920x1080, a before/after performance route (60 fps
+  held, draw calls within 10%). Not checked on a phone (no device here).
+- **Rules:** docs/ART_STANDARD.md "Art Pass 3.1 rules" and docs/TILE_KIT.md.

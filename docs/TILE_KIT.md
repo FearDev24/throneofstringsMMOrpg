@@ -39,6 +39,26 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 | `+` `=` | temple / wood floor | yes | – | house interiors |
 | `j` `y` | garden grass / garden flowers (PZ, grass art) | yes | 30 | town gardens |
 
+### Region grounds (Update 3.0 swamp, Art Pass 3.1 fortress)
+| Char | Tile | Walk | Border | Use |
+|---|---|---|---|---|
+| `0` | marsh_grass | yes | 29 | Mirefen Verge |
+| `e` | leaf_litter (Rootwood's dark forest floor since 3.1) | yes | 28 | Rootwood Hollow |
+| `8` | peat_floor | yes | 10 | Peat Grottos / Depths, the Matriarch's bog |
+| `!` | shallows (animated water) | yes | 4 | fen shallows |
+| `$` | ruin_floor (irregular drowned flagstones) | yes | 12 | Sunken Galleries, Drowned Crypts, Blighted Ruins |
+| `;` | blight_ground | yes | 24 | Blighted Ruins |
+| `[` | sanctum_floor (slabs, pearl light in a few joints) | yes | 11 | the Matriarch's Sanctum |
+| `?` | toxic_pool | no | 1 | toxic pits |
+| `6` | fort_floor (trodden earth, a few worn flagstones) | yes | 11 | Orc Fortress yard, halls, gatehouse |
+| `{` | fort_planks | yes | 9 | Orc Fortress barracks |
+| `}` | fort_stone (ashlar) | yes | 10 | fortress gallery, guard hall, lever rooms, Orc Chief arena |
+| `\|` | fort_ritual (rough dark stone) | yes | 8 | ritual chambers, arena ring |
+
+Free symbols: none left except `` ` ``, which `tests/unit/test_map_editor.gd` keeps as the
+"unknown symbol" example. A new ground should re-style a family only one region uses (as the
+leaf litter became the Rootwood's floor) or free a symbol first.
+
 ## Decor (32 px art on a 1-tile base, solid)
 | Char | Tile | Ground | Notes |
 |---|---|---|---|
@@ -61,6 +81,9 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 | `E` | fern | auto | forest floor, at the foot of tree clumps |
 | `K` | stalagmite | auto | caves, against the chamber walls (never in 2-wide corridors) |
 | `h` | woodpile | auto | forges, camps (mirrored pairs) |
+| `/` `^` `*` `(` `)` `<` `-` | twisted tree, giant root, fungus, spawn clutch, broken pillar, stilt lamp, drowned bones | auto | the swamp (3.0) |
+| `1` `2` `3` `4` `5` | orc banner, weapon rack, barricade (palisade stakes), brazier (lights in the dark), bone pile | auto | the Orc Fortress |
+| `'` | decor block: blocks, shows the floor around it | auto | under a map `decor` prop (orc barrels, crates, cages, campfire, cauldron...) |
 
 `%` picks bush / bush_2 / bush_flower and `O` picks boulder / boulder_2 per cell.
 
@@ -68,7 +91,8 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 | Char | Tile | Notes |
 |---|---|---|
 | `#` `W` `D` `C` | stone / wood / dungeon / cave walls | autoface + height_px (2.5D fronts) |
-| `r` | rock (cliff) | seamless rock mass with a cliff face |
+| `7` `9` `@` `]` | fortress / peat / abbey ruin / sanctum walls | tops darker than their floors (Art Pass 3.1) |
+| `r` | rock (cliff) | seamless rock mass with a cliff face; masses of 2×2 or more only (a lone `r` reads as a tombstone: use `O`) |
 | `B` `k` `H` | battlement / rampart walkway / stairs | city walls you can climb (D-025) |
 | `>` | portal | animated void vortex over auto ground |
 | `g` `L` | sewer grate / ladder | teleports between floors |
