@@ -1,0 +1,38 @@
+{
+  "id": "warden_pearl_seal",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Warden's Pearl Seal: abbey silver set with a glowing venom-cured pearl. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "C": "db_charcoal",
+    "S": "db_stone",
+    "T": "db_teal",
+    "c": "db_cyan",
+    "m": "db_mauve",
+    "n": "db_navy",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "........A.......",
+      "........m.......",
+      ".....AAAmmm.....",
+      "....AAAAmmmS....",
+      "...AAAwwccmSS...",
+      "...AAwwwccTSS...",
+      "...AAwwccTTSS...",
+      "...mmccccTnSS...",
+      "...mmTcTTTnSC...",
+      "...mmmTTnnSCC...",
+      "....SSSSSSCC....",
+      ".....SSSCCC.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "blight_heartwood",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Blight Heartwood: dark heartwood veined with glowing purple blight. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "K": "db_night",
+    "L": "db_lime",
+    "P": "db_purple",
+    "W": "db_brown",
+    "p": "db_pink",
+    "q": "db_plum",
+    "t": "db_tan",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "....WWWWPuuq....",
+      "...WWtWWuPuuq...",
+      "...WPWWuuPuuq...",
+      "..WWWPuuuuPqqq..",
+      "..uuuuPuLpPqqK..",
+      "..uuuuuPPqqPqK..",
+      "...uuuPqPqqPK...",
+      "...qqPqqqqqKP...",
+      "....qqqqqKKK....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

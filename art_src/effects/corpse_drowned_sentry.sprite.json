@@ -1,0 +1,40 @@
+{
+  "id": "corpse_drowned_sentry",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Waterlogged mail and a round shield in a puddle of brackish water.",
+  "palette": {
+    ".": "transparent",
+    "s": "db_steel",
+    "S": "db_mauve",
+    "n": "db_stone",
+    "N": "db_charcoal",
+    "t": "db_teal",
+    "T": "db_olive",
+    "K": "db_night",
+    "b": "db_brown",
+    "r": "db_navy",
+    "R": "db_teal"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..tTT....ssS....",
+      ".tTNKt.SSSSNbbb.",
+      "..TT..SnSnS.....",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

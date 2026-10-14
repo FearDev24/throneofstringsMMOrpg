@@ -88,6 +88,7 @@ var hunt: HuntStats = HuntStats.new()
 var manual_until := 0
 var look_dir := Vector2i(1, 0)      # straight direction the character faces (waves/beams)
 var hots: Array = []                # heal-over-time effects [{per_tick_min, per_tick_max, next_at, until, interval}]
+var poison := {}                    # a running poison (D-089): {ticks: [..], interval, next_at, src}; never stacks
 var walk_goal := Vector2i(-1, -1)
 var walk_range := 0
 var walk_fail_since := 0

@@ -1,0 +1,37 @@
+{
+  "id": "marsh_grass_v5",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Marsh grass: soggy olive ground with sedge tufts lit top-left, wet hollows with a teal sheen. Variant 5. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_olive",
+    "d": "db_darkolive",
+    "w": "db_charcoal",
+    "s": "db_teal",
+    "g": "db_moss",
+    "G": "db_darkolive",
+    "c": "db_ice"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmcmmmmmmmmmm",
+      "mmmmccmmmmmmmmmm",
+      "mmmmmGmmmmmmmmmm",
+      "mmmmmmmmmmmggmmm",
+      "mmmmmmmmmmmGdmmm",
+      "mmmmmmmmmmmmmmdm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmwwmmmmmcmmmm",
+      "mmmwwwwmmmmccmmm",
+      "mdmmssmmmmmGmmmm",
+      "mmmmmmmmmmmdmmmm",
+      "mmggmmmmmmmmmmmm",
+      "mmGdmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

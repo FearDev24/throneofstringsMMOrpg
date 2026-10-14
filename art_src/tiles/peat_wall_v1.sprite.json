@@ -1,0 +1,36 @@
+{
+  "id": "peat_wall_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Peat wall seen from above: dark umber clods on night cracks, a few roots. Variant 1. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_plum",
+    "m": "db_night",
+    "d": "db_black",
+    "k": "db_black",
+    "r": "db_umber",
+    "R": "db_brown"
+  },
+  "frames": [
+    [
+      "mmmmkhmmmmmmkmmm",
+      "mmmmkmmmmmmmkmmm",
+      "mmmmkmmmmmmmkmmm",
+      "mmmdkdmmmdkkkdmm",
+      "kkkkkddkkkkdmkkk",
+      "hmmddkkhhhmmmkkh",
+      "mmmmmkhhhhmmmkhh",
+      "mmRrmkhhhmmmmkhm",
+      "mrmmmkkddmmmmkmm",
+      "mmmmmkkkkkkkkkmm",
+      "mmmmmkkkhmmdkkdm",
+      "mmmddkhhmmmmmdkm",
+      "kkkkkkkkmmmmmmkk",
+      "hmmdkhkkkkmmmkkh",
+      "mmmmkhhhmkkkkkhh",
+      "mmmmkhhmmmmkkhhm"
+    ]
+  ]
+}

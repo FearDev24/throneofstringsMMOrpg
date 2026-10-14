@@ -1,0 +1,39 @@
+{
+  "id": "corpse_venomtongue_toad",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A dead venomtongue, its black tongue lolling in a lime pool.",
+  "palette": {
+    ".": "transparent",
+    "g": "db_slate",
+    "G": "db_purple",
+    "D": "db_plum",
+    "K": "db_night",
+    "y": "db_moss",
+    "m": "db_black",
+    "l": "db_lime",
+    "r": "db_green",
+    "R": "db_lime"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "...GGgggGD......",
+      ".DGGlGGGGGDyy...",
+      "..KDDDKKmmmmm.l.",
+      "..rRRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

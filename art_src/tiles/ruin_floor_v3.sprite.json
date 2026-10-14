@@ -1,0 +1,35 @@
+{
+  "id": "ruin_floor_v3",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Drowned flagstones: grey slabs lit top-left, moss creeping out of the joints, damp green stains. Variant 3. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_stone",
+    "h": "db_mauve",
+    "d": "db_charcoal",
+    "j": "db_night",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "hhhhmhhhmjhhmmmj",
+      "mmmmmmmmmjmmmmmj",
+      "mmmmmmmmmjmmmmmj",
+      "mmmmmmmmmjmmmmmj",
+      "mmmmmmmmmjmmmmmj",
+      "mmmmmmmmmjmmmmmj",
+      "dddddddddjdddddj",
+      "jjjjjjjgggjjjjjj",
+      "hhhmmjhmmhmmhhmg",
+      "mmmmmjmmmmmmmmmg",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmgmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "dddddjdddddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

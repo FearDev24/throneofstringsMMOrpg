@@ -1,0 +1,35 @@
+{
+  "id": "brackish_pearl",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Brackish Pearl: a grey pearl with a cool sheen, from the abbey's waters. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "T": "db_teal",
+    "m": "db_mauve",
+    "s": "db_slate",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".......AA.......",
+      ".....wwwAAA.....",
+      "....wwwwAAAm....",
+      "....wwwAAAAm....",
+      "...AwwAAAAmms...",
+      "...AAAAAAmmms...",
+      "....AAAAmmms....",
+      "....mmmmmmss....",
+      ".....mmmmss.....",
+      ".......ss.......",
+      "...TTTTTTTTTTT..",
+      "................"
+    ]
+  ]
+}

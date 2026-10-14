@@ -1,0 +1,39 @@
+{
+  "id": "wisp_essence",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Wisp Essence: a stoppered vial holding a cold green flame. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "C": "db_charcoal",
+    "L": "db_lime",
+    "S": "db_stone",
+    "T": "db_teal",
+    "W": "db_brown",
+    "l": "db_green",
+    "m": "db_mauve",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "......WWWW......",
+      "......WWWW......",
+      ".......AA.......",
+      ".......mA.......",
+      ".....AAAmm......",
+      "....AAwwLmS.....",
+      "...AAwwwLLSS....",
+      "...mwwwLLllS....",
+      "...mLLLLLlTC....",
+      "...mLLLlllTC....",
+      "....SllllTC.....",
+      ".....SSTCC......",
+      ".......C........",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "spawn_jelly",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Spawn Jelly: a glass jar of pale jelly with dark spawn in it. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "K": "db_night",
+    "W": "db_brown",
+    "i": "db_ice",
+    "m": "db_mauve",
+    "t": "db_tan",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "....tttttttt....",
+      "....WWWWWWWW....",
+      "...wAAAAAAAAm...",
+      "...wiiiiiiiim...",
+      "...wiiiiKiiim...",
+      "...wiKiiiiiim...",
+      "...wiiiiiiiim...",
+      "...wiiiiiiKim...",
+      "...wiiKiiiiim...",
+      "...wiiiiiKiim...",
+      "...wAAAAAAAAm...",
+      "................",
+      "................"
+    ]
+  ]
+}

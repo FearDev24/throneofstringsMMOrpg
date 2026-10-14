@@ -29,12 +29,12 @@ Data: `resources/data/bosses.json`. Server: `server/scripts/bosses/boss_service.
 |---|---|---|
 | Orc Chief | Orc Chief's Lair | Orc Fortress lever room (Update 2.0, docs/DUNGEONS.md; the old lever in the Ashen Dungeon is gone) |
 | Hoarfrost Wyrm | Hoarfrost Wyrm Lair (new) | Frostfen Reach, north-east, where it used to roam |
-| Mire Matriarch | Mire Matriarch's Bog (new) | Frostfen Reach, south-east, where it used to roam |
+| Mire Matriarch | Mire Matriarch's Bog | Mire Matriarch's Sanctum lever room, behind the Heart Gate (Update 3.0, docs/DUNGEONS.md; nothing left in Frostfen) |
 | Unspooler | The Unspooler's Loom | Frayed Ruins, the boss-floor court at the east end (D-068) |
 
 ## Boss mechanics (Update 2.1, D-087)
 Data: `bosses.json` `mechanics`. Server: `server/scripts/bosses/boss_mechanics.gd` (BossMechanics).
-Client: `client/scripts/world/boss_fx.gd`. Only the Orc Chief has them for now.
+Client: `client/scripts/world/boss_fx.gd`. The Orc Chief and the Mire Matriarch have them.
 
 - **Marked skills:** the server picks the skill, fixes its tiles and its direction and sends them
   (fx `tg`). The client paints exactly those tiles; when the wind-up ends the server hits
@@ -77,6 +77,35 @@ Fairness rules (Update 2.1.1, D-088):
 
 GM: `/bossskill <skill>` makes the nearest mechanics boss cast that skill on you, `/bosshp <pct>`
 sets its HP (testing phases).
+
+## The Mire Matriarch (Update 3.0, D-089)
+Lever in the Sanctum's lever room (docs/DUNGEONS.md); arena: the Mire Matriarch's Bog (30 x 24:
+open mud, a ring of shallows, four roots, four pools). Same rules as above, plus:
+
+- **Contaminated ground:** a skill with `pools` leaves part of its marked tiles poisoned
+  (`share`) for `ms`. Every `pool_tick_ms` (1.5 s) whoever stands there takes 18-32 earth damage
+  and poison 5 (30 in all). At most `max_pool_tiles` (40) at once, the oldest dry up first;
+  never in `pool_free` (the way in) or a safe zone; a mark never counts a pool as the safe
+  step; all dry up when the fight resets or she dies. Clients draw them (`pool`, `pool_end`).
+- **Poison and roots on hit:** `poison: [start, total]` (never stacked), `slow` / `slow_ms`
+  (a stronger slow is kept, a haste stays).
+
+| Phase | HP | Skills | On entering |
+|---|---|---|---|
+| Mother of the Mire | 100-66% | Lashing Tongue, Toxic Belch | - |
+| Rising Rot | 65-31% | + Strangling Roots, Brood Call | The Brood Rises: 2 spawnlings + 1 fen spitter |
+| Drowning Heart | 30-0% | + Black Tide | Mother's Wrath: toad, spitter, spawnling; fury: attacks 15% faster, cooldowns x0.8 |
+
+| Skill | Area | Wind-up | Cooldown | Damage | Notes |
+|---|---|---|---|---|---|
+| Lashing Tongue | 3 tiles in front | 1.2 s | 8 s | 90-150 physical | poison 8 (60) |
+| Toxic Belch | a "+" round each of the 2 farthest players (range 9) | 1.6 s | 11 s | 45-80 earth | poison 6 (45); leaves 45% of its tiles poisoned for 14 s |
+| Strangling Roots | ring 2-3 tiles round her | 1.5 s | 14 s | 35-60 earth | rooted: slow 45% for 3 s; step in to her or out |
+| Brood Call | free tiles near her | 1.5 s | 22 s | - | 2 spawnlings + 1 spitter, at most 4 alive (+1 per two extra players) |
+| Black Tide | cross 7 tiles (diagonals from phase 3, alternating) | 1.7 s | 13 s | 60-100 earth | poison 8 (60); leaves 35% of its tiles poisoned for 12 s |
+
+HP 7200 (+60% per extra player). First special after 4 s; 2.4 s between specials. Tests:
+tests/unit/test_mire_matriarch.gd.
 
 ## Bosstiary
 - **The window** (PC "Bosses" button, or Menu > Bosstiary) lists every boss:

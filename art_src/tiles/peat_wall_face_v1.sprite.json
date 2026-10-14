@@ -1,0 +1,37 @@
+{
+  "id": "peat_wall_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Peat wall front: lit peat lip, fibrous strata, moss low down, bronze roots hanging. Variant 1. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_umber",
+    "m": "db_plum",
+    "d": "db_night",
+    "k": "db_black",
+    "n": "db_black",
+    "g": "db_darkolive",
+    "G": "db_olive"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhh",
+      "mmmmmhhhhhhmhmmh",
+      "dddkdkkkkkdkdkkk",
+      "mmkhmhmmhmmkhddh",
+      "mmkhmmmmmmmmmmhm",
+      "mmmkhmmmmmkhmmmm",
+      "dddkhdddddkhmmmd",
+      "hmmkhhhmmmkhdddm",
+      "mmGGgGgmmmkhhmhm",
+      "mmkGGgGmmmkmmmmm",
+      "dddkGdddddkmdmmd",
+      "mmmGggmdhmkhdddh",
+      "dmdGGdmmmmkmdmmm",
+      "mmdkGdddmmddmmmm",
+      "kkkkkkkkkkkkkkkk",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "sporebane_paste",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Sporebane Paste: a purple paste in a stone bowl. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "L": "db_lime",
+    "P": "db_purple",
+    "S": "db_stone",
+    "k": "db_black",
+    "p": "db_pink",
+    "q": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....SppLPPqK....",
+      "...SPPPPPqqqK...",
+      "...SSPqqqqKKK...",
+      "...CCCCCCKKKK...",
+      "...CCCCKKKKkk...",
+      "....KKKKKKkk....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

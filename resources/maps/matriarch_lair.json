@@ -2,8 +2,8 @@
   "id": "matriarch_lair",
   "name": "Mire Matriarch's Bog",
   "area_type": "boss",
-  "width": 26,
-  "height": 20,
+  "width": 30,
+  "height": 24,
   "spawn_point": [
     5,
     10
@@ -16,34 +16,51 @@
         3,
         10
       ],
-      "to_map": "frostfen_reach",
+      "to_map": "matriarch_sanctum",
       "to_pos": [
-        61,
-        34
+        35,
+        3
       ]
     }
   ],
   "spawns": [],
+  "torch": {
+    "sprite": "swamp_lantern",
+    "color": [
+      0.45,
+      0.9,
+      0.85
+    ]
+  },
+  "ambient": [
+    0.55,
+    0.62,
+    0.58
+  ],
   "rows": [
-    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTmmmmmmmm,mmmm,mmmmmmmmTT",
-    "TTmmmmmwwmmmmmmmmwwmmmmmTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTmmmmmmmmmmwwmmmmmmmmmmTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTmmmm,mmmmmmmmmmmm,mmmmTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTm>mmmmmmmmmmmmmmmmmmmmTT",
-    "TTmmmm,mmmmmmmmmmmm,mmmmTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTmmmmmmmmmmwwmmmmmmmmmmTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTmmmmmwwmmmmmmmmwwmmmmmTT",
-    "TTmmmmmmmm,mmmm,mmmmmmmmTT",
-    "TTmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTT"
+    "//////////////////////////////",
+    "//////////////////////////////",
+    "//888888888!!!!8!!!!88888888//",
+    "//8888888!!!88!!!88!!8888888//",
+    "//88888ww!!888888888!ww88888//",
+    "//888!!ww88888888888!ww!!888//",
+    "//888!888888888888888!!!!!88//",
+    "//88!!8888888888888888!8!!88//",
+    "//8!!888888^8888888^8888!!!!//",
+    "//8888888888888888888888!!!!//",
+    "//88888888888888888888888!!!//",
+    "//888888888888888888888888!!//",
+    "//8!!888888888888888888888!!//",
+    "//8!!88888888888888888888!!!//",
+    "//8!!88888888888888888888!88//",
+    "//88!88888888888888888888!88//",
+    "//88!888888^8888888^8888!!88//",
+    "//88!!8ww888888888888ww!8888//",
+    "//88!!!ww!88888888!!!ww88888//",
+    "//88888!!!!888888!!!!8888888//",
+    "//8888888!!!!!!!!!!!88888888//",
+    "//88888888!!!!888!!888888888//",
+    "//////////////////////////////",
+    "//////////////////////////////"
   ]
 }

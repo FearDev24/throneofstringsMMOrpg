@@ -1,0 +1,34 @@
+{
+  "id": "brackwater_bow",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Brackwater Bow: a longbow of drowned yew, tarred string, teal-bound grip. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "T": "db_teal",
+    "W": "db_brown",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "......Au........",
+      "......AWu.......",
+      "......A.Wu......",
+      "......A..uu.....",
+      "......A...Wu....",
+      "......A...TT....",
+      "......A...uu....",
+      "......A...Wu....",
+      "......A..Wu.....",
+      "......A.uu......",
+      "......AWu.......",
+      "......Au........",
+      "................",
+      "................"
+    ]
+  ]
+}

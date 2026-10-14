@@ -1,0 +1,37 @@
+{
+  "id": "abbey_censer_rod",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Abbey Censer Rod: a bronze censer with a cyan glow on a black oak rod, a wisp of smoke. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "c": "db_cyan",
+    "s": "db_slate",
+    "u": "db_umber",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "............s...",
+      "...........s....",
+      ".........YYYYY..",
+      ".........ZcccZ..",
+      ".........ZcwcZ..",
+      ".........ZcccZ..",
+      ".........ZZZZZ..",
+      ".........uW.....",
+      "........uW......",
+      ".......uW.......",
+      "......uW........",
+      ".....uW.........",
+      "....uW..........",
+      "...uW...........",
+      "................"
+    ]
+  ]
+}

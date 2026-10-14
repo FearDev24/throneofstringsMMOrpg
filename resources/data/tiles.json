@@ -70,6 +70,23 @@
     {"id": "weapon_rack", "symbol": "2", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["weapon_rack"]},
     {"id": "barricade", "symbol": "3", "walkable": false, "pz": false, "blocks_projectile": false, "color": "8f563b", "ground": "auto", "decor": ["barricade"]},
     {"id": "brazier", "symbol": "4", "walkable": false, "pz": false, "blocks_projectile": false, "color": "df7126", "ground": "auto", "decor": ["brazier"]},
-    {"id": "bone_pile", "symbol": "5", "walkable": false, "pz": false, "blocks_projectile": false, "color": "eec39a", "ground": "auto", "decor": ["bone_pile"]}
+    {"id": "bone_pile", "symbol": "5", "walkable": false, "pz": false, "blocks_projectile": false, "color": "eec39a", "ground": "auto", "decor": ["bone_pile"]},
+    {"id": "marsh_grass", "symbol": "0", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4b692f", "border": 29},
+    {"id": "peat_floor", "symbol": "8", "walkable": true, "pz": false, "blocks_projectile": false, "color": "663931", "border": 10},
+    {"id": "peat_wall", "symbol": "9", "walkable": false, "pz": false, "blocks_projectile": true, "color": "45283c", "autoface": true, "height_px": 6},
+    {"id": "shallows", "symbol": "!", "walkable": true, "pz": false, "blocks_projectile": false, "color": "524b24", "border": 4, "floor_anim": "water_anim"},
+    {"id": "ruin_floor", "symbol": "$", "walkable": true, "pz": false, "blocks_projectile": false, "color": "595652", "border": 12},
+    {"id": "ruin_wall", "symbol": "@", "walkable": false, "pz": false, "blocks_projectile": true, "color": "323c39", "autoface": true, "height_px": 8},
+    {"id": "blight_ground", "symbol": ";", "walkable": true, "pz": false, "blocks_projectile": false, "color": "45283c", "border": 24},
+    {"id": "sanctum_floor", "symbol": "[", "walkable": true, "pz": false, "blocks_projectile": false, "color": "323c39", "border": 11},
+    {"id": "sanctum_wall", "symbol": "]", "walkable": false, "pz": false, "blocks_projectile": true, "color": "222034", "autoface": true, "height_px": 8},
+    {"id": "toxic_pool", "symbol": "?", "walkable": false, "pz": false, "blocks_projectile": false, "color": "524b24", "border": 1, "floor_anim": "murk_anim", "foam": "99e550"},
+    {"id": "twisted_tree", "symbol": "/", "walkable": false, "pz": false, "blocks_projectile": true, "color": "4b692f", "ground": "auto", "decor": ["twisted_tree", "twisted_tree_2"]},
+    {"id": "giant_root", "symbol": "^", "walkable": false, "pz": false, "blocks_projectile": true, "color": "8f563b", "ground": "auto", "decor": ["giant_root"]},
+    {"id": "fungus_cluster", "symbol": "*", "walkable": false, "pz": false, "blocks_projectile": false, "color": "37946e", "ground": "auto", "decor": ["fungus_cluster"]},
+    {"id": "spawn_clutch", "symbol": "(", "walkable": false, "pz": false, "blocks_projectile": false, "color": "9badb7", "ground": "auto", "decor": ["spawn_clutch"]},
+    {"id": "broken_pillar", "symbol": ")", "walkable": false, "pz": false, "blocks_projectile": true, "color": "847e87", "ground": "auto", "decor": ["broken_pillar"]},
+    {"id": "drowned_bones", "symbol": "-", "walkable": false, "pz": false, "blocks_projectile": false, "color": "595652", "ground": "auto", "decor": ["drowned_bones"]},
+    {"id": "stilt_lamp", "symbol": "<", "walkable": false, "pz": false, "blocks_projectile": false, "color": "99e550", "ground": "auto", "decor": ["stilt_lamp"]}
   ]
 }

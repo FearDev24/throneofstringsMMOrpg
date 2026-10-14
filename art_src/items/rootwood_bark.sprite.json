@@ -1,0 +1,35 @@
+{
+  "id": "rootwood_bark",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Rootwood Bark: a hard slab of bark with deep grooves and a little moss. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "G": "db_olive",
+    "W": "db_brown",
+    "g": "db_moss",
+    "t": "db_tan",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...tttttttttt...",
+      "...tWuWWuWuWu...",
+      "...tWuWWuWuWu...",
+      "...tWuGguWuWu...",
+      "...tWWuWuWuWu...",
+      "...tWWuuWuWWu...",
+      "...tWWuuWuWWu...",
+      "...tWWuuWuWWu...",
+      "...tuuuuuuuuu...",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

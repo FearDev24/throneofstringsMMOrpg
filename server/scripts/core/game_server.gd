@@ -228,6 +228,8 @@ func _buff_payload(p: ServerPlayer) -> Dictionary:
 		var left := int(p.buffs[k]["until"]) - now_ms
 		if left > 0:
 			out[k] = left
+	if not p.poison.is_empty():                    # a running poison shows as a status (D-089)
+		out["poison"] = maxi(1, int(p.poison["next_at"]) - now_ms + int(p.poison["interval"]) * (p.poison["ticks"].size() - 1))
 	return out
 
 func inv_payload(p: ServerPlayer) -> Dictionary:

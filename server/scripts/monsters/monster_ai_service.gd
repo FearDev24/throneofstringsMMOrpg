@@ -40,6 +40,7 @@ func _think(mon: ServerMonster, map: MapInstance) -> void:
 		gs.world.mark_dirty(mon)
 	# a boss winding up a telegraphed skill does nothing else (BossMechanics, D-087)
 	if not mon.mech.is_empty() or gs.boss_mech.has(mon):
+		gs.boss_mech.tick_hazards(mon, map)          # contaminated ground keeps hurting (D-089)
 		if mon.state in [ServerMonster.State.CHASE, ServerMonster.State.ATTACK] and gs.boss_mech.think(mon, map):
 			return
 	match mon.state:
@@ -163,6 +164,7 @@ func _start_return(mon: ServerMonster) -> void:
 
 func _arrive_home(mon: ServerMonster) -> void:
 	mon.state = ServerMonster.State.IDLE
+	release_brood(mon)                              # nobody left to fight: its brood melts back into the mud
 	if gs.boss_mech.has(mon) and mon.mech.get("started", false):
 		gs.boss_mech.reset(mon)                     # nobody left to fight: the next fight starts over
 	if gs.data.combat.monster_return_regen and mon.hp < mon.max_hp:
@@ -257,6 +259,9 @@ func _attack(mon: ServerMonster, t: ServerPlayer) -> void:
 	if res["shield_used"]:
 		gs.skills.add_tries(t, "shielding", c.shielding_tries_per_block)
 	gs.combat.damage_player(t, int(res["damage"]), mon, d.attack_element, melee)
+	var pa: Dictionary = d.poison_attack
+	if melee and not pa.is_empty() and int(res["damage"]) > 0 and gs.rng.randf() < float(pa.get("chance", 0.3)):
+		gs.combat.poison_player(t, mon, int(pa.get("start", 5)), int(pa.get("total", 40)))
 
 func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 	var now := gs.now_ms
@@ -265,6 +270,9 @@ func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 		var atype := str(a.get("type", ""))
 		if atype == "bolt" or atype == "heal":
 			_special(mon, map, i, a, atype)
+			continue
+		if atype == "snare" or atype == "summon":
+			_control(mon, map, i, a, atype)
 			continue
 		if atype != "aoe":
 			continue
@@ -285,6 +293,74 @@ func _abilities(mon: ServerMonster, map: MapInstance) -> void:
 				var dmg := gs.rng.randi_range(int(a["damage"][0]), int(a["damage"][1]))
 				var res := CombatFormula.vs_player(gs.rng, dmg, el, false, 0, 0, gs.combat.total_armor(p), gs.data.combat)
 				gs.combat.damage_player(p, int(res["damage"]), mon, el, false)
+				_maybe_poison(mon, p, a, int(res["damage"]))
+
+func _maybe_poison(mon: ServerMonster, p: ServerPlayer, a: Dictionary, dealt: int) -> void:
+	var po: Array = a.get("poison", [])
+	if po.size() >= 2 and dealt > 0 and p.is_alive():
+		gs.combat.poison_player(p, mon, int(po[0]), int(po[1]))
+
+## Swamp abilities (D-089):
+## - snare {radius, amount, ms, interval_ms}: roots grip every player within `radius` (not in a
+##   protection zone): slowed by `amount` for `ms` (the "slow" buff: a stronger one is kept,
+##   a haste stays);
+## - summon {monsters, max_alive, below, interval_ms}: once it is under `below` of its health,
+##   calls its brood next to it (no experience, loot or bestiary from them; they leave with it).
+func _control(mon: ServerMonster, map: MapInstance, i: int, a: Dictionary, atype: String) -> void:
+	var now := gs.now_ms
+	var ready := int(mon.ability_ready_at.get(i, -1))
+	if ready < 0:
+		mon.ability_ready_at[i] = now + int(a.get("interval_ms", 8000)) / 2
+		return
+	if now < ready:
+		return
+	if atype == "snare":
+		var hit := false
+		for p in map.players.values():
+			if p.is_alive() and not map.is_pz(p.pos) and not p.gm_on("ghost") and GridUtil.dist(p.pos, mon.pos) <= int(a.get("radius", 2)):
+				var amount := -float(a.get("amount", 0.3))
+				var until := now + int(a.get("ms", 2500))
+				var cur: Dictionary = p.buffs.get("slow", {})
+				if cur.is_empty() or now >= int(cur.get("until", 0)) or float(cur.get("amount", 0.0)) > amount:
+					p.buffs["slow"] = {"amount": amount, "until": until}
+					p.dirty_self = true
+				gs.fx(mon.map_id, "snare", mon.id, p.id, int(a.get("ms", 2500)))
+				hit = true
+		mon.ability_ready_at[i] = now + (int(a.get("interval_ms", 9000)) if hit else 1500)
+		return
+	# summon
+	if float(mon.hp) / float(maxi(1, mon.max_hp)) > float(a.get("below", 0.8)) or mon.target_id == 0:
+		return
+	var brood: Array = mon.mech.get("brood", []).filter(func(cid): return gs.world.get_creature(int(cid)) != null)
+	mon.ability_ready_at[i] = now + int(a.get("interval_ms", 20000))
+	var room := int(a.get("max_alive", 3)) - brood.size()
+	var kinds: Array = a.get("monsters", [])
+	if room <= 0 or kinds.is_empty():
+		return
+	gs.fx(mon.map_id, "brood", mon.id, 0, 0, {"x": mon.pos.x, "y": mon.pos.y, "name": str(a.get("name", ""))})
+	for k in mini(room, kinds.size()):
+		var at := map.find_free_tile_near(mon.pos, 2, true, null, null)
+		if at.x < 0:
+			break
+		var c := gs.spawns.spawn_free(str(kinds[k]), mon.map_id, at)
+		if c == null:
+			continue
+		c.summoned_by = mon.id
+		c.target_id = mon.target_id
+		c.state = ServerMonster.State.CHASE
+		brood.append(c.id)
+	mon.mech["brood"] = brood
+
+## A brood keeper died or left: its spawnlings go with it.
+func release_brood(mon: ServerMonster) -> void:
+	for cid in mon.mech.get("brood", []):
+		var c = gs.world.get_creature(int(cid))
+		if c is ServerMonster and c.is_alive():
+			gs.fx(c.map_id, "boss_summon_gone", c.id, 0, 0, {"x": c.pos.x, "y": c.pos.y})
+			gs.world.remove_creature(c)
+			gs.targets.on_creature_gone(c, "gone")
+	if mon.mech.has("brood"):
+		mon.mech.erase("brood")
 
 ## Abilities beside the area hit (D-084):
 ## - bolt {range, damage, element, interval_ms}: a spell at a player in range and in sight,
@@ -329,6 +405,7 @@ func _special(mon: ServerMonster, map: MapInstance, i: int, a: Dictionary, atype
 	var dmg := gs.rng.randi_range(int(a["damage"][0]), int(a["damage"][1]))
 	var res := CombatFormula.vs_player(gs.rng, dmg, el, false, 0, 0, gs.combat.total_armor(victim), gs.data.combat)
 	gs.combat.damage_player(victim, int(res["damage"]), mon, el, false)
+	_maybe_poison(mon, victim, a, int(res["damage"]))
 
 ## The map just emptied: every monster away from its spot (or still on a target) goes home.
 func _settle(map: MapInstance) -> void:

@@ -9,7 +9,8 @@ class Vitals extends Control:
 	const BUFF_ICON := {"speed": "quick_step", "mana_shield": "mana_ward", "damage_taken_pct": "iron_bastion",
 		"weapon_damage_pct": "battle_fury", "distance_damage_pct": "eagle_eye", "melee_skill": "rally",
 		"shielding_skill": "shield_wall", "magic_skill": "arcane_chorus", "hp_regen": "blessing", "armor": "iron_bastion",
-		"slow": "conjure_binding_rune"}                 # slowed by a boss's charge (D-087)
+		"slow": "conjure_binding_rune",                 # slowed by a boss's charge (D-087) or swamp roots
+		"poison": "conjure_venom_bomb"}                 # a running poison (D-089)
 	var state: ClientState
 	var _acc := 0.0
 	var trail := BarTrail.new()

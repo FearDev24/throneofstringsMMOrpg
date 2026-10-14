@@ -932,3 +932,52 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   the arena mid-fight among the reinforcements (spawns removed from the lair); the phase notice
   was English-only; /bossskill said "uses" when the skill could not start.
 - **Unchanged:** numbers in bosses.json (no human data yet that shows an imbalance).
+
+## D-089 — The Corrupted Swamp and the Mire Matriarch's Sanctum (Update 3.0)
+- **Why:** the Mire Matriarch was a plain boss roaming a corner of Frostfen with one untelegraphed
+  blast and no world around it. Boss updates now expand the world: a region of public hunts, a
+  quest chain, a dungeon with puzzles and a fight that is read, not tanked.
+- **World:** seven maps south of Frostfen Reach (tools/maps/swamp_maps.py): Mirefen Verge (the
+  wardens' camp, 18-26), Rootwood Hollow (24-32), Peat Grottos and Peat Depths (28-38), Sunken
+  Galleries and Drowned Crypts (36-48), Blighted Ruins (45-60). Levels are guidance only: no
+  hunt is locked by level or quest. Every hunt has a solo loop and a main loop both ways; team
+  rooms take boxes of eight.
+- **Creatures:** eleven (spawnling, fen spitter, sporecap, rootbound shambler, peat crawler,
+  mirelight wisp, venomtongue toad, brood keeper, drowned sentry, drowned chanter, blightroot
+  colossus) with their own art, corpses and loot. New monster abilities: `snare` (Root Grasp: a
+  slow that keeps a stronger one and a haste), `summon` (Brood Call: capped, no XP / loot /
+  corpse, released when the keeper dies or goes home), poison on bolts, areas and bites. Player
+  poison is a condition: classic decreasing ticks, never stacked (a weaker one is ignored, a
+  stronger one replaces what is left), cleared on death, shown on the HUD, a GM in god mode is
+  immune. XP / h and loot were modelled with tools/swamp_sim.py (routes at 1.0-1.65x the target
+  XP / h for their level; Verge and Galleries are XP hunts, Grottos and Crypts profit hunts).
+- **Quests:** Old Hesk -> Fenwarden Orla: Whispers in the Fen, Signs of the Corruption, The
+  Drowned Abbey (Aldren's journal, a quest-only drop), The Warden's Seal (opens the Sanctum
+  Gate for good), The Heart of the Mire (three dungeon flags). Orla's topics are progressive
+  hints (nudge, clue, answer). The Matriarch's old quest (mire_mother) is open again after The
+  Warden's Seal; characters who had it keep their progress.
+- **Sanctum** (tools/maps/sanctum_map.py, docs/DUNGEONS.md): new object types `gather`, `brew`,
+  `valve`, `gauge`; mechanisms may carry `requires` (a dead step explains itself and does not
+  reset); an altar's `need_text` hides what it wants. Three puzzles, all per character and
+  shared only with party members close by: purification (match each sick spring with the
+  remedy brewed from what grows there), sluices (Moon open, Sun shut, Root last; the gauge
+  shows how close you are; a wrong state costs nothing), the Heart (an offering, then three
+  veins in the mural's order, each awake only once its task is done). Valve states are saved
+  as one numeric flag per valve (`<group>.valve.<key>`): flags only hold numbers.
+- **Boss access:** the Matriarch's lever moved into the Sanctum (behind the Heart Gate): 5 plates,
+  20-hour cooldown, 30-minute room, safe lever room. Nothing was left in Frostfen. Victory
+  (taking part) earns `matriarch_sanctum.shortcut`: the side door and the Pearl Pool go
+  straight to the lever room; never past the lever or its cooldown. The migration of earlier
+  victories now marks each victory flag on its own (`migrated.<flag>`), so characters already
+  migrated for the Orc Chief (`migrated.d084`) still get the Matriarch's shortcut from a real
+  Bosstiary kill, once.
+- **The fight** (docs/BOSSES.md): BossMechanics gained `splash` (a "+" round each of the two
+  farthest players: one diagonal step always leaves it), `ring` (step in or out), on-hit poison
+  and roots, and contaminated ground: pools that stay a while, hurt and poison on a beat, are
+  shown, capped (40 tiles), never at the way in, never the safe step of a later mark, and dry
+  up when the fight resets or she dies. Three phases (65% and 30%) with her brood. HP 1800 ->
+  7200 (+60% per extra player), no level scaling; the plain Bog Belch is gone (every special is
+  marked first).
+- **Balance (bots, tests/unit/test_mire_matriarch.gd):** four level-48 characters who read the
+  ground win in about 2.2 minutes; a level 60 alone wins too, but standing in marks and pools
+  roughly doubles the potions. These bots dodge perfectly: human data may ask for more.

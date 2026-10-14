@@ -1,0 +1,34 @@
+{
+  "id": "shallows_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Fen shallows (walkable): teal water over olive channels and moss silt, cyan ripples lit top-left. Variant 1. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_darkolive",
+    "d": "db_charcoal",
+    "s": "db_olive",
+    "h": "db_teal"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmddmmmmmm",
+      "mmmmmmmdddddmmmm",
+      "mmmmmmmmdddmmmmm",
+      "mmmddmmmmmmmmmmm",
+      "mmddddmmmmssmmmm",
+      "mmmddmmmmmsssmmm",
+      "mmmmmmmmmmmsssmm",
+      "mmmmmmhhmmmmmmmm",
+      "mmddmmmmmmmmddmm",
+      "mdddddmmmmmddddm",
+      "mmdddmmmmmmmddmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

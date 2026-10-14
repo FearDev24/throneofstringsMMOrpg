@@ -1,0 +1,35 @@
+{
+  "id": "drowned_warden_mail",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Drowned Warden Mail: scrubbed abbey mail with a teal collar and a little weed in the rings. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "G": "db_olive",
+    "S": "db_stone",
+    "T": "db_teal",
+    "m": "db_mauve"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".mmAAAAAAAAAASS.",
+      ".mmAmmTTTTmmSSS.",
+      ".mmASSTTTTSSSSS.",
+      ".mmAmmmmmmmmSSS.",
+      ".mmASSSSSSSSSSS.",
+      "...AmmmmmmmmS...",
+      "...ASSSGSSSSS...",
+      "...AmmmmmmmmS...",
+      "...ASSSSSSSSS...",
+      "...AmmmmmGmmS...",
+      "...AmmmmmmmmS...",
+      "................",
+      "................"
+    ]
+  ]
+}

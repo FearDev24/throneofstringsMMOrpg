@@ -1,0 +1,37 @@
+{
+  "id": "spore_sac",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Spore Sac: a pink spotted sac with lime spores escaping. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "K": "db_night",
+    "L": "db_lime",
+    "P": "db_purple",
+    "f": "db_peach",
+    "l": "db_green",
+    "p": "db_pink",
+    "q": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      ".............L..",
+      "...L..ppPP......",
+      "....ppppPPPql...",
+      "...pppppPfPqq...",
+      "...pppfPPPPqq...",
+      "...ppPPPPPqqq...",
+      "...PPPPPPqqqq...",
+      "...PPPPPqqfqK...",
+      "...qPfqqqqqKK...",
+      "....qqqqqqKK....",
+      "......qKKK......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

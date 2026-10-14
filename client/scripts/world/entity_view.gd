@@ -135,6 +135,7 @@ func setup(e: Dictionary) -> void:
 		if AssetRegistry.has_final("effects", key):
 			sid = key
 	_cat = cat
+	_sid = sid
 	_load_sheet(sid)
 	_apply_dye(e)
 	_phase_ms = float((id * 137) % 997)
@@ -153,6 +154,7 @@ func setup(e: Dictionary) -> void:
 	queue_redraw()
 
 var _cat := ""
+var _sid := ""
 
 ## The sheet and its animation timing (again when a player changes outfit, docs/OUTFITS.md).
 func _load_sheet(sid: String) -> void:
@@ -395,8 +397,23 @@ func _process(delta: float) -> void:
 			queue_redraw()
 
 ## Dungeon object open or lit for this character (S_DUNGEON, D-084): embers rising from it
-## and a warm pulse at its base. Only the character who earned it sees it.
-var lit := false
+## and a warm pulse at its base. Only the character who earned it sees it. An object whose art
+## has a `<sprite>_lit` version shows it while lit (a purified spring, an open valve, D-089).
+var lit := false:
+	set(v):
+		if v == lit:
+			return
+		lit = v
+		_apply_lit()
+
+func _apply_lit() -> void:
+	if kind != "o" or sprite == null or _sid == "":
+		return
+	var alt := _sid + "_lit"
+	var tex := AssetRegistry.texture(_cat, alt) if lit and AssetRegistry.has_final(_cat, alt) else AssetRegistry.texture(_cat, _sid)
+	if tex and sprite.texture != tex:
+		sprite.texture = tex
+		_side_tex = tex
 func _draw_lit(w: float, top: float) -> void:
 	var hw := w * 0.5
 	var pulse := 0.55 + 0.45 * sin(_glow_t * 2.5)

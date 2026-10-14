@@ -4,12 +4,17 @@ extends RefCounted
 ## decided: "tg" marks tiles for `ms` (they fill up like a fuse and blink at the end), "tg_hit"
 ## is the blow landing on the same tiles, "tg_end" removes the marks of a skill that will not
 ## land (the boss died, the room was cleared). Also the war cry, the phase banner and the
-## reinforcements leaving.
+## reinforcements leaving. The Mire Matriarch (D-089): splash and ring marks in venom green and
+## root brown, and the contaminated ground ("pool" / "pool_end"): dark green bubbling tiles that
+## stay until the server says they dried up (or their time runs out, or the map changes).
 
 const RED := Color(0.93, 0.18, 0.15)
 const ORANGE := Color(1.0, 0.55, 0.12)
 const PURPLE := Color(0.62, 0.3, 0.75)
-const KIND_COL := {"front3": RED, "cross": ORANGE, "diagonal": ORANGE, "charge": RED, "summon": PURPLE}
+const VENOM := Color(0.45, 0.85, 0.2)
+const ROOT := Color(0.75, 0.48, 0.22)
+const KIND_COL := {"front3": RED, "cross": ORANGE, "diagonal": ORANGE, "charge": RED, "summon": PURPLE,
+	"splash": VENOM, "ring": ROOT}
 
 static func play(wv: WorldView, t: String, msg: Dictionary, src: EntityView) -> void:
 	match t:
@@ -41,6 +46,27 @@ static func play(wv: WorldView, t: String, msg: Dictionary, src: EntityView) -> 
 		"boss_summon_gone":
 			var p := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0))))
 			wv._anim(p + Vector2(0, -8), "fx_summon", 0.45, 0.0, 1.0, Color(1, 1, 1, 0.7))
+		"pool":
+			var pl := _pools(wv)
+			var until := Time.get_ticks_msec() + int(msg.get("ms", 12000))
+			for c in _tiles(msg):
+				pl.cells[c] = until
+				wv._anim(EntityView.tile_to_px(c) + Vector2(0, -6), "fx_earth", 0.45, randf() * 0.15, 0.8, Color(0.6, 1.0, 0.45))
+			pl.queue_redraw()
+		"pool_end":
+			var pl2 := _pools(wv)
+			for c in _tiles(msg):
+				pl2.cells.erase(c)
+			pl2.queue_redraw()
+
+## The map's contaminated ground (one node, under the creatures; the map reload clears it).
+static func _pools(wv: WorldView) -> Pools:
+	var n = wv.floor_fx.get_node_or_null("BossPools")
+	if n == null:
+		n = Pools.new()
+		n.name = "BossPools"
+		wv.floor_fx.add_child(n)
+	return n
 
 static func _tiles(msg: Dictionary) -> Array:
 	var flat: Array = msg.get("tiles", [])
@@ -119,6 +145,15 @@ static func _hit(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
 			for t in cells:
 				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_summon", 0.6, 0.0, 1.2)
 			wv._fx_light(_center(cells), PURPLE, 4.0, 0.9, 0.6)
+		"splash":
+			for t in cells:
+				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_earth", 0.5, randf() * 0.1, 1.0, Color(0.7, 1.0, 0.5))
+			wv._fx_light(_center(cells), VENOM, 4.0, 1.0, 0.5)
+			wv.shake(1.5, 0.2)
+		"ring":
+			for t in cells:
+				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_ground_crack", 0.5, randf() * 0.12, 1.0, Color(0.9, 0.7, 0.5))
+			wv.shake(2.0, 0.3)
 
 static func _center(cells: Array) -> Vector2:
 	if cells.is_empty():
@@ -179,3 +214,32 @@ class Marks extends Node2D:
 				var m := o + Vector2(8, 8)
 				draw_line(m - d * 3 + d.orthogonal() * 3, m + d * 2, Color(1, 0.9, 0.7, 0.8), 1.0)
 				draw_line(m - d * 3 - d.orthogonal() * 3, m + d * 2, Color(1, 0.9, 0.7, 0.8), 1.0)
+
+## Contaminated ground: a murky green tile with a darker rim and a few slow bubbles. A tile
+## whose time ran out disappears by itself (the server's "pool_end" usually comes first).
+class Pools extends Node2D:
+	var cells := {}                          # Vector2i -> Time.get_ticks_msec() when it dries up
+	func _ready() -> void:
+		z_index = 0
+	func _process(_dt: float) -> void:
+		if cells.is_empty():
+			return
+		var now := Time.get_ticks_msec()
+		for c in cells.keys():
+			if now >= int(cells[c]):
+				cells.erase(c)
+		queue_redraw()
+	func _draw() -> void:
+		var now := Time.get_ticks_msec()
+		for c in cells:
+			var o := Vector2(c.x * 16, c.y * 16)
+			var left := clampf((int(cells[c]) - now) / 2000.0, 0.0, 1.0)     # fades in its last two seconds
+			draw_rect(Rect2(o, Vector2(16, 16)), Color(0.2, 0.42, 0.08, 0.68 * left + 0.12))
+			for k2 in range(-12, 16, 8):              # a slick of venom streaks, never mistaken for a red mark
+				draw_line(o + Vector2(maxf(0.0, k2), maxf(0.0, -k2)), o + Vector2(minf(16.0, 16 + k2), minf(16.0, 16 - k2)), Color(0.55, 0.9, 0.25, 0.3 * left), 1.0)
+			draw_rect(Rect2(o + Vector2(0.5, 0.5), Vector2(15, 15)), Color(0.55, 0.92, 0.22, 0.9 * left), false, 1.0)
+			var h := int(c.x * 7 + c.y * 13)
+			for k in 2:
+				var ph := fposmod(now / 900.0 + (h + k * 5) * 0.37, 1.0)
+				var bp := o + Vector2(4 + (h + k * 7) % 9, 12 - 8 * ph)
+				draw_circle(bp, 1.0 + ph, Color(0.6, 0.95, 0.35, (1.0 - ph) * 0.8 * left))

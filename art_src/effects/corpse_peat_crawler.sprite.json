@@ -1,0 +1,38 @@
+{
+  "id": "corpse_peat_crawler",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A dead peat crawler curled on its side, legs up.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "b": "db_mauve",
+    "B": "db_slate",
+    "u": "db_charcoal",
+    "K": "db_night",
+    "m": "db_steel",
+    "r": "db_umber",
+    "R": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..hbbhbbhbbBb...",
+      ".BbBBbBBbBBuKm..",
+      "..K.K.K.K.K.....",
+      "...rRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

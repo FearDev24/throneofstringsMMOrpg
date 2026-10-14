@@ -383,7 +383,7 @@ func test_the_seals_quest_follows_the_flags() -> void:
 
 # ---- D-085: bosses without a dungeon wait for it -------------------------------------------
 func test_bosses_without_a_dungeon_have_no_lever_and_their_quests_wait() -> void:
-	for bid in ["hoarfrost_wyrm", "mire_matriarch", "unspooler"]:
+	for bid in ["hoarfrost_wyrm", "unspooler"]:          # the Mire Matriarch has her Sanctum since Update 3.0 (D-089)
 		var b: Dictionary = tw.gs.bosses.by_id[bid]
 		assert_true(bool(b.get("closed", false)), "%s waits for its dungeon" % bid)
 		for o in tw.gs.world.get_map(str(b["lever_map"])).objects.values():
@@ -391,13 +391,16 @@ func test_bosses_without_a_dungeon_have_no_lever_and_their_quests_wait() -> void
 		assert_false(tw.gs.data.extra_pz(str(b["lever_map"]), GridUtil.arr_to_v2i(b["slots"][0])), "%s: no safe zone left" % bid)
 	assert_false(bool(tw.gs.bosses.by_id["orc_chief"].get("closed", false)), "the Orc Chief stays open")
 	var p := tw.spawn_player("Waiter", "warrior", "town", Vector2i(36, 32), 60)
-	for qid in ["loose_threads_7", "mire_mother", "addon_thread_weaver_1"]:
+	for qid in ["loose_threads_7", "addon_thread_weaver_1"]:      # mire_mother opened with the Sanctum (D-089)
 		var q: Defs.QuestDefinition = tw.gs.data.quests[qid]
 		assert_true(q.paused, "%s paused" % qid)
 		for r in q.requires:
 			p.quests[str(r)] = {"state": "done", "progress": {}}
 		assert_false(tw.gs.quests.can_accept(p, q), "%s is not offered" % qid)
 	# someone who already had it keeps it
+	var mm: Defs.QuestDefinition = tw.gs.data.quests["mire_mother"]
+	assert_false(mm.paused, "the Matriarch's quest is open since Update 3.0")
+	assert_true(mm.requires.has("mire_waters_open"), "after the Sanctum's waters are opened")
 	p.quests["mire_mother"] = {"state": "active", "progress": {}}
 	var rec := p.to_record()
 	assert_eq(str(ServerPlayer.from_record(rec).quests["mire_mother"]["state"]), "active", "progress kept")

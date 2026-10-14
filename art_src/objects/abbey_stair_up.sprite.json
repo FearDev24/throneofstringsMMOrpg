@@ -1,0 +1,53 @@
+{
+  "id": "abbey_stair_up",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "A stone stair of the drowned abbey climbing up to grey light. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "C": "db_charcoal",
+    "G": "db_olive",
+    "K": "db_night",
+    "S": "db_stone",
+    "i": "db_ice",
+    "m": "db_mauve"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      ".....KKmmmmmmKKKKKKCKmSSSSS.....",
+      ".....KKKKmmAAAAAAAAAAKSKKKK.....",
+      ".....KKKKKKAiiiiiiiiAKKKKKK.....",
+      ".....KKKKKKAiiiiiiiiASKKKKK.....",
+      ".....KKKKKKAiiiiiiiiASSSSKK.....",
+      ".....mKKKKKAAAAAAAAAASSSKKK.....",
+      ".....mmmKKKmmmmmmmmmmSSKKKK.....",
+      ".....mmSSSSCCCCCCCCCCKKKKKC.....",
+      ".....mSSKKKCCCCCCCCCCSSSSCC.....",
+      ".....KKKKKKmmmmmmmmmmKKKKKC.....",
+      ".....mGKKKKCCCCCCCCCCKKKKKK.....",
+      ".....SSSSSKCCCCCCCCCCKKKKKK.....",
+      ".....SSSSKmmmmmmmmmmmmKKKKK.....",
+      ".....SSSKKCCCCCCCCCCCCCCCKK.....",
+      ".....SSKSSCCCCCCCCCCCCCCCGC.....",
+      ".....KKSSSmmmmmmmmmmmmCCCCC.....",
+      ".....KSSSCCCCCCCCCCCCCKKCCC.....",
+      ".....SSSCCCCCCCCCCCCCCKKKKK.....",
+      ".....SSCCmmmmmmmmmmmmmmKKKK.....",
+      ".....SCCCCCCCCCCCCCCCCCKKKK.....",
+      ".....CCKKCCCCCCCCCCCCCCKKKK.....",
+      "................................"
+    ]
+  ]
+}

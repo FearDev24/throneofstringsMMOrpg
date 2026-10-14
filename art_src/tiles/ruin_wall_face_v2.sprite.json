@@ -1,0 +1,38 @@
+{
+  "id": "ruin_wall_face_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Drowned abbey wall front: mossy brick courses, a green drip streak, roots. Variant 2. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "l": "db_mauve",
+    "h": "db_stone",
+    "b": "db_charcoal",
+    "p": "db_night",
+    "n": "db_night",
+    "g": "db_olive",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "llllllllllllllll",
+      "hhhhhhhhhhhhhhhh",
+      "nnnnnnnnnnnnnnnn",
+      "hhhbbghhhhhbbnhh",
+      "bbpbpgbRbbbppnbb",
+      "ngggRngRggnnnngg",
+      "bnhhRhhrbghhhhhb",
+      "pnbprbbrpnbbbbbb",
+      "gnnnrnnrnnnnnnng",
+      "hhhbrnhrhhhbbnhh",
+      "bbbbrnbbbbbbpnbb",
+      "nnnnnrnnnnnnnnnn",
+      "hbbnhrhhhbbnhhhh",
+      "bbpnbbbbbbpnbbbb",
+      "pppppppppppppppp",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

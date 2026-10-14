@@ -1,0 +1,41 @@
+{
+  "id": "corpse_sporecap",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A collapsed sporecap, its cap split, gills still glowing faintly.",
+  "palette": {
+    ".": "transparent",
+    "P": "db_pink",
+    "p": "db_purple",
+    "q": "db_plum",
+    "w": "db_peach",
+    "W": "db_white",
+    "t": "db_tan",
+    "c": "db_cyan",
+    "C": "db_teal",
+    "K": "db_night",
+    "r": "db_plum",
+    "R": "db_purple"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "...PPppqq.......",
+      "..PpWpppqqK.....",
+      "...CcCcCw.t.....",
+      "....rRRRRr......",
+      "................"
+    ]
+  ]
+}

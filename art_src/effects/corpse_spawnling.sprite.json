@@ -1,0 +1,39 @@
+{
+  "id": "corpse_spawnling",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead spawnling on its back, tail limp, in bog water.",
+  "palette": {
+    ".": "transparent",
+    "g": "db_lime",
+    "G": "db_green",
+    "D": "db_olive",
+    "K": "db_darkolive",
+    "y": "db_peach",
+    "m": "db_plum",
+    "t": "db_teal",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....gGGgD.......",
+      "..DGGGGGGDyy....",
+      ".t.KKmmKKK......",
+      "..rRRRRRRr......",
+      "................"
+    ]
+  ]
+}

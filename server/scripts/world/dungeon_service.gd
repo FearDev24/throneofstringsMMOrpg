@@ -12,6 +12,13 @@ extends RefCounted
 ##   seal      {flag, requires, a, b}             first pass with the requirements sets `flag`
 ##   gate      {requires | requires_any, a, b}    a door: walks the player to its other side
 ##   portal    {requires | requires_any, to_map, to_pos}
+##   gather    {item, count, cooldown_s, text}       pick something growing here (shells, reeds); per character
+##   brew      {needs: [{id, count}], gives: {id, count}, text}   a workstation: all the inputs, or nothing
+##   valve     {group, key, target: {key: 0|1}, last, flag}  one of a set of sluices; the set's state is
+##             the character's own; the right state, reached with `last` turned last, sets `flag`
+##   gauge     {group, target, flag, levels: [texts]}  reads how many of the group's valves are right
+## (D-089, the Mire Matriarch's Sanctum.) Mechanisms and altars may carry `requires`; an altar's
+## `need_text` replaces the list of what it wants (so a puzzle never gives its answer away).
 ##
 ## Requirements: "flag:<id>", "quest:<id>" (handed in), "boss:<id>" (Bosstiary kill).
 ## `share` (tiles): party members that close, alive and on the map, earn the same flag when an
@@ -37,6 +44,10 @@ func use(p: ServerPlayer, obj_id: int) -> void:
 		"seal": _seal(p, o)
 		"gate": _gate(p, o)
 		"portal": _portal(p, o)
+		"gather": _gather(p, o)
+		"brew": _brew(p, o)
+		"valve": _valve(p, o)
+		"gauge": _gauge(p, o)
 
 # ---- requirements ---------------------------------------------------------------------
 func meets(p: ServerPlayer, cond: String) -> bool:
@@ -98,6 +109,8 @@ func _altar(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
 		if have < int(n.get("count", 1)):
 			missing.append("%d %s" % [int(n.get("count", 1)) - have, gs.data.item(str(n["id"])).name])
 	if not missing.is_empty():
+		if o.props.has("need_text"):
+			gs.notice(p, str(o.props["need_text"]), "error"); return
 		gs.notice(p, "The altar wants more: %s." % ", ".join(missing), "error"); return
 	# all or nothing: counted above, removed here in the same server step (no partial loss)
 	for n in needs:
@@ -115,6 +128,10 @@ func _mechanism(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
 	var step := int(o.props.get("step", 1))
 	if p.flags.has(puzzle):
 		gs.notice(p, str(o.props.get("solved_text", "It has already answered you.")), "info"); return
+	if not allowed(p, o):
+		# a dead part of the sequence (a task left undone): no reset, just the reason (D-089)
+		gs.notice(p, str(o.props.get("denied", "It does not answer you yet.")), "error")
+		return
 	var key := puzzle + ".step"
 	var at := int(p.flags.get(key, 0))
 	gs.fx(p.map_id, "mechanism", p.id, o.id, 0, {"ok": step == at + 1})
@@ -180,6 +197,106 @@ func _portal(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
 	gs.fx(p.map_id, "portal", p.id, o.id)
 	gs.world.change_map(p, str(o.props["to_map"]), GridUtil.arr_to_v2i(o.props["to_pos"]))
 
+## Gathering (D-089): the character picks `count` of `item` here, then this spot is empty for
+## that character for `cooldown_s` (saved with the character; other players are not affected).
+func _gather(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
+	if not allowed(p, o):
+		gs.notice(p, str(o.props.get("denied", "Nothing grows here for you.")), "error"); return
+	var key := "gather.%s.%d.%d" % [p.map_id, o.pos.x, o.pos.y]
+	var until := int(p.flags.get(key, 0))
+	if gs.unix_time() < until:
+		gs.notice(p, str(o.props.get("empty_text", "You picked this clean. It will grow back.")), "info"); return
+	var iid := str(o.props.get("item", ""))
+	var n := int(o.props.get("count", 1))
+	if gs.data.item(iid) == null or not gs.inventory.can_fit(p, iid, n):
+		gs.notice(p, "Your backpack is full.", "error"); return
+	gs.inventory.add_item(p, iid, n)
+	p.flags[key] = gs.unix_time() + int(o.props.get("cooldown_s", 60))
+	p.dirty_inv = true
+	gs.fx(p.map_id, "mechanism", p.id, o.id, 0, {"ok": true})
+	gs.notice(p, "%s (%d %s)" % [str(o.props.get("text", "You gather what grows here.")), n, gs.data.item(iid).name], "info")
+
+## A workstation (kiln, mortar, still): takes all of `needs` in one server step and gives `gives`.
+func _brew(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
+	if not allowed(p, o):
+		gs.notice(p, str(o.props.get("denied", "It is cold.")), "error"); return
+	var missing: Array = []
+	for n in o.props.get("needs", []):
+		var have := gs.inventory.count_item(p, str(n["id"]))
+		if have < int(n.get("count", 1)):
+			missing.append("%d %s" % [int(n.get("count", 1)) - have, gs.data.item(str(n["id"])).name])
+	if not missing.is_empty():
+		gs.notice(p, ("%s Still missing: %s." % [str(o.props.get("hint_text", "")), ", ".join(missing)]).strip_edges(), "error"); return
+	var g: Dictionary = o.props.get("gives", {})
+	for n in o.props.get("needs", []):
+		gs.inventory.remove_item(p, str(n["id"]), int(n.get("count", 1)))
+	var left := gs.inventory.add_item(p, str(g["id"]), int(g.get("count", 1)))
+	if left > 0:
+		# no room: what was made is taken back and every input returned, nothing is lost or doubled
+		gs.inventory.remove_item(p, str(g["id"]), int(g.get("count", 1)) - left)
+		for n in o.props.get("needs", []):
+			gs.inventory.add_item(p, str(n["id"]), int(n.get("count", 1)))
+		gs.notice(p, "Your backpack is full.", "error"); return
+	p.dirty_inv = true
+	gs.fx(p.map_id, "altar", p.id, o.id)
+	gs.notice(p, str(o.props.get("text", "It is done.")), "info")
+
+## Sluices (D-089): each valve flips its own bit of the character's group state. The right state,
+## reached with the `last` valve turned last, sets the group's `flag` (and for the party members
+## close by, like an altar). A wrong state is never a penalty: the valves can be turned again.
+## Each valve is its own saved flag, "<group>.valve.<key>" = 0 | 1 (flags hold numbers only).
+func _valve_state(p: ServerPlayer, group: String) -> Dictionary:
+	var st := {}
+	var pre := group + ".valve."
+	for k in p.flags:
+		if str(k).begins_with(pre):
+			st[str(k).substr(pre.length())] = int(p.flags[k])
+	return st
+
+func _valve(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
+	var group := str(o.props.get("group", ""))
+	var flag := str(o.props.get("flag", ""))
+	if p.flags.has(flag):
+		gs.notice(p, str(o.props.get("solved_text", "The stair is dry. The sluices stay as they are.")), "info"); return
+	var key := str(o.props.get("key", ""))
+	var st := _valve_state(p, group)
+	st[key] = 0 if int(st.get(key, 0)) == 1 else 1
+	p.flags[group + ".valve." + key] = int(st[key])
+	gs.fx(p.map_id, "mechanism", p.id, o.id, 0, {"ok": int(st[key]) == 1})
+	var target: Dictionary = o.props.get("target", {})
+	var right := true
+	for k in target:
+		if int(st.get(k, 0)) != int(target[k]):
+			right = false
+	var turned := "%s %s." % [str(o.props.get("name", "The valve")), "opens" if int(st[key]) == 1 else "closes"]
+	var done := str(o.props.get("done_text", "The water drains away."))
+	if right and key == str(o.props.get("last", key)):
+		_grant_shared(p, flag, o.pos, int(o.props.get("share", 0)), done)
+		gs.notice(p, "%s %s" % [turned, done], "info")
+	elif right:
+		gs.notice(p, "%s %s" % [turned, str(o.props.get("order_text", "The water drops, then rushes back."))], "info")
+	else:
+		gs.notice(p, turned, "info")
+	send_state(p)
+
+## The gauge reads the character's own water level: how many valves of its group are right.
+func _gauge(p: ServerPlayer, o: WorldEntities.WorldObject) -> void:
+	var levels: Array = o.props.get("levels", [])
+	if levels.is_empty():
+		return
+	var text := ""
+	if p.flags.has(str(o.props.get("flag", ""))):
+		text = str(levels[-1])
+	else:
+		var st := _valve_state(p, str(o.props.get("group", "")))
+		var right := 0
+		var target: Dictionary = o.props.get("target", {})
+		for k in target:
+			if int(st.get(k, 0)) == int(target[k]):
+				right += 1
+		text = str(levels[mini(right, levels.size() - 2)])
+	gs.send(p, {"t": Proto.S_READ, "title": str(o.props.get("title", o.props.get("name", "Gauge"))), "text": text})
+
 # ---- what the player sees ----------------------------------------------------------------
 ## Objects of this map that are "lit" for this character: altars and seals it opened, the
 ## mechanisms of its running sequence (or of a solved one), doors and portals open to it.
@@ -197,6 +314,7 @@ func lit_objects(p: ServerPlayer) -> Array:
 				var pz := str(o.props.get("puzzle", ""))
 				lit = p.flags.has(pz) or int(o.props.get("step", 1)) <= int(p.flags.get(pz + ".step", 0))
 			"gate", "portal": lit = allowed(p, o)
+			"valve": lit = p.flags.has(str(o.props.get("flag", ""))) or int(_valve_state(p, str(o.props.get("group", ""))).get(str(o.props.get("key", "")), 0)) == 1
 		if lit:
 			out.append(o.id)
 	return out
@@ -206,7 +324,7 @@ func has_objects(map_id: String) -> bool:
 	if m == null:
 		return false
 	for o in m.objects.values():
-		if o.type in ["altar", "seal", "mechanism", "gate", "portal"]:
+		if o.type in ["altar", "seal", "mechanism", "gate", "portal", "valve"]:
 			return true
 	return false
 
@@ -216,12 +334,17 @@ func send_state(p: ServerPlayer) -> void:
 
 ## Characters from before D-084 who already beat a boss keep what that victory now opens
 ## (bosses.json `victory_flag`): granted once, at login, from their Bosstiary.
+## D-089: one mark per victory flag ("migrated.<flag>"), so a boss whose dungeon comes later (the
+## Mire Matriarch) is recognised too for characters already migrated for the Orc Chief (the old
+## single mark "migrated.d084"). Idempotent; never removes a flag; only a real Bosstiary kill counts.
 func migrate(p: ServerPlayer) -> void:
-	if p.flags.has("migrated.d084"):
-		return
+	var done_before := p.flags.has("migrated.d084")      # the old single mark: the Orc Chief was handled then
 	for b in gs.data.bosses_cfg.get("bosses", []):
 		var f := str(b.get("victory_flag", ""))
-		if f != "" and int(p.bosstiary.get(str(b["id"]), {}).get("kills", 0)) > 0 and not p.flags.has(f):
-			p.flags[f] = gs.unix_time()
-			gs.log.info("dungeon", "%s: %s recognised from an earlier victory" % [p.name, f])
-	p.flags["migrated.d084"] = gs.unix_time()
+		if f == "" or p.flags.has("migrated." + f):
+			continue
+		if not (done_before and str(b["id"]) == "orc_chief"):
+			if int(p.bosstiary.get(str(b["id"]), {}).get("kills", 0)) > 0 and not p.flags.has(f):
+				p.flags[f] = gs.unix_time()
+				gs.log.info("dungeon", "%s: %s recognised from an earlier victory" % [p.name, f])
+		p.flags["migrated." + f] = gs.unix_time()

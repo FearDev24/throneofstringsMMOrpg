@@ -127,8 +127,14 @@ func test_every_item_has_a_source() -> void:
 	var cash = DefUtil.load_json(GameData.DATA_DIR + "cash_shop.json")   # the Store (docs/STORE.md)
 	for iid in (cash.get("training_items", {}) as Dictionary).values():
 		src[str(iid)] = true
+	for mp in _data().maps.values():                          # gathered and brewed in a dungeon (D-089)
+		for o in mp.objects:
+			if str(o.get("type", "")) == "gather":
+				src[str(o.get("item", ""))] = true
+			elif str(o.get("type", "")) == "brew":
+				src[str(o.get("gives", {}).get("id", ""))] = true
 	for d in _data().items.values():
-		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure or anvil)" % d.id)
+		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure, anvil, gathering or brewing)" % d.id)
 
 ## Rank-gated gear of the Hunters' Lodge (hunting.json): rare and up, sold only to ranked hunters.
 func _lodge_shop() -> Array:

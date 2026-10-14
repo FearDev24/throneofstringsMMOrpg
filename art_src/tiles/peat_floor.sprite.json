@@ -1,0 +1,36 @@
+{
+  "id": "peat_floor",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Peat floor: fibrous umber peat, plum hollows with a damp olive sheen, bronze root fibres. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_umber",
+    "d": "db_plum",
+    "o": "db_darkolive",
+    "h": "db_brown",
+    "b": "db_brown",
+    "u": "db_plum"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmbbmmmmmm",
+      "mmmmmmmmmmbummmm",
+      "mmmmddmmmmmmmmmm",
+      "mmmmoddmmmmmmmmm",
+      "mmmmmoddmddmmmmm",
+      "mmmmmmmmmdddmmmm",
+      "mmmmmmmmmmoddmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmhmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmhmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

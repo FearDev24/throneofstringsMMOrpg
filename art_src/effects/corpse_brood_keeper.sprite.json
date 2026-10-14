@@ -1,0 +1,39 @@
+{
+  "id": "corpse_brood_keeper",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A dead brood keeper, the eggs on her back gone grey.",
+  "palette": {
+    ".": "transparent",
+    "g": "db_moss",
+    "G": "db_olive",
+    "D": "db_darkolive",
+    "y": "db_peach",
+    "j": "db_steel",
+    "J": "db_mauve",
+    "w": "db_white",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..wjwjw.........",
+      ".JwjjwjJgG......",
+      "..DGGGGGGGDyy...",
+      "..rRRRRRRRRr....",
+      "................"
+    ]
+  ]
+}

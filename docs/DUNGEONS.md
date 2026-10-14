@@ -67,9 +67,15 @@ Objects in the map's `objects` take extra keys; `sprite` names their art, `name`
 | `seal` | `flag`, `requires`, `labels`, `a`, `b` | first pass with the requirements sets `flag`, then a door |
 | `gate` | `requires` / `requires_any`, `a`, `b` | a door: moves the player to its other side |
 | `portal` | `requires` / `requires_any`, `to_map`, `to_pos`, `no_battle` | teleports (not in battle) |
+| `gather` | `item`, `count`, `cooldown_s`, `text`, `empty_text` | picks something growing there; empty for that character for a while |
+| `brew` | `needs: [{id, count}]`, `gives: {id, count}`, `text`, `hint_text` | a workstation: all the inputs at once, or nothing |
+| `valve` | `group`, `key`, `target`, `last`, `flag`, `share` | one of a set of sluices; the right state with `last` turned last sets `flag` |
+| `gauge` | `group`, `target`, `flag`, `levels` | reads how many of the group's valves are right |
 
 Requirements: `flag:<id>`, `quest:<id>` (handed in), `boss:<id>` (Bosstiary kill).
 Texts: `denied`, `done_text`, `lit_text`, `ok_text`, `wrong_text`, `solved_text`.
+Altars and mechanisms may carry `requires` (a mechanism denied explains itself and does not
+restart the sequence); an altar's `need_text` replaces its list of missing items (D-089).
 
 ### Progress in a public dungeon
 - Every state is a **flag of the character** (`ServerPlayer.flags`, saved with it): one group
@@ -110,3 +116,28 @@ Players who know the way never need to ask.
   chambers), banner (war yard), in that order, from the two halves of a broken tablet.
 - **Creatures:** Orc, Orc Archer (keeps 3 tiles away), Orc Guard (heavy armour, every blow
   lands), Orc Shaman (Cinder Bolt, Blood Mend), Orc Brute (Ground Slam).
+
+## Mire Matriarch's Sanctum (Update 3.0, D-089)
+- **Access:** the Pearl-Crowned Gate in the south-east of the Rootwood Hollow opens after *The
+  Warden's Seal* (Fenwarden Orla), for good. The way out is the gate behind the entrance.
+- **Sectors:** entrance (safe; side door -> shortcut room -> Pearl Pool), the Nave (spine of
+  every loop: sentries, chanters, toads), Flooded Garden (west: the three springs, the
+  wellhead, shell beds and moonreed), Still-House (kiln, mortar, still, the brothers' herbal),
+  Sluice Hall (east: three valves, plaques, the rhyme, the gauge; the Flooded Stair north),
+  Brood Galleries (north-east, team hunt round a toxic pit: brood keepers, toads, a colossus),
+  Heart Chamber (the Brood Cradle, three veins, the mural, the Heart Gate), lever room (safe).
+- **Purification:** shell beds and moonreed are `gather` spots (2 shells / 1 reed, back for that
+  character after 90 s). Kiln: 3 shells -> Quicklime. Mortar: 2 Spore Sacs + Moonreed -> Sporebane
+  Paste. Still: 2 Venom Glands + Moonreed -> Antivenom Draught. Each spring takes only its own
+  cure (spawn: Quicklime, fungus: Sporebane, venom: Antivenom; the wrong one is refused and
+  kept); the wellhead then needs the three clean springs -> `mire_sanctum.waters`.
+- **Sluices:** Moon open, Sun shut, Root open, and the Root turned last -> `mire_sanctum.sluice`
+  (the Flooded Stair drains). The gauge reads how many valves are right; reaching the right
+  state with another valve last makes the water rush back (turn the Root again).
+- **The Heart:** Brood Cradle: 1 Brood Sac + 2 Spawn Jelly -> `mire_sanctum.brood`. Veins Water
+  (needs the waters), Stone (needs the sluices), Brood (needs the cradle), in that order ->
+  `mire_sanctum.heart_rite`; out of order starts over. Heart Gate (seal) -> `mire_sanctum.heart`
+  and the lever room.
+- **Objects:** `gather {item, count, cooldown_s}`, `brew {needs, gives}`, `valve {group, key,
+  target, last, flag}`, `gauge {group, target, flag, levels}`; see the table above.
+- **Guide:** docs/guides (pt-BR), spoiler-free and with the solutions.

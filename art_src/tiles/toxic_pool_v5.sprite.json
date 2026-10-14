@@ -1,0 +1,34 @@
+{
+  "id": "toxic_pool_v5",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Toxic pool: oily dark-olive murk, charcoal depths, lime glints and green scum (bubbles: murk_anim). Variant 5. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_darkolive",
+    "d": "db_charcoal",
+    "h": "db_lime",
+    "l": "db_green"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmdddmm",
+      "mmmmmmmmmddddmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmllmmmmmmmmmmm",
+      "mmlllllmmmmmmmmm",
+      "mmmmlldmmmmmmmmm",
+      "mmddddmmmmmmmmmm",
+      "mllmmmmmmmmmmmmm",
+      "mlllmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmhhmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

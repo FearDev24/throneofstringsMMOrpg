@@ -1,0 +1,1030 @@
+{
+  "id": "matriarch_sanctum",
+  "name": "Mire Matriarch's Sanctum",
+  "area_type": "dungeon",
+  "width": 80,
+  "height": 66,
+  "spawn_point": [
+    42,
+    60
+  ],
+  "ambient": [
+    0.58,
+    0.64,
+    0.62
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        38,
+        56
+      ],
+      "sprite": "mire_stele",
+      "name": "The Brothers' Warning",
+      "title": "The Brothers' Warning",
+      "text": "Cut into the wall in the brothers' hand: \"Here the waters of the Mire were kept clean, and the Mother slept. If you read this, they are foul again.\"\n\nUnder it, in Orla's chalk: \"West: the garden and its springs. East: the sluices. The Heart lies north, past the brood. Turn back if the poison takes you: it never stacks, but it never stops either.\""
+    },
+    {
+      "type": "portal",
+      "pos": [
+        42,
+        63
+      ],
+      "sprite": "cave_exit",
+      "name": "Sanctum Gate",
+      "to_map": "rootwood_hollow",
+      "to_pos": [
+        72,
+        54
+      ],
+      "no_battle": false,
+      "denied": ""
+    },
+    {
+      "type": "gate",
+      "pos": [
+        51,
+        58
+      ],
+      "sprite": "sanctum_side_door",
+      "name": "Side Door",
+      "a": [
+        50,
+        58
+      ],
+      "b": [
+        52,
+        58
+      ],
+      "requires_any": [
+        "flag:matriarch_sanctum.shortcut"
+      ],
+      "denied": "A door of black oak with a pearl in its lock. It opens only for those who have beaten the Mire Matriarch."
+    },
+    {
+      "type": "portal",
+      "pos": [
+        56,
+        58
+      ],
+      "sprite": "mire_portal",
+      "name": "Pearl Pool",
+      "to_map": "matriarch_sanctum",
+      "to_pos": [
+        35,
+        3
+      ],
+      "no_battle": true,
+      "denied": "The pearl light stands still and cold for you.",
+      "requires_any": [
+        "flag:matriarch_sanctum.shortcut"
+      ]
+    },
+    {
+      "type": "altar",
+      "pos": [
+        8,
+        34
+      ],
+      "sprite": "spring_spawn",
+      "name": "Sick Spring",
+      "key": "spring_spawn",
+      "flag": "mire_sanctum.spring_spawn",
+      "share": 8,
+      "needs": [
+        {
+          "id": "quicklime",
+          "count": 1
+        }
+      ],
+      "need_text": "Pale spawn has been LAID thick in this spring; the water under it is grey and dead. None of what you carry would cure it.",
+      "done_text": "The quicklime hisses through the spawn and scalds it away. Clear water wells up.",
+      "lit_text": "This spring runs clear for you."
+    },
+    {
+      "type": "altar",
+      "pos": [
+        28,
+        34
+      ],
+      "sprite": "spring_fungus",
+      "name": "Sick Spring",
+      "key": "spring_fungus",
+      "flag": "mire_sanctum.spring_fungus",
+      "share": 8,
+      "needs": [
+        {
+          "id": "sporebane_paste",
+          "count": 1
+        }
+      ],
+      "need_text": "Glowing caps GROW over this spring, rooted in the water itself, and they shine in the dark. None of what you carry would cure it.",
+      "done_text": "The paste blackens the caps; they shrivel and sink. Clear water wells up.",
+      "lit_text": "This spring runs clear for you."
+    },
+    {
+      "type": "altar",
+      "pos": [
+        18,
+        50
+      ],
+      "sprite": "spring_venom",
+      "name": "Sick Spring",
+      "key": "spring_venom",
+      "flag": "mire_sanctum.spring_venom",
+      "share": 8,
+      "needs": [
+        {
+          "id": "antivenom_draught",
+          "count": 1
+        }
+      ],
+      "need_text": "A black slick lies on this spring, like venom drawn from a wound into the water. None of what you carry would cure it.",
+      "done_text": "The antivenom spreads in rings and the black thins away. Clear water wells up.",
+      "lit_text": "This spring runs clear for you."
+    },
+    {
+      "type": "altar",
+      "pos": [
+        18,
+        32
+      ],
+      "sprite": "sanctum_wellhead",
+      "name": "Wellhead",
+      "key": "wellhead",
+      "flag": "mire_sanctum.waters",
+      "share": 8,
+      "needs": [],
+      "requires": [
+        "flag:mire_sanctum.spring_spawn",
+        "flag:mire_sanctum.spring_fungus",
+        "flag:mire_sanctum.spring_venom"
+      ],
+      "denied": "The wellhead is dry. The pearl on the toad's crown is dull: three springs still feed it foul water.",
+      "done_text": "Three clean springs meet in the wellhead. The pearl lights up teal, and the whole garden smells of rain.",
+      "lit_text": "The wellhead runs clean for you."
+    },
+    {
+      "type": "gather",
+      "pos": [
+        6,
+        46
+      ],
+      "sprite": "shell_bed",
+      "name": "Shell Bed",
+      "item": "bog_snail_shell",
+      "count": 2,
+      "cooldown_s": 90,
+      "text": "You pick chalky snail shells out of the silt",
+      "empty_text": "You picked this clean. It will grow back in a while."
+    },
+    {
+      "type": "gather",
+      "pos": [
+        30,
+        47
+      ],
+      "sprite": "shell_bed",
+      "name": "Shell Bed",
+      "item": "bog_snail_shell",
+      "count": 2,
+      "cooldown_s": 90,
+      "text": "You pick chalky snail shells out of the silt",
+      "empty_text": "You picked this clean. It will grow back in a while."
+    },
+    {
+      "type": "gather",
+      "pos": [
+        10,
+        51
+      ],
+      "sprite": "shell_bed",
+      "name": "Shell Bed",
+      "item": "bog_snail_shell",
+      "count": 2,
+      "cooldown_s": 90,
+      "text": "You pick chalky snail shells out of the silt",
+      "empty_text": "You picked this clean. It will grow back in a while."
+    },
+    {
+      "type": "gather",
+      "pos": [
+        26,
+        50
+      ],
+      "sprite": "moonreed_clump",
+      "name": "Moonreed",
+      "item": "moonreed",
+      "count": 1,
+      "cooldown_s": 90,
+      "text": "You cut a stem of silver-tipped moonreed",
+      "empty_text": "You picked this clean. It will grow back in a while."
+    },
+    {
+      "type": "gather",
+      "pos": [
+        6,
+        38
+      ],
+      "sprite": "moonreed_clump",
+      "name": "Moonreed",
+      "item": "moonreed",
+      "count": 1,
+      "cooldown_s": 90,
+      "text": "You cut a stem of silver-tipped moonreed",
+      "empty_text": "You picked this clean. It will grow back in a while."
+    },
+    {
+      "type": "gather",
+      "pos": [
+        30,
+        41
+      ],
+      "sprite": "moonreed_clump",
+      "name": "Moonreed",
+      "item": "moonreed",
+      "count": 1,
+      "cooldown_s": 90,
+      "text": "You cut a stem of silver-tipped moonreed",
+      "empty_text": "You picked this clean. It will grow back in a while."
+    },
+    {
+      "type": "brew",
+      "pos": [
+        10,
+        21
+      ],
+      "sprite": "lime_kiln",
+      "name": "Lime Kiln",
+      "needs": [
+        {
+          "id": "bog_snail_shell",
+          "count": 3
+        }
+      ],
+      "gives": {
+        "id": "quicklime",
+        "count": 1
+      },
+      "text": "The shells crack in the kiln's heat and crumble into white quicklime.",
+      "hint_text": "The kiln is hot, but has nothing to burn."
+    },
+    {
+      "type": "brew",
+      "pos": [
+        14,
+        21
+      ],
+      "sprite": "herb_mortar",
+      "name": "Herb Mortar",
+      "needs": [
+        {
+          "id": "spore_sac",
+          "count": 2
+        },
+        {
+          "id": "moonreed",
+          "count": 1
+        }
+      ],
+      "gives": {
+        "id": "sporebane_paste",
+        "count": 1
+      },
+      "text": "You grind the sacs and the reed into a bitter grey paste.",
+      "hint_text": "The mortar is empty."
+    },
+    {
+      "type": "brew",
+      "pos": [
+        18,
+        21
+      ],
+      "sprite": "abbey_still",
+      "name": "Abbey Still",
+      "needs": [
+        {
+          "id": "venom_gland",
+          "count": 2
+        },
+        {
+          "id": "moonreed",
+          "count": 1
+        }
+      ],
+      "gives": {
+        "id": "antivenom_draught",
+        "count": 1
+      },
+      "text": "The still drips a clear, bitter draught into the jar.",
+      "hint_text": "The still is cold and dry."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        14,
+        26
+      ],
+      "sprite": "herbal_lectern",
+      "name": "The Brothers' Herbal",
+      "title": "The Brothers' Herbal",
+      "text": "The brothers' herbal, open on a lectern. Many pages are torn out; three remain:\n\n\"LIME. Burn three shells of the bog snail in the kiln. Quicklime scalds away whatever is LAID in still water.\"\n\n\"SPOREBANE. Two spore sacs and a stem of moonreed, ground in the mortar. The paste kills what GROWS in the dark and glows.\"\n\n\"ANTIVENOM. Two venom glands and moonreed, drawn through the still. It draws the black out of blood, and out of water.\"\n\nIn the margin: \"Each spring sickens its own way. Give each its own cure; the wrong one is simply refused.\""
+    },
+    {
+      "type": "valve",
+      "pos": [
+        58,
+        33
+      ],
+      "sprite": "sluice_valve_moon",
+      "name": "Moon Sluice",
+      "key": "moon",
+      "group": "mire_sanctum.sluice",
+      "flag": "mire_sanctum.sluice",
+      "target": {
+        "moon": 1,
+        "sun": 0,
+        "root": 1
+      },
+      "last": "root",
+      "done_text": "Far to the north something gurgles: the black water on the Flooded Stair sinks away.",
+      "order_text": "The water drops, shudders, then rushes back. The Root must be the last turned.",
+      "solved_text": "The stair is dry. The sluices stay as they are for you.",
+      "share": 8
+    },
+    {
+      "type": "valve",
+      "pos": [
+        64,
+        33
+      ],
+      "sprite": "sluice_valve_sun",
+      "name": "Sun Sluice",
+      "key": "sun",
+      "group": "mire_sanctum.sluice",
+      "flag": "mire_sanctum.sluice",
+      "target": {
+        "moon": 1,
+        "sun": 0,
+        "root": 1
+      },
+      "last": "root",
+      "done_text": "Far to the north something gurgles: the black water on the Flooded Stair sinks away.",
+      "order_text": "The water drops, shudders, then rushes back. The Root must be the last turned.",
+      "solved_text": "The stair is dry. The sluices stay as they are for you.",
+      "share": 8
+    },
+    {
+      "type": "valve",
+      "pos": [
+        70,
+        33
+      ],
+      "sprite": "sluice_valve_root",
+      "name": "Root Sluice",
+      "key": "root",
+      "group": "mire_sanctum.sluice",
+      "flag": "mire_sanctum.sluice",
+      "target": {
+        "moon": 1,
+        "sun": 0,
+        "root": 1
+      },
+      "last": "root",
+      "done_text": "Far to the north something gurgles: the black water on the Flooded Stair sinks away.",
+      "order_text": "The water drops, shudders, then rushes back. The Root must be the last turned.",
+      "solved_text": "The stair is dry. The sluices stay as they are for you.",
+      "share": 8
+    },
+    {
+      "type": "sign",
+      "pos": [
+        56,
+        33
+      ],
+      "sprite": "plaque_moon",
+      "name": "Moon Plaque",
+      "title": "Moon Plaque",
+      "text": "Under a carved crescent: \"When the Moon rises, the water may leave.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        62,
+        33
+      ],
+      "sprite": "plaque_sun",
+      "name": "Sun Plaque",
+      "title": "Sun Plaque",
+      "text": "Under a carved sun: \"The Sun calls the flood back. Keep it shut while the stair drains.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        72,
+        33
+      ],
+      "sprite": "plaque_root",
+      "name": "Root Plaque",
+      "title": "Root Plaque",
+      "text": "Under carved roots: \"The Root holds the weight of the water. Loose it last, or it all comes back.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        54,
+        50
+      ],
+      "sprite": "plaque_wave",
+      "name": "The Sluice-Keeper's Rhyme",
+      "title": "The Sluice-Keeper's Rhyme",
+      "text": "Half worn away: \"Up with the Moon ... the Sun ... and the Root ...\" The rest is a smear of green slime. Someone scratched under it: \"the gauge never lies\"."
+    },
+    {
+      "type": "gauge",
+      "pos": [
+        64,
+        47
+      ],
+      "sprite": "water_gauge",
+      "name": "Water Gauge",
+      "title": "Water Gauge",
+      "group": "mire_sanctum.sluice",
+      "flag": "mire_sanctum.sluice",
+      "target": {
+        "moon": 1,
+        "sun": 0,
+        "root": 1
+      },
+      "levels": [
+        "The water stands at the top mark: the stair is drowned.",
+        "The water stands a hand below the top mark.",
+        "The water stands near the lowest mark, trembling.",
+        "The gauge is dry. The Flooded Stair is drained."
+      ]
+    },
+    {
+      "type": "gate",
+      "pos": [
+        64,
+        29
+      ],
+      "sprite": "flooded_stair",
+      "name": "Flooded Stair",
+      "a": [
+        64,
+        30
+      ],
+      "b": [
+        64,
+        28
+      ],
+      "requires": [
+        "flag:mire_sanctum.sluice"
+      ],
+      "denied": "Black water fills the stair to the ceiling. Something in the Sluice Hall must drain it."
+    },
+    {
+      "type": "altar",
+      "pos": [
+        34,
+        10
+      ],
+      "sprite": "brood_cradle",
+      "name": "Brood Cradle",
+      "key": "cradle",
+      "flag": "mire_sanctum.brood",
+      "share": 8,
+      "needs": [
+        {
+          "id": "brood_sac",
+          "count": 1
+        },
+        {
+          "id": "spawn_jelly",
+          "count": 2
+        }
+      ],
+      "need_text": "An empty nest of roots, cold. The mural shows a keeper laying her sac in it, and spawn heaped round it.",
+      "done_text": "The cradle takes the sac and the spawn. The roots round it tighten and grow warm.",
+      "lit_text": "The cradle is warm for you."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        33,
+        18
+      ],
+      "sprite": "heart_vein_water",
+      "name": "Water Vein",
+      "key": "vein_water",
+      "puzzle": "mire_sanctum.heart_rite",
+      "step": 1,
+      "steps": 3,
+      "share": 8,
+      "requires": [
+        "flag:mire_sanctum.waters"
+      ],
+      "denied": "The water vein stays dead: the Sanctum's waters are still foul.",
+      "ok_text": "The water vein fills with teal light.",
+      "done_text": "The three veins beat together. Above the chamber the Heart Gate unlocks with a sound like a breath.",
+      "solved_text": "The veins already beat for you.",
+      "wrong_text": "The veins go dark again. The rite must start from the first vein."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        38,
+        20
+      ],
+      "sprite": "heart_vein_stone",
+      "name": "Stone Vein",
+      "key": "vein_stone",
+      "puzzle": "mire_sanctum.heart_rite",
+      "step": 2,
+      "steps": 3,
+      "share": 8,
+      "requires": [
+        "flag:mire_sanctum.sluice"
+      ],
+      "denied": "The stone vein stays dead: the flood still stands in the stone.",
+      "ok_text": "The stone vein grinds and glows grey.",
+      "done_text": "The three veins beat together. Above the chamber the Heart Gate unlocks with a sound like a breath.",
+      "solved_text": "The veins already beat for you.",
+      "wrong_text": "The veins go dark again. The rite must start from the first vein."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        43,
+        18
+      ],
+      "sprite": "heart_vein_brood",
+      "name": "Brood Vein",
+      "key": "vein_brood",
+      "puzzle": "mire_sanctum.heart_rite",
+      "step": 3,
+      "steps": 3,
+      "share": 8,
+      "requires": [
+        "flag:mire_sanctum.brood"
+      ],
+      "denied": "The brood vein stays dead: nothing has been laid in the cradle.",
+      "ok_text": "The brood vein pulses a sick green.",
+      "done_text": "The three veins beat together. Above the chamber the Heart Gate unlocks with a sound like a breath.",
+      "solved_text": "The veins already beat for you.",
+      "wrong_text": "The veins go dark again. The rite must start from the first vein."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        42,
+        10
+      ],
+      "sprite": "mire_stele",
+      "name": "The Mural of the Mother",
+      "title": "The Mural of the Mother",
+      "text": "A mural in the root-wall: a great toad sleeping in a pearl. Three veins run to her heart, and the brothers wrote under each:\n\n\"WATER first, for she was born of it. STONE second, for we walled her in. BROOD last, for she is mother.\"\n\n\"Wake them out of order and they all fall silent.\""
+    },
+    {
+      "type": "seal",
+      "pos": [
+        38,
+        7
+      ],
+      "sprite": "heart_gate",
+      "name": "Heart Gate",
+      "a": [
+        38,
+        8
+      ],
+      "b": [
+        38,
+        6
+      ],
+      "flag": "mire_sanctum.heart",
+      "requires": [
+        "flag:mire_sanctum.heart_rite"
+      ],
+      "labels": {
+        "flag:mire_sanctum.heart_rite": "the three veins, woken in order"
+      },
+      "denied": "A gate of basalt and living roots.",
+      "done_text": "The roots of the Heart Gate unknot themselves. Beyond, the Matriarch's lever waits."
+    },
+    {
+      "type": "boss_lever",
+      "pos": [
+        45,
+        3
+      ]
+    },
+    {
+      "type": "portal",
+      "pos": [
+        31,
+        3
+      ],
+      "sprite": "mire_portal",
+      "name": "Way Out",
+      "to_map": "matriarch_sanctum",
+      "to_pos": [
+        42,
+        60
+      ],
+      "no_battle": true,
+      "denied": ""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        40,
+        1
+      ],
+      "sprite": "mire_stele",
+      "name": "The Mother's Bed",
+      "title": "The Mother's Bed",
+      "text": "Carved over the lever: \"Below sleeps the Mother of the Mire. Stand on the stones, all of you who go, and pull.\" The Matriarch takes one group at a time."
+    }
+  ],
+  "teleports": [],
+  "spawns": [
+    {
+      "id": "sanctum_nave_s",
+      "monster": "drowned_sentry",
+      "center": [
+        42,
+        47
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 95
+    },
+    {
+      "id": "sanctum_nave_m",
+      "monster": "drowned_chanter",
+      "center": [
+        42,
+        42
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 110
+    },
+    {
+      "id": "sanctum_nave_n",
+      "monster": "drowned_sentry",
+      "center": [
+        42,
+        31
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 95
+    },
+    {
+      "id": "sanctum_nave_t",
+      "monster": "venomtongue_toad",
+      "center": [
+        39,
+        36
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "sanctum_gar_spawn",
+      "monster": "spawnling",
+      "center": [
+        10,
+        37
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "sanctum_gar_fung",
+      "monster": "sporecap",
+      "center": [
+        25,
+        35
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "sanctum_gar_root",
+      "monster": "rootbound_shambler",
+      "center": [
+        22,
+        47
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sanctum_gar_toad",
+      "monster": "venomtongue_toad",
+      "center": [
+        13,
+        48
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "sanctum_gar_e",
+      "monster": "venomtongue_toad",
+      "center": [
+        28,
+        44
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "sanctum_gar_fung2",
+      "monster": "sporecap",
+      "center": [
+        7,
+        43
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "sanctum_still",
+      "monster": "mirelight_wisp",
+      "center": [
+        14,
+        24
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sanctum_slu_w",
+      "monster": "drowned_sentry",
+      "center": [
+        56,
+        41
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 95
+    },
+    {
+      "id": "sanctum_slu_e",
+      "monster": "drowned_sentry",
+      "center": [
+        72,
+        41
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 95
+    },
+    {
+      "id": "sanctum_slu_ch",
+      "monster": "drowned_chanter",
+      "center": [
+        64,
+        42
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 110
+    },
+    {
+      "id": "sanctum_slu_wisp",
+      "monster": "mirelight_wisp",
+      "center": [
+        68,
+        49
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sanctum_brood_w",
+      "monster": "brood_keeper",
+      "center": [
+        54,
+        12
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sanctum_brood_e",
+      "monster": "brood_keeper",
+      "center": [
+        72,
+        12
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sanctum_brood_s",
+      "monster": "brood_keeper",
+      "center": [
+        58,
+        23
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sanctum_brood_t",
+      "monster": "venomtongue_toad",
+      "center": [
+        64,
+        9
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "sanctum_brood_t2",
+      "monster": "venomtongue_toad",
+      "center": [
+        66,
+        23
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "sanctum_brood_cr",
+      "monster": "peat_crawler",
+      "center": [
+        74,
+        20
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 85
+    },
+    {
+      "id": "sanctum_brood_col",
+      "monster": "blightroot_colossus",
+      "center": [
+        68,
+        18
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 240
+    },
+    {
+      "id": "sanctum_heart_k",
+      "monster": "brood_keeper",
+      "center": [
+        40,
+        17
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 140
+    },
+    {
+      "id": "sanctum_heart_sh",
+      "monster": "rootbound_shambler",
+      "center": [
+        34,
+        15
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 100
+    }
+  ],
+  "decor": [
+    {
+      "sprite": "mire_heart",
+      "x": 37,
+      "y": 13,
+      "w": 3,
+      "h": 2
+    }
+  ],
+  "monster_block": [
+    [
+      33,
+      54,
+      51,
+      63
+    ],
+    [
+      52,
+      55,
+      57,
+      61
+    ],
+    [
+      30,
+      1,
+      46,
+      7
+    ]
+  ],
+  "chase": {
+    "lose_distance": 12,
+    "give_up_ms": 6500,
+    "max_chase": 34,
+    "catch_up": 0.8
+  },
+  "torch": {
+    "sprite": "swamp_lantern",
+    "color": [
+      0.45,
+      0.9,
+      0.85
+    ]
+  },
+  "rows": [
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][]]]]]]]]]]];;;;;;;;;;;;(;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][]]]]]]]]]]];;;;;;?;;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;]]];;;;????;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];^;;;;;;;;;;;;;^;]]];;;;????;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;]]];;;;;;;;;;;;;;;;;;;;;;;;;;(]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;]]];;;;;;;;*;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;*;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;^^^;;;;;;;;;;;;;;;(;;;;??????;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;^^^;;;;;;;;;;;;;;;;;;;????????;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;;;;;;;;;;????????;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;]]]]]]];;????????;;;]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;]]]]]]]]]];(???????;;;;]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;]]];;(;;;;;;;;????;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;]]];;;;;;;;;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]];;;;;;;;;;;;;;;;;]]];;;*;;;;;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]];^;;;;;;;;;;;;;^;]]];;;;;;;;;;;;;;;;;;;;;??;;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]];;;;;;;;;;;;;;;;;]]];;;;;;;;;;;;;;;;(;;;????;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;????;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;;??;;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;;;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]$$$$$$$$$$$$$]]]]]]]]]]]]]]]]]]]]]]]]]]]]];;;;;;;;;;(;;;;;;;;;;;;;;;;]]]",
+    "]]]]]]]]]]]]]$$$]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[]]]]]]]]]]]]]]][]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]$$$]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[]]]]]]]]]]]]]]][]]]]]]]]]]]]]]]",
+    "]]]]00000000000000000000000000000]]][[[[[[[[[[[[[]]][[[[[[[[[[[[[[[[-[[[[[[[[]]]",
+    "]]]]00000000000000000000000000000]]][[)[[[[[[[)[[]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000000000000000000000000000]]][[[[[[[[[[[[[]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000000000000000000000000000]]][[[[[[[[[[[[[]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000000000000000000000000000]]][[[[[[[[[[[[[]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000000000!!!!!R000000000000]]][[[[[[[[[[[[[]]][[!!!!!!!!!!!!!!!!!!!!![[]]]",
+    "]]]]000000000!!00www!!!0000000000]]][[)[[![[[[)[[]]][[!!!!!!!!!!!!!!!!!!!!![[]]]",
+    "]]]]00000000!!0wwwwwwwww!00000000[[[[[[[!!!![[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]0000000!!0wwwwwwwwwww!0000000[[[[[[[!!!![[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]000*00!!0wwwwwwwwwwwww!000000[[[[[[[!!!![[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]000000!!wwwwwwwwwwwwww!R00000[[[[[[[!!!![[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000!!wwwwwwwwwwwwww!0000000[[[[[)[[!![[[)[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000!!wwwwwwwwwwwww!!R000000[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]000000!!wwwwwwwwwww0!!0000000[[[-[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]000000!!!!Rwwwwwww0!!00000000]]][[[[[[[[[[[[[]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]000000000!!!000*00!!!00000000]]][[[[[[[[[[[[[]]][[[[[[)[[[[[[[)[[[[[)[[[[]]]",
+    "]]]]00000000000!!!!!!!!0000000000]]][[)[[[[[[[)[[]]][[[[[[[[[[!!!!![[[[[[[[[[]]]",
+    "]]]]0000000000R000000000000000000]]][[[[[[[[[[[[[]]][[[[[[[[[!!!!!!![[[[[[[[[]]]",
+    "]]]]0000000*000000000000000000000]]][[[[[[[[[[[[[]]][[[[[[[[[!!!!!!![[[[[[[[[]]]",
+    "]]]]00000000000000000000000000*00]]][[[[[[[[[[[[-]]][[[[[[[[[[!!!![[[[[[[[[[[]]]",
+    "]]]]00000000000000000000000000000]]][[[[-[[[[[[[[]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000000000000000000*00000000]]]]]]][[[[[]]]]]]][[[[[[[[[[[[[[[[[[[[[[[[[]]]",
+    "]]]]00000000000000000000000000000]]]]]]][[[[[]]]]]]][[[[[[[[[[[[[[[[[[[[[-[[[]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[[$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]$$$$$$]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]][[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "flooded_stair_lit",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "The Flooded Stair drained. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "S": "db_stone",
+    "k": "db_black",
+    "m": "db_mauve"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "....mmmmmmSKKSSSKmmSSKKSSSSK....",
+      "....mmmmmSSKKSSKKKSSSKKSSSKK....",
+      "....mmmmSkkkkkkkkkkkkkkSSCKS....",
+      "....mmmSSSSSSSSSSSSSSSSSCKSS....",
+      "....mmSSSkkkkkkkkkkkkkkCKSSS....",
+      "....KSSSSkkkkkkkkkkkkkkKKSSS....",
+      "....mmKKSSSSSSSSSSSSSSSKSSSC....",
+      "....mmSSSkkkkkkkkkkkkkkKKKKK....",
+      "....mSSSSkkkkkkkkkkkkkkmmmSS....",
+      "....SSSSSkSSSSSSSSSSSSkKmSSS....",
+      "....SSSSCkkkkkkkkkkkkkkKSSSS....",
+      "....SSSCCkkkkkkkkkkkkkkCSSSS....",
+      "....SSCCCkSSSSSSSSSSSSkCKSSC....",
+      "....KKKKKkkkkkkkkkkkkkkCKKCC....",
+      "....mSSSKkkkkkkkkkkkkkkCKKKC....",
+      "....SSSSKkkSSSSSSSSSSkkKKSSS....",
+      "....SSSSKkkkkkkkkkkkkkkKSSSC....",
+      "....SSSKSkkkkkkkkkkkkkkSSSCC....",
+      "....SSKKSkkSSSSSSSSSSkkSSCCC....",
+      "....SKKKSkkkkkkkkkkkkkkSCCCC....",
+      "....KKKSCkkkkkkkkkkkkkkCCCCC....",
+      "................................"
+    ]
+  ]
+}

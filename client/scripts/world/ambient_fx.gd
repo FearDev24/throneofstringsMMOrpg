@@ -10,10 +10,10 @@ extends Node2D
 
 const TS := 16
 const VIEW := Vector2i(22, 13)          # half the visible area in tiles (+ margin)
-const GRASS := ["grass", "grass_dark", "garden_grass"]
-const WATER := ["water", "sewer_water", "swamp_water"]
-const TREES := ["tree_oak_1", "tree_oak_2", "tree_oak_3", "tree_pine", "tree_autumn", "palm"]
-const FIREFLY_DECOR := ["reeds", "mushrooms"]
+const GRASS := ["grass", "grass_dark", "garden_grass", "marsh_grass"]
+const WATER := ["water", "sewer_water", "swamp_water", "shallows", "toxic_pool"]
+const TREES := ["tree_oak_1", "tree_oak_2", "tree_oak_3", "tree_pine", "tree_autumn", "palm", "twisted_tree", "twisted_tree_2"]
+const FIREFLY_DECOR := ["reeds", "mushrooms", "fungus_cluster", "stilt_lamp"]
 const MAX_PUFFS := 18
 const MAX_EMBERS := 12
 const MAX_LEAVES := 6

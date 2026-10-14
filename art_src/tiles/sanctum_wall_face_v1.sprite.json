@@ -1,0 +1,39 @@
+{
+  "id": "sanctum_wall_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sanctum basalt front: wet black strata with a glowing teal vein and a hanging root. Variant 1. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_stone",
+    "m": "db_charcoal",
+    "d": "db_night",
+    "k": "db_black",
+    "n": "db_black",
+    "v": "db_teal",
+    "c": "db_cyan",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhh",
+      "mmmmmhhhhhhmhmmh",
+      "dddkdkkkkkdkdkkk",
+      "mmkhmhRmhvmkhddh",
+      "mmkhmmRmvmmmmmhm",
+      "mmmkhmrmcmkhmmmm",
+      "dddkhrdvddkhmmmd",
+      "hmmkhrhmvmkhdddm",
+      "mmmmmrmmvmkhhmhm",
+      "mmkmmrmmcmkmmmmm",
+      "dddkmrddvdkmdmmd",
+      "mmmmhhmdvmkhdddh",
+      "dmdmmdmmvmkmdmmm",
+      "mmdkmdddmcddmmmm",
+      "kkkkkkkkkkkkkkkk",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

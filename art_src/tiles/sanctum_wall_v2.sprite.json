@@ -1,0 +1,35 @@
+{
+  "id": "sanctum_wall_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sanctum basalt from above: black rock with teal light in the cracks. Variant 2. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "h": "db_charcoal",
+    "m": "db_night",
+    "d": "db_black",
+    "k": "db_black",
+    "v": "db_teal"
+  },
+  "frames": [
+    [
+      "mmmmkmmmmmmdkmmm",
+      "mmmmkdddmdkkkmmm",
+      "mmmmkkkvvvvkkdmm",
+      "mmmdvvhmmmmddkmm",
+      "kvvvhmmmmmmmmkvv",
+      "hmmdkmmmmmmmdkhh",
+      "mmmmkkddddkkkhhh",
+      "mmmmkkkkkkkkkhhm",
+      "mmmmkhhhmmmmkhmm",
+      "mmmmkhhmmmmmkdmm",
+      "mmmmkhmmmmmmkkmm",
+      "mmmdkmmmmmmmdkmm",
+      "kkkkkkkddddddkkk",
+      "mmmdkkkkkkkkkhhh",
+      "mmmmkhhhmmmdkhhm",
+      "mmmmkhhmmmmmkhmm"
+    ]
+  ]
+}

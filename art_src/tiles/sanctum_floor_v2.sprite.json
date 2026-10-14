@@ -1,0 +1,36 @@
+{
+  "id": "sanctum_floor_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sanctum flagstones: black-green slabs with teal pearl light running in the joints. Variant 2. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_charcoal",
+    "h": "db_stone",
+    "d": "db_night",
+    "j": "db_night",
+    "v": "db_teal",
+    "c": "db_cyan"
+  },
+  "frames": [
+    [
+      "hhhhmjmhhmhhmhmj",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmcmmmmmmmmmj",
+      "mmmmmvmmmmmmmmmj",
+      "mmmmmvmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmjdddddddddj",
+      "mmmmmjjjjjjjjjjj",
+      "mmmmmjhhhmmhhmmv",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "mmmmmjmmmmmmmmmj",
+      "dddddjdddddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

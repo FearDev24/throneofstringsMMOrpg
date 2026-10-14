@@ -1,0 +1,36 @@
+{
+  "id": "marshlight_wand",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Marshlight Wand: a reed wand with a captured wisp glowing green in its glass tip. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "L": "db_lime",
+    "T": "db_teal",
+    "W": "db_brown",
+    "l": "db_green",
+    "u": "db_umber",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...........wL...",
+      "..........wwLL..",
+      ".........LwLLlT.",
+      ".........LLLllT.",
+      "..........lllT..",
+      "..........WTT...",
+      ".........Wu.....",
+      "........Wu......",
+      ".......Wu.......",
+      "......Wu........",
+      ".....Wu.........",
+      "....Wu..........",
+      "...Wu...........",
+      "................",
+      "................"
+    ]
+  ]
+}

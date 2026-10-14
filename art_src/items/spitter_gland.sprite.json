@@ -1,0 +1,37 @@
+{
+  "id": "spitter_gland",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Spitter Gland: an orange venom sac, still dripping lime venom. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "L": "db_lime",
+    "W": "db_brown",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "l": "db_green",
+    "o": "db_orange",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      ".............W..",
+      "............W...",
+      "......ZZZ..W....",
+      "....ooooZZW.....",
+      "...ooYoZZZZW....",
+      "...ooooZZZWW....",
+      "...ooZZZZZWW....",
+      "...ZZZZZZWWW....",
+      "...ZZZZWWWWu....",
+      "...WWWWWWWuu....",
+      "....WWWWuuu.....",
+      "......uuu.......",
+      "........L.......",
+      "........l......."
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "corpse_rootbound_shambler",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A heap of dead roots and bark, the lime eyes gone dark.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_tan",
+    "b": "db_brown",
+    "u": "db_umber",
+    "q": "db_plum",
+    "r": "db_umber",
+    "R": "db_brown"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".u..tbbu...b....",
+      "..bbtbbbuuu.b...",
+      ".u.uubqquu..u...",
+      "..rRRRRRRRr.....",
+      "................"
+    ]
+  ]
+}

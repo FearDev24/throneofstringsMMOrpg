@@ -1,0 +1,52 @@
+{
+  "id": "peat_stair_up",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "A rough stair of peat and roots climbing up to a dim glow. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "K": "db_night",
+    "W": "db_brown",
+    "Z": "db_bronze",
+    "q": "db_plum",
+    "t": "db_tan",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "......WWWWuuuKKWWWWuuuKKKu......",
+      "......WWWuuuZZZZZZZZuKKKuu......",
+      "......WWuuuuZttttttZuKKuuu......",
+      "......WuuuuuZttttttZuKuuuq......",
+      "......uuuuuqZttttttZKuuuqq......",
+      "......uuuuqqZZZZZZZZuKuqqq......",
+      "......uuuqqqttttttttqKKqqq......",
+      "......KKKKKKuuuuuuuuqKKKKK......",
+      "......WuuuKKuuuuuuuuuuuuuq......",
+      "......uuuuKKttttttttuuuuqq......",
+      "......uuuuKuuuuuuuuuuuuqqq......",
+      "......KKKKuuuuuuuuuuKuqqqq......",
+      "......uuuuKttttttttttKqqqq......",
+      "......uuuqKuuuuuuuuuuKKqqq......",
+      "......uuqqKuuuuuuuuuuKKKKK......",
+      "......KKKuuttttttttttKuuuq......",
+      "......uKKuuuuuuuuuuuuuuuqq......",
+      "......uuKuuuuuuuuuuuuuuqqq......",
+      "......uuuKttttttttttttqqqq......",
+      "......uuqKuuuuuuuuuuuuqqqq......",
+      "......uqqKuuuuuuuuuuuuqqqq......",
+      "................................"
+    ]
+  ]
+}

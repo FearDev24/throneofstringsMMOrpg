@@ -1,0 +1,317 @@
+{
+  "id": "mirefen_verge",
+  "name": "Mirefen Verge",
+  "area_type": "hunt",
+  "width": 80,
+  "height": 56,
+  "spawn_point": [
+    39,
+    6
+  ],
+  "ambient": [
+    0.86,
+    0.92,
+    0.82
+  ],
+  "npcs": [
+    {
+      "def": "fenwarden",
+      "pos": [
+        39,
+        5
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        37,
+        9
+      ],
+      "sprite": "warden_board",
+      "name": "Wardens' Notice Board",
+      "title": "Wardens' Notice Board",
+      "text": "Pinned notes, dry under a little roof: \"The Verge is quiet enough for a lone hunter. Spawnlings in the reeds, spitters by the ponds: they spit from afar, so close in fast.\"\n\n\"Past the east road the Rootwood begins. Further still, the Blighted Ruins: do not go there alone unless you are very strong.\"\n\n\"The Peat Grottos open under the cliff in the south-west. Two floors; the deeper one belongs to the venom toads.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        42,
+        49
+      ],
+      "sprite": "mire_stele",
+      "name": "Drowned Stele",
+      "title": "Drowned Stele",
+      "text": "An old stone half sunk in the mud, carved with a crowned toad holding a pearl. Under it, worn letters: \"...the Mother of the Mire sleeps under the abbey. Let no one wake her with blood...\"\n\nSomeone has scratched fresh marks across it: three wavy lines and a broken circle."
+    },
+    {
+      "type": "portal",
+      "pos": [
+        11,
+        47
+      ],
+      "sprite": "peat_cave_mouth",
+      "name": "Peat Grottos",
+      "to_map": "peat_grottos",
+      "to_pos": [
+        6,
+        24
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        39,
+        0
+      ],
+      "to_map": "frostfen_reach",
+      "to_pos": [
+        37,
+        44
+      ]
+    },
+    {
+      "pos": [
+        79,
+        28
+      ],
+      "to_map": "rootwood_hollow",
+      "to_pos": [
+        2,
+        30
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "verge_nw_spawn",
+      "monster": "spawnling",
+      "center": [
+        22,
+        16
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "verge_w_spawn",
+      "monster": "spawnling",
+      "center": [
+        11,
+        24
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "verge_w_spit",
+      "monster": "fen_spitter",
+      "center": [
+        24,
+        26
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "verge_sw_lurk",
+      "monster": "bog_lurker",
+      "center": [
+        12,
+        36
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "verge_s_spawn",
+      "monster": "spawnling",
+      "center": [
+        27,
+        44
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "verge_s_spit",
+      "monster": "fen_spitter",
+      "center": [
+        34,
+        43
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "verge_shrine",
+      "monster": "bog_lurker",
+      "center": [
+        48,
+        47
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "verge_se_spawn",
+      "monster": "spawnling",
+      "center": [
+        60,
+        47
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "verge_e_spit",
+      "monster": "fen_spitter",
+      "center": [
+        56,
+        20
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "verge_e_spawn",
+      "monster": "spawnling",
+      "center": [
+        66,
+        31
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "verge_e_lurk",
+      "monster": "bog_lurker",
+      "center": [
+        68,
+        20
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "verge_ne_spawn",
+      "monster": "spawnling",
+      "center": [
+        57,
+        8
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "verge_mid_toads",
+      "monster": "mire_toad",
+      "center": [
+        40,
+        26
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "verge_mid_spit",
+      "monster": "fen_spitter",
+      "center": [
+        46,
+        31
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 70
+    }
+  ],
+  "monster_block": [
+    [
+      33,
+      2,
+      45,
+      9
+    ]
+  ],
+  "chase": {
+    "lose_distance": 14,
+    "give_up_ms": 7000,
+    "max_chase": 40,
+    "catch_up": 0.8
+  },
+  "rows": [
+    "////////////////////////////////////R0mmm00/////////////////////////////////////",
+    "////////////////////////////////////00mmm00/////////////////////////////////////",
+    "////////////////////////////////////R/mmmm0/////////////////////////////////////",
+    "///////0RRR00R0////R00R00000R0RR/m//=======////////////R000///RU0R/0R0R/////////",
+    "////ER000U00000R0R0000000000/0000m=h=======a=00RR0///00000R0RRR0000000RR00R/////",
+    "////R000000000/000000000000000000m=========z=00000000R000000000000000000000/////",
+    "/////R0000000000000000000000000000===========0000000000000000/0000ee00eeee0/////",
+    "/////R///0000000000000000000000000===========0000000000000000000eeeeeeeeee00////",
+    "/////R///E000000000000000000000000<=========<00000000000000mmmmmRe!!!!eeeeee////",
+    "////RE///E00000/0000000000000000000mmmmmmmmmm00000000mmmmmmmmmmmm!!!!!!!eeeR////",
+    "////000000000000000000000000/000000*00mmJ000000mmmmmmmmmmmmmmmmmmmwwwee!!eee////",
+    "///RR000/0000000000000000000000000mmmmmmmmmmmmmmmmmmmmmmmmmm0R!mmmmwwwww!!ee////",
+    "///R00000000000000000/0mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm00000000R!!mmmmwwww!!eR0///",
+    "///0000000000000mmmmmmmmmmmmmmmmmmmmmmmmmmmR00000mm0000000000R!!wmmmmwww!!000///",
+    "///00000000mmmmmmmmmmmmmmmmmm000000000000R!000/0RmmX00000000/U!!wwwmmmww!!R0R///",
+    "///R/00000mmmmmmmmmmmmm000m0000000U0000RR!!!!!!!0mmm0/000*0000R!!00wmmm!!R00R///",
+    "///0000000mmmm0000*000000mm0000000000000!!wwww!!!mmm0M000000000R!!!!!mmmm0000///",
+    "///00000/mmmR!!!!!!!R/000mm000000*00000!!wwwwww!!0mm0000/000000000000R0mmm000///",
+    "///000000mmm(!!!wwwwww0R0mm000000000000!!wwwwww!!0mm0000000R000000000000mmm0////",
+    "////00000mmmwwwwwwwwwww(!mm0EE0E00l00000!!wwww!!!Rmm0000000!!!lR00000000mmX/////",
+    "////0000mmmmwwwwwwwwwww!!mm0/////00000000!!!!!!0000mU00R00!!0/!!!!!00000mm0/////",
+    "////R000mmmwwwwwwwwwwwww!mm///////E00000000R0R00000mm0R0wwwwwwwww0!!!X0mmm0/////",
+    "////R0M0mmmwwwwwwwwwwwww!mm///////00000000000/00000mm!!wwwwwwwwwww(0!!0mm0UR////",
+    "////R000mmmwwwwwwwwwwww0!mm0/00000E0000000000000000mm!!wwwwwwwwwww00!R0mm00RR///",
+    "////000mmm!!wwwwwwwww0R!!mm0E0000000000mmmm00000000mmmwwwwwwwwwwww0R!0mmm0000R//",
+    "////R00mmmm(!RwwwwwwR!!!0mm00000000000mmmmmm000/0mmmmmmwwwwwwwwwwww0!Rmm000000R0",
+    "////000mmmmmm!!!!b!!!R000mm00000000mXmmmmmmm0000mmmm!!mmmwwwwwwwwww0!!mm0000000/",
+    "////R0mmm0XmmmmRRb000000mmm0000000mmmmmmmmmm000mmmm0!!!mmmwwwwwwwwR!!mmmmmmmmmmm",
+    "////00mmm0000mmm0bl00000mmm0000000mmmmm/mmmm00mmm0XR000!0mmmwwwww0!!mmmmmmmmmmmm",
+    "////00mmm0l0/0mmmbmmmmmmmmm00/000000mmmmmmmm0mmm0000E0//!!mmmbw!!!mmm0mmmmmmmmmm",
+    "////000mmm000000mbmmmmmmmmmm0000000000mmmm00mmm000000////R0mmmb00mmm00mm00X00000",
+    "////000mmm0000000mmmmmmmmmmmmmmm0000000000mmmm000M00E////E00mmbmmmm000mm0000RRRR",
+    "////0000mm00000000000000000000mmmmmmm0000mmmm000000000E0000000mbm00000mmm000////",
+    "////M0X0mmm00/0000000000000000000mmmmmmmmmm0000000*000000l0000000000000mm00R////",
+    "////R0000mm00000000000000000/000RR000mmmmm0000000/0000000000*0000000000mm00R////",
+    "////R000lmm000000000000000R00!!!!!!R000mmm00000E00000000000000/0000/000mmm000///",
+    "////00000mmm000000X00000/!!!w!!wwww!R000mm000E//000E00000000000mmmmm000mmm00R///",
+    "////0R0000mmm00000/00000!!wwwwwwwwww!000mm000//////00000000000mmmmmmmmmmmm0R////",
+    "////R0!!!!!mmm/00000000!!!wwwwwwwwww!!00mm0000/////00RR0000000mmmmmmmmmmm000////",
+    "////R!!wwwwmmmm00000000!!!wwwwwwwww!!!00mm000E0/!!!!!!0R(000R0mmm/mmmmmm000/////",
+    "////!!wwwwwwmmm000000000!!!wwwwwwww!!000mmm000!!(wwwwwwwww!!R0Xmmmmmmmmm00R/////",
+    "////!!wwwwww!mmm00000X0000!!!wwwR0!!00000mmR0!!!wwwwwwwwwww!R0mmmmmmmmm0000/////",
+    "/////!wwwwww!mmmm00000000000!!(!!!!000000mmR!!!wwwwwwwwwwwww000mmmmmmm000000////",
+    "/////0!!!!!!!0mmm0000l000/0X000R000R00000mm00!!wwwwwwwwwwww!!000000mmm*0000ER///",
+    "/////000000rrR0mmmmmmmM0000m0000000000000mm0/R!R0wwwwwwwww!!R00000mmm00000/0*///",
+    "////0RrrrrrrrrmmmmmmmmmmmmmmmmM0000000000mm000R!0RRwwwww!!!0000000mmm//000000///",
+    "////0rrrrrrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm000R!!!!!!!!R00000mmmmmm////0000R///",
+    "////rrrrrrmmmmmrrr00mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm0R0000mmmmmmmmm/////00000///",
+    "////rrrrrrrmrrrrrrr00000mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm000E0///0M000///",
+    "///rrrrrrrrrrrrrrrr00E00000000000000/0$$$$$$$00mmmmmmmmmmmmm00000000E00000000///",
+    "///rrrrrrrrrrrrrrrr000////0R0R00000000)$$$$$$$)0000000mmR0000/0000000000X000R///",
+    "///rrrrrrrrrrrrrrrrE0////R///0000/0000$$$$$////00R000000//R0000RR00R///EER0R////",
+    "///rrrr////rrr/////RU///R/////00000000////////////000R0/////////////////////////",
+    "////R///////////////////////////00//////////////////0///////////////////////////",
+    "////////////////////////////////////////////////////////////////////////////////",
+    "////////////////////////////////////////////////////////////////////////////////"
+  ]
+}

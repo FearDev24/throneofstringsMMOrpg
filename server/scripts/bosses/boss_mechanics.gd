@@ -12,7 +12,16 @@ extends RefCounted
 ## - the boss healing at home (nobody left to fight) starts a new fight: phases, cooldowns and
 ##   reinforcements are reset.
 ## Shapes: front3 (the three tiles in front, 8 directions), cross / diagonal (lines from the
-## boss to `arm` tiles, stopped by walls), charge (a straight line to a target, up to `max_len`).
+## boss to `arm` tiles, stopped by walls), charge (a straight line to a target, up to `max_len`),
+## splash (a diamond of `radius` round each of up to `targets` players: a "+" at radius 1, so a
+## diagonal step always leaves it), ring (the tiles from
+## `inner` to `outer` tiles round the boss: step in or step out). (D-089, the Mire Matriarch.)
+## On a hit a skill may also poison (`poison`: [start, total], never stacked) and root (`slow`,
+## `slow_ms`: a stronger slow already there is kept), and leave contaminated ground (`pools`):
+## tiles of the marks that stay for `ms` and hurt + poison whoever stands on them at each
+## `pool_tick_ms`. Pools are shown, expire, are capped (`max_pool_tiles`), never form in
+## `pool_free` (the way in) or a safe zone, are never counted as the safe step of a later mark,
+## and go away when the fight resets or the boss dies.
 
 var gs: GameServer
 var by_boss := {}                     # monster id -> mechanics config (bosses.json)
@@ -35,11 +44,12 @@ func reset(mon: ServerMonster) -> void:
 	if not has(mon):
 		return
 	_cancel(mon)
+	_clear_pools(mon)
 	despawn_summons(mon)
 	var group := int(mon.mech.get("group", 1))
 	var extra := int(mon.mech.get("extra_summons", 0))
 	mon.mech = {"phase": 0, "cd": {}, "next_at": gs.now_ms + int(cfg_of(mon).get("first_special_ms", 4000)),
-		"summons": [], "started": false, "group": group, "extra_summons": extra}
+		"summons": [], "started": false, "group": group, "extra_summons": extra, "pools": {}}
 	mon.attack_speed_mult = 1.0
 	mon.enraged = false
 	gs.world.mark_dirty(mon)
@@ -144,6 +154,10 @@ func _choose(mon: ServerMonster, map: MapInstance, target: ServerPlayer, skills:
 				ok = not alive_summons(mon).is_empty()
 			"summon":
 				ok = alive_summons(mon).size() < int(sk.get("max_alive", 4)) + int(mon.mech.get("extra_summons", 0))
+			"splash":
+				ok = not _splash_targets(mon, map, sk).is_empty()
+			"ring":
+				ok = _players_within(mon, map, int(sk.get("outer", 3))) > 0
 		if ok:
 			for i in maxi(1, int(sk.get("weight", 1))):
 				pool.append(sid)
@@ -190,6 +204,15 @@ func _start(mon: ServerMonster, map: MapInstance, sid: String, target: ServerPla
 			for i in mini(mini(want.size(), room), free.size()):
 				tiles.append(free[i])
 			cast["monsters"] = want.slice(0, tiles.size())
+		"splash":
+			for v in _splash_targets(mon, map, sk):
+				for t in diamond(map, v.pos, int(sk.get("radius", 1))):
+					if not tiles.has(t) and not map.is_pz(t):
+						tiles.append(t)
+		"ring":
+			for t in ring(map, mon.pos, int(sk.get("inner", 2)), int(sk.get("outer", 3))):
+				if not map.is_pz(t):
+					tiles.append(t)
 		"shout":
 			gs.fx(mon.map_id, "boss_shout", mon.id, 0, 0, {"x": mon.pos.x, "y": mon.pos.y, "r": int(sk.get("radius", 8)), "name": str(sk.get("name", ""))})
 			_shout(mon, map, sk)
@@ -197,7 +220,7 @@ func _start(mon: ServerMonster, map: MapInstance, sid: String, target: ServerPla
 			return
 	if tiles.is_empty():
 		return
-	if kind != "summon" and not _escapable(map, tiles):
+	if kind != "summon" and not _escapable(map, tiles, mon.mech.get("pools", {})):
 		mon.mech["cd"][sid] = gs.now_ms + 1000           # cornered (walls, reinforcements): try again shortly
 		return
 	cast["tiles"] = tiles
@@ -216,14 +239,14 @@ func _start(mon: ServerMonster, map: MapInstance, sid: String, target: ServerPla
 		"name": str(sk.get("name", "")), "x": mon.pos.x, "y": mon.pos.y})
 
 ## Fairness: everyone standing in the marks has at least one free tile next to them outside
-## the marks (not a wall, not a creature), so one step always saves them.
-func _escapable(map: MapInstance, tiles: Array) -> bool:
+## the marks (not a wall, not a creature, not contaminated ground), so one step always saves them.
+func _escapable(map: MapInstance, tiles: Array, avoid: Dictionary = {}) -> bool:
 	for t in tiles:
 		for p in _players_at(map, t):
 			var out := false
 			for d in range(1, 9):
 				var to: Vector2i = p.pos + Fe4rConst.dir_vec(d)
-				if not tiles.has(to) and map.is_walkable(to) and not map.is_blocked_for(p, to):
+				if not tiles.has(to) and not avoid.has(to) and map.is_walkable(to) and not map.is_blocked_for(p, to):
 					out = true
 					break
 			if not out:
@@ -278,6 +301,100 @@ func _resolve(mon: ServerMonster, map: MapInstance) -> void:
 	for t in tiles:
 		for p in _players_at(map, t):
 			_damage(mon, p, sk)
+			_after_hit(mon, p, sk)
+	if sk.get("pools") is Dictionary:
+		_leave_pools(mon, map, tiles, sk["pools"])
+
+## A hit's lasting effects: poison (never stacked: CombatService) and roots (a slow; a stronger
+## one already there is kept, a haste stays).
+func _after_hit(mon: ServerMonster, p: ServerPlayer, sk: Dictionary) -> void:
+	if not p.is_alive():
+		return
+	var po: Array = sk.get("poison", [])
+	if po.size() == 2:
+		gs.combat.poison_player(p, mon, int(po[0]), int(po[1]))
+	var slow := float(sk.get("slow", 0.0))
+	if slow > 0.0 and not p.gm_on("god"):
+		var cur: Dictionary = p.buffs.get("slow", {})
+		if cur.is_empty() or gs.now_ms >= int(cur.get("until", 0)) or float(cur.get("amount", 0.0)) > -slow:
+			p.buffs["slow"] = {"amount": -slow, "until": gs.now_ms + int(sk.get("slow_ms", 2000))}
+			p.dirty_self = true
+		gs.fx(mon.map_id, "snare", mon.id, p.id, int(sk.get("slow_ms", 2000)))
+
+# ---- contaminated ground (D-089) --------------------------------------------------------------
+## Part of a resolved mark stays poisoned: `share` of its tiles (at least one), never in
+## `pool_free` or a safe zone, never more than `max_pool_tiles` alive at once (the oldest make
+## room). A tile already poisoned is refreshed, not doubled.
+func _leave_pools(mon: ServerMonster, map: MapInstance, tiles: Array, pc: Dictionary) -> void:
+	var cfg := cfg_of(mon)
+	var free: Array = cfg.get("pool_free", [])
+	var cand: Array = []
+	for t in tiles:
+		if map.is_pz(t) or not map.is_walkable(t):
+			continue
+		if free.size() == 4 and t.x >= int(free[0]) and t.y >= int(free[1]) and t.x <= int(free[2]) and t.y <= int(free[3]):
+			continue
+		cand.append(t)
+	if cand.is_empty():
+		return
+	cand.shuffle()
+	var n := clampi(int(ceil(cand.size() * float(pc.get("share", 0.5)))), 1, cand.size())
+	var pools: Dictionary = mon.mech.get_or_add("pools", {})
+	var until := gs.now_ms + int(pc.get("ms", 12000))
+	var made: Array = []
+	for t in cand.slice(0, n):
+		pools[t] = until
+		made.append(t)
+	var cap := int(cfg.get("max_pool_tiles", 36))
+	if pools.size() > cap:
+		var order := pools.keys()
+		order.sort_custom(func(a, b): return int(pools[a]) < int(pools[b]))
+		var gone: Array = []
+		for t in order.slice(0, pools.size() - cap):
+			pools.erase(t)
+			gone.append(t)
+		gs.fx(mon.map_id, "pool_end", mon.id, 0, 0, {"tiles": _flat(gone)})
+	if not mon.mech.has("pool_next"):
+		mon.mech["pool_next"] = gs.now_ms + int(cfg.get("pool_tick_ms", 1500))
+	gs.fx(mon.map_id, "pool", mon.id, 0, 0, {"tiles": _flat(made), "ms": int(pc.get("ms", 12000)), "name": str(pc.get("name", ""))})
+
+## Called on every monster turn of a boss with mechanics (also between its skills): the pools
+## hurt whoever stands on them, at a steady beat, and dry up when their time is over.
+func tick_hazards(mon: ServerMonster, map: MapInstance) -> void:
+	var pools: Dictionary = mon.mech.get("pools", {})
+	if pools.is_empty():
+		return
+	var now := gs.now_ms
+	var gone: Array = []
+	for t in pools.keys():
+		if now >= int(pools[t]):
+			pools.erase(t)
+			gone.append(t)
+	if not gone.is_empty():
+		gs.fx(mon.map_id, "pool_end", mon.id, 0, 0, {"tiles": _flat(gone)})
+	if pools.is_empty():
+		mon.mech.erase("pool_next")
+		return
+	if now < int(mon.mech.get("pool_next", 0)):
+		return
+	var cfg := cfg_of(mon)
+	mon.mech["pool_next"] = now + int(cfg.get("pool_tick_ms", 1500))
+	var hz: Dictionary = cfg.get("pool_hit", {})
+	for p in map.players.values():
+		if pools.has(p.pos) and p.is_alive() and not map.is_pz(p.pos) and not p.gm_on("ghost"):
+			if hz.get("damage") is Array:
+				_damage(mon, p, {"damage": hz["damage"], "element": str(hz.get("element", "earth"))})
+			_after_hit(mon, p, {"poison": hz.get("poison", [])})
+
+func pool_tiles(mon: ServerMonster) -> Dictionary:
+	return mon.mech.get("pools", {})
+
+func _clear_pools(mon: ServerMonster) -> void:
+	var pools: Dictionary = mon.mech.get("pools", {})
+	if not pools.is_empty():
+		gs.fx(mon.map_id, "pool_end", mon.id, 0, 0, {"tiles": _flat(pools.keys())})
+		pools.clear()
+	mon.mech.erase("pool_next")
 
 func _damage(mon: ServerMonster, p: ServerPlayer, sk: Dictionary) -> void:
 	if not p.is_alive() or not mon.is_alive():
@@ -314,6 +431,7 @@ func on_death(mon: ServerMonster) -> void:
 	if not has(mon) or mon.mech.is_empty():
 		return
 	_cancel(mon)
+	_clear_pools(mon)
 	despawn_summons(mon)
 
 # ---- shapes (pure: tested on their own) -------------------------------------------------------
@@ -323,6 +441,49 @@ static func dir8(v: Vector2i) -> Vector2i:
 func _dir_to(a: Vector2i, b: Vector2i) -> Vector2i:
 	var d := dir8(b - a)
 	return d if d != Vector2i.ZERO else Vector2i(0, 1)
+
+## The walkable tiles within `r` (8-way distance) of `c`, `c` included.
+static func disk(map: MapInstance, c: Vector2i, r: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for yy in range(c.y - r, c.y + r + 1):
+		for xx in range(c.x - r, c.x + r + 1):
+			var t := Vector2i(xx, yy)
+			if map.in_bounds(t) and map.walk[t.y * map.w + t.x] == 1:
+				out.append(t)
+	return out
+
+## The walkable tiles within `r` steps of `c` without diagonals (a diamond; a "+" at r = 1).
+static func diamond(map: MapInstance, c: Vector2i, r: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for t in disk(map, c, r):
+		if absi(t.x - c.x) + absi(t.y - c.y) <= r:
+			out.append(t)
+	return out
+
+## The walkable tiles from `inner` to `outer` tiles round `c` (8-way distance).
+static func ring(map: MapInstance, c: Vector2i, inner: int, outer: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for t in disk(map, c, outer):
+		if GridUtil.dist(t, c) >= inner:
+			out.append(t)
+	return out
+
+## The players a splash aims at: up to `targets`, within `range`, the farthest first (the back line
+## is not safe), outside safe zones.
+func _splash_targets(mon: ServerMonster, map: MapInstance, sk: Dictionary) -> Array:
+	var cand: Array = []
+	for p in map.players.values():
+		if p.is_alive() and not map.is_pz(p.pos) and not p.gm_on("ghost") and GridUtil.dist(p.pos, mon.pos) <= int(sk.get("range", 8)):
+			cand.append(p)
+	cand.sort_custom(func(a, b): return GridUtil.dist(a.pos, mon.pos) > GridUtil.dist(b.pos, mon.pos))
+	return cand.slice(0, int(sk.get("targets", 2)))
+
+func _players_within(mon: ServerMonster, map: MapInstance, r: int) -> int:
+	var n := 0
+	for p in map.players.values():
+		if p.is_alive() and not map.is_pz(p.pos) and not p.gm_on("ghost") and GridUtil.dist(p.pos, mon.pos) <= r:
+			n += 1
+	return n
 
 ## The three tiles in front of `pos` facing `d` (8 directions): straight on, the front tile and
 ## its two side neighbours; diagonal, the corner and the two tiles beside it. Walls are skipped.

@@ -16,16 +16,17 @@ const UNDO_LIMIT := 200
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 const AREA_TYPES := ["town", "hunt", "cave", "dungeon", "boss"]
 const OBJECT_TYPES := ["training_dummy", "training_statue", "depot", "boss_lever", "forge",
-	"sign", "altar", "mechanism", "seal", "gate", "portal"]     # dungeon objects (DungeonService, D-084)
+	"sign", "altar", "mechanism", "seal", "gate", "portal",     # dungeon objects (DungeonService, D-084)
+	"gather", "brew", "valve", "gauge"]                          # the Sanctum's puzzles (D-089)
 const ROOF_STYLES := ["red", "slate", "thatch"]
 ## Placed things, in "top-most first" order for picking.
 const KINDS := ["npcs", "objects", "teleports", "spawns", "decor", "roofs"]
 ## Canonical key order (tools/build_maps.gd): a key added by the editor lands at its place,
 ## keys already in the file keep theirs.
 const KEY_ORDER := ["id", "name", "area_type", "width", "height", "spawn_point", "ambient",
-	"npcs", "objects", "teleports", "spawns", "monster_block", "chase", "rows", "decor", "roofs"]
+	"npcs", "objects", "teleports", "spawns", "monster_block", "chase", "torch", "rows", "decor", "roofs"]
 ## Optional keys: written only when used, or when the file already had them.
-const OPTIONAL := ["ambient", "decor", "roofs", "monster_block", "chase"]
+const OPTIONAL := ["ambient", "decor", "roofs", "monster_block", "chase", "torch"]
 
 var data := {}                  # every map field in file order; "rows" is a placeholder (see grid)
 var grid: Array = []            # grid[y][x] = one-character tile symbol

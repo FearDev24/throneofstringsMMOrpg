@@ -1,0 +1,35 @@
+{
+  "id": "brood_sac",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Brood Sac: a cluster of pale eggs with dark spawn inside, in jelly. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "K": "db_night",
+    "S": "db_stone",
+    "m": "db_mauve",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........wA.....",
+      ".....wA.wAAm....",
+      "....wAAmAAKm....",
+      "....AAKm.mS.....",
+      ".....mSwA..wA...",
+      "....wAwAAmwAAm..",
+      "...wAAmAKmAAKm..",
+      "...AAKmmwA.mS...",
+      "....mS.wAAm.....",
+      ".......AAKm.....",
+      "........mS......",
+      "................"
+    ]
+  ]
+}

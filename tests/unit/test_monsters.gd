@@ -56,10 +56,11 @@ func test_every_monster_is_complete() -> void:
 		for f in m.walks_on_fields:
 			assert_true(str(f) in ["fire", "energy", "earth"], "%s: walks_on_fields %s" % [m.id, f])
 		for ab in m.abilities:
-			assert_true(str(ab.get("type", "")) in ["aoe", "bolt", "heal"], "%s: ability type the AI knows" % m.id)
+			assert_true(str(ab.get("type", "")) in ["aoe", "bolt", "heal", "snare", "summon"], "%s: ability type the AI knows" % m.id)
 			assert_true(str(ab.get("element", "physical")) in ELEMENTS, "%s: ability element" % m.id)
 		assert_eq(m.is_boss, m.bestiary_class == "boss", "%s: boss flag matches its bestiary class" % m.id)
-		assert_eq(m.size, 32 if m.is_boss else 16, "%s: 16x16 creature / 32x32 boss" % m.id)
+		# 16x16 creatures; 32x32 bosses and the few large creatures (docs/ART_STANDARD.md: the colossus, D-089)
+		assert_true(m.size == 32 if m.is_boss else m.size in [16, 32], "%s: 16x16 creature / 32x32 boss or large creature" % m.id)
 
 func test_every_monster_has_loot_that_exists() -> void:
 	for m in gd.monsters.values():
@@ -139,8 +140,9 @@ func assert_le_dist(m: ServerMonster, p: ServerPlayer, r: int, id: String) -> vo
 
 ## Every biome has a hunting ground with its own creatures (forest, swamp, cave, snow, desert, dungeon).
 func test_every_biome_has_its_creatures() -> void:
-	var biomes := {"greenwood": ["thornling"], "frostfen_reach": ["mire_toad", "bog_lurker", "mire_matriarch",
-			"rimewisp", "glacier_brute", "hoarfrost_wyrm"], "mossy_cave": ["stonejaw", "gloomwing"],
+	var biomes := {"greenwood": ["thornling"], "frostfen_reach": ["mire_toad", "bog_lurker",
+			"rimewisp", "glacier_brute", "hoarfrost_wyrm"],
+			"matriarch_sanctum": ["mire_matriarch", "brood_keeper", "drowned_sentry"],    # the swamp's dungeon (D-089) "mossy_cave": ["stonejaw", "gloomwing"],
 			"sunscar_wastes": ["shellback_beetle", "sandcoil", "scorchback"], "ashen_dungeon": ["ashen_ghoul", "hollow_wraith"],
 			"frayed_ruins": ["spindle_hound", "loomstalker", "threadbound_sentinel", "frayed_revenant", "unspooler"]}
 	for map_id in biomes:

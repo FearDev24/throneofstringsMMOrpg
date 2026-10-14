@@ -1,0 +1,321 @@
+{
+  "id": "rootwood_hollow",
+  "name": "Rootwood Hollow",
+  "area_type": "hunt",
+  "width": 84,
+  "height": 60,
+  "spawn_point": [
+    3,
+    30
+  ],
+  "ambient": [
+    0.74,
+    0.82,
+    0.72
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        16,
+        31
+      ],
+      "sprite": "warden_board",
+      "name": "Rootwood Marker",
+      "title": "Rootwood Marker",
+      "text": "A warden's marker nailed to a root: \"North path: round the Root Island. South path: round the Black Pond, the boardwalk cuts across. Shamblers are slow but hard as oak: fire burns them.\"\n\n\"Sporecaps heal the others. Kill them first.\""
+    },
+    {
+      "type": "portal",
+      "pos": [
+        70,
+        4
+      ],
+      "sprite": "abbey_stair",
+      "name": "Abbey Stair",
+      "to_map": "sunken_galleries",
+      "to_pos": [
+        8,
+        25
+      ],
+      "no_battle": false,
+      "denied": ""
+    },
+    {
+      "type": "portal",
+      "pos": [
+        72,
+        56
+      ],
+      "sprite": "sanctum_gate",
+      "name": "Sanctum Gate",
+      "to_map": "matriarch_sanctum",
+      "to_pos": [
+        42,
+        60
+      ],
+      "requires": [
+        "quest:mire_waters_open"
+      ],
+      "no_battle": true,
+      "denied": "A black gate grown over with roots, a toad crowned with a pearl carved on it. It does not move. The wardens at the Mirefen camp may know more."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        74,
+        53
+      ],
+      "sprite": "mire_stele",
+      "name": "Pearl-Crowned Gate",
+      "title": "Pearl-Crowned Gate",
+      "text": "Words cut deep in the black stone: \"Here sleeps the Mother. Who would enter must first know her waters.\""
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        0,
+        30
+      ],
+      "to_map": "mirefen_verge",
+      "to_pos": [
+        77,
+        28
+      ]
+    },
+    {
+      "pos": [
+        83,
+        30
+      ],
+      "to_map": "blighted_ruins",
+      "to_pos": [
+        3,
+        30
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "rootwood_nw_sham",
+      "monster": "rootbound_shambler",
+      "center": [
+        24,
+        16
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "rootwood_n_spawn",
+      "monster": "spawnling",
+      "center": [
+        34,
+        10
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "rootwood_n_spit",
+      "monster": "fen_spitter",
+      "center": [
+        50,
+        9
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "rootwood_ne_sham",
+      "monster": "rootbound_shambler",
+      "center": [
+        60,
+        16
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "rootwood_n_cap",
+      "monster": "sporecap",
+      "center": [
+        42,
+        25
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "rootwood_w_spawn",
+      "monster": "spawnling",
+      "center": [
+        18,
+        24
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "rootwood_sw_lurk",
+      "monster": "bog_lurker",
+      "center": [
+        22,
+        44
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "rootwood_s_sham",
+      "monster": "rootbound_shambler",
+      "center": [
+        32,
+        54
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "rootwood_s_cap",
+      "monster": "sporecap",
+      "center": [
+        50,
+        54
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "rootwood_se_spit",
+      "monster": "fen_spitter",
+      "center": [
+        62,
+        48
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "rootwood_se_sham",
+      "monster": "rootbound_shambler",
+      "center": [
+        64,
+        38
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "rootwood_ring_cap",
+      "monster": "sporecap",
+      "center": [
+        72,
+        32
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 100
+    },
+    {
+      "id": "rootwood_ring_sham",
+      "monster": "rootbound_shambler",
+      "center": [
+        70,
+        30
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 100
+    }
+  ],
+  "monster_block": [
+    [
+      66,
+      53,
+      78,
+      59
+    ]
+  ],
+  "chase": {
+    "lose_distance": 14,
+    "give_up_ms": 7000,
+    "max_chase": 40,
+    "catch_up": 0.8
+  },
+  "rows": [
+    "////////////////////////////////////////////////////////////////////////////////////",
+    "////////////////////////////////////////////////////////////////////////////////////",
+    "////////////////////////////////////////////////////////////////////////////////////",
+    "/////////ReeRe//////////////////////////////////////////////////////////////////////",
+    "//////eeeR/eeeeeReRE///////////////////eeR/ReeE////////////////////$$$$$$/////eRR///",
+    "/////eeeeeeee/eeeeeeee/R/!!w//www!!//eeeeeeeeeReeeeR//EEeeeeeRe$/$$$$$$$$$$$/eRee///",
+    "/////eeeeeeeeeeee^eeeee//!!wwwwww!!eeeeeeeeeeeeeeeeREEReeeeee*e$$$$$m$$$$$$$$Reee///",
+    "/////eeeeeeeeEeeeeeeeeeee!!!wwww!!eeeeeemmmmeeeeeee^eeeeeeeeeeee$mmmmm$$$$$$eEee////",
+    "/////Reee/ee/eeeeee/eeeeeee!!!!!!*emmmmmmmmmmmmmmmmeeeeee/eeeeem)mmmm$$$$eeE)///R///",
+    "/////REeeeeeeeeeeeeeeeeeeeeee/emmmmmmmmmmmmmmmmmmmmmmmmmeeeemmmmmmeee$eeeeE/////R///",
+    "////////Eeeeeeeeeeeeeeeeeeeemmmmmmmmmmmmmeee^emmmmmmmmmmmmmmmmmeeeee/eeeEee/////////",
+    "/////////EEee/ee/eeeeeeee^emmmmmmmmmeeeeeeeeeeeeemmmmmmmmmmmeeeeeeeeeeeeeeee////////",
+    "//////////eEeeeeeeeeeeeeeemmmmeeeeeeeeeeeeee^^eeeeeeeemmmmmmeeeee/eeeeeeeeee/R//////",
+    "/////R/////eEeeeeeeeeee/emmmme/eeeeeeeeee^^^^^^eeeeeeeeeemmmme^eeee^/eeeeeee////////",
+    "/////////////eeeeeeeeeeemmmmeeeeeee^^^^^^^^^^^^^eeeE/eeeeemmmeeeeeeeeeeeeeee//R/////",
+    "////R////////eeee/eeeeeemmmeeeeeee^^^^^////////^*e^^eeeee/emmmee/eeeeeeeeeeEE//e////",
+    "///eE///////Eeeeeeeee^emmmme^e^^^^^^^///////////^^^^eeeeeeemmmmeeeeeeeeeeeeeee/e////",
+    "////Reee//eeeeeeeeeeeEmmmmeee^^^^^//////////////^^^^eeeeeeeemmmeeeeeeeeeeeeeeeEe////",
+    "////eeeEeeEeeeeeeeeeeemmmeeeee^^^^//////////////^^^ee/eeeeeeemmmeee^eeeee/ee/eeRR///",
+    "/////e*eeeeeeeeeeeeeemmmEeeee//^^^^/////////////^^^eeeee/eeeemmmmeeeeeeeeeeee^eee///",
+    "/////^^Eeeeeeeee/eeeemmeeeeee///^^^^^^^^^//////^^^^////eeeeeeemmmmmmeeeeeeeeeeeee///",
+    "/////R^eeeee/eeeeeeemme/eeeeeE///e^^^^^^^^^^^^^^^^^////Eeeeee/emmmmmmmmmmmmmme/ee///",
+    "/////^^^EeeeeeeeeeemmmeeeeeeeEEe/Eee^^^^^eee^^^^e//////eeeeeeemmmmmmmmmmmmmmmmee////",
+    "/////^^eeeeeeeeeeemmmeeeeeeeee^eeeeee*Eeeeeeeeeeee////eeeeeeeemmmeeeeeeeeeeemmm/////",
+    "/////ReEeeeeeeee/mmmeeeeeeeeeeeeeeeeeeeeeeeeeeeeeEE/eeeeeeeeemmmeeeeeeeeeeeeemmm////",
+    "/////eeeeeeeeeeemmmeeeeeeeeeee/ee/eeeeeeeee/eeeeeeeEeeeeeeeeemmmeeeeeeeeeee/eemmm///",
+    "/////R/eeeeeE00mmmeMeeemmmmmmmmmmmmmmmmmmmmmmmeee/eee*eeeeEemmm/ee000e**0**eeemmmm//",
+    "eRee/eeeeeeee0mmm0emmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmeee00***00^0e**MemmmmR",
+    "*eee/Re0ee0/0mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmeee***00000000e*eemmmm",
+    "mmmmmmmmmmmmmmmmmmmmmemmmeeeeeee/eeeEEEeemmme^^eeeeeee/mmmmmmmme00*0000000000*eeemmm",
+    "mmmmmmmmmmmmmmmmm000^emmm/eeeeeeeee^^^Eeemmme^^eeeeeeeeeeee/mmm000000000000000*/Remm",
+    "mmmmmmmmmmmmmm000000e/mmeee*ee^eee^^^^e00mmm/eeeeeeeeeeeeeE^mmmm000000000000000/eemm",
+    "ee/eeeeee0/X000000X0emmmeeeeeeeeeeeEEE000mmm0000eeeeeeeeeee^^mmm0*0/000000000000eeee",
+    "eeReReeee0000000000eemmm/eeeeeEee/Eee00000m000000eeeeeeeEeEE^mmmm*0000000000000/eeee",
+    "////Reeeeee*ee000eeemmmmeee///////Ee0/0000m000000eeeeeeE///^^/mmm0*000000000^*//////",
+    "////eeeeeeee/eeeeeeemmmeee////////eMe0l000m0000X0eeeeee////EEemmmm**0000/000*R//////",
+    "////ReeeeEeeeeeeeeeemmmeEe////////Eeeeee0/m0ee/eeeeeee//////eeemmme**ee0000*eR//////",
+    "////Re/eeeeeeeeeeeemmmEeee////////eEeeeeeemeeeeeeeE/e///////Eeemmmeeee****eeeee/////",
+    "////eeeeeeeeeeeeeeEmmm^EEe^//////eee/eeeemmmeee!!!!!e///////eeeemmmeeeeE0eeeeeR/////",
+    "/////eeeeEe/ee/eeee/mm^^eeeEEeeE!e!!!!!w!!b!!!!wwww!!//////eeeeeemmeeeee/eeeee/R////",
+    "/////eeM/EeeeeeeeeeEmm^^eeeeeee!eeeeewwwwwbwwwwwwwww!e///EEeeeEeemmmeeeeeeeeeeeR////",
+    "/////Ree///Eeeeeeeee^mmee*eeee!!eewwwwwwwwbwwwwwwwwww(Eeeeeeeeee/emmeee!!!!!eeee////",
+    "/////Re///!!!eeeeee/emm/eeeee!wwe/wwwwwwwwbwwwwwwwwww!!eeeeee/eeeemmme!!!!!!!!e/////",
+    "/////eE/!!!!!!!!eeeeemmmeeeee!wwwwwwwwwwwwbwwwwwwwwwwe!!eeeEeeEeemmmmm!!eewe!!e/////",
+    "////ee/!!!wwww!!!eeeeemme^e!!eewwwwwwwwwwwbwwwwwwwwwwe*!eeEe///Eemmmmmmewwwwe!!/////",
+    "////Re/!!/wwwww!!eeeeemmmee!!eewwwwwwwwwwwbwwwwwwwwwe/e!!ee////emmme/mmmwwwww!!/////",
+    "////ReE!!/wwwww!!eeeeemmme*!!!ewwwwwwwwwwwbwwwwwwwwww!!!!eE////emmmee!mmmwwww!!e////",
+    "////Eeee!ewwww!!!ee/eeemmmeee!!!wwwwwwwwwwbwwwwwwwwww!eeeeEe///mmmeee!!mmmwwe!!R////",
+    "////eeee!!!!!!!!Eeeeeeemmmeeeee!wwwwwwwwwwbwwwwwwwwwweee/eeeeEemmeeeee!!mmme!!!eR///",
+    "////ReeeeMeeeee/eeEeeeemmmeeeeee!wwwwwwwwwbwwwwwwwww/eeeeeEee/mmmeeee^!!!mmm!!eee///",
+    "////e^eeee^eee////eeeeeemmm/eeeeeewwwwwwwebee/eee!eweeeeeeeeeemmeeeeeeee!!mmeeeeR///",
+    "////Re/eee/eeE/////eeeeemmmeeeeeEee!!!!!!!b!!e!!!Eeeeeeeeeeeemmmee/eeeeeeemmeeeRR///",
+    "////Reeeeeeee//////eeeeeemmmeeeeeee/ee/eee/eeeeeeeeeeeee/eeemmmeeeeeee/eemmeeeee////",
+    "////REeeeeeeee////eeeeeeemmmmmmmmmmmmmmmeeeeeeeeemmmeeeeeemmmmmeeeeee[[[[mmeeeee////",
+    "/////eReee/eeeeEEEEe/eeRRemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmeeeeRe[[[[mm[[eee/////",
+    "//////eeReEeReEeeRRRREe//////////mmmmmmmmmmmmmmmmmmmmmmmmmmmmeR///eE[<[[[m[<[ee/////",
+    "///////////////////////////////////Reemmmmmmmmmmmmmm///////Ree////]][[[[[[[]]]]/////",
+    "//////////////////////////////////////////////////////////////////]]]]]]]]]]]]]/////",
+    "//////////////////////////////////////////////////////////////////]]]]]]]]]]]]]/////",
+    "//////////////////////////////////////////////////////////////////]]]]]]]]]]]]]/////"
+  ]
+}

@@ -51,7 +51,18 @@ has all 7 elements.
 | Glacier Brute | hard | 16 | 320 / 190 | 38 physical | fire -25% | ice +60% | Frost Slam (ice r1) | Frostfen Reach (snow) |
 | Hollow Wraith | hard | 16 | 260 / 165 | 28 death r3 | energy -10%, holy -50% | physical +30%, ice +30%, earth +50%, immune death | - | Ashen Dungeon |
 | Scorchback | hard | 16 | 300 / 180 | 34 fire | ice -30% | fire +80% | Cinder Breath (fire r1) | Sunscar Wastes |
-| Mire Matriarch | boss | 32 | 1800 / 1300 | 50 physical | ice -20%, energy -30% | earth +80% | Bog Belch (earth r2) | Frostfen Reach (fen) |
+| Mire Matriarch | boss | 32 | 7200 / 11000 | 95 physical | ice -20%, energy -30% | earth +80% | three phases, marked skills, poisoned ground (docs/BOSSES.md, D-089) | Mire Matriarch's Bog |
+| Spawnling | easy | 16 | 95 / 45 | 16 physical | ice -15%, energy -15% | fire +10%, earth +30% | - | Mirefen Verge, Sanctum |
+| Fen Spitter | medium | 16 | 115 / 70 | 15 earth r4 | physical -5%, ice -20%, energy -10% | fire +10%, earth +50% | Venom Spit | Mirefen Verge |
+| Sporecap | medium | 16 | 170 / 90 | 14 earth r3 | fire -35%, holy -10% | physical +10%, earth +60%, death +20% | Spore Mend, Spore Burst | Rootwood Hollow, Sanctum |
+| Rootbound Shambler | hard | 16 | 360 / 115 | 30 physical | fire -30% | physical +20%, ice +10%, earth +50% | Root Grasp | Rootwood Hollow, Sanctum |
+| Peat Crawler | medium | 16 | 280 / 100 | 30 physical | fire -20%, energy -10% | physical +15%, earth +30% | - | Peat Grottos, Sanctum |
+| Mirelight Wisp | medium | 16 | 180 / 105 | 24 energy r4 | earth -25%, holy -20% | physical +35%, immune energy, death +10% | Marsh Flare | Peat Grottos, Sanctum |
+| Venomtongue Toad | hard | 16 | 330 / 125 | 30 earth | ice -25%, energy -20% | physical +5%, fire +10%, earth +70% | Toxic Belch (poisonous bite) | Peat Depths, Drowned Crypts, Sunken Galleries, Sanctum |
+| Brood Keeper | hard | 16 | 620 / 195 | 32 earth | ice -20%, energy -25% | physical +10%, fire +10%, earth +70% | Brood Call, Bog Slam | Peat Depths, Sanctum |
+| Drowned Sentry | hard | 16 | 540 / 160 | 38 physical | energy -25%, holy -20% | physical +25%, fire +10%, ice +20%, earth +20%, death +10% | Shield Bash | Sunken Galleries, Drowned Crypts, Sanctum |
+| Drowned Chanter | hard | 16 | 300 / 155 | 26 death r4 | holy -35% | physical +10%, ice +10%, earth +20%, death +60% | Drowned Hymn, Brackish Curse | Sunken Galleries, Blighted Ruins, Sanctum |
+| Blightroot Colossus | hard | 32 | 1500 / 440 | 52 physical | fire -35% | physical +20%, ice +10%, energy +10%, earth +60%, death +20% | Root Eruption, Strangling Roots | Blighted Ruins, Sanctum |
 | Hoarfrost Wyrm | boss | 32 | 2400 / 1800 | 60 physical | fire -30% | immune ice | Frost Breath (ice r2) | Frostfen Reach (snow) |
 | Spindle Hound | hard | 16 | 380 / 230 | 36 physical (fast, 280 ms a step) | earth -20% | death +20% | - | Frayed Ruins |
 | Loomstalker | hard | 16 | 500 / 300 | 40 earth | fire -30% | earth +60% | Web Burst (earth r1) | Frayed Ruins |

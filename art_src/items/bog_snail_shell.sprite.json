@@ -1,0 +1,34 @@
+{
+  "id": "bog_snail_shell",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Bog Snail Shell: a chalky spiral shell. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "S": "db_stone",
+    "i": "db_ice",
+    "m": "db_mauve",
+    "t": "db_tan"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....iiittt.....",
+      "....iiiitttm....",
+      "...iiiitSttmm...",
+      "...tittStSmmm...",
+      "...tttttSmmmS...",
+      "...tttStmmmmS...",
+      "....mmmmmmSS....",
+      ".....mmmmSS.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

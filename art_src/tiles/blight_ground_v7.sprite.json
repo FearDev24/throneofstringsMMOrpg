@@ -1,0 +1,35 @@
+{
+  "id": "blight_ground_v7",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Blighted ground: plum earth, night hollows, purple veins and sickly lime specks. Variant 7. (tools/art/swamp_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_plum",
+    "d": "db_night",
+    "v": "db_purple",
+    "l": "db_lime",
+    "L": "db_green"
+  },
+  "frames": [
+    [
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmvmmmmmmmmmmmmm",
+      "mvmmmmmmvmmmmmmm",
+      "mmvmmmmvmmmmmmmm",
+      "mmmmddmmvmmmmmmm",
+      "mmmmdddmmmmmmlmm",
+      "mmmmmLddmmmmmmmm",
+      "mmmmmmlmmmmmddmm",
+      "mmmlmmmmmmmdddmm",
+      "mmmmmmmmmLdddmmm",
+      "mmddmmmmmmlmmmmm",
+      "mddddmmmmmmmmmmm",
+      "mmddmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm"
+    ]
+  ]
+}

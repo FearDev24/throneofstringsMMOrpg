@@ -1,0 +1,37 @@
+{
+  "id": "venom_gland",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Venomtongue Gland: a black-purple venom sac dripping lime. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "L": "db_lime",
+    "P": "db_purple",
+    "k": "db_black",
+    "l": "db_green",
+    "m": "db_mauve",
+    "q": "db_plum",
+    "s": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......PPP.......",
+      "....ssssPPq.....",
+      "...ssmmPPPPq....",
+      "...ssmmPPPqq....",
+      "...ssmmPPPqq....",
+      "...PPPPPPqqq....",
+      "...PPPPqqqqk....",
+      "...qqqqqqqkk....",
+      "....qqqqkkk.....",
+      "......kkk..L....",
+      "........L.......",
+      "........L.......",
+      "........l......."
+    ]
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "corpse_fen_spitter",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead fen spitter, legs folded, its venom sac burst.",
+  "palette": {
+    ".": "transparent",
+    "g": "db_green",
+    "G": "db_olive",
+    "D": "db_darkolive",
+    "K": "db_charcoal",
+    "o": "db_orange",
+    "O": "db_bronze",
+    "l": "db_lime",
+    "r": "db_darkolive",
+    "R": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..G.....gGG.....",
+      ".DGGgggGGDoO....",
+      "..D.D..D.Kl.....",
+      "...rRRRRRRrl....",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "sanctum_side_door",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "The Sanctum's side door, a pearl lock in the wood. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "W": "db_brown",
+    "c": "db_cyan",
+    "k": "db_black",
+    "t": "db_tan",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "......kkKKKKKkKKKKKkkkkkkk......",
+      "......kkkKKKkkkKKKkkkkkkkk......",
+      "......KKKkKkkkkKKkkkkkkkKK......",
+      "......kKKKkkkkkKkkkkKKKKKk......",
+      "......kkkkkkkkkkkCCKKKKKkk......",
+      "......KKKkkttttttttttKKkkk......",
+      "......kkkkkWWWWWWWWWuKkkkk......",
+      "......KKkkkWWWWWWWWWukkkkk......",
+      "......KkkkkWWWWWWWWWukkkkk......",
+      "......kkkkkuuuuuuuuuukkkkk......",
+      "......kkkKKWWWWWWWWWukkkkk......",
+      "......CCKKKWWWWWWWWWukkkkK......",
+      "......CKKKKWWWWWWWWWukKKKK......",
+      "......kkKKKWWWWWWWWWuKKKKK......",
+      "......kkkkkuuuuuuucuuKKKKk......",
+      "......KKKKkWWWWWWWWWuKKKkk......",
+      "......KKKkkWWWWWWWWWukkkkk......",
+      "......KKkkkWWWWWWWWWuKKkkk......",
+      "......KkkkkWWWWWWWWWuKkkkk......",
+      "......kkkCCuuuuuuuuuukkkkk......",
+      "......CCCCKWWWWWWWWWukkkkk......",
+      "......CCCKKWWWWWWWWWukkkkk......",
+      "......CCKKKWWWWWWWWWukkkkk......",
+      "................................"
+    ]
+  ]
+}

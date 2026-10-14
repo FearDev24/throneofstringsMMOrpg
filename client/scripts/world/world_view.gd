@@ -795,7 +795,8 @@ func _make_light(col: Color, energy: float, radius_tiles: float) -> PointLight2D
 ## Torches on the front of wall masses facing walkable floor, spaced along each row.
 func _place_torches() -> void:
 	var data := GameData.get_instance()
-	var tex := AssetRegistry.texture("objects", "wall_torch")
+	var tex := AssetRegistry.texture("objects", str(map_def.torch.get("sprite", "wall_torch")))   # a region's own lamp (D-089)
+	var tc: Array = map_def.torch.get("color", [1.0, 0.66, 0.34])
 	for y in range(1, map_def.height - 1):
 		var last := -99
 		var row: String = map_def.rows[y]
@@ -822,7 +823,7 @@ func _place_torches() -> void:
 			sp.position = Vector2(x * TS, (y + 1) * TS)
 			sp.offset = Vector2(0, -TS - 5)
 			entity_layer.add_child(sp)
-			var l := _make_light(Color(1.0, 0.66, 0.34), 0.7, 3.4)
+			var l := _make_light(Color(float(tc[0]), float(tc[1]), float(tc[2])), 0.7, 3.4)
 			l.position = Vector2(x * TS + TS / 2, y * TS + 1)
 			add_child(l)
 			_torches.append([sp, l, float(_cell_hash(x, y) % 100) / 16.0])
@@ -1366,7 +1367,23 @@ func show_fx(msg: Dictionary) -> void:
 				_anim(dst.visual_center(), "fx_ice", 0.4)
 		"charm":
 			CharmFx.play(self, msg, dst)      # bestiary charm proc (D-045)
-		"tg", "tg_end", "tg_hit", "boss_shout", "boss_phase", "boss_summon_gone":
+		"poisoned":
+			# swamp venom (D-089): a green word and a puff of venom on the poisoned player
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -10), "POISONED", Color(0.6, 0.9, 0.31), 0.9, false, true)
+				_anim(dst.visual_center(), "fx_earth", 0.4, 0.0, 0.8, Color(0.75, 1.0, 0.55))
+		"snare":
+			# Root Grasp / Strangling Roots (D-089): roots grip the player's feet
+			if dst:
+				_float(dst.visual_center() + Vector2(0, -10), "ROOTED", Color(0.85, 0.65, 0.4), 0.9, false, true)
+				_anim(dst.position + Vector2(0, -6), "fx_ground_crack", 0.5, 0.0, 1.0, Color(0.9, 0.75, 0.55))
+		"brood":
+			# a brood keeper calls her brood (D-089)
+			if src:
+				src.play_pose("attack")
+				_float(src.visual_center() + Vector2(0, -18), str(msg.get("name", "")), Color(0.75, 0.9, 0.5), 1.0)
+				_anim(src.visual_center(), "fx_summon", 0.5, 0.0, 1.0)
+		"tg", "tg_end", "tg_hit", "boss_shout", "boss_phase", "boss_summon_gone", "pool", "pool_end":
 			BossFx.play(self, t, msg, src)    # boss mechanics: marked tiles, blows, phases (D-087)
 		"tier":
 			# item tier effect (Weaver's Anvil, D-056): a thread-pink word over the creature

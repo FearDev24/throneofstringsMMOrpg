@@ -87,6 +87,8 @@ func tick() -> void:
 			_regen(p)
 		if not p.hots.is_empty():
 			_tick_hots(p)
+		if not p.poison.is_empty():
+			_tick_poison(p)
 		gs.forge.tick_player(p)             # Quicken (helmet tier)
 		if p.target_id != 0:
 			_auto_attack(p)
@@ -103,6 +105,42 @@ func _tick_hots(p: ServerPlayer) -> void:
 		if now >= int(h["next_at"]):
 			h["next_at"] = int(h["next_at"]) + int(h["interval"])
 			heal(p, p, gs.rng.randi_range(int(h["min"]), int(h["max"])))
+
+## Poison on a player (D-089): the classic decreasing list (`start` down to 1, summing to
+## `total`), one tick every `interval` ms, earth damage that armour does not stop. It never
+## stacks: a new poison only replaces the running one if it has more left to deal, so packs of
+## venomous creatures cannot pile it up.
+func poison_player(p: ServerPlayer, src: Creature, start: int, total: int, interval := 3000) -> void:
+	if not p.is_alive() or p.gm_on("god") or start <= 0 or total <= 0:
+		return
+	var left := 0
+	for t in p.poison.get("ticks", []):
+		left += int(t)
+	if left >= total:
+		return
+	p.poison = {"ticks": SpellService.poison_list(start, total), "interval": interval,
+		"next_at": gs.now_ms + interval, "src": src.id if src else 0}
+	p.dirty_self = true
+	gs.fx(p.map_id, "poisoned", src.id if src else 0, p.id)
+
+func cure_poison(p: ServerPlayer) -> void:
+	if not p.poison.is_empty():
+		p.poison = {}
+		p.dirty_self = true
+
+func _tick_poison(p: ServerPlayer) -> void:
+	if gs.now_ms < int(p.poison["next_at"]):
+		return
+	var ticks: Array = p.poison["ticks"]
+	if ticks.is_empty():
+		cure_poison(p)
+		return
+	p.poison["next_at"] = gs.now_ms + int(p.poison["interval"])
+	var dmg := int(ticks.pop_front())
+	var src := gs.world.get_creature(int(p.poison["src"]))
+	damage_player(p, dmg, src, "earth", false)
+	if ticks.is_empty() and p.is_alive():
+		cure_poison(p)
 
 func _regen(p: ServerPlayer) -> void:
 	var hp0 := p.hp
@@ -290,8 +328,10 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 	m.state = ServerMonster.State.DEAD
 	gs.fx(m.map_id, "death", killer.id if killer else 0, m.id)
 	gs.boss_mech.on_death(m)                   # a boss: its wind-up is cancelled, its reinforcements leave
+	gs.monster_ai.release_brood(m)            # a brood keeper's spawnlings go with it (D-089)
 	if m.summoned_by != 0:
-		# a boss's reinforcement (D-087): no experience, loot, bestiary, task or quest progress
+		# a boss's reinforcement (D-087) or a brood keeper's spawnling (D-089): no experience,
+		# loot, bestiary, task or quest progress
 		gs.world.remove_creature(m)
 		gs.targets.on_creature_gone(m, "dead")
 		return
@@ -329,6 +369,8 @@ func _player_died(p: ServerPlayer, killer: Creature) -> void:
 	p.battle_lock_until = 0
 	p.buffs.clear()
 	p.hots.clear()
+	p.poison = {}                                 # a death ends any poison (D-089)
+	p.poison = {}
 	gs.targets.clear(p, "dead")
 	gs.world.set_follow(p, 0)
 	gs.training.cancel(p, "dead")

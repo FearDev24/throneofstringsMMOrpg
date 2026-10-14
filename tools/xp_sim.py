@@ -80,6 +80,10 @@ INTENDED_LEVEL = {
     "scorchback": 42, "glacier_brute": 44, "spindle_hound": 62, "frayed_revenant": 65,
     "loomstalker": 67, "threadbound_sentinel": 72,
     "orc_archer": 22, "orc_guard": 24, "orc_shaman": 26, "orc_brute": 30,      # Orc Fortress (D-084)
+    # Corrupted Swamp (D-089): the Verge, the Rootwood, the Grottos, the abbey and the Blighted Ruins
+    "spawnling": 18, "fen_spitter": 22, "sporecap": 26, "rootbound_shambler": 27, "peat_crawler": 30,
+    "mirelight_wisp": 32, "venomtongue_toad": 35, "brood_keeper": 36, "drowned_sentry": 40, "drowned_chanter": 43,
+    "blightroot_colossus": 52,
 }
 BOSS_LEVEL = {"orc_chief": 25, "mire_matriarch": 32, "hoarfrost_wyrm": 42, "unspooler": 75}
 

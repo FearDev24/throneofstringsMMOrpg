@@ -184,6 +184,7 @@ class MonsterDefinition:
 	## The spawn's and the map's profile complete it; empty everywhere = the classic chase.
 	var chase := {}
 	var keep_distance := 0         # ranged: steps back when a player comes closer than this
+	var poison_attack := {}        # {chance, start, total}: a melee hit may poison the player (D-089)
 	var description := ""        # bestiary text (shown from stage 1)
 	static func from_dict(d: Dictionary) -> MonsterDefinition:
 		var o := MonsterDefinition.new(); DefUtil.fill(o, d); return o
@@ -305,6 +306,7 @@ class MapDefinition:
 	var decor := []                # [{sprite, x, y, w, h}] client-only big sprites (fountain...); tiles below carry collision
 	var monster_block := []        # [[x0, y0, x1, y1]] areas monsters never enter (D-084)
 	var chase := {}                # pursuit profile for every monster of this map (D-084)
+	var torch := {}                # client-only: the region's wall light {sprite, color: [r, g, b]} (D-089)
 	static func from_dict(d: Dictionary) -> MapDefinition:
 		var o := MapDefinition.new(); DefUtil.fill(o, d)
 		o.spawns = []

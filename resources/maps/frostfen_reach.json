@@ -17,7 +17,20 @@
       ]
     }
   ],
-  "objects": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        35,
+        43
+      ],
+      "sprite": "warden_board",
+      "name": "Wardens' Trail",
+      "title": "Wardens' Trail",
+      "text": "A plank nailed to a stake: \"South: the Mirefen Verge and the wardens' camp. Mind the spawnlings.\"",
+      "key": "verge_marker"
+    }
+  ],
   "teleports": [
     {
       "pos": [
@@ -28,6 +41,17 @@
       "to_pos": [
         5,
         30
+      ]
+    },
+    {
+      "pos": [
+        37,
+        47
+      ],
+      "to_map": "mirefen_verge",
+      "to_pos": [
+        39,
+        2
       ]
     }
   ],
@@ -162,13 +186,13 @@
     "TTmmmmmmXmmmmRwRRm,m,mmmm,mm,mmmm,RRRRmmmmmmmmmmmmmmmmmmRRRXwRRmmm,mmmTT",
     "TTmmmmmmmmmmmmmmmmmmmmmmmmmmRmRwwwwwwwmRmmmmmmmmmmmmmmmmmRwwwwwmmmmmMmTT",
     "TTmmmmmmmXXmmmmmmmmmmmmmmMmMXwwwwwwwwwwwRRmmmmmmmmmmmmmmmwwwwwwwmRmmmmTT",
-    "TTmmmmmmmmmmmmmMmmmm,mmmmMXmwwwwwwwwwwwwwmRXmmmmmmmmmmmRwwwwwwwwwRm,mmTT",
-    "TTmmmmXmmmMmmmmmXmmmmXmmmmmmmwwwwwwwwwwwmmmmmmmmmmmmmmmRmwwwwwwwRmmmmmTT",
-    "TTmmmmmmmmmmmmmmm,mRmmmmmm,XmmRwwwwwwwRmRXmmmmmmmmmmmmmmmRwwwwwMmmmmmmTT",
+    "TTmmmmmmmmmmmmmMmmmm,mmmmMXmwwwwwwwwmmmwwmRXmmmmmmmmmmmRwwwwwwwwwRm,mmTT",
+    "TTmmmmXmmmMmmmmmXmmmmXmmmmmmmwwwwwwJmmmwmmmmmmmmmmmmmmmRmwwwwwwwRmmmmmTT",
+    "TTmmmmmmmmmmmmmmm,mRmmmmmm,XmmRwwwwwmmmmRXmmmmmmmmmmmmmmmRwwwwwMmmmmmmTT",
     "TTmmmmmmmmmmmmRmmmXmm,mmmmmmmmRRRmRRmmmmmmmmmmmmmmmmm,mmmmmRwmRRmmmmmmTT",
     "TTmmmmmmmmmmmmmmmmmmmmXmmmmmmmmmmmmmmmmmmmmmmmm,mmmmmmmmmmmmRmmmmmmmMmTT",
     "TTmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTmmmTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTmmmTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
   ]
 }

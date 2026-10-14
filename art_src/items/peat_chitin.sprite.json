@@ -1,0 +1,36 @@
+{
+  "id": "peat_chitin",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Peat Chitin: a curved bronze plate of a crawler's shell. (tools/art/swamp_objects_art.py)",
+  "palette": {
+    ".": "transparent",
+    "W": "db_brown",
+    "Z": "db_bronze",
+    "f": "db_peach",
+    "q": "db_plum",
+    "t": "db_tan",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....tttZZZ.....",
+      "....tqttqZZq....",
+      "...ttftZqZZqW...",
+      "..tttqZZqZZqWW..",
+      "..ZZZqZZqZWqWu..",
+      "..ZZZqZZqWWqWu..",
+      "...ZZqWWqWWqu...",
+      "....WqWWqWuq....",
+      ".....WWuuuu.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

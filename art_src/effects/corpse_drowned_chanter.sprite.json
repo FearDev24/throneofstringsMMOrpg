@@ -1,0 +1,38 @@
+{
+  "id": "corpse_drowned_chanter",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "An empty robe and a cold censer in brackish water.",
+  "palette": {
+    ".": "transparent",
+    "r": "db_navy",
+    "R": "db_teal",
+    "q": "db_charcoal",
+    "K": "db_night",
+    "c": "db_cyan",
+    "b": "db_bronze",
+    "B": "db_brown",
+    "g": "db_olive"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..rRRRRqq.......",
+      ".rRRgRRRqKBc....",
+      "..rRRRRRq.bb....",
+      "...rRRRRRr......",
+      "................"
+    ]
+  ]
+}
