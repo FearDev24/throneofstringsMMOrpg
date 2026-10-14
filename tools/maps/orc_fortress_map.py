@@ -22,6 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MAPS = os.path.join(ROOT, "resources", "maps")
 W, H = 84, 70
 WALL, FLOOR, STONE = "7", "6", "d"
+# Art Pass 3.1 (D-090): one floor material per sector (tools/art/fort_ground_art.py)
+PLANKS, ASHLAR, RITUAL = "{", "}", "|"
 BANNER, RACK, BARRICADE, BRAZIER, BONES = "1", "2", "3", "4", "5"
 
 
@@ -52,8 +54,8 @@ def fortress():
     g.rect(33, 56, 51, 66, FLOOR)
     g.rect(41, 67, 43, 67, FLOOR)                 # the way out (teleport at 42,67)
     g.rect(40, 52, 44, 55, FLOOR)                 # corridor up to the yard
-    g.rect(54, 57, 58, 63, STONE)                 # shortcut room (behind the side door at 52,60)
-    g.put(53, 60, STONE); g.put(52, 60, STONE)   # the side door stands at 52,60
+    g.rect(54, 57, 58, 63, ASHLAR)                # shortcut room (behind the side door at 52,60)
+    g.put(53, 60, ASHLAR); g.put(52, 60, ASHLAR)  # the side door stands at 52,60
     for x, y in [(34, 57), (50, 57), (34, 65), (50, 65)]:
         g.put(x, y, BRAZIER)
     for x in (36, 38, 46, 48):
@@ -72,40 +74,40 @@ def fortress():
     g.put(7, 50, BONES); g.put(77, 50, BONES); g.put(7, 38, BANNER); g.put(77, 38, BANNER)
     # passages from the yard north (west hall, ritual chambers, east hall)
     g.rect(9, 33, 14, 36, FLOOR)
-    g.rect(40, 33, 44, 36, STONE)
+    g.rect(40, 33, 44, 36, RITUAL)
     g.rect(70, 33, 75, 36, FLOOR)
     # ---- C: barracks halls, with pillars
     for (hx0, hx1) in [(4, 30), (54, 80)]:
-        g.rect(hx0, 15, hx1, 32, FLOOR)
+        g.rect(hx0, 15, hx1, 32, PLANKS)
         for px in range(hx0 + 5, hx1 - 2, 7):
             for py in (19, 26):
                 g.rect(px, py, px + 1, py + 1, WALL)
         g.put(hx0 + 2, 31, RACK); g.put(hx1 - 2, 31, RACK)
         g.put(hx0 + 13, 15, BRAZIER); g.put(hx0 + 14, 32, BONES)
     # ---- north gallery (top of the main loop)
-    g.rect(4, 11, 80, 13, FLOOR)
-    g.rect(9, 14, 14, 14, FLOOR)
-    g.rect(70, 14, 75, 14, FLOOR)
+    g.rect(4, 11, 80, 13, ASHLAR)
+    g.rect(9, 14, 14, 14, ASHLAR)
+    g.rect(70, 14, 75, 14, ASHLAR)
     for x in (20, 32, 52, 64):
         g.put(x, 11, BANNER)
     # ---- D: ritual chambers (dark stone)
-    g.rect(35, 17, 49, 32, STONE)
-    g.rect(40, 14, 44, 16, STONE)                 # from the gallery
-    g.rect(41, 18, 43, 20, STONE)                 # altar dais
+    g.rect(35, 17, 49, 32, RITUAL)
+    g.rect(40, 14, 44, 16, RITUAL)                # from the gallery
+    g.rect(41, 18, 43, 20, RITUAL)                # altar dais
     for x, y in [(37, 18), (47, 18), (37, 31), (47, 31)]:
         g.put(x, y, BRAZIER)
     g.rect(38, 24, 39, 25, WALL); g.rect(45, 24, 46, 25, WALL)    # ritual pillars
     g.put(36, 22, BONES); g.put(48, 22, BONES)
     # ---- E: guard hall + Tribute Gate (42,10)
-    g.rect(28, 3, 56, 9, FLOOR)
-    g.put(42, 10, FLOOR)                          # the gate object stands here
+    g.rect(28, 3, 56, 9, ASHLAR)
+    g.put(42, 10, ASHLAR)                         # the gate object stands here
     for x in (30, 54):
         g.put(x, 3, BANNER)
     g.put(36, 3, RACK); g.put(48, 3, RACK); g.put(29, 9, BRAZIER); g.put(55, 9, BRAZIER)
     g.rect(35, 5, 36, 6, WALL); g.rect(48, 5, 49, 6, WALL)
     # ---- F: lever room + Chief's Seal (58,6)
-    g.rect(60, 3, 74, 9, STONE)
-    g.put(58, 6, STONE); g.put(57, 6, FLOOR); g.put(59, 6, STONE)
+    g.rect(60, 3, 74, 9, ASHLAR)
+    g.put(58, 6, ASHLAR); g.put(57, 6, ASHLAR); g.put(59, 6, ASHLAR)
     g.put(60, 3, BANNER); g.put(74, 3, BANNER); g.put(60, 9, BRAZIER); g.put(74, 9, BRAZIER)
     return g
 

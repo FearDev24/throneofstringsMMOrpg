@@ -3,33 +3,36 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Orc fortress floor: trodden red earth between worn flagstones. (tools/art/orc_fortress_art.py, from dungeon_floor_v1)",
+  "notes": "Orc fortress war yard: trodden red-brown earth, a few big worn flagstones sunk in it (Art Pass 3.1). Variant 1. (tools/art/fort_ground_art.py)",
   "palette": {
     ".": "transparent",
-    "m": "db_tan",
-    "h": "db_peach",
-    "d": "db_brown",
-    "j": "db_bronze",
-    "s": "db_brown"
+    "e": "db_brown",
+    "u": "db_umber",
+    "c": "db_bronze",
+    "h": "db_slate",
+    "s": "db_stone",
+    "d": "db_charcoal",
+    "w": "db_slate",
+    "j": "db_charcoal"
   },
   "frames": [
     [
-      "hhhhhhhmhhhhhmmj",
-      "mmmmmmmmmmmmmmmj",
-      "mmmmmmmmmmmmmmmj",
-      "mmmmmmmmmmmmsmmj",
-      "mmmmmmmmmsmmmmmj",
-      "mmmmmmmmmmmmmmsj",
-      "dddddddddddddddj",
-      "jjjjjjjjjjjjjjjj",
-      "hmmmhhmjmmhhhhmj",
-      "mmmmmmmjssmmmmsj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmmmmmmj",
-      "mmmmmmmjmmsmmssj",
-      "mmmmmmmjmmmmmmmj",
-      "dddddddjdddddddj",
-      "jjjjjjjjjjjjjjjj"
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeeeue",
+      "eeehhhhhhhhdceee",
+      "eehsssssssssdcee",
+      "eehswwwwwwwsdeeu",
+      "eehswwwwwwwsdeee",
+      "eehswwwwwwwdjeee",
+      "eehswwwwwwsdeeue",
+      "eedssssssssdeeee",
+      "eejdddddddddeeee",
+      "eeejjjjjjjjjueee",
+      "eeeccceuuuuuueee",
+      "eeeccceeuuueeeee",
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeeeee"
     ]
   ]
 }

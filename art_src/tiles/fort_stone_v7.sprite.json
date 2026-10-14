@@ -1,0 +1,34 @@
+{
+  "id": "fort_stone_v7",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc fortress gallery and guard hall: worked grey stone in staggered courses (Art Pass 3.1). Variant 7. (tools/art/fort_ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_stone",
+    "h": "db_slate",
+    "d": "db_charcoal",
+    "j": "db_charcoal"
+  },
+  "frames": [
+    [
+      "hhhhhjhhhmhmhmhh",
+      "mmmmdjhmmmmmmmmm",
+      "mmmmdjmmmmmmmmmm",
+      "mmmmdjhmmmmmmmmm",
+      "dddddjhddddddddd",
+      "jjjjjjjjjjjjjjjj",
+      "hhhhjhhmmjhmhhhh",
+      "mmmdjmmmdjhmmmmm",
+      "mmmdjhmmdjmmmmmm",
+      "ddddjmdddjhddddd",
+      "jjjjjjjjjjjjjjjj",
+      "hhhhjmhhhhjmmhhh",
+      "mmmdjmmmmdjhmmmm",
+      "mmmdjhmmmdjhmmmm",
+      "ddddjhddddjhdddd",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

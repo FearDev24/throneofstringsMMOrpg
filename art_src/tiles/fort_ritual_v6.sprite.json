@@ -1,0 +1,35 @@
+{
+  "id": "fort_ritual_v6",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc ritual chambers: rough dark stone, a dim blood rune and stains as rare details (Art Pass 3.1). Variant 6. (tools/art/fort_ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_charcoal",
+    "h": "db_stone",
+    "d": "db_night",
+    "j": "db_night",
+    "k": "db_black"
+  },
+  "frames": [
+    [
+      "mmjmmmmmjmmmmdjh",
+      "mmjmmmmdjjmmmjhm",
+      "mmdjmmdjhhjjjjmm",
+      "mmmjjjjjmmmmmjmm",
+      "mddjhhhjmmmmdjmm",
+      "jjjhmmmmjmmmmjjj",
+      "mmjhmmmmjmmmdjhm",
+      "mmmjkkkkdjddjhmm",
+      "mmdjhhhhdjjjhmmm",
+      "mmmjmmmmmdjjhmmm",
+      "ddjjmmmmmdjjjjmm",
+      "mmjjjjjjjjhjjjhh",
+      "mmmjhmhmjhmhjhmm",
+      "mmdjmmmmjhmmjjmm",
+      "mmjhmmmmjhmmmjmm",
+      "ddjmmmmmjmmmmmjm"
+    ]
+  ]
+}

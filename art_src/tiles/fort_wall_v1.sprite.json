@@ -3,33 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Orc fortress wall seen from above: dark timber caps. (tools/art/orc_fortress_art.py, from dungeon_wall_v1)",
+  "notes": "Orc fortress wall seen from above: irregular dark capstones, darker than every floor (Art Pass 3.1). Variant 1. (tools/art/fort_ground_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_umber",
     "b": "db_plum",
+    "h": "db_umber",
     "p": "db_night",
-    "n": "db_black",
-    "g": "db_olive"
+    "n": "db_night"
   },
   "frames": [
     [
-      "hhhhhhhnhhhhhhhn",
-      "hbbbbbpnhbbbbbpn",
-      "hbbbbbpnhbbbbbpn",
-      "hbbbbbpnhbbbbbpn",
-      "hbbbbbpnhbbbbbpn",
-      "hbbbbbpnhbbbbbpn",
-      "hppppppnhppppppn",
-      "nnngggnnnnnnnggn",
-      "hhhghhhhhhhnhhhh",
-      "bbpghbbbbbpnhbbb",
-      "bbpghbbbbbpnhbbb",
-      "bbpghbbbbbpnhbbb",
-      "bbpghbbbbbpnhbbb",
-      "bbpghbbbbbpnhbbb",
-      "pppnhppppppnhppp",
-      "nnnnnnnnnnnnnnnn"
+      "nbnhbbbbbnbbbbpn",
+      "bbbnbbbbpnbbbpnh",
+      "bbbnbbbbpnbbpnhb",
+      "bbbpnbbpnnnnnhbb",
+      "bbbpnnnnhbhnnbbb",
+      "bbbbnnhhbbbbnbbb",
+      "nnnnnhhhbbbbbnnn",
+      "nnnnnnnhbbbbpnnn",
+      "bbbbnnnnnbnnnnbb",
+      "bbbbnnnnnnnnnhbb",
+      "bbbbnnnbbbbpnhbb",
+      "bbbpnnbbbbbpnbbb",
+      "bbbnnhnnbbpnnnbb",
+      "pbnnbbbbnnnhbbnn",
+      "nnnbbbbbbnhbbbbn",
+      "nnnbbbbbbnbbbbbn"
     ]
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "id": "fort_planks_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc barracks floor: dark boards with staggered end joints, straw and spilt earth (Art Pass 3.1). Variant 2. (tools/art/fort_ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_brown",
+    "h": "db_bronze",
+    "g": "db_umber",
+    "j": "db_umber"
+  },
+  "frames": [
+    [
+      "mmmmmmmmjmmhhhmm",
+      "mmmmggggjmmmmmmm",
+      "mmmmmmmmjmmmmmmm",
+      "mmmmmmmmjmmmmmmm",
+      "jjjjjjjjjjjjjjjj",
+      "mmhhhhmmmmmmhhhh",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "jjjjjjjjjjjjjjjj",
+      "mmmmmmmmmmmjhhmm",
+      "mmmmmmmmmmmjmmmm",
+      "mmmmmmmmmmmjmmmm",
+      "ggggmmmmmmmjgggg",
+      "mmmmmmmmmmmjmmmm",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}
