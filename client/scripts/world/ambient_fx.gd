@@ -18,6 +18,17 @@ const MAX_PUFFS := 18
 const MAX_EMBERS := 12
 const MAX_LEAVES := 6
 const MAX_FLIES := 8
+# Art Pass 3.1 (D-090): spores over glowing fungus, motes over blighted ground, drips from the
+# wet walls of caves and drowned halls. Small budgets of their own, 1 px each.
+const MAX_SPORES := 8
+const MAX_DRIPS := 5
+const SPORE_DECOR := ["fungus_cluster", "mushrooms"]
+const DRIP_WALLS := ["cave_wall", "peat_wall", "ruin_wall", "sanctum_wall", "dungeon_wall"]
+const C_SPORE := Color("5fcde4")
+const C_SPORE_HI := Color("cbdbfc")
+const C_MOTE := Color("d77bba")
+const C_DRIP := Color("9badb7")
+const C_DRIP_HI := Color("cbdbfc")
 # DawnBringer tones
 const C_OUTLINE := Color("1d1d1c")
 const C_STONE := Color("595652")
@@ -43,6 +54,12 @@ var puffs: Array = []                   # [pos, age, life]
 var embers: Array = []                  # [pos, age, life]
 var leaves: Array = []                  # [pos, age, fall_y, color]
 var flies: Array = []                   # [home, pos, age, life]
+var spore_spots: Array = []             # [Vector2 (world px), Color]
+var drip_spots: Array = []              # [Vector2 wall foot (world px), floor y]
+var spores: Array = []                  # [pos, age, life, color]
+var drips: Array = []                   # [pos, age, floor_y]
+var _acc_spore := 0.0
+var _acc_drip := 0.0
 var _t := 0.0
 var _step := -1
 var _acc_puff := 0.0
@@ -66,6 +83,10 @@ func scan() -> void:
 	embers.clear()
 	leaves.clear()
 	flies.clear()
+	spore_spots.clear()
+	drip_spots.clear()
+	spores.clear()
+	drips.clear()
 	var md := world.map_def
 	if md == null:
 		return
@@ -94,6 +115,14 @@ func scan() -> void:
 				if dec in FIREFLY_DECOR or t.id == "swamp_water":
 					if h % 2 == 0:
 						fly_spots.append(Vector2(x * TS + TS / 2, y * TS + 4))
+				if dec in SPORE_DECOR and h % 2 == 0:
+					spore_spots.append([Vector2(x * TS + TS / 2, y * TS + 2), C_SPORE])
+				elif raw.id == "blight_ground" and h % 9 == 0:
+					spore_spots.append([Vector2(x * TS + TS / 2, y * TS + 10), C_MOTE])
+				elif raw.id in DRIP_WALLS and h % 6 == 0 and y + 1 < md.height:
+					var below := data.tile_for_symbol(str(md.rows[y + 1])[x])
+					if below.walkable:
+						drip_spots.append([Vector2(x * TS + 3 + (h >> 4) % 10, (y + 1) * TS - 2), float((y + 1) * TS + 5 + (h >> 6) % 6)])
 	if air:
 		for rn in world._roofs:
 			if rn.style == "slate":
@@ -161,6 +190,23 @@ func _spawn(delta: float, ct: Vector2i) -> void:
 			var fl: PointLight2D = dl[0]
 			if bool(dl[3]) and fl.enabled and embers.size() < MAX_EMBERS and randf() < 0.3:
 				embers.append([fl.position + Vector2(randi_range(-2, 2), -4), 0.0, randf_range(0.5, 0.9)])
+			if bool(dl[3]) and fl.enabled and air and puffs.size() < MAX_PUFFS and randf() < 0.12:
+				puffs.append([fl.position + Vector2(randi_range(-1, 1), -9), 0.0, randf_range(1.2, 1.8)])   # a thin smoke
+	_acc_spore += delta
+	if _acc_spore > 0.4:
+		_acc_spore = 0.0
+		if spores.size() < MAX_SPORES and not spore_spots.is_empty():
+			var ss: Array = spore_spots[randi() % spore_spots.size()]
+			if _near(ss[0], ct) and randf() < 0.6:
+				spores.append([(ss[0] as Vector2) + Vector2(randi_range(-5, 5), randi_range(-3, 1)), 0.0, randf_range(2.2, 3.4), ss[1]])
+	var wet: bool = world.map_def.area_type in WorldView.DARK_AREAS
+	_acc_drip += delta
+	if _acc_drip > 0.35 and wet:
+		_acc_drip = 0.0
+		if drips.size() < MAX_DRIPS and not drip_spots.is_empty():
+			var ds: Array = drip_spots[randi() % drip_spots.size()]
+			if _near(ds[0], ct) and randf() < 0.5:
+				drips.append([ds[0], 0.0, float(ds[1])])
 	var dark: bool = world.map_def.area_type in WorldView.DARK_AREAS
 	_acc_leaf += delta
 	if _acc_leaf > 0.7 and not dark:
@@ -207,6 +253,18 @@ func _age(delta: float) -> void:
 		if f[2] < f[3]:
 			keep.append(f)
 	flies = keep
+	keep = []
+	for s in spores:
+		s[1] += delta
+		if s[1] < s[2]:
+			keep.append(s)
+	spores = keep
+	keep = []
+	for d in drips:
+		d[1] += delta
+		if d[1] < 1.1:
+			keep.append(d)
+	drips = keep
 
 func _draw() -> void:
 	if world == null or world.map_def == null:
@@ -270,6 +328,27 @@ func _draw_air() -> void:
 		var x := start.x + (1.0 if int(age * 3.0) % 2 == 0 else 0.0) + floorf(age * 2.0)
 		var fa := 1.0 if age < 4.0 else 5.0 - age
 		draw_rect(Rect2(Vector2(x, y), Vector2(2, 1)), Color(lf[3], fa))
+	for s in spores:
+		# a spore (or a blight mote) drifts up in pixel steps, sways and fades
+		var su: float = s[1] / s[2]
+		var sp: Vector2 = (s[0] as Vector2) + Vector2(roundf(sin(s[1] * 2.3 + s[0].x) * 2.0), -floorf(s[1] * 5.0))
+		var sa := (1.0 - su) * (0.9 if su > 0.1 else su * 9.0)
+		draw_rect(Rect2(sp, Vector2.ONE), Color(s[3], sa))
+		if su < 0.35 and s[3] == C_SPORE:
+			draw_rect(Rect2(sp + Vector2(0, -1), Vector2.ONE), Color(C_SPORE_HI, sa * 0.6))
+	for d in drips:
+		# a drop gathers at the wall's foot, falls a few pixels and splashes
+		var dt: float = d[1]
+		var top: Vector2 = d[0]
+		if dt < 0.45:
+			draw_rect(Rect2(top, Vector2.ONE), Color(C_DRIP_HI, dt / 0.45))
+		elif dt < 0.7:
+			var fy := minf(top.y + floorf((dt - 0.45) * 60.0), float(d[2]))
+			draw_rect(Rect2(Vector2(top.x, fy), Vector2(1, 2)), Color(C_DRIP, 0.9))
+		else:
+			var sa2 := 1.0 - (dt - 0.7) / 0.4
+			draw_rect(Rect2(Vector2(top.x - 1, d[2]), Vector2(1, 1)), Color(C_DRIP_HI, sa2))
+			draw_rect(Rect2(Vector2(top.x + 1, d[2]), Vector2(1, 1)), Color(C_DRIP_HI, sa2))
 	for f in flies:
 		# fireflies wander in pixel steps around their spot and blink
 		var fu: float = f[2]

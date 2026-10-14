@@ -351,7 +351,7 @@ func _process(delta: float) -> void:
 			_face_left = look.x < 0
 			_set_dir("e")
 			sprite.flip_h = _face_left
-	if frames >= 3:
+	if frames >= 3 or (kind == "o" and frames >= 2):
 		var list: Array = walk_frames if walking else idle_frames
 		if Time.get_ticks_msec() < _attack_until_ms:
 			list = attack_frames
@@ -410,10 +410,27 @@ func _apply_lit() -> void:
 	if kind != "o" or sprite == null or _sid == "":
 		return
 	var alt := _sid + "_lit"
-	var tex := AssetRegistry.texture(_cat, alt) if lit and AssetRegistry.has_final(_cat, alt) else AssetRegistry.texture(_cat, _sid)
+	var use := alt if lit and AssetRegistry.has_final(_cat, alt) else _sid
+	var tex := AssetRegistry.texture(_cat, use)
 	if tex and sprite.texture != tex:
 		sprite.texture = tex
 		_side_tex = tex
+		# each state has its own sheet and loop (Art Pass 3.1: a still portal, a turning vortex)
+		frames = frame_count(tex)
+		sprite.hframes = frames
+		sprite.frame = 0
+		var a := anim_for(use)
+		frame_ms = maxi(30, int(a["frame_ms"]))
+		idle_frames = _valid(a["idle"])
+		if idle_frames.is_empty():
+			idle_frames = [0]
+		_side_lists = {"idle": idle_frames, "walk": walk_frames, "blink": -1, "frames": frames}
+		sprite.offset.x = -(tex.get_width() / frames) / 2
+	# the change itself, when it happens in front of you (not when the map loads)
+	if _anim_ms > 1500.0 and is_inside_tree():
+		var tw := create_tween()
+		sprite.modulate = Color(1.7, 1.6, 1.3) if lit else Color(0.6, 0.6, 0.65)
+		tw.tween_property(sprite, "modulate", Color.WHITE, 0.45)
 func _draw_lit(w: float, top: float) -> void:
 	var hw := w * 0.5
 	var pulse := 0.55 + 0.45 * sin(_glow_t * 2.5)

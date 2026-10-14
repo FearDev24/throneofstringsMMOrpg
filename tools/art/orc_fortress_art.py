@@ -347,7 +347,7 @@ def top_banner(g):
     rect(g, 20, 3, 23, 6, "K"); px(g, [(21, 4), (22, 4)], "y")
 
 
-def orc_portal(lit=False):
+def orc_portal(lit=False, phase=0):
     """A stone arch hung with tusks and a skull; inside, the war haze. Lit (it will take you):
     a turning vortex with a bright eye. Unlit: a dull, still red smoke."""
     g = blank()
@@ -360,13 +360,15 @@ def orc_portal(lit=False):
     rect(g, 9, 7, 22, 30, "K")
     if lit:
         rect(g, 10, 8, 21, 29, "u")
-        for k, (x, y) in enumerate(((11, 10), (20, 12), (19, 25), (12, 27), (10, 18), (21, 20))):
-            rect(g, x, y, x + 1, y + 1, "R")
+        spots = ((11, 10), (20, 12), (19, 25), (12, 27), (10, 18), (21, 20))
+        for k, (x, y) in enumerate(spots[phase:] + spots[:phase]):
+            if k % 2 == 0:
+                rect(g, x, y, x + 1, y + 1, "R")
         for y in range(10, 28):                          # a spiral of rose light
-            x = 15 + int(4 * __import__("math").sin(y * 0.6))
+            x = 15 + int(4 * __import__("math").sin(y * 0.6 + phase * 1.5708))   # the spiral turns a quarter per frame
             rect(g, x, y, x + 1, y, "r")
         rect(g, 13, 15, 18, 22, "R"); rect(g, 14, 16, 17, 21, "O"); rect(g, 15, 17, 16, 20, "Y")
-        px(g, [(15, 18)], "y")
+        px(g, [(15, 18 + (phase % 2))], "y")                     # the bright eye shimmers
     else:
         rect(g, 10, 12, 21, 29, "u"); rect(g, 12, 16, 19, 28, "s")   # still smoke
         px(g, [(13, 20), (18, 24)], "u")
@@ -746,7 +748,7 @@ def main():
             ("war_altar", war_altar, "War altar: two stone tiers, a carved skull, a cold iron basin between tusks."),
             ("war_altar_lit", lambda: war_altar(True), "War altar lit: the basin burns (Art Pass 3.1)."),
             ("orc_portal", orc_portal, "War portal: tusked stone arch, still red smoke."),
-            ("orc_portal_lit", lambda: orc_portal(True), "War portal open for you: a turning vortex (Art Pass 3.1)."),
+            ("orc_portal_lit", None, "War portal open for you: a turning vortex, 4 frames (Art Pass 3.1)."),
             ("orc_fortress_gate", orc_fortress_gate, "Fortress Gate: iron bars with a horn-shaped lock."),
             ("orc_totem_horn", lambda: totem(top_horn), "Horn totem (War Chant, verse 1)."),
             ("orc_totem_horn_lit", lambda: totem(top_horn, True), "Horn totem awake: eyes and cairn burn (Art Pass 3.1)."),
@@ -756,6 +758,9 @@ def main():
             ("orc_totem_skull_lit", lambda: totem(top_skull, True), "Skull totem awake: eyes and cairn burn (Art Pass 3.1)."),
             ("orc_totem_banner", lambda: totem(top_banner), "Banner totem (War Chant, verse 4)."),
             ("orc_totem_banner_lit", lambda: totem(top_banner, True), "Banner totem awake: eyes and cairn burn (Art Pass 3.1).")]:
+        if sid == "orc_portal_lit":
+            save("objects", sid, [orc_portal(True, ph) for ph in range(4)], notes)
+            continue
         save("objects", sid, [fn()], notes)
     for sid, fn, notes in PROPS:
         save("objects", sid, [fn()], notes + " (Art Pass 3.1)")

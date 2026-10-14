@@ -42,6 +42,11 @@ const LIT_DECOR := {
 	"stilt_lamp": [Color(0.62, 1.0, 0.52), 0.6, 2.2],
 }
 var _decor_lights: Array = []       # [PointLight2D, phase, energy, is a fire (sheds embers)]
+## Decor whose art is a strip of square frames loops it (Art Pass 3.1: braziers, banners, glowing
+## fungus, the Mire Heart...): timing from sprites.json, a phase per cell so neighbours never move
+## in step, and only near the camera.
+var _anim_decor: Array = []         # [Sprite2D, frame list, frame_ms, phase_ms]
+var _decor_anim_ms := 0.0
 var _light_t := 0.0
 
 static var _tileset: TileSet = null
@@ -291,10 +296,38 @@ func _add_decor(sprite_id: String, x: int, y: int) -> void:
 	sp.centered = false
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sp.position = Vector2(x * TS + TS / 2, (y + 1) * TS - 1)
-	sp.offset = Vector2(-tex.get_width() / 2, -tex.get_height() + 1)
+	var nf := _animate_decor(sp, sprite_id, x, y)
+	sp.offset = Vector2(-tex.get_width() / nf / 2, -tex.get_height() + 1)
 	entity_layer.add_child(sp)
 	_decor_nodes.append(sp)
 	_occluders.append([sp, Rect2i(x - 1, y - 1, 3, 1)])
+
+## Sets up a decor sprite's frames; returns how many (1 = still art).
+func _animate_decor(sp: Sprite2D, sprite_id: String, x: int, y: int) -> int:
+	var n := EntityView.frame_count(sp.texture)
+	if n < 2:
+		return 1
+	sp.hframes = n
+	var a := EntityView.anim_for(sprite_id)
+	var list: Array = a["idle"]
+	if list.size() < 2:
+		list = range(n)
+	_anim_decor.append([sp, list, maxi(60, int(a["frame_ms"])), float(_cell_hash(x, y) % 997)])
+	return n
+
+func _step_decor_anims(delta: float) -> void:
+	if _anim_decor.is_empty():
+		return
+	_decor_anim_ms += delta * 1000.0
+	var ct := camera.global_position / TS
+	for e in _anim_decor:
+		var sp: Sprite2D = e[0]
+		if absf(sp.position.x / TS - ct.x) > 24 or absf(sp.position.y / TS - ct.y) > 16:
+			continue
+		var list: Array = e[1]
+		var f := int(list[int((_decor_anim_ms + float(e[3])) / float(e[2])) % list.size()])
+		if f < sp.hframes and sp.frame != f:
+			sp.frame = f
 
 func _maybe_decor_light(sprite_id: String, x: int, y: int) -> void:
 	if not LIT_DECOR.has(sprite_id) or map_def == null or not (map_def.area_type in DARK_AREAS):
@@ -531,6 +564,7 @@ func load_map(map_id: String) -> void:
 	for dl in _decor_lights:
 		dl[0].queue_free()
 	_decor_lights.clear()
+	_anim_decor.clear()
 	if map_def == null:
 		return
 	tilemap.tile_set = tileset()
@@ -581,7 +615,8 @@ func load_map(map_id: String) -> void:
 		var w := int(d.get("w", 1))
 		var base := Vector2((int(d.get("x", 0)) + w * 0.5) * TS, (int(d.get("y", 0)) + int(d.get("h", 1))) * TS)
 		sp.position = base
-		sp.offset = Vector2(-tex.get_width() / 2, -tex.get_height())
+		var mf := _animate_decor(sp, str(d.get("sprite", "")), int(d.get("x", 0)), int(d.get("y", 0)))
+		sp.offset = Vector2(-tex.get_width() / mf / 2, -tex.get_height())
 		entity_layer.add_child(sp)
 		_decor_nodes.append(sp)
 		if str(d.get("sprite", "")) == "fountain":
@@ -1090,6 +1125,7 @@ func _update_lights(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_lights(delta)
+	_step_decor_anims(delta)
 	_anim_t += delta
 	_npc_acc += delta
 	if _npc_acc > 0.25:
@@ -1475,6 +1511,8 @@ func show_fx(msg: Dictionary) -> void:
 		"lever":
 			if dst:
 				dst.play_pull()
+		"altar", "mechanism", "door", "portal":
+			DungeonFx.play(self, t, msg, src, dst)    # dungeon objects used (Art Pass 3.1)
 		"quest":
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "QUEST!", Color(1, 0.85, 0.3), 1.5)
 
