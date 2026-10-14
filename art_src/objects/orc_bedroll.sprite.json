@@ -1,0 +1,53 @@
+{
+  "id": "orc_bedroll",
+  "category": "objects",
+  "size": 32,
+  "outline": "auto",
+  "notes": "Straw pallet with a fur blanket. (Art Pass 3.1) (tools/art/orc_fortress_art.py)",
+  "palette": {
+    ".": "transparent",
+    "K": "db_night",
+    "W": "db_brown",
+    "Y": "db_yellow",
+    "f": "db_peach",
+    "t": "db_tan",
+    "u": "db_plum",
+    "w": "db_umber"
+  },
+  "frames": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "....WWWWWWWW....................",
+      "....wfffffWw....................",
+      "....wfttttWw....................",
+      "....wfttttWw....................",
+      "....wftWttWw....................",
+      "....wfttttWw....................",
+      "....wfttWtWw....................",
+      "....wfttttWw....................",
+      "....wfttttWw....................",
+      "....wWWWWWWw....................",
+      "....w......w....................",
+      "....w......w....................",
+      "....wfffffWwWWWWWWWWWWWWWWu.....",
+      "....wfttttWwwuwwwuwwwuwwwwu.....",
+      "....wfttttWwwuwwwuwwwuwwwwu.....",
+      "....wfttttWwwuwwwuwwwuwwwwu.....",
+      "....wWWWWWWwwuwwwuwwwuwwwwu.....",
+      ".....YttttWwwuwwwuwwwuwwwwu.....",
+      ".....YttttWwwuwwwuwwwuwwwwu.....",
+      ".....Yttttuuuuuuuuuuuuuuuuu.....",
+      ".....WWWWWWWWWWWWWWWWWWWWWW.....",
+      "................................",
+      "....KKKKKKKKKKKKKKKKKKKKKKK....."
+    ]
+  ]
+}

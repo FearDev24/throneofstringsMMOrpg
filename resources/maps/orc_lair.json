@@ -25,27 +25,113 @@
   ],
   "spawns": [],
   "rows": [
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDx>xxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    "7777777777777777777777777777",
+    "7777777777777777777777777777",
+    "77||||||||||||||||||||||||77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|>}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77|}}}}}}}}}}}}}}}}}}}}}}|77",
+    "77||||||||||||||||||||||||77",
+    "7777777777777777777777777777",
+    "7777777777777777777777777777"
+  ],
+  "decor": [
+    {
+      "sprite": "brazier",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_banner",
+      "x": 8,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_trophy_pole",
+      "x": 11,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_banner",
+      "x": 14,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_trophy_pole",
+      "x": 17,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_banner",
+      "x": 20,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "brazier",
+      "x": 25,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_trophy_pole",
+      "x": 26,
+      "y": 6,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_shield_pile",
+      "x": 26,
+      "y": 10,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_trophy_pole",
+      "x": 26,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "orc_spears",
+      "x": 1,
+      "y": 15,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "bone_pile",
+      "x": 1,
+      "y": 5,
+      "w": 1,
+      "h": 1
+    }
   ]
 }

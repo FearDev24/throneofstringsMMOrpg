@@ -24,6 +24,30 @@ W, H = 84, 70
 WALL, FLOOR, STONE = "7", "6", "d"
 # Art Pass 3.1 (D-090): one floor material per sector (tools/art/fort_ground_art.py)
 PLANKS, ASHLAR, RITUAL = "{", "}", "|"
+PROP = "'"                                       # blocking tile under a map decor prop (shows the floor around it)
+
+# Occupation props (Art Pass 3.1, audit B3): small compositions at the edges of each sector,
+# never on a passage, a loop or a spawn centre (tests/unit/test_orc_fortress.gd, BFS).
+PROPS = [
+    # west barracks: pallets along the north wall, a fire, stores, a captive's cage, the smithy
+    ("orc_bedroll", 19, 15), ("orc_bedroll", 21, 15), ("orc_bedroll", 23, 15), ("orc_bedroll", 25, 15),
+    ("orc_campfire", 28, 16), ("orc_sacks", 29, 15), ("orc_barrel", 30, 15),
+    ("orc_crate", 4, 21), ("orc_cage", 4, 24),
+    ("orc_anvil", 24, 32), ("orc_barrel", 25, 32), ("orc_spears", 26, 32),
+    # east barracks
+    ("orc_bedroll", 56, 15), ("orc_bedroll", 58, 15), ("orc_bedroll", 60, 15), ("orc_bedroll", 62, 15),
+    ("orc_barrel", 64, 15), ("orc_campfire", 58, 17), ("orc_shield_pile", 80, 18), ("orc_cage", 80, 24),
+    ("orc_anvil", 59, 32), ("orc_crate", 60, 32),
+    # ritual chambers: the shamans' cauldron and a trophy pole
+    ("orc_cauldron", 48, 27), ("orc_trophy_pole", 36, 27),
+    # war yard corners: stores, a cage, piled shields, a rack of spears
+    ("orc_crate", 6, 37), ("orc_barrel", 8, 37), ("orc_shield_pile", 6, 48), ("orc_cage", 6, 51),
+    ("orc_crate", 78, 37), ("orc_barrel", 76, 37), ("orc_spears", 78, 48), ("orc_trophy_pole", 78, 51),
+    # guard hall: spear stacks by the racks, shields in the corners
+    ("orc_spears", 33, 3), ("orc_spears", 51, 3), ("orc_shield_pile", 28, 6), ("orc_shield_pile", 56, 4),
+    # entrance hall: stores by the way out
+    ("orc_barrel", 36, 66), ("orc_crate", 48, 66), ("orc_sacks", 47, 66),
+]
 BANNER, RACK, BARRICADE, BRAZIER, BONES = "1", "2", "3", "4", "5"
 
 
@@ -108,6 +132,9 @@ def fortress():
     # ---- F: lever room + Chief's Seal (58,6)
     g.rect(60, 3, 74, 9, ASHLAR)
     g.put(58, 6, ASHLAR); g.put(57, 6, ASHLAR); g.put(59, 6, ASHLAR)
+    for (_sid, x, y) in PROPS:
+        assert g.at(x, y) in (FLOOR, PLANKS, ASHLAR, RITUAL), "prop on %s at %d,%d" % (g.at(x, y), x, y)
+        g.put(x, y, PROP)
     g.put(60, 3, BANNER); g.put(74, 3, BANNER); g.put(60, 9, BRAZIER); g.put(74, 9, BRAZIER)
     return g
 
@@ -218,6 +245,7 @@ def build():
         "spawns": SPAWNS,
         "monster_block": [[33, 56, 51, 66], [53, 57, 58, 63], [41, 67, 43, 67]],
         "chase": CHASE,
+        "decor": [{"sprite": sid, "x": x, "y": y, "w": 1, "h": 1} for (sid, x, y) in PROPS],
         "rows": g.rows(),
     }
     with open(os.path.join(MAPS, "orc_fortress.json"), "w", encoding="utf-8", newline="\n") as f:
@@ -301,10 +329,44 @@ def gatehouse():
         f.write("\n")
 
 
+def lair():
+    """The Orc Chief's arena (Art Pass 3.1, audit B5): fortress walls, worked stone in the middle
+    (calm, so every telegraph mark reads), a ring of dark ritual stone along the walls. The
+    PLAYABLE FLOOR IS UNCHANGED (same walkable tiles, so the boss's fairness rules and its tests
+    see the same room): braziers, banners and trophies stand on the wall tiles and lean on the
+    wall fronts (map decor on tiles that already block). The way in, the teleport and the spawn
+    point are those of resources/maps/orc_lair.json."""
+    path = os.path.join(MAPS, "orc_lair.json")
+    d = json.load(open(path, encoding="utf-8"))
+    w, h = d["width"], d["height"]
+    rows = [list(r) for r in d["rows"]]
+    for y in range(h):
+        for x in range(w):
+            c = rows[y][x]
+            if c == "D":
+                rows[y][x] = WALL
+            elif c in ("x", ASHLAR, RITUAL, PROP, BRAZIER, BANNER, BONES):
+                ring = x in (2, w - 3) or y in (2, h - 3)
+                rows[y][x] = RITUAL if ring else ASHLAR
+    # decor on the walls (row 1 = the north wall's front, columns 1 / w-2 = the side walls)
+    decor = [("brazier", 2, 1), ("orc_banner", 8, 1), ("orc_trophy_pole", 11, 1), ("orc_banner", 14, 1),
+             ("orc_trophy_pole", 17, 1), ("orc_banner", 20, 1), ("brazier", w - 3, 1),
+             ("orc_trophy_pole", w - 2, 6), ("orc_shield_pile", w - 2, 10), ("orc_trophy_pole", w - 2, 14),
+             ("orc_spears", 1, 15), ("bone_pile", 1, 5)]
+    for (_sid, x, y) in decor:
+        assert rows[y][x] == WALL, (x, y)
+    d["rows"] = ["".join(r) for r in rows]
+    d["decor"] = [{"sprite": sid, "x": x, "y": y, "w": 1, "h": 1} for (sid, x, y) in decor]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
 # After running: re-save through the map editor's writer so the files are byte-identical to
 # what the editor writes (tests/unit/test_map_editor.gd):
 #   godot --headless --path . --script res://tools/resave_maps.gd -- orc_fortress bramble_hills
 if __name__ == "__main__":
     build()
     gatehouse()
+    lair()
     print("orc_fortress.json and the bramble_hills gatehouse written")

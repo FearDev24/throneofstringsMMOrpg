@@ -88,10 +88,9 @@ WALL_MAP = {"db_purple": "db_umber", "db_indigo": "db_plum", "db_plum": "db_nigh
 
 
 def tiles():
-    for sfx in [""] + ["_v%d" % i for i in range(1, 8)]:
-        recolor("dungeon_floor" + sfx, "fort_floor" + sfx, FLOOR_MAP, "Orc fortress floor: trodden red earth between worn flagstones.")
+    """Only the wall FRONTS still come from the dungeon wall here; the floors and the wall tops
+    of every sector are drawn by tools/art/fort_ground_art.py (Art Pass 3.1, D-090)."""
     for sfx in ["", "_v1", "_v2"]:
-        recolor("dungeon_wall" + sfx, "fort_wall" + sfx, WALL_MAP, "Orc fortress wall seen from above: dark timber caps.")
         recolor("dungeon_wall_face" + sfx, "fort_wall_face" + sfx, WALL_MAP, "Orc fortress wall front: mud brick and timber.")
 
 
@@ -195,16 +194,32 @@ def orc_banner_sign():
     return g
 
 
-def orc_side_door():
+def orc_side_door(open_=False):
+    """Barred oak door in a stone frame, iron bands and studs, a skull plate. Open (the shortcut
+    is yours): the door stands ajar on its hinges and the passage behind shows dark."""
     g = blank()
-    shaded(g, 8, 6, 23, 30, "t", "W", "w")               # planks
-    for x in (11, 15, 19):
-        rect(g, x, 7, x, 29, "w")
-    for y in (10, 25):                                   # iron bands
-        shaded(g, 8, y, 23, y + 1, "A", "B", "C")
-    rect(g, 18, 16, 20, 18, "Y")                         # ring handle
-    rect(g, 6, 5, 25, 5, "K"); rect(g, 6, 5, 7, 30, "s"); rect(g, 24, 5, 25, 30, "s")   # frame
-    foot(g, 6, 25)
+    shaded(g, 5, 4, 26, 30, "E", "C", "K")               # stone frame
+    rect(g, 7, 6, 24, 30, "K")                           # the doorway
+    if open_:
+        shaded(g, 7, 6, 11, 30, "t", "W", "w")           # the door swung in, seen edge-on
+        for y in (10, 24):
+            rect(g, 7, y, 11, y + 1, "B")
+        rect(g, 12, 7, 24, 29, "k")
+        rect(g, 13, 26, 23, 29, "w")                     # floor of the passage, lit by the doorway
+        px(g, [(16, 27), (20, 28)], "W")
+    else:
+        shaded(g, 7, 6, 24, 30, "t", "W", "w")           # planks
+        for x in (11, 15, 19):
+            rect(g, x, 7, x, 29, "w")
+        for y in (10, 24):                               # iron bands with studs
+            shaded(g, 7, y, 24, y + 1, "A", "B", "C")
+            px(g, [(9, y), (13, y), (17, y), (21, y)], "y")
+        shaded(g, 13, 14, 18, 19, "h", "H", "n")         # skull plate
+        rect(g, 14, 16, 14, 16, "K"); rect(g, 17, 16, 17, 16, "K"); rect(g, 15, 18, 16, 18, "K")
+        shaded(g, 6, 16, 9, 18, "A", "B", "C")           # the bar across
+        shaded(g, 22, 16, 26, 18, "A", "B", "C")
+    rect(g, 4, 3, 27, 4, "E")                            # lintel
+    foot(g, 5, 26)
     return g
 
 
@@ -221,78 +236,141 @@ def orc_iron_gate():
     return g
 
 
-def chief_seal():
+def chief_seal(lit=False):
+    """A monolith door with an arched top: the crowned skull carved in relief, two sockets for the
+    altar's flame (left) and the War Chant (right). Lit: both sockets burn and the seam glows."""
     g = blank()
-    shaded(g, 6, 4, 25, 30, "E", "C", "K")               # stone door
-    rect(g, 15, 5, 16, 29, "K")                          # split line
-    shaded(g, 9, 9, 22, 22, "Z", "W", "w")               # bronze seal disc
-    rect(g, 11, 11, 20, 20, "Y")
-    rect(g, 13, 12, 18, 17, "y"); px(g, [(14, 14), (17, 14)], "K"); rect(g, 15, 16, 16, 16, "K")   # crowned skull
-    px(g, [(13, 11), (15, 10), (18, 11)], "Y")
-    rect(g, 10, 24, 13, 27, "K"); rect(g, 18, 24, 21, 27, "K")   # the two sockets
-    px(g, [(11, 25), (19, 25)], "R")
-    foot(g, 6, 25)
+    shaded(g, 5, 7, 26, 30, "E", "C", "K")               # stone body
+    rect(g, 7, 5, 24, 6, "E"); rect(g, 9, 3, 22, 4, "E"); rect(g, 12, 2, 19, 2, "E")   # arched top
+    rect(g, 10, 3, 21, 3, "y")                           # lit rim of the arch
+    rect(g, 15, 5, 16, 29, "Y" if lit else "K")          # the split
+    shaded(g, 10, 9, 21, 19, "h", "H", "n")              # skull relief
+    rect(g, 12, 12, 14, 14, "K"); rect(g, 17, 12, 19, 14, "K")
+    if lit:
+        px(g, [(13, 13), (18, 13)], "O")
+    rect(g, 13, 17, 18, 18, "n"); px(g, [(14, 18), (16, 18), (17, 17)], "K")
+    rect(g, 10, 7, 21, 8, "Z"); px(g, [(10, 6), (13, 5), (15, 4), (18, 5), (21, 6)], "Y")   # bronze crown
+    for (x0, flame) in ((8, "O"), (19, "L")):            # the two sockets
+        shaded(g, x0, 22, x0 + 4, 27, "C", "s", "K")
+        rect(g, x0 + 1, 23, x0 + 3, 26, "k")
+        if lit:
+            rect(g, x0 + 1, 24, x0 + 3, 26, "R" if flame == "O" else "M")
+            rect(g, x0 + 2, 23, x0 + 2, 25, flame); px(g, [(x0 + 2, 22)], "Y" if flame == "O" else "g")
+    foot(g, 5, 26)
     return g
 
 
-def war_altar():
+def war_altar(lit=False):
+    """A two-tier stone altar with a carved skull, an iron fire basin on top flanked by tusks.
+    Lit (the tribute was paid): the basin burns."""
     g = blank()
-    shaded(g, 6, 18, 25, 29, "E", "C", "K")              # stone block
-    rect(g, 6, 18, 25, 19, "E")
-    for x in (9, 14, 19):                                # carved tusks
-        rect(g, x, 22, x + 1, 26, "h"); px(g, [(x + 2, 22)], "h")
-    shaded(g, 10, 13, 21, 17, "R", "u", "K")             # blood bowl
-    rect(g, 11, 13, 20, 14, "R")
-    shaded(g, 4, 6, 6, 29, "h", "H", "n"); shaded(g, 25, 6, 27, 29, "h", "H", "n")    # tusk posts
-    px(g, [(5, 5), (26, 5)], "h")
+    shaded(g, 4, 24, 27, 30, "E", "C", "K")              # lower tier
+    shaded(g, 7, 17, 24, 24, "E", "C", "K")              # upper tier
+    rect(g, 7, 17, 24, 17, "y" if lit else "E")
+    shaded(g, 13, 19, 18, 23, "h", "H", "n")             # skull carved in front
+    px(g, [(14, 20), (17, 20)], "K"); rect(g, 15, 22, 16, 22, "K")
+    for x in (6, 10, 21, 25):                            # blood runs down the lower tier
+        rect(g, x, 25, x, 26 + (x % 3), "R")
+    shaded(g, 9, 12, 22, 16, "A", "B", "C")              # iron basin
+    rect(g, 10, 12, 21, 12, "K")
+    for (x0, d) in ((7, -1), (24, 1)):                   # curved tusks on the rim
+        rect(g, x0, 10, x0, 15, "h"); px(g, [(x0 + d, 9), (x0 + d, 8)], "h"); px(g, [(x0 - d, 15)], "n")
+    if lit:
+        rect(g, 10, 9, 21, 12, "O"); rect(g, 11, 6, 20, 9, "O"); rect(g, 13, 4, 18, 6, "Y")
+        rect(g, 14, 2, 17, 4, "y"); rect(g, 12, 10, 19, 12, "Y")
+        px(g, [(10, 8), (21, 7), (12, 5), (19, 4)], "R")
+    else:
+        rect(g, 11, 13, 20, 13, "u"); px(g, [(13, 12), (17, 12)], "s")   # cold ash and dried blood
     foot(g, 4, 27)
     return g
 
 
-def totem(top):
+def totem(top, lit=False):
+    """A carved war post: brow, eyes and tusks cut into the wood (the tusks break the outline),
+    rope lashings, a cairn at the foot, the verse's emblem on top. Lit (its verse was sung):
+    the eyes burn and embers glow in the cairn."""
     g = blank()
-    shaded(g, 12, 12, 19, 29, "t", "W", "w")             # carved post
-    for y in (16, 21, 26):
-        rect(g, 12, y, 19, y, "w")
-    px(g, [(14, 18), (17, 18), (14, 23), (17, 23)], "R")  # painted eyes
+    shaded(g, 12, 12, 19, 28, "t", "W", "w")             # post
+    for x in (14, 17):
+        rect(g, x, 20, x, 27, "w")                       # grain
+    rect(g, 12, 15, 19, 15, "w"); rect(g, 12, 16, 19, 16, "t")   # brow ridge
+    rect(g, 13, 17, 14, 18, "K"); rect(g, 17, 17, 18, 18, "K")   # eye holes
+    px(g, [(13, 17), (18, 17)], "O" if lit else "R")
+    if lit:
+        px(g, [(14, 18), (17, 18)], "Y")
+    rect(g, 13, 20, 18, 20, "K")                         # mouth
+    for (x0, d) in ((11, -1), (20, 1)):                  # tusks out of the post
+        rect(g, x0, 19, x0, 21, "h"); px(g, [(x0 + d, 18)], "h")
+    rect(g, 12, 24, 19, 24, "Z"); rect(g, 12, 25, 19, 25, "t")   # rope lashing
+    shaded(g, 8, 27, 23, 30, "E", "C", "K")              # cairn
+    px(g, [(10, 27), (14, 26), (20, 27)], "E")
+    if lit:
+        px(g, [(11, 28), (16, 29), (21, 28)], "O"); px(g, [(13, 29), (19, 29)], "Y")
     top(g)
-    shaded(g, 10, 29, 21, 30, "t", "W", "w"); foot(g, 9, 22)
+    foot(g, 8, 23)
     return g
 
 
 def top_horn(g):
-    rect(g, 10, 7, 21, 11, "h"); rect(g, 8, 5, 10, 8, "h"); rect(g, 7, 3, 8, 5, "H")   # curved horn
-    rect(g, 19, 6, 23, 11, "H"); rect(g, 22, 4, 24, 6, "n")
-    rect(g, 10, 10, 21, 11, "n")
+    """A great curled horn across the top: the widest emblem."""
+    rect(g, 8, 8, 23, 11, "H"); rect(g, 8, 8, 23, 8, "h")
+    rect(g, 5, 5, 8, 9, "h"); rect(g, 4, 2, 6, 5, "H"); px(g, [(4, 1)], "n")
+    rect(g, 23, 5, 26, 10, "H"); rect(g, 26, 3, 27, 5, "n")
+    for x in (11, 15, 19):
+        rect(g, x, 8, x, 11, "n")                        # rings of the horn
+    rect(g, 8, 11, 23, 11, "n")
 
 
 def top_axe(g):
-    rect(g, 15, 2, 16, 12, "w")
-    shaded(g, 17, 3, 23, 10, "A", "B", "C"); shaded(g, 8, 3, 14, 10, "A", "B", "C")
-    px(g, [(23, 2), (8, 2), (23, 11), (8, 11)], "B")
+    """A double-bladed war axe, heads taller than the post is wide."""
+    rect(g, 15, 1, 16, 12, "w")
+    shaded(g, 17, 2, 24, 11, "A", "B", "C"); shaded(g, 7, 2, 14, 11, "A", "B", "C")
+    rect(g, 24, 3, 25, 10, "B"); rect(g, 6, 3, 6, 10, "A")     # bevelled edges
+    px(g, [(25, 2), (6, 2), (25, 11), (6, 11)], "C")
+    rect(g, 15, 5, 16, 7, "R")                           # red binding
 
 
 def top_skull(g):
-    shaded(g, 10, 3, 21, 11, "h", "H", "n")
-    rect(g, 12, 6, 14, 8, "K"); rect(g, 17, 6, 19, 8, "K"); px(g, [(13, 7), (18, 7)], "L")
-    rect(g, 13, 10, 18, 11, "n"); px(g, [(14, 10), (16, 10)], "K")
+    """A big skull with its jaw, green light in the sockets."""
+    shaded(g, 9, 2, 22, 10, "h", "H", "n")
+    rect(g, 11, 5, 14, 8, "K"); rect(g, 17, 5, 20, 8, "K"); px(g, [(12, 6), (18, 6)], "L")
+    rect(g, 15, 8, 16, 9, "K")
+    shaded(g, 11, 11, 20, 12, "h", "H", "n")             # jaw
+    px(g, [(12, 11), (14, 11), (16, 11), (18, 11)], "K")
 
 
 def top_banner(g):
-    rect(g, 15, 1, 16, 12, "w")
-    shaded(g, 17, 2, 25, 10, "r", "R", "u")
-    rect(g, 19, 4, 22, 7, "K"); px(g, [(20, 5), (21, 5)], "y")
+    """A tall standard: the clan flag, a skull mark, a forked hem."""
+    rect(g, 15, 0, 16, 12, "w"); px(g, [(15, 0)], "Z")
+    shaded(g, 17, 1, 27, 10, "r", "R", "u")
+    rect(g, 25, 9, 27, 11, "R"); px(g, [(26, 11)], ".")
+    rect(g, 20, 3, 23, 6, "K"); px(g, [(21, 4), (22, 4)], "y")
 
 
-def orc_portal():
+def orc_portal(lit=False):
+    """A stone arch hung with tusks and a skull; inside, the war haze. Lit (it will take you):
+    a turning vortex with a bright eye. Unlit: a dull, still red smoke."""
     g = blank()
-    shaded(g, 6, 6, 9, 30, "E", "C", "K"); shaded(g, 22, 6, 25, 30, "E", "C", "K")   # stone posts
-    shaded(g, 6, 3, 25, 6, "E", "C", "K")
-    rect(g, 10, 7, 21, 29, "u")                          # red war haze
-    rect(g, 11, 9, 20, 27, "R"); rect(g, 13, 12, 18, 24, "r"); rect(g, 15, 15, 16, 21, "y")
-    px(g, [(12, 10), (19, 26), (11, 20), (20, 14)], "O")
-    rect(g, 13, 4, 18, 5, "h")                           # tusks over the arch
-    foot(g, 6, 25)
+    shaded(g, 4, 6, 8, 30, "E", "C", "K"); shaded(g, 23, 6, 27, 30, "E", "C", "K")   # pillars
+    shaded(g, 4, 2, 27, 6, "E", "C", "K")                # lintel
+    shaded(g, 13, 1, 18, 5, "h", "H", "n")               # skull keystone
+    px(g, [(14, 3), (17, 3)], "K")
+    for (x0, d) in ((9, 1), (22, -1)):                   # tusks hanging from the lintel
+        rect(g, x0, 7, x0, 10, "h"); px(g, [(x0 + d, 11)], "h")
+    rect(g, 9, 7, 22, 30, "K")
+    if lit:
+        rect(g, 10, 8, 21, 29, "u")
+        for k, (x, y) in enumerate(((11, 10), (20, 12), (19, 25), (12, 27), (10, 18), (21, 20))):
+            rect(g, x, y, x + 1, y + 1, "R")
+        for y in range(10, 28):                          # a spiral of rose light
+            x = 15 + int(4 * __import__("math").sin(y * 0.6))
+            rect(g, x, y, x + 1, y, "r")
+        rect(g, 13, 15, 18, 22, "R"); rect(g, 14, 16, 17, 21, "O"); rect(g, 15, 17, 16, 20, "Y")
+        px(g, [(15, 18)], "y")
+    else:
+        rect(g, 10, 12, 21, 29, "u"); rect(g, 12, 16, 19, 28, "s")   # still smoke
+        px(g, [(13, 20), (18, 24)], "u")
+    foot(g, 4, 27)
     return g
 
 
@@ -301,6 +379,170 @@ def orc_fortress_gate():
     rect(g, 13, 22, 18, 25, "h"); rect(g, 12, 23, 12, 24, "n")    # horn-shaped lock
     rect(g, 14, 23, 17, 24, "K")
     return g
+
+
+# ---------------------------------------------------------------------------- occupation props (Art Pass 3.1, B3)
+# Placed by the map's "decor" list on blocking tiles at the edges of the halls, in small
+# compositions per sector (tools/maps/orc_fortress_map.py). One tile footprint each.
+def orc_barrel():
+    g = blank()
+    shaded(g, 10, 15, 21, 30, "t", "W", "w")             # staves
+    for y in (17, 23, 28):                               # iron hoops
+        shaded(g, 10, y, 21, y, "A", "B", "C")
+    rect(g, 11, 14, 20, 15, "w"); rect(g, 12, 14, 19, 14, "K")   # open top, dark inside
+    px(g, [(13, 20), (18, 25)], "w")
+    foot(g, 10, 21)
+    return g
+
+
+def orc_crate():
+    g = blank()
+    shaded(g, 7, 17, 24, 30, "t", "W", "w")              # front
+    rect(g, 7, 15, 24, 16, "t"); rect(g, 8, 14, 23, 14, "t")     # lid seen from above
+    for (x0, y0, x1, y1) in ((8, 18, 23, 29), (8, 29, 23, 18)):  # cross braces
+        for k in range(16):
+            x = x0 + (x1 - x0) * k // 15
+            y = y0 + (y1 - y0) * k // 15
+            rect(g, x, y, x, y, "w")
+    rect(g, 11, 20, 14, 22, "R")                         # a painted clan mark
+    foot(g, 7, 24)
+    return g
+
+
+def orc_sacks():
+    g = blank()
+    for (x0, y0, x1, y1) in ((5, 20, 15, 30), (16, 21, 26, 30), (10, 14, 21, 23)):
+        shaded(g, x0, y0, x1, y1, "f", "t", "W")
+        rect(g, (x0 + x1) // 2 - 1, y0 - 1, (x0 + x1) // 2 + 1, y0, "W")   # tied neck
+    px(g, [(8, 25), (20, 26), (14, 18)], "W")
+    px(g, [(24, 29), (25, 30)], "Y")                     # spilt grain
+    foot(g, 5, 26)
+    return g
+
+
+def orc_cage():
+    """A wooden cage with an old prisoner's bones: the orcs keep captives."""
+    g = blank()
+    shaded(g, 6, 8, 25, 10, "t", "W", "w")               # top beam
+    shaded(g, 6, 28, 25, 30, "t", "W", "w")              # floor beam
+    for x in range(7, 25, 4):
+        shaded(g, x, 11, x + 1, 27, "t", "W", "w")
+    rect(g, 10, 24, 17, 27, "H"); shaded(g, 12, 20, 16, 24, "h", "H", "n")   # bones and a skull
+    px(g, [(13, 22), (15, 22)], "K")
+    rect(g, 15, 3, 16, 7, "C")                           # chain
+    foot(g, 6, 25)
+    return g
+
+
+def orc_bedroll():
+    """A straw pallet with a furs blanket, low on the floor."""
+    g = blank()
+    shaded(g, 5, 22, 26, 29, "Y", "t", "W")              # straw
+    shaded(g, 10, 21, 26, 28, "W", "w", "u")             # fur blanket
+    for x in (13, 17, 21):
+        rect(g, x, 22, x, 27, "u")
+    shaded(g, 5, 21, 10, 25, "f", "t", "W")              # rolled head end
+    rect(g, 4, 9, 4, 25, "w"); rect(g, 11, 9, 11, 21, "w")    # a hide stretched on a frame at the head
+    shaded(g, 5, 10, 10, 18, "f", "t", "W"); rect(g, 4, 9, 11, 9, "W")
+    px(g, [(7, 13), (8, 15)], "W")
+    foot(g, 4, 26)
+    return g
+
+
+def orc_campfire():
+    """A ring of stones, crossed logs and a low fire."""
+    g = blank()
+    for (x, y) in ((7, 27), (11, 29), (16, 30), (21, 29), (25, 27), (9, 24), (23, 24)):
+        shaded(g, x - 1, y - 1, x + 1, y, "E", "C", "K")
+    shaded(g, 10, 24, 21, 26, "t", "W", "w")             # logs
+    shaded(g, 13, 22, 18, 27, "t", "W", "w")
+    for y in range(10, 24):                              # a tapering flame, hot core
+        half = max(1, (y - 9) // 3)
+        rect(g, 16 - half, y, 15 + half, y, "O")
+        if y > 14:
+            rect(g, 16 - half + 1, y, 15 + half - 1, y, "Y")
+    rect(g, 15, 9, 16, 11, "y"); px(g, [(12, 19), (19, 18), (14, 13), (18, 14)], "R")
+    foot(g, 6, 26)
+    return g
+
+
+def orc_anvil():
+    """The barracks smithy: an anvil on a stump, a hammer leaning on it."""
+    g = blank()
+    shaded(g, 11, 22, 20, 30, "t", "W", "w")             # stump
+    shaded(g, 8, 16, 23, 20, "B", "C", "K")              # anvil body
+    rect(g, 4, 16, 8, 17, "C"); rect(g, 8, 15, 22, 15, "A")      # horn and lit face
+    rect(g, 12, 20, 19, 21, "K")
+    rect(g, 22, 10, 23, 21, "w"); shaded(g, 20, 8, 25, 11, "A", "B", "C")   # hammer
+    px(g, [(12, 14), (16, 13)], "O")                     # a spark
+    foot(g, 10, 21)
+    return g
+
+
+def orc_cauldron():
+    """The shamans' cauldron on three legs, something green simmering."""
+    g = blank()
+    for y in range(14, 28):                              # a round iron pot, lit top-left
+        half = int(8.5 * (1 - ((y - 21) / 8.0) ** 2) ** 0.5) + (1 if y < 18 else 0)
+        for x in range(16 - half, 16 + half):
+            lit = (x - 16) + (y - 20) * 1.2
+            g[y][x] = "A" if lit < -9 else ("B" if lit < -3 else ("C" if lit < 6 else "K"))
+    rect(g, 8, 13, 23, 14, "C"); rect(g, 9, 13, 22, 13, "G"); rect(g, 10, 12, 21, 12, "G")   # rim and brew
+    px(g, [(12, 11), (18, 10), (15, 9)], "g")            # bubbles
+    for x in (9, 15, 22):
+        rect(g, x, 27, x, 30, "K")
+    foot(g, 8, 23)
+    return g
+
+
+def orc_trophy_pole():
+    """A stake with skulls and a strip of red cloth: a warning, or a boast."""
+    g = blank()
+    shaded(g, 15, 4, 16, 30, "t", "W", "w")
+    for (y, side) in ((6, 0), (13, 1), (20, 0)):
+        shaded(g, 12 + side * 5, y, 17 + side * 3, y + 4, "h", "H", "n")
+        px(g, [(13 + side * 5, y + 2), (15 + side * 5, y + 2)], "K")
+    shaded(g, 17, 24, 21, 28, "r", "R", "u")
+    shaded(g, 12, 29, 19, 30, "E", "C", "K")
+    foot(g, 11, 20)
+    return g
+
+
+def orc_shield_pile():
+    g = blank()
+    for (cx, cy, c) in ((11, 24, ("r", "R", "u")), (20, 23, ("A", "B", "C")), (15, 19, ("t", "W", "w"))):
+        shaded(g, cx - 5, cy - 5, cx + 5, cy + 6, *c)
+        rect(g, cx - 1, cy - 1, cx + 1, cy + 1, "Z")     # bosses
+    foot(g, 5, 26)
+    return g
+
+
+def orc_spears():
+    """A stack of spears leaned together, points up."""
+    g = blank()
+    for (x0, x1) in ((9, 15), (22, 16), (13, 16), (19, 15)):
+        for k in range(24):
+            x = x0 + (x1 - x0) * k // 23
+            rect(g, x, 30 - k, x, 30 - k, "w")
+        shaded(g, x1 - 1, 3, x1 + 1, 7, "A", "B", "C")
+    rect(g, 13, 17, 19, 18, "Z")                         # the lashing
+    foot(g, 8, 23)
+    return g
+
+
+PROPS = [
+    ("orc_barrel", orc_barrel, "Barrel with iron hoops, open."),
+    ("orc_crate", orc_crate, "Braced crate with a painted clan mark."),
+    ("orc_sacks", orc_sacks, "Grain sacks, one split."),
+    ("orc_cage", orc_cage, "Wooden cage with a captive's bones."),
+    ("orc_bedroll", orc_bedroll, "Straw pallet with a fur blanket."),
+    ("orc_campfire", orc_campfire, "Campfire: stone ring, crossed logs, low fire."),
+    ("orc_anvil", orc_anvil, "Smithy anvil on a stump, a hammer leaning on it."),
+    ("orc_cauldron", orc_cauldron, "Shamans' cauldron, a green brew simmering."),
+    ("orc_trophy_pole", orc_trophy_pole, "Stake with skulls and a red strip."),
+    ("orc_shield_pile", orc_shield_pile, "Pile of round shields."),
+    ("orc_spears", orc_spears, "Spears leaned together, points up."),
+]
 
 
 # ---------------------------------------------------------------------------- monsters (16x16, 7 frames)
@@ -450,16 +692,26 @@ def main():
             ("orc_lectern", orc_lectern, "Shaman's book on a bone lectern (readable)."),
             ("orc_banner_sign", orc_banner_sign, "Banner with painted tallies (readable)."),
             ("orc_side_door", orc_side_door, "Barred side door of the fortress (opens after beating the Chief)."),
+            ("orc_side_door_lit", lambda: orc_side_door(True), "The side door open for you (Art Pass 3.1)."),
             ("orc_iron_gate", orc_iron_gate, "Tribute Gate: iron bars with an empty fire-bowl lock."),
-            ("chief_seal", chief_seal, "The Chief's Seal: stone door, bronze crowned-skull seal, two sockets."),
-            ("war_altar", war_altar, "War altar: stone block with tusks and a blood bowl."),
-            ("orc_portal", orc_portal, "War portal: stone arch filled with red haze."),
+            ("chief_seal", chief_seal, "The Chief's Seal: a monolith door, crowned skull, two dark sockets."),
+            ("chief_seal_lit", lambda: chief_seal(True), "The Chief's Seal broken open: both sockets burn (Art Pass 3.1)."),
+            ("war_altar", war_altar, "War altar: two stone tiers, a carved skull, a cold iron basin between tusks."),
+            ("war_altar_lit", lambda: war_altar(True), "War altar lit: the basin burns (Art Pass 3.1)."),
+            ("orc_portal", orc_portal, "War portal: tusked stone arch, still red smoke."),
+            ("orc_portal_lit", lambda: orc_portal(True), "War portal open for you: a turning vortex (Art Pass 3.1)."),
             ("orc_fortress_gate", orc_fortress_gate, "Fortress Gate: iron bars with a horn-shaped lock."),
             ("orc_totem_horn", lambda: totem(top_horn), "Horn totem (War Chant, verse 1)."),
+            ("orc_totem_horn_lit", lambda: totem(top_horn, True), "Horn totem awake: eyes and cairn burn (Art Pass 3.1)."),
             ("orc_totem_axe", lambda: totem(top_axe), "Axe totem (War Chant, verse 2)."),
+            ("orc_totem_axe_lit", lambda: totem(top_axe, True), "Axe totem awake: eyes and cairn burn (Art Pass 3.1)."),
             ("orc_totem_skull", lambda: totem(top_skull), "Skull totem (War Chant, verse 3)."),
-            ("orc_totem_banner", lambda: totem(top_banner), "Banner totem (War Chant, verse 4).")]:
+            ("orc_totem_skull_lit", lambda: totem(top_skull, True), "Skull totem awake: eyes and cairn burn (Art Pass 3.1)."),
+            ("orc_totem_banner", lambda: totem(top_banner), "Banner totem (War Chant, verse 4)."),
+            ("orc_totem_banner_lit", lambda: totem(top_banner, True), "Banner totem awake: eyes and cairn burn (Art Pass 3.1).")]:
         save("objects", sid, [fn()], notes)
+    for sid, fn, notes in PROPS:
+        save("objects", sid, [fn()], notes + " (Art Pass 3.1)")
     monster("orc_archer", "Orc archer: hood and leather, bone bow; steps back and shoots.", {"G": "moss", "t": "db_umber", "q": "db_tan", "v": "db_white", "h": "bone_hi"}, archer_edit)
     monster("orc_guard", "Orc guard: full steel helm, tower shield, spear.", {"y": "gold", "a": "db_slate"}, guard_edit)
     monster("orc_shaman", "Orc shaman: red feather crown, plum robe, bone staff with a skull.", {"R": "db_crimson", "m": "db_plum", "A": "db_mauve", "h": "bone_hi"}, shaman_edit)
