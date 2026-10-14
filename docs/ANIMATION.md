@@ -206,6 +206,53 @@ python3 tools/anim_strip.py --frames "/tmp/x/f_*.png" --box 640,344,288,160 --sc
   - **runes:** ember, frost and storm bursts, shock burst (cross), cinder bomb, venom wall;
   - **scenery:** water and leaves, town chimney smoke, cave torches.
 
+## 7. Environment loops and puzzle feedback (Art Pass 3.1, D-090)
+**What moves and why.** Only what is made of fire, cloth, water or light moves; wood, stone and
+metal stay still (crates, racks, pillars, roots, trees). Interactive dungeon objects show their
+server-validated state in the art (`<sprite>_lit`) and react when used.
+
+**Frames.** `tools/art/ambient_anim_art.py` runs after the art generators and turns frame 0 (the
+approved still) into a short loop; its timing goes to `resources/data/sprites.json`
+(`idle_frames`, `frame_ms`):
+
+| Kind | Rule | Assets (frames, ms per frame) |
+|---|---|---|
+| flame | fire pixels (white / yellow / orange) sway 1 px at the tip and change heat | brazier (4, 120), orc_campfire (4, 110), war_altar_lit (4, 115), orc_totem_*_lit (3, 170), chief_seal_lit (3, 160) |
+| cloth | the banner's torn hem waves 1 px, travelling down | orc_banner, orc_banner_sign (4, 240) |
+| pulse | a DB32 ramp steps brighter / darker together | fungus_cluster (4, 320), stilt_lamp (3, 180), orc_cauldron (4, 260), spring_*_lit and spring_fungus (4, 240-300), sanctum_wellhead_lit (4, 220), sluice_valve_*_lit (3, 160), heart_vein_*_lit (4, 230), brood_cradle_lit (4, 300), mire_heart (4, 260), mire_portal (4, 200) |
+| vortex | drawn by its generator with a phase | orc_portal_lit (4, 120) |
+
+**Client.**
+- Tile decor and map decor whose art is a strip of square frames loop it (`world_view.gd`
+  `_animate_decor`), with a phase per cell so neighbours never move in step, and only near the
+  camera.
+- Objects animate from 2 frames (`entity_view.gd`); the `_lit` swap reloads the sheet's frames and
+  timing, and a change of state seen in view flashes once (not on map load).
+- `dungeon_fx.gd`: the server's "altar", "mechanism" (ok / wrong), "door" and "portal" effects show
+  a flame column and rune ring, a closing ring and sparks, a shudder and a dull puff, dust, a swirl.
+  Right / wrong is shown only to the character who used the object; others see a neutral puff.
+
+**Particles** (`ambient_fx.gd`, 1 px, own budgets):
+
+| Effect | Where | Budget |
+|---|---|---|
+| smoke | braziers and campfires (via the shared puff budget) | 18 |
+| embers | wall torches, braziers, campfires | 12 |
+| spores | glowing fungus, mushrooms | 8 (shared with motes) |
+| motes | blighted ground | 8 (shared with spores) |
+| drips | wet wall fronts over walkable floor, in dark areas | 5 |
+
+**Lights.** Fire and lamp decor in dark areas casts the banded torch light (section 5); only the
+lights near the player are on.
+
+**Cost** (measured on the same route as the Art Pass: fortress yard and barracks, the Matriarch
+fight, the Verge, at 1366×768 and 1920×1080): 60 fps held before and after, worst frame not worse,
+draw calls within ±10%. At most 63 animated decor per map (Blighted Ruins), only the ones near the
+camera updated. Not measured on a phone.
+
+**Proof.** Real client bursts (16 frames, 0.1 s apart) as GIFs:
+`C:\Projetos\STRINGS_ART_PASS_3_1\animacoes\`.
+
 ## Directions
 - **Side** (east; west is the same sheet flipped) is the main sheet `<id>.png`, with every pose.
 - **Front** (south) and **back** (north) are `<id>_s.png` and `<id>_n.png`, with the side sheet's 8 frames
