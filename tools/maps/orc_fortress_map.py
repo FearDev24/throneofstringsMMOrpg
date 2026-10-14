@@ -226,22 +226,70 @@ def build():
 
 
 def gatehouse():
-    """The fortress gate in the south-west of Bramble Hills: a small orc palisade with the
-    iron Fortress Gate on its north wall and a trail up to the road."""
+    """The fortress gate in the south-west of Bramble Hills (Art Pass 3.1, D-090: audit B4).
+
+    The Fortress Gate (9,45), the quest's reach point (9,47), the fortress exit (9,50) and the
+    scout's marker (7,50) keep their places. Around them:
+      - the fortress itself NORTH of the gate, set against a cliff: a back wall whose front shows
+        over an inner bailey (banners, a brazier), then the front wall with the gate, so the
+        player approaching from the south faces the wall fronts (depth: two wall faces);
+      - two towers stepping forward on each side of the gate;
+      - a forecourt of trodden earth closed by a palisade of stakes, open to the south, with
+        braziers and war banners framing the gate and trophies along the palisade;
+      - the trail leaves the road east of the fortress and comes round to the forecourt from
+        the south, between braziers and bone trophies, so the gate is seen front-on.
+    Everything added is decor or wall (no new interaction)."""
     path = os.path.join(MAPS, "bramble_hills.json")
     d = json.load(open(path, encoding="utf-8"))
     rows = [list(r) for r in d["rows"]]
-    for y in range(31, 53):                       # trail from the road
-        rows[y][9] = ":"
-    for y in range(45, 54):
-        for x in range(4, 15):
-            edge = x in (4, 14) or y in (45, 53)
-            rows[y][x] = WALL if edge else FLOOR
-    rows[53][9] = FLOOR; rows[53][8] = FLOOR; rows[53][10] = FLOOR       # the opening south
-    rows[45][9] = FLOOR                                                  # the gate stands here
-    rows[46][6] = BANNER; rows[46][12] = BANNER; rows[51][5] = BONES; rows[48][13] = BRAZIER; rows[48][5] = BRAZIER
+
+    def put(x, y, ch):
+        rows[y][x] = ch
+
+    def rect(x0, y0, x1, y1, ch):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                rows[y][x] = ch
+    # clear the old gatehouse and its trail (older versions of this generator)
+    for y in range(31, 58):
+        for x in range(3, 18):
+            if rows[y][x] in "7613452:":
+                rows[y][x] = "."
+    # the cliff the fortress is set against (masses of rock, never single tiles)
+    rect(3, 35, 15, 36, "r")
+    put(2, 35, "T"); put(16, 35, "T"); put(16, 36, "r")
+    # back wall, inner bailey, front wall with the gate
+    rect(3, 37, 15, 40, WALL)
+    rect(4, 41, 14, 44, FLOOR)                     # inner bailey (seen over the front wall)
+    put(5, 42, BANNER); put(13, 42, BANNER); put(9, 42, BRAZIER); put(4, 44, RACK); put(14, 44, BONES)
+    rect(3, 41, 3, 45, WALL); rect(15, 41, 15, 45, WALL)
+    rect(3, 45, 15, 45, WALL)                      # the front wall: one course, the gate in it
+    put(9, 45, FLOOR)                              # the gate object stands here
+    # two towers stepping forward beside the gate
+    rect(5, 46, 6, 47, WALL); rect(12, 46, 13, 47, WALL)
+    # forecourt: trodden earth inside a palisade of stakes, open to the south
+    rect(4, 48, 14, 53, FLOOR); rect(7, 46, 11, 47, FLOOR)
+    put(4, 46, FLOOR); put(4, 47, FLOOR); put(14, 46, FLOOR); put(14, 47, FLOOR)
+    for y in range(46, 55):
+        put(3, y, BARRICADE); put(15, y, BARRICADE)
+    for x in range(3, 16):
+        if x not in (8, 9, 10):
+            put(x, 54, BARRICADE)
+    rect(8, 54, 10, 54, FLOOR)
+    put(7, 46, BANNER); put(11, 46, BANNER)        # war banners flanking the gate
+    put(4, 48, BRAZIER); put(14, 48, BRAZIER)      # braziers before the towers
+    put(4, 53, BONES); put(14, 51, RACK)           # trophies against the palisade
+    # the trail: off the road east of the fortress, round to the forecourt from the south
+    for y in range(31, 57):
+        put(18, y, ":")
+    for x in range(9, 19):
+        put(x, 56, ":")
+    put(9, 55, ":")
+    put(8, 55, BRAZIER); put(10, 55, BRAZIER)      # fires at the opening
+    put(13, 55, BONES); put(17, 50, BANNER); put(17, 42, BANNER)   # warning trophies along the trail
     d["rows"] = ["".join(r) for r in rows]
-    objs = [o for o in d.get("objects", []) if o.get("key") not in ("fortress_gate", "fortress_marker")]
+    objs = [o for o in d.get("objects", []) if o.get("key") not in ("fortress_gate", "fortress_marker")
+            and not (o.get("type") == "sign" and o.get("pos") == [7, 50])]   # an older keyless copy of the marker
     objs.append({"type": "portal", "pos": [9, 45], "sprite": "orc_fortress_gate", "name": "Fortress Gate", "key": "fortress_gate",
                  "to_map": "orc_fortress", "to_pos": [42, 64], "requires": ["quest:fortress_open"],
                  "denied": "A huge iron gate set in the cliff, its lock shaped like an orc horn. Captain Brannoc in Hollowmere wants to know about this place."})
