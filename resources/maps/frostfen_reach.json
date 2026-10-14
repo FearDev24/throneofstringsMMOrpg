@@ -17,22 +17,7 @@
       ]
     }
   ],
-  "objects": [
-    {
-      "type": "boss_lever",
-      "pos": [
-        63,
-        6
-      ]
-    },
-    {
-      "type": "boss_lever",
-      "pos": [
-        63,
-        32
-      ]
-    }
-  ],
+  "objects": [],
   "teleports": [
     {
       "pos": [

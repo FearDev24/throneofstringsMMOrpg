@@ -9,15 +9,7 @@
     21
   ],
   "npcs": [],
-  "objects": [
-    {
-      "type": "boss_lever",
-      "pos": [
-        60,
-        21
-      ]
-    }
-  ],
+  "objects": [],
   "teleports": [
     {
       "pos": [

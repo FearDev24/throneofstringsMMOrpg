@@ -994,6 +994,10 @@ class Site:
             crops = []
             for s in sps:
                 cx, cy = s["center"]
+                if s.get("lever") and s["lever"].get("closed"):
+                    out.append('<p class="note">Em breve: este chefe aguarda a sua própria masmorra, com missões, enigmas e uma nova '
+                               'sala da alavanca (como a Fortaleza Orc). Por enquanto não há como enfrentá-lo.</p>')
+                    continue
                 if s.get("lever"):
                     b = s["lever"]
                     lx, ly = b["lever"]
@@ -1195,7 +1199,8 @@ class Site:
             cards.append(f'<a class="card" href="{R}chefes/{mid}.html"><span class="slot"><img class="px" src="{R}img/criaturas/{mid}.png" width="64" height="64" alt=""></span>'
                          f'<span><span class="t">{esc(m["name"])}</span><br><span class="d">{fnum(m["hp"])} HP · {fnum(m["xp"])} XP · '
                          f'{", ".join(d.maps[x]["name"] for x in lair) or "—"}'
-                         + (f' · alavanca em {esc(d.maps[d.boss_of[mid]["lever_map"]]["name"])}' if mid in d.boss_of else '')
+                         + ((' · em breve: aguarda a sua masmorra' if d.boss_of[mid].get("closed") else
+                             f' · alavanca em {esc(d.maps[d.boss_of[mid]["lever_map"]]["name"])}') if mid in d.boss_of else '')
                          + '</span></span></a>')
         body = (f'<h1>Chefes</h1><p class="lead">Criaturas únicas e muito mais fortes, com ataques em área e espólio raro. '
                 f'Cada uma tem uma página com mecânicas, fraquezas e drops.</p><div class="grid wide">{"".join(cards)}</div>'
@@ -1782,7 +1787,9 @@ class Site:
             sol_html = self.spoiler("a solução", "<ul>" + ("".join(sol) or "<li>Sem dicas extras: os objetivos já dizem tudo.</li>") + "</ul>"
                                     '<p class="small muted">Gerada a partir dos dados do jogo (onde as criaturas aparecem, quem deixa cair o item e os portais entre mapas).</p>',
                                     "onde achar cada objetivo")
-            body = f"""<h1>{esc(q['name'])}</h1>
+            paused = ('<p class="note">Em breve: esta missão está pausada até o chefe dela ganhar a sua masmorra. '
+                      'Quem já a tinha ativa mantém o progresso.</p>') if q.get("paused") else ""
+            body = f"""<h1>{esc(q['name'])}</h1>{paused}
 <div class="cols"><section class="frame"><h2>Missão</h2>{self.ingame(q.get('description', ''), 'Descrição no jogo')}
 {self.kv([("Quem dá", self.a_npc(giver) if giver in d.npcs else esc(giver)),
           ("Onde", ", ".join(self.a_map(mp) for mp, _ in d.npc_at.get(giver, []))),

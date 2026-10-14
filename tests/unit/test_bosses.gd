@@ -25,7 +25,8 @@ func _on_plate(name: String, b: Dictionary, i: int) -> ServerPlayer:
 
 func test_boss_rooms_are_reached_only_by_their_lever() -> void:
 	for b in gd.bosses_cfg["bosses"]:
-		assert_true(_lever(b) != null, "%s has its lever" % b["id"])
+		# D-085: a boss waiting for its dungeon has no lever at all (and no other way in)
+		assert_true((_lever(b) == null) if bool(b.get("closed", false)) else (_lever(b) != null), "%s has its lever (unless closed)" % b["id"])
 		for m in gd.maps.values():
 			for t in m.teleports:
 				assert_ne(str(t["to_map"]), str(b["room_map"]), "no portal leads into %s (from %s)" % [b["room_map"], m.id])
@@ -50,7 +51,7 @@ func test_pull_takes_the_group_on_the_plates_in() -> void:
 	assert_eq(bosses.size(), 1, "the boss is waiting inside")
 
 func test_only_plate_one_pulls_and_rules_block() -> void:
-	var b := _boss("hoarfrost_wyrm")
+	var b := _boss("orc_chief")              # the bosses with a lever (D-085)
 	var second := _on_plate("Second", b, 1)
 	tw.send(second, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})
 	tw.advance(800)                 # the lever moves, then the group goes in
@@ -79,7 +80,7 @@ func test_only_plate_one_pulls_and_rules_block() -> void:
 	assert_eq(other.map_id, str(b["room_map"]), "after the cooldown the lever works")
 
 func test_time_limit_takes_the_group_out() -> void:
-	var b := _boss("mire_matriarch")
+	var b := _boss("orc_chief")
 	var p := _on_plate("Slowpoke", b, 0)
 	p.is_admin = true                               # only the time limit is tested here: the boss must not kill it
 	p.gm = {"god": true}
@@ -118,6 +119,8 @@ func test_bosstiary_and_cooldowns_are_saved() -> void:
 
 func test_lever_area_is_a_safe_zone_without_monsters() -> void:
 	for b in gd.bosses_cfg["bosses"]:
+		if bool(b.get("closed", false)):
+			continue                    # D-085: no lever, no plates, no safe zone
 		var m := tw.gs.world.get_map(str(b["lever_map"]))
 		var r: Array = b["safe"]
 		for t in [b["lever"]] + b["slots"]:
@@ -159,7 +162,7 @@ func test_the_boss_can_be_targeted_from_the_entry() -> void:
 
 ## The group is noticed as soon as it walks in, even from the far end of the room (D-070).
 func test_the_boss_notices_the_group_anywhere_in_its_room() -> void:
-	for id in ["orc_chief", "unspooler"]:
+	for id in ["orc_chief"]:
 		var b := _boss(id)
 		var p := _on_plate("Shy" + id.left(4), b, 0)
 		tw.send(p, {"t": Proto.C_BOSS_LEVER, "obj": _lever(b).id})

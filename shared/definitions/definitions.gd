@@ -247,6 +247,7 @@ class QuestDefinition:
 	var kind := "side"             # main | side | daily (quest log grouping)
 	var requires := []             # quest ids that must be done first (a chain unlocks step by step)
 	var turn_in := ""              # npc id that takes the quest back; "" = the giver
+	var paused := false            # D-085: not offered for now (its boss waits for a dungeon); an active one keeps its progress
 	var start_items := []          # [{id,count}] handed over on accept (letters, rubbings to deliver)
 	var accept_text := ""          # what the giver says on accept / the turn-in NPC on completion
 	var complete_text := ""

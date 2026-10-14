@@ -879,3 +879,12 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   solo yard loop and 1.2-1.6x on the lure routes (risk and coordination premium), against
   0.8-0.9x for the best single-monster hunt outside; to be confirmed with in-game metrics and
   tuned through spawn counts and respawn_seconds only.
+
+## D-085 — Bosses without a dungeon wait for it
+- **What:** the Hoarfrost Wyrm, the Mire Matriarch and the Unspooler lose their levers until each
+  gets its own dungeon (the Orc Fortress standard, docs/DUNGEONS.md). bosses.json marks them
+  `closed`: no lever object on the map, no plates, no safe zone, not in the GM lever list.
+- **Quests paused** (`"paused": true`): loose_threads_7 (main chain, kill the Hoarfrost Wyrm),
+  mire_mother, addon_thread_weaver_1 (Loom Heart). Not offered and no "!" marker; a character
+  that already has one active keeps its progress. They come back with their bosses' dungeons.
+- **Kept:** the boss monsters, their lairs, the Bosstiary entries, kills and cooldowns.

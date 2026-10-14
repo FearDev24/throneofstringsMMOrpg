@@ -380,3 +380,24 @@ func test_the_seals_quest_follows_the_flags() -> void:
 	assert_true(bool(entry["complete"]), "the quest log shows it complete")
 	tw.send(p, {"t": Proto.C_QUEST_TURN_IN, "npc": cap.id, "quest": "fortress_seals"})
 	assert_eq(tw.gs.quests.state_of(p, "fortress_seals"), "done")
+
+# ---- D-085: bosses without a dungeon wait for it -------------------------------------------
+func test_bosses_without_a_dungeon_have_no_lever_and_their_quests_wait() -> void:
+	for bid in ["hoarfrost_wyrm", "mire_matriarch", "unspooler"]:
+		var b: Dictionary = tw.gs.bosses.by_id[bid]
+		assert_true(bool(b.get("closed", false)), "%s waits for its dungeon" % bid)
+		for o in tw.gs.world.get_map(str(b["lever_map"])).objects.values():
+			assert_ne(o.type, "boss_lever", "%s: no lever left in %s" % [bid, b["lever_map"]])
+		assert_false(tw.gs.data.extra_pz(str(b["lever_map"]), GridUtil.arr_to_v2i(b["slots"][0])), "%s: no safe zone left" % bid)
+	assert_false(bool(tw.gs.bosses.by_id["orc_chief"].get("closed", false)), "the Orc Chief stays open")
+	var p := tw.spawn_player("Waiter", "warrior", "town", Vector2i(36, 32), 60)
+	for qid in ["loose_threads_7", "mire_mother", "addon_thread_weaver_1"]:
+		var q: Defs.QuestDefinition = tw.gs.data.quests[qid]
+		assert_true(q.paused, "%s paused" % qid)
+		for r in q.requires:
+			p.quests[str(r)] = {"state": "done", "progress": {}}
+		assert_false(tw.gs.quests.can_accept(p, q), "%s is not offered" % qid)
+	# someone who already had it keeps it
+	p.quests["mire_mother"] = {"state": "active", "progress": {}}
+	var rec := p.to_record()
+	assert_eq(str(ServerPlayer.from_record(rec).quests["mire_mother"]["state"]), "active", "progress kept")

@@ -171,7 +171,7 @@ static func destinations(m: Defs.MapDefinition) -> Array:
 		var pos = n.get("pos", [0, 0])
 		out.append(["NPC " + (nd.name if nd else str(n.get("def", ""))), Vector2i(int(pos[0]), int(pos[1]) + 1)])
 	for b in gd.bosses_cfg.get("bosses", []):          # boss rooms are entered by their lever
-		if str(b.get("lever_map", "")) == m.id:
+		if str(b.get("lever_map", "")) == m.id and not bool(b.get("closed", false)):
 			var bm = gd.monsters.get(str(b["id"]))
 			var s0 = b["slots"][0]
 			out.append(["CHEFE: %s (alavanca, placa 1)" % (bm.name if bm else str(b["id"])), Vector2i(int(s0[0]), int(s0[1]))])

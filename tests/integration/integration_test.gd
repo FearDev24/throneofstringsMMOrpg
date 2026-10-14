@@ -252,6 +252,7 @@ func run() -> void:
 			if A.state.entities.has(int(nearest["id"])) and GridUtil.dist(A.pos(), Vector2i(int(A.state.entities[int(nearest["id"])]["x"]), int(A.state.entities[int(nearest["id"])]["y"]))) > reach:
 				far = A.state.entities[int(nearest["id"])]
 	if not far.is_empty():
+		await admin(A, "/freeze")             # the far monster must not walk into range while we wait
 		notes = A.count(Proto.S_NOTICE)
 		await wait_s(2.1)                      # attack-group cooldown of the previous casts
 		A.send({"t": Proto.C_CAST, "spell": "crushing_blow", "target": int(far["id"])})
@@ -270,6 +271,7 @@ func run() -> void:
 			for m in A.inbox:
 				if m["t"] == Proto.S_NOTICE: print("    diag17c: ", m)
 		check("17c hotkey target out of range is refused by the server", refused.call() != "", refused.call())
+		await admin(A, "/freeze")             # monsters move again
 		if A.pos() != back:
 			await tp(A, A.state.map_id, back.x, back.y)
 	else:

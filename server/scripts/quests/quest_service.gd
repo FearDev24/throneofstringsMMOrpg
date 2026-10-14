@@ -53,6 +53,8 @@ func ready_in(p: ServerPlayer, q: Defs.QuestDefinition) -> int:
 	return maxi(0, done_at + int(q.repeat_hours * 3600.0) - gs.unix_time())
 
 func can_accept(p: ServerPlayer, q: Defs.QuestDefinition) -> bool:
+	if q.paused:
+		return false                # D-085: comes back with its boss's dungeon
 	var st := state_of(p, q.id)
 	if st == "active" or (st == "done" and not q.repeatable):
 		return false
@@ -67,7 +69,7 @@ func npc_quest_list(p: ServerPlayer, npc: Defs.NpcDefinition) -> Array:
 		if not (gives or takes):
 			continue
 		var st := state_of(p, q.id)
-		if st == "none" and not is_unlocked(p, q):
+		if st == "none" and (not is_unlocked(p, q) or q.paused):
 			continue
 		out.append({"id": q.id, "name": q.name, "description": q.description, "state": st, "kind": q.kind,
 			"level_req": q.level_req, "can_accept": gives and can_accept(p, q), "ready_in": ready_in(p, q),

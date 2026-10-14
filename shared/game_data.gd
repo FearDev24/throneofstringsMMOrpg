@@ -165,7 +165,7 @@ func level_for_xp(xp: int) -> int:
 func extra_pz(map_id: String, p: Vector2i) -> bool:
 	for b in bosses_cfg.get("bosses", []):
 		var r = b.get("safe", [])
-		if str(b.get("lever_map", "")) == map_id and r.size() == 4 and p.x >= int(r[0]) and p.y >= int(r[1]) and p.x <= int(r[2]) and p.y <= int(r[3]):
+		if not bool(b.get("closed", false)) and str(b.get("lever_map", "")) == map_id and r.size() == 4 and p.x >= int(r[0]) and p.y >= int(r[1]) and p.x <= int(r[2]) and p.y <= int(r[3]):
 			return true
 	return false
 

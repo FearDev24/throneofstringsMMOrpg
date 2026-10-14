@@ -731,7 +731,7 @@ func _quest_marker(d: Defs.NpcDefinition, taken: Dictionary, level: int) -> Stri
 			for o in t.get("objectives", []):
 				if str(o.get("npc", "")) == d.id and int(o.get("cur", 0)) < int(o.get("need", 1)):
 					return "?"
-		if t == null and q.giver == d.id and d.quests.has(q.id) and level >= q.level_req:
+		if t == null and q.giver == d.id and d.quests.has(q.id) and level >= q.level_req and not q.paused:
 			var unlocked := true
 			for r in q.requires:
 				var rt = taken.get(str(r))
@@ -942,8 +942,8 @@ class FountainFlow extends Node2D:
 ## bottom edge, so they read as stones set in the floor.
 func _build_boss_plates() -> void:
 	for b in GameData.get_instance().bosses_cfg.get("bosses", []):
-		if str(b.get("lever_map", "")) != map_def.id:
-			continue
+		if str(b.get("lever_map", "")) != map_def.id or bool(b.get("closed", false)):
+			continue                # D-085: a boss waiting for its dungeon has no lever
 		var pl := BossPlates.new()
 		var r = b.get("safe", [])
 		if r.size() == 4:
