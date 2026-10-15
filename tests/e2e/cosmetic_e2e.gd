@@ -171,13 +171,16 @@ func _lab_a() -> void:
 	gc.zoom_map(1)
 	await frames(20)
 	await shot("16_mundo_asas")
+	await burst("m_a_asas_parado", 18, 0.06, gc.state.player_id)
 	var home := me()
 	tap(home.x + 3, home.y)
-	await sleep(0.35)
+	await sleep(0.1)
+	await burst("m_a_asas_andando", 14, 0.04, gc.state.player_id)
 	await shot("17_mundo_asas_andando")
 	await wait(func(): return me() == Vector2i(home.x + 3, home.y), 6, "walk east")
 	tap(home.x, home.y + 2)
-	await sleep(0.3)
+	await sleep(0.1)
+	await burst("m_a_asas_virando", 14, 0.04, gc.state.player_id)
 	await shot("18_mundo_asas_virando")
 	await wait(func(): return me() == Vector2i(home.x, home.y + 2), 6, "walk south")
 	say("SIGNAL wings_on")
@@ -191,9 +194,9 @@ func _lab_a() -> void:
 	var first_s := (Time.get_ticks_msec() - t0) / 1000.0
 	say("FIRST_MANIFESTATION_S %.2f" % first_s)
 	check("not before 10 s", first_s >= 9.5, "%.2f s" % first_s)
-	for i in 6:
-		await sleep(0.25)
-		await shot("20_espirito_%d" % i)
+	await burst("m_a_espirito", 34, 0.03, gc.state.player_id)
+	await shot("20_espirito_3")
+	await sleep(3.0)                     # the other client is still recording this manifestation
 	# into real combat: hunt a rat in greenwood
 	await travel(10, 31, "greenwood")
 	await ensure_chase()
@@ -231,6 +234,28 @@ func _lab_a() -> void:
 	await shot("22_espirito_depois_do_combate")
 	say("FPS %d" % Engine.get_frames_per_second())
 
+## A real-time sequence for a GIF: frames saved as <name>_NN.png, each with its time and where
+## the followed character is on screen (for cropping), in <name>.json.
+func burst(name: String, n: int, every: float, follow_id: int) -> void:
+	var meta := {"frames": [], "follow": follow_id}
+	var t0 := Time.get_ticks_msec()
+	for i in n:
+		await RenderingServer.frame_post_draw
+		var img: Image = gc.get_viewport().get_texture().get_image()
+		img.save_png(out_dir.path_join("%s_%02d.png" % [name, i]))
+		meta["frames"].append({"t": Time.get_ticks_msec() - t0, "at": _screen_of(follow_id)})
+		await sleep(every)
+	var f := FileAccess.open(out_dir.path_join(name + ".json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(meta))
+	say("BURST %s %d" % [name, n])
+
+func _screen_of(eid: int) -> Array:
+	var v = _view(eid)
+	if v == null:
+		return [0, 0]
+	var p: Vector2 = v.get_viewport().get_screen_transform() * v.get_global_transform_with_canvas().origin
+	return [p.x, p.y]
+
 func _find_named(n: String):
 	var all: Array = []
 	_flat(gc.ui, all)
@@ -258,6 +283,7 @@ func _lab_b() -> void:
 	gc.zoom_map(1)
 	await frames(20)
 	await shot("30_outro_jogador_ve_asas")
+	await burst("m_b_asas_do_outro", 18, 0.06, a_id[0])
 	var v = _view(a_id[0])
 	check("drawn for the other player", v != null and v.cosmetic != null and v.cosmetic.back.visible)
 	check("depth-sorted just behind its owner", v != null and v.cosmetic != null and v.cosmetic.holder.get_parent() == gc.world.entity_layer and v.cosmetic.holder.position.y < v.position.y)
@@ -290,6 +316,7 @@ func _lab_b() -> void:
 	check("show all: the other's spirit manifests", await wait(func():
 		var vv = _view(a_id[0])
 		return vv != null and vv.cosmetic != null and vv.cosmetic.back.visible, 14, "other's spirit"))
+	await burst("m_b_espirito_do_outro", 30, 0.03, a_id[0])
 	await shot("34_outro_espirito")
 
 # --------------------------------------------------------------------------------- relog
