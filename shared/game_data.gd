@@ -26,6 +26,7 @@ var quests := {}
 var bosses_cfg := {}                 # resources/data/bosses.json: boss levers, rooms, Bosstiary stages
 var forge_cfg := {}                  # resources/data/forge.json: item tiers, Weaver's Anvil (ForgeRules)
 var outfits_cfg := {}                # resources/data/outfits.json: looks, addons, colours (docs/OUTFITS.md)
+var cosmetics_cfg := {}              # resources/data/cosmetics.json: cosmetic effects (CosmeticCatalog, D-092)
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
 var character: Defs.CharacterDefinition
@@ -85,6 +86,8 @@ func load_all() -> void:
 	forge_cfg = fc if fc is Dictionary else {}
 	var oc = DefUtil.load_json(DATA_DIR + "outfits.json")
 	outfits_cfg = oc if oc is Dictionary else {}
+	var cc = DefUtil.load_json(DATA_DIR + "cosmetics.json")
+	cosmetics_cfg = cc if cc is Dictionary else {}
 	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
 	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
 	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))

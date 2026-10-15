@@ -53,6 +53,7 @@ var training := {}
 var storage := {}
 var weekly := {}                     # weekly board of the lodge (S_WEEKLY)
 var outfits := {}                    # outfits owned and the look worn (S_OUTFITS, docs/OUTFITS.md)
+var cosmetics := {}                  # cosmetic effects owned and the one worn (S_COSMETICS, D-092)
 var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var restart := {}                    # announced restart (S_RESTART, docs/RESTART.md): {left, reason}
@@ -181,6 +182,11 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_OUTFITS:
 			outfits = msg
 			changed.emit("outfits")
+		Proto.S_COSMETICS:
+			# lab: a test server lists the design prototypes too (never on a real server)
+			CosmeticCatalog.set_lab(bool(msg.get("lab", false)))
+			cosmetics = msg
+			changed.emit("cosmetics")
 		Proto.S_GUILD:
 			guild = msg
 			changed.emit("guild")

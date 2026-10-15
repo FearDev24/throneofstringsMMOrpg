@@ -92,7 +92,7 @@ class InterfaceWindow extends GameWindow:
 	var pct: Label
 	var _dragging := false
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Interface", Vector2(250, 236), "interface")
+		super(p_gc, "Interface", Vector2(250, 290), "interface")
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
@@ -161,6 +161,19 @@ class InterfaceWindow extends GameWindow:
 			cb.toggled.connect(func(on): h.set_hidden(key, not on))
 			body.add_child(cb)
 		text("The chat can also be hidden here; messages still reach Menu > Chat log.", 7, UiKit.C_MUTED)
+		# cosmetic effects of other players (D-092): fewer effects in busy places and hunts
+		text("Cosmetic effects", 9, UiKit.C_ACCENT)
+		var fx := HFlowContainer.new()
+		fx.add_theme_constant_override("h_separation", 4)
+		for m in [["all", "Show all"], ["mine", "Only mine"], ["reduce", "Reduce others'"], ["hide_large", "Hide large manifestations"]]:
+			var key: String = m[0]
+			var b := UiKit.button(m[1], func(): gc.set_cosmetic_view(key); refresh(), 0, 20)
+			b.name = "CosFx_" + key
+			if key == CosmeticFx.view_mode:
+				b.disabled = true
+				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
+			fx.add_child(b)
+		body.add_child(fx)
 	func _show(v: float) -> void:
 		pct.text = "%d%%" % int(round(v))
 	func _apply(v: float) -> void:

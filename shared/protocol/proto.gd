@@ -114,6 +114,9 @@ const S_WEEKLY := "weekly"               # {tasks, chest, reward, chest_items, c
 const C_OUTFIT_GET := "outfit_get"       # {} -> S_OUTFITS
 const C_OUTFIT_SET := "outfit_set"       # {o, a, c: [primary, secondary]} wear a look (docs/OUTFITS.md)
 const S_OUTFITS := "outfits"             # {owned: {outfit: addons}, look: {o, a, c}}
+const C_COSMETIC_GET := "cosmetic_get"   # {} -> S_COSMETICS
+const C_COSMETIC_SET := "cosmetic_set"   # {id} equip a cosmetic effect ("" = none; D-092)
+const S_COSMETICS := "cosmetics"         # {owned: [id], equipped: id, lab: bool}
 const C_TICKET_GET := "ticket_get"     # {} -> S_TICKET (docs/TICKETS.md)
 const C_TICKET_SEND := "ticket_send"   # {kind: suggestion|complaint|bug, text}
 const S_TICKET := "ticket"             # {mine: [{at, kind, text, status}], min, max, per_day}

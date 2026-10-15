@@ -1,0 +1,18 @@
+{
+ "_notes": "Cosmetic effects (docs/STRINGS_COSMETIC_SELECTION_SYSTEM.md, D-092): visual effects a character equips independently of the outfit (auras, wings, spirit manifestations). Purely visual: no stats, no collision, no picking. One per character for now. Only entries with \"approved\": true are loaded; the round-one / round-two prototypes in design/cosmetic_fx* are NOT listed here until the owner approves them (they exist only in the isolated lab mode, --cosmetics-lab, on test servers). Art goes in assets/cosmetics/<sheet>[_back|_front|_side].png (frames left to right).",
+ "categories": [
+  {"id": "aura", "name": "Auras"},
+  {"id": "wings", "name": "Wings"},
+  {"id": "spirit", "name": "Spirit manifestations"},
+  {"id": "other", "name": "Other visual effects"}
+ ],
+ "behaviors": {
+  "continuous": {"_notes": "always on, also in combat (auras, permanent wings); faded where it would cover a boss telegraph"},
+  "periodic_out_of_combat": {"interval_s": 10, "first_stagger_s": 3, "_notes": "one manifestation every interval_s seconds, only out of combat (the server battle lock); entering combat cuts it at once, nothing queues; leaving combat restarts the count"}
+ },
+ "limits": {
+  "max_spirits_on_screen": 3,
+  "_notes": "periodic manifestations playing at the same time in view; one that would start while full waits (retries) instead of cutting another; the viewer's own always plays"
+ },
+ "cosmetics": []
+}

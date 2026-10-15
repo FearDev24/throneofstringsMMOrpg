@@ -119,6 +119,7 @@ func _ready() -> void:
 		map_zoom_pref = float(uc.get_value("ui", "map_zoom", 0.0))
 		predict_moves = bool(uc.get_value("net", "predict", false))
 		UiKit.text_size = clampi(int(uc.get_value("ui", "text_size", 0)), 0, UiKit.TEXT_SIZES.size() - 1)
+		CosmeticFx.set_view_mode(str(uc.get_value("fx", "cosmetics", "all")))     # D-092
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
 	# language (docs/LANGUAGES.md): the saved choice, else the system's; --lang= overrides it
@@ -670,6 +671,14 @@ func set_hud_pref(p: String, never_ask := false) -> void:
 	uc.save(UI_PREFS)
 	if world and _want_pc() != pc_layout:
 		_switch_layout()
+
+## Menu > Interface > Cosmetic effects (D-092): which players' cosmetics are drawn; saved.
+func set_cosmetic_view(m: String) -> void:
+	CosmeticFx.set_view_mode(m)
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("fx", "cosmetics", CosmeticFx.view_mode)
+	uc.save(UI_PREFS)
 
 ## Menu > Interface > Text size (D-078): saved in the UI prefs; the HUD is rebuilt with the
 ## new sizes (windows reopen at the new size).

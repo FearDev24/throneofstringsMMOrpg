@@ -119,6 +119,10 @@ func setup(p_state: ClientState) -> void:
 	entity_layer = Node2D.new()
 	entity_layer.y_sort_enabled = true
 	add_child(entity_layer)
+	# cosmetic effects (D-092) are depth-sorted here, just behind their own character, and fade
+	# over whatever creature, object or loot they would cover (CosmeticFx)
+	CosmeticFx.layer = entity_layer
+	CosmeticFx.world = self
 	ambient_air = AmbientFx.new()          # chimney smoke, torch embers, leaves, fireflies
 	ambient_air.z_index = 9
 	ambient_air.setup(self, true)

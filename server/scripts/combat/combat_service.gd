@@ -75,6 +75,7 @@ func mark_battle(p: ServerPlayer) -> void:
 	p.battle_lock_until = gs.now_ms + gs.data.combat.battle_lock_ms
 	if not was:
 		p.dirty_self = true
+		gs.world.mark_dirty(p)              # others see "bt" (spirit manifestations pause, D-092)
 
 # ---- tick -------------------------------------------------------------------------
 func tick() -> void:
@@ -95,6 +96,7 @@ func tick() -> void:
 		if p.battle_lock_until > 0 and now >= p.battle_lock_until:
 			p.battle_lock_until = 0
 			p.dirty_self = true
+			gs.world.mark_dirty(p)
 
 func _tick_hots(p: ServerPlayer) -> void:
 	var now := gs.now_ms
@@ -367,6 +369,7 @@ func _player_died(p: ServerPlayer, killer: Creature) -> void:
 	p.hp = p.max_hp
 	p.mana = p.max_mana
 	p.battle_lock_until = 0
+	gs.world.mark_dirty(p)
 	p.buffs.clear()
 	p.hots.clear()
 	p.poison = {}                                 # a death ends any poison (D-089)

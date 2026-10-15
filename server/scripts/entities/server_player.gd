@@ -69,6 +69,10 @@ var achievements := {}              # achievement id -> unix time it was reached
 var weekly := {}                    # {week, level, tasks [{kind, target, count, progress, done}], chest} (WeeklyService)
 var outfits := {}                   # outfit id -> addons owned (bit 1, bit 2); base outfits are always owned (OutfitService)
 var outfit_look := {}               # {o: outfit id, a: addons worn, c: [primary, secondary] colour index}
+## Cosmetic effects (CosmeticService, D-092): their own fields, never the outfit / addon ones.
+var cosmetics := {}                 # cosmetic id -> unix time it was unlocked
+var cosmetic := ""                  # the one equipped ("" = none)
+var cosmetic_change_at := 0         # runtime throttle
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -143,6 +147,8 @@ func net_state() -> Dictionary:
 	s["of"] = str(outfit_look.get("o", ""))           # outfit worn and its colours (docs/OUTFITS.md)
 	s["oc"] = (outfit_look.get("c", [0, 0]) as Array).duplicate()
 	s["prm"] = premium                   # the gold star by the name
+	s["cfx"] = cosmetic                  # cosmetic effect equipped, always sent: unequipping must clear it (D-092)
+	s["bt"] = battle_lock_until > 0      # in combat (the battle lock): spirit manifestations pause
 	return s
 
 ## Private state sent only to the owning client.
@@ -176,6 +182,7 @@ func to_record() -> Dictionary:
 		"daily": daily.duplicate(), "stats": stats.duplicate(), "achievements": achievements.duplicate(),
 		"weekly": weekly.duplicate(true),
 		"outfits": outfits.duplicate(), "outfit_look": outfit_look.duplicate(true),
+		"cosmetics": cosmetics.duplicate(), "cosmetic": cosmetic,
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -238,7 +245,11 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		var pc = ol.get("c", [0, 0])
 		p.outfit_look = {"o": str(ol.get("o", "")), "a": clampi(int(ol.get("a", 0)), 0, 3),
 			"c": [int(pc[0]) if pc is Array and pc.size() > 0 else 0, int(pc[1]) if pc is Array and pc.size() > 1 else 0]}
-	for k in ["daily", "stats", "achievements", "outfits"]:      # plain {string: int} maps (absent in older saves)
+	# cosmetic effects (absent in older saves: none owned, none worn; CosmeticService checks the
+	# id at login, so a cosmetic no longer known falls back to none)
+	var cw = r.get("cosmetic", "")
+	p.cosmetic = str(cw) if cw is String and CosmeticCatalog.valid_id(cw) else ""
+	for k in ["daily", "stats", "achievements", "outfits", "cosmetics"]:      # plain {string: int} maps (absent in older saves)
 		var src = r.get(k, {})
 		var dst := {}
 		if src is Dictionary:

@@ -138,6 +138,7 @@ func setup(e: Dictionary) -> void:
 	_sid = sid
 	_load_sheet(sid)
 	_apply_dye(e)
+	_apply_cosmetic(e)
 	_phase_ms = float((id * 137) % 997)
 	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
 	z_index = -1 if kind == "c" or (kind == "f" and not bool(e.get("bar", false))) else 0
@@ -242,6 +243,24 @@ func _apply_dye(e: Dictionary) -> void:
 	_aura = bool(OutfitLook.outfit(str(e.get("of", ""))).get("aura", false))
 	queue_redraw()
 
+## Players: the cosmetic effect equipped (net "cfx", D-092), its own node and layer; the body,
+## its animation and the hitbox are untouched. An id this client does not know shows nothing.
+var cosmetic: CosmeticFx = null
+func _apply_cosmetic(e: Dictionary) -> void:
+	if kind != "p":
+		return
+	var cid := str(e.get("cfx", ""))
+	if cosmetic != null and is_instance_valid(cosmetic):
+		if cosmetic.def.get("id", "") == cid:
+			return
+		cosmetic.queue_free()
+		cosmetic = null
+	if cid == "" or not CosmeticCatalog.exists(cid):
+		return
+	cosmetic = CosmeticFx.new()
+	cosmetic.setup(self, CosmeticCatalog.get_def(cid))
+	add_child(cosmetic)
+
 ## Pose frame lists from sprites.json, kept only when this sheet really has every frame
 ## (old 3-frame sheets simply play no pose).
 func _valid(list) -> Array:
@@ -308,6 +327,8 @@ func update_state(e: Dictionary) -> void:
 			_load_sheet(str(e.get("s", "")))
 		if str(e.get("of", "")) != str(data.get("of", "")) or str(e.get("oc", [])) != str(data.get("oc", [])):
 			_apply_dye(e)
+		if str(e.get("cfx", "")) != str(data.get("cfx", "")) or (str(e.get("cfx", "")) != "" and cosmetic == null):
+			_apply_cosmetic(e)                  # independent of the outfit (D-092)
 	# the server's facing counts when it changes and we did not just turn on our own (a step
 	# or an attack seen here comes first)
 	var fl := bool(e.get("fl", false))

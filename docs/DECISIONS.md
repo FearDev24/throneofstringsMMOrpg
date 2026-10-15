@@ -1036,3 +1036,26 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   allowed: it never modifies the body, the equipment, the base animation or the collision, and
   never covers dangers. Proposals only, in docs/COSMETIC_FX.md (lab and package
   `design/cosmetic_fx/`); nothing is integrated until the owner approves.
+
+## D-092 — Cosmetic selection: one independent visual effect, two behaviours
+- **Why:** the owner wants players to wear auras, wings and spirit manifestations on top of
+  complete outfits (D-091), without visual clutter in hunts and fights (2026-10-15).
+- **Rule:** a cosmetic is an independent visual effect, chosen in Menu > Outfit > Cosmetics; it
+  is never an addon.
+  - **Identity and data:** one per character; unique id; its own save fields (`cosmetics`,
+    `cosmetic`) and net field (`cfx`). The addon fields are never read or written.
+  - **Server:** checks every choice (well-formed id, approved, owned) and never trusts the id
+    the client sends.
+  - **No gameplay effect:** no stats, no collision, no picking, no change to the hitbox.
+  - **Category and behaviour are separate.**
+    - `continuous`: always on, combat included.
+    - `periodic_out_of_combat`: one manifestation every 10 s, only out of combat (the real
+      battle lock, net `bt`). Combat cuts it at once, nothing queues, and leaving combat
+      restarts the count.
+  - **Limits:** at most 3 manifestations play on screen at once.
+  - **Drawing:** depth-sorted just behind its owner, fading over dangers, creatures and loot.
+- **Production:** only entries with `approved: true` in `resources/data/cosmetics.json`. None
+  are approved yet, so the section shows None and an empty state.
+- **Prototypes:** the design prototypes exist only in the isolated lab mode (`--cosmetics-lab`
+  on a test server, source checkout only).
+- **Docs:** docs/STRINGS_COSMETIC_SELECTION_SYSTEM.md.

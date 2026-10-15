@@ -240,6 +240,17 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			gs.outfits.send(p)
 			gs.player_sessions.save_player(p)
 			return "Outfit unlocked: %s." % ", ".join(PackedStringArray(ids))
+		"cosmetic":
+			# test servers: unlock a cosmetic effect (D-092). Only known ids: the approved ones,
+			# or the lab prototypes when this server runs --cosmetics-lab
+			var want := a[0] if a.size() > 0 else ""
+			var known: Array = CosmeticCatalog.all().map(func(d): return str(d["id"]))
+			var ids: Array = known if want == "all" else [want]
+			if want == "" or ids.is_empty() or ids.any(func(x): return not known.has(x)):
+				return "Cosmetics%s: %s" % [" (lab)" if CosmeticCatalog.lab else "", ", ".join(PackedStringArray(known)) if not known.is_empty() else "none available"]
+			for cid in ids:
+				gs.cosmetics.unlock(p, cid, false)
+			return "Cosmetic unlocked: %s." % ", ".join(PackedStringArray(ids))
 		"weeklyreset":
 			p.weekly = {}                            # test servers: a fresh weekly board
 			gs.weekly.send(p)
