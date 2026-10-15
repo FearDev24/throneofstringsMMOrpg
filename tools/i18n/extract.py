@@ -119,10 +119,14 @@ def from_data():
                     out.setdefault(o[k], f"maps/{fn}:{k}")
             for v in (o.get("labels") or {}).values():
                 out.setdefault(str(v), f"maps/{fn}:labels")
+            for v in o.get("levels") or []:                       # the water gauge's readings
+                out.setdefault(str(v), f"maps/{fn}:levels")
     return out
 
 
-MAP_OBJECT_TEXT = ("title", "text", "denied", "done_text", "lit_text", "ok_text", "wrong_text", "solved_text")
+MAP_OBJECT_TEXT = ("title", "text", "denied", "done_text", "lit_text", "ok_text", "wrong_text", "solved_text",
+                   # the Sanctum's objects (D-089): gathering, workstations, sluices, the Heart
+                   "empty_text", "hint_text", "need_text", "order_text")
 
 
 def collect():

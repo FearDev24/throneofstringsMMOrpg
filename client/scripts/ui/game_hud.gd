@@ -1476,6 +1476,8 @@ func look_at_tile(t: Vector2i) -> void:
 				"training_dummy": "a training dummy", "training_statue": "a training statue",
 				"sign": n + " (use it to read)", "altar": n + " (use it to make an offering)",
 				"mechanism": n + " (use it to sound it)", "seal": n, "gate": n, "portal": n,
+				"gather": n + " (use it to gather)", "brew": n + " (use it to prepare a remedy)",
+				"valve": n + " (use it to turn it)", "gauge": n + " (use it to read the water level)",
 				"forge": "the Weaver's Anvil (item tiers: fusion, transfer, soul threads)"}.get(str(e.get("obj", "")), n.to_lower())
 		_:
 			var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
@@ -1514,8 +1516,8 @@ func _do_interact(e: Dictionary) -> void:
 				"training_statue": open_window("offline", id)
 				"boss_lever": gc.send({"t": Proto.C_BOSS_LEVER, "obj": id})
 				"forge": gc.send({"t": Proto.C_FORGE_OPEN, "obj": id})
-				"sign", "altar", "mechanism", "seal", "gate", "portal":
-					gc.send({"t": Proto.C_OBJECT_USE, "obj": id})       # dungeon objects (D-084)
+				"sign", "altar", "mechanism", "seal", "gate", "portal", "gather", "brew", "valve", "gauge":
+					gc.send({"t": Proto.C_OBJECT_USE, "obj": id})       # dungeon objects (D-084; the Sanctum's D-089)
 		"p":
 			if id != state.player_id:
 				open_window("player_actions", e)
