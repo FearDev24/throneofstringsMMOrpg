@@ -2,7 +2,7 @@ extends Node
 ## Client root: owns the connection, the state mirror, the world view and the UI.
 ## The client only sends intents and renders what the server says.
 ##
-## Dev CLI (after "--"): --host=IP --port=N --auto=account:password[:character[:vocation]]
+## Dev CLI (after "--"): --e2e=res://tests/e2e/<scenario>.gd (debug builds) --host=IP --port=N --auto=account:password[:character[:vocation]]
 ##   --register (create the account first). Handy for running several local clients.
 ##   --cinematic (no HUD, closer camera) and --window-size=WxH: promo recordings (tools/promo/).
 
@@ -205,6 +205,13 @@ func _parse_cli() -> void:
 		elif a.begins_with("--window="):
 			var p := a.get_slice("=", 1).split(",")
 			if p.size() == 2: get_window().position = Vector2i(int(p[0]), int(p[1]))
+		elif a.begins_with("--e2e=") and OS.is_debug_build():
+			# end-to-end tests (tests/e2e): a scenario that plays through the real HUD
+			var sc = load(a.get_slice("=", 1))
+			if sc:
+				var drv: Node = sc.new()
+				drv.set("gc", self)
+				add_child(drv)
 	# Debug builds only: user://dev_autologin.cfg ([login] host, port, account, password,
 	# character, vocation, register, shots) lets devices/emulators log in unattended.
 	if auto == "" and OS.is_debug_build():

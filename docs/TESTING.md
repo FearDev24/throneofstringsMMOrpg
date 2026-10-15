@@ -53,6 +53,25 @@ skills, gold, inventory, quests and charms.
 Admin chat commands are used only for travel and levelling speed-ups; every result (damage,
 XP, loot, skills, state) comes from the server and is observed by the clients.
 
+## 2b. Real-client end-to-end scenarios — `tests/e2e/`
+```powershell
+godot --path . -- --client --windowed --pc --port=N --auto=dev:pw:Bram --e2e=res://tests/e2e/sanctum_e2e.gd --e2e-out=<dir> --e2e-phase=chain1
+```
+The real windowed client (`main` scene, `GameHud`) against a real server process on a scratch
+data copy. A scenario (`E2EDriver`, debug builds only) plays through the HUD's own tap path
+(`hud.on_tile_tapped`, what a mouse or finger tap calls), clicks window buttons with real mouse
+events at their screen position (Accept, Turn in, Quests, Take all, Invite, Logout...) and waits
+on what the server sends (quests, inventory, notices, read windows, lit objects), never on fixed
+timers. It writes `result.json`, `e2e.log` and screenshots; exit code 0 = all checks passed.
+GM chat commands are only for travel (`/goto`) and setups each scenario declares (`/level` on
+old test saves, `/give` for a full backpack or the Fortress offerings); never quests, flags or
+puzzle state.
+
+`sanctum_e2e.gd` (Update 3.1.1) phases: `chain1` (Old Hesk to the Sanctum, failing cases, two
+springs, one valve, Logout), `chain2` (new process: saved state is back, the rest of the three
+puzzles, turn-in), `fullbag`, `party_lead` + `party_member` (two clients together) and
+`fortress` (the Orc Fortress objects, regression).
+
 ## 3. Visual / device checks
 - Real client window against the real server, with screenshots saved by the client itself:
   `godot --path . -- --client --port=7878 --auto=acc:pw:Name:mage --register --shot=out.png@5,quit@6`
