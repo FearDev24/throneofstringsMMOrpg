@@ -109,31 +109,34 @@ def frame_board(fid, out, sc=4):
 def size_board(out):
     """All ten at their real size (1 px = 1 px of the game) and at 3x, next to the 16 px body,
     over a 16 px grid with the 32/48/64 marks."""
-    sc = 3
     ids = list(MAN)
-    cell = 64 * sc + 24
-    img = Image.new("RGBA", (len(ids) * cell + 16, 64 + 70 * sc + 80), (20, 19, 27, 255))
+    G = max(64, max(-(-max(MAN[f]["w"], MAN[f]["h"]) // 16) * 16 for f in ids))
+    sc = 3 if G <= 64 else 2
+    cols = min(len(ids), 6 if G > 64 else 10)
+    rows = -(-len(ids) // cols)
+    cell = G * sc + 24
+    rowh = G + 16 + G * sc + 60
+    img = Image.new("RGBA", (cols * cell + 16, rows * rowh), (20, 19, 27, 255))
     d = ImageDraw.Draw(img)
     for j, fid in enumerate(ids):
         m = MAN[fid]
         fr = composite(fid, peak_index(m))
-        x0 = 16 + j * cell
-        # real size, top row
-        img.paste(fr, (x0, 8))
-        # 3x with the grid
-        gy = 80
-        g = Image.new("RGBA", (64 * sc, 64 * sc), (30, 29, 40, 255))
+        x0 = 16 + (j % cols) * cell
+        y0 = (j // cols) * rowh
+        img.paste(fr, (x0, y0 + 8))                      # real size, top
+        gy = y0 + G + 16                                 # enlarged on the 16 px grid
+        g = Image.new("RGBA", (G * sc, G * sc), (30, 29, 40, 255))
         gd = ImageDraw.Draw(g)
-        for k in range(0, 65, 16):
-            gd.line((0, (64 - k) * sc, 64 * sc, (64 - k) * sc), fill=(55, 54, 70))
-            gd.line((k * sc, 0, k * sc, 64 * sc), fill=(55, 54, 70))
+        for k in range(0, G + 1, 16):
+            gd.line((0, (G - k) * sc, G * sc, (G - k) * sc), fill=(55, 54, 70))
+            gd.line((k * sc, 0, k * sc, G * sc), fill=(55, 54, 70))
         big = fr.resize((m["w"] * sc, m["h"] * sc), Image.NEAREST)
         ax, ay = m["anchor"]
-        g.alpha_composite(big, ((32 - ax) * sc, (64 - ay - 1) * sc) if (64 - ay - 1) >= 0 else ((32 - ax) * sc, 0))
+        g.alpha_composite(big, ((G // 2 - ax) * sc, max(0, (G - ay - 1)) * sc))
         img.paste(g, (x0, gy))
-        d.text((x0, gy + 64 * sc + 6), m["name"], fill=(235, 235, 240), font=FONT)
-        d.text((x0, gy + 64 * sc + 20), "%dx%d px  (corpo 16x16)" % (m["w"], m["h"]), fill=(170, 170, 185), font=FONT)
-        d.text((x0, gy + 64 * sc + 34), KIND_PT[m["kind"]], fill=(170, 170, 185), font=FONT)
+        d.text((x0, gy + G * sc + 6), m["name"], fill=(235, 235, 240), font=FONT)
+        d.text((x0, gy + G * sc + 20), "%dx%d px  (corpo 16x16)" % (m["w"], m["h"]), fill=(170, 170, 185), font=FONT)
+        d.text((x0, gy + G * sc + 34), KIND_PT[m["kind"]], fill=(170, 170, 185), font=FONT)
     img.save(out)
 
 

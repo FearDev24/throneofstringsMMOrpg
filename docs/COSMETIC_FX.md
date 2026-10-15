@@ -69,3 +69,27 @@ left/right), `outfit` (the outfit it was designed with).
 - Client: a `CosmeticFx` node created by `EntityView` when `cfx` is set, with its back sprite in
   a `cosmetic_layer` node of `WorldView` below the entity layer; settings in the Options window.
 - Performance measured in the lab: see the review package's `ARQUITETURA_E_PERFORMANCE.md`.
+
+## Second round: Cosmetic FX 2.0 (proposals, 2026-10-15)
+- `tools/art/cosmetic_fx_v2.py` writes `design/cosmetic_fx_v2/`, in the same format; round one
+  stays untouched in `design/cosmetic_fx/` as the "before".
+- **Puppet renderer.** The large manifestations are drawn part by part (ellipses, tapered limbs,
+  curved chains, polygons) with a 4-step DB32 ramp, an inner contour, a dark outline and a glow
+  ring. Each frame re-renders from joint angles, so in-betweens stay crisp.
+- **Seven beats** in every manifestation: prep, energy, enter, anticipation, action, hold, exit.
+- **Two alternatives** each for the priority effects: Avatar Carmesim (A "Colosso", B "Furia")
+  and Guardiao das Cordas (A "Tecelao Velado", B "Sentinela Tecida").
+- **Refined:** both wings (articulated bones, lagging feathers, membrane ripple, fold exit, a
+  two-wing side view), Lobo, Espirito da Floresta, Sentinela, Tecelagem.
+- **Carried over unchanged:** Coroa Espectral and Chamas da Alma.
+- **Lab changes:**
+  - `--fx=res://design/cosmetic_fx_v2/` picks the round;
+  - exact 2x scale (`content_scale_mode` disabled; the project's fractional stretch gave 2.133x);
+  - a simultaneous-manifestation limit (`max_large`): a cycle that would start on a full screen
+    waits, and the viewer's own always plays;
+  - a fold exit for continuous wings;
+  - effect-sized framing;
+  - intense scenes: five large manifestations at once in a group and in the boss arena, with and
+    without the safety rule and the limit.
+- **Package:**
+  `python tools/art/cosmetic_fx_review2.py <lab_v1_out> <lab_v2_out> <review_dir>`.

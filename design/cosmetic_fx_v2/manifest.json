@@ -1,0 +1,491 @@
+{
+ "avatar_carmesim_a": {
+  "name": "Avatar Carmesim — A: Colosso",
+  "outfit": "tusk_raider",
+  "kind": "manifestation",
+  "w": 96,
+  "h": 104,
+  "anchor": [
+   48,
+   102
+  ],
+  "frames": 37,
+  "frame_ms": 75,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    6
+   ],
+   "enter": [
+    7,
+    12
+   ],
+   "anticipation": [
+    13,
+    18
+   ],
+   "action": [
+    19,
+    23
+   ],
+   "hold": [
+    24,
+    28
+   ],
+   "exit": [
+    29,
+    36
+   ]
+  },
+  "interval_s": 12.0,
+  "facing": "same",
+  "alt_of": "avatar_carmesim",
+  "note": "Titã ereto de carne espiritual vermelha (silhueta em V, ombros largos com esporões de osso, presas como as do saqueador, chifres, antebraços com braçadeiras de ouro e garras). Faíscas se juntam, uma coluna de fogo sobe do personagem, o titã cresce dela de braços cruzados, se encolhe juntando força, ergue os braços com as garras abertas e ruge (olhos e boca acendem, anel de choque de brasas), sustenta e queima para cima."
+ },
+ "avatar_carmesim_b": {
+  "name": "Avatar Carmesim — B: Fúria",
+  "outfit": "tusk_raider",
+  "kind": "manifestation",
+  "w": 96,
+  "h": 92,
+  "anchor": [
+   48,
+   90
+  ],
+  "frames": 36,
+  "frame_ms": 75,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    6
+   ],
+   "enter": [
+    7,
+    12
+   ],
+   "anticipation": [
+    13,
+    17
+   ],
+   "action": [
+    18,
+    22
+   ],
+   "hold": [
+    23,
+    27
+   ],
+   "exit": [
+    28,
+    35
+   ]
+  },
+  "interval_s": 12.0,
+  "facing": "same",
+  "alt_of": "avatar_carmesim",
+  "note": "Fera espiritual curvada, de braços longos (silhueta larga e baixa): ombros acima da cabeça, crânio projetado com uma crista-chifre e mandíbula longa, crista de fogo na espinha, três garras longas por mão. Surge curvada do fogo, recua cruzando os braços sobre a cabeça e os rasga para baixo e para fora, deixando um X de rastros de garra no ar; sustenta rosnando e queima."
+ },
+ "guardiao_das_cordas_a": {
+  "name": "Guardião das Cordas — A: Tecelão Velado",
+  "outfit": "needlebearer",
+  "kind": "manifestation",
+  "w": 80,
+  "h": 100,
+  "anchor": [
+   40,
+   98
+  ],
+  "frames": 38,
+  "frame_ms": 75,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    6
+   ],
+   "enter": [
+    7,
+    13
+   ],
+   "anticipation": [
+    14,
+    17
+   ],
+   "action": [
+    18,
+    22
+   ],
+   "hold": [
+    23,
+    27
+   ],
+   "exit": [
+    28,
+    37
+   ]
+  },
+  "interval_s": 12.0,
+  "facing": "same",
+  "alt_of": "guardiao_das_cordas",
+  "note": "Figura alta de capuz e manto tecidos em fio dourado; no capuz, só escuridão e um olho em forma de buraco de agulha. Braços longos com fios de marionete pendendo de cada dedo, cada um balançando no seu ritmo. Fios sobem do portador e a tecem de baixo para cima; ela se curva e recolhe as mãos, depois as ergue: os fios se esticam e uma cama de gato de luz se forma entre as mãos; sustenta e se desfaz em filamentos soltos."
+ },
+ "guardiao_das_cordas_b": {
+  "name": "Guardião das Cordas — B: Sentinela Tecida",
+  "outfit": "needlebearer",
+  "kind": "manifestation",
+  "w": 80,
+  "h": 100,
+  "anchor": [
+   40,
+   98
+  ],
+  "frames": 38,
+  "frame_ms": 75,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    6
+   ],
+   "enter": [
+    7,
+    13
+   ],
+   "anticipation": [
+    14,
+    18
+   ],
+   "action": [
+    19,
+    22
+   ],
+   "hold": [
+    23,
+    27
+   ],
+   "exit": [
+    28,
+    37
+   ]
+  },
+  "interval_s": 12.0,
+  "facing": "same",
+  "alt_of": "guardiao_das_cordas",
+  "note": "Cavaleiro largo tecido em fio prateado e azul: crista em forma de agulha, ombreiras em camadas, viseira de luz e uma grande agulha dourada de ponta para baixo. Tecido a partir do portador, ergue a agulha e a crava no chão: uma cúpula de fios (anéis e raios) se ergue em volta do portador; fica de guarda e se desfaz."
+ },
+ "asas_do_arauto": {
+  "name": "Asas do Arauto",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 72,
+  "h": 52,
+  "anchor": [
+   36,
+   50
+  ],
+  "frames": 29,
+  "frame_ms": 85,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    8
+   ],
+   "loop": [
+    9,
+    20
+   ],
+   "exit": [
+    21,
+    28
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Asas de energia com articulações reais: partículas se juntam nos ombros, brotos de asa nascem dobrados e se abrem (ombro, cotovelo e pulso em sequência); o ciclo é uma subida lenta com o pulso à frente e uma descida rápida em que as penas primárias dobram contra o ar; na saída as asas se fecham e se desfazem em partículas. De lado, as duas asas varrem para trás, a de longe mais escura."
+ },
+ "asas_do_abismo": {
+  "name": "Asas do Abismo",
+  "outfit": "patchwork_knight",
+  "kind": "wings",
+  "w": 72,
+  "h": 52,
+  "anchor": [
+   36,
+   50
+  ],
+  "frames": 33,
+  "frame_ms": 80,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    3
+   ],
+   "enter": [
+    4,
+    11
+   ],
+   "anticipation": [
+    12,
+    14
+   ],
+   "action": [
+    15,
+    17
+   ],
+   "hold": [
+    18,
+    21
+   ],
+   "exit": [
+    22,
+    32
+   ]
+  },
+  "interval_s": 8.0,
+  "facing": "wings",
+  "refined_from": "asas_do_abismo",
+  "note": "Asas de morcego rasgadas, de sombra: a cada poucos segundos a fumaça sai dos ombros e as asas se abrem dela articulação por articulação, a membrana ondulando; sobem e juntam força, dão uma batida forte para baixo (rajada de fumaça nos pés), tremulam, se fecham e afundam de novo em fumaça."
+ },
+ "lobo_ancestral": {
+  "name": "Lobo Ancestral",
+  "outfit": "huntsman",
+  "kind": "manifestation",
+  "w": 80,
+  "h": 56,
+  "anchor": [
+   26,
+   54
+  ],
+  "frames": 36,
+  "frame_ms": 80,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "enter": [
+    6,
+    11
+   ],
+   "anticipation": [
+    12,
+    18
+   ],
+   "action": [
+    19,
+    25
+   ],
+   "hold": [
+    26,
+    29
+   ],
+   "exit": [
+    30,
+    35
+   ]
+  },
+  "interval_s": 10.0,
+  "facing": "mirror",
+  "refined_from": "lobo_ancestral",
+  "note": "Um lobo espiritual inteiro, duas vezes o tamanho do caçador: a névoa se junta nos pés e corre para o lado; o lobo se forma correndo de trás dele, espreita dois passos de cabeça baixa, agacha, empina e joga a cabeça para trás num uivo (anéis de som saindo da boca aberta), sustenta e volta como névoa."
+ },
+ "espirito_da_floresta": {
+  "name": "Espírito da Floresta",
+  "outfit": "grove_keeper",
+  "kind": "manifestation",
+  "w": 72,
+  "h": 80,
+  "anchor": [
+   36,
+   78
+  ],
+  "frames": 38,
+  "frame_ms": 80,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "enter": [
+    6,
+    12
+   ],
+   "anticipation": [
+    13,
+    18
+   ],
+   "action": [
+    19,
+    24
+   ],
+   "hold": [
+    25,
+    29
+   ],
+   "exit": [
+    30,
+    37
+   ]
+  },
+  "interval_s": 11.0,
+  "facing": "same",
+  "refined_from": "espirito_da_floresta",
+  "note": "Raízes rompem o chão em volta da guardiã e se enrolam para cima; delas sobe um cervo de musgo e casca até o peito, a galhada crescendo ponta por ponta; ele ergue a cabeça, a galhada brota em folhas e flores e um redemoinho de folhas gira; sustenta, as folhas voam, o cervo afunda e as raízes voltam para a terra."
+ },
+ "sentinela_fantasma": {
+  "name": "Sentinela Fantasma",
+  "outfit": "warden",
+  "kind": "manifestation",
+  "w": 72,
+  "h": 100,
+  "anchor": [
+   36,
+   98
+  ],
+  "frames": 36,
+  "frame_ms": 80,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    2
+   ],
+   "energy": [
+    3,
+    6
+   ],
+   "enter": [
+    7,
+    12
+   ],
+   "anticipation": [
+    13,
+    17
+   ],
+   "action": [
+    18,
+    23
+   ],
+   "hold": [
+    24,
+    28
+   ],
+   "exit": [
+    29,
+    35
+   ]
+  },
+  "interval_s": 10.0,
+  "facing": "same",
+  "refined_from": "sentinela_fantasma",
+  "note": "A névoa sobe atrás do guardião e um cavaleiro espectral se forma da cintura para cima, cabeça baixa sobre a espada plantada; ele a puxa para o lado, ergue-a num grande arco de luz (clarão no alto), sustenta a saudação, crava a espada no chão (anel de luz fria) e some do penacho para baixo."
+ },
+ "tecelagem_arcana": {
+  "name": "Tecelagem Arcana",
+  "outfit": "thread_weaver",
+  "kind": "aura",
+  "w": 40,
+  "h": 34,
+  "anchor": [
+   20,
+   32
+  ],
+  "frames": 16,
+  "frame_ms": 80,
+  "layers": [
+   "back",
+   "front"
+  ],
+  "facing": "same",
+  "refined_from": "tecelagem_arcana",
+  "note": "Dois fios (ciano e ouro) em órbitas bem inclinadas na cintura e nos joelhos, cada um com um cometa forte (cabeça de 2 px e cauda que afina); o resto da órbita é um pontilhado fraco. Passam atrás e na frente do corpo, nunca sobre o rosto."
+ },
+ "coroa_espectral": {
+  "name": "Coroa Espectral",
+  "outfit": "portal_chronicler",
+  "kind": "aura",
+  "w": 32,
+  "h": 32,
+  "anchor": [
+   16,
+   31
+  ],
+  "frames": 12,
+  "frame_ms": 110,
+  "layers": [
+   "back",
+   "front"
+  ],
+  "facing": "same",
+  "note": "Halo dourado logo acima da cabeça, com quatro glifos dos registros orbitando de perto; a metade de trás passa atrás da cabeça.",
+  "carried_over": true
+ },
+ "chamas_da_alma": {
+  "name": "Chamas da Alma",
+  "outfit": "ashen_exorcist",
+  "kind": "aura",
+  "w": 34,
+  "h": 36,
+  "anchor": [
+   17,
+   34
+  ],
+  "frames": 8,
+  "frame_ms": 95,
+  "layers": [
+   "back",
+   "front"
+  ],
+  "facing": "same",
+  "note": "Fogo espiritual azul-claro: línguas de chama subindo atrás e pelos lados do corpo (nunca sobre o rosto) e um anel baixo de chamas nos pés.",
+  "carried_over": true
+ }
+}

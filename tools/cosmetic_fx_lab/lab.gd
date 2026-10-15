@@ -15,7 +15,7 @@ extends SceneTree
 ##  * an effect overlapping a danger (telegraph cell) or a hostile creature fades to 30 %;
 ##  * viewer settings: all / reduce_others / only_mine / hide_large / reduce_particles.
 
-const FX_DIR := "res://design/cosmetic_fx/"
+var FX_DIR := "res://design/cosmetic_fx/"         # --fx=res://design/cosmetic_fx_v2/ for the second round
 const R2_DIR := "res://design/outfit_studio_r2/"
 const SCENES := "res://design/outfit_studio_r2/_scenes/"
 const PLAYER_AT := Vector2(259, 150)            # Bram in the captures (world units, the game at 2x)
@@ -36,6 +36,7 @@ var dangers: Array = []                          # Rect2 in world units
 var hostiles: Array = []                         # Node2D monsters (rects derived each frame)
 var marks: Array = []
 var BossFx: GDScript = null
+var max_large := 0                               # simultaneous large manifestations on screen (0 = no limit)
 
 
 func _initialize() -> void:
@@ -44,6 +45,8 @@ func _initialize() -> void:
 			out_dir = a.substr(6)
 		elif a.begins_with("--only="):
 			only = a.substr(7).split(",")
+		elif a.begins_with("--fx="):
+			FX_DIR = a.substr(5)
 	if out_dir == "":
 		out_dir = ProjectSettings.globalize_path("user://cosmetic_fx_lab")
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -52,6 +55,9 @@ func _initialize() -> void:
 	DisplayServer.window_set_size(Vector2i(1366, 768))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	root.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	# exact 2x like the game captures: the project stretch ("fractional", 640x360 base) would scale a
+	# 1366x768 window by 2.133 and make the pixels uneven, so the lab scales the world itself
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	_run.call_deferred()
 
 
@@ -76,6 +82,8 @@ func _run() -> void:
 		await scene_legibility()
 	if want("modes"):
 		await scene_modes()
+	if want("intense"):
+		await scene_intense()
 	if want("perf"):
 		await scene_perf()
 	print("LAB DONE ", out_dir)
@@ -126,6 +134,7 @@ func new_world(bg: String, zoom := 1.0, center := PLAYER_AT) -> void:
 		await process_frame
 	rigs.clear()
 	marks.clear()
+	max_large = 0
 	hostiles.clear()
 	dangers.clear()
 	viewer = null
@@ -134,8 +143,8 @@ func new_world(bg: String, zoom := 1.0, center := PLAYER_AT) -> void:
 	safety = true
 	world = Node2D.new()
 	root.add_child(world)
-	world.scale = Vector2(zoom, zoom)
-	world.position = center * (1.0 - zoom)        # zoom about the centre spot
+	world.scale = Vector2(2.0 * zoom, 2.0 * zoom)
+	world.position = center * (1.0 - zoom) * 2.0  # zoom about the centre spot
 	if bg != "":
 		var s := Sprite2D.new()
 		s.texture = tex(SCENES + bg + ".png")
@@ -233,6 +242,9 @@ class Rig extends RefCounted:
 	var start := 0.0             # when the effect was switched on (wings unfold)
 	var tex_main := {}           # layer -> Texture2D (normal / lite)
 	var mine := false
+	var stop := -1.0             # continuous wings: when they are switched off (the exit plays)
+	var admitted := -1.0         # the cycle start the simultaneous-manifestation limit let through
+	var active_until := -1.0
 
 
 func add_rig(fid: String, ch: Character, offset := 0.0, mine := false) -> Rig:
@@ -269,6 +281,10 @@ func fx_frame(r: Rig, t: float) -> int:
 		var f := int(local / ms)
 		return f if f < n else -1
 	if m.has("phases") and m["phases"].has("loop"):
+		if r.stop >= 0.0 and t >= r.stop and m["phases"].has("exit"):
+			var ex: Array = m["phases"]["exit"]
+			var fe := int(ex[0]) + int((t - r.stop) / ms)
+			return fe if fe <= int(ex[1]) else -1
 		var f := int(maxf(0.0, t - r.start) / ms)
 		var enter: Array = m["phases"]["enter"]
 		if f <= int(enter[1]):
@@ -280,6 +296,29 @@ func fx_frame(r: Rig, t: float) -> int:
 
 func is_large(r: Rig) -> bool:
 	return r.m["kind"] == "manifestation" or r.m.has("interval_s")
+
+
+## the limit on simultaneous large manifestations: a cycle that would start while the slots
+## are full waits (retries every half second) instead of cutting another one short; the
+## viewer's own effect always plays
+func gate(r: Rig, t: float, f: int) -> int:
+	if max_large <= 0 or not is_large(r) or f < 0:
+		return f
+	var m := r.m
+	var local := fposmod(t + r.offset, float(m["interval_s"]))
+	var cs := t - local
+	if absf(r.admitted - cs) < 0.001:
+		return f
+	var active := 0
+	for o: Rig in rigs:
+		if o != r and o.active_until > t:
+			active += 1
+	if active < max_large or r.mine:
+		r.admitted = cs
+		r.active_until = cs + float(m["frames"]) * float(m["frame_ms"]) / 1000.0
+		return f
+	r.offset -= 0.5
+	return -1
 
 
 func update_all(t: float) -> void:
@@ -301,6 +340,9 @@ func update_all(t: float) -> void:
 			show = false
 		if mode == "reduce_others" and not r.mine:
 			alpha *= 0.45
+		if show:
+			f = gate(r, t, f)
+			show = f >= 0
 		var W := float(m["w"])
 		var H := float(m["h"])
 		var ax := float(m["anchor"][0])
@@ -432,8 +474,17 @@ func cycle_s(fid: String) -> float:
 		return dur + 0.6
 	if m.has("phases") and m["phases"].has("loop"):
 		var lp: Array = m["phases"]["loop"]
-		return dur + (int(lp[1]) - int(lp[0]) + 1) * float(m["frame_ms"]) / 1000.0
+		return dur + (int(lp[1]) - int(lp[0]) + 1) * float(m["frame_ms"]) / 1000.0 + 0.3
 	return dur * 2.0
+
+
+## continuous wings: switched off near the end of the demo so the exit (fold) plays too
+func wings_stop(fid: String, total: float) -> float:
+	var m: Dictionary = man[fid]
+	if m.has("interval_s") or not m.has("phases") or not m["phases"].has("exit"):
+		return -1.0
+	var ex: Array = m["phases"]["exit"]
+	return total - (int(ex[1]) - int(ex[0]) + 1) * float(m["frame_ms"]) / 1000.0 - 0.3
 
 
 func region(fid: String) -> String:
@@ -446,31 +497,48 @@ func screen(p: Vector2) -> Vector2i:          # world (unzoomed) -> screen pixel
 	return Vector2i(p * 2.0)
 
 
+func zscreen(p: Vector2, c: Vector2, zoom: float) -> Vector2i:   # world -> screen with the zoom pivot c
+	return Vector2i((c + (p - c) * zoom) * 2.0)
+
+
+## where the demo characters stand: tall effects stand four tiles lower so they fit on screen
+func spot_for(fid: String) -> Vector2:
+	return PLAYER_AT + (Vector2(0, 64) if float(man[fid]["h"]) > 56.0 else Vector2.ZERO)
+
+
 # ---------------------------------------------------------------------------------------------
 # scenes
 # ---------------------------------------------------------------------------------------------
 
 ## the four facings side by side: front, side right, side left, back (real size or 2x enlarged)
 func scene_views(fid: String, zoom: int) -> void:
-	var c0 := PLAYER_AT
+	var m: Dictionary = man[fid]
+	var W := float(m["w"])
+	var Hh := float(m["h"])
+	var c0 := spot_for(fid)
 	await new_world(region(fid), zoom, c0)
-	var gap := 44.0
-	var xs := [c0.x - gap * 1.5, c0.x - gap * 0.5, c0.x + gap * 0.5, c0.x + gap * 1.5]
+	var gap := maxf(44.0, W * 0.8)
 	var views := ["s", "e", "w", "n"]
-	# cover the capture's own player (Bram) with plain ground: the lab's characters stand there
-	for i in 4:
-		var ch := add_char(man[fid]["outfit"], Vector2(xs[i] - 8, c0.y), views[i])
-		add_rig(fid, ch, 0.0, true)
-	var half := Vector2(gap * 2.2, 36) * zoom
-	var cs := screen(c0)
-	var crop := Rect2i(cs - Vector2i(half * 2.0) - Vector2i(0, 56 * zoom), Vector2i(half * 4.0) + Vector2i(0, 76 * zoom))
-	await play("views", "%s_x%d" % [fid, zoom * 2], cycle_s(fid), crop)
+	# the enlarged view of a wide effect keeps the zoom whole (2x) and shows front and side only
+	if zoom == 2 and (3.0 * gap + W) * 4.0 > 1300.0:
+		views = ["s", "e"]
+	var nv := views.size()
+	var total := cycle_s(fid)
+	for i in nv:
+		var x := c0.x + (i - (nv - 1) / 2.0) * gap
+		var ch := add_char(m["outfit"], Vector2(roundf(x) - 8, c0.y), views[i])
+		var r := add_rig(fid, ch, 0.0, true)
+		r.stop = wings_stop(fid, total)
+	var span := (nv - 1) * gap + W
+	var a := zscreen(Vector2(c0.x + 8 - span / 2.0 - 6, c0.y + 15 - Hh - 6), c0, zoom)
+	var b := zscreen(Vector2(c0.x + 8 + span / 2.0 + 6, c0.y + 24), c0, zoom)
+	await play("views", "%s_x%d" % [fid, zoom * 2], total, Rect2i(a, b - a))
 
 
 ## walking right, turning, walking left, then down and up: the effect follows and turns
 func scene_walk(fid: String) -> void:
 	await new_world(region(fid))
-	var ch := add_char(man[fid]["outfit"], PLAYER_AT + Vector2(-40, 0), "e")
+	var ch := add_char(man[fid]["outfit"], spot_for(fid) + Vector2(-40, 0), "e")
 	var r := add_rig(fid, ch, 0.0, true)
 	if man[fid].has("interval_s"):
 		r.offset = float(man[fid]["interval_s"]) - 0.8        # the manifestation comes mid-walk
@@ -498,25 +566,32 @@ func scene_walk(fid: String) -> void:
 			ch.frame = 0
 		ch.position = p
 		ch.apply()
-	var cs := screen(start + Vector2(40, 8))
-	await play("walk", fid, path.size() * step_s, Rect2i(cs - Vector2i(230, 150), Vector2i(460, 260)), per)
+	var W := float(man[fid]["w"])
+	var Hh := float(man[fid]["h"])
+	var a := screen(start + Vector2(8 - W / 2.0 - 12, 15 - Hh - 6))
+	var b := screen(start + Vector2(8 + 80 + W / 2.0 + 12, 15 + 32 + 10))
+	await play("walk", fid, path.size() * step_s, Rect2i(a, b - a), per)
 
 
 ## without / 100 % / 60 % / 30 % / reduced particles, side by side
 func scene_compare(fid: String) -> void:
-	var c0 := PLAYER_AT
+	var c0 := spot_for(fid)
 	await new_world(region(fid))
 	var labels := ["sem", "100", "60", "30", "lite"]
 	var chars: Array = []
+	var W := float(man[fid]["w"])
+	var Hh := float(man[fid]["h"])
+	var gap := roundf(maxf(56.0, W * 0.85))
 	for i in 5:
-		var ch := add_char(man[fid]["outfit"], Vector2(c0.x - 120 + i * 56, c0.y), "s")
+		var ch := add_char(man[fid]["outfit"], Vector2(c0.x + (i - 2) * gap, c0.y), "s")
 		chars.append(ch)
 		if i > 0:
 			add_rig(fid, ch, 0.0, true)
 	# per-rig intensity: patch alpha after update_all by re-running with per-rig settings
 	var n := int(ceil(cycle_s(fid) / DT))
-	var cs := screen(c0)
-	var crop := Rect2i(cs - Vector2i(300, 150), Vector2i(600, 216))
+	var pa := screen(Vector2(c0.x + 8 - 2 * gap - W / 2.0 - 4, c0.y + 15 - Hh - 6))
+	var pb := screen(Vector2(c0.x + 8 + 2 * gap + W / 2.0 + 4, c0.y + 30))
+	var crop := Rect2i(pa, pb - pa)
 	for k in n:
 		var t := k * DT
 		mode = "all"
@@ -543,8 +618,14 @@ func scene_compare(fid: String) -> void:
 func effects_by_outfit() -> Array:
 	var a: Array = []
 	for fid in man:
-		a.append([fid, man[fid]["outfit"]])
+		if not fid.ends_with("_b"):                  # one entry per effect (alternative A stands in)
+			a.append([fid, man[fid]["outfit"]])
 	return a
+
+
+## an effect id in this round: the A alternative when the effect has two
+func F(fid: String) -> String:
+	return fid if man.has(fid) else fid + "_a"
 
 
 ## the six legibility situations, at real size in real captures
@@ -560,7 +641,7 @@ func scene_legibility() -> void:
 	# 2 versus monsters (rootwood): a manifestation fires while the player fights
 	await new_world("rootwood")
 	var me := add_char("tusk_raider", c0, "e")
-	add_rig("avatar_carmesim", me, float(man["avatar_carmesim"]["interval_s"]) - 0.1, true)
+	add_rig(F("avatar_carmesim"), me, float(man[F("avatar_carmesim")]["interval_s"]) - 0.1, true)
 	add_monster("rootbound_shambler", c0 + Vector2(16, 0), true)
 	add_monster("rootbound_shambler", c0 + Vector2(16, -16), true)
 	add_monster("bog_lurker", c0 + Vector2(-16, -16))
@@ -611,7 +692,7 @@ func boss_arena(c0: Vector2) -> void:
 	await new_world("rootwood")
 	var boss := add_monster("blightroot_colossus", c0 + Vector2(-8, -48))
 	boss.hp = 0.6
-	var party := [["asas_do_abismo", "patchwork_knight"], ["avatar_carmesim", "tusk_raider"], ["guardiao_das_cordas", "needlebearer"],
+	var party := [["asas_do_abismo", "patchwork_knight"], [F("avatar_carmesim"), "tusk_raider"], [F("guardiao_das_cordas"), "needlebearer"],
 		["espirito_da_floresta", "grove_keeper"], ["sentinela_fantasma", "warden"]]
 	var spots := [Vector2(-24, 0), Vector2(8, 8), Vector2(40, 0), Vector2(-40, 24), Vector2(24, 32)]
 	for i in 5:
@@ -635,6 +716,51 @@ func scene_modes() -> void:
 		await crowd("town", c0)
 		mode = md
 		await play("modes", md, 2.4, crop)
+
+
+## the most intense case: a group of five whose large manifestations all fire at once, in
+## the open with monsters and in the boss arena, with and without the safety rule and the
+## simultaneous-manifestation limit
+func scene_intense() -> void:
+	var c0 := PLAYER_AT
+	var crop := Rect2i(Vector2i(0, 20), Vector2i(1060, 598))
+	var big := [[F("avatar_carmesim"), "tusk_raider"], [F("guardiao_das_cordas"), "needlebearer"], ["sentinela_fantasma", "warden"],
+		["espirito_da_floresta", "grove_keeper"], ["lobo_ancestral", "huntsman"]]
+	for lim in [0, 2]:
+		await new_world("rootwood")
+		max_large = lim
+		var spots := [Vector2(-32, 0), Vector2(0, 8), Vector2(32, 0), Vector2(-16, 32), Vector2(16, 32)]
+		for i in 5:
+			var ch := add_char(big[i][1], c0 + spots[i], "s")
+			add_rig(big[i][0], ch, float(man[big[i][0]]["interval_s"]) - 0.2, i == 0)
+		add_monster("rootbound_shambler", c0 + Vector2(-48, -32), true)
+		add_monster("sporecap", c0 + Vector2(48, -24))
+		add_monster("bog_lurker", c0 + Vector2(64, 16), true)
+		add_bars()
+		await play("legibility", "3_grupo5_intenso" + ("" if lim == 0 else "_limite%d" % lim), 3.2, crop)
+	for cfg in [[true, 0, "5_boss_intenso"], [false, 0, "5_boss_intenso_sem_regra"], [true, 2, "5_boss_intenso_limite2"]]:
+		await new_world("rootwood")
+		safety = cfg[0]
+		max_large = cfg[1]
+		var boss := add_monster("blightroot_colossus", c0 + Vector2(-8, -48))
+		boss.hp = 0.45
+		var spots := [Vector2(-40, 8), Vector2(-8, 16), Vector2(24, 8), Vector2(-24, 40), Vector2(8, 40)]
+		for i in 5:
+			var ch := add_char(big[i][1], c0 + spots[i], "n")
+			add_rig(big[i][0], ch, float(man[big[i][0]]["interval_s"]) - 0.2, i == 0)
+		var tl := Vector2i(int(floor((c0.x - 24) / 16.0)), int(floor(c0.y / 16.0)))
+		var cells: Array = []
+		for dx in 3:
+			for dy in 3:
+				cells.append(Vector2i(tl.x + dx, tl.y - 1 + dy))
+		add_mark(cells, "front3")
+		add_bars()
+		await play("legibility", cfg[2], 3.2, crop)
+	max_large = 0
+	for lim in [0, 3]:
+		await crowd("town", c0)
+		max_large = lim
+		await play("modes", "limite_%d" % lim if lim else "sem_limite", 3.2, crop)
 
 
 ## many characters with effects, real time: frame time, draw calls, texture memory
