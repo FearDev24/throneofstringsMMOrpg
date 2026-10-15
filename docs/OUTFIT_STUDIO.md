@@ -18,6 +18,19 @@ approves the new designs and authorises the migration.
   own design and its own silhouette.
 - **Quality over quantity.** No outfit reaches production without the owner's visual approval.
 
+### Outfits vs cosmetic effects
+The "no layers" rule applies to the **outfit itself**: its clothes, armour and accessories are
+always drawn into its complete sheets. A **cosmetic effect** is something else: an aura, energy
+wings or a spirit manifestation rendered in its **own VFX layer**, anchored on the character.
+It is allowed (D-091 note) as long as it:
+- never modifies the body sprite, the equipment, the base animation or the collision, and never
+  takes part in picking (clicks go through it);
+- never covers telegraphs, monsters, loot or the HUD (it draws below creatures; see
+  docs/COSMETIC_FX.md for the layer order, the safety fade and the viewer settings);
+- has its own silhouette, its own animation, and entry and exit effects.
+Proposals live in `tools/art/cosmetic_fx_lab.py` -> `design/cosmetic_fx/`, tested in the isolated
+Godot lab `tools/cosmetic_fx_lab/lab.gd`. None is in the game.
+
 ## 2. What every outfit must have
 - **Its own design and its own silhouette.** It must be recognisable in game at 16 px, on any
   ground, next to every other outfit (check the collection line-up, section 5). Two outfits that

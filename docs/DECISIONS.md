@@ -1030,3 +1030,9 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   migration plan in docs/OUTFIT_ADDON_RETIREMENT.md that deletes nothing a player earned. The
   production outfits and the addon system are unchanged until the owner approves the designs
   and authorises the migration. Replaces the addon part of D-071.
+- **Cosmetic effects are not addons (2026-10-15):** the "no layers" rule is about the outfit's
+  own sprites (no pieces, no modular clothing, no layered armour). An independent cosmetic
+  effect (an aura, wings of light, a spirit that manifests) drawn in a separate VFX layer is
+  allowed: it never modifies the body, the equipment, the base animation or the collision, and
+  never covers dangers. Proposals only, in docs/COSMETIC_FX.md (lab and package
+  `design/cosmetic_fx/`); nothing is integrated until the owner approves.

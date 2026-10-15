@@ -1,0 +1,289 @@
+{
+ "coroa_espectral": {
+  "name": "Coroa Espectral",
+  "outfit": "portal_chronicler",
+  "kind": "aura",
+  "w": 32,
+  "h": 32,
+  "anchor": [
+   16,
+   31
+  ],
+  "frames": 12,
+  "frame_ms": 110,
+  "layers": [
+   "back",
+   "front"
+  ],
+  "facing": "same",
+  "note": "Halo dourado logo acima da cabeça, com quatro glifos dos registros orbitando de perto; a metade de trás passa atrás da cabeça."
+ },
+ "chamas_da_alma": {
+  "name": "Chamas da Alma",
+  "outfit": "ashen_exorcist",
+  "kind": "aura",
+  "w": 34,
+  "h": 36,
+  "anchor": [
+   17,
+   34
+  ],
+  "frames": 8,
+  "frame_ms": 95,
+  "layers": [
+   "back",
+   "front"
+  ],
+  "facing": "same",
+  "note": "Fogo espiritual azul-claro: línguas de chama subindo atrás e pelos lados do corpo (nunca sobre o rosto) e um anel baixo de chamas nos pés."
+ },
+ "tecelagem_arcana": {
+  "name": "Tecelagem Arcana",
+  "outfit": "thread_weaver",
+  "kind": "aura",
+  "w": 40,
+  "h": 34,
+  "anchor": [
+   20,
+   32
+  ],
+  "frames": 16,
+  "frame_ms": 80,
+  "layers": [
+   "back",
+   "front"
+  ],
+  "facing": "same",
+  "note": "Três fios (ciano, rosa, ouro) em órbitas inclinadas na cintura e nas pernas, cada um com um cometa de luz correndo; passam atrás e na frente do corpo, nunca sobre o rosto."
+ },
+ "asas_do_arauto": {
+  "name": "Asas do Arauto",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 64,
+  "h": 44,
+  "anchor": [
+   32,
+   42
+  ],
+  "frames": 14,
+  "frame_ms": 110,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    5
+   ],
+   "loop": [
+    6,
+    13
+   ]
+  },
+  "facing": "wings",
+  "note": "Asas de energia: abrem a partir dos ombros e depois batem devagar e pulsam (braços sobem e descem, penas abrem e fecham, pontas acendem em sequência)."
+ },
+ "asas_do_abismo": {
+  "name": "Asas do Abismo",
+  "outfit": "patchwork_knight",
+  "kind": "wings",
+  "w": 64,
+  "h": 44,
+  "anchor": [
+   32,
+   42
+  ],
+  "frames": 23,
+  "frame_ms": 90,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    8
+   ],
+   "action": [
+    9,
+    12
+   ],
+   "hold": [
+    13,
+    14
+   ],
+   "exit": [
+    15,
+    22
+   ]
+  },
+  "interval_s": 7.0,
+  "facing": "wings",
+  "note": "Asas de morcego rasgadas, de sombra: a cada poucos segundos uma fumaça escura sai dos ombros, as asas abrem, dão uma batida forte, fecham e se desfazem em fumaça."
+ },
+ "lobo_ancestral": {
+  "name": "Lobo Ancestral",
+  "outfit": "huntsman",
+  "kind": "manifestation",
+  "w": 48,
+  "h": 32,
+  "anchor": [
+   24,
+   30
+  ],
+  "frames": 19,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    5
+   ],
+   "action": [
+    6,
+    13
+   ],
+   "exit": [
+    14,
+    18
+   ]
+  },
+  "interval_s": 9.0,
+  "facing": "mirror",
+  "note": "Um lobo espiritual pálido surge da névoa atrás do caçador, ergue a cabeça e uiva sem som (anéis saem do focinho), depois se desfaz em partículas."
+ },
+ "sentinela_fantasma": {
+  "name": "Sentinela Fantasma",
+  "outfit": "wyrmslayer",
+  "kind": "manifestation",
+  "w": 40,
+  "h": 48,
+  "anchor": [
+   20,
+   46
+  ],
+  "frames": 19,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    5
+   ],
+   "action": [
+    6,
+    13
+   ],
+   "exit": [
+    14,
+    18
+   ]
+  },
+  "interval_s": 10.0,
+  "facing": "same",
+  "note": "O fantasma de um antigo caçador de wyrms surge da névoa gelada apoiado na espada fincada, ergue-a acima da cabeça (a lâmina brilha), mantém e se desfaz em flocos."
+ },
+ "avatar_carmesim": {
+  "name": "Avatar Carmesim",
+  "outfit": "tusk_raider",
+  "kind": "manifestation",
+  "w": 48,
+  "h": 56,
+  "anchor": [
+   24,
+   54
+  ],
+  "frames": 18,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    5
+   ],
+   "action": [
+    6,
+    12
+   ],
+   "exit": [
+    13,
+    17
+   ]
+  },
+  "interval_s": 10.0,
+  "facing": "same",
+  "note": "Um espírito de guerra vermelho e imponente surge de uma coluna de brasas atrás do saqueador: chifres, olhos dourados, braços cruzados; ergue os punhos e ruge, depois queima em brasas."
+ },
+ "espirito_da_floresta": {
+  "name": "Espírito da Floresta",
+  "outfit": "grove_keeper",
+  "kind": "manifestation",
+  "w": 48,
+  "h": 48,
+  "anchor": [
+   24,
+   46
+  ],
+  "frames": 18,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    5
+   ],
+   "action": [
+    6,
+    12
+   ],
+   "exit": [
+    13,
+    17
+   ]
+  },
+  "interval_s": 10.0,
+  "facing": "same",
+  "note": "Raízes e vinhas sobem em espiral atrás da guardiã e delas cresce uma cabeça de cervo de casca e musgo com galhadas de galhos vivos; as galhadas brotam folhas e flores, as folhas voam e o espírito volta para a terra."
+ },
+ "guardiao_das_cordas": {
+  "name": "Guardião das Cordas",
+  "outfit": "needlebearer",
+  "kind": "manifestation",
+  "w": 48,
+  "h": 56,
+  "anchor": [
+   24,
+   54
+  ],
+  "frames": 22,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    7
+   ],
+   "action": [
+    8,
+    15
+   ],
+   "exit": [
+    16,
+    21
+   ]
+  },
+  "interval_s": 11.0,
+  "facing": "same",
+  "note": "Fios dourados saem das costas e tecem uma figura alta, sem rosto, de fio (um carretel por cabeça); ela estica um berço de fios entre as mãos e depois os fios se soltam e vão embora."
+ }
+}
