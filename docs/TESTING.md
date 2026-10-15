@@ -71,6 +71,9 @@ puzzle state.
 springs, one valve, Logout), `chain2` (new process: saved state is back, the rest of the three
 puzzles, turn-in), `fullbag`, `party_lead` + `party_member` (two clients together) and
 `fortress` (the Orc Fortress objects, regression).
+`outfit_e2e.gd`: every outfit reached with the Set Outfit window's own arrows, worn through
+Apply and confirmed in the net state (`of`); screenshots of the window and of the character walking
+(declared setup: `/outfit all`).
 
 ## 3. Visual / device checks
 - Real client window against the real server, with screenshots saved by the client itself:
