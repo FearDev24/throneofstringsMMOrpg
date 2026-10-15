@@ -3,30 +3,32 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Blighted ground: plum earth, night hollows, purple veins and sickly lime specks. Variant 3. (tools/art/swamp_art.py)",
+  "notes": "Blighted ground (3.1.1): dark plum earth with soft patches of grey decayed earth, umber mud and dark moss, rare dull veins, broken stone, dead stalks and sickly lime specks. Variant 3. (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
     "m": "db_plum",
     "d": "db_night",
-    "v": "db_purple"
+    "v": "db_mauve",
+    "s": "db_mauve",
+    "t": "db_stone"
   },
   "frames": [
     [
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmddmmmmmm",
-      "mmmmmmmdddddmmmm",
-      "mmmmmmmmdddmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
+      "mmmmmsmmmmmmmmmm",
+      "mmmmmtmmmmmmmmmm",
+      "mmmmmttmmmdmmmmm",
+      "mmdmmmmmmmmmmmmm",
+      "mdmmmvvmmmdmmmmm",
+      "mmdmmmmvvmmmmmmm",
+      "mmsmsmmmmmmmmmmm",
+      "mmtmtdmmmmmmdmmm",
+      "mmmtmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmmmmmvm",
-      "mmmmmmmmmmmmmvmm",
-      "mmmmmmmmmmmmmmvm",
-      "mmmmmmmmmmmmmmmm",
-      "mmmvvddmmmmmmmmm",
-      "mmmmdvvmmmmmmmmm",
-      "mmmdddmmmmmmmmmm",
-      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmdmmmmmmm",
+      "mmmmmmmmmmmmmmdm",
       "mmmmmmmmmmmmmmmm"
     ]
   ]

@@ -263,7 +263,7 @@ def rough_stone(seed, interior=3, detail=None):
         for x in range(N):
             stone_cell(g, pts, own, gap, x, y, ("j", "h", "d", "m"))
     for i in range(len(STONE_EDGE), len(pts)):
-        if h01(i, 9, seed) < 0.3:
+        if h01(i, 9, seed) < 0.2:
             for y in range(N):
                 for x in range(N):
                     if own[y][x] == i and g[y][x] == "m":
@@ -277,18 +277,62 @@ def rough_stone(seed, interior=3, detail=None):
                     g[y + 1][x] = "h"
             x += 1
             y += 1 if h01(k, 5, seed) < 0.5 else 0
-    elif detail == "rune":               # a dim blood rune worked into one stone
-        cx, cy = 5 + int(h01(1, 7, seed) * 5), 5 + int(h01(2, 7, seed) * 5)
-        for (dx, dy) in ((0, 0), (1, 1), (2, 0), (1, 2)):
-            if 1 <= cx + dx < N - 1 and 1 <= cy + dy < N - 1:
-                g[cy + dy][cx + dx] = "r"
+    elif detail == "rune":               # a blood rune cut into one stone (legible, 5x5)
+        carve_rune(g, 4 + int(h01(1, 7, seed) * 4), 4 + int(h01(2, 7, seed) * 4), RUNES[seed % len(RUNES)])
     elif detail == "stain":
         scatter(g, seed + 65, [[".e.", "eee"], ["ee", ".e"]], 1, over="ms")
     return g
 
 
-RITUAL_PAL = {"m": "db_charcoal", "s": "db_stone", "h": "db_stone", "d": "db_night", "j": "db_night",
-              "k": "db_black", "e": "db_plum", "r": "db_crimson"}
+# 3.1.1: dark plum stone with grey lit lips (was green-grey charcoal, the orcs' own tone) so the
+# green orcs, the altar and the totems stand off it by hue, while the room stays as dark as
+# before. A rune is a crimson glyph with a black cut round it.
+RITUAL_PAL = {"m": "db_plum", "s": "db_umber", "h": "db_stone", "d": "db_night", "j": "db_night",
+              "k": "db_black", "e": "db_umber", "r": "db_crimson"}
+
+RUNES = [["..r..", ".r.r.", "r...r", ".r.r.", "..r.."],
+         ["r...r", ".r.r.", "..r..", "..r..", "..r.."],
+         ["rrr..", "r..r.", "rrr..", "r.r..", "r..r."]]
+
+
+def carve_rune(g, cx, cy, glyph):
+    """A crimson glyph cut into the stone: each stroke pixel with a black cut below-right."""
+    for dy, row in enumerate(glyph):
+        for dx, c in enumerate(row):
+            if c == "r":
+                x, y = cx + dx, cy + dy
+                if 1 <= x < N - 1 and 1 <= y < N - 1:
+                    g[y][x] = "r"
+                    if g[y + 1][x + 1] not in "r" and y + 1 < N - 1 and x + 1 < N - 1:
+                        g[y + 1][x + 1] = "k"
+    for dy, row in enumerate(glyph):          # strokes win over their neighbours' cuts
+        for dx, c in enumerate(row):
+            if c == "r" and 1 <= cx + dx < N - 1 and 1 <= cy + dy < N - 1:
+                g[cy + dy][cx + dx] = "r"
+
+
+# ------------------------------------------------------------------ altar dais: one dressed slab per tile
+def dais(seed):
+    """The war altar's dais: one dressed slab per tile (its joint runs on the tile edge, so the
+    dais reads as a laid platform, unlike the rough floor round it) with a rune cut in the middle."""
+    g = grid("m")
+    for y in range(N):
+        for x in range(N):
+            if x == N - 1 or y == N - 1:
+                g[y][x] = "j"
+            elif x == 0 or y == 0:
+                g[y][x] = "h"
+            elif x == N - 2 or y == N - 2:
+                g[y][x] = "d"
+            elif fbm(x, y, seed, 211) > 0.62:
+                g[y][x] = "s"
+    if seed == 2:                        # one slab in three carries a rune: a focus, not a pattern
+        carve_rune(g, 5, 5, RUNES[0])
+    return g
+
+
+DAIS_PAL = {"m": "db_stone", "s": "db_charcoal", "h": "db_slate", "d": "db_plum", "j": "db_night",
+            "k": "db_black", "r": "db_crimson"}
 
 
 # ------------------------------------------------------------------ wall top: irregular capstones
@@ -317,10 +361,14 @@ def build():
     save_family("fort_stone", [ashlar(3), ashlar(17), ashlar(29), ashlar(41), ashlar(53),
                                ashlar(67, "crack"), ashlar(79, "rubble"), ashlar(83)], STONE_PAL,
                 "Orc fortress gallery and guard hall: worked grey stone in staggered courses (Art Pass 3.1).")
-    save_family("fort_ritual", [rough_stone(5, 2), rough_stone(19, 3), rough_stone(31, 2), rough_stone(43, 3),
-                                rough_stone(55, 2, "rune"), rough_stone(69, 3, "stain"), rough_stone(81, 2, "crack"),
-                                rough_stone(87, 3)], RITUAL_PAL,
-                "Orc ritual chambers: rough dark stone, a dim blood rune and stains as rare details (Art Pass 3.1).")
+    save_family("fort_ritual", [rough_stone(5, 2), rough_stone(19, 2), rough_stone(31, 2), rough_stone(43, 2),
+                                rough_stone(55, 2), rough_stone(69, 2, "stain"), rough_stone(81, 2, "crack"),
+                                rough_stone(87, 2)], RITUAL_PAL,
+                "Orc ritual chambers: dark plum stone with grey lit lips (3.1.1: the orcs, altar and totems "
+                "stand off it by hue), stains and a crack as rare details; the runes are on the dais (Art Pass 3.1).")
+    save_family("fort_dais", [dais(0), dais(1), dais(2)], DAIS_PAL,
+                "Orc war altar dais: one dressed slab per tile with a blood rune, lighter than the "
+                "ritual floor so the altar stands on its own platform (Update 3.1.1).")
     for i, s in enumerate((3, 17, 29)):
         sid = "fort_wall" if i == 0 else "fort_wall_v%d" % i
         rows = ["".join(r) for r in wall_top(s)]

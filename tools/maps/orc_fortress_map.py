@@ -23,7 +23,7 @@ MAPS = os.path.join(ROOT, "resources", "maps")
 W, H = 84, 70
 WALL, FLOOR, STONE = "7", "6", "d"
 # Art Pass 3.1 (D-090): one floor material per sector (tools/art/fort_ground_art.py)
-PLANKS, ASHLAR, RITUAL = "{", "}", "|"
+PLANKS, ASHLAR, RITUAL, DAIS = "{", "}", "|", "`"
 PROP = "'"                                       # blocking tile under a map decor prop (shows the floor around it)
 
 # Occupation props (Art Pass 3.1, audit B3): small compositions at the edges of each sector,
@@ -117,7 +117,7 @@ def fortress():
     # ---- D: ritual chambers (dark stone)
     g.rect(35, 17, 49, 32, RITUAL)
     g.rect(40, 14, 44, 16, RITUAL)                # from the gallery
-    g.rect(41, 18, 43, 20, RITUAL)                # altar dais
+    g.rect(41, 18, 43, 20, DAIS)                  # altar dais (3.1.1: its own dressed slabs)
     for x, y in [(37, 18), (47, 18), (37, 31), (47, 31)]:
         g.put(x, y, BRAZIER)
     g.rect(38, 24, 39, 25, WALL); g.rect(45, 24, 46, 25, WALL)    # ritual pillars
@@ -133,7 +133,7 @@ def fortress():
     g.rect(60, 3, 74, 9, ASHLAR)
     g.put(58, 6, ASHLAR); g.put(57, 6, ASHLAR); g.put(59, 6, ASHLAR)
     for (_sid, x, y) in PROPS:
-        assert g.at(x, y) in (FLOOR, PLANKS, ASHLAR, RITUAL), "prop on %s at %d,%d" % (g.at(x, y), x, y)
+        assert g.at(x, y) in (FLOOR, PLANKS, ASHLAR, RITUAL, DAIS), "prop on %s at %d,%d" % (g.at(x, y), x, y)
         g.put(x, y, PROP)
     g.put(60, 3, BANNER); g.put(74, 3, BANNER); g.put(60, 9, BRAZIER); g.put(74, 9, BRAZIER)
     return g

@@ -3,32 +3,34 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Peat wall seen from above: dark umber clods on night cracks, a few roots. (tools/art/swamp_art.py)",
+  "notes": "Peat wall seen from above (3.1.1): soft peat hummocks, damp hollows and roots, no stones. (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
     "h": "db_umber",
     "m": "db_plum",
     "d": "db_night",
-    "k": "db_night"
+    "k": "db_night",
+    "r": "db_umber",
+    "R": "db_brown"
   },
   "frames": [
     [
-      "dhmmmmmddmmmmmkd",
-      "hdmmmmmddmmmmkdh",
-      "mmdmmmmddmmmkdhm",
-      "mmmdkddddddkdhmm",
-      "mmmdddddhmddhmmm",
-      "mmkdhddhmmmdhmmm",
-      "mmdhmmdmmmmkdmmm",
-      "dddmmmdmmmmmdddd",
-      "dddmmmddmmmmdddd",
-      "mmdmmmddkkmddmmm",
-      "mmmdmkdddkkdhmmm",
-      "mmmddkddddddhmmm",
-      "mmkddddddhmhdmmm",
-      "mkdhmmmddmmmmdmm",
-      "kdhmmmmddmmmmmdk",
-      "dhmmmmmddmmmmmkd"
+      "ddddddddddddmddd",
+      "ddddmhhdmdddddmd",
+      "ddhhmmmmmmdddddm",
+      "mhhmmmmmmkkddddm",
+      "ddhmmmmmmddddddd",
+      "ddmmdkmkddddmdmd",
+      "mddhhhhmdddddmdd",
+      "dhhRmmmmddmddddd",
+      "dhmmrrmmmddddddd",
+      "dmmmkkrkdddddmdd",
+      "dmmmmmkmmddddddd",
+      "ddhhkkmkddmdddmd",
+      "dddhmmmkddRrdddd",
+      "mdddmkkddrdddddd",
+      "ddmdmdmdddrddddm",
+      "dddddmdddddmmmdd"
     ]
   ]
 }

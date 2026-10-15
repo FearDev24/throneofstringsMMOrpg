@@ -40,10 +40,18 @@ static func play(wv: WorldView, t: String, msg: Dictionary, src: EntityView, dst
 				wv._anim(at, "fx_summon", 0.45, 0.0, 0.9, OK)
 				wv._fx_light(at, OK, 2.5, 0.9, 0.45)
 			else:
-				# a wrong step: the part shudders and a dull puff goes up (nothing is hurt)
-				wv._anim(base, "fx_ground_crack", 0.4, 0.0, 0.8, WRONG)
-				dst.create_tween().tween_property(dst, "position:x", dst.position.x + 1, 0.05).set_trans(Tween.TRANS_SINE)
-				dst.create_tween().tween_property(dst, "position:x", dst.position.x, 0.1).set_delay(0.05)
+				# a wrong step (3.1.1: was a 1 px twitch, easy to miss): the part shakes hard, flushes
+				# red, a red ring breaks round it and a dull red glow fades (nothing is hurt)
+				wv._anim(base, "fx_ground_crack", 0.45, 0.0, 1.0, WRONG)
+				wv._ring(base, 1, WRONG)
+				wv._fx_light(at, WRONG, 2.0, 0.7, 0.4)
+				var x0 := dst.position.x
+				var sh := dst.create_tween()
+				for dx in [2.0, -2.0, 2.0, -1.0, 0.0]:
+					sh.tween_property(dst, "position:x", x0 + dx, 0.05)
+				var fl := dst.create_tween()
+				fl.tween_property(dst, "modulate", Color(1.0, 0.55, 0.5), 0.06)
+				fl.tween_property(dst, "modulate", Color.WHITE, 0.35)
 		"door":
 			wv._anim(base, "fx_charge_dust", 0.4, 0.0, 0.9, NEUTRAL)
 		"portal":

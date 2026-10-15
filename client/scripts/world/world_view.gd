@@ -1114,14 +1114,16 @@ func _update_lights(delta: float) -> void:
 		var near: bool = absf(l.position.x / TS - me.x) < 22 and absf(l.position.y / TS - me.y) < 14
 		l.enabled = near
 		if near:
-			l.energy = 0.7 + 0.07 * sin(_light_t * 7.0 + ph) + 0.05 * sin(_light_t * 17.3 + ph * 2.0)
+			# 3.1.1: a slow, small breath (was +-17 % with a 2.7 Hz flutter: the banded light
+			# jumped bands and the dark rooms pulsed); the flame sprite keeps the motion
+			l.energy = 0.7 + 0.03 * sin(_light_t * 2.6 + ph) + 0.012 * sin(_light_t * 6.1 + ph * 2.0)
 			(tr[0] as Sprite2D).frame = int(_light_t * 8.0 + ph) % 3
 	for dl in _decor_lights:
 		var dlight: PointLight2D = dl[0]
 		var near2: bool = absf(dlight.position.x / TS - me.x) < 22 and absf(dlight.position.y / TS - me.y) < 14
 		dlight.enabled = near2
 		if near2:
-			dlight.energy = float(dl[2]) + 0.06 * sin(_light_t * 6.0 + float(dl[1])) + 0.04 * sin(_light_t * 15.1 + float(dl[1]) * 2.0)
+			dlight.energy = float(dl[2]) + 0.03 * sin(_light_t * 2.3 + float(dl[1])) + 0.012 * sin(_light_t * 5.7 + float(dl[1]) * 2.0)
 
 func _process(delta: float) -> void:
 	_update_lights(delta)

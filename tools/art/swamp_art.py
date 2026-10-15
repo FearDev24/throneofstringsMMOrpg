@@ -177,29 +177,65 @@ RUIN_PAL = {"m": "db_stone", "h": "db_slate", "d": "db_charcoal", "j": "db_charc
             "o": "db_darkolive", "w": "db_navy", "b": "db_teal", "k": "db_night", "p": "db_peach", "P": "db_tan", "r": "db_brown"}
 
 
+def patch(g, seed, k, cx, cy, rx, ry, body, hi=None, lo=None, over=None):
+    """An irregular soft patch (3.1.1): an ellipse with a hashed, wobbling edge, kept inside the
+    tile margin (no seams). Optional top-left lip `hi` and bottom-right lip `lo` give it depth."""
+    for y in range(1, N - 1):
+        for x in range(1, N - 1):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            wob = 0.82 + 0.36 * h01(int(math.atan2(dy, dx) * 3) + 7, k, seed)
+            d = math.hypot(dx, dy) / wob
+            if d > 1.0 or (over is not None and g[y][x] not in over):
+                continue
+            ch = body
+            if d > 0.62 and hi and dx + dy < -0.35:
+                ch = hi
+            elif d > 0.62 and lo and dx + dy > 0.45:
+                ch = lo
+            g[y][x] = ch
+
+
 # ---- blighted ground (Blighted Ruins, the Sanctum's outskirts): plum earth, sickly veins
 VEINS = [["v...", ".vv.", "...v"], ["vv..", "..vv"], [".v", "v.", ".v"], ["v..v", ".vv."]]
 
 
 def blight(seed, detail=None):
+    """Update 3.1.1: less purple, less repeat. The dark plum earth stays (it keeps the grey hunt
+    paths apart) but loses the purple veins and pink: some tiles carry one soft patch of grey
+    decayed earth, umber mud or dark moss (shaded lower-right), others broken stone or dead
+    stalks from the ruins; veins are rare and a dull mauve."""
     g = grid("m")
     for y in range(N):
         for x in range(N):
-            if h01(x, y, seed + 5) > 0.998:
-                g[y][x] = "l"                                         # a sickly glowing speck (rare)
-    blobs(g, seed + 1, "d", 1 + int(h01(seed, 5, 1) * 2), "m")
-    scatter(g, seed + 3, VEINS[1:3], 1 + int(h01(seed, 3, 1) * 1.5), over="md")   # Art Pass 3.1: calmer
+            if h01(x, y, seed + 7) > 0.975:
+                g[y][x] = "d"                                         # grit
+            elif seed != 3 and h01(x, y, seed + 5) > 0.997:
+                g[y][x] = "l"                                         # a sickly speck (rare; never on
+                                                                      # the plain tile, it would grid)
+    kinds = [("b", None, "d"), ("u", None, "d"), ("o", None, "d")]
+    # the plain tile (the one laid most) stays calm; the variants carry the patches
+    for k in range(1 if seed != 3 and h01(seed, 11, 2) < 0.5 else 0):
+        body, hi, lo = kinds[int(h01(k, 12, seed) * 3) % 3]
+        patch(g, seed, k, 4 + h01(k, 13, seed) * 8, 4 + h01(k, 14, seed) * 8,
+              3.0 + h01(k, 15, seed) * 3.0, 2.2 + h01(k, 16, seed) * 2.0, body, hi, lo, over="md")
+    if h01(seed, 7, 3) < 0.4:
+        scatter(g, seed + 3, VEINS[1:3], 1, over="m")
     if detail == "boil":                                              # a blister of corrupted slime
-        scatter(g, seed + 41, [[".pp.", "pPPp", "pPPq", ".qq."]], 1, over="mdv")
+        scatter(g, seed + 41, [[".pp.", "pPPp", "pPPq", ".qq."]], 1, over="mdbuo")
     elif detail == "roots":                                           # dead roots, grey and brittle
-        scatter(g, seed + 43, [["s.....", "tsss..", "..ttss", "....tt"]], 1, over="mdv")
+        scatter(g, seed + 43, [["s.....", "tsss..", "..ttss", "....tt"]], 1, over="mdbuo")
     elif detail == "spores":
-        scatter(g, seed + 45, [["l.l", ".L.", "l.l"], ["L.", ".l"]], 2, over="md")
+        scatter(g, seed + 45, [["l.l", ".L.", "l.l"], ["L.", ".l"]], 2, over="mdbo")
+    elif detail == "rubble":                                          # decayed abbey stone
+        scatter(g, seed + 47, [[".st", "stt"], ["st.", ".t."], ["s.", "tt"]], 2, over="mdbu")
+    elif detail == "stalks":                                          # corrupted dead reeds
+        scatter(g, seed + 49, [["s.s", "t.t", ".t."], ["s.", "t.", "tt"]], 2, over="mdbuo")
     return g
 
 
-BLIGHT_PAL = {"m": "db_plum", "d": "db_night", "v": "db_purple", "l": "db_lime", "L": "db_green",
-              "p": "db_pink", "P": "db_purple", "q": "db_indigo", "s": "db_mauve", "t": "db_stone"}
+BLIGHT_PAL = {"m": "db_plum", "d": "db_night", "v": "db_mauve", "l": "db_lime", "L": "db_green",
+              "p": "db_pink", "P": "db_purple", "q": "db_indigo", "s": "db_mauve", "t": "db_stone",
+              "b": "db_charcoal", "u": "db_umber", "o": "db_darkolive"}
 
 
 # ---- sanctum flagstones (the Matriarch's Sanctum): black-green slabs, glowing root veins
@@ -283,14 +319,21 @@ PEAT_TOP_EDGE = [(0, 4.5), (0, 11.5), (4.5, 0), (11.5, 0)]
 
 
 def peat_top(seed):
-    """Peat and rock seen from above (Art Pass 3.1): rounded dark clods with lit top-left lips
-    instead of the brick-like cave top, a root or two crossing them."""
-    pts, own, gap = voronoi(seed, PEAT_TOP_EDGE, 2, 5.0, 11.0)
-    g = grid("m")
+    """Peat, roots and packed soil seen from above (Update 3.1.1): no stones and no joint lines.
+    Fibrous plum peat with clods of every size (lit on the top-left, sunk on the bottom-right,
+    one tile's never like another's), damp hollows and roots crossing over the mass."""
+    g = grid("d")
     for y in range(N):
         for x in range(N):
-            stone_cell(g, pts, own, gap, x, y, ("d", "h", "k", "m"), joint=1.1)
-    scatter(g, seed + 11, [["R..", ".rr", "..r"], [".Rr", "r.."]], 1, over="hm")
+            if h01(x, y, seed + 9) < 0.15:
+                g[y][x] = "m"                                         # dark fibrous soil
+    n = 3 + int(h01(seed, 21, 4) * 2)
+    for k in range(n):
+        patch(g, seed, k, 3 + h01(k, 22, seed) * 10, 3 + h01(k, 23, seed) * 10,
+              2.4 + h01(k, 24, seed) * 3.0, 1.8 + h01(k, 25, seed) * 2.2, "m", "h", "k", over="mdh")
+    for k in range(int(h01(seed, 26, 1) * 2)):
+        patch(g, seed + 99, k, 3 + h01(k, 27, seed) * 10, 3 + h01(k, 28, seed) * 10, 1.4, 1.0, "k", over="md")
+    scatter(g, seed + 11, [["R...", ".rr.", "...r"], [".Rr", "r..", ".r."], ["Rr..", "..rr"]], 2, over="hmdk")
     return g
 
 
@@ -559,9 +602,10 @@ def build():
     out += family("ruin_floor", [ruin_floor(3, 0), ruin_floor(17, 1), ruin_floor(29, 2), ruin_floor(41, 3), ruin_floor(53, 4),
                                  ruin_floor(67, 0, "puddle"), ruin_floor(79, 3, "crack"), ruin_floor(83, 1, "shell")],
                   RUIN_PAL, "Drowned flagstones: grey slabs lit top-left, moss creeping out of the joints, damp green stains.")
-    out += family("blight_ground", [blight(3), blight(17), blight(29), blight(41), blight(53),
+    out += family("blight_ground", [blight(3), blight(17, "rubble"), blight(29), blight(41, "stalks"), blight(53),
                                     blight(67, "boil"), blight(79, "roots"), blight(83, "spores")],
-                  BLIGHT_PAL, "Blighted ground: plum earth, night hollows, purple veins and sickly lime specks.")
+                  BLIGHT_PAL, "Blighted ground (3.1.1): dark plum earth with soft patches of grey decayed earth, umber "
+                  "mud and dark moss, rare dull veins, broken stone, dead stalks and sickly lime specks.")
     out += family("sanctum_floor", [sanctum_floor(3, 0), sanctum_floor(17, 1), sanctum_floor(29, 2), sanctum_floor(41, 3),
                                     sanctum_floor(53, 4), sanctum_floor(67, 0, "pearl"), sanctum_floor(79, 3, "crack"),
                                     sanctum_floor(83, 1, "spawn")],
@@ -571,7 +615,7 @@ def build():
                   TOXIC_PAL, "Toxic pool: oily dark-olive murk, charcoal depths, lime glints and green scum (bubbles: murk_anim).")
     # walls: top + face, three variants each
     out += family("peat_wall", [recol(peat_top(s), {}) for s in (3, 17, 29)], PEATTOP_PAL,
-                  "Peat wall seen from above: dark umber clods on night cracks, a few roots.")
+                  "Peat wall seen from above (3.1.1): soft peat hummocks, damp hollows and roots, no stones.")
     out += family("peat_wall_face", [peat_face(3, 0), peat_face(17, 0), peat_face(29, 0)], PEATFACE_PAL,
                   "Peat wall front: lit peat lip, fibrous strata, moss low down, bronze roots hanging.")
     out += family("ruin_wall", [ruin_top(3), ruin_top(17), ruin_top(29)], RUINTOP_PAL,

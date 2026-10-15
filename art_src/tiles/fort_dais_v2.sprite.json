@@ -1,0 +1,37 @@
+{
+  "id": "fort_dais_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Orc war altar dais: one dressed slab per tile with a blood rune, lighter than the ritual floor so the altar stands on its own platform (Update 3.1.1). Variant 2. (tools/art/fort_ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_stone",
+    "s": "db_charcoal",
+    "h": "db_slate",
+    "d": "db_plum",
+    "j": "db_night",
+    "k": "db_black",
+    "r": "db_crimson"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhj",
+      "hmmmmmmmmmmmmmdj",
+      "hmmmmmmmmmmmmmdj",
+      "hmmmmmmmmmmmmmdj",
+      "hmmmmmmmmmmmmmdj",
+      "hmmmmmmrmmmmmmdj",
+      "hmmmmmrmrmmmmmdj",
+      "hmmmmrmkmrmmmmdj",
+      "hmmmmmrmrmkmmmdj",
+      "hmmmmmmrmkmmmmdj",
+      "hmmmmmmmkmmmmmdj",
+      "hmmsssssssmmmmdj",
+      "hmmssssssssmmmdj",
+      "hmmmssssssmmmmdj",
+      "hddddddddddddddj",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}
