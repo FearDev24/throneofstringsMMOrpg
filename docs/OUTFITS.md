@@ -1,5 +1,11 @@
 # Outfits (D-071)
 
+> **Design direction (D-091, Update 3.1.5): addons are being retired.** Every outfit is to become
+> one complete look with no pieces to unlock (docs/OUTFIT_STUDIO.md). The definitive designs are
+> proposals awaiting the owner's approval (`design/outfit_proposals/`) and the migration plan is
+> docs/OUTFIT_ADDON_RETIREMENT.md. Until the migration is authorised, the game still works as
+> described below. New outfits are designed complete from the start: no new addons.
+
 Tibia-style looks: what a character wears, apart from its vocation. A warrior may dress as a
 Ranger and a mage as a Warden. Outfits only change the look: no stats, no experience.
 

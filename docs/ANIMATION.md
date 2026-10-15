@@ -265,4 +265,5 @@ camera updated. Not measured on a phone.
 - A sheet without `_s` / `_n` art keeps the old behaviour (up and down keep the side view).
 - Every vocation (`tools/art/char_dirs_art.py`) and every outfit with each addon combination
   (`tools/art/outfit_art.py`, the `views` of each outfit, same colours so the dye still works)
-  has its front and back sheets. Monsters and NPCs keep their side sheets.
+  has its front and back sheets. (D-091: addons are being retired; the definitive outfits will
+  have one set of front, side and back sheets each, docs/OUTFIT_STUDIO.md.) Monsters and NPCs keep their side sheets.

@@ -9,6 +9,13 @@ You are the pixel artist of **Strings**, a mobile top-down MMORPG (Godot 4.7). Y
 forge, **looking at the result**, and iterating until it meets the quality bar below.
 
 ## Hard rules (never break)
+- **Outfits (D-091, docs/OUTFIT_STUDIO.md):** every outfit is ONE complete look: headgear,
+  clothes, cloak, shoulders, accessories and ornaments drawn into its own sprites, with its own
+  silhouette, front / side / back views and the eight poses. Never draw addons, addon versions,
+  layered or modular parts, or a recolour presented as a new outfit. DB32 only. Dye channels never
+  share a colour with wood, metal, skin, eyes or gold work. New outfit designs go into
+  `tools/art/outfit_proposals.py` (review images in `design/outfit_proposals/`) and never replace
+  production art without the owner's visual approval.
 - **Depth rule (docs/ART_STANDARD.md "Depth"), BEFORE drawing anything that stands on the ground:**
   - Objects and decor get art TALLER than their solid footprint: a 1-tile base with 32x32 art standing on the bottom-center, the base on row 30 and row 31 left free for the outline.
   - Walls get a `_face` front plus `height_px`.

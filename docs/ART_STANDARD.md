@@ -34,6 +34,9 @@ Never draw big and downscale. Nearest-neighbour only: no bilinear, no anti-alias
 - The four vocations and the outfits also have a back view (`<id>_n`) and a front view
   (`<id>_s`), used when walking up / down (docs/ANIMATION.md). Monsters and NPCs stay side or
   3/4 views.
+- Outfits (D-091, docs/OUTFIT_STUDIO.md): one complete design per outfit, with its own silhouette,
+  in all three views and eight poses; no addon versions, no layered parts, no recolours as new
+  outfits; dye channels never share a colour with wood, metal, skin or other fixed materials.
 - Player sheets: **8 frames of 16×16 (128×16)**: idle, 2 steps, blink, 2 attack, 2 cast.
 
 ### Spritesheet

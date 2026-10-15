@@ -1014,3 +1014,19 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   real before/after captures at 1366x768 and 1920x1080, a before/after performance route (60 fps
   held, draw calls within 10%). Not checked on a phone (no device here).
 - **Rules:** docs/ART_STANDARD.md "Art Pass 3.1 rules" and docs/TILE_KIT.md.
+
+## D-091 — Outfits are complete looks; addons are being retired (Update 3.1.5)
+- **Why:** the owner's decision after the outfit review (2026-10-15): addon pieces of 1-7 pixels
+  barely showed at 16 px, some combinations cluttered the sprite, and a player who earns an
+  outfit should get its final look at once.
+- **Rule:** every outfit is one complete design (headgear, clothes, cloak, shoulders,
+  accessories and ornaments drawn in) with its own silhouette, front / side / back views and the
+  eight poses; no addon versions, no sprite layers or modular parts; no recolours sold as new
+  outfits. DB32 only. Dye stays independent but never touches a material outside its channels
+  (wood, metal, skin...). Nothing reaches production without the owner's visual approval
+  (docs/OUTFIT_STUDIO.md).
+- **Now (proposal stage):** definitive designs of the five outfits with addons in
+  `tools/art/outfit_proposals.py` -> `design/outfit_proposals/`, isolated from the game; a
+  migration plan in docs/OUTFIT_ADDON_RETIREMENT.md that deletes nothing a player earned. The
+  production outfits and the addon system are unchanged until the owner approves the designs
+  and authorises the migration. Replaces the addon part of D-071.
