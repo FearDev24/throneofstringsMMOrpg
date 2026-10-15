@@ -3,15 +3,14 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Sanctum flagstones: black-green slabs with teal pearl light running in the joints. Variant 3. (tools/art/swamp_art.py)",
+  "notes": "Sanctum flagstones: black-green slabs, teal pearl light in a few joints (3.1.1: calmer). Variant 3. (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
     "m": "db_charcoal",
     "h": "db_stone",
     "d": "db_night",
     "j": "db_night",
-    "v": "db_teal",
-    "c": "db_cyan"
+    "v": "db_teal"
   },
   "frames": [
     [
@@ -25,8 +24,8 @@
       "jjjjhmmmmmmmdjjj",
       "mmmmjmmmmmmdjhmm",
       "mmmmdjmmmmmjhmmm",
-      "mmmmdjvjddvjmmmm",
-      "mmmdjhhhvjcjhmmm",
+      "mmmmdjjjddjjmmmm",
+      "mmmdjhhhvjjjhmmm",
       "mmmjhmmmvjhhjjmm",
       "mmjjmmmmjjmmhjjm",
       "djjmmmmmjjmmmmjj",

@@ -562,10 +562,25 @@ def water_gauge():
     return g
 
 
+SIGNS = {   # 7x7 pictograms of the sluice plaques (Update 3.1.1: shapes, not colour dots)
+    "moon": ["..iii..", ".ii....", "ii.....", "ii.....", "ii.....", ".ii....", "..iii.."],
+    "sun": ["Y..Y..Y", ".YYYYY.", ".YoooY.", "YYoooYY", ".YoooY.", ".YYYYY.", "Y..Y..Y"],
+    "root": ["...G...", "...G...", "..GGG..", ".G.G.G.", "G..u..G", "..u.u..", ".u...u."],
+    "wave": [".c...c.", "c.c.c.c", ".......", ".T...T.", "T.T.T.T", ".......", ".T...T."],
+}
+
+
 def plaque(sym):
+    """A carved plaque of the Sluice Hall (its sign is the puzzle's clue): a stone slab in a
+    bronze frame, the sign cut in the face as a clear pictogram."""
     g = blank()
-    facets(g, 11, 14, 20, 30, 61, "m", "S", "C", "K")
-    ell(g, 15.5, 20, 3, 3, {"moon": "iiAm", "sun": "YYZo", "root": "GGDu", "wave": "cTnn"}[sym])
+    facets(g, 9, 13, 22, 30, 61, "m", "S", "C", "K")
+    rect(g, 10, 14, 21, 24, "Z"); rect(g, 11, 15, 20, 23, "K")          # bronze frame, dark face
+    rect(g, 10, 14, 21, 14, "Y")                                        # lit top edge of the frame
+    for dy, row in enumerate(SIGNS[sym]):
+        for dx, ch in enumerate(row):
+            if ch != ".":
+                put(g, 12 + dx, 16 + dy, ch)
     return g
 
 
@@ -626,13 +641,24 @@ def heart_gate(open_):
     return g
 
 
-def side_door():
+def side_door(open_=False):
+    """Black oak door in the basalt, a pearl in its lock. Open (the Matriarch is beaten, Update
+    3.1.1): the door swung in, seen edge-on, the passage dark with its floor lit and the pearl
+    shining teal in the open lock plate."""
     g = blank()
     facets(g, 6, 8, 25, 30, 81, "C", "K", "k", "k")
-    rect(g, 11, 13, 20, 30, "W"); rect(g, 11, 13, 20, 13, "t"); rect(g, 20, 14, 20, 30, "u")
-    for y in (17, 22, 27):
-        rect(g, 11, y, 20, y, "u")
-    put(g, 18, 22, "c")                                                  # a pearl lock
+    if open_:
+        rect(g, 11, 13, 20, 30, "k")                                     # the open passage
+        rect(g, 12, 27, 20, 30, "u")                                     # its floor
+        rect(g, 11, 13, 13, 30, "W"); rect(g, 11, 13, 13, 13, "t")       # the door edge-on
+        for y in (17, 22, 27):
+            rect(g, 11, y, 13, y, "u")
+        put(g, 13, 21, "c"); put(g, 13, 20, "T")                         # the pearl lit
+    else:
+        rect(g, 11, 13, 20, 30, "W"); rect(g, 11, 13, 20, 13, "t"); rect(g, 20, 14, 20, 30, "u")
+        for y in (17, 22, 27):
+            rect(g, 11, y, 20, y, "u")
+        put(g, 18, 22, "c")                                              # a pearl lock
     return g
 
 
@@ -685,6 +711,7 @@ SANCTUM = [
     ("heart_gate", lambda: heart_gate(False), "The Heart Gate: basalt and roots, a heart of roots above it."),
     ("heart_gate_lit", lambda: heart_gate(True), "The Heart Gate open, light through its seam."),
     ("sanctum_side_door", side_door, "The Sanctum's side door, a pearl lock in the wood."),
+    ("sanctum_side_door_lit", lambda: side_door(True), "The Sanctum's side door open for you (Update 3.1.1)."),
     ("mire_portal", mire_portal, "A standing pool of pearl light in a basalt frame (portal)."),
 ]
 

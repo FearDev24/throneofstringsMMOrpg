@@ -223,15 +223,31 @@ def orc_side_door(open_=False):
     return g
 
 
-def orc_iron_gate():
+def orc_iron_gate(open_=False):
+    """The Tribute Gate: iron bars in a stone arch, an empty fire bowl for a lock. Open (the war
+    altar burns for you, Update 3.1.1): the portcullis is hauled up into the arch, only its
+    spiked foot shows, the passage behind is dark with a lit floor and the bowl burns."""
     g = blank()
     rect(g, 5, 3, 26, 4, "s"); rect(g, 5, 3, 6, 30, "s"); rect(g, 25, 3, 26, 30, "s")    # stone arch
-    for x in range(8, 25, 3):                            # bars
-        shaded(g, x, 5, x + 1, 30, "A", "B", "C")
-    for y in (9, 20):
-        shaded(g, 7, y, 24, y + 1, "A", "B", "C")
-    shaded(g, 12, 13, 19, 17, "Z", "W", "w")             # empty fire bowl lock
-    rect(g, 13, 14, 18, 15, "K")
+    if open_:
+        rect(g, 7, 5, 24, 30, "k")                       # the open passage
+        rect(g, 8, 25, 23, 30, "w")                      # its floor, lit by the doorway
+        px(g, [(11, 27), (17, 28), (21, 26)], "W")
+        for x in range(8, 25, 3):                        # the raised bars: short stubs under the lintel
+            shaded(g, x, 5, x + 1, 8, "A", "B", "C")
+            px(g, [(x, 9)], "B")                         # spikes at their foot
+        shaded(g, 7, 7, 24, 8, "A", "B", "C")            # the bottom rail, up in the arch
+        shaded(g, 12, 13, 19, 17, "Z", "W", "w")         # the fire bowl, now burning
+        rect(g, 13, 13, 18, 14, "O")
+        px(g, [(14, 12), (16, 11), (17, 12), (15, 11)], "Y")
+        px(g, [(16, 10)], "y")
+    else:
+        for x in range(8, 25, 3):                        # bars
+            shaded(g, x, 5, x + 1, 30, "A", "B", "C")
+        for y in (9, 20):
+            shaded(g, 7, y, 24, y + 1, "A", "B", "C")
+        shaded(g, 12, 13, 19, 17, "Z", "W", "w")         # empty fire bowl lock
+        rect(g, 13, 14, 18, 15, "K")
     foot(g, 5, 26)
     return g
 
@@ -743,6 +759,7 @@ def main():
             ("orc_side_door", orc_side_door, "Barred side door of the fortress (opens after beating the Chief)."),
             ("orc_side_door_lit", lambda: orc_side_door(True), "The side door open for you (Art Pass 3.1)."),
             ("orc_iron_gate", orc_iron_gate, "Tribute Gate: iron bars with an empty fire-bowl lock."),
+            ("orc_iron_gate_lit", lambda: orc_iron_gate(True), "The Tribute Gate open for you: portcullis hauled up, the bowl burns (Update 3.1.1)."),
             ("chief_seal", chief_seal, "The Chief's Seal: a monolith door, crowned skull, two dark sockets."),
             ("chief_seal_lit", lambda: chief_seal(True), "The Chief's Seal broken open: both sockets burn (Art Pass 3.1)."),
             ("war_altar", war_altar, "War altar: two stone tiers, a carved skull, a cold iron basin between tusks."),

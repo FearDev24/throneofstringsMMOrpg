@@ -78,29 +78,42 @@ def depot():
 
 
 def boss_lever():
-    """The only way into a boss room (docs/BOSSES.md): a small stone block with a red rune
-    and an iron lever with a gold knob, about a character's height. Three frames for the
-    pull: up (idle), halfway, down (the rune flares)."""
+    """The only way into a boss room (docs/BOSSES.md). Update 3.1.1: it reads as the door to a
+    boss at a glance: a stone plinth taller than a character's knee with a crimson rune cut in
+    its face, a bronze toothed quadrant behind the pivot and a long iron arm with a red grip.
+    Three frames for the pull: up (idle), halfway, down (the rune flares gold)."""
     frames = []
-    # knob position per frame: up-right, right, down-right; the arm is drawn from the pivot
-    for f, (kx, ky) in enumerate([(19, 16), (21, 19), (20, 22)]):     # a short arm
+    for f, (kx, ky) in enumerate([(10, 8), (17, 6), (24, 10)]):
         g = blank()
-        shaded(g, 11, 24, 20, 30, "A", "B", "C")     # stone block, lit top-left
-        rect(g, 10, 31, 21, 31, "K")                 # foot line
-        rect(g, 12, 23, 19, 23, "A")                 # rim of the top face
-        rect(g, 14, 26, 17, 29, "C")                 # rune socket
-        rune, glow = ("R", "r") if f < 2 else ("y", "Y")
-        rect(g, 15, 27, 16, 28, rune); rect(g, 15, 27, 15, 27, glow)
-        px, py = 15, 23                              # pivot on the block's top
+        # toothed quadrant (behind the arm): a bronze half-disc on the plinth, every other tooth
+        for y in range(12, 21):
+            for x in range(9, 24):
+                d = ((x - 16) ** 2 + (y - 20) ** 2) ** 0.5
+                if 4.0 <= d <= 7.4 and y <= 19:
+                    edge = d > 6.4
+                    if edge and (x + y) % 2 == 0:
+                        continue                                 # the gaps between teeth
+                    g[y][x] = "W" if (edge or x > 17) else "Z"
+        shaded(g, 8, 20, 23, 30, "A", "B", "C")                  # stone plinth, lit top-left
+        rect(g, 8, 20, 23, 20, "A")                              # top rim
+        rect(g, 9, 31, 22, 31, "K")                              # foot line
+        rect(g, 11, 23, 20, 29, "K")                             # rune panel, cut deep
+        rect(g, 12, 24, 19, 28, "C")
+        rune, glow = ("R", "r") if f < 2 else ("Y", "y")
+        for (x, y) in ((15, 24), (16, 24), (14, 25), (17, 25), (15, 26), (16, 26), (13, 27), (18, 27), (15, 28), (16, 28)):
+            g[y][x] = rune                                       # a crowned-eye rune, 6 px wide
+        g[24][15] = glow
+        px, py = 16, 19                                          # pivot
         steps = max(abs(kx - px), abs(ky - py))
-        for k in range(steps + 1):                   # arm, 2 px thick
+        for k in range(steps + 1):                               # iron arm, 2 px thick
             x = px + round((kx - px) * k / steps)
             y = py + round((ky - py) * k / steps)
             rect(g, x, y, x + 1, y, "C")
             rect(g, x, y, x, y, "B")
-        rect(g, 14, 22, 17, 23, "Z")                 # gold collar at the pivot
-        shaded(g, kx - 1, ky - 2, kx + 2, ky + 1, "Y", "Z", "W")   # gold knob
-        rect(g, kx, ky - 1, kx, ky - 1, "y")         # glint
+        shaded(g, 14, 18, 18, 21, "Y", "Z", "W")                 # bronze hub
+        g[19][16] = "K"
+        shaded(g, kx - 2, ky - 2, kx + 2, ky + 2, "r", "R", "M")  # red grip
+        g[ky - 1][kx - 1] = "y"                                  # glint
         frames.append(g)
     return frames
 
@@ -144,8 +157,8 @@ PAL = {
     "training_statue": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "M": "db_olive"},
     "depot": {"t": "db_tan", "W": "db_brown", "w": "db_umber", "u": "db_plum", "B": "db_steel",
               "C": "db_slate", "Y": "db_yellow", "Z": "db_bronze"},
-    "boss_lever": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "R": "db_crimson",
-                   "r": "db_rose", "Y": "db_yellow", "Z": "db_bronze", "W": "db_umber", "y": "db_white"},
+    "boss_lever": {"A": "db_steel", "B": "db_slate", "C": "db_stone", "K": "db_night", "R": "db_crimson",
+                   "r": "db_rose", "M": "db_umber", "Y": "db_yellow", "Z": "db_bronze", "W": "db_umber", "y": "db_white"},
     "forge": {"A": "db_ice", "B": "db_steel", "C": "db_slate", "K": "db_night", "y": "db_white",
               "t": "db_tan", "W": "db_brown", "w": "db_umber", "u": "db_plum",
               "L": "db_pink", "M": "db_purple", "N": "db_plum"},

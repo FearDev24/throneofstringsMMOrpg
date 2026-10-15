@@ -245,7 +245,7 @@ def sanctum_floor(seed, layout, detail=None):
         for x in range(N):
             if g[y][x] == "g":                                        # pearl-lit roots in a few joints
                 r = h01(x, y, seed + 3)                                # (Art Pass 3.1: an accent, not a texture)
-                g[y][x] = "v" if r < 0.35 else ("c" if r < 0.42 else "j")
+                g[y][x] = "v" if r < 0.16 else ("c" if r < 0.19 else "j")     # 3.1.1: calmer
             elif g[y][x] == "o":
                 g[y][x] = "m"
     if detail == "pearl":                                             # a fallen pearl-glass shard
@@ -310,7 +310,7 @@ PEATFACE_PAL = {"h": "db_umber", "m": "db_plum", "d": "db_night", "k": "db_black
 RUINTOP_PAL = {"b": "db_charcoal", "h": "db_stone", "p": "db_night", "n": "db_night", "g": "db_darkolive", "k": "db_black"}
 RUINFACE_PAL = {"l": "db_mauve", "h": "db_stone", "b": "db_charcoal", "p": "db_night", "n": "db_night",
                 "g": "db_olive", "k": "db_night", "G": "db_moss", "r": "db_darkolive", "R": "db_olive"}
-SANCTOP_PAL = {"h": "db_charcoal", "m": "db_night", "d": "db_black", "k": "db_black", "v": "db_teal", "c": "db_cyan"}
+SANCTOP_PAL = {"h": "db_night", "m": "db_black", "d": "db_black", "k": "db_black", "v": "db_teal", "c": "db_cyan"}
 SANCFACE_PAL = {"h": "db_stone", "m": "db_charcoal", "d": "db_night", "k": "db_black", "n": "db_black",
                 "g": "db_darkolive", "G": "db_teal", "v": "db_teal", "c": "db_cyan", "r": "db_darkolive", "R": "db_olive"}
 
@@ -378,12 +378,9 @@ def ruin_face(seed, detail=None):
 
 
 def sanctum_top(seed):
-    g = cave_top(seed)
-    for y in range(N):
-        for x in range(N):
-            if g[y][x] == "k" and fbm(x, y, seed, 717) > 0.6:
-                g[y][x] = "v"                                         # the pearl's light in the cracks
-    return g
+    """Update 3.1.1: the rock mass reads as solid and darker than the floor (black with night
+    lips); the pearl light stays on the wall fronts and the floor, not on top of the rock."""
+    return cave_top(seed)
 
 
 def sanctum_face(seed, glow=True):
@@ -609,7 +606,7 @@ def build():
     out += family("sanctum_floor", [sanctum_floor(3, 0), sanctum_floor(17, 1), sanctum_floor(29, 2), sanctum_floor(41, 3),
                                     sanctum_floor(53, 4), sanctum_floor(67, 0, "pearl"), sanctum_floor(79, 3, "crack"),
                                     sanctum_floor(83, 1, "spawn")],
-                  SANCTUM_PAL, "Sanctum flagstones: black-green slabs with teal pearl light running in the joints.")
+                  SANCTUM_PAL, "Sanctum flagstones: black-green slabs, teal pearl light in a few joints (3.1.1: calmer).")
     out += family("toxic_pool", [toxic(3), toxic(17), toxic(29, "scum"), toxic(41), toxic(53), toxic(67, "scum"),
                                  toxic(79), toxic(83, "bones")],
                   TOXIC_PAL, "Toxic pool: oily dark-olive murk, charcoal depths, lime glints and green scum (bubbles: murk_anim).")
@@ -623,7 +620,7 @@ def build():
     out += family("ruin_wall_face", [ruin_face(3), ruin_face(17, "drip"), ruin_face(29, "roots")], RUINFACE_PAL,
                   "Drowned abbey wall front: mossy brick courses, a green drip streak, roots.")
     out += family("sanctum_wall", [sanctum_top(3), sanctum_top(17), sanctum_top(29)], SANCTOP_PAL,
-                  "Sanctum basalt from above: black rock with teal light in the cracks.")
+                  "Sanctum basalt from above: solid black rock with night lips, darker than the floor (3.1.1).")
     out += family("sanctum_wall_face", [sanctum_face(3), sanctum_face(17), sanctum_face(29, False)], SANCFACE_PAL,
                   "Sanctum basalt front: wet black strata with a glowing teal vein and a hanging root.")
     for sid, pal, fn, notes in DECOR:

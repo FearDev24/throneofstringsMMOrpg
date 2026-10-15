@@ -3,32 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Sanctum basalt from above: black rock with teal light in the cracks. Variant 1. (tools/art/swamp_art.py)",
+  "notes": "Sanctum basalt from above: solid black rock with night lips, darker than the floor (3.1.1). Variant 1. (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_charcoal",
-    "m": "db_night",
+    "h": "db_night",
+    "m": "db_black",
     "d": "db_black",
-    "k": "db_black",
-    "v": "db_teal"
+    "k": "db_black"
   },
   "frames": [
     [
       "mmmmkhmmmmmmkmmm",
       "mmmmkmmmmmmmkmmm",
       "mmmmkmmmmmmmkmmm",
-      "mmmdvdmmmdvvvdmm",
-      "kvvvvddvvvvdmvvv",
-      "hmmddvvhhhmmmvvh",
-      "mmmmmvhhhhmmmkhh",
-      "mmmmmvhhhmmmmkhm",
-      "mmmmmvvddmmmmkmm",
-      "mmmmmvvvkkkkkkmm",
-      "mmmmmvkkhmmdkkdm",
-      "mmmddvhhmmmmmdkm",
-      "kvvvvvkkmmmmmmkk",
-      "hmmdvhkkkkmmmkkh",
-      "mmmmvhhhmkkkkkhh",
+      "mmmdkdmmmdkkkdmm",
+      "kkkkkddkkkkdmkkk",
+      "hmmddkkhhhmmmkkh",
+      "mmmmmkhhhhmmmkhh",
+      "mmmmmkhhhmmmmkhm",
+      "mmmmmkkddmmmmkmm",
+      "mmmmmkkkkkkkkkmm",
+      "mmmmmkkkhmmdkkdm",
+      "mmmddkhhmmmmmdkm",
+      "kkkkkkkkmmmmmmkk",
+      "hmmdkhkkkkmmmkkh",
+      "mmmmkhhhmkkkkkhh",
       "mmmmkhhmmmmkkhhm"
     ]
   ]
