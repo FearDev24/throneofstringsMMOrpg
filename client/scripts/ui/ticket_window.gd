@@ -123,7 +123,10 @@ func refresh() -> void:
 			if k[0] == str(e.get("kind", "")):
 				name = k[1]
 		var when := Time.get_date_string_from_unix_time(int(e.get("at", 0)))
-		var head := UiKit.label("%s · %s · %s" % [Lang.t(name), when, Lang.t("received")], 7, UiKit.C_GOOD)
+		var resolved := str(e.get("status", "")) == "resolved"
+		var status := ("✓ " + Lang.t("Resolved")) if resolved else Lang.t("received")
+		var head := UiKit.label("%s · %s · %s" % [Lang.t(name), when, status], 7, UiKit.C_GOOD if resolved else UiKit.C_MUTED)
+		head.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		mine_box.add_child(head)
 		var body_text := str(e.get("text", "")).replace("\n", " ")
 		var l := UiKit.label(body_text.left(140) + ("..." if body_text.length() > 140 else ""), 7, UiKit.C_TEXT)
@@ -131,3 +134,11 @@ func refresh() -> void:
 		l.custom_minimum_size.x = custom_minimum_size.x - 30
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED     # the player's own words
 		mine_box.add_child(l)
+		var note := str(e.get("note", ""))
+		if resolved and note != "":
+			# the team's reply (written by the developer, shown as is)
+			var r := UiKit.label("%s %s" % [Lang.t("Reply from the team:"), note], 7, C_NOTE)
+			r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			r.custom_minimum_size.x = custom_minimum_size.x - 30
+			r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			mine_box.add_child(r)

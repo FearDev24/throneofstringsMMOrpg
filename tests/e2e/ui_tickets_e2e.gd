@@ -14,6 +14,7 @@ func run() -> void:
 	match phase:
 		"tip": await _tip()
 		"iface": await _iface()
+		"res": await _resolved()
 		_: check("known phase", false, phase)
 
 func _all_nodes(root: Node, out: Array, internal := true) -> void:
@@ -198,3 +199,36 @@ func _iface() -> void:
 	await wait(func(): return UiKit.text_size == 0, 6, "normal")
 	await sleep(1.0)
 	shot("06_interface_pc_normal_de_novo")
+
+## Resolved tickets: the player sends one through the window; the test asks the harness to drop
+## <data dir>/control/tickets.json (as tools/resolve_tickets.ps1 does on the VM) by writing
+## SIGNAL_resolve in the output folder; the client must get the notice and show the status and
+## the team's reply in the window.
+func _resolved() -> void:
+	var hud = gc.hud
+	hud.open_window("ticket")
+	check("ticket window open", await wait(func(): return hud.windows.has("ticket"), 5, "ticket window"))
+	var w = hud.windows["ticket"]
+	await wait(func(): return not gc.state.ticket.is_empty(), 5, "own tickets")
+	w.editor.text = "O card do item some depois de alguns segundos na mochila."
+	w._on_text()
+	await frames(4)
+	await _click(w.send_btn.get_global_transform_with_canvas() * (w.send_btn.size / 2.0))
+	check("ticket sent", await wait(func(): return gc.state.ticket.get("mine", []).size() == 1, 6, "sent"))
+	await sleep(0.5)
+	shot("01_ticket_recebido")
+	var mark := notices.size()
+	var f := FileAccess.open(out_dir.path_join("SIGNAL_resolve"), FileAccess.WRITE)
+	f.store_string("resolve")
+	f.close()
+	say("SIGNAL resolve")
+	var got := await wait(func():
+		var m: Array = gc.state.ticket.get("mine", [])
+		return not m.is_empty() and str(m[0].get("status", "")) == "resolved", 40, "resolved")
+	check("the list shows the ticket resolved", got)
+	var n := await wait_notice(mark, "resolv", 5.0)
+	check("notice: ticket resolved", n != "", n)
+	var m0: Dictionary = gc.state.ticket.get("mine", [{}])[0]
+	check("the team's reply arrives", str(m0.get("note", "")) == "Corrigido na versão 15. Obrigado!", str(m0.get("note", "")))
+	await sleep(0.6)
+	shot("02_ticket_resolvido")

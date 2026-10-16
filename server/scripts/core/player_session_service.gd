@@ -156,6 +156,7 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	gs.system_msg(p, gs.cfg.motd)
 	if gs.restart.active():
 		gs.restart.send(p)            # a restart is counting down: show it to who just arrived
+	gs.tickets.tell_resolved(p)       # tickets resolved while the player was away
 	if not report.is_empty():
 		gs.send(p, {"t": Proto.S_OFFLINE_REPORT, "report": report})
 	if not p.training.is_empty():

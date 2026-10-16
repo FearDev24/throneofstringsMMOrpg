@@ -432,6 +432,7 @@ func tick(p_now_ms: int) -> void:
 	security.tick()
 	bosses.tick()
 	market.tick()
+	tickets.tick()                   # resolved tickets (control file)
 	forge.tick()                     # furious creatures
 	achievements.tick()
 	stamina.tick(dt)

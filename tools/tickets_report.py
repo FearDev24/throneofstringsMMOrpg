@@ -40,9 +40,12 @@ def main(argv):
             since = int(dt.datetime.strptime(a[8:], "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp())
     tickets = [t for t in load(folder) if int(t.get("at", 0)) >= since] if os.path.isdir(folder) else []
     tickets.sort(key=lambda t: -int(t.get("at", 0)))
+    resolved = sum(1 for t in tickets if t.get("status") == "resolved")
     lines = ["# Tickets dos jogadores", "",
-             "Gerado em %s. Total: %d ticket(s) de %d conta(s)." % (
-                 dt.datetime.now().strftime("%Y-%m-%d %H:%M"), len(tickets), len({t["account"] for t in tickets})), ""]
+             "Gerado em %s. Total: %d ticket(s) de %d conta(s): %d em aberto, %d resolvido(s)." % (
+                 dt.datetime.now().strftime("%Y-%m-%d %H:%M"), len(tickets), len({t["account"] for t in tickets}),
+                 len(tickets) - resolved, resolved), "",
+             "Para marcar como resolvido: `.\\tools\\resolve_tickets.ps1 -Account <conta> -Id <id> -Note \"resposta\"`", ""]
     for kind, title in KINDS:
         group = [t for t in tickets if t.get("kind") == kind]
         lines += ["## %s (%d)" % (title, len(group)), ""]
@@ -53,9 +56,13 @@ def main(argv):
             who = "%s (conta %s, nível %s, %s em %s %s,%s)" % (
                 t.get("character", "?"), t["account"], t.get("level", "?"), t.get("vocation", "?"),
                 t.get("map", "?"), t.get("x", "?"), t.get("y", "?"))
-            lines.append("- **%s** · %s · %s" % (when, who, t.get("status", "new")))
+            st = "**resolvido**" if t.get("status") == "resolved" else "em aberto"
+            lines.append("- **%s** · %s · %s · id `%s`" % (when, who, st, t.get("id", "?")))
             for para in str(t.get("text", "")).splitlines():
                 lines.append("  > " + para if para.strip() else "  >")
+            if t.get("status") == "resolved":
+                at = dt.datetime.fromtimestamp(int(t.get("resolved_at", 0)), dt.timezone.utc).strftime("%Y-%m-%d")
+                lines.append("  - Resolvido em %s%s" % (at, (". Resposta: " + str(t["note"])) if t.get("note") else ""))
             lines.append("")
     open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("%d ticket(s) -> %s" % (len(tickets), report))

@@ -70,3 +70,53 @@ func test_tickets_belong_to_the_account() -> void:
 	assert_eq(_saved(b).size(), 0, "another account sees nothing")
 	tw.send(b, {"t": Proto.C_TICKET_GET})
 	assert_eq(tw.last(b, Proto.S_TICKET)["mine"].size(), 0)
+
+# ---- resolved status (tools/resolve_tickets.ps1 -> control/tickets.json -> TicketService.resolve)
+func test_resolving_a_ticket_tells_the_player_online_with_the_reply() -> void:
+	var p := tw.spawn_player("Asker")
+	_ticket(p, "suggestion", "Keep the item card open while I read it.")
+	var id := str(_saved(p)[0]["id"])
+	tw.clear_msgs()
+	assert_true(tw.gs.tickets.resolve(p.account, id, "  Corrigido na versão 15.\u0007  "), "resolved")
+	var t: Dictionary = _saved(p)[0]
+	assert_eq(t["status"], "resolved")
+	assert_eq(t["note"], "Corrigido na versão 15.", "the reply is cleaned like ticket text")
+	assert_true(int(t["resolved_at"]) > 0)
+	assert_true(bool(t["told"]), "an online player is told at once")
+	assert_true(_last_notice(p).begins_with("Your ticket was resolved"))
+	var s = tw.last(p, Proto.S_TICKET)
+	assert_true(s != null, "the list is sent again")
+	assert_eq(s["mine"][0]["status"], "resolved")
+	assert_eq(s["mine"][0]["note"], "Corrigido na versão 15.")
+
+func test_a_player_away_is_told_once_at_the_next_login() -> void:
+	var p := tw.spawn_player("Away")
+	_ticket(p, "bug", "The door in the sewers does not open.")
+	tw.gs.unix_offset += TicketService.COOLDOWN_S + 1
+	_ticket(p, "complaint", "Too many rats near the gate, honestly.")
+	var ids := _saved(p).map(func(t): return str(t["id"]))
+	var account := p.account
+	tw.gs.world.remove_player(p)                 # logged out
+	assert_true(tw.gs.tickets.resolve(account, ids[0], "Porta corrigida."))
+	assert_true(tw.gs.tickets.resolve(account, ids[1]))
+	var back := tw.spawn_player("Away")          # the same account comes back
+	tw.clear_msgs()
+	tw.gs.tickets.tell_resolved(back)            # what entering the world does
+	assert_eq(_last_notice(back), "2 of your tickets were resolved! Thank you. See the replies in Ideas & Tickets.")
+	tw.clear_msgs()
+	tw.gs.tickets.tell_resolved(back)
+	assert_eq(_last_notice(back), "", "told only once")
+
+func test_reopen_and_bad_requests() -> void:
+	var p := tw.spawn_player("Again")
+	_ticket(p, "suggestion", "A mount that swims across the lake.")
+	var id := str(_saved(p)[0]["id"])
+	assert_true(tw.gs.tickets.resolve(p.account, id, "Feito."))
+	assert_true(tw.gs.tickets.resolve(p.account, id, "", "new"), "reopened")
+	assert_eq(_saved(p)[0]["status"], "new")
+	assert_eq(int(_saved(p)[0]["resolved_at"]), 0)
+	assert_false(tw.gs.tickets.resolve(p.account, "123-abcd"), "unknown id")
+	assert_false(tw.gs.tickets.resolve("nobody_here", id), "unknown account")
+	assert_false(tw.gs.tickets.resolve(p.account, id, "", "deleted"), "unknown status")
+	assert_true(tw.gs.tickets.resolve(p.account, id, "x".repeat(900)))
+	assert_eq(str(_saved(p)[0]["note"]).length(), TicketService.NOTE_MAX, "the reply is capped")
