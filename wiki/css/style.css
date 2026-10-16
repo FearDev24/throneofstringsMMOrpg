@@ -59,6 +59,9 @@ code, kbd { background: var(--slot-dark); border: 1px solid var(--gold-dk); padd
   border: 2px solid #8a6f30; border-radius: 3px; outline: none;
 }
 .search input:focus { border-color: var(--accent); }
+/* the way back to the official site (the wiki opens from it) */
+.to-site { white-space: nowrap; padding: 7px 12px; border: 2px solid #8a6f30; border-radius: 3px; color: var(--accent); background: rgba(8,5,10,.8); text-decoration: none; }
+.to-site:hover, .to-site:focus-visible { border-color: var(--accent); color: var(--text); }
 .search-results {
   position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--bg-light);
   border: 2px solid var(--gold); box-shadow: 0 8px 20px rgba(0,0,0,.6); max-height: 70vh; overflow: auto; display: none;

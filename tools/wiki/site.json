@@ -1,6 +1,7 @@
 {
-  "_notes": "Configuração pública da wiki. site_url: endereço onde a wiki é publicada (Open Graph e link canônico). play_url: link oficial para jogar ou baixar o Strings; enquanto estiver vazio, o botão 'Jogar agora' leva à página jogar.html, que avisa que o link será publicado. Basta preencher play_url e gerar a wiki de novo.",
+  "_notes": "Configuração pública da wiki. site_url: endereço onde a wiki é publicada (Open Graph e link canônico). play_url: link oficial para jogar ou baixar o Strings; enquanto estiver vazio, o botão 'Jogar agora' leva à página jogar.html, que avisa que o link será publicado. Basta preencher play_url e gerar a wiki de novo. home_url: o site oficial (o botão 'Voltar ao site' do cabeçalho e o rodapé); vazio = o site_url sem /wiki.",
   "site_url": "https://stringsmmo.duckdns.org/wiki",
+  "home_url": "https://stringsmmo.duckdns.org/",
   "play_url": "",
   "play_label": "Jogar agora"
 }

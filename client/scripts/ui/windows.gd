@@ -60,7 +60,7 @@ class MenuWindow extends GameWindow:
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
 				["Sound", func(): h.open_window("sound")],
-				["Interface (size, hide parts)", func(): h.open_window("interface")],
+				["Interface (size, text)", func(): h.open_window("interface")],
 				["Language: %s" % Lang.LANGS[Lang.current], func(): close(); gc.set_language("en" if Lang.current == "pt_BR" else "pt_BR")],
 				["Bestiary", func(): h.toggle_window("bestiary"); close()],
 				["Hunters' Lodge", func(): h.toggle_window("hunt"); close()],
@@ -76,8 +76,6 @@ class MenuWindow extends GameWindow:
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
 			if e[0] == "GM Panel" and not state().gm_revealed:
 				continue
-			if e[0].begins_with("Interface") and gc.pc_layout:
-				continue                         # mobile options (the PC layout has its own zoom)
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			_iconize(b, e[0])
 			body.add_child(b)
@@ -86,6 +84,9 @@ class MenuWindow extends GameWindow:
 
 # ------------------------------------------------------------------------------ interface
 ## Mobile: the HUD's size (the map keeps its scale) and the parts the player can hide.
+## PC: the text size, which there enlarges the windows with it (UiKit.layout_k), and the
+## cosmetic effects; the map has its own zoom buttons (player ticket, 2026-10-13: the entry was
+## hidden on PC, so the text size could not be found).
 class InterfaceWindow extends GameWindow:
 	const NAMES := {"chat": "Chat", "battle": "Battle list", "minimap": "Minimap", "turn": "Turn button"}
 	var slider: HSlider
@@ -96,6 +97,9 @@ class InterfaceWindow extends GameWindow:
 		refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
+		if gc.pc_layout:
+			_refresh_pc()
+			return
 		var h = gc.hud
 		# interface size: drag the pin; the new size is applied when it is let go (the window
 		# itself changes size, so applying mid-drag would make the pin jump under the finger)
@@ -140,16 +144,7 @@ class InterfaceWindow extends GameWindow:
 		_show(slider.value)
 		# text size for every window, tooltip and name (D-078), saved with the UI prefs
 		text("Text size", 9, UiKit.C_ACCENT)
-		var ts := HBoxContainer.new()
-		ts.add_theme_constant_override("separation", 4)
-		for i in UiKit.TEXT_SIZES.size():
-			var n: int = i
-			var b := UiKit.button(UiKit.TEXT_SIZES[n], func(): gc.set_text_size(n), 64, 22)
-			if n == UiKit.text_size:
-				b.disabled = true
-				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
-			ts.add_child(b)
-		body.add_child(ts)
+		_text_sizes()
 		text("Show on screen", 9, UiKit.C_ACCENT)
 		for id in h.HIDEABLE:
 			var key: String = id
@@ -162,6 +157,26 @@ class InterfaceWindow extends GameWindow:
 			body.add_child(cb)
 		text("The chat can also be hidden here; messages still reach Menu > Chat log.", 7, UiKit.C_MUTED)
 		# cosmetic effects of other players (D-092): fewer effects in busy places and hunts
+		_cosmetic_effects()
+	func _refresh_pc() -> void:
+		text("Interface and text size", 9, UiKit.C_ACCENT)
+		_text_sizes()
+		text("On PC this enlarges the text and the windows together.", 7, UiKit.C_MUTED)
+		text("Map zoom: the Map - and + buttons under the map.", 7, UiKit.C_MUTED)
+		_cosmetic_effects()
+	func _text_sizes() -> void:
+		var ts := HBoxContainer.new()
+		ts.add_theme_constant_override("separation", 4)
+		for i in UiKit.TEXT_SIZES.size():
+			var n: int = i
+			var b := UiKit.button(UiKit.TEXT_SIZES[n], func(): gc.set_text_size(n), 64, 22)
+			b.name = "TextSize_%d" % n
+			if n == UiKit.text_size:
+				b.disabled = true
+				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
+			ts.add_child(b)
+		body.add_child(ts)
+	func _cosmetic_effects() -> void:
 		text("Cosmetic effects", 9, UiKit.C_ACCENT)
 		var fx := HFlowContainer.new()
 		fx.add_theme_constant_override("h_separation", 4)
@@ -374,7 +389,13 @@ class InventoryWindow extends GameWindow:
 		if mode != "eq":
 			send({"t": Proto.C_LOOT_FILTER, "op": "get"})
 		refresh()
+	## "self" arrives every few seconds (regeneration): rebuilding the slots then freed the one
+	## under the mouse and closed its item card mid-read (player ticket, 2026-10-13). Of "self"
+	## the inventory only shows the bank, so it rebuilds only when that changes.
+	var _bank_shown := -1
 	func on_state_changed(w: String) -> void:
+		if w == "self" and int(state().me.get("bank", 0)) == _bank_shown:
+			return
 		if w in ["inv", "storage", "training", "self", "loot_filter"]: refresh()
 
 	func _sel_stack() -> Dictionary:
@@ -395,6 +416,7 @@ class InventoryWindow extends GameWindow:
 
 	func refresh() -> void:
 		UiKit.clear(body)
+		_bank_shown = int(state().me.get("bank", 0))
 		var inv := state().inv
 		var items: Array = inv.get("items", [])
 		var eq: Dictionary = inv.get("eq", {})

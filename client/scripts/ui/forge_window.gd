@@ -18,7 +18,17 @@ func _init(p_gc: Node) -> void:
 	super(p_gc, "Weaver's Anvil", Vector2(330, 340) if UiKit.text_boost == 0 else Vector2(430, 460), "forge")
 	refresh()
 
+## "self" arrives every few seconds (regeneration): rebuild only when what this window shows of
+## it changed, or the item card under the mouse closes mid-read (as in the Inventory).
+var _self_shown := []
+
+func _self_sig() -> Array:
+	var me: Dictionary = state().me
+	return [me.get("threads"), me.get("thread_cap"), me.get("gold"), me.get("bank")]
+
 func on_state_changed(w: String) -> void:
+	if w == "self" and _self_sig() == _self_shown:
+		return
 	if w in ["forge", "inv", "self"]:
 		refresh()
 
@@ -27,6 +37,7 @@ func _cfg() -> Dictionary:
 
 func refresh() -> void:
 	UiKit.clear(body)
+	_self_shown = _self_sig()
 	var fs: Dictionary = state().forge
 	var cfg := _cfg()
 	var knot := str(cfg.get("items", {}).get("knot", "thread_knot"))

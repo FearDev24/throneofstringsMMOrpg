@@ -85,13 +85,19 @@ NAV = [
 # Open Graph) and the official link to play. An empty play_url keeps the "Jogar" page saying the
 # link is coming, instead of inventing one.
 def load_site_config() -> dict:
-    cfg = {"site_url": "", "play_url": "", "play_label": "Jogar agora"}
+    cfg = {"site_url": "", "home_url": "", "play_url": "", "play_label": "Jogar agora"}
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.json"), encoding="utf-8") as f:
             cfg.update({k: v for k, v in json.load(f).items() if not k.startswith("_")})
     except (OSError, ValueError):
         pass
     cfg["site_url"] = str(cfg.get("site_url") or "").rstrip("/")
+    # the official site the wiki belongs to (the header's way back); by default the wiki's own
+    # address without its /wiki folder, as Caddy serves them (deploy/Caddyfile)
+    home = str(cfg.get("home_url") or "")
+    if not home and cfg["site_url"].endswith("/wiki"):
+        home = cfg["site_url"][:-len("/wiki")] + "/"
+    cfg["home_url"] = home
     return cfg
 
 
@@ -619,6 +625,9 @@ class Site:
             if section != path and section != "index.html":
                 crumbs += f' › <a href="{R}{section}">{esc(sec_title)}</a>'
             crumbs += f" › {esc(title)}</div>"
+        home = self.cfg["home_url"] or f"{R}../index.html"
+        to_site = f'<a class="to-site" href="{esc(home)}">← Voltar ao site</a>'
+        foot_site = f'<p><a href="{esc(home)}">Site oficial de Strings</a></p>'
         ver = ""
         if self.git["head"]:
             ver = f' · Dados atualizados em {esc(self.data_date())} · Build {esc(self.git["head"])}'
@@ -641,14 +650,14 @@ class Site:
 <header class="top"><div class="top-inner">
 <a class="brand" href="{R}index.html"><img class="px" src="{R}img/ui/icon.png" alt="" width="32" height="32"><span>Strings <small>Wiki</small></span></a>
 <div class="search"><input id="q" type="search" placeholder="Buscar criatura, item, magia, mapa…" autocomplete="off" aria-label="Buscar na wiki"><div id="q-results" class="search-results"></div></div>
-</div>
+{to_site}</div>
 {nav}
 </header>
 <main>
 {crumbs}
 {body}
 </main>
-<footer><p>Strings Wiki{ver}</p>
+<footer><p>Strings Wiki{ver}</p>{foot_site}
 <p class="small">Nomes de itens, criaturas, magias, mapas e NPCs aparecem exatamente como no jogo.</p></footer>
 <script src="{R}js/search-index.js"></script>
 <script src="{R}js/wiki.js"></script>
