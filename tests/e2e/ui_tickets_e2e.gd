@@ -68,6 +68,13 @@ func _click_node(node_name: String) -> bool:
 		return false, 8, "control " + node_name):
 		return false
 	var c: Control = found[0]
+	# below the fold: scroll every scrolling ancestor to it (the window, then the side column)
+	var sc: Node = c.get_parent()
+	while sc != null:
+		if sc is ScrollContainer:
+			(sc as ScrollContainer).ensure_control_visible(c)
+			await frames(3)
+		sc = sc.get_parent()
 	await _click(c.get_global_transform_with_canvas() * (c.size / 2.0))
 	await frames(6)
 	return true

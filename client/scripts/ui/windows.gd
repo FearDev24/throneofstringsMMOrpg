@@ -578,6 +578,7 @@ class InventoryWindow extends GameWindow:
 		sb.tooltip_text = "Sort by type and name, merge stacks"
 		head.add_child(sb)
 		right.add_child(head)
+		_build_search(right)
 		if mode == "bag":
 			# PC: the character's numbers live here (the Inventory window is only the doll)
 			var inv := state().inv
@@ -637,6 +638,71 @@ class InventoryWindow extends GameWindow:
 		var d := GameData.get_instance().item(id)
 		return d != null and d.type == "container"
 
+	# ---- search and categories (lot L5): items that do not match fade out; nothing moves, so
+	# dragging keeps working, and typing never rebuilds the window (the field keeps its focus)
+	const CATS := [["all", "All"], ["loot", "Loot"], ["supply", "Supplies"], ["gear", "Gear"]]
+	const CAT_TYPES := {"loot": ["loot", "money"], "supply": ["potion", "rune", "ammo"], "gear": ["weapon", "armor", "shield", "container"]}
+	var _query := ""
+	var _cat := "all"
+	var _search: LineEdit
+	var _cat_btns := {}
+
+	func _build_search(parent: VBoxContainer) -> void:
+		var had_focus := _search != null and is_instance_valid(_search) and _search.has_focus()
+		var row := HFlowContainer.new()             # wraps in the narrow PC column
+		row.add_theme_constant_override("h_separation", 2)
+		row.add_theme_constant_override("v_separation", 2)
+		_search = LineEdit.new()
+		_search.name = "InvSearch"
+		_search.placeholder_text = Lang.t("Search item...")
+		_search.text = _query
+		_search.clear_button_enabled = true
+		_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_search.custom_minimum_size.x = 110
+		_search.add_theme_font_size_override("font_size", UiKit.tsz(7))
+		_search.text_changed.connect(func(t): _query = t; _apply_filter())
+		row.add_child(_search)
+		_cat_btns.clear()
+		for c in CATS:
+			var id: String = c[0]
+			var b := UiKit.button(c[1], func(): _cat = id; _apply_filter(), 0, 14)
+			b.name = "InvCat_" + id
+			_cat_btns[id] = b
+			row.add_child(b)
+		parent.add_child(row)
+		if had_focus:
+			_search.call_deferred("grab_focus")
+			_search.set_deferred("caret_column", _query.length())
+		call_deferred("_apply_filter")
+
+	static func matches(d: Defs.ItemDefinition, q: String, cat: String) -> bool:
+		if d == null:
+			return false
+		if cat != "all" and not d.type in CAT_TYPES.get(cat, []):
+			return false
+		return q.strip_edges() == "" or d.name.to_lower().contains(q.strip_edges().to_lower()) or Lang.t(d.name).to_lower().contains(q.strip_edges().to_lower())
+
+	## Fades the inventory and backpack cells that do not match; returns how many match.
+	func _apply_filter() -> int:
+		for id in _cat_btns:
+			var b: Button = _cat_btns[id]
+			b.modulate = Color.WHITE if id == _cat else Color(0.7, 0.7, 0.7)
+		var all: Array = []
+		_collect_slots(body, all)
+		var hits := 0
+		var active := _cat != "all" or _query.strip_edges() != ""
+		for c in all:
+			if not (c is ItemSlot) or not (c.source in ["inv", "bag"]):
+				continue
+			if c.stack.is_empty():
+				c.modulate = Color(1, 1, 1, 0.35 if active else 1.0)
+				continue
+			var ok := matches(GameData.get_instance().item(str(c.stack.get("id", ""))), _query, _cat)
+			c.modulate = Color.WHITE if ok or not active else Color(1, 1, 1, 0.22)
+			if ok:
+				hits += 1
+		return hits
+
 	func _details() -> void:
 		var st3 := _sel_stack()
 		if st3.is_empty():
@@ -682,6 +748,19 @@ class InventoryWindow extends GameWindow:
 				acts.append(UiKit.button("Train (tap dummy)", func(): gc.hud.notify("Tap a Training Dummy next to you."), 90, 16))
 			if sel_src == "inv":
 				acts.append(UiKit.button("Discard", func(): _discard_armed = sel_index; refresh(); _scroll_to_end(), 56, 16))
+			# split a stack into a new slot (lot L5): pick how many with the box
+			var cnt := int(st3.get("count", 1))
+			if sel_src == "inv" and d3.stackable and cnt > 1 and not st3.has("charges"):
+				var sp := SpinBox.new()
+				sp.name = "SplitQty"
+				sp.min_value = 1
+				sp.max_value = cnt - 1
+				sp.value = floori(cnt / 2.0)
+				sp.custom_minimum_size = Vector2(52, 16)
+				var from_i := sel_index
+				var split := UiKit.button("Split", func(): send({"t": Proto.C_INV_MOVE, "from": from_i, "to": 9999, "count": int(sp.value)}); sel_src = "", 40, 16)
+				split.name = "SplitBtn"
+				acts.append_array([sp, split])
 		if d3 and sel_src in ["inv", "bag"] and not Coins.is_coin(d3.id):
 			acts.append(_loot_list_button(d3.id))
 		# discarding asks once more, in place of the buttons (so it is always in view): the
@@ -738,7 +817,8 @@ class InventoryWindow extends GameWindow:
 	func _drop_into_backpack(d: Dictionary, to: int) -> void:
 		match str(d["src"]):
 			"eq": send({"t": Proto.C_UNEQUIP, "slot": str(d["slot"])})
-			"inv": send({"t": Proto.C_INV_MOVE, "from": int(d["index"]), "to": to})
+			# Shift while dropping moves just one (lot L5); the Split button picks any amount
+			"inv": send({"t": Proto.C_INV_MOVE, "from": int(d["index"]), "to": to, "count": 1 if Input.is_key_pressed(KEY_SHIFT) else 0})
 			"store": send({"t": Proto.C_STORAGE_WITHDRAW, "index": int(d["index"]), "count": 0})
 			"bag": send({"t": Proto.C_BAG, "op": "take", "index": int(d["index"]), "count": 0})
 		sel_src = ""
@@ -1327,9 +1407,22 @@ class NpcWindow extends GameWindow:
 					if idef and idef.type == "training" and not idef.allowed_for(myvoc) and not state().gm_on("all"):
 						continue                     # training gear of another vocation's specialty
 					var sub := "Level %d" % int(it["level"]) if int(it.get("level", 0)) > 0 else ""
-					_shop_row(iid, str(it["name"]), sub, int(it["price"]), [
+					var buy_btns: Array = [
 						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 1}), 26, 16),
-						UiKit.button("x10", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 10}), 30, 16)])
+						UiKit.button("x10", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 10}), 30, 16)]
+					if idef and idef.stackable:
+						# any amount from 1 to 100 (lot L5; the server already caps at 100)
+						var qty := SpinBox.new()
+						qty.name = "Qty_" + iid
+						qty.min_value = 1
+						qty.max_value = 100
+						qty.value = 25
+						qty.custom_minimum_size = Vector2(52, 16)
+						qty.focus_mode = Control.FOCUS_CLICK
+						var qb := UiKit.button("Buy", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": int(qty.value)}), 34, 16)
+						qb.name = "BuyQty_" + iid
+						buy_btns.append_array([qty, qb])
+					_shop_row(iid, str(it["name"]), sub, int(it["price"]), buy_btns)
 			if not shop.get("buys", []).is_empty():
 				var any := false
 				for it in shop["buys"]:

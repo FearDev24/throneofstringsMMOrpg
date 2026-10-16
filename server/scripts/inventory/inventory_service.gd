@@ -253,13 +253,19 @@ func discard(p: ServerPlayer, index: int, count: int) -> void:
 	gs.log.info("inventory", "%s discarded %dx %s" % [p.name, n, str(st["id"])])
 	gs.notice(p, "You threw away %dx %s." % [n, d.name if d else str(st["id"])], "info")
 
-func move(p: ServerPlayer, from: int, to: int) -> void:
+## Moves a stack to another place in the backpack. With `count` (lot L5) only that many move:
+## onto the same item they merge (up to its stack limit), elsewhere they become a new stack in a
+## free slot. Items with charges never split. count <= 0 or the whole stack: the old behaviour.
+func move(p: ServerPlayer, from: int, to: int, count := 0) -> void:
 	if from < 0 or from >= p.inventory.size() or to < 0:
 		gs.anticheat(p, "inv_move invalid index"); return
-	if from == to:
-		return
 	var st: Dictionary = p.inventory[from]
 	var d := gs.data.item(str(st["id"]))
+	if count > 0 and count < int(st.get("count", 1)) and d and d.stackable and not st.has("charges"):
+		_split(p, from, to, count)
+		return
+	if from == to:
+		return
 	if to < p.inventory.size():
 		var other: Dictionary = p.inventory[to]
 		if d and d.stackable and other["id"] == st["id"] and not st.has("charges"):
@@ -274,6 +280,28 @@ func move(p: ServerPlayer, from: int, to: int) -> void:
 				return
 	p.inventory.remove_at(from)
 	p.inventory.insert(mini(to, p.inventory.size()), st)
+	p.dirty_inv = true
+
+func _split(p: ServerPlayer, from: int, to: int, count: int) -> void:
+	var st: Dictionary = p.inventory[from]
+	var d := gs.data.item(str(st["id"]))
+	if to < p.inventory.size() and to != from:
+		var other: Dictionary = p.inventory[to]
+		if other["id"] == st["id"] and int(other.get("tier", 0)) == int(st.get("tier", 0)) and not other.has("charges"):
+			var n := mini(d.max_stack - int(other["count"]), count)
+			if n <= 0:
+				return
+			other["count"] = int(other["count"]) + n
+			st["count"] = int(st["count"]) - n
+			p.dirty_inv = true
+			return
+	if p.inventory.size() >= slots(p):
+		gs.notice(p, "No free slot to split the stack.", "error")
+		return
+	var part := st.duplicate(true)            # keeps the tier and anything else the stack carries
+	part["count"] = count
+	st["count"] = int(st["count"]) - count
+	p.inventory.insert(mini(to, p.inventory.size()), part)
 	p.dirty_inv = true
 
 # ---- money: coins in the backpack (D-060, shared/util/coins.gd) ---------------------------
