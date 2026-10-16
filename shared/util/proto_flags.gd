@@ -3,7 +3,7 @@ extends RefCounted
 ## Feasibility prototypes (docs/STRINGS_TIBIA_IMPLEMENTATION_ROADMAP.md, "Prototypes"): each is
 ## off unless the client starts with --proto=<name>[,<name>...]. Production clients never pass
 ## it, so nothing here changes the released game until a prototype is approved and promoted.
-##   presets   three action-bar presets per character, Ctrl+J cycles them
+##   (none at the moment: minimap, presets and pm were promoted in lots L1-L4)
 
 static var _flags := {}
 static var _read := false

@@ -161,8 +161,25 @@ func _ctrl_j() -> void:
 	await frames(6)
 
 func _pre() -> void:
-	check("prototype on", ProtoFlags.on("presets"))
 	var hud = gc.hud
+	check("preset shown beside the bar", hud.preset_label.visible and hud.preset_label.text == "1/3", hud.preset_label.text)
+	check("group cooldown strip shown", hud.cd_strip.visible)
+	# a healing spell from the bar: the strip's Healing group starts its cooldown (server data)
+	var heal_slot := -1
+	for i in hud.slots.size():
+		var sl: Dictionary = hud.slots[i]
+		if str(sl.get("t", "")) == "spell":
+			var sd = GameData.get_instance().spells.get(str(sl["id"]))
+			if sd and sd.group == "heal":
+				heal_slot = i
+				break
+	check("a healing spell on the bar", heal_slot >= 0)
+	if heal_slot >= 0:
+		hud._cast(heal_slot)
+		check("Healing group cooling down", await wait(func(): return hud.cd_strip.left_ms("heal") > 0, 4, "heal cooldown"), str(hud.cd_strip.left_ms("heal")))
+		await frames(3)
+		shot("00_cooldowns_de_grupo")
+		check("and it runs out", await wait(func(): return hud.cd_strip.left_ms("heal") == 0, 4, "heal cooldown over"))
 	var p1 := _bar()
 	check("preset 1 at start", hud.bar_preset() == 1)
 	shot("01_preset_1")

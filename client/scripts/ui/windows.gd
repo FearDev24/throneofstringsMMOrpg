@@ -244,6 +244,19 @@ class HotkeyWindow extends GameWindow:
 		if w in ["inv", "self"]: refresh()
 	func refresh() -> void:
 		UiKit.clear(body)
+		# action-bar presets (lot L4): three bars per character, Ctrl+J on PC
+		var pr := HBoxContainer.new()
+		pr.add_theme_constant_override("separation", 3)
+		pr.add_child(UiKit.label("Preset", 8, UiKit.C_MUTED))
+		for n in range(1, gc.hud.PRESETS + 1):
+			var pn: int = n
+			var pb := UiKit.button(str(pn), func(): gc.hud.set_preset(pn), 22, 16)
+			pb.name = "Preset_%d" % pn
+			if pn == gc.hud.bar_preset():
+				pb.disabled = true
+				pb.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
+			pr.add_child(pb)
+		body.add_child(pr)
 		var h = gc.hud
 		text(Lang.t("Now: %s" % h.slot_desc(slot)), 8, UiKit.C_ACCENT)
 		var krow: Array = []

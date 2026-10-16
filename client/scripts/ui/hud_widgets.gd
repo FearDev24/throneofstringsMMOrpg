@@ -254,6 +254,47 @@ class Minimap extends Control:
 		if md:
 			draw_string(ThemeDB.fallback_font, Vector2(2, size.y - 2), md.name, HORIZONTAL_ALIGNMENT_LEFT, size.x - 4, UiKit.tsz(6), Color(1, 1, 1, 0.85))
 
+## Group cooldowns (lot L4, docs/tibia_reference): one thin bar per spell group (attack, healing,
+## support) that empties as the group's shared cooldown runs out. The server already keeps them
+## ("g:<group>" in the player's cooldowns); the slots keep showing each spell's own.
+class CooldownStrip extends Control:
+	const GROUPS := [["attack", "Attack", Color(0.95, 0.55, 0.3)], ["heal", "Healing", Color(0.4, 0.9, 0.45)], ["support", "Support", Color(0.45, 0.65, 1.0)]]
+	var hud
+	var _total := {}                     # key -> full length (ms) seen when the cooldown started
+	var _end_seen := {}
+	func _init() -> void:
+		custom_minimum_size = Vector2(74, 33)
+		size = custom_minimum_size
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _process(_dt: float) -> void:
+		if visible:
+			queue_redraw()
+	func left_ms(group: String) -> int:
+		var end := int(hud._cd_end.get("g:" + group, 0))
+		return maxi(0, end - Time.get_ticks_msec())
+	func _draw() -> void:
+		var now := Time.get_ticks_msec()
+		var h := 9.0
+		var font := ThemeDB.fallback_font
+		for i in GROUPS.size():
+			var g: String = GROUPS[i][0]
+			var key := "g:" + g
+			var end := int(hud._cd_end.get(key, 0))
+			if end != int(_end_seen.get(key, -1)):
+				_end_seen[key] = end
+				_total[key] = maxi(1, end - now)
+			var left := maxi(0, end - now)
+			var frac := float(left) / float(_total.get(key, 1))
+			var r := Rect2(0, i * (h + 3), size.x, h)
+			draw_rect(r, UiKit.C_SLOT_DARK)
+			var col: Color = GROUPS[i][2]
+			if left > 0:
+				draw_rect(Rect2(r.position, Vector2(r.size.x * frac, h)), col.darkened(0.15))
+			else:
+				draw_rect(Rect2(r.position, Vector2(r.size.x, h)), Color(col.r, col.g, col.b, 0.25))
+			draw_rect(r, UiKit.C_FRAME_GOLD_DK, false, 1.0)
+			draw_string(font, Vector2(3, r.position.y + h - 1.5), Lang.t(GROUPS[i][1]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 6, 8, Color(1, 1, 1, 0.9))
+
 ## Low-HP warning: pulsing red screen edges (never covers the center).
 class DangerVignette extends Control:
 	var state: ClientState

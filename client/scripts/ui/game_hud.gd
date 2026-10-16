@@ -9,6 +9,8 @@ var state: ClientState
 var vitals: HudWidgets.Vitals
 var target_frame: HudWidgets.TargetFrame
 var minimap: HudWidgets.Minimap
+var cd_strip: HudWidgets.CooldownStrip       # group cooldowns beside the action bar (PC)
+var preset_label: Label                      # "1/3": the action-bar preset (Ctrl+J or click)
 ## Announced restart (docs/RESTART.md): the countdown box at the corner of the map.
 var restart_box: PanelContainer
 var restart_label: Label
@@ -172,6 +174,14 @@ func setup(p_gc: Node) -> void:
 		b.alt_pressed.connect(open_hotkey.bind(i))
 		b.long_press = 0.6                # phones: hold a slot to choose what it does
 		spell_btns.append(b)
+	cd_strip = HudWidgets.CooldownStrip.new()
+	cd_strip.hud = self
+	add_child(cd_strip)
+	preset_label = UiKit.label("", 8, UiKit.C_ACCENT)
+	preset_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	preset_label.tooltip_text = "Action bar preset (Ctrl+J)"
+	preset_label.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: cycle_preset())
+	add_child(preset_label)
 	world_drop = WorldDrop.new()
 	world_drop.hud = self
 	world_drop.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -595,6 +605,12 @@ func _layout_pc() -> void:
 	var start_x := wr.position.x + floorf((wr.size.x - (row.size() * slot - 3)) * 0.5)
 	for i in row.size():
 		row[i].position = Vector2(start_x + i * slot, by + 5)
+	# group cooldowns to the left of the bar, the preset to its right (lot L4)
+	cd_strip.visible = start_x - wr.position.x >= cd_strip.size.x + 12
+	cd_strip.position = Vector2(start_x - cd_strip.size.x - 8, by + 5)
+	preset_label.visible = true
+	preset_label.text = "%d/%d" % [bar_preset(), PRESETS]
+	preset_label.position = Vector2(start_x + row.size() * slot + 2, by + 14)
 	zoom_box.reset_size()
 	var cy := by + slot + 9
 	zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 9, cy + 1)
@@ -613,6 +629,8 @@ func _layout() -> void:
 		return
 	chat.visible = not hidden_parts.has("chat")
 	minimap.visible = not hidden_parts.has("minimap")
+	cd_strip.visible = false                     # phones: the slots show the cooldowns
+	preset_label.visible = false                 # phones: presets from the hotkey window
 	btn_turn.visible = not hidden_parts.has("turn")
 	btn_bl.visible = not hidden_parts.has("battle")
 	if hidden_parts.has("battle"):
@@ -1199,22 +1217,25 @@ func _bar_key() -> String:
 	var pr := bar_preset()
 	return k if pr <= 1 else "%s:p%d" % [k, pr]      # preset 1 keeps the saved bar as it was
 
-## Prototype "presets" (ProtoFlags): which of the PRESETS action-bar layouts is in use (1 when the
-## prototype is off), saved per character next to the bars.
+## Action-bar presets (lot L4): which of the PRESETS layouts is in use, saved per character
+## next to the bars. Preset 1 is the bar every character already had.
 const PRESETS := 3
 func bar_preset() -> int:
-	if not ProtoFlags.on("presets"):
-		return 1
 	var cf := ConfigFile.new()
 	cf.load(SPELLBAR_CFG)
 	return clampi(int(cf.get_value("preset", str(state.me.get("name", "")).to_lower(), 1)), 1, PRESETS)
 
 func cycle_preset() -> void:
-	var nxt := bar_preset() % PRESETS + 1
+	set_preset(bar_preset() % PRESETS + 1)
+
+func set_preset(nxt: int) -> void:
+	nxt = clampi(nxt, 1, PRESETS)
 	var cf := ConfigFile.new()
 	cf.load(SPELLBAR_CFG)
 	cf.set_value("preset", str(state.me.get("name", "")).to_lower(), nxt)
 	cf.save(SPELLBAR_CFG)
+	if preset_label:
+		preset_label.text = "%d/%d" % [nxt, PRESETS]
 	_refresh_spells(true)
 	if windows.has("hotkey"):
 		windows["hotkey"].refresh()
@@ -1746,7 +1767,7 @@ func handle_key(event: InputEventKey) -> bool:
 		return true
 	if not event.pressed or event.echo:
 		return false
-	if event.ctrl_pressed and event.keycode == KEY_J and ProtoFlags.on("presets"):
+	if event.ctrl_pressed and event.keycode == KEY_J:
 		cycle_preset()
 		return true
 	var si := slot_keys.find(event.keycode)
