@@ -60,6 +60,7 @@ var restart := {}                    # announced restart (S_RESTART, docs/RESTAR
 var cash := {}                       # Store, premium and sponsor rewards (S_CASH, docs/STORE.md)
 var loot_filter := {"mode": "off", "items": [], "max": 100}   # S_LOOT_FILTER (D-074)
 var friends := {}                    # the friends list (S_FRIENDS, docs/FRIENDS.md)
+var trade := {}                      # the safe trade in progress (S_TRADE, lot L6); {} when none
 var ad := {}                         # a sponsor break that just started (S_AD)
 var ticket := {}                     # own tickets and limits (S_TICKET, docs/TICKETS.md)
 var ach := {}                        # achievements (S_ACH)
@@ -202,6 +203,11 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_FRIENDS:
 			friends = msg
 			changed.emit("friends")
+		Proto.S_TRADE:
+			trade = msg if str(msg.get("state", "")) in ["invite", "waiting", "open"] else {}
+			if str(msg.get("reason", "")) != "":
+				notice.emit(str(msg["reason"]), "info" if str(msg.get("state", "")) == "done" else "error")
+			changed.emit("trade")
 		Proto.S_LOOT_FILTER:
 			loot_filter = msg
 			changed.emit("loot_filter")

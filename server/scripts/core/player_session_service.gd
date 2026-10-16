@@ -182,6 +182,7 @@ func _leave_world(p: ServerPlayer, reason: String) -> void:
 	if reason in ["connection lost", "linger expired"]:
 		gs.resume.keep(p)                     # a network drop: resume on the next enter
 	gs.training.cancel(p, "logout")
+	gs.trade.cancel_for(p, "The trade was cancelled: %s left." % p.name)
 	gs.world.set_follow(p, 0)
 	p.target_id = 0
 	gs.offline_training.on_logout(p)

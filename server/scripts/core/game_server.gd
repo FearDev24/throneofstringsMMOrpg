@@ -89,6 +89,7 @@ var botwatch: BotWatch
 var announce: AnnounceService
 var shop: CashShopService
 var friends: FriendService
+var trade: TradeService
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
 
@@ -157,6 +158,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	announce = AnnounceService.new(self)
 	shop = CashShopService.new(self)
 	friends = FriendService.new(self)
+	trade = TradeService.new(self)
 	tutorial = TutorialService.new(self)
 	world.setup()
 	spawns.setup()
@@ -314,6 +316,7 @@ func _register_routes() -> void:
 	_route(Proto.C_HUNT_REPORT, ST_GAME, func(s, m): hunting.report(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "task", 32)))
 	_route(Proto.C_HUNT_TRAVEL, ST_GAME, func(s, m): hunting.travel(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "kind", 8), Proto.get_str(m, "dest", 32)))
 	_route(Proto.C_HUNT_BUY, ST_GAME, func(s, m): hunting.buy(s.player, Proto.get_int(m, "npc"), Proto.get_str(m, "item", 40)))
+	_route(Proto.C_TRADE, ST_GAME, func(s, m): trade.handle(s.player, m))
 	_route(Proto.C_MARKET_OPEN, ST_GAME, func(s, _m): market.open(s.player))
 	_route(Proto.C_MARKET_ITEM, ST_GAME, func(s, m): market.item_request(s.player, Proto.get_str(m, "item", 40), Proto.get_int(m, "tier")))
 	_route(Proto.C_MARKET_CREATE, ST_GAME, func(s, m): market.create(s.player, Proto.get_str(m, "kind", 4), Proto.get_str(m, "item", 40), Proto.get_int(m, "tier"), Proto.get_int(m, "amount"), Proto.get_int(m, "price")))
@@ -433,6 +436,7 @@ func tick(p_now_ms: int) -> void:
 	bosses.tick()
 	market.tick()
 	tickets.tick()                   # resolved tickets (control file)
+	trade.tick()                     # safe trades: distance, leaving, expired invites
 	forge.tick()                     # furious creatures
 	achievements.tick()
 	stamina.tick(dt)

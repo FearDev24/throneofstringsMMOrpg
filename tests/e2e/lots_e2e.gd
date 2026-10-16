@@ -126,11 +126,77 @@ func _inv() -> void:
 		check("37 potions bought", await wait(func(): return _count("health_potion") == before + 37, 6, "bought"), "%d -> %d" % [before, _count("health_potion")])
 		shot("05_npc_comprou")
 
+func _entity_named(n: String) -> Dictionary:
+	for e in gc.state.entities.values():
+		if str(e.get("k", "")) == "p" and str(e.get("n", "")) == n:
+			return e
+	return {}
+
+func _inv_index(id: String) -> int:
+	var items: Array = gc.state.inv.get("items", [])
+	for i in items.size():
+		if str(items[i].get("id", "")) == id:
+			return i
+	return -1
+
 func _trade_a() -> void:
-	pass
+	await gm("/give health_potion 10")
+	await travel(40, 33, "town")
+	check("Lyra is here", await _signalled("lyra_here"))
+	await wait(func(): return not _entity_named("Lyra").is_empty(), 10, "Lyra visible")
+	var potions := _count("health_potion")
+	gc.hud.open_window("player_actions", _entity_named("Lyra"))
+	check("Lyra's menu opens", await wait(func(): return gc.hud.windows.has("player_actions"), 5, "menu"), str(_entity_named("Lyra")))
+	check("Trade in Lyra's menu", await _click_node("PlayerTrade"))
+	check("the trade opens", await wait(func(): return str(gc.state.trade.get("state", "")) == "open", 15, "trade open"))
+	await sleep(0.5)
+	var w = gc.hud.windows.get("trade")
+	check("trade window open", w != null)
+	w.amount.value = 6
+	check("offer 6 potions", await _click_node("TradeInv_%d" % _inv_index("health_potion")))
+	check("my offer shows 6", await wait(func(): return gc.state.trade.get("mine", {}).get("items", []).size() == 1 and int(gc.state.trade["mine"]["items"][0]["n"]) == 6, 5, "offer"))
+	check("Lyra's offer arrives", await wait(func(): return gc.state.trade.get("theirs", {}).get("items", []).size() == 1, 15, "their offer"))
+	await sleep(0.4)
+	shot("06_troca_ofertas")
+	_signal("bram_offered")
+	check("accept", await _click_node("TradeAccept"))
+	check("trade complete", await wait(func(): return gc.state.trade.is_empty() and _count("crawler_fang") == 2, 15, "done"), "fangs %d" % _count("crawler_fang"))
+	check("6 potions left me", _count("health_potion") == potions - 6, "%d -> %d" % [potions, _count("health_potion")])
+	await sleep(0.5)
+	shot("07_troca_concluida")
+	_signal("bram_done")
 
 func _trade_b() -> void:
-	pass
+	await gm("/give crawler_fang 2")
+	await travel(41, 33, "town")
+	await sleep(1.0)
+	_signal("lyra_here")
+	check("invite arrives", await wait(func(): return str(gc.state.trade.get("state", "")) == "invite", 20, "invite"))
+	await sleep(0.3)
+	shot("05_convite")
+	check("join", await _click_node("TradeJoin"))
+	await wait(func(): return str(gc.state.trade.get("state", "")) == "open", 5, "open")
+	await sleep(0.4)
+	var w = gc.hud.windows.get("trade")
+	check("offer 2 fangs", await _click_node("TradeInv_%d" % _inv_index("crawler_fang")))
+	check("Bram offered", await _signalled("bram_offered"))
+	await wait(func(): return gc.state.trade.get("theirs", {}).get("items", []).size() == 1, 5, "Bram's offer")
+	check("accept", await _click_node("TradeAccept"))
+	check("got the potions", await wait(func(): return gc.state.trade.is_empty() and _count("health_potion") >= 6, 15, "done"))
+	check("the fangs left me", _count("crawler_fang") == 0)
+	await _signalled("bram_done", 20)
 
 func _an() -> void:
 	pass
+func _signal(name: String) -> void:
+	var f := FileAccess.open(out_dir.get_base_dir().path_join("SIG_" + name), FileAccess.WRITE)
+	f.store_string(name)
+	f.close()
+
+func _signalled(name: String, timeout := 40.0) -> bool:
+	var p := out_dir.get_base_dir().path_join("SIG_" + name)
+	return await wait(func(): return FileAccess.file_exists(p), timeout, "signal " + name)
+
+func _pm_lines(from: String) -> Array:
+	return gc.state.chat_lines.filter(func(l): return str(l.get("ch", "")) == "pm" and str(l.get("from", "")).contains(from)) if "chat_lines" in gc.state else []
+

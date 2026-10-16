@@ -752,6 +752,7 @@ func open_window(id: String, arg = null) -> void:
 		"achievements": w = AchievementsWindow.new(gc)
 		"guild": w = GuildWindow.new(gc)
 		"worldmap": w = WorldMapWindow.new(gc)
+		"trade": w = TradeWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"interface": w = Windows.InterfaceWindow.new(gc)
@@ -1045,6 +1046,12 @@ func _on_state_changed(what: String) -> void:
 			if windows.has("npc"): close_window(windows["npc"])
 			fade.color.a = 1.0
 			create_tween().tween_property(fade, "color:a", 0.0, 0.4)
+		"trade":
+			# lot L6: the trade window follows the server (opens on an invite, closes when it ends)
+			if not state.trade.is_empty() and not windows.has("trade"):
+				open_window("trade")
+			elif state.trade.is_empty() and windows.has("trade"):
+				close_window(windows["trade"])
 		"inv":
 			btn_hp.badge = str(state.item_count("health_potion") + state.item_count("strong_health_potion"))
 			btn_mp.badge = str(state.item_count("mana_potion") + state.item_count("strong_mana_potion"))

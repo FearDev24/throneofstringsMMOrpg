@@ -35,6 +35,8 @@ const C_BAG := "bag"                   # {op: wear|remove|put|take|discard, inv,
 const C_LOOT_FILTER := "loot_filter"   # {op: get|add|remove|mode|clear, item, mode: off|skip|only} (D-074)
 const S_LOOT_FILTER := "loot_filter_s" # {mode, items, max}
 const S_FRIENDS := "friends_s"         # {list: [{name, online, level, voc, gone?}], max}
+const C_TRADE := "trade"               # {op: request {id} | join | offer {items: [{i, n}]} | accept | cancel} (safe trade, lot L6)
+const S_TRADE := "trade_s"             # {state: invite|waiting|open|done|closed, partner, partner_id, mine{items, slots, accepted}, theirs{items, accepted}, reason}
 const C_CORPSE_OPEN := "corpse_open"   # {id}
 const C_CORPSE_TAKE := "corpse_take"   # {id, index}  (index -1 = everything)
 const C_QUICK_LOOT := "quick_loot"
