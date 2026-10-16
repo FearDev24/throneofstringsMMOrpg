@@ -1184,6 +1184,16 @@ static func default_bar(voc: Defs.VocationDefinition, level: int) -> Array:
 			if out.size() < SPELL_SLOTS: out.append(sid)
 	return out.slice(0, SPELL_SLOTS)
 
+## Lot L3: opens the chat with "@Name " typed, ready for a private message.
+func start_private_message(name: String) -> void:
+	if name == "":
+		return
+	if hidden_parts.has("chat") or not chat.visible:
+		chat.visible = true
+	chat.input.text = "@%s " % name
+	chat.input.grab_focus()
+	chat.input.caret_column = chat.input.text.length()
+
 func _bar_key() -> String:
 	var k := str(state.me.get("name", "")).to_lower()
 	var pr := bar_preset()

@@ -233,7 +233,7 @@ class ChatBox extends VBoxContainer:
 		ch_btn.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		h.add_child(ch_btn)
 		input = LineEdit.new()
-		input.placeholder_text = "say..."
+		input.placeholder_text = "say... (@Name for a private message)"
 		input.custom_minimum_size = Vector2(120, 13)
 		input.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		input.size_flags_horizontal = Control.SIZE_EXPAND_FILL

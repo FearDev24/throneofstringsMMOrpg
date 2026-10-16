@@ -31,7 +31,7 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 	if clean.begins_with("/"):
 		gs.admin.handle(p, clean)
 		return
-	if clean.begins_with("@") and ProtoFlags.on("pm"):
+	if clean.begins_with("@"):
 		private_message(p, clean)
 		return
 	match ch:
@@ -47,10 +47,17 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 					continue                     # an ignored player is not heard (prototype "pm")
 				gs.send(other, {"t": Proto.S_MSG, "ch": "local", "from": p.name, "text": clean})
 
-## Prototype "pm" (ProtoFlags, server started with --proto=pm): "@Name message" reaches only that
-## character, if online. The sender gets the same echo whether or not the receiver ignores them,
-## so an ignore list never tells anyone they were ignored.
+## Private messages (lot L3, docs/tibia_reference): "@Name message" reaches only that character,
+## if online. The sender gets the same echo whether or not the receiver ignores them, so an ignore
+## list never tells anyone they were ignored. At most PM_PER_MINUTE private messages a minute.
+const PM_PER_MINUTE := 20
+var _pm_log := {}                        # player id -> send times (ms) in the last minute
+
 func private_message(p: ServerPlayer, line: String) -> void:
+	var times: Array = (_pm_log.get(p.id, []) as Array).filter(func(t): return gs.now_ms - int(t) < 60000)
+	if times.size() >= PM_PER_MINUTE:
+		gs.notice(p, "You are sending private messages too fast.", "error")
+		return
 	var body := line.substr(1)
 	var cut := body.find(" ")
 	if cut <= 0:
@@ -72,6 +79,8 @@ func private_message(p: ServerPlayer, line: String) -> void:
 	if target == p:
 		gs.notice(p, "You cannot write to yourself.", "error")
 		return
+	times.append(gs.now_ms)                 # only messages that go out count towards the limit
+	_pm_log[p.id] = times
 	if not gs.friends.ignores(target, p):
 		gs.send(target, {"t": Proto.S_MSG, "ch": "pm", "from": p.name, "text": text})
 	gs.send(p, {"t": Proto.S_MSG, "ch": "pm", "from": "-> " + target.name, "text": text})

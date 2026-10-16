@@ -81,8 +81,7 @@ func send(p: ServerPlayer) -> void:
 		out.append(e)
 	out.sort_custom(func(a, b): return a["online"] and not b["online"] if a["online"] != b["online"] else str(a["name"]).to_lower() < str(b["name"]).to_lower())
 	var msg := {"t": Proto.S_FRIENDS, "list": out, "max": MAX}
-	if ProtoFlags.on("pm"):
-		msg["ignore"] = ignored(p)
+	msg["ignore"] = ignored(p)
 	gs.send(p, msg)
 
 ## A player came online or left: tell everyone who lists them.
@@ -96,7 +95,7 @@ func on_presence(p: ServerPlayer, online: bool) -> void:
 				send(other)
 				break
 
-# ---- ignore list (prototype "pm", ProtoFlags) ----------------------------------------------
+# ---- ignore list (lot L3) -------------------------------------------------------------------
 const IGNORE_MAX := 50
 
 func ignored(p: ServerPlayer) -> Array:
@@ -105,17 +104,12 @@ func ignored(p: ServerPlayer) -> Array:
 
 ## Does `listener` ignore `speaker`? Kept with the account, so it covers every character of it.
 func ignores(listener: ServerPlayer, speaker: ServerPlayer) -> bool:
-	if not ProtoFlags.on("pm"):
-		return false
 	for n in ignored(listener):
 		if str(n).to_lower() == speaker.name.to_lower():
 			return true
 	return false
 
 func set_ignored(p: ServerPlayer, raw: String, on: bool) -> void:
-	if not ProtoFlags.on("pm"):
-		send(p)
-		return
 	var name := raw.strip_edges()
 	var l := ignored(p)
 	var keep: Array = l.filter(func(n): return str(n).to_lower() != name.to_lower())

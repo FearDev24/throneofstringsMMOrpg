@@ -65,7 +65,35 @@ func refresh() -> void:
 		var x := UiKit.button("×", func(): send({"t": Proto.C_FRIENDS, "op": "remove", "name": n}), 18, 16)
 		x.tooltip_text = Lang.t("Remove")
 		row.add_child(x)
+		var pm := UiKit.button("@", func(): gc.hud.start_private_message(n), 18, 16)
+		pm.name = "Pm_" + n
+		pm.tooltip_text = Lang.t("Private message")
+		row.add_child(pm)
 		body.add_child(row)
+	# the ignore list (lot L3): their private and local messages no longer reach you
+	text("Ignored", 9, UiKit.C_ACCENT)
+	var ign: Array = f.get("ignore", [])
+	if ign.is_empty():
+		text("Nobody. Use Ignore on a player (right-click) or type a name and press Ignore.", 7, UiKit.C_MUTED)
+	for n2 in ign:
+		var nm := str(n2)
+		var r := HBoxContainer.new()
+		var l2 := UiKit.label(nm, 8, UiKit.C_MUTED)
+		l2.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l2)
+		var u := UiKit.button("Stop ignoring", func(): send({"t": Proto.C_FRIENDS, "op": "unignore", "name": nm}), 90, 16)
+		u.name = "Unignore_" + nm
+		r.add_child(u)
+		body.add_child(r)
+	body.add_child(UiKit.button("Ignore the name above", _ignore, 150, 18))
+
+func _ignore() -> void:
+	var n := name_edit.text.strip_edges()
+	if n == "":
+		return
+	send({"t": Proto.C_FRIENDS, "op": "ignore", "name": n})
+	name_edit.text = ""
 
 func _add() -> void:
 	var n := name_edit.text.strip_edges()

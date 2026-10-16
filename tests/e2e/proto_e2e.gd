@@ -205,7 +205,14 @@ func _pm_lines(from: String) -> Array:
 
 func _pm_a() -> void:
 	check("Lyra is online", await _signalled("lyra_ready"))
-	gc.send({"t": Proto.C_CHAT, "ch": "local", "text": "@Lyra encontro no depot em 5 min"})
+	# the real path: Friends window > "@" next to Lyra > the chat opens with "@Lyra " > type, Enter
+	gc.send({"t": Proto.C_FRIENDS, "op": "add", "name": "Lyra"})
+	gc.hud.open_window("friends")
+	check("Friends window lists Lyra", await _click_node("Pm_Lyra"))
+	var inp: LineEdit = gc.hud.chat.input
+	check("the chat input reads @Lyra", inp.text == "@Lyra ", inp.text)
+	inp.text += "encontro no depot em 5 min"
+	inp.text_submitted.emit(inp.text)
 	await sleep(1.0)
 	shot("01_bram_envia")
 	_signal("first_sent")

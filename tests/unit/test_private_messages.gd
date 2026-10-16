@@ -1,15 +1,11 @@
 extends TestCase
-## Prototype "pm" (ProtoFlags; docs/STRINGS_TIBIA_IMPLEMENTATION_ROADMAP.md): "@Name message"
-## private messages and an account ignore list, decided by the server. Off by default.
+## Private messages and the ignore list (lot L3, docs/tibia_reference): "@Name message" reaches
+## only that character; an account ignore list mutes private and local chat. Server-decided.
 
 var tw: TestWorld
 
 func before_each() -> void:
 	tw = TestWorld.make()
-	ProtoFlags.force("pm", true)
-
-func after_each() -> void:
-	ProtoFlags.force("pm", false)
 
 func _say(p: ServerPlayer, text: String) -> void:
 	tw.gs.now_ms += 1000                     # past the chat rate limit
@@ -47,7 +43,7 @@ func test_ignore_blocks_private_and_local_without_telling_the_sender() -> void:
 	_say(a, "@Bela hello again")
 	assert_eq(_lines(b, "pm").size(), 1, "heard again after unignore")
 
-func test_bad_targets_and_the_prototype_switched_off() -> void:
+func test_bad_targets_and_the_rate_limit() -> void:
 	var a := tw.spawn_player("Arin", "warrior", "town", Vector2i(30, 30))
 	var b := tw.spawn_player("Bela", "warrior", "town", Vector2i(31, 30))
 	tw.clear_msgs()
@@ -57,8 +53,12 @@ func test_bad_targets_and_the_prototype_switched_off() -> void:
 	assert_eq(str(tw.last(a, Proto.S_NOTICE)["text"]), "You cannot write to yourself.")
 	tw.send(a, {"t": Proto.C_FRIENDS, "op": "ignore", "name": "Arin"})
 	assert_eq(str(tw.last(a, Proto.S_NOTICE)["text"]), "You cannot ignore yourself.")
-	ProtoFlags.force("pm", false)
 	tw.clear_msgs()
-	_say(a, "@Bela still public")
-	assert_eq(_lines(b, "pm").size(), 0, "off: no private channel")
-	assert_eq(_lines(b, "local").size(), 1, "off: chat behaves exactly as before")
+	for i in ChatService.PM_PER_MINUTE + 3:
+		_say(a, "@Bela message %d" % i)
+	assert_eq(_lines(b, "pm").size(), ChatService.PM_PER_MINUTE, "at most PM_PER_MINUTE in a minute")
+	assert_eq(str(tw.last(a, Proto.S_NOTICE)["text"]), "You are sending private messages too fast.")
+	tw.gs.now_ms += 61000
+	tw.clear_msgs()
+	_say(a, "@Bela after a minute")
+	assert_eq(_lines(b, "pm").size(), 1, "allowed again a minute later")

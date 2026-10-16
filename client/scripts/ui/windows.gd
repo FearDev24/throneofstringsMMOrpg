@@ -1614,9 +1614,12 @@ class MessageWindow extends GameWindow:
 # ------------------------------------------------------------------------------ player actions
 class PlayerActionsWindow extends GameWindow:
 	func _init(p_gc: Node, e: Dictionary) -> void:
-		super(p_gc, str(e.get("n", "Player")), Vector2(170, 110), "player_actions")
+		super(p_gc, str(e.get("n", "Player")), Vector2(170, 150), "player_actions")
 		var pid := int(e["id"])
 		text("Level %d %s" % [int(e.get("lvl", 0)), str(e.get("voc", "")).capitalize()], 8, UiKit.C_MUTED)
 		body.add_child(UiKit.button("Invite to party", func(): send({"t": Proto.C_PARTY_INVITE, "id": pid}); close(), 150, 15))
 		body.add_child(UiKit.button("Follow", func(): send({"t": Proto.C_FOLLOW, "id": pid}); close(), 150, 15))
 		body.add_child(UiKit.button("Set as heal target", func(): gc.set_friendly_target(pid); close(), 150, 15))
+		var pname := str(e.get("n", ""))
+		body.add_child(UiKit.button("Private message", func(): gc.hud.start_private_message(pname); close(), 150, 15))
+		body.add_child(UiKit.button("Ignore", func(): send({"t": Proto.C_FRIENDS, "op": "ignore", "name": pname}); close(), 150, 15))
