@@ -1,0 +1,62 @@
+{
+ "avatar_carmesim_a": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "avatar_carmesim_b": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "guardiao_das_cordas_a": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "guardiao_das_cordas_b": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "asas_do_arauto": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 3032,
+  "front_pixels_moved_off_the_torso": 1861
+ },
+ "asas_do_abismo": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 2313,
+  "front_pixels_moved_off_the_torso": 1635
+ },
+ "lobo_ancestral": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "espirito_da_floresta": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "sentinela_fantasma": {
+  "class": "manifest_behind",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "tecelagem_arcana": {
+  "class": "around_body",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "coroa_espectral": {
+  "class": "above_head",
+  "front_pixels_moved_off_the_head": 15,
+  "front_pixels_moved_off_the_torso": 0
+ },
+ "chamas_da_alma": {
+  "class": "around_body",
+  "front_pixels_moved_off_the_head": 0,
+  "front_pixels_moved_off_the_torso": 0
+ }
+}

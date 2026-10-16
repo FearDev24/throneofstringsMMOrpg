@@ -237,3 +237,59 @@ func test_wing_roots_follow_the_torso_on_walk_frames() -> void:
 	assert_eq(CosmeticFx.torso_shift(warrior, 1), -1, "the warrior's walk frame lifts the torso")
 	assert_eq(CosmeticFx.torso_shift(warrior, 2), -1)
 	assert_eq(CosmeticFx.torso_shift(herald, 1), 0, "the herald's does not")
+
+func test_every_cosmetic_has_an_explicit_layer_class_and_plan() -> void:
+	# D-092 body-cosmetic layer review: one plan for the world, the preview and the lab
+	CosmeticCatalog.set_lab(true)
+	var expect := {"lab_asas_do_arauto": "behind_body", "lab_asas_do_abismo": "behind_body", "lab_coroa_espectral": "above_head",
+		"lab_chamas_da_alma": "around_body", "lab_tecelagem_arcana": "around_body", "lab_lobo_ancestral": "manifest_behind",
+		"lab_avatar_carmesim_a": "manifest_behind", "lab_guardiao_das_cordas_b": "manifest_behind"}
+	for id in expect:
+		assert_eq(str(CosmeticCatalog.get_def(id)["layer_class"]), str(expect[id]), id)
+	for d in CosmeticCatalog.all():
+		for dir in ["s", "n", "e", "w"]:
+			var plan := CosmeticFx.layer_plan(d, dir)
+			if d["layer_class"] == "manifest_behind":
+				assert_eq(str(plan["front"]), "", "%s %s: a spirit never comes in front" % [d["id"], dir])
+		if d["layer_class"] in ["around_body", "above_head"]:
+			var s_plan := CosmeticFx.layer_plan(d, "s")
+			var n_plan := CosmeticFx.layer_plan(d, "n")
+			assert_eq(str(n_plan["front"]), str(s_plan["front"]), "%s: the halves are never swapped from behind" % d["id"])
+	assert_eq(float(CosmeticFx.layer_plan(CosmeticCatalog.get_def("lab_chamas_da_alma"), "s")["body_alpha"]), CosmeticFx.FRONT_BODY_ALPHA, "an aura crosses the body faded")
+
+func test_no_front_sheet_ever_covers_the_head() -> void:
+	CosmeticCatalog.set_lab(true)
+	for d in CosmeticCatalog.all():
+		var hb: Array = d["head_box"]
+		var W := int(d["w"])
+		for dir in ["s", "n", "e"]:
+			var key := str(CosmeticFx.layer_plan(d, dir)["front"])
+			if key == "":
+				continue
+			var img := Image.load_from_file(ProjectSettings.globalize_path(str(d["dir"]) + str(d["sheet"]) + ("" if key == "main" else "_" + key) + ".png"))
+			var over := 0
+			for f in int(d["frames"]):
+				for y in range(maxi(0, int(hb[1])), int(hb[3])):
+					for x in range(int(hb[0]), int(hb[2])):
+						if img.get_pixel(f * W + x, y).a > 0.0:
+							over += 1
+			assert_eq(over, 0, "%s %s: front pixels over the head" % [d["id"], dir])
+
+func test_wings_cover_the_body_only_with_their_root_joints() -> void:
+	CosmeticCatalog.set_lab(true)
+	for id in ["lab_asas_do_arauto", "lab_asas_do_abismo"]:
+		var d := CosmeticCatalog.get_def(id)
+		var W := int(d["w"])
+		var ax := int(d["anchor"][0])
+		var ay := int(d["anchor"][1])
+		for key in ["n", "side_front"]:
+			var img := Image.load_from_file(ProjectSettings.globalize_path(str(d["dir"]) + str(d["sheet"]) + "_" + key + ".png"))
+			var most := 0
+			for f in int(d["frames"]):
+				var c := 0
+				for y in range(ay - 6, ay + 1):
+					for x in range(ax - 8, ax + 8):
+						if img.get_pixel(f * W + x, y).a > 0.0:
+							c += 1
+				most = maxi(most, c)
+			assert_true(most <= 2 * 22, "%s %s: at most the two joint discs over the body (%d px)" % [id, key, most])

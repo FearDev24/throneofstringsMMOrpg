@@ -133,6 +133,10 @@ func setup(p_state: ClientState) -> void:
 	fx_layer = Node2D.new()
 	fx_layer.z_index = 20
 	add_child(fx_layer)
+	if OS.is_debug_build():                # cosmetic layer diagnostics (D-092): never in the exported game
+		var dbg := CosmeticDebug.new()
+		dbg.world = self
+		add_child(dbg)
 	ambient = CanvasModulate.new()
 	add_child(ambient)
 	player_light = _make_light(Color(1.0, 0.88, 0.7), 0.55, 5.0)

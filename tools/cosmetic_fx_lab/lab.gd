@@ -363,9 +363,9 @@ func update_all(t: float) -> void:
 		var ax := float(m["anchor"][0])
 		var ay := float(m["anchor"][1])
 		var v := r.ch.view
-		var flip := false
-		if m["facing"] == "wings" or m["facing"] == "mirror":
-			flip = v == "w"
+		# the game's own layer plan (CosmeticFx.layer_plan): the lab has no rule of its own
+		var plan := CosmeticFx.layer_plan(m, v)
+		var flip: bool = plan["flip"]
 		if flip:
 			ax = W - ax
 		var top := r.ch.position + Vector2(8 - ax, 15 - ay)
@@ -389,27 +389,10 @@ func update_all(t: float) -> void:
 		r.front.visible = false
 		if not show:
 			continue
-		var back_key := ""
-		var front_key := ""
-		if m.has("views"):
-			var vv: Dictionary = m["views"].get("e" if v == "e" or v == "w" else v, {})
-			back_key = str(vv.get("back", ""))
-			front_key = str(vv.get("front", ""))
-		elif m["kind"] == "wings":
-			if v == "e" or v == "w":
-				back_key = "side"
-			elif v == "n":
-				front_key = "main"
-			else:
-				back_key = "main"
-		elif m["layers"].has("back"):
-			back_key = "back"
-			front_key = "front"
-			if v == "n":          # seen from behind, the far half of the orbit is the near one
-				back_key = "front"
-				front_key = "back"
-		else:
-			back_key = "main"
+		var back_key := str(plan["back"])
+		var front_key := str(plan["front"])
+		if r.front.material == null and front_key != "":
+			r.front.material = CosmeticFx.front_material(m, float(plan["body_alpha"]))
 		for pair in [[r.back, back_key, top], [r.front, front_key, top - r.ch.position]]:
 			var sp: Sprite2D = pair[0]
 			var key: String = pair[1]

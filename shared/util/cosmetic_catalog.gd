@@ -19,6 +19,12 @@ const LAB_SHEETS := "res://design/cosmetic_fx_v2/sheets/"
 const ART_DIR := "res://assets/cosmetics/"
 const CATEGORIES := ["aura", "wings", "spirit", "other"]
 const BEHAVIOURS := ["continuous", "periodic_out_of_combat"]
+## Layer classes (D-092 body-cosmetic layer review), explicit per cosmetic:
+##   behind_body      wings: behind the body; only the root joints may come in front, never the head
+##   above_head       halos, crowns: far half behind the head, near half only above the head line
+##   around_body      body auras: near half may cross torso / legs at reduced opacity, never the head
+##   manifest_behind  spirits: only behind the owner, no front layer
+const LAYER_CLASSES := ["behind_body", "above_head", "around_body", "manifest_behind"]
 const MAX_ID := 48
 
 static var lab := false              # isolated test mode (server flag; the client follows the server)
@@ -106,6 +112,7 @@ static func _build() -> void:
 					"w": e.get("w", 16), "h": e.get("h", 16), "anchor": e.get("anchor", [8, 15]),
 					"frames": e.get("frames", 1), "frame_ms": e.get("frame_ms", 100), "layers": e.get("layers", ["main"]),
 					"facing": e.get("facing", "same"), "phases": e.get("phases", {}), "views": e.get("views", {}),
+					"layer_class": e.get("layer_class", ""), "head_box": e.get("head_box", []),
 					"how": "Prototype (lab only, awaiting approval)", "lab": true}, LAB_SHEETS)
 				if not d.is_empty():
 					_add(d)
@@ -151,6 +158,24 @@ static func _normalise(c: Dictionary, dir: String) -> Dictionary:
 		"layers": layers if not layers.is_empty() else ["main"],
 		"facing": str(c.get("facing", "same")), "phases": c.get("phases", {}) if c.get("phases") is Dictionary else {},
 		"views": views,
+		"layer_class": _layer_class(c, cat),
+		"head_box": _box(c.get("head_box", []), an),
 		"how": str(c.get("how", "")), "quest": str(c.get("quest", "")),
 		"free": bool(c.get("free", false)), "hidden": bool(c.get("hidden", false)), "lab": bool(c.get("lab", false)),
 	}
+
+## The layer class: the one given, else inferred from the category (never left implicit).
+static func _layer_class(c: Dictionary, cat: String) -> String:
+	var lc := str(c.get("layer_class", ""))
+	if lc in LAYER_CLASSES:
+		return lc
+	return {"wings": "behind_body", "spirit": "manifest_behind", "aura": "around_body"}.get(cat, "around_body")
+
+## The owner's head inside the frame (x0, y0, x1, y1): given, else rows -1..8 of the 16 px body
+## round the anchor (the chibi head, one row more for a lifted torso).
+static func _box(b, an) -> Array:
+	if b is Array and b.size() == 4:
+		return [int(b[0]), int(b[1]), int(b[2]), int(b[3])]
+	var ax := int(an[0]) if an is Array and an.size() == 2 else 8
+	var ay := int(an[1]) if an is Array and an.size() == 2 else 15
+	return [ax - 8, ay - 16, ax + 8, ay - 6]

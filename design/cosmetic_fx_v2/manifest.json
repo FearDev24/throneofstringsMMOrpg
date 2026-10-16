@@ -47,7 +47,25 @@
   "interval_s": 12.0,
   "facing": "same",
   "alt_of": "avatar_carmesim",
-  "note": "Titã ereto de carne espiritual vermelha (silhueta em V, ombros largos com esporões de osso, presas como as do saqueador, chifres, antebraços com braçadeiras de ouro e garras). Faíscas se juntam, uma coluna de fogo sobe do personagem, o titã cresce dela de braços cruzados, se encolhe juntando força, ergue os braços com as garras abertas e ruge (olhos e boca acendem, anel de choque de brasas), sustenta e queima para cima."
+  "note": "Titã ereto de carne espiritual vermelha (silhueta em V, ombros largos com esporões de osso, presas como as do saqueador, chifres, antebraços com braçadeiras de ouro e garras). Faíscas se juntam, uma coluna de fogo sobe do personagem, o titã cresce dela de braços cruzados, se encolhe juntando força, ergue os braços com as garras abertas e ruge (olhos e boca acendem, anel de choque de brasas), sustenta e queima para cima.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   40,
+   86,
+   56,
+   96
+  ]
  },
  "avatar_carmesim_b": {
   "name": "Avatar Carmesim — B: Fúria",
@@ -97,7 +115,25 @@
   "interval_s": 12.0,
   "facing": "same",
   "alt_of": "avatar_carmesim",
-  "note": "Fera espiritual curvada, de braços longos (silhueta larga e baixa): ombros acima da cabeça, crânio projetado com uma crista-chifre e mandíbula longa, crista de fogo na espinha, três garras longas por mão. Surge curvada do fogo, recua cruzando os braços sobre a cabeça e os rasga para baixo e para fora, deixando um X de rastros de garra no ar; sustenta rosnando e queima."
+  "note": "Fera espiritual curvada, de braços longos (silhueta larga e baixa): ombros acima da cabeça, crânio projetado com uma crista-chifre e mandíbula longa, crista de fogo na espinha, três garras longas por mão. Surge curvada do fogo, recua cruzando os braços sobre a cabeça e os rasga para baixo e para fora, deixando um X de rastros de garra no ar; sustenta rosnando e queima.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   40,
+   74,
+   56,
+   84
+  ]
  },
  "guardiao_das_cordas_a": {
   "name": "Guardião das Cordas — A: Tecelão Velado",
@@ -147,7 +183,25 @@
   "interval_s": 12.0,
   "facing": "same",
   "alt_of": "guardiao_das_cordas",
-  "note": "Figura alta de capuz e manto tecidos em fio dourado; no capuz, só escuridão e um olho em forma de buraco de agulha. Braços longos com fios de marionete pendendo de cada dedo, cada um balançando no seu ritmo. Fios sobem do portador e a tecem de baixo para cima; ela se curva e recolhe as mãos, depois as ergue: os fios se esticam e uma cama de gato de luz se forma entre as mãos; sustenta e se desfaz em filamentos soltos."
+  "note": "Figura alta de capuz e manto tecidos em fio dourado; no capuz, só escuridão e um olho em forma de buraco de agulha. Braços longos com fios de marionete pendendo de cada dedo, cada um balançando no seu ritmo. Fios sobem do portador e a tecem de baixo para cima; ela se curva e recolhe as mãos, depois as ergue: os fios se esticam e uma cama de gato de luz se forma entre as mãos; sustenta e se desfaz em filamentos soltos.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   32,
+   82,
+   48,
+   92
+  ]
  },
  "guardiao_das_cordas_b": {
   "name": "Guardião das Cordas — B: Sentinela Tecida",
@@ -197,7 +251,25 @@
   "interval_s": 12.0,
   "facing": "same",
   "alt_of": "guardiao_das_cordas",
-  "note": "Cavaleiro largo tecido em fio prateado e azul: crista em forma de agulha, ombreiras em camadas, viseira de luz e uma grande agulha dourada de ponta para baixo. Tecido a partir do portador, ergue a agulha e a crava no chão: uma cúpula de fios (anéis e raios) se ergue em volta do portador; fica de guarda e se desfaz."
+  "note": "Cavaleiro largo tecido em fio prateado e azul: crista em forma de agulha, ombreiras em camadas, viseira de luz e uma grande agulha dourada de ponta para baixo. Tecido a partir do portador, ergue a agulha e a crava no chão: uma cúpula de fios (anéis e raios) se ergue em volta do portador; fica de guarda e se desfaz.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   32,
+   82,
+   48,
+   92
+  ]
  },
  "asas_do_arauto": {
   "name": "Asas do Arauto",
@@ -219,6 +291,7 @@
     "back": "main"
    },
    "n": {
+    "back": "n_back",
     "front": "n"
    },
    "e": {
@@ -272,7 +345,14 @@
   },
   "facing": "wings",
   "refined_from": "asas_do_arauto",
-  "note": "Asas de energia presas às escápulas (abaixo da cabeça) em todas as vistas: de frente saem por trás dos ombros; de costas as duas articulações aparecem na parte de cima das costas; de lado a asa distante fica atrás do corpo e a próxima sobre o dorso, em escorço. Em repouso ficam dobradas ao longo das costas; abrem da raiz para fora, batem (subida lenta, descida rápida com as penas dobrando) e na saída se recolhem e se desfazem em partículas."
+  "note": "Asas de energia presas às escápulas (abaixo da cabeça) em todas as vistas: de frente saem por trás dos ombros; de costas as duas articulações aparecem na parte de cima das costas; de lado a asa distante fica atrás do corpo e a próxima sobre o dorso, em escorço. Em repouso ficam dobradas ao longo das costas; abrem da raiz para fora, batem (subida lenta, descida rápida com as penas dobrando) e na saída se recolhem e se desfazem em partículas.",
+  "layer_class": "behind_body",
+  "head_box": [
+   32,
+   31,
+   48,
+   41
+  ]
  },
  "asas_do_abismo": {
   "name": "Asas do Abismo",
@@ -294,6 +374,7 @@
     "back": "main"
    },
    "n": {
+    "back": "n_back",
     "front": "n"
    },
    "e": {
@@ -360,7 +441,14 @@
   "interval_s": 10.0,
   "facing": "wings",
   "refined_from": "asas_do_abismo",
-  "note": "Asas de morcego de sombra presas às escápulas, com a membrana fechando ao longo das costas: a cada 10 s fora de combate a fumaça sai das costas, as asas se abrem articulação por articulação, sobem, dão uma batida forte (rajada de fumaça nos pés), tremulam, se recolhem ao longo das costas e afundam em fumaça. De costas as articulações aparecem; de lado a asa distante fica atrás e a próxima sobre o dorso."
+  "note": "Asas de morcego de sombra presas às escápulas, com a membrana fechando ao longo das costas: a cada 10 s fora de combate a fumaça sai das costas, as asas se abrem articulação por articulação, sobem, dão uma batida forte (rajada de fumaça nos pés), tremulam, se recolhem ao longo das costas e afundam em fumaça. De costas as articulações aparecem; de lado a asa distante fica atrás e a próxima sobre o dorso.",
+  "layer_class": "behind_body",
+  "head_box": [
+   32,
+   31,
+   48,
+   41
+  ]
  },
  "lobo_ancestral": {
   "name": "Lobo Ancestral",
@@ -410,7 +498,25 @@
   "interval_s": 10.0,
   "facing": "mirror",
   "refined_from": "lobo_ancestral",
-  "note": "Um lobo espiritual inteiro, duas vezes o tamanho do caçador: a névoa se junta nos pés e corre para o lado; o lobo se forma correndo de trás dele, espreita dois passos de cabeça baixa, agacha, empina e joga a cabeça para trás num uivo (anéis de som saindo da boca aberta), sustenta e volta como névoa."
+  "note": "Um lobo espiritual inteiro, duas vezes o tamanho do caçador: a névoa se junta nos pés e corre para o lado; o lobo se forma correndo de trás dele, espreita dois passos de cabeça baixa, agacha, empina e joga a cabeça para trás num uivo (anéis de som saindo da boca aberta), sustenta e volta como névoa.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   18,
+   38,
+   34,
+   48
+  ]
  },
  "espirito_da_floresta": {
   "name": "Espírito da Floresta",
@@ -460,7 +566,25 @@
   "interval_s": 11.0,
   "facing": "same",
   "refined_from": "espirito_da_floresta",
-  "note": "Raízes rompem o chão em volta da guardiã e se enrolam para cima; delas sobe um cervo de musgo e casca até o peito, a galhada crescendo ponta por ponta; ele ergue a cabeça, a galhada brota em folhas e flores e um redemoinho de folhas gira; sustenta, as folhas voam, o cervo afunda e as raízes voltam para a terra."
+  "note": "Raízes rompem o chão em volta da guardiã e se enrolam para cima; delas sobe um cervo de musgo e casca até o peito, a galhada crescendo ponta por ponta; ele ergue a cabeça, a galhada brota em folhas e flores e um redemoinho de folhas gira; sustenta, as folhas voam, o cervo afunda e as raízes voltam para a terra.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   28,
+   62,
+   44,
+   72
+  ]
  },
  "sentinela_fantasma": {
   "name": "Sentinela Fantasma",
@@ -510,7 +634,25 @@
   "interval_s": 10.0,
   "facing": "same",
   "refined_from": "sentinela_fantasma",
-  "note": "A névoa sobe atrás do guardião e um cavaleiro espectral se forma da cintura para cima, cabeça baixa sobre a espada plantada; ele a puxa para o lado, ergue-a num grande arco de luz (clarão no alto), sustenta a saudação, crava a espada no chão (anel de luz fria) e some do penacho para baixo."
+  "note": "A névoa sobe atrás do guardião e um cavaleiro espectral se forma da cintura para cima, cabeça baixa sobre a espada plantada; ele a puxa para o lado, ergue-a num grande arco de luz (clarão no alto), sustenta a saudação, crava a espada no chão (anel de luz fria) e some do penacho para baixo.",
+  "layer_class": "manifest_behind",
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "main"
+   },
+   "e": {
+    "back": "main"
+   }
+  },
+  "head_box": [
+   28,
+   82,
+   44,
+   92
+  ]
  },
  "tecelagem_arcana": {
   "name": "Tecelagem Arcana",
@@ -530,7 +672,28 @@
   ],
   "facing": "same",
   "refined_from": "tecelagem_arcana",
-  "note": "Dois fios (ciano e ouro) em órbitas bem inclinadas na cintura e nos joelhos, cada um com um cometa forte (cabeça de 2 px e cauda que afina); o resto da órbita é um pontilhado fraco. Passam atrás e na frente do corpo, nunca sobre o rosto."
+  "note": "Dois fios (ciano e ouro) em órbitas bem inclinadas na cintura e nos joelhos, cada um com um cometa forte (cabeça de 2 px e cauda que afina); o resto da órbita é um pontilhado fraco. Passam atrás e na frente do corpo, nunca sobre o rosto.",
+  "layer_class": "around_body",
+  "views": {
+   "s": {
+    "back": "back",
+    "front": "front"
+   },
+   "n": {
+    "back": "back",
+    "front": "front"
+   },
+   "e": {
+    "back": "back",
+    "front": "front"
+   }
+  },
+  "head_box": [
+   12,
+   16,
+   28,
+   26
+  ]
  },
  "coroa_espectral": {
   "name": "Coroa Espectral",
@@ -550,7 +713,28 @@
   ],
   "facing": "same",
   "note": "Halo dourado logo acima da cabeça, com quatro glifos dos registros orbitando de perto; a metade de trás passa atrás da cabeça.",
-  "carried_over": true
+  "carried_over": true,
+  "layer_class": "above_head",
+  "views": {
+   "s": {
+    "back": "back",
+    "front": "front"
+   },
+   "n": {
+    "back": "back",
+    "front": "front"
+   },
+   "e": {
+    "back": "back",
+    "front": "front"
+   }
+  },
+  "head_box": [
+   8,
+   15,
+   24,
+   25
+  ]
  },
  "chamas_da_alma": {
   "name": "Chamas da Alma",
@@ -570,6 +754,27 @@
   ],
   "facing": "same",
   "note": "Fogo espiritual azul-claro: línguas de chama subindo atrás e pelos lados do corpo (nunca sobre o rosto) e um anel baixo de chamas nos pés.",
-  "carried_over": true
+  "carried_over": true,
+  "layer_class": "around_body",
+  "views": {
+   "s": {
+    "back": "back",
+    "front": "front"
+   },
+   "n": {
+    "back": "back",
+    "front": "front"
+   },
+   "e": {
+    "back": "back",
+    "front": "front"
+   }
+  },
+  "head_box": [
+   9,
+   18,
+   25,
+   28
+  ]
  }
 }

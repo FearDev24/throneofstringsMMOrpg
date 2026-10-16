@@ -202,42 +202,69 @@ func _continuous_frame() -> int:
 		return int(lp[0]) + (f - int(en[1]) - 1) % (int(lp[1]) - int(lp[0]) + 1)
 	return f % n
 
+## THE layer plan of a cosmetic in a facing (D-092 body-cosmetic layer review): which sheet
+## goes behind the owner, which may come in front, the mirror, and how much of the body the
+## front may cover. One function for the world, the Outfit window preview and the lab.
+##   behind_body      wings: per-facing sheets; front = the root joints only (back, side)
+##   above_head       halos: back half behind, near half in front, above the head only
+##   around_body      auras: the near half in front, over torso / legs at FRONT_BODY_ALPHA
+##   manifest_behind  spirits: behind only, no front sheet ever
+## dir: "s", "n", "e" (with face_left for west) or "w".
+const FRONT_BODY_ALPHA := 0.55
+static func layer_plan(d: Dictionary, dir: String, face_left := false) -> Dictionary:
+	var cls := str(d.get("layer_class", "around_body"))
+	var west := dir == "w" or (dir == "e" and face_left)
+	var facing := "e" if dir in ["e", "w"] else dir
+	var back := ""
+	var front := ""
+	var views: Dictionary = d.get("views", {})
+	if views.has(facing):
+		back = str(views[facing].get("back", ""))
+		front = str(views[facing].get("front", ""))
+	else:                                    # an entry without per-facing sheets: one pair for all
+		var layers: Array = d.get("layers", ["main"])
+		back = "back" if layers.has("back") else "main"
+		front = "front" if layers.has("front") else ""
+	if cls == "manifest_behind":
+		front = ""
+	return {"class": cls, "back": back, "front": front,
+		"flip": west and str(d.get("facing", "same")) in ["wings", "mirror"],
+		"body_alpha": FRONT_BODY_ALPHA if cls == "around_body" else 1.0}
+
+static var _mask_shader: Shader = null
+
+## The front sheet's material: the head never covered, the body at body_alpha (the shader).
+static func front_material(d: Dictionary, body_alpha: float) -> ShaderMaterial:
+	if _mask_shader == null:
+		_mask_shader = load("res://client/shaders/cosmetic_front_mask.gdshader")
+	var m := ShaderMaterial.new()
+	m.shader = _mask_shader
+	var hb: Array = d.get("head_box", [])
+	var ax := int(d["anchor"][0])
+	var ay := int(d["anchor"][1])
+	if hb.size() != 4:
+		hb = [ax - 8, ay - 16, ax + 8, ay - 6]
+	m.set_shader_parameter("frame_w", float(d["w"]))
+	m.set_shader_parameter("head_box", Vector4(hb[0], hb[1], hb[2], hb[3]))
+	m.set_shader_parameter("body_box", Vector4(ax - 8, ay - 6, ax + 8, ay + 1))
+	m.set_shader_parameter("body_alpha", body_alpha)
+	return m
+
 func _place(frame: int, mine: bool) -> void:
 	var W := float(def["w"])
 	var H := float(def["h"])
 	var ax := float(def["anchor"][0])
 	var ay := float(def["anchor"][1])
-	var dir: String = view._dir
-	var left: bool = view._face_left
-	var flip := false
-	if def["facing"] == "wings" or def["facing"] == "mirror":
-		flip = left and dir == "e"
+	var plan := layer_plan(def, view._dir, view._face_left)
+	var flip: bool = plan["flip"]
 	if flip:
 		ax = W - ax
-	# the body's top-left: the view sits at the bottom-centre of its tile, the 16 px sprite drawn up from it, lifted
+	# the body's top-left: the view sits at the bottom-centre of its tile, the 16 px sprite drawn
+	# up from it, lifted; the torso's walk-frame lift is followed
 	var body_tl: Vector2 = view.position + Vector2(-8, -16 - view._lift + torso_shift(view.sprite.texture, view.sprite.frame))
 	var top := body_tl + Vector2(8 - ax, 15 - ay)
-	var back_key := "main"
-	var front_key := ""
-	var layers: Array = def["layers"]
-	var vmap: Dictionary = def.get("views", {})
-	if not vmap.is_empty():
-		# per-facing sheets (the wings: front behind the torso, back in front, side far + near)
-		var vv: Dictionary = vmap.get("e" if dir == "e" else dir, {})
-		back_key = str(vv.get("back", ""))
-		front_key = str(vv.get("front", ""))
-	elif def["category"] == "wings" and def["facing"] == "wings":
-		if dir == "n":
-			back_key = ""
-			front_key = "main"                  # seen from behind, the wings are in front
-		elif dir == "e":
-			back_key = "side"
-	elif layers.has("back"):
-		back_key = "back"
-		front_key = "front" if layers.has("front") else ""
-		if dir == "n":                          # from behind, the far half of an orbit is the near one
-			back_key = front_key
-			front_key = "back"
+	if front.material == null:
+		front.material = front_material(def, float(plan["body_alpha"]))
 	var alpha := 1.0
 	if not mine and view_mode == "reduce":
 		alpha = 0.45
@@ -246,11 +273,11 @@ func _place(frame: int, mine: bool) -> void:
 	_fade_check -= 1
 	if _fade_check <= 0:                        # a few times a second is enough
 		_fade_check = 6
-		_covers = _cover_fade(box)
+		_covers = _cover_fade(box, {"manifest_behind": 0.35, "behind_body": 0.6}.get(plan["class"], 1.0))
 	alpha *= _covers
 	# sorted one pixel behind the owner's feet: the holder carries the y, the sprite the offset
 	holder.position = view.position - Vector2(0, 1)
-	for pair in [[back, back_key, top - holder.position], [front, front_key, top - view.position]]:
+	for pair in [[back, str(plan["back"]), top - holder.position], [front, str(plan["front"]), top - view.position]]:
 		var sp: Sprite2D = pair[0]
 		var key: String = pair[1]
 		if key == "":
@@ -267,22 +294,27 @@ func _place(frame: int, mine: bool) -> void:
 		sp.visible = true
 
 ## A creature, NPC, object, corpse or loot under the effect (drawn before it, behind its owner):
-## fade to 35 % so it always reads through. Other players' bodies are not faded for: they are
-## not dangers and a crowd would make every effect flicker.
-func _cover_fade(box: Rect2) -> float:
+## fade to 35 % so it always reads through. Another player behind the owner: a spirit fades to
+## 35 %, wings to 60 % (player_fade); auras and halos stay (small, and a crowd would flicker).
+func _cover_fade(box: Rect2, player_fade := 1.0) -> float:
 	if world == null or not is_instance_valid(world):
 		return 1.0
 	var inner := box.grow(-3)
+	var out := 1.0
 	for v in world.views.values():
-		if v == view or not is_instance_valid(v) or v.offscreen or not v.visible or v.kind == "p":
+		if v == view or not is_instance_valid(v) or v.offscreen or not v.visible:
+			continue
+		if v.kind == "p" and player_fade >= 1.0:
 			continue
 		if v.position.y > view.position.y:
 			continue                            # in front of the owner: it is drawn over the effect anyway
 		var h: float = v._sprite_h
 		var r := Rect2(v.position + Vector2(-h / 2.0, -h - v._lift), Vector2(h, h))
 		if inner.intersects(r):
-			return 0.35
-	return 1.0
+			if v.kind != "p":
+				return 0.35
+			out = minf(out, player_fade)
+	return out
 
 ## A boss telegraph under the effect: fade it to 30 % so the marked tiles stay readable.
 func _danger_fade(box: Rect2) -> float:

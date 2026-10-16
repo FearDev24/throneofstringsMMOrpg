@@ -300,7 +300,9 @@ func _lab_b() -> void:
 		match str(m[0]):
 			"mine": check("only mine: the other's wings hidden", vv != null and vv.cosmetic != null and not vv.cosmetic.back.visible)
 			"reduce": check("reduce: the other's wings faded", vv != null and vv.cosmetic != null and vv.cosmetic.back.visible and vv.cosmetic.back.modulate.a < 0.6)
-			"all": check("show all again", vv != null and vv.cosmetic != null and vv.cosmetic.back.visible and vv.cosmetic.back.modulate.a > 0.9)
+			# not the "reduce" 45 %; the wings may still fade to 60 % when a player stands behind
+			# their owner (the protection fade, D-092 layer review)
+			"all": check("show all again", vv != null and vv.cosmetic != null and vv.cosmetic.back.visible and vv.cosmetic.back.modulate.a >= 0.59)
 	# the spirit: hidden by "hide large manifestations", shown otherwise
 	await wait(func(): return str(gc.state.entities.get(a_id[0], {}).get("cfx", "")) == WOLF, 90, "other switches to the wolf")
 	CosmeticFx.set_view_mode("hide_large")

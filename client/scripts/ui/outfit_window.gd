@@ -465,30 +465,16 @@ class CosmeticPreview extends Control:
 		var H := float(def["h"])
 		var ax := float(def["anchor"][0])
 		var ay := float(def["anchor"][1])
-		var flip: bool = dir == "w" and def["facing"] in ["wings", "mirror"]
+		# the same layer plan as the world (CosmeticFx.layer_plan): no rule of its own here
+		var plan := CosmeticFx.layer_plan(def, dir)
+		var flip: bool = plan["flip"]
 		if flip:
 			ax = W - ax
 		var top := feet + Vector2(-ax, -ay - 1) * s
-		var layers: Array = def["layers"]
-		var back_key := "main"
-		var front_key := ""
-		var vmap: Dictionary = def.get("views", {})
-		if not vmap.is_empty():                       # per-facing sheets, as CosmeticFx draws them
-			var vv: Dictionary = vmap.get("e" if dir in ["e", "w"] else dir, {})
-			back_key = str(vv.get("back", ""))
-			front_key = str(vv.get("front", ""))
-		elif def["category"] == "wings" and def["facing"] == "wings":
-			if dir == "n":
-				back_key = ""
-				front_key = "main"
-			elif dir in ["e", "w"]:
-				back_key = "side"
-		elif layers.has("back"):
-			back_key = "back"
-			front_key = "front" if layers.has("front") else ""
-			if dir == "n":
-				back_key = front_key
-				front_key = "back"
+		var back_key := str(plan["back"])
+		var front_key := str(plan["front"])
+		if _front.material == null:
+			_front.material = CosmeticFx.front_material(def, float(plan["body_alpha"]))
 		for pair in [[_back, back_key], [_front, front_key]]:
 			var r: TextureRect = pair[0]
 			var key: String = pair[1]

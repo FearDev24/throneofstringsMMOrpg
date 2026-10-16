@@ -877,7 +877,9 @@ WING_ATTACH = {
     "e_near": (4, 9),            # side (facing right): the back edge; the near wing overlaps it
     "e_far": (6, 8),             # the far wing: a pixel higher and inside, behind the body
 }
-WING_VIEWS = {"s": {"back": "main"}, "n": {"front": "n"}, "e": {"back": "side", "front": "side_front"}}
+# behind_body: the feathers / membranes are ALWAYS behind the body; only the arm, the bones and
+# the joints may come in front (back and side views), and never over the head (LAYER RULES below)
+WING_VIEWS = {"s": {"back": "main"}, "n": {"back": "n_back", "front": "n"}, "e": {"back": "side", "front": "side_front"}}
 
 
 def body_xy(bx, by):
@@ -896,25 +898,28 @@ def wing_bones3(rx, ry, side, th, el, wr, size, sq=1.0):
     return e, w, t, (a1, a2, a3)
 
 
-def angel_wing3(pp, rx, ry, side, pose, sq=1.0, mat="feather", cov="covert", g0=100, root_blob=False):
+def angel_wing3(pp, rx, ry, side, pose, sq=1.0, mat="feather", cov="covert", g0=100, root_blob=False, parts="all"):
+    """parts: "all", "feathers" (primaries, secondaries, tertials) or "arm" (coverts over the
+    bones and the root joint): the back and side views split them between the two layers."""
     th, el, wr, spread, lag, size = pose
     e, w, t, (a1, a2, a3) = wing_bones3(rx, ry, side, th, el, wr, size, sq)
     gid = g0
-    for i in range(7):                                         # primaries from the hand
+    feathers = parts in ("all", "feathers")
+    for i in range(7 if feathers else 0):                                         # primaries from the hand
         f = i / 6
         bx, by = lerp(w[0], t[0], f), lerp(w[1], t[1], f)
         ang = a3 - math.radians(100 - 70 * f * (0.4 + 0.6 * spread)) + math.radians(lag)
         ln = (7 + 8 * f) * size * (0.45 + 0.55 * spread)
         gid += 1
         pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.9 * size, 0.6, mat, group=gid)
-    for i in range(6):                                         # secondaries along the forearm
+    for i in range(6 if feathers else 0):                      # secondaries along the forearm
         f = i / 5
         bx, by = lerp(e[0], w[0], f), lerp(e[1], w[1], f)
         ang = a2 - math.radians(105) + math.radians(lag * 0.6)
         ln = (6 + 2 * f) * size * (0.5 + 0.5 * spread)
         gid += 1
         pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 2.0 * size, 0.8, mat, group=gid)
-    for i in range(3):                                         # tertials near the root, short
+    for i in range(3 if feathers else 0):                      # tertials near the root, short
         f = 0.35 + i * 0.25
         bx, by = lerp(rx, e[0], f), lerp(ry, e[1], f)
         ang = a1 - math.radians(110)
@@ -922,6 +927,8 @@ def angel_wing3(pp, rx, ry, side, pose, sq=1.0, mat="feather", cov="covert", g0=
         gid += 1
         pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.8 * size, 0.8, mat, group=gid)
     gid += 1                                                   # coverts: the leading edge over the bones
+    if parts not in ("all", "arm"):
+        return e, w, t
     pp.limb(rx, ry, e[0], e[1], 2.6 * size, 2.3 * size, cov, group=gid)
     pp.limb(e[0], e[1], w[0], w[1], 2.3 * size, 1.9 * size, cov, group=gid)
     pp.limb(w[0], w[1], t[0], t[1], 1.7 * size, 0.8, cov, group=gid)
@@ -964,10 +971,10 @@ def _wing_sheets(draw, glow, outline, motes_col, k, motes, gone, seed):
     """The four views of one frame: front (s), back (n), side far wing, side near wing."""
     W, H = WING_W, WING_H
     out = {}
-    for view in ("main", "n", "side", "side_front"):
+    for view in ("main", "n_back", "n", "side", "side_front"):
         fr = Frame(W, H)
         if motes:
-            cx, cy = body_xy(7.5, 9) if view in ("main", "n") else body_xy(4, 9)
+            cx, cy = body_xy(7.5, 9) if view in ("main", "n_back", "n") else body_xy(4, 9)
             converge(fr, cx, cy, (k + 1) / 2, 16, 14, motes_col, 400 + k)
         pp = Puppet(W, H, WING_MATS)
         draw(pp, view)
@@ -986,25 +993,27 @@ def asas_do_arauto():
     behind the body, the near one over the back edge, both foreshortened. Rest = folded along
     the back; enter unfolds from the root out; loop = slow upstroke, fast downstroke with the
     primaries bending; exit folds them back and scatters them."""
-    sheets = {v: [] for v in ("main", "n", "side", "side_front")}
+    sheets = {v: [] for v in ("main", "n_back", "n", "side", "side_front")}
     for k, (pose, motes, gone) in enumerate(HERALD_SEQ):
         def draw(pp, view, pose=pose):
             if view == "main":
                 for sd, (bx, by) in zip((-1, 1), WING_ATTACH["s"]):
                     angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50)
-            elif view == "n":
+            elif view in ("n_back", "n"):              # from behind: feathers behind, arm and joints in front
                 for sd, (bx, by) in zip((-1, 1), WING_ATTACH["n"]):
-                    angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50, root_blob=True)
-            elif view == "side":
+                    angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50, root_blob=view == "n",
+                                parts="feathers" if view == "n_back" else "arm")
+            elif view == "side":                        # the far wing and the near wing feathers
                 far = (pose[0] + 8, pose[1], pose[2], pose[3], pose[4], pose[5] * 0.92)
                 angel_wing3(pp, *body_xy(*WING_ATTACH["e_far"]), -1, far, sq=0.5, mat="far", cov="far", g0=10)
-            else:
-                angel_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, pose, sq=0.66, g0=60, root_blob=True)
+                angel_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, pose, sq=0.66, g0=60, parts="feathers")
+            else:                                       # the near wing arm over the back
+                angel_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, pose, sq=0.66, g0=60, root_blob=True, parts="arm")
         fr = _wing_sheets(draw, "cyan", "navy", "white", k, motes, gone, 4500)
         for v in sheets:
             sheets[v].append(fr[v])
     save_sheet("asas_do_arauto", sheets["main"])
-    for v in ("n", "side", "side_front"):
+    for v in ("n_back", "n", "side", "side_front"):
         save_sheet("asas_do_arauto_" + v, sheets[v])
     n = len(HERALD_SEQ)
     register("asas_do_arauto", name="Asas do Arauto", outfit="herald", kind="wings",
@@ -1014,7 +1023,7 @@ def asas_do_arauto():
              note="Asas de energia presas às escápulas (abaixo da cabeça) em todas as vistas: de frente saem por trás dos ombros; de costas as duas articulações aparecem na parte de cima das costas; de lado a asa distante fica atrás do corpo e a próxima sobre o dorso, em escorço. Em repouso ficam dobradas ao longo das costas; abrem da raiz para fora, batem (subida lenta, descida rápida com as penas dobrando) e na saída se recolhem e se desfazem em partículas.")
 
 
-def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False):
+def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False, parts="all"):
     """A torn shadow wing joined at the shoulder blade: humerus, forearm, three long fingers
     and a thumb claw; the membrane runs from the fingers back to the body ALONG THE BACK (from
     the root down to the lower back), scalloped and billowing between the finger tips."""
@@ -1033,7 +1042,10 @@ def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="m
         k = 0.32 + 0.12 * math.sin(ripple + j * 1.7)
         pts.append((mx + (w[0] - mx) * k, my + (w[1] - my) * k))
         pts.append(p1)
-    pp.poly(pts, mem, lv=1, group=g0 + 1)
+    if parts in ("all", "feathers"):                         # the membrane (behind the body in every view)
+        pp.poly(pts, mem, lv=1, group=g0 + 1)
+    if parts not in ("all", "arm"):
+        return
     # bones in one even tone (both wings alike: the light must not make them asymmetric),
     # a rose glint on each wrist and thumb claw
     for (tx, ty) in tips:
@@ -1079,13 +1091,13 @@ def asas_do_abismo():
     from the back, the wings unfold joint by joint, rise, give one great downbeat (a gust at
     the feet), flutter, fold back along the back and sink into smoke. Four views as the
     Herald's (front behind the torso, back in front with the joints visible, side far + near)."""
-    sheets = {v: [] for v in ("main", "n", "side", "side_front")}
+    sheets = {v: [] for v in ("main", "n_back", "n", "side", "side_front")}
     for k, (kind, t, wp) in enumerate(ABYSS_PLAN):
         if kind == "smoke":
             for v in sheets:
                 fr = Frame(WING_W, WING_H)
-                cx, cy = body_xy(7.5, 9) if v in ("main", "n") else body_xy(4, 9)
-                if v != "side_front":
+                cx, cy = body_xy(7.5, 9) if v in ("main", "n_back", "n") else body_xy(4, 9)
+                if v in ("main", "n_back", "side"):          # the smoke is behind the body
                     v1.smoke(fr, cx, cy, t, 7)
                 sheets[v].append(fr)
             continue
@@ -1095,29 +1107,31 @@ def asas_do_abismo():
             if view == "main":
                 for sd, (bx, by) in zip((-1, 1), WING_ATTACH["s"]):
                     bat_wing3(pp, *body_xy(bx, by), sd, th, el, sp, rp * 1.3, size, g0=200 + sd * 20)
-            elif view == "n":
+            elif view in ("n_back", "n"):              # from behind: membrane behind, bones and joints in front
                 for sd, (bx, by) in zip((-1, 1), WING_ATTACH["n"]):
-                    bat_wing3(pp, *body_xy(bx, by), sd, th, el, sp, rp * 1.3, size, g0=200 + sd * 20, root_blob=True)
+                    bat_wing3(pp, *body_xy(bx, by), sd, th, el, sp, rp * 1.3, size, g0=200 + sd * 20, root_blob=view == "n",
+                              parts="feathers" if view == "n_back" else "arm")
             elif view == "side":
                 bat_wing3(pp, *body_xy(*WING_ATTACH["e_far"]), -1, th + 8, el, sp, rp * 1.3 + 1, size * 0.92, sq=0.5, mem="farm", g0=10)
+                bat_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, th, el, sp, rp * 1.3, size, sq=0.66, g0=60, parts="feathers")
             else:
-                bat_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, th, el, sp, rp * 1.3, size, sq=0.66, g0=60, root_blob=True)
+                bat_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, th, el, sp, rp * 1.3, size, sq=0.66, g0=60, root_blob=True, parts="arm")
         fr = _wing_sheets(draw, "purple", "black", "plum", k, False, t if kind == "gone" else None, 4700)
         if kind == "beat":                              # the gust of smoke at the feet
             g = k - 14
-            for v in ("main", "n", "side"):
+            for v in ("main", "n_back", "side"):
                 for sd in (-1, 1):
                     for j in range(10):
                         fr[v].put(WING_AX + sd * (6 + j * 2 + g * 4), WING_AY - 1 - (j % 3), "night" if j % 2 else "plum", ALPHA[1])
         if kind == "gone":
-            for v in ("main", "n", "side"):
-                cx, cy = body_xy(7.5, 9) if v in ("main", "n") else body_xy(4, 9)
+            for v in ("main", "n_back", "side"):
+                cx, cy = body_xy(7.5, 9) if v in ("main", "n_back") else body_xy(4, 9)
                 v1.smoke(fr[v], cx, cy, 1 - t * 0.5, 9, count=12)
         for v in sheets:
             sheets[v].append(fr[v])
     n = len(ABYSS_PLAN)
     save_sheet("asas_do_abismo", sheets["main"])
-    for v in ("n", "side", "side_front"):
+    for v in ("n_back", "n", "side", "side_front"):
         save_sheet("asas_do_abismo_" + v, sheets[v])
     register("asas_do_abismo", name="Asas do Abismo", outfit="patchwork_knight", kind="wings",
              w=WING_W, h=WING_H, anchor=[WING_AX, WING_AY], frames=n, frame_ms=80, layers=["main"],
@@ -1572,6 +1586,100 @@ def carry_over(fid):
     MANIFEST[fid] = dict(m, carried_over=True)
 
 
+# ======================================================================================
+# LAYER RULES (D-092 body-cosmetic layer review): every cosmetic has an explicit layer class
+# ======================================================================================
+# The class decides, for each facing, which sheet is drawn behind the owner and which may come
+# in front, and what the front sheet may never cover. The client (CosmeticFx.layer_plan), the
+# Outfit window preview and the lab all follow it; nothing is implicit any more.
+LAYER_CLASSES = {
+    "behind_body": "wings: behind the body; only the arm, bones and joints may come in front (back and side views); never over the head",
+    "above_head": "halos, crowns, runes: the far half behind the head, the near half in front only ABOVE the head line; follows the head when the torso lifts",
+    "around_body": "body auras: a behind half and a near half; the near half may cross torso and legs at reduced opacity (client cap), never the head",
+    "manifest_behind": "spirits and manifestations: only behind the owner (no front layer at all); fade over any character they would cover (wings fade to 60 % over a player behind the owner)",
+}
+# The chibi head: body rows 0-8 (measured on every outfit); one row more above for the sheets
+# whose walk frames lift the torso a pixel. No front sheet may draw there.
+HEAD_ROWS = (-1, 8)
+
+
+def layer_class_of(fid, m):
+    if m["kind"] == "wings":
+        return "behind_body"
+    if m["kind"] == "manifestation":
+        return "manifest_behind"
+    if fid == "coroa_espectral":
+        return "above_head"
+    return "around_body"
+
+
+def head_box(m):
+    ax, ay = m["anchor"]
+    return [ax - 8, ay - 15 + HEAD_ROWS[0], ax + 8, ay - 15 + HEAD_ROWS[1] + 1]     # x0, y0, x1, y1 (exclusive)
+
+
+def apply_layer_rules():
+    """Sets each cosmetic's layer class and per-facing sheets, then bakes the head rule into the
+    sheets: any front-sheet pixel over the head moves to the facing's back sheet (so it is
+    drawn BEHIND the head instead of over it). Returns what moved, for the review."""
+    report = {}
+    for fid, m in MANIFEST.items():
+        cls = layer_class_of(fid, m)
+        m["layer_class"] = cls
+        if cls == "manifest_behind":
+            m["views"] = {f: {"back": "main"} for f in ("s", "n", "e")}
+        elif cls in ("above_head", "around_body"):
+            # the near half of an orbit is the LOWER one on screen in every facing (top-down
+            # view): never swap the halves when the character turns its back
+            m["views"] = {f: {"back": "back", "front": "front"} for f in ("s", "n", "e")}
+        m["head_box"] = head_box(m)
+        W, H, n = m["w"], m["h"], m["frames"]
+        ax_, ay_ = m["anchor"]
+        x0, y0, x1, y1 = m["head_box"]
+        pairs = sorted(set((v.get("front", ""), v.get("back", "")) for v in m["views"].values() if v.get("front")))
+        moved = 0
+        torso_moved = 0
+        # behind_body: inside the body (rows 9-15) only the root joints stay in front: a small
+        # disc round each attachment point; the rest of the arm passes behind the body
+        joints = {}
+        if cls == "behind_body" and m.get("attach"):
+            att = m["attach"]
+            joints["n"] = [tuple(p_) for p_ in att["n"]]
+            joints["side_front"] = [tuple(att["e_near"])]
+        for fk, bk in pairs:
+            fpath = os.path.join(OUT, "sheets", fid + ("" if fk == "main" else "_" + fk) + ".png")
+            bpath = os.path.join(OUT, "sheets", fid + ("" if bk == "main" else "_" + bk) + ".png")
+            fim = Image.open(fpath).convert("RGBA")
+            bim = Image.open(bpath).convert("RGBA") if bk and os.path.exists(bpath) else None
+            for i in range(n):
+                for y in range(max(0, y0), min(H, y1)):
+                    for x in range(max(0, x0), min(W, x1)):
+                        px = fim.getpixel((i * W + x, y))
+                        if px[3] > 0:
+                            if bim is not None:
+                                bim.putpixel((i * W + x, y), px)
+                            fim.putpixel((i * W + x, y), (0, 0, 0, 0))
+                            moved += 1
+            if fk in joints:
+                pts = [(ax_ - 8 + jx + 0.5, ay_ - 15 + jy + 0.5) for (jx, jy) in joints[fk]]
+                for i in range(n):
+                    for y in range(max(0, y1), min(H, ay_ + 1)):
+                        for x in range(max(0, x0), min(W, x1)):
+                            if any((x + 0.5 - px_) ** 2 + (y + 0.5 - py_) ** 2 <= 2.6 ** 2 for (px_, py_) in pts):
+                                continue
+                            px = fim.getpixel((i * W + x, y))
+                            if px[3] > 0:
+                                if bim is not None:
+                                    bim.putpixel((i * W + x, y), px)
+                                fim.putpixel((i * W + x, y), (0, 0, 0, 0))
+                                torso_moved += 1
+            fim.save(fpath)
+            if bim is not None:
+                bim.save(bpath)
+        report[fid] = {"class": cls, "front_pixels_moved_off_the_head": moved, "front_pixels_moved_off_the_torso": torso_moved}
+    return report
+
+
 def build():
     MANIFEST.clear()
     avatar_carmesim_a()
@@ -1586,8 +1694,11 @@ def build():
     tecelagem_arcana()
     carry_over("coroa_espectral")
     carry_over("chamas_da_alma")
+    rules = apply_layer_rules()
     json.dump(MANIFEST, open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    json.dump(rules, open(os.path.join(OUT, "layer_rules_report.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("v2 effects:", ", ".join(MANIFEST))
+    print("layer rules:", rules)
 
 
 if __name__ == "__main__":
