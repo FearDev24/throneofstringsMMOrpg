@@ -21,6 +21,7 @@ func run() -> void:
 	match phase:
 		"w_a": await _w_a()
 		"w_b": await _w_b()
+		"w_alt": await _w_alt()
 		_: check("known phase", false, phase)
 
 func set_zoom(z: int) -> void:
@@ -168,3 +169,46 @@ func _w_b() -> void:
 		return vv != null and vv.cosmetic != null and vv.cosmetic.cycle != null and vv.cosmetic.cycle.playing(), 40, "Bram's abyss wings")
 	check("sees Bram's Abyss wings", ok)
 	await burst("z2_abismo_visto_por_lyra", 40, 0.02, a_id[0])
+
+## The three root alternatives of the Herald's Wings (final pass), each in the four facings,
+## opening, walking both ways, closing, at zoom 2x and 1x.
+func _w_alt() -> void:
+	await gm("/level 80")
+	await gm("/outfit all")
+	await gm("/cosmetic all")
+	await travel(40, 33, "town")
+	gc.send({"t": Proto.C_OUTFIT_SET, "o": "huntsman", "a": 0, "c": [0, 0]})
+	await wait(func(): return str(_my_entity().get("of", "")) == "huntsman", 6, "huntsman")
+	var me_id: int = gc.state.player_id
+	for key in ["a", "b", "c"]:
+		var id: String = "lab_asas_do_arauto_raiz_" + str(key)
+		await set_zoom(2)
+		await travel(40, 33, "town")
+		await face(3)
+		check("root %s worn" % key, await equip(id))
+		await burst("alt_%s_abertura" % key, 22, 0.02, me_id)
+		await sleep(0.6)
+		for f in [[3, "frente"], [1, "costas"], [2, "direita"], [4, "esquerda"]]:
+			await face(int(f[0]))
+			await burst("alt_%s_parado_%s" % [key, f[1]], 14, 0.03, me_id)
+		var home := me()
+		for w in [[Vector2i(3, 0), "direita"], [Vector2i(0, -3), "cima"]]:
+			var to: Vector2i = home + w[0]
+			await close_windows()
+			tap(to.x, to.y)
+			await sleep(0.05)
+			await burst("alt_%s_andando_%s" % [key, w[1]], 16, 0.02, me_id)
+			check("root %s walks %s" % [key, w[1]], await wait(func(): return me() == to, 6, "walk"))
+			await travel(home.x, home.y, "town")
+		await face(1)
+		gc.send({"t": Proto.C_COSMETIC_SET, "id": ""})
+		await burst("alt_%s_recolhendo_costas" % key, 18, 0.02, me_id)
+		await set_zoom(1)
+		check("root %s worn again" % key, await equip(id))
+		await sleep(1.2)
+		for f in [[1, "costas"], [2, "direita"], [3, "frente"]]:
+			await face(int(f[0]))
+			await burst("alt_%s_z1_%s" % [key, f[1]], 10, 0.03, me_id)
+		gc.send({"t": Proto.C_COSMETIC_SET, "id": ""})
+		await sleep(1.0)
+	await set_zoom(2)

@@ -21,8 +21,23 @@
  },
  "asas_do_arauto": {
   "class": "behind_body",
-  "front_pixels_moved_off_the_head": 1287,
-  "front_pixels_moved_off_the_torso": 849
+  "front_pixels_moved_off_the_head": 1303,
+  "front_pixels_moved_off_the_torso": 2474
+ },
+ "asas_do_arauto_raiz_a": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 1303,
+  "front_pixels_moved_off_the_torso": 2474
+ },
+ "asas_do_arauto_raiz_b": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 1150,
+  "front_pixels_moved_off_the_torso": 1213
+ },
+ "asas_do_arauto_raiz_c": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 660,
+  "front_pixels_moved_off_the_torso": 924
  },
  "asas_do_abismo": {
   "class": "behind_body",

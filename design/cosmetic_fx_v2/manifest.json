@@ -330,9 +330,11 @@
    ]
   },
   "joint": [
+   2.2,
    3.0,
-   2.3
+   -0.5
   ],
+  "root_style": "a",
   "phases": {
    "enter": [
     0,
@@ -349,7 +351,274 @@
   },
   "facing": "wings",
   "refined_from": "asas_do_arauto",
-  "note": "Asas de luz em proporção chibi (envergadura de cerca de três corpos), presas às escápulas: de costas, as articulações aparecem como um tufo de penas na parte de cima das costas, de onde o braço da asa sai para fora e para cima; de lado, as duas asas erguidas para trás, a próxima na frente e a distante mais alta e mais escura atrás. Abrem a partir da raiz (ombro, cotovelo, pulso, penas), respiram devagar (o ombro sobe um pixel, uma onda corre pelas penas da raiz às pontas), dão uma batida suave e, ao sair, recolhem as penas primeiro.",
+  "note": "Asas de luz em proporção chibi (envergadura de cerca de três corpos), presas às escápulas (raiz: tufos de escápula). De costas a raiz liga as asas ao dorso sem formar faixa; de lado a asa próxima é mais cheia e a distante, menor, mais escura e um quadro atrasada, dá profundidade. Abrem a partir da raiz com as penas arrastando atrás do braço, respiram devagar, dão uma batida suave e se recolhem com as penas atrasando e depois alcançando.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
+ "asas_do_arauto_raiz_a": {
+  "name": "Asas do Arauto — raiz A: tufos de escápula",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     10
+    ],
+    [
+     11,
+     10
+    ]
+   ],
+   "n": [
+    [
+     4,
+     10
+    ],
+    [
+     11,
+     10
+    ]
+   ],
+   "e_near": [
+    4,
+    10
+   ],
+   "e_far": [
+    6,
+    9
+   ]
+  },
+  "joint": [
+   2.2,
+   3.0,
+   -0.5
+  ],
+  "root_style": "a",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Asas de luz em proporção chibi (envergadura de cerca de três corpos), presas às escápulas (raiz: tufos de escápula). De costas a raiz liga as asas ao dorso sem formar faixa; de lado a asa próxima é mais cheia e a distante, menor, mais escura e um quadro atrasada, dá profundidade. Abrem a partir da raiz com as penas arrastando atrás do braço, respiram devagar, dão uma batida suave e se recolhem com as penas atrasando e depois alcançando.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
+ "asas_do_arauto_raiz_b": {
+  "name": "Asas do Arauto — raiz B: manto de escapulares",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     10
+    ],
+    [
+     11,
+     10
+    ]
+   ],
+   "n": [
+    [
+     4,
+     10
+    ],
+    [
+     11,
+     10
+    ]
+   ],
+   "e_near": [
+    4,
+    10
+   ],
+   "e_far": [
+    6,
+    9
+   ]
+  },
+  "joint": [
+   3.0,
+   3.2,
+   1.6
+  ],
+  "root_style": "b",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Asas de luz em proporção chibi (envergadura de cerca de três corpos), presas às escápulas (raiz: manto de escapulares). De costas a raiz liga as asas ao dorso sem formar faixa; de lado a asa próxima é mais cheia e a distante, menor, mais escura e um quadro atrasada, dá profundidade. Abrem a partir da raiz com as penas arrastando atrás do braço, respiram devagar, dão uma batida suave e se recolhem com as penas atrasando e depois alcançando.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
+ "asas_do_arauto_raiz_c": {
+  "name": "Asas do Arauto — raiz C: raiz na borda",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     10
+    ],
+    [
+     11,
+     10
+    ]
+   ],
+   "n": [
+    [
+     2,
+     10
+    ],
+    [
+     13,
+     10
+    ]
+   ],
+   "e_near": [
+    3,
+    10
+   ],
+   "e_far": [
+    6,
+    9
+   ]
+  },
+  "joint": [
+   1.9,
+   1.9,
+   0.0
+  ],
+  "root_style": "c",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Asas de luz em proporção chibi (envergadura de cerca de três corpos), presas às escápulas (raiz: raiz na borda). De costas a raiz liga as asas ao dorso sem formar faixa; de lado a asa próxima é mais cheia e a distante, menor, mais escura e um quadro atrasada, dá profundidade. Abrem a partir da raiz com as penas arrastando atrás do braço, respiram devagar, dão uma batida suave e se recolhem com as penas atrasando e depois alcançando.",
   "layer_class": "behind_body",
   "head_box": [
    20,

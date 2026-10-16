@@ -277,8 +277,11 @@ func test_no_front_sheet_ever_covers_the_head() -> void:
 
 func test_wings_cover_the_body_only_with_their_root_joints() -> void:
 	CosmeticCatalog.set_lab(true)
-	for id in ["lab_asas_do_arauto", "lab_asas_do_abismo"]:
+	var man = DefUtil.load_json(CosmeticCatalog.LAB_MANIFEST)
+	for id in ["lab_asas_do_arauto", "lab_asas_do_abismo", "lab_asas_do_arauto_raiz_a", "lab_asas_do_arauto_raiz_b", "lab_asas_do_arauto_raiz_c"]:
 		var d := CosmeticCatalog.get_def(id)
+		var jt: Array = man[str(id).trim_prefix("lab_")].get("joint", [2.6, 2.6])
+		var limit := int(2.0 * ceilf(PI * float(jt[0]) * float(jt[1]))) + 6        # the two joint areas
 		var W := int(d["w"])
 		var ax := int(d["anchor"][0])
 		var ay := int(d["anchor"][1])
@@ -292,4 +295,4 @@ func test_wings_cover_the_body_only_with_their_root_joints() -> void:
 						if img.get_pixel(f * W + x, y).a > 0.0:
 							c += 1
 				most = maxi(most, c)
-			assert_true(most <= 2 * 22, "%s %s: at most the two joint discs over the body (%d px)" % [id, key, most])
+			assert_true(most <= limit, "%s %s: at most the two joint areas over the body (%d px, limit %d)" % [id, key, most, limit])
