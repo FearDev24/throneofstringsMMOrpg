@@ -627,6 +627,186 @@
    32
   ]
  },
+ "asas_do_arauto_p1": {
+  "name": "Asas do Arauto — proposta 1: compactas e anatômicas",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "n": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "e_near": [
+    3,
+    9
+   ],
+   "e_far": [
+    3,
+    7
+   ]
+  },
+  "joint": [
+   2.2,
+   2.4,
+   0.0
+  ],
+  "root_style": "a",
+  "silhouette": "p1",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Proposta de silhueta 1 (compactas e anatômicas): a asa é desenhada no próprio plano e projetada em cada direção, varrida para trás; sai do alto das costas, abaixo da nuca, e sobe antes de abrir.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
+ "asas_do_arauto_p2": {
+  "name": "Asas do Arauto — proposta 2: angelicais majestosas",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "n": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "e_near": [
+    3,
+    9
+   ],
+   "e_far": [
+    3,
+    7
+   ]
+  },
+  "joint": [
+   2.2,
+   2.4,
+   0.0
+  ],
+  "root_style": "a",
+  "silhouette": "p2",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Proposta de silhueta 2 (angelicais majestosas): a asa é desenhada no próprio plano e projetada em cada direção, varrida para trás; sai do alto das costas, abaixo da nuca, e sobe antes de abrir.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
  "asas_do_abismo": {
   "name": "Asas do Abismo",
   "outfit": "patchwork_knight",

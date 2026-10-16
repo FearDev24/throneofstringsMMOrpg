@@ -1209,6 +1209,218 @@ def asas_do_arauto():
     asas_do_arauto_variant(AR_CHOSEN, "asas_do_arauto")
     for key in AR_VARIANTS:
         asas_do_arauto_variant(key, "asas_do_arauto_raiz_" + key)
+    for key in SW_DESIGNS:
+        asas_do_arauto_silhouette(key)
+
+
+# ---------------------------------------------------------------------- Asas do Arauto, silhouette review
+# Owner's notes on candidate A (2026-10-16): still too horizontal, reads as open ARMS, the joints
+# look low on the torso. The cause is the sprite: the 16x16 body is a full block (the head fills
+# the width on rows 0-8, the torso on rows 9-12), so all that shows of a wing seen from the front
+# is what leaves the body's outline, and a wing leaving it on row 10 sits exactly where arms would.
+# Two genuinely different designs, both for review, neither integrated:
+#   p1  compact and anatomical: ~40 px, the wing rises from the upper back, a clear elbow, the
+#       primaries pointing up-and-back; opens, flexes (elbows bend in and out), folds
+#   p2  majestic angel: ~50 px, a raised wing shoulder (wrist) beside the head, a bend at every
+#       joint, the primaries cascading diagonally down-and-out; folded, it lies along the back
+# Both are drawn ONCE in the wing's own plane (u = out along the span, v = up) and projected for
+# each facing with the wing swept back by `sweep` (a real 3/4 top-down projection): from the
+# front the sweep lifts the tips (away from the camera), from the back it lowers them (towards
+# it), and from the side the near wing comes towards the camera while the far one goes away
+# (true foreshortening) instead of two flat copies.
+SW_KY = 0.34                                    # screen pixels per pixel of depth (the 3/4 camera)
+SW_DESIGNS = {
+    # lengths in body pixels: humerus, forearm, hand, inner / outer primary, secondary
+    "p1": {"name": "compactas e anatômicas", "L": (5.4, 5.0, 3.6, 5.0, 8.8, 6.0), "tilt": 26, "root_n": [(4, 9), (11, 9)], "root_s": [(4, 9), (11, 9)],
+           "side_root": (3.5, 9.0), "joint": [2.2, 2.4, 0.0]},
+    "p2": {"name": "angelicais majestosas", "L": (7.3, 7.3, 5.4, 7.3, 13.2, 8.2), "tilt": 40, "root_n": [(4, 9), (11, 9)], "root_s": [(4, 9), (11, 9)],
+           "side_root": (3.5, 9.0), "joint": [2.2, 2.4, 0.0]},
+}
+# poses: (humerus, forearm, hand, inner primary, outer primary, secondaries: absolute angles in the
+# wing plane, 0 = out, 90 = up), spread, size, sweep (degrees back)
+SW_POSES = {
+    "p1": {"fold": (40, 92, -96, -98, -92, -96, 0.15, 0.85, 62),
+           "open": (22, 60, 84, 28, 84, -14, 1.0, 1.0, 26),
+           "flex": (30, 90, 100, 60, 100, -40, 0.7, 0.95, 42),
+           "high": (28, 70, 90, 36, 90, -8, 1.0, 1.0, 22)},
+    "p2": {"fold": (40, 90, -94, -96, -90, -96, 0.2, 0.9, 64),
+           "open": (26, 74, -36, -80, -46, -100, 1.0, 1.0, 38),
+           "flex": (34, 84, -60, -92, -66, -102, 0.8, 0.98, 46),
+           "high": (32, 80, -18, -70, -32, -96, 1.0, 1.0, 34)},
+}
+
+
+def sw_dir(a):
+    a = math.radians(a)
+    return math.cos(a), math.sin(a)
+
+
+def sw_proj(view, rx, ry, side, sweep, u, v, tilt=0.0):
+    """A wing-plane point (u out, v up) to the screen, for one facing. The wing is swept back
+    by `sweep` and leans back by `tilt` the further it reaches up or down from the root."""
+    s, tl = math.radians(sweep), math.radians(tilt)
+    L, B = u * math.cos(s), u * math.sin(s) + abs(v) * math.sin(tl)
+    v = v * math.cos(tl)
+    if view == "s":                              # facing the camera: back = away = up the screen
+        return rx + side * L, ry - v - B * SW_KY
+    if view == "n":                              # back to the camera: back = towards it = down
+        return rx + side * L, ry - v + B * SW_KY
+    if view == "near":                           # facing east: back = left, the near span towards the camera
+        return rx - B, ry - v + L * SW_KY
+    return rx - B, ry - v - L * SW_KY            # "far": the far span away from the camera
+
+
+def sw_wing(pp, view, rx, ry, side, P, Ls, mats=("feather", "primary", "covert"), g0=100, parts="all",
+            ripple=0.0, drag=0.0, root=None, size_k=1.0, tilt=0.0):
+    hum, fore, hand, p_in, p_out, sec, spread, size, sweep = P
+    size *= size_k
+    L1, L2, L3, lpi, lpo, lsec = (l * size for l in Ls)
+    d1, d2, d3 = sw_dir(hum), sw_dir(fore), sw_dir(hand)
+    e = (d1[0] * L1, d1[1] * L1)
+    w = (e[0] + d2[0] * L2, e[1] + d2[1] * L2)
+    t = (w[0] + d3[0] * L3, w[1] + d3[1] * L3)
+    S = lambda q: sw_proj(view, rx, ry, side, sweep, q[0], q[1], tilt)
+    fmat, pmat, cmat = mats
+    gid = g0
+
+    def feather(base, ang, ln, r0, r1, mat, g):
+        d = sw_dir(ang)
+        x0, y0 = S(base)
+        x1, y1 = S((base[0] + d[0] * ln, base[1] + d[1] * ln))
+        pp.limb(x0, y0, x1, y1, r0, r1, mat, group=g)
+
+    if parts in ("all", "feathers"):
+        fs = 0.45 + 0.55 * spread
+        for i in range(5):                         # primaries from the hand, the outermost longest
+            f = i / 4
+            base = (lerp(w[0], t[0], 0.15 + 0.85 * f), lerp(w[1], t[1], 0.15 + 0.85 * f))
+            lag = 8 * math.sin(ripple - 1.6 - f * 1.2) + drag * (0.6 + 0.6 * f)
+            gid += 1
+            feather(base, lerp(p_in, p_out, f) + lag, lerp(lpi, lpo, f) * fs, 1.6 * size, 0.6, pmat, gid)
+        for i in range(5):                         # secondaries along the forearm
+            f = i / 4
+            base = (lerp(e[0], w[0], f), lerp(e[1], w[1], f))
+            lag = 6 * math.sin(ripple - 0.8 - f * 0.8) + drag * 0.5
+            gid += 1
+            feather(base, sec + 10 * f + lag, lsec * (0.85 + 0.3 * f) * (0.55 + 0.45 * spread), 2.0 * size, 0.85, fmat, gid)
+        for i in range(2):                         # tertials along the humerus
+            f = 0.4 + 0.35 * i
+            base = (e[0] * f, e[1] * f)
+            gid += 1
+            feather(base, sec - 12 + 4 * math.sin(ripple - f) + drag * 0.3, lsec * (0.55 + 0.15 * i) * (0.6 + 0.4 * spread), 1.6 * size, 0.85, fmat, gid)
+    if parts in ("all", "arm"):
+        gid += 1                                   # greater coverts over the base of the secondaries
+        for i in range(4):
+            f = 0.1 + i * 0.27
+            base = (lerp(e[0], w[0], f), lerp(e[1], w[1], f))
+            feather(base, sec + 8 * f, 2.3 * size, 1.3 * size, 0.7, "scap", gid + i)
+        gid += 5
+        r, E, W_, T = S((0, 0)), S(e), S(w), S(t)
+        pp.limb(r[0], r[1], E[0], E[1], 1.1 * size, 1.5 * size, cmat, group=gid)     # narrow at the root
+        pp.limb(E[0], E[1], W_[0], W_[1], 1.5 * size, 1.3 * size, cmat, group=gid)
+        pp.limb(W_[0], W_[1], T[0], T[1], 1.2 * size, 0.6, cmat, group=gid)
+        pp.ellipse(E[0], E[1], 1.35 * size, 1.25 * size, cmat, group=gid + 1)         # the elbow, readable
+        pp.ellipse(W_[0], W_[1], 1.2 * size, 1.2 * size, cmat, group=gid + 2)         # the wrist (wing shoulder)
+        if root:
+            ar_root(pp, rx, ry, side, root, size, gid + 3)
+
+
+def sw_cascade(a, b, u):
+    """Unfold from the root: shoulder and sweep first, elbow, wrist, the feathers last (overshoot)."""
+    us, ue, uw = ease(min(1, u * 1.6)), ease(min(1, max(0, u * 1.6 - 0.25))), ease(min(1, max(0, u * 1.6 - 0.5)))
+    uf = min(1.0, max(0.0, u * 1.4 - 0.4))
+    over = 1 + 0.1 * math.sin(uf * math.pi) if uf < 1 else 1.0
+    return (lerp(a[0], b[0], us), lerp(a[1], b[1], ue), lerp(a[2], b[2], uw), lerp(a[3], b[3], uf), lerp(a[4], b[4], uf),
+            lerp(a[5], b[5], uw), min(1.05, lerp(a[6], b[6], uf) * over), lerp(a[7], b[7], ue), lerp(a[8], b[8], us))
+
+
+def sw_fold(a, b, u):
+    """Fold: the feathers tuck first, then wrist and elbow, the shoulder and sweep settle last."""
+    uf = ease(min(1, u * 1.8))
+    uw, ue, us = ease(min(1, max(0, u * 1.6 - 0.1))), ease(min(1, max(0, u * 1.5 - 0.2))), ease(min(1, max(0, u * 1.4 - 0.4)))
+    return (lerp(a[0], b[0], us), lerp(a[1], b[1], ue), lerp(a[2], b[2], uw), lerp(a[3], b[3], uf), lerp(a[4], b[4], uf),
+            lerp(a[5], b[5], uf), lerp(a[6], b[6], uf), lerp(a[7], b[7], ue), lerp(a[8], b[8], us))
+
+
+def sw_mix(a, b, u):
+    return tuple(lerp(x, y, u) for x, y in zip(a, b))
+
+
+def sw_seq(key):
+    """(pose, root lift, ripple, drag, motes, gone): open 10, breathe 16, flex / beat 8, close 9."""
+    Q = SW_POSES[key]
+    seq = []
+    for i in range(10):
+        u = i / 9
+        seq.append((sw_cascade(Q["fold"], Q["open"], u), 0, i * 0.6, 12 * math.sin(u * math.pi), i <= 1, None))
+    for i in range(16):
+        ph = i / 16 * 2 * math.pi
+        b = 0.5 - 0.5 * math.cos(ph)
+        o = Q["open"]
+        seq.append(((o[0] + 3 * b, o[1] + 2 * b, o[2] + 2 * b, o[3], o[4], o[5], o[6], o[7], o[8] - 3 * b), round(b), ph, -3 * math.sin(ph), False, None))
+    for i in range(8):
+        # p1 flexes (the elbows bend in, the wing half-closes, then opens again); p2 beats once,
+        # slowly up and quickly down, the feathers bending against the motion
+        tgt = Q["flex"] if key == "p1" else Q["high"]
+        if i < 5:
+            u = ease(i / 4)
+            seq.append((sw_mix(Q["open"], tgt, u), 1 if key == "p2" else 0, 2 * math.pi + i * 0.4, 6 * math.sin(u * math.pi), False, None))
+        else:
+            u = ease((i - 4) / 3)
+            seq.append((sw_mix(tgt, Q["open"], u), 0, 2 * math.pi + i * 0.9, -10 * math.sin(u * math.pi), False, None))
+    for i in range(9):
+        u = min(1.0, i / 6)
+        seq.append((sw_fold(Q["open"], Q["fold"], u), 0, 0.0, -10 * math.sin(u * math.pi), False, (i - 5) / 4 if i >= 6 else None))
+    return seq
+
+
+def asas_do_arauto_silhouette(key):
+    """One silhouette proposal (lab only, for review): the same wing in every facing."""
+    D = SW_DESIGNS[key]
+    fid = "asas_do_arauto_" + key
+    views = ("main", "n_back", "n", "side", "side_front")
+    sheets = {v: [] for v in views}
+    seq = sw_seq(key)
+    for k, (P, lift, rip, drag, motes, gone) in enumerate(seq):
+        for view in views:
+            fr = Frame(AR_W, AR_H)
+            if motes:
+                cx, cy = ar_xy(7.5, 8) if view in ("main", "n_back", "n") else ar_xy(4, 8)
+                converge(fr, cx, cy, (k + 1) / 2, 14, 12, "white", 400 + k)
+            pp = Puppet(AR_W, AR_H, AR_MATS)
+            if view == "main":                      # front: all behind the body
+                for sd, (bx, by) in zip((-1, 1), D["root_s"]):
+                    rx, ry = ar_xy(bx - 0.5, by - lift)
+                    sw_wing(pp, "s", rx, ry, sd, P, D["L"], g0=100 + sd * 50, ripple=rip, drag=drag, tilt=D["tilt"])
+            elif view in ("n_back", "n"):           # back: feathers behind, arm + scapular tuft in front
+                for sd, (bx, by) in zip((-1, 1), D["root_n"]):
+                    rx, ry = ar_xy(bx - 0.5, by - lift)
+                    sw_wing(pp, "n", rx, ry, sd, P, D["L"], g0=100 + sd * 50, parts="feathers" if view == "n_back" else "arm",
+                            ripple=rip, drag=drag, root="a" if view == "n" else None, tilt=D["tilt"])
+            elif view == "side":                    # the far wing (going away) + the near wing's feathers
+                bx, by = D["side_root"]
+                rx, ry = ar_xy(bx - 0.5, by - lift)
+                sw_wing(pp, "far", rx + 0.5, ry - 1.2, -1, P, D["L"], mats=("far", "farp", "far"), g0=10, ripple=rip + 0.5, drag=drag, size_k=0.94, tilt=D["tilt"])
+                sw_wing(pp, "near", rx, ry + 0.6, -1, P, D["L"], g0=60, parts="feathers", ripple=rip, drag=drag, tilt=D["tilt"])
+            else:                                   # the near wing's arm and root over the back edge
+                bx, by = D["side_root"]
+                rx, ry = ar_xy(bx - 0.5, by - lift)
+                sw_wing(pp, "near", rx, ry + 0.6, -1, P, D["L"], g0=60, parts="arm", ripple=rip, drag=drag, root="a", tilt=D["tilt"])
+            pp.render(fr, outline="navy", glow=None)
+            if gone is not None and gone > 0:
+                dissolve(fr, gone, 4600 + k * 7 + len(view), drift=(0, -8), palette_fade="ice")
+            sheets[view].append(fr)
+    save_sheet(fid, sheets["main"])
+    for v in views[1:]:
+        save_sheet(fid + "_" + v, sheets[v])
+    n = len(seq)
+    sr = D["side_root"]
+    attach = {"s": D["root_s"], "n": D["root_n"], "e_near": (int(sr[0]), int(sr[1] + 0.6)), "e_far": (int(sr[0]), int(sr[1] - 1.2))}
+    register(fid, name="Asas do Arauto — proposta %s: %s" % (key[1], D["name"]), outfit="herald", kind="wings",
+             w=AR_W, h=AR_H, anchor=[AR_AX, AR_AY], frames=n, frame_ms=95, layers=["main"],
+             views=WING_VIEWS, attach=attach, joint=D["joint"], root_style="a", silhouette=key,
+             phases={"enter": [0, 9], "loop": [10, 33], "exit": [34, 42]}, facing="wings", refined_from="asas_do_arauto",
+             note="Proposta de silhueta %s (%s): a asa é desenhada no próprio plano e projetada em cada direção, varrida para trás; sai do alto das costas, abaixo da nuca, e sobe antes de abrir." % (key[1], D["name"]))
 
 
 def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False, parts="all"):

@@ -22,7 +22,71 @@ func run() -> void:
 		"w_a": await _w_a()
 		"w_b": await _w_b()
 		"w_alt": await _w_alt()
+		"w_sil": await _w_sil()
 		_: check("known phase", false, phase)
+
+## Silhouette review: candidate A and the two silhouette proposals (p1 compact, p2 majestic) in
+## the same situations: opening, four facings, four walks, a quick change of direction, closing,
+## zoom 1x, and four outfits of different silhouettes.
+func _w_sil() -> void:
+	await gm("/level 80")
+	await gm("/outfit all")
+	await gm("/cosmetic all")
+	await travel(40, 33, "town")
+	var me_id: int = gc.state.player_id
+	for key in ["a", "p1", "p2"]:
+		var id: String = "lab_asas_do_arauto_raiz_a" if key == "a" else "lab_asas_do_arauto_" + str(key)
+		gc.send({"t": Proto.C_OUTFIT_SET, "o": "huntsman", "a": 0, "c": [0, 0]})
+		await wait(func(): return str(_my_entity().get("of", "")) == "huntsman", 6, "huntsman")
+		await set_zoom(2)
+		await travel(40, 33, "town")
+		await face(3)
+		check("%s worn" % key, await equip(id))
+		await burst("sil_%s_abertura" % key, 22, 0.02, me_id)
+		await sleep(0.6)
+		for f in [[3, "frente"], [1, "costas"], [2, "direita"], [4, "esquerda"]]:
+			await face(int(f[0]))
+			await burst("sil_%s_parado_%s" % [key, f[1]], 14, 0.03, me_id)
+		var home := me()
+		# the west walk starts 3 tiles east and comes home: tapping west of home hits Captain Brannoc
+		for w in [[Vector2i.ZERO, Vector2i(3, 0), "direita"], [Vector2i.ZERO, Vector2i(0, -3), "cima"], [Vector2i(3, 0), Vector2i.ZERO, "esquerda"], [Vector2i.ZERO, Vector2i(0, 3), "baixo"]]:
+			var from: Vector2i = home + w[0]
+			await travel(from.x, from.y, "town")
+			var to: Vector2i = home + w[1]
+			await close_windows()
+			tap(to.x, to.y)
+			await sleep(0.05)
+			await burst("sil_%s_andando_%s" % [key, w[2]], 16, 0.02, me_id)
+			check("%s walks %s" % [key, w[2]], await wait(func(): return me() == to, 6, "walk"))
+		await travel(home.x, home.y, "town")
+		await close_windows()
+		tap(me().x + 2, me().y)
+		await sleep(0.2)
+		tap(me().x + 1, me().y - 2)
+		await burst("sil_%s_virando" % key, 26, 0.02, me_id)
+		await sleep(1.0)
+		await travel(home.x, home.y, "town")
+		await face(1)
+		await sleep(0.4)
+		gc.send({"t": Proto.C_COSMETIC_SET, "id": ""})
+		await burst("sil_%s_recolhendo_costas" % key, 18, 0.02, me_id)
+		await set_zoom(1)
+		check("%s worn again" % key, await equip(id))
+		await sleep(1.2)
+		for f in [[3, "frente"], [1, "costas"], [2, "direita"]]:
+			await face(int(f[0]))
+			await burst("sil_%s_z1_%s" % [key, f[1]], 10, 0.03, me_id)
+		await set_zoom(2)
+		for o in ["warrior", "mage", "cleric", "herald"]:
+			gc.send({"t": Proto.C_OUTFIT_SET, "o": o, "a": 0, "c": [0, 0]})
+			check("%s on %s" % [key, o], await wait(func(): return str(_my_entity().get("of", "")) == o, 6, o))
+			await sleep(0.3)
+			for f in [[3, "frente"], [1, "costas"], [2, "direita"]]:
+				await face(int(f[0]))
+				await burst("sil_%s_%s_%s" % [key, o, f[1]], 4, 0.05, me_id)
+		gc.send({"t": Proto.C_COSMETIC_SET, "id": ""})
+		await sleep(1.0)
+	await set_zoom(2)
 
 func set_zoom(z: int) -> void:
 	gc.map_zoom_pref = float(z)
