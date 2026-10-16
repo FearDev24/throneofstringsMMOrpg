@@ -153,6 +153,7 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 				var d := gs.data.item(id)
 				p.hunt.loot[id] = int(p.hunt.loot.get(id, 0)) + taken
 				p.hunt.loot_value += (d.value if d else 0) * taken
+				p.hunt.note_drop(gs.now_ms, id, taken, d.value if d else 0)
 				gs.hunt.party_record(p, "loot", taken, id)
 		if left > 0:
 			it["count"] = left

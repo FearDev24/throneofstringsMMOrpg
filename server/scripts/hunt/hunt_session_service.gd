@@ -33,7 +33,18 @@ func party_record(p: ServerPlayer, field: String, amount: int, key := "") -> voi
 			hs.supply_cost += (d2.price if d2 else 0) * amount
 
 func personal(p: ServerPlayer) -> Dictionary:
-	return p.hunt.to_dict(gs.now_ms)
+	var d := p.hunt.to_dict(gs.now_ms)
+	d["loot_value_market"] = market_value(p.hunt.loot)
+	return d
+
+## The loot at the market's 30-day average price where it traded, else at the NPC value (lot L7).
+func market_value(loot: Dictionary) -> int:
+	var total := 0
+	for id in loot:
+		var it := gs.data.item(str(id))
+		var avg := int(gs.market.stats(str(id), 0).get("avg", 0)) if gs.market else 0
+		total += (avg if avg > 0 else (it.value if it else 0)) * int(loot[id])
+	return total
 
 func party_report(pt: PartyService.Party) -> Dictionary:
 	var members: Array = []

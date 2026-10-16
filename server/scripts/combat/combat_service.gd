@@ -257,6 +257,7 @@ func damage_monster(att: ServerPlayer, m: ServerMonster, amount: int, element :=
 		m.ignore_field_damage = true
 	m.hp -= amount
 	att.hunt.damage_dealt += amount
+	att.hunt.add_damage(gs.now_ms, amount)
 	gs.hunt.party_record(att, "damage_dealt", amount)
 	gs.world.mark_dirty(m)
 	gs.fx(m.map_id, "hit", att.id, m.id, amount, {"el": element})
@@ -314,6 +315,7 @@ func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
 	target.dirty_self = true
 	gs.world.mark_dirty(target)
 	healer.hunt.healing += real
+	healer.hunt.add_healing(gs.now_ms, real)
 	gs.hunt.party_record(healer, "healing", real)
 	gs.fx(target.map_id, "heal", healer.id, target.id, real)
 	# Healing an involved party member counts as participation for Shared Experience.

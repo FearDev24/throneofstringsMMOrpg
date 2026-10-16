@@ -187,7 +187,43 @@ func _trade_b() -> void:
 	await _signalled("bram_done", 20)
 
 func _an() -> void:
-	pass
+	await gm("/level 30")
+	await travel(16, 18, "greenwood")
+	ensure_chase()
+	var hud = gc.hud
+	hud.open_window("analyzer")
+	await wait(func(): return hud.windows.has("analyzer"), 5, "analyzer")
+	var killed := 0
+	for i in 3:
+		var r = await kill("rat", 12)
+		if r != null:
+			killed += 1
+	check("hunted some rats", killed >= 1, str(killed))
+	await sleep(2.5)                                    # the window asks the server every 2 s
+	var a: Dictionary = gc.state.analyzer if "analyzer" in gc.state else {}
+	var w = hud.windows["analyzer"]
+	var nodes: Array = []
+	_all_nodes(w, nodes, false)
+	var chart = null
+	for n in nodes:
+		if n.name == "AnChart":
+			chart = n
+	check("the per-minute chart is there", chart != null)
+	check("this minute's damage is on it", chart != null and int(chart.dpm[-1]) > 0, str(chart.dpm if chart else []))
+	var sc: Node = w.get_parent()
+	while sc != null:
+		if sc is ScrollContainer:
+			(sc as ScrollContainer).ensure_control_visible(chart if chart else w)
+		sc = sc.get_parent()
+	await frames(6)
+	shot("08_analisador_minutos")
+	check("price toggle", await _click_node("AnPrice"))
+	# the window rebuilds every 2 s with fresh numbers: if the click met a replaced button, again
+	if not await wait(func(): return w.price_market, 1.5, "market prices"):
+		await _click_node("AnPrice")
+	check("switched to market prices", await wait(func(): return w.price_market, 2, "market prices"))
+	shot("09_analisador_mercado")
+	w.price_market = false
 func _signal(name: String) -> void:
 	var f := FileAccess.open(out_dir.get_base_dir().path_join("SIG_" + name), FileAccess.WRITE)
 	f.store_string(name)

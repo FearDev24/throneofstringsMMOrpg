@@ -1171,11 +1171,34 @@ class QuestTrackerWindow extends GameWindow:
 		scroll.set_deferred("scroll_vertical", old_scroll)
 
 # ------------------------------------------------------------------------------ analyzer
+## Bars of damage (orange) and healing (green) per minute, oldest on the left (lot L7).
+class MinuteChart extends Control:
+	var dpm: Array = []
+	var hpm: Array = []
+	func _init() -> void:
+		custom_minimum_size = Vector2(220, 46)
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), UiKit.C_SLOT_DARK)
+		draw_rect(Rect2(Vector2.ZERO, size), UiKit.C_FRAME_GOLD_DK, false, 1.0)
+		var top := 1
+		for v in dpm + hpm:
+			top = maxi(top, int(v))
+		var n := maxi(1, maxi(dpm.size(), hpm.size()))
+		var bw := (size.x - 6) / n
+		for i in n:
+			var x := 3 + i * bw
+			var d := float(dpm[i]) if i < dpm.size() else 0.0
+			var h := float(hpm[i]) if i < hpm.size() else 0.0
+			var hd := (size.y - 6) * d / top
+			var hh := (size.y - 6) * h / top
+			draw_rect(Rect2(x + 1, size.y - 3 - hd, bw * 0.45, hd), Color(0.95, 0.55, 0.3))
+			draw_rect(Rect2(x + 1 + bw * 0.48, size.y - 3 - hh, bw * 0.4, hh), Color(0.4, 0.9, 0.45))
+
 class AnalyzerWindow extends GameWindow:
 	var party_mode := false
 	var _acc := 0.0
 	func _init(p_gc: Node) -> void:
-		super(p_gc, "Hunt Analyzer", Vector2(260, 230), "analyzer")
+		super(p_gc, "Hunt Analyzer", Vector2(260, 300), "analyzer")
 		_request()
 		refresh()
 	func _request() -> void:
@@ -1187,8 +1210,20 @@ class AnalyzerWindow extends GameWindow:
 			_request()
 	func on_state_changed(w: String) -> void:
 		if w == "analyzer": refresh()
+	## Lot L7: the loot at NPC value or at the market's 30-day average (kept for the session).
+	static var price_market := false
 	func _stats(s: Dictionary, header: String) -> void:
 		text(header, 8, UiKit.C_ACCENT)
+		var market_v := int(s.get("loot_value_market", -1))
+		if market_v >= 0 and not party_mode:
+			var pb := UiKit.button("Price: market" if price_market else "Price: NPC", func(): price_market = not price_market; refresh(), 0, 15)
+			pb.name = "AnPrice"
+			pb.tooltip_text = "Loot at the NPC value, or at the market's 30-day average price"
+			body.add_child(pb)
+			if price_market:
+				s = s.duplicate()
+				s["balance"] = int(s.get("balance", 0)) - int(s.get("loot_value", 0)) + market_v
+				s["loot_value"] = market_v
 		# D-080: one figure per line, label and value apart (was four figures in one row)
 		var bal0 := int(s.get("balance", 0))
 		stats([[Lang.t("Session"), UiKit.fmt_ms(int(s.get("elapsed_ms", 0)))],
@@ -1208,6 +1243,25 @@ class AnalyzerWindow extends GameWindow:
 			if xph > 0 and left > 0:
 				var mins := ceili(left * 60.0 / xph)
 				text("Next level in ~%s at this pace" % ("%d min" % mins if mins < 120 else "%.1f h" % (mins / 60.0)), 7, UiKit.C_ACCENT)
+		# per-minute damage and healing (last 10 minutes) with the session's best minute (lot L7)
+		if s.has("dpm") and not party_mode:
+			var ch := MinuteChart.new()
+			ch.name = "AnChart"
+			ch.dpm = s.get("dpm", [])
+			ch.hpm = s.get("hpm", [])
+			body.add_child(ch)
+			text(Lang.t("Best minute: %s damage, %s healing" % [UiKit.fmt_num(int(s.get("best_dpm", 0))), UiKit.fmt_num(int(s.get("best_hpm", 0)))]), 7, UiKit.C_MUTED)
+		var drops: Array = s.get("drops", [])
+		if not drops.is_empty() and not party_mode:
+			var dp: PackedStringArray = []
+			for e in drops.slice(-6):
+				dp.append("%s x%d (%s)" % [GameWindow.item_name(str(e["id"])), int(e["n"]), UiKit.fmt_ms(int(e["at"]))])
+			var dl := UiKit.label(Lang.t("Valuable drops: ") + ", ".join(dp), 7, UiKit.C_ACCENT)
+			dl.name = "AnDrops"
+			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			dl.custom_minimum_size.x = custom_minimum_size.x - 30
+			dl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			body.add_child(dl)
 		var kills: Dictionary = s.get("kills", {})
 		if not kills.is_empty():
 			var parts: PackedStringArray = []
