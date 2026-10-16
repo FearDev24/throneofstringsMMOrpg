@@ -29,6 +29,8 @@ func handle(p: ServerPlayer, m: Dictionary) -> void:
 	match Proto.get_str(m, "op", 12):
 		"add": add(p, Proto.get_str(m, "name", 24))
 		"remove": remove(p, Proto.get_str(m, "name", 24))
+		"ignore": set_ignored(p, Proto.get_str(m, "name", 24), true)
+		"unignore": set_ignored(p, Proto.get_str(m, "name", 24), false)
 		_: send(p)
 
 func add(p: ServerPlayer, raw: String) -> void:
@@ -78,7 +80,10 @@ func send(p: ServerPlayer) -> void:
 				e["gone"] = true                   # the character no longer exists
 		out.append(e)
 	out.sort_custom(func(a, b): return a["online"] and not b["online"] if a["online"] != b["online"] else str(a["name"]).to_lower() < str(b["name"]).to_lower())
-	gs.send(p, {"t": Proto.S_FRIENDS, "list": out, "max": MAX})
+	var msg := {"t": Proto.S_FRIENDS, "list": out, "max": MAX}
+	if ProtoFlags.on("pm"):
+		msg["ignore"] = ignored(p)
+	gs.send(p, msg)
 
 ## A player came online or left: tell everyone who lists them.
 func on_presence(p: ServerPlayer, online: bool) -> void:
@@ -90,3 +95,48 @@ func on_presence(p: ServerPlayer, online: bool) -> void:
 				gs.notice(other, ("%s is online." if online else "%s went offline.") % p.name, "info")
 				send(other)
 				break
+
+# ---- ignore list (prototype "pm", ProtoFlags) ----------------------------------------------
+const IGNORE_MAX := 50
+
+func ignored(p: ServerPlayer) -> Array:
+	var l = _doc(p).get("ignore", [])
+	return l if l is Array else []
+
+## Does `listener` ignore `speaker`? Kept with the account, so it covers every character of it.
+func ignores(listener: ServerPlayer, speaker: ServerPlayer) -> bool:
+	if not ProtoFlags.on("pm"):
+		return false
+	for n in ignored(listener):
+		if str(n).to_lower() == speaker.name.to_lower():
+			return true
+	return false
+
+func set_ignored(p: ServerPlayer, raw: String, on: bool) -> void:
+	if not ProtoFlags.on("pm"):
+		send(p)
+		return
+	var name := raw.strip_edges()
+	var l := ignored(p)
+	var keep: Array = l.filter(func(n): return str(n).to_lower() != name.to_lower())
+	if on:
+		# any valid name, as in the classic ignore lists (a name freed later stays ignored);
+		# the live character's spelling when online
+		if name.length() < 2 or name.length() > 24:
+			gs.notice(p, "There is no character with that name.", "error"); return
+		var live: ServerPlayer = gs.world.players_by_name.get(name.to_lower())
+		if live:
+			name = live.name
+		if name.to_lower() == p.name.to_lower():
+			gs.notice(p, "You cannot ignore yourself.", "error"); return
+		if keep.size() >= IGNORE_MAX:
+			gs.notice(p, "Your ignore list is full (%d)." % IGNORE_MAX, "error"); return
+		keep.append(name)
+		gs.notice(p, "You ignore %s: their messages no longer reach you." % name, "info")
+	elif keep.size() == l.size():
+		return
+	else:
+		gs.notice(p, "You no longer ignore %s." % name, "info")
+	_doc(p)["ignore"] = keep
+	_save(p)
+	send(p)

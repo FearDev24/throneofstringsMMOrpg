@@ -1183,7 +1183,30 @@ static func default_bar(voc: Defs.VocationDefinition, level: int) -> Array:
 	return out.slice(0, SPELL_SLOTS)
 
 func _bar_key() -> String:
-	return str(state.me.get("name", "")).to_lower()
+	var k := str(state.me.get("name", "")).to_lower()
+	var pr := bar_preset()
+	return k if pr <= 1 else "%s:p%d" % [k, pr]      # preset 1 keeps the saved bar as it was
+
+## Prototype "presets" (ProtoFlags): which of the PRESETS action-bar layouts is in use (1 when the
+## prototype is off), saved per character next to the bars.
+const PRESETS := 3
+func bar_preset() -> int:
+	if not ProtoFlags.on("presets"):
+		return 1
+	var cf := ConfigFile.new()
+	cf.load(SPELLBAR_CFG)
+	return clampi(int(cf.get_value("preset", str(state.me.get("name", "")).to_lower(), 1)), 1, PRESETS)
+
+func cycle_preset() -> void:
+	var nxt := bar_preset() % PRESETS + 1
+	var cf := ConfigFile.new()
+	cf.load(SPELLBAR_CFG)
+	cf.set_value("preset", str(state.me.get("name", "")).to_lower(), nxt)
+	cf.save(SPELLBAR_CFG)
+	_refresh_spells(true)
+	if windows.has("hotkey"):
+		windows["hotkey"].refresh()
+	notify("Action bar preset %d of %d." % [nxt, PRESETS])
 
 func _load_bar() -> Array:
 	var cf := ConfigFile.new()
@@ -1711,6 +1734,9 @@ func handle_key(event: InputEventKey) -> bool:
 		return true
 	if not event.pressed or event.echo:
 		return false
+	if event.ctrl_pressed and event.keycode == KEY_J and ProtoFlags.on("presets"):
+		cycle_preset()
+		return true
 	var si := slot_keys.find(event.keycode)
 	if si >= 0 and si < slots.size():
 		_cast(si)

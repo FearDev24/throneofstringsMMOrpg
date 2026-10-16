@@ -205,7 +205,7 @@ class ChatBox extends VBoxContainer:
 	var tab_btns := {}
 	var _seen := {"chat": 0, "log": 0}
 	const LOG_CHANNELS := ["system", "loot"]
-	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "guild": "#c8a0ff", "loot": "#a0ffa0", "spell": "#ffcc66"}
+	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "guild": "#c8a0ff", "loot": "#a0ffa0", "spell": "#ffcc66", "pm": "#ffb0d8"}
 
 	## Puts text in the input and focuses it (GM panel: "write this command").
 	func prefill(t: String) -> void:
@@ -330,7 +330,7 @@ class ChatBox extends VBoxContainer:
 			var l: Dictionary = shown[i]
 			var col: String = COLORS.get(str(l["ch"]), "#ffffff")
 			var who := ("%s: " % l["from"]) if str(l["from"]) != "" else ""
-			var tag: String = {"party": "[P] ", "guild": "[G] "}.get(str(l["ch"]), "")
+			var tag: String = {"party": "[P] ", "guild": "[G] ", "pm": "[PM] "}.get(str(l["ch"]), "")
 			var txt := str(l["text"])
 			if str(l["from"]) == "":
 				txt = Lang.t(txt)                  # game and server lines follow the language
