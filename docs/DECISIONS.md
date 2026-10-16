@@ -1059,3 +1059,35 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Prototypes:** the design prototypes exist only in the isolated lab mode (`--cosmetics-lab`
   on a test server, source checkout only).
 - **Docs:** docs/STRINGS_COSMETIC_SELECTION_SYSTEM.md.
+
+## D-093 — Tibia-reference lots L1-L7: map, chat, action bar, backpack, trade, analyser
+- **Why:** the reference audit (docs/tibia_reference, 2026-10-16) found these as the highest-value
+  gaps; the owner approved implementing them ("pode implementar"). L8 (configurable layout) waits
+  for the owner's choice of interface direction (A, B or C).
+- **What:**
+  - **L1+L2:** minimap fog of unexplored areas and marks (`client/scripts/ui/map_memory.gd`,
+    client-only, per character and map; Hollowmere starts revealed; the fog can be switched off in
+    Menu > Interface), wheel zoom; a World map window (N, Menu, double-click on the minimap).
+  - **L3:** private messages ("@Name message", server-decided, 20 a minute) and an ignore list
+    kept with the account (it mutes private and local chat and never tells the sender). The UI
+    lives in the player menu, the Friends window and the chat hint.
+  - **L4:**
+    - three action-bar presets per character (Ctrl+J, the "1/3" next to the bar, or the hotkey
+      window); preset 1 is the existing bar;
+    - group cooldown bars (attack, healing, support) beside the bar on PC.
+  - **L5:**
+    - backpack search and Loot / Supplies / Gear filters;
+    - Split a stack (and Shift-drop moves one): `C_INV_MOVE` takes an optional count;
+    - a 1-100 quantity box at NPC shops.
+  - **L6:** safe trade (`server/scripts/social/trade_service.gd`). Invite, both offer, both
+    accept. Changing an offer clears both accepts. Every offer is checked again and both
+    backpacks are simulated on copies before the swap, and both characters are saved. The trade
+    ends on distance over 3 tiles, logout or cancel.
+  - **L7:** Hunt Analyzer damage and healing per minute with the best minute, valuable drops
+    (300+ gold each) and an NPC / market price switch.
+- **Tests:**
+  - unit: test_private_messages, test_inventory_split, test_trade and test_hunt_analyzer_l7;
+    full suite 623 / 0;
+  - integration: 70 / 0;
+  - real-client E2E: proto_e2e (mm, mm2, wm, pre, pm) and lots_e2e (inv, trade_a+b, an), all
+    passing.
