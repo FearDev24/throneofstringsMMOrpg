@@ -864,158 +864,267 @@ def angel_wing(pp, rx, ry, side, th, el, wr, spread, lag, size=1.0, sq=1.0, mat=
     return t
 
 
-HERALD_SEQ = []                                      # (th, el, wr, spread, lag, size)
-for i in range(9):                                   # enter: buds sprout folded, then unfold
+# ---------------------------------------------------------------------- wing anatomy
+# Wings join the body at the SHOULDER BLADES, never the head. Measured on every outfit sheet
+# (outfit_studio_r2 and assets/characters, 16x16): the chibi head fills rows 0-8 and the
+# shoulders / upper back start at row 9 in all three views. The first round put the roots at
+# ay - 11 = body row 4, the middle of the head: that is why the wings seemed to grow out of it.
+# Each view has its own attachment points (body pixels, x from the left, y from the top):
+WING_W, WING_H, WING_AX, WING_AY = 80, 60, 40, 47
+WING_ATTACH = {
+    "s": [(4, 9), (11, 9)],      # front: behind the shoulders, hidden by the torso
+    "n": [(6, 9), (9, 9)],       # back: on the upper back, either side of the spine, visible
+    "e_near": (4, 9),            # side (facing right): the back edge; the near wing overlaps it
+    "e_far": (6, 8),             # the far wing: a pixel higher and inside, behind the body
+}
+WING_VIEWS = {"s": {"back": "main"}, "n": {"front": "n"}, "e": {"back": "side", "front": "side_front"}}
+
+
+def body_xy(bx, by):
+    """A body pixel's centre inside the effect frame (the frame's anchor = the feet)."""
+    return (WING_AX - 8 + bx + 0.5, WING_AY - 15 + by + 0.5)
+
+
+def wing_bones3(rx, ry, side, th, el, wr, size, sq=1.0):
+    """Root (shoulder blade) -> elbow -> wrist -> tip; the humerus is the longest bone so the
+    elbow stands well away from the head."""
+    L1, L2, L3 = 10 * size, 10 * size, 9 * size
+    a1, a2, a3 = math.radians(th), math.radians(th - el), math.radians(th - el + wr)
+    e = (rx + side * math.cos(a1) * L1 * sq, ry - math.sin(a1) * L1)
+    w = (e[0] + side * math.cos(a2) * L2 * sq, e[1] - math.sin(a2) * L2)
+    t = (w[0] + side * math.cos(a3) * L3 * sq, w[1] - math.sin(a3) * L3)
+    return e, w, t, (a1, a2, a3)
+
+
+def angel_wing3(pp, rx, ry, side, pose, sq=1.0, mat="feather", cov="covert", g0=100, root_blob=False):
+    th, el, wr, spread, lag, size = pose
+    e, w, t, (a1, a2, a3) = wing_bones3(rx, ry, side, th, el, wr, size, sq)
+    gid = g0
+    for i in range(7):                                         # primaries from the hand
+        f = i / 6
+        bx, by = lerp(w[0], t[0], f), lerp(w[1], t[1], f)
+        ang = a3 - math.radians(100 - 70 * f * (0.4 + 0.6 * spread)) + math.radians(lag)
+        ln = (7 + 8 * f) * size * (0.45 + 0.55 * spread)
+        gid += 1
+        pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.9 * size, 0.6, mat, group=gid)
+    for i in range(6):                                         # secondaries along the forearm
+        f = i / 5
+        bx, by = lerp(e[0], w[0], f), lerp(e[1], w[1], f)
+        ang = a2 - math.radians(105) + math.radians(lag * 0.6)
+        ln = (6 + 2 * f) * size * (0.5 + 0.5 * spread)
+        gid += 1
+        pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 2.0 * size, 0.8, mat, group=gid)
+    for i in range(3):                                         # tertials near the root, short
+        f = 0.35 + i * 0.25
+        bx, by = lerp(rx, e[0], f), lerp(ry, e[1], f)
+        ang = a1 - math.radians(110)
+        ln = (4 + i) * size * (0.5 + 0.5 * spread)
+        gid += 1
+        pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.8 * size, 0.8, mat, group=gid)
+    gid += 1                                                   # coverts: the leading edge over the bones
+    pp.limb(rx, ry, e[0], e[1], 2.6 * size, 2.3 * size, cov, group=gid)
+    pp.limb(e[0], e[1], w[0], w[1], 2.3 * size, 1.9 * size, cov, group=gid)
+    pp.limb(w[0], w[1], t[0], t[1], 1.7 * size, 0.8, cov, group=gid)
+    if root_blob:                                              # the joint on the back, seen from behind
+        pp.ellipse(rx, ry, 2.2 * size, 1.8 * size, cov, group=gid)
+    return e, w, t
+
+
+# poses: (humerus th, elbow el, wrist wr, spread, feather lag, size)
+FOLDED = (15, 165, 30, 0.0, 0, 0.7)        # folded: a hump behind each shoulder, forearm and primaries tucked behind the back
+OPEN_LOW = (16, 4, 10, 1.0, 0, 1.0)        # wide, a gentle upward arc (end of a downstroke)
+OPEN_HIGH = (36, -24, -14, 0.72, 0, 1.0)   # raised: the humerus out-and-up, the forearm higher
+
+
+def mix(a, b, u, lag=0.0, size=None, feathers=None):
+    """Joint angles move with u; the feathers' spread and the size follow `feathers` (a faster or
+    slower curve), so a folding wing tucks its feathers first instead of hanging open."""
+    p = tuple(lerp(x, y, u) for x, y in zip(a, b))
+    fu = u if feathers is None else feathers
+    return (p[0], p[1], p[2], lerp(a[3], b[3], fu), lag, (lerp(a[5], b[5], fu) if size is None else size))
+
+
+HERALD_SEQ = []                                      # (pose, motes, dissolve t)
+for i in range(9):                                   # enter: buds at the shoulder blades, unfold from the root out
     u = ease(i / 8)
-    HERALD_SEQ.append((lerp(-30, 50, u), lerp(150, 45, u), lerp(-20, 10, u), lerp(0.0, 1.0, u), 0, lerp(0.35, 1.0, min(1, i / 3))))
-for i in range(12):                                  # loop: slow upstroke, fast downstroke, feathers lag
+    HERALD_SEQ.append((mix(FOLDED, OPEN_LOW, u, size=lerp(0.35, 1.0, min(1.0, i / 3)) * lerp(0.7, 1.0, u * u), feathers=u * u), i <= 1, None))
+for i in range(12):                                  # loop: slow upstroke (wrist leads, feathers trail), fast downstroke
     ph = i / 12
-    if ph < 0.6:                                     # up (7 frames), wrist leads, feathers trail down
-        u = ease(ph / 0.6)
-        HERALD_SEQ.append((lerp(42, 80, u), lerp(38, 72, u), lerp(10, -10, u), lerp(1.0, 0.7, u), -14, 1.0))
-    else:                                            # down (5 frames): opens wide and sweeps, feathers bend up
+    if ph < 0.6:
+        HERALD_SEQ.append((mix(OPEN_LOW, OPEN_HIGH, ease(ph / 0.6), lag=-14), False, None))
+    else:
         u = ease((ph - 0.6) / 0.4)
-        HERALD_SEQ.append((lerp(80, 42, u), lerp(72, 38, u), lerp(-10, 10, u), lerp(0.7, 1.0, u), 16 * math.sin(u * math.pi), 1.0))
-for i in range(8):                                   # exit: fold close, then scatter into motes
-    u = ease(i / 7)
-    HERALD_SEQ.append((lerp(45, -30, u), lerp(45, 150, u), lerp(10, -20, u), lerp(1.0, 0.0, u), 0, 1.0))
+        HERALD_SEQ.append((mix(OPEN_HIGH, OPEN_LOW, u, lag=16 * math.sin(u * math.pi)), False, None))
+for i in range(8):                                   # exit: fold back along the back, then scatter
+    u = ease(min(1.0, i / 5))
+    HERALD_SEQ.append((mix(OPEN_LOW, FOLDED, u, feathers=min(1.0, u * 1.8)), False, (i - 4) / 4 if i >= 5 else None))
+
+
+def _wing_sheets(draw, glow, outline, motes_col, k, motes, gone, seed):
+    """The four views of one frame: front (s), back (n), side far wing, side near wing."""
+    W, H = WING_W, WING_H
+    out = {}
+    for view in ("main", "n", "side", "side_front"):
+        fr = Frame(W, H)
+        if motes:
+            cx, cy = body_xy(7.5, 9) if view in ("main", "n") else body_xy(4, 9)
+            converge(fr, cx, cy, (k + 1) / 2, 16, 14, motes_col, 400 + k)
+        pp = Puppet(W, H, WING_MATS)
+        draw(pp, view)
+        pp.render(fr, outline=outline, glow=glow, glow_a=ALPHA[3])
+        if gone is not None and gone > 0:
+            dissolve(fr, gone, seed + k * 7 + len(view), drift=(0, -8), palette_fade="ice" if glow == "cyan" else "plum")
+        out[view] = fr
+    return out
 
 
 def asas_do_arauto():
-    """Asas do Arauto (Herald), refined: real wing joints. Motes gather at the shoulders, wing
-    buds sprout folded and unfold (shoulder, elbow, wrist opening in turn); the loop is a slow
-    upstroke with the wrist leading and a quick downstroke where the primaries bend against the
-    air; the exit folds them shut and scatters them into motes. Side view: both wings sweep
-    back, the far one darker behind the near one."""
-    W, H, ax, ay = 72, 52, 36, 50
-    ry = ay - 11
-    out = {"s": [], "side": []}
+    """Asas do Arauto (Herald), anatomy pass: the wings join the body at the shoulder blades
+    (body row 9) in every view; the humerus goes out-and-up from there (elbows away from the
+    head), the forearm and hand carry the height. Front: behind the torso, emerging from the
+    shoulders. Back: in front, the two joints visible on the upper back. Side: the far wing
+    behind the body, the near one over the back edge, both foreshortened. Rest = folded along
+    the back; enter unfolds from the root out; loop = slow upstroke, fast downstroke with the
+    primaries bending; exit folds them back and scatters them."""
+    sheets = {v: [] for v in ("main", "n", "side", "side_front")}
+    for k, (pose, motes, gone) in enumerate(HERALD_SEQ):
+        def draw(pp, view, pose=pose):
+            if view == "main":
+                for sd, (bx, by) in zip((-1, 1), WING_ATTACH["s"]):
+                    angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50)
+            elif view == "n":
+                for sd, (bx, by) in zip((-1, 1), WING_ATTACH["n"]):
+                    angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50, root_blob=True)
+            elif view == "side":
+                far = (pose[0] + 8, pose[1], pose[2], pose[3], pose[4], pose[5] * 0.92)
+                angel_wing3(pp, *body_xy(*WING_ATTACH["e_far"]), -1, far, sq=0.5, mat="far", cov="far", g0=10)
+            else:
+                angel_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, pose, sq=0.66, g0=60, root_blob=True)
+        fr = _wing_sheets(draw, "cyan", "navy", "white", k, motes, gone, 4500)
+        for v in sheets:
+            sheets[v].append(fr[v])
+    save_sheet("asas_do_arauto", sheets["main"])
+    for v in ("n", "side", "side_front"):
+        save_sheet("asas_do_arauto_" + v, sheets[v])
     n = len(HERALD_SEQ)
-    for k, (th, el, wr, sp, lag, size) in enumerate(HERALD_SEQ):
-        fs, fd = Frame(W, H), Frame(W, H)
-        if k <= 1:                                   # the motes gather first
-            for f_, xo in ((fs, 0), (fd, -2)):
-                converge(f_, ax + xo, ry, (k + 1) / 2, 18, 16, "white", 400 + k)
-        pp = Puppet(W, H, WING_MATS)
-        for sd in (-1, 1):
-            angel_wing(pp, ax + sd * 3, ry, sd, th, el, wr, sp, lag, size, g0=100 + sd * 50)
-        pp.render(fs, outline="navy", glow="cyan", glow_a=ALPHA[3])
-        pd = Puppet(W, H, WING_MATS)
-        angel_wing(pd, ax - 1, ry - 1, -1, th + 6, el, wr, sp, lag, size * 0.92, sq=0.5, mat="far", cov="far", g0=10)
-        angel_wing(pd, ax - 3, ry, -1, th, el, wr, sp, lag, size, sq=0.62, g0=60)
-        pd.render(fd, outline="navy", glow="cyan", glow_a=ALPHA[3])
-        if k >= 9 and k < 21 and (k - 9) in (8, 9):   # the downstroke: a puff of light under each wing
-            for f_ in (fs,):
-                for sd in (-1, 1):
-                    ring(f_, ax + sd * 22, ay - 4, 4 + (k - 16) * 3, "ice", ALPHA[2], 0.4, 20)
-        if k >= 25:                                  # exit: the folded wings scatter into motes
-            t = (k - 24) / 4
-            dissolve(fs, t, 4500 + k, drift=(0, -8), palette_fade="ice")
-            dissolve(fd, t, 4600 + k, drift=(0, -8), palette_fade="ice")
-        out["s"].append(fs)
-        out["side"].append(fd)
-    save_sheet("asas_do_arauto", out["s"])
-    save_sheet("asas_do_arauto_side", out["side"])
     register("asas_do_arauto", name="Asas do Arauto", outfit="herald", kind="wings",
-             w=W, h=H, anchor=[ax, ay], frames=n, frame_ms=85, layers=["main"],
+             w=WING_W, h=WING_H, anchor=[WING_AX, WING_AY], frames=n, frame_ms=85, layers=["main"],
+             views=WING_VIEWS, attach=WING_ATTACH,
              phases={"enter": [0, 8], "loop": [9, 20], "exit": [21, 28]}, facing="wings", refined_from="asas_do_arauto",
-             note="Asas de energia com articulações reais: partículas se juntam nos ombros, brotos de asa nascem dobrados e se abrem (ombro, cotovelo e pulso em sequência); o ciclo é uma subida lenta com o pulso à frente e uma descida rápida em que as penas primárias dobram contra o ar; na saída as asas se fecham e se desfazem em partículas. De lado, as duas asas varrem para trás, a de longe mais escura.")
+             note="Asas de energia presas às escápulas (abaixo da cabeça) em todas as vistas: de frente saem por trás dos ombros; de costas as duas articulações aparecem na parte de cima das costas; de lado a asa distante fica atrás do corpo e a próxima sobre o dorso, em escorço. Em repouso ficam dobradas ao longo das costas; abrem da raiz para fora, batem (subida lenta, descida rápida com as penas dobrando) e na saída se recolhem e se desfazem em partículas.")
 
 
-def bat_wing2(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0):
-    """A torn shadow wing: humerus, forearm, three long fingers from the wrist and a thumb
-    claw; the membrane is filled between them and scalloped between the finger tips (the
-    scallops billow with ripple)."""
-    e, w, t, (a1, a2, a3) = wing_bones(rx, ry, side, th, el, 0, size, sq)
+def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False):
+    """A torn shadow wing joined at the shoulder blade: humerus, forearm, three long fingers
+    and a thumb claw; the membrane runs from the fingers back to the body ALONG THE BACK (from
+    the root down to the lower back), scalloped and billowing between the finger tips."""
+    e, w, t, (a1, a2, a3) = wing_bones3(rx, ry, side, th, el, 0, size, sq)
     tips = []
     for i in range(3):
         f = i / 2
         ang = a2 + math.radians(20 - (40 + 70 * spread) * f)
         ln = (17 - 4 * f) * size * (0.5 + 0.5 * spread)
         tips.append((w[0] + side * math.cos(ang) * ln * sq, w[1] - math.sin(ang) * ln))
-    body = (rx, ry + 9 * size)
+    back = (rx - side * 0.5, ry + 4.5 * size)                   # the lower back: where the membrane ends
     pts = [(rx, ry), e, w, tips[0]]
-    chain_pts = tips + [body]
+    chain_pts = tips + [back]
     for (p0, p1), j in zip(zip(chain_pts, chain_pts[1:]), range(4)):
         mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-        # the scallop: the edge pulled back towards the wrist, billowing
         k = 0.32 + 0.12 * math.sin(ripple + j * 1.7)
         pts.append((mx + (w[0] - mx) * k, my + (w[1] - my) * k))
         pts.append(p1)
     pp.poly(pts, mem, lv=1, group=g0 + 1)
-    # light veins on the membrane catch the rim light
+    # bones in one even tone (both wings alike: the light must not make them asymmetric),
+    # a rose glint on each wrist and thumb claw
     for (tx, ty) in tips:
-        pp.limb(w[0], w[1], tx, ty, 1.1 * size, 0.5, bone, group=g0 + 2)
-    pp.limb(rx, ry, e[0], e[1], 2.2 * size, 1.8 * size, bone, group=g0 + 3)
-    pp.limb(e[0], e[1], w[0], w[1], 1.8 * size, 1.4 * size, bone, group=g0 + 3)
+        pp.limb(w[0], w[1], tx, ty, 1.1 * size, 0.5, bone, group=g0 + 2, flat=1)
+    pp.limb(rx, ry, e[0], e[1], 2.2 * size, 1.8 * size, bone, group=g0 + 3, flat=1)
+    pp.limb(e[0], e[1], w[0], w[1], 1.8 * size, 1.4 * size, bone, group=g0 + 3, flat=1)
     thumb = (w[0] + side * math.cos(a2 + 0.9) * 3 * size * sq, w[1] - math.sin(a2 + 0.9) * 3 * size)
     pp.chain([w, thumb], 1.2 * size, 0.5, bone, group=g0 + 4)
+    pp.ellipse(w[0], w[1], 1.0 * size, 1.0 * size, bone, group=g0 + 4, flat=3)
+    if root_blob:
+        pp.ellipse(rx, ry, 2.0 * size, 1.7 * size, bone, group=g0 + 5, flat=2)
 
 
+# (kind, t, (th, el, spread, ripple, size))
+B_FOLD, B_MID, B_UP, B_DOWN = (15, 165, 0.0), (14, 2, 1.0), (30, -12, 1.0), (-2, 22, 1.0)
 ABYSS_PLAN = []
 for i in range(4):
     ABYSS_PLAN.append(("smoke", (i + 1) / 4, None))
-for i in range(8):                                   # emerge and unfold, joints opening in turn
+for i in range(8):                                   # emerge folded on the back, unfold joint by joint
     u = ease(i / 7)
-    ABYSS_PLAN.append(("wing", None, (lerp(-45, 45, u), lerp(140, 40, u), lerp(0.05, 1.0, u), i, lerp(0.4, 1.0, min(1, i / 3)))))
-for i, (th, el, sp) in enumerate(((62, 55, 0.9), (76, 72, 0.8), (82, 80, 0.75))):          # anticipation: rise and gather
-    ABYSS_PLAN.append(("wing", None, (th, el, sp, 10 + i, 1.0)))
-for i, (th, el, sp) in enumerate(((50, 25, 1.0), (18, 10, 1.0), (5, 18, 0.95))):           # the great downbeat
-    ABYSS_PLAN.append(("beat", None, (th, el, sp, 13 + i, 1.0)))
+    fu = u * u                                       # the membrane opens last
+    ABYSS_PLAN.append(("wing", None, (lerp(B_FOLD[0], B_MID[0], u), lerp(B_FOLD[1], B_MID[1], u), lerp(B_FOLD[2], B_MID[2], fu), i, lerp(0.4, 1.0, min(1, i / 3)) * lerp(0.7, 1.0, fu))))
+for i in range(3):                                   # anticipation: rise and gather
+    u = ease((i + 1) / 3)
+    ABYSS_PLAN.append(("wing", None, tuple(lerp(a, b, u) for a, b in zip(B_MID, B_UP)) + (10 + i, 1.0)))
+for i in range(3):                                   # the great downbeat
+    u = ease((i + 1) / 3)
+    ABYSS_PLAN.append(("beat", None, tuple(lerp(a, b, u) for a, b in zip(B_UP, B_DOWN)) + (13 + i, 1.0)))
 for i in range(4):                                   # hold: a slow flutter
-    ABYSS_PLAN.append(("wing", None, (lerp(15, 40, i / 3), 30, 1.0, 17 + i, 1.0)))
-for i in range(5):                                   # fold: elbow and fingers close
-    u = ease(i / 4)
-    ABYSS_PLAN.append(("wing", None, (lerp(40, -40, u), lerp(30, 140, u), lerp(1.0, 0.05, u), 21 + i, 1.0)))
+    u = 0.5 + 0.5 * math.sin(i / 3 * math.pi)
+    ABYSS_PLAN.append(("wing", None, tuple(lerp(a, b, u) for a, b in zip(B_DOWN, B_MID)) + (17 + i, 1.0)))
+for i in range(5):                                   # fold back along the back
+    u = ease((i + 1) / 5)
+    fu = min(1.0, u * 1.8)                           # and closes first
+    ABYSS_PLAN.append(("wing", None, (lerp(B_MID[0], B_FOLD[0], u), lerp(B_MID[1], B_FOLD[1], u), lerp(B_MID[2], B_FOLD[2], fu), 21 + i, lerp(1.0, 0.7, fu))))
 for i in range(6):
-    ABYSS_PLAN.append(("gone", (i + 1) / 6, (-40, 140, 0.05, 26, 1.0)))
+    ABYSS_PLAN.append(("gone", (i + 1) / 6, B_FOLD + (26, 0.7)))
 
 
 def asas_do_abismo():
-    """Asas do Abismo (Patchwork Knight), refined: every few seconds dark smoke seeps from the
-    shoulders and torn bat wings unfold out of it joint by joint, the membrane billowing; they
-    rise and gather, give one great downbeat (a gust of smoke at the feet), flutter, fold shut
-    and sink back into smoke."""
-    W, H, ax, ay = 72, 52, 36, 50
-    ry = ay - 11
-    sheets = {"s": [], "side": []}
+    """Asas do Abismo (Patchwork Knight), anatomy pass: joined at the shoulder blades like the
+    Herald's, the membrane closing along the back; every few seconds out of combat smoke seeps
+    from the back, the wings unfold joint by joint, rise, give one great downbeat (a gust at
+    the feet), flutter, fold back along the back and sink into smoke. Four views as the
+    Herald's (front behind the torso, back in front with the joints visible, side far + near)."""
+    sheets = {v: [] for v in ("main", "n", "side", "side_front")}
     for k, (kind, t, wp) in enumerate(ABYSS_PLAN):
-        fs, fd = Frame(W, H), Frame(W, H)
         if kind == "smoke":
-            v1.smoke(fs, ax, ry, t, 7)
-            v1.smoke(fd, ax - 3, ry, t, 7)
-        else:
-            th, el, sp, rp, size = wp
-            pp = Puppet(W, H, WING_MATS)
-            for sd in (-1, 1):
-                bat_wing2(pp, ax + sd * 3, ry, sd, th, el, sp, rp * 1.3, size, g0=200 + sd * 20)
-            pp.render(fs, outline="black", glow="purple", glow_a=ALPHA[3])
-            pd = Puppet(W, H, WING_MATS)
-            bat_wing2(pd, ax - 1, ry - 1, -1, th + 6, el, sp, rp * 1.3 + 1, size * 0.92, sq=0.5, mem="farm", g0=10)
-            bat_wing2(pd, ax - 3, ry, -1, th, el, sp, rp * 1.3, size, sq=0.62, g0=60)
-            pd.render(fd, outline="black", glow="purple", glow_a=ALPHA[3])
-            if kind == "beat":                           # the gust of smoke at the feet
-                g = k - 14
-                for f_ in (fs, fd):
-                    for sd in (-1, 1):
-                        for j in range(10):
-                            fr_x = ax + sd * (6 + j * 2 + g * 4)
-                            f_.put(fr_x, ay - 1 - (j % 3), "night" if j % 2 else "plum", ALPHA[1])
-            if kind == "gone":
-                dissolve(fs, t, 4700 + k, drift=(0, -8), palette_fade="plum")
-                dissolve(fd, t, 4800 + k, drift=(0, -8), palette_fade="plum")
-                v1.smoke(fs, ax, ry, 1 - t * 0.5, 9, count=14)
-                v1.smoke(fd, ax - 3, ry, 1 - t * 0.5, 9, count=10)
-        sheets["s"].append(fs)
-        sheets["side"].append(fd)
+            for v in sheets:
+                fr = Frame(WING_W, WING_H)
+                cx, cy = body_xy(7.5, 9) if v in ("main", "n") else body_xy(4, 9)
+                if v != "side_front":
+                    v1.smoke(fr, cx, cy, t, 7)
+                sheets[v].append(fr)
+            continue
+        th, el, sp, rp, size = wp
+
+        def draw(pp, view, th=th, el=el, sp=sp, rp=rp, size=size):
+            if view == "main":
+                for sd, (bx, by) in zip((-1, 1), WING_ATTACH["s"]):
+                    bat_wing3(pp, *body_xy(bx, by), sd, th, el, sp, rp * 1.3, size, g0=200 + sd * 20)
+            elif view == "n":
+                for sd, (bx, by) in zip((-1, 1), WING_ATTACH["n"]):
+                    bat_wing3(pp, *body_xy(bx, by), sd, th, el, sp, rp * 1.3, size, g0=200 + sd * 20, root_blob=True)
+            elif view == "side":
+                bat_wing3(pp, *body_xy(*WING_ATTACH["e_far"]), -1, th + 8, el, sp, rp * 1.3 + 1, size * 0.92, sq=0.5, mem="farm", g0=10)
+            else:
+                bat_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, th, el, sp, rp * 1.3, size, sq=0.66, g0=60, root_blob=True)
+        fr = _wing_sheets(draw, "purple", "black", "plum", k, False, t if kind == "gone" else None, 4700)
+        if kind == "beat":                              # the gust of smoke at the feet
+            g = k - 14
+            for v in ("main", "n", "side"):
+                for sd in (-1, 1):
+                    for j in range(10):
+                        fr[v].put(WING_AX + sd * (6 + j * 2 + g * 4), WING_AY - 1 - (j % 3), "night" if j % 2 else "plum", ALPHA[1])
+        if kind == "gone":
+            for v in ("main", "n", "side"):
+                cx, cy = body_xy(7.5, 9) if v in ("main", "n") else body_xy(4, 9)
+                v1.smoke(fr[v], cx, cy, 1 - t * 0.5, 9, count=12)
+        for v in sheets:
+            sheets[v].append(fr[v])
     n = len(ABYSS_PLAN)
-    save_sheet("asas_do_abismo", sheets["s"])
-    save_sheet("asas_do_abismo_side", sheets["side"])
+    save_sheet("asas_do_abismo", sheets["main"])
+    for v in ("n", "side", "side_front"):
+        save_sheet("asas_do_abismo_" + v, sheets[v])
     register("asas_do_abismo", name="Asas do Abismo", outfit="patchwork_knight", kind="wings",
-             w=W, h=H, anchor=[ax, ay], frames=n, frame_ms=80, layers=["main"],
+             w=WING_W, h=WING_H, anchor=[WING_AX, WING_AY], frames=n, frame_ms=80, layers=["main"],
+             views=WING_VIEWS, attach=WING_ATTACH,
              phases={"prep": [0, 3], "enter": [4, 11], "anticipation": [12, 14], "action": [15, 17], "hold": [18, 21], "exit": [22, n - 1]},
-             interval_s=8.0, facing="wings", refined_from="asas_do_abismo",
-             note="Asas de morcego rasgadas, de sombra: a cada poucos segundos a fumaça sai dos ombros e as asas se abrem dela articulação por articulação, a membrana ondulando; sobem e juntam força, dão uma batida forte para baixo (rajada de fumaça nos pés), tremulam, se fecham e afundam de novo em fumaça.")
+             interval_s=10.0, facing="wings", refined_from="asas_do_abismo",
+             note="Asas de morcego de sombra presas às escápulas, com a membrana fechando ao longo das costas: a cada 10 s fora de combate a fumaça sai das costas, as asas se abrem articulação por articulação, sobem, dão uma batida forte (rajada de fumaça nos pés), tremulam, se recolhem ao longo das costas e afundam em fumaça. De costas as articulações aparecem; de lado a asa distante fica atrás e a próxima sobre o dorso.")
 
 
 SPIRIT_MATS = {

@@ -25,6 +25,7 @@ static var layer: Node2D = null              # WorldView.entity_layer (y-sorted)
 static var world = null                      # WorldView (boss telegraphs, for the safety fade)
 static var _active := {}                     # entity id -> true: manifestations playing now
 static var _tex := {}
+static var _shifts := {}                     # body sheet path -> per-frame torso shift (px)
 
 const MODES := ["all", "mine", "reduce", "hide_large"]
 
@@ -38,6 +39,7 @@ var _fade_check := 0
 var _covers := 1.0
 var _t := 0.0
 var _eid := 0                                # the entity id (kept: the view may be gone at exit)
+var _leaving := -1.0                         # unequipped: seconds into the closing (exit) phase
 
 static func texture(d: Dictionary, suffix: String) -> Texture2D:
 	var path := str(d.get("dir", "")) + str(d.get("sheet", "")) + suffix + ".png"
@@ -104,6 +106,48 @@ func _exit_tree() -> void:
 	if front != null and is_instance_valid(front):
 		front.queue_free()
 
+## Taken off: continuous wings fold away through their exit phase first, then go.
+func leave() -> void:
+	var ph: Dictionary = def.get("phases", {})
+	if cycle == null and ph.has("exit") and ph.has("loop") and is_inside_tree():
+		_leaving = 0.0
+	else:
+		queue_free()
+
+## How far the torso of the body's current frame is moved from frame 0 (some sheets lift the
+## upper body a pixel on their walk frames): the wing roots follow it, never sliding on the back.
+## Measured once per sheet from its rows 2-11.
+static func torso_shift(tex: Texture2D, frame: int) -> int:
+	if tex == null:
+		return 0
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if not _shifts.has(key):
+		var out: Array = []
+		var img := tex.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			var h := img.get_height()
+			var n := maxi(1, img.get_width() / maxi(1, h))
+			for f in n:
+				var best := 0
+				var best_d := 1 << 30
+				for dy in [0, -1, 1]:
+					var d := 0
+					for y in range(2, mini(12, h)):
+						if y - dy < 0 or y - dy >= h:
+							continue
+						for x in h:
+							if img.get_pixel(f * h + x, y) != img.get_pixel(x, y - dy):
+								d += 1
+					if d < best_d:
+						best_d = d
+						best = dy
+				out.append(best)
+		_shifts[key] = out
+	var arr: Array = _shifts[key]
+	return int(arr[frame]) if frame >= 0 and frame < arr.size() else 0
+
 func _may_start() -> bool:
 	if view.is_self:
 		return true
@@ -114,7 +158,14 @@ func _process(delta: float) -> void:
 		return
 	var frame := -1
 	var in_combat := bool(view.data.get("bt", false))
-	if cycle != null:
+	if _leaving >= 0.0:
+		_leaving += delta
+		var ex: Array = def["phases"]["exit"]
+		frame = int(ex[0]) + int(_leaving * 1000.0 / float(def["frame_ms"]))
+		if frame > int(ex[1]):
+			queue_free()
+			return
+	elif cycle != null:
 		var el := cycle.step(delta, in_combat, _may_start())
 		if el >= 0.0:
 			_active[_eid] = true
@@ -164,12 +215,18 @@ func _place(frame: int, mine: bool) -> void:
 	if flip:
 		ax = W - ax
 	# the body's top-left: the view sits at the bottom-centre of its tile, the 16 px sprite drawn up from it, lifted
-	var body_tl: Vector2 = view.position + Vector2(-8, -16 - view._lift)
+	var body_tl: Vector2 = view.position + Vector2(-8, -16 - view._lift + torso_shift(view.sprite.texture, view.sprite.frame))
 	var top := body_tl + Vector2(8 - ax, 15 - ay)
 	var back_key := "main"
 	var front_key := ""
 	var layers: Array = def["layers"]
-	if def["category"] == "wings" and def["facing"] == "wings":
+	var vmap: Dictionary = def.get("views", {})
+	if not vmap.is_empty():
+		# per-facing sheets (the wings: front behind the torso, back in front, side far + near)
+		var vv: Dictionary = vmap.get("e" if dir == "e" else dir, {})
+		back_key = str(vv.get("back", ""))
+		front_key = str(vv.get("front", ""))
+	elif def["category"] == "wings" and def["facing"] == "wings":
 		if dir == "n":
 			back_key = ""
 			front_key = "main"                  # seen from behind, the wings are in front

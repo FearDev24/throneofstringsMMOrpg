@@ -23,6 +23,7 @@ const DT := 0.05                                 # capture step (s) = GIF frame 
 
 var out_dir := ""
 var only: Array = []
+var ids: Array = []                              # --ids=a,b: only these effects (views, walk, compare)
 var man := {}
 var tex_cache := {}
 var world: Node2D
@@ -45,6 +46,8 @@ func _initialize() -> void:
 			out_dir = a.substr(6)
 		elif a.begins_with("--only="):
 			only = a.substr(7).split(",")
+		elif a.begins_with("--ids="):
+			ids = a.substr(6).split(",")
 		elif a.begins_with("--fx="):
 			FX_DIR = a.substr(5)
 	if out_dir == "":
@@ -70,13 +73,19 @@ func _run() -> void:
 	await process_frame
 	if want("views"):
 		for fid in man:
+			if not ids.is_empty() and not ids.has(fid):
+				continue
 			await scene_views(fid, 1)
 			await scene_views(fid, 2)
 	if want("walk"):
 		for fid in man:
+			if not ids.is_empty() and not ids.has(fid):
+				continue
 			await scene_walk(fid)
 	if want("compare"):
 		for fid in man:
+			if not ids.is_empty() and not ids.has(fid):
+				continue
 			await scene_compare(fid)
 	if want("legibility"):
 		await scene_legibility()
@@ -267,6 +276,12 @@ func add_rig(fid: String, ch: Character, offset := 0.0, mine := false) -> Rig:
 			r.tex_main["%s%s" % [l, "#lite" if lite else ""]] = tex(FX_DIR + "sheets/" + name + ".png", lite)
 			if r.m["kind"] == "wings":
 				r.tex_main["side%s" % ("#lite" if lite else "")] = tex(FX_DIR + "sheets/" + fid + "_side.png", lite)
+		# per-facing sheets (the corrected wings: front, back, side far + side near)
+		for f in r.m.get("views", {}):
+			for slot in r.m["views"][f]:
+				var key: String = r.m["views"][f][slot]
+				if key != "" and key != "main":
+					r.tex_main["%s%s" % [key, "#lite" if lite else ""]] = tex(FX_DIR + "sheets/" + fid + "_" + key + ".png", lite)
 	rigs.append(r)
 	return r
 
@@ -376,7 +391,11 @@ func update_all(t: float) -> void:
 			continue
 		var back_key := ""
 		var front_key := ""
-		if m["kind"] == "wings":
+		if m.has("views"):
+			var vv: Dictionary = m["views"].get("e" if v == "e" or v == "w" else v, {})
+			back_key = str(vv.get("back", ""))
+			front_key = str(vv.get("front", ""))
+		elif m["kind"] == "wings":
 			if v == "e" or v == "w":
 				back_key = "side"
 			elif v == "n":

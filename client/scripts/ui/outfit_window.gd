@@ -472,7 +472,12 @@ class CosmeticPreview extends Control:
 		var layers: Array = def["layers"]
 		var back_key := "main"
 		var front_key := ""
-		if def["category"] == "wings" and def["facing"] == "wings":
+		var vmap: Dictionary = def.get("views", {})
+		if not vmap.is_empty():                       # per-facing sheets, as CosmeticFx draws them
+			var vv: Dictionary = vmap.get("e" if dir in ["e", "w"] else dir, {})
+			back_key = str(vv.get("back", ""))
+			front_key = str(vv.get("front", ""))
+		elif def["category"] == "wings" and def["facing"] == "wings":
 			if dir == "n":
 				back_key = ""
 				front_key = "main"

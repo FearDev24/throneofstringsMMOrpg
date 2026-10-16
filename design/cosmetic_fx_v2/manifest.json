@@ -203,17 +203,59 @@
   "name": "Asas do Arauto",
   "outfit": "herald",
   "kind": "wings",
-  "w": 72,
-  "h": 52,
+  "w": 80,
+  "h": 60,
   "anchor": [
-   36,
-   50
+   40,
+   47
   ],
   "frames": 29,
   "frame_ms": 85,
   "layers": [
    "main"
   ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "n": [
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "e_near": [
+    4,
+    9
+   ],
+   "e_far": [
+    6,
+    8
+   ]
+  },
   "phases": {
    "enter": [
     0,
@@ -230,23 +272,65 @@
   },
   "facing": "wings",
   "refined_from": "asas_do_arauto",
-  "note": "Asas de energia com articulações reais: partículas se juntam nos ombros, brotos de asa nascem dobrados e se abrem (ombro, cotovelo e pulso em sequência); o ciclo é uma subida lenta com o pulso à frente e uma descida rápida em que as penas primárias dobram contra o ar; na saída as asas se fecham e se desfazem em partículas. De lado, as duas asas varrem para trás, a de longe mais escura."
+  "note": "Asas de energia presas às escápulas (abaixo da cabeça) em todas as vistas: de frente saem por trás dos ombros; de costas as duas articulações aparecem na parte de cima das costas; de lado a asa distante fica atrás do corpo e a próxima sobre o dorso, em escorço. Em repouso ficam dobradas ao longo das costas; abrem da raiz para fora, batem (subida lenta, descida rápida com as penas dobrando) e na saída se recolhem e se desfazem em partículas."
  },
  "asas_do_abismo": {
   "name": "Asas do Abismo",
   "outfit": "patchwork_knight",
   "kind": "wings",
-  "w": 72,
-  "h": 52,
+  "w": 80,
+  "h": 60,
   "anchor": [
-   36,
-   50
+   40,
+   47
   ],
   "frames": 33,
   "frame_ms": 80,
   "layers": [
    "main"
   ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "n": [
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "e_near": [
+    4,
+    9
+   ],
+   "e_far": [
+    6,
+    8
+   ]
+  },
   "phases": {
    "prep": [
     0,
@@ -273,10 +357,10 @@
     32
    ]
   },
-  "interval_s": 8.0,
+  "interval_s": 10.0,
   "facing": "wings",
   "refined_from": "asas_do_abismo",
-  "note": "Asas de morcego rasgadas, de sombra: a cada poucos segundos a fumaça sai dos ombros e as asas se abrem dela articulação por articulação, a membrana ondulando; sobem e juntam força, dão uma batida forte para baixo (rajada de fumaça nos pés), tremulam, se fecham e afundam de novo em fumaça."
+  "note": "Asas de morcego de sombra presas às escápulas, com a membrana fechando ao longo das costas: a cada 10 s fora de combate a fumaça sai das costas, as asas se abrem articulação por articulação, sobem, dão uma batida forte (rajada de fumaça nos pés), tremulam, se recolhem ao longo das costas e afundam em fumaça. De costas as articulações aparecem; de lado a asa distante fica atrás e a próxima sobre o dorso."
  },
  "lobo_ancestral": {
   "name": "Lobo Ancestral",

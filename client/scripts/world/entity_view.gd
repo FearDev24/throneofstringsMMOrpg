@@ -253,7 +253,7 @@ func _apply_cosmetic(e: Dictionary) -> void:
 	if cosmetic != null and is_instance_valid(cosmetic):
 		if cosmetic.def.get("id", "") == cid:
 			return
-		cosmetic.queue_free()
+		cosmetic.leave()                        # wings fold away before they go
 		cosmetic = null
 	if cid == "" or not CosmeticCatalog.exists(cid):
 		return

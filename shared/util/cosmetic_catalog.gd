@@ -105,7 +105,7 @@ static func _build() -> void:
 					"behavior": "periodic_out_of_combat" if periodic else "continuous",
 					"w": e.get("w", 16), "h": e.get("h", 16), "anchor": e.get("anchor", [8, 15]),
 					"frames": e.get("frames", 1), "frame_ms": e.get("frame_ms", 100), "layers": e.get("layers", ["main"]),
-					"facing": e.get("facing", "same"), "phases": e.get("phases", {}),
+					"facing": e.get("facing", "same"), "phases": e.get("phases", {}), "views": e.get("views", {}),
 					"how": "Prototype (lab only, awaiting approval)", "lab": true}, LAB_SHEETS)
 				if not d.is_empty():
 					_add(d)
@@ -129,6 +129,19 @@ static func _normalise(c: Dictionary, dir: String) -> Dictionary:
 		if str(l) in ["main", "back", "front"]:
 			layers.append(str(l))
 	var an = c.get("anchor", [8, 15])
+	# per-facing sheets (wings: front / back / side far + side near), each a sheet suffix
+	var views := {}
+	var vin = c.get("views", {})
+	if vin is Dictionary:
+		for f in ["s", "n", "e"]:
+			var vv = vin.get(f)
+			if vv is Dictionary:
+				var d := {}
+				for slot in ["back", "front"]:
+					var key := str(vv.get(slot, ""))
+					if key == "" or valid_id(key):
+						d[slot] = key
+				views[f] = d
 	return {
 		"id": id, "name": str(c.get("name", id)), "category": cat, "behavior": beh,
 		"sheet": str(c.get("sheet", id)), "dir": dir,
@@ -137,6 +150,7 @@ static func _normalise(c: Dictionary, dir: String) -> Dictionary:
 		"frames": maxi(1, int(c.get("frames", 1))), "frame_ms": maxi(30, int(c.get("frame_ms", 100))),
 		"layers": layers if not layers.is_empty() else ["main"],
 		"facing": str(c.get("facing", "same")), "phases": c.get("phases", {}) if c.get("phases") is Dictionary else {},
+		"views": views,
 		"how": str(c.get("how", "")), "quest": str(c.get("quest", "")),
 		"free": bool(c.get("free", false)), "hidden": bool(c.get("hidden", false)), "lab": bool(c.get("lab", false)),
 	}

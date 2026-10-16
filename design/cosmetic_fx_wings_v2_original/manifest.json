@@ -1,0 +1,81 @@
+{
+ "asas_do_arauto": {
+  "name": "Asas do Arauto",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 72,
+  "h": 52,
+  "anchor": [
+   36,
+   50
+  ],
+  "frames": 29,
+  "frame_ms": 85,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "enter": [
+    0,
+    8
+   ],
+   "loop": [
+    9,
+    20
+   ],
+   "exit": [
+    21,
+    28
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto",
+  "note": "Asas de energia com articulações reais: partículas se juntam nos ombros, brotos de asa nascem dobrados e se abrem (ombro, cotovelo e pulso em sequência); o ciclo é uma subida lenta com o pulso à frente e uma descida rápida em que as penas primárias dobram contra o ar; na saída as asas se fecham e se desfazem em partículas. De lado, as duas asas varrem para trás, a de longe mais escura."
+ },
+ "asas_do_abismo": {
+  "name": "Asas do Abismo",
+  "outfit": "patchwork_knight",
+  "kind": "wings",
+  "w": 72,
+  "h": 52,
+  "anchor": [
+   36,
+   50
+  ],
+  "frames": 33,
+  "frame_ms": 80,
+  "layers": [
+   "main"
+  ],
+  "phases": {
+   "prep": [
+    0,
+    3
+   ],
+   "enter": [
+    4,
+    11
+   ],
+   "anticipation": [
+    12,
+    14
+   ],
+   "action": [
+    15,
+    17
+   ],
+   "hold": [
+    18,
+    21
+   ],
+   "exit": [
+    22,
+    32
+   ]
+  },
+  "interval_s": 8.0,
+  "facing": "wings",
+  "refined_from": "asas_do_abismo",
+  "note": "Asas de morcego rasgadas, de sombra: a cada poucos segundos a fumaça sai dos ombros e as asas se abrem dela articulação por articulação, a membrana ondulando; sobem e juntam força, dão uma batida forte para baixo (rajada de fumaça nos pés), tremulam, se fecham e afundam de novo em fumaça."
+ }
+}

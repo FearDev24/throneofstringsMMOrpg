@@ -205,3 +205,35 @@ func test_the_screen_limit_puts_a_start_off_without_doubling() -> void:
 	assert_false(c.playing(), "still full")
 	c.step(0.3, false, true)
 	assert_true(c.playing(), "a slot frees: it plays, once")
+
+func test_wings_join_the_back_in_every_facing() -> void:
+	# D-092 wings review: per-facing sheets and anatomical attachment points (the shoulder
+	# blades, body row 9 or lower: never the head, rows 0-8)
+	CosmeticCatalog.set_lab(true)
+	var man = DefUtil.load_json(CosmeticCatalog.LAB_MANIFEST)
+	for fid in ["asas_do_arauto", "asas_do_abismo"]:
+		var d := CosmeticCatalog.get_def("lab_" + fid)
+		var views: Dictionary = d["views"]
+		for f in ["s", "n", "e"]:
+			assert_true(views.has(f), "%s has a %s view" % [fid, f])
+			for slot in ["back", "front"]:
+				var key := str(views[f].get(slot, ""))
+				if key != "":
+					var path: String = str(d["dir"]) + str(d["sheet"]) + ("" if key == "main" else "_" + key) + ".png"
+					assert_true(FileAccess.file_exists(path), "%s sheet exists: %s" % [fid, path])
+		assert_eq(str(views["n"].get("front", "")), "n", "%s: from behind, its own back-view sheet in front of the body" % fid)
+		assert_eq(str(views["e"].get("front", "")), "side_front", "%s: from the side, the near wing over the back" % fid)
+		var att: Dictionary = man[fid]["attach"]
+		for k in att:
+			var pts: Array = att[k] if att[k][0] is Array else [att[k]]
+			for p in pts:
+				assert_true(int(p[1]) >= 8 and int(p[1]) <= 10, "%s %s attaches at the shoulder blades (row %d)" % [fid, k, int(p[1])])
+
+func test_wing_roots_follow_the_torso_on_walk_frames() -> void:
+	# some sheets lift the upper body a pixel on their walk frames: the roots must follow it
+	var warrior: Texture2D = load("res://assets/characters/warrior_s.png")
+	var herald: Texture2D = load("res://assets/characters/outfit_herald_s.png")
+	assert_eq(CosmeticFx.torso_shift(warrior, 0), 0)
+	assert_eq(CosmeticFx.torso_shift(warrior, 1), -1, "the warrior's walk frame lifts the torso")
+	assert_eq(CosmeticFx.torso_shift(warrior, 2), -1)
+	assert_eq(CosmeticFx.torso_shift(herald, 1), 0, "the herald's does not")
