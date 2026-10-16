@@ -122,6 +122,7 @@ func setup(p_gc: Node) -> void:
 	target_frame = HudWidgets.TargetFrame.new(state); add_child(target_frame)
 	training_bar = HudWidgets.TrainingBar.new(state); add_child(training_bar)
 	minimap = HudWidgets.Minimap.new(state); add_child(minimap)
+	minimap.world_map_requested.connect(func(): toggle_window("worldmap"))
 	minimap.tile_clicked.connect(func(t: Vector2i):
 		_pending = {}
 		gc.send({"t": Proto.C_WALK_TO, "x": t.x, "y": t.y, "r": 0})
@@ -560,7 +561,7 @@ func _layout_pc() -> void:
 	bottom_bg.position = Vector2(wr.position.x - 3, by - 1); bottom_bg.size = Vector2(wr.size.x + 6, H - by)
 	# right column
 	vitals.position = Vector2(sx + 1, 25)
-	minimap.zoom = 2.0
+	minimap.set_base_zoom(2.0)
 	minimap.custom_minimum_size = Vector2(maxf(60.0, sw - 160), 100)
 	minimap.size = minimap.custom_minimum_size
 	minimap.position = Vector2(sx + sw - minimap.size.x - 1, 25)
@@ -732,6 +733,7 @@ func open_window(id: String, arg = null) -> void:
 		"outfit": w = OutfitWindow.new(gc)
 		"achievements": w = AchievementsWindow.new(gc)
 		"guild": w = GuildWindow.new(gc)
+		"worldmap": w = WorldMapWindow.new(gc)
 		"codex": w = CodexWindow.new(gc)
 		"sound": w = SoundWindow.new(gc)
 		"interface": w = Windows.InterfaceWindow.new(gc)
@@ -1767,6 +1769,7 @@ func handle_key(event: InputEventKey) -> bool:
 		KEY_P: toggle_window("party")
 		KEY_M: toggle_window("menu")
 		KEY_G: toggle_window("codex")
+		KEY_N: toggle_window("worldmap")
 		KEY_F3: toggle_debug()
 		KEY_ENTER: chat.input.grab_focus()
 		_: return false

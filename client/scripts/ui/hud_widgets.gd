@@ -113,35 +113,37 @@ class TargetFrame extends Control:
 
 ## Top-right minimap: 1 px per tile around the player, entity dots.
 class Minimap extends Control:
+	## The map round the player (lot L1, docs/tibia_reference): explored-area fog and marks kept by
+	## MapMemory (shared with the world map), zoom by the mouse wheel (kept for the session), a
+	## mark by right-click (PC) or by holding a finger on it (phone), double-click: world map.
 	var state: ClientState
 	var tex: ImageTexture = null
 	var map_id := ""
 	var _acc := 0.0
 	var zoom := 1.0          # screen pixels per map tile (PC: 2, bigger box)
+	var user_zoom := 0.0     # the player's wheel choice (0 = the layout's)
 	signal tile_clicked(t: Vector2i)       # tap / click on the minimap: walk there
-	# ---- prototype "minimap" (ProtoFlags): explored-area fog, marks, wheel zoom. Client-only,
-	# saved per character and map in PROTO_CFG; nothing reaches the server.
-	const PROTO_CFG := "user://proto_minimap.cfg"
-	const REVEAL := Vector2i(12, 9)        # tiles revealed round the player (about the map view)
-	const MARK_COLORS := [Color(1, 0.85, 0.2), Color(1, 0.3, 0.25), Color(0.35, 0.9, 0.4), Color(0.4, 0.7, 1), Color(0.85, 0.5, 1)]
+	signal world_map_requested
 	const ZOOMS := [1.0, 2.0, 3.0, 4.0]
-	var _seen := PackedByteArray()
-	var _fog_img: Image
-	var _fog: ImageTexture
-	var _marks: Array = []                 # [x, y, colour index]
-	var _dirty := false
-	var _save_acc := 0.0
-	var _last_reveal := Vector2i(-999, -999)
+	const HOLD_MS := 550
+	var _press_ms := -1
+	var _press_at := Vector2.ZERO
 	func _init(s: ClientState) -> void:
 		state = s
 		custom_minimum_size = Vector2(72, 54)
 		size = custom_minimum_size
 		mouse_filter = Control.MOUSE_FILTER_STOP
+	## The layout's zoom for this box; the player's wheel choice wins while the game runs.
+	func set_base_zoom(z: float) -> void:
+		zoom = user_zoom if user_zoom > 0.0 else z
+	func memory() -> MapMemory:
+		return MapMemory.get_for(str(state.me.get("name", "")))
 	func _gui_input(event: InputEvent) -> void:
-		if ProtoFlags.on("minimap") and event is InputEventMouseButton and event.pressed:
+		if event is InputEventMouseButton and event.pressed:
 			if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				var i := ZOOMS.find(zoom)
 				zoom = ZOOMS[clampi((i if i >= 0 else 1) + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1), 0, ZOOMS.size() - 1)]
+				user_zoom = zoom
 				queue_redraw()
 				accept_event()
 				return
@@ -149,13 +151,24 @@ class Minimap extends Control:
 				toggle_mark(_tile_at(event.position))
 				accept_event()
 				return
-		if event is InputEventScreenTouch and event.pressed:
-			var view := size / zoom
-			var origin := Vector2(state.my_tile()) - view * 0.5
-			var t: Vector2 = (origin + event.position / zoom).floor()
-			var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
-			if md and t.x >= 0 and t.y >= 0 and t.x < md.width and t.y < md.height:
-				tile_clicked.emit(Vector2i(t))
+			if event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+				world_map_requested.emit()
+				accept_event()
+				return
+		if event is InputEventScreenTouch:
+			if event.pressed:
+				_press_ms = Time.get_ticks_msec()
+				_press_at = event.position
+			else:
+				var held := _press_ms >= 0 and Time.get_ticks_msec() - _press_ms >= HOLD_MS and not Input.is_emulating_touch_from_mouse()
+				_press_ms = -1
+				if held and event.position.distance_to(_press_at) < 12.0:
+					toggle_mark(_tile_at(event.position))       # phone: hold to mark
+				else:
+					var t := _tile_at(event.position)
+					var md: Defs.MapDefinition = GameData.get_instance().maps.get(state.map_id)
+					if md and t.x >= 0 and t.y >= 0 and t.x < md.width and t.y < md.height:
+						tile_clicked.emit(t)
 			accept_event()
 		clip_contents = true
 	func _process(delta: float) -> void:
@@ -163,111 +176,32 @@ class Minimap extends Control:
 		if _acc > 0.25:
 			_acc = 0.0
 			if state.map_id != map_id:
-				_proto_save()
+				memory().save()
 				_build()
-			if ProtoFlags.on("minimap"):
-				_reveal()
-				_save_acc += 0.25
-				if _dirty and _save_acc >= 5.0:
-					_proto_save()
+			if map_id != "":
+				memory().reveal(map_id, state.my_tile())
+				memory().tick(0.25)
 			queue_redraw()
-
 	func _tile_at(pos: Vector2) -> Vector2i:
 		var origin := Vector2(state.my_tile()) - (size / zoom) * 0.5
 		return Vector2i((origin + pos / zoom).floor())
-
-	func _proto_key() -> String:
-		return "%s:%s" % [str(state.me.get("name", "")).to_lower(), map_id]
-
-	## Prototype: a mark on the tile (or off, when one is within a tile of it). Colours rotate.
 	func toggle_mark(t: Vector2i) -> void:
-		for i in _marks.size():
-			if absi(int(_marks[i][0]) - t.x) <= 1 and absi(int(_marks[i][1]) - t.y) <= 1:
-				_marks.remove_at(i)
-				_dirty = true
-				_proto_save()
-				queue_redraw()
-				return
-		_marks.append([t.x, t.y, _marks.size() % MARK_COLORS.size()])
-		_dirty = true
-		_proto_save()
+		memory().toggle_mark(map_id, t)
 		queue_redraw()
-
 	func marks() -> Array:
-		return _marks.duplicate(true)
-
-	func _seen_tile(x: int, y: int) -> bool:
-		if not ProtoFlags.on("minimap") or _fog_img == null:
-			return true
-		var w := _fog_img.get_width()
-		return x >= 0 and y >= 0 and x < w and y < _fog_img.get_height() and _seen[y * w + x] != 0
-
+		return memory().marks(map_id)
 	func seen_count() -> int:
-		var n := 0
-		for b in _seen:
-			n += b
-		return n
-
-	func _reveal() -> void:
-		if _fog_img == null:
-			return
-		var me := state.my_tile()
-		if me == _last_reveal:
-			return
-		_last_reveal = me
-		var w := _fog_img.get_width()
-		var h := _fog_img.get_height()
-		var changed := false
-		for y in range(maxi(0, me.y - REVEAL.y), mini(h, me.y + REVEAL.y + 1)):
-			for x in range(maxi(0, me.x - REVEAL.x), mini(w, me.x + REVEAL.x + 1)):
-				var i := y * w + x
-				if _seen[i] == 0:
-					_seen[i] = 1
-					_fog_img.set_pixel(x, y, Color(0, 0, 0, 0))
-					changed = true
-		if changed:
-			_fog.update(_fog_img)
-			_dirty = true
-
-	func _proto_load(w: int, h: int) -> void:
-		_seen = PackedByteArray()
-		_seen.resize(w * h)
-		_marks = []
-		var cf := ConfigFile.new()
-		if cf.load(PROTO_CFG) == OK:
-			var raw = cf.get_value("seen", _proto_key(), PackedByteArray())
-			if raw is PackedByteArray and raw.size() > 0:
-				var un: PackedByteArray = (raw as PackedByteArray).decompress(w * h, FileAccess.COMPRESSION_DEFLATE)
-				if un.size() == w * h:
-					_seen = un
-			var mk = cf.get_value("marks", _proto_key(), [])
-			if mk is Array:
-				_marks = mk
-		_fog_img = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
-		_fog_img.fill(Color(0.02, 0.02, 0.03, 1))
-		for y in h:
-			for x in w:
-				if _seen[y * w + x] != 0:
-					_fog_img.set_pixel(x, y, Color(0, 0, 0, 0))
-		_fog = ImageTexture.create_from_image(_fog_img)
-		_last_reveal = Vector2i(-999, -999)
-
-	func _proto_save() -> void:
-		if not ProtoFlags.on("minimap") or not _dirty or map_id == "" or _seen.is_empty():
-			return
-		var cf := ConfigFile.new()
-		cf.load(PROTO_CFG)
-		cf.set_value("seen", _proto_key(), _seen.compress(FileAccess.COMPRESSION_DEFLATE))
-		cf.set_value("marks", _proto_key(), _marks)
-		cf.save(PROTO_CFG)
-		_dirty = false
-		_save_acc = 0.0
+		return memory().seen_count(map_id)
 	func _build() -> void:
 		map_id = state.map_id
 		var md: Defs.MapDefinition = GameData.get_instance().maps.get(map_id)
 		if md == null:
 			tex = null
 			return
+		tex = minimap_texture(md)
+		memory().ensure(map_id, md.width, md.height)
+	## The map's colours, one pixel per tile (protection zones tinted); also used by the world map.
+	static func minimap_texture(md: Defs.MapDefinition) -> ImageTexture:
 		var data := GameData.get_instance()
 		var img := Image.create_empty(md.width, md.height, false, Image.FORMAT_RGBA8)
 		for y in md.height:
@@ -277,9 +211,16 @@ class Minimap extends Control:
 				var c := Color(str(t.color))
 				if t.pz or data.extra_pz(md.id, Vector2i(x, y)): c = c.lerp(Color(0.5, 0.7, 1.0), 0.25)
 				img.set_pixel(x, y, c)
-		tex = ImageTexture.create_from_image(img)
-		if ProtoFlags.on("minimap"):
-			_proto_load(md.width, md.height)
+		return ImageTexture.create_from_image(img)
+	## Diamond marks in their colours (minimap and world map).
+	static func draw_marks(ci: CanvasItem, marks: Array, origin: Vector2, z: float, box: Rect2) -> void:
+		for m in marks:
+			var mp := box.position + (Vector2(int(m[0]), int(m[1])) - origin + Vector2(0.5, 0.5)) * z
+			if box.grow(-2).has_point(mp):
+				var c: Color = MapMemory.MARK_COLORS[int(m[2]) % MapMemory.MARK_COLORS.size()]
+				var r := 2.5 + z * 0.5
+				ci.draw_colored_polygon(PackedVector2Array([mp + Vector2(0, -r), mp + Vector2(r, 0), mp + Vector2(0, r), mp + Vector2(-r, 0)]), Color(0, 0, 0, 0.8))
+				ci.draw_colored_polygon(PackedVector2Array([mp + Vector2(0, -r + 1), mp + Vector2(r - 1, 0), mp + Vector2(0, r - 1), mp + Vector2(-r + 1, 0)]), c)
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.75))
 		if tex == null:
@@ -288,8 +229,10 @@ class Minimap extends Control:
 		var view := size / zoom
 		var origin := Vector2(me) - view * 0.5
 		draw_texture_rect_region(tex, Rect2(Vector2.ZERO, size), Rect2(origin, view))
-		if ProtoFlags.on("minimap") and _fog:
-			draw_texture_rect_region(_fog, Rect2(Vector2.ZERO, size), Rect2(origin, view))
+		var mem := memory()
+		var fog := mem.fog_texture(map_id)
+		if fog:
+			draw_texture_rect_region(fog, Rect2(Vector2.ZERO, size), Rect2(origin, view))
 		for e in state.entities.values():
 			var k := str(e.get("k", ""))
 			var col := Color(0, 0, 0, 0)
@@ -299,18 +242,11 @@ class Minimap extends Control:
 				"n": col = Color(0.4, 0.8, 1)
 				"o": col = Color(0.9, 0.8, 0.4)
 			if col.a == 0: continue
-			if not _seen_tile(int(e["x"]), int(e["y"])): continue      # prototype fog hides them too
+			if not mem.is_seen(map_id, int(e["x"]), int(e["y"])): continue      # the fog hides them too
 			var p := (Vector2(int(e["x"]), int(e["y"])) - origin + Vector2(0.5, 0.5)) * zoom
 			if Rect2(Vector2.ZERO, size).has_point(p):
 				draw_rect(Rect2((p - Vector2(1, 1)).floor(), Vector2(2, 2)), col)
-		if ProtoFlags.on("minimap"):
-			for m in _marks:
-				var mp := (Vector2(int(m[0]), int(m[1])) - origin + Vector2(0.5, 0.5)) * zoom
-				if Rect2(Vector2.ZERO, size).grow(-2).has_point(mp):
-					var c: Color = MARK_COLORS[int(m[2]) % MARK_COLORS.size()]
-					var r := 2.5 + zoom * 0.5
-					draw_colored_polygon(PackedVector2Array([mp + Vector2(0, -r), mp + Vector2(r, 0), mp + Vector2(0, r), mp + Vector2(-r, 0)]), Color(0, 0, 0, 0.8))
-					draw_colored_polygon(PackedVector2Array([mp + Vector2(0, -r + 1), mp + Vector2(r - 1, 0), mp + Vector2(0, r - 1), mp + Vector2(-r + 1, 0)]), c)
+		draw_marks(self, mem.marks(map_id), origin, zoom, Rect2(Vector2.ZERO, size))
 		draw_rect(Rect2(size * 0.5 - Vector2(1, 1), Vector2(3, 3)), Color(0.3, 1, 0.3))
 		draw_rect(Rect2(Vector2.ZERO, size), UiKit.C_FRAME_OUT, false, 1.0)
 		draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), UiKit.C_FRAME_GOLD, false, 1.0)

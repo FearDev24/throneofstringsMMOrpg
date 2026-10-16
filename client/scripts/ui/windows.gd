@@ -59,6 +59,7 @@ class MenuWindow extends GameWindow:
 					func(): close(); gc.set_hud_pref("mobile" if gc.pc_layout else "pc")],
 				["Hotkeys (set up the bar)", func(): close(); h.begin_edit_bar()],
 				["Quest tracker", func(): h.toggle_window("tracker"); close()],
+				["World map", func(): h.toggle_window("worldmap"); close()],
 				["Sound", func(): h.open_window("sound")],
 				["Interface (size, text)", func(): h.open_window("interface")],
 				["Language: %s" % Lang.LANGS[Lang.current], func(): close(); gc.set_language("en" if Lang.current == "pt_BR" else "pt_BR")],
@@ -156,6 +157,7 @@ class InterfaceWindow extends GameWindow:
 			cb.toggled.connect(func(on): h.set_hidden(key, not on))
 			body.add_child(cb)
 		text("The chat can also be hidden here; messages still reach Menu > Chat log.", 7, UiKit.C_MUTED)
+		_map_options()
 		# cosmetic effects of other players (D-092): fewer effects in busy places and hunts
 		_cosmetic_effects()
 	func _refresh_pc() -> void:
@@ -163,6 +165,7 @@ class InterfaceWindow extends GameWindow:
 		_text_sizes()
 		text("On PC this enlarges the text and the windows together.", 7, UiKit.C_MUTED)
 		text("Map zoom: the Map - and + buttons under the map.", 7, UiKit.C_MUTED)
+		_map_options()
 		_cosmetic_effects()
 	func _text_sizes() -> void:
 		var ts := HBoxContainer.new()
@@ -176,6 +179,15 @@ class InterfaceWindow extends GameWindow:
 				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
 			ts.add_child(b)
 		body.add_child(ts)
+	func _map_options() -> void:
+		var cb := CheckBox.new()
+		cb.name = "MapFog"
+		cb.text = "Fog over unexplored areas (minimap and world map)"
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.button_pressed = MapMemory.fog_enabled()
+		cb.add_theme_font_size_override("font_size", UiKit.tsz(8))
+		cb.toggled.connect(func(on): MapMemory.set_fog_enabled(on); gc.hud.minimap.queue_redraw())
+		body.add_child(cb)
 	func _cosmetic_effects() -> void:
 		text("Cosmetic effects", 9, UiKit.C_ACCENT)
 		var fx := HFlowContainer.new()

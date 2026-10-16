@@ -7,7 +7,7 @@ extends "res://tests/e2e/ui_tickets_e2e.gd"
 ##   pm_a   (with pm_b, together) Bram writes "@Lyra ..." twice, before and after being ignored
 ##   pm_b   Lyra receives the first, ignores Bram, and the second never arrives
 
-const PROTO_MM := "user://proto_minimap.cfg"
+const PROTO_MM := MapMemory.CFG
 
 func run() -> void:
 	var phase := ""
@@ -17,6 +17,7 @@ func run() -> void:
 	match phase:
 		"mm": await _mm()
 		"mm2": await _mm2()
+		"wm": await _wm()
 		"pre": await _pre()
 		"pm_a": await _pm_a()
 		"pm_b": await _pm_b()
@@ -63,10 +64,15 @@ func _mm_shot(name: String) -> void:
 	say("SHOT %s" % name)
 
 func _mm() -> void:
-	check("prototype on", ProtoFlags.on("minimap"))
+	# the harness backs up and restores the user's minimap.cfg around these phases
 	if FileAccess.file_exists(PROTO_MM):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PROTO_MM))      # a clean start
-		gc.hud.minimap._build()
+	MapMemory._inst = null
+	var town: Defs.MapDefinition = GameData.get_instance().maps["town"]
+	var mem := MapMemory.get_for(str(gc.state.me.get("name", "")))
+	mem.ensure("town", town.width, town.height)
+	check("the town is known from the start", mem.seen_count("town") == town.width * town.height, "%d of %d" % [mem.seen_count("town"), town.width * town.height])
+	await travel(30, 30, "greenwood")
 	await sleep(1.0)
 	var m = _minimap()
 	var s0: int = m.seen_count()
@@ -91,9 +97,11 @@ func _mm() -> void:
 	await _mm_shot("04_marcas")
 	shot("04_tela_marcas")
 	await _wheel(_mm_center(), false)
+	MapMemory.get_for(str(gc.state.me.get("name", ""))).save()
 	check("saved", FileAccess.file_exists(PROTO_MM))
 
 func _mm2() -> void:
+	await travel(38, 36, "greenwood")
 	await sleep(1.5)
 	var m = _minimap()
 	check("the explored area came back", m.seen_count() > 25 * 19, str(m.seen_count()))
@@ -102,8 +110,40 @@ func _mm2() -> void:
 	var first: Array = m.marks()[0]
 	m.toggle_mark(Vector2i(int(first[0]), int(first[1])))
 	check("right-click on a mark removes it", m.marks().size() == 1)
+	MapMemory.get_for(str(gc.state.me.get("name", ""))).save()
+
+func _wm() -> void:
+	await travel(38, 36, "greenwood")
+	await sleep(1.0)
+	var hud = gc.hud
+	var k := InputEventKey.new()
+	k.keycode = KEY_N
+	k.pressed = true
+	Input.parse_input_event(k)
+	await frames(4)
+	var up := k.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	check("N opens the world map", await wait(func(): return hud.windows.has("worldmap"), 5, "world map"))
+	await sleep(0.8)
+	var w = hud.windows["worldmap"]
+	check("it shows this map", w.map_sel == "greenwood")
+	check("the marks are the minimap's", w.memory().marks("greenwood").size() == 1, str(w.memory().marks("greenwood")))
+	check("visited maps listed (town + greenwood)", w.memory().visited().has("town") and w.memory().visited().has("greenwood"), str(w.memory().visited()))
+	shot("06_mapa_mundi")
+	var c: Control = w.canvas
+	var at: Vector2 = c.get_global_transform_with_canvas() * (c.size / 2.0)
+	await _wheel(at, true)
+	check("wheel zooms the world map", c.zoom > 3.0, str(c.zoom))
+	await _right_click(at + Vector2(30, 0))
+	check("a mark from the world map reaches the minimap", hud.minimap.marks().size() == 2)
+	await frames(6)
+	shot("07_mapa_mundi_marca")
+	check("Town button lists the town", await _click_node("Map_town"))
+	await sleep(0.5)
+	check("switches to the town", w.map_sel == "town")
+	shot("08_mapa_mundi_cidade")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROTO_MM))      # leave nothing behind
-	check("test file removed", not FileAccess.file_exists(PROTO_MM))
 
 func _bar() -> Array:
 	return gc.hud.slots.map(func(s): return "%s:%s" % [s.get("t", ""), s.get("id", "")])

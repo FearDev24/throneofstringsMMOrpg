@@ -3,7 +3,6 @@ extends RefCounted
 ## Feasibility prototypes (docs/STRINGS_TIBIA_IMPLEMENTATION_ROADMAP.md, "Prototypes"): each is
 ## off unless the client starts with --proto=<name>[,<name>...]. Production clients never pass
 ## it, so nothing here changes the released game until a prototype is approved and promoted.
-##   minimap   explored-area fog, map marks (right-click), wheel zoom on the minimap
 ##   presets   three action-bar presets per character, Ctrl+J cycles them
 ##   pm        (server) "@Name message" private messages and an ignore list
 
