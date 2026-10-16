@@ -21,8 +21,8 @@
  },
  "asas_do_arauto": {
   "class": "behind_body",
-  "front_pixels_moved_off_the_head": 3032,
-  "front_pixels_moved_off_the_torso": 1861
+  "front_pixels_moved_off_the_head": 1287,
+  "front_pixels_moved_off_the_torso": 849
  },
  "asas_do_abismo": {
   "class": "behind_body",

@@ -60,9 +60,9 @@ def burst_frames(d, name):
     return fr
 
 
-def crop_box(at, z):
+def crop_box(at, z, half=(75, 62, 22)):
     x, y = int(at[0]), int(at[1])
-    return (x - 75 * z, y - 62 * z, x + 75 * z, y + 22 * z)
+    return (x - half[0] * z, y - half[1] * z, x + half[0] * z, y + half[2] * z)
 
 
 def real_gif(d, name, z, out, scale):
@@ -88,13 +88,13 @@ def attach_pts(view):
     return [(15 - x, y) for x, y in pts] if view == "w" else pts
 
 
-def annotated_real(d, name, k, view, z, out, label):
+def annotated_real(d, name, k, view, z, out, label, half=(75, 62, 22), sc=None):
     """A real-client frame, enlarged, with the body's anatomy and the attachment points drawn
     from where the client put the character (no guessing: the recorded screen position)."""
     fr = burst_frames(d, name)
     p, f = fr[min(k, len(fr) - 1)]
-    box = crop_box(f["at"], z)
-    sc = 3 if z == 2 else 6
+    box = crop_box(f["at"], z, half)
+    sc = sc or (3 if z == 2 else 6)
     im = Image.open(p).convert("RGB").crop(box)
     im = im.resize((im.width * sc, im.height * sc), Image.NEAREST)
     dr = ImageDraw.Draw(im)

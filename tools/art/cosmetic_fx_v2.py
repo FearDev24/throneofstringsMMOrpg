@@ -985,42 +985,191 @@ def _wing_sheets(draw, glow, outline, motes_col, k, motes, gone, seed):
     return out
 
 
+# ---------------------------------------------------------------------- Asas do Arauto, art pass 4
+# The owner's art review (2026-10-16): the wings were far too big for a 16 px chibi (an 80 px
+# span, five bodies), the back view read as a panel behind the character, the side as a flat
+# slab, and the motion did not start at the root. This pass redraws them:
+# - proportion: a chibi wing (humerus 5, forearm 6, hand 5 px, five primaries) for a ~50 px
+#   span, about three bodies: still bigger than the character, never swallowing it;
+# - the back view shows the scapular joint as a small feathered tuft ON the upper back, the
+#   arm leaving it outwards and upwards (the only part allowed over the body);
+# - the side view is its own drawing: both wings raised up-and-back from the shoulder blade,
+#   the near one fuller, in front; the far one higher, smaller, darker, behind; a real fan;
+# - motion from the root: the shoulder lifts a pixel as it breathes, the elbow and wrist follow
+#   a frame later, a ripple runs along the feathers from the root to the tips; opening unfolds
+#   shoulder > elbow > wrist > feathers with a small overshoot; closing tucks the feathers first.
+AR_W, AR_H, AR_AX, AR_AY = 56, 46, 28, 38
+AR_ATTACH = {"s": [(4, 10), (11, 10)], "n": [(4, 10), (11, 10)], "e_near": (4, 10), "e_far": (6, 9)}
+AR_JOINT = (3.0, 2.3)                          # the scapular tuft, in front from behind / the side
+
+AR_MATS = dict(WING_MATS)
+AR_MATS["feather"] = {"ramp": ["sky", "ice", "white", "white"], "line": "blue", "a": (255, 255, 255, 255)}
+AR_MATS["primary"] = {"ramp": ["blue", "sky", "ice", "white"], "line": "navy", "a": (255, 255, 255, 255)}
+AR_MATS["covert"] = {"ramp": ["ice", "white", "white", "white"], "line": "sky", "a": (255, 255, 255, 255)}
+AR_MATS["far"] = {"ramp": ["navy", "blue", "sky", "ice"], "line": "navy", "a": (255, 255, 255, 255)}
+AR_MATS["farp"] = {"ramp": ["indigo", "navy", "blue", "sky"], "line": "indigo", "a": (255, 255, 255, 255)}
+
+
+def ar_xy(bx, by):
+    return (AR_AX - 8 + bx + 0.5, AR_AY - 15 + by + 0.5)
+
+
+def ar_wing(pp, rx, ry, side, pose, sq=1.0, mats=("feather", "primary", "covert"), g0=100, parts="all", ripple=0.0, joint=False):
+    """A chibi angel wing. pose = (th, el, wr, spread, size, fold): humerus angle above the
+    horizontal (outwards), elbow fold, wrist turn, feather spread 0..1, size, and how far the
+    wing is folded back along the body (1 = open; a folding wing shortens in perspective
+    instead of dropping). ripple = the phase of a wave running along the feathers from the root
+    to the tips (secondary motion)."""
+    th, el, wr, spread, size, fold = pose
+    sq = sq * fold
+    L1, L2, L3 = 5 * size, 5.5 * size, 4.5 * size
+    a1 = math.radians(th)
+    a2 = math.radians(th - el)
+    a3 = math.radians(th - el + wr)
+    e = (rx + side * math.cos(a1) * L1 * sq, ry - math.sin(a1) * L1)
+    w = (e[0] + side * math.cos(a2) * L2 * sq, e[1] - math.sin(a2) * L2)
+    t = (w[0] + side * math.cos(a3) * L3 * sq, w[1] - math.sin(a3) * L3)
+    fmat, pmat, cmat = mats
+    gid = g0
+    if parts in ("all", "feathers"):
+        # five primaries from the hand: longest at the tip, fanned, separated
+        for i in range(5):
+            f = i / 4
+            bx, by = lerp(w[0], t[0], 0.15 + 0.85 * f), lerp(w[1], t[1], 0.15 + 0.85 * f)
+            lag = 9 * math.sin(ripple - 1.6 - f * 1.2)
+            ang = a3 - math.radians(96 - 62 * f * (0.35 + 0.65 * spread) - lag)
+            ln = (4.0 + 5.0 * f) * size * (0.45 + 0.55 * spread)
+            gid += 1
+            pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.45 * size, 0.55, pmat, group=gid)
+        # four secondaries along the forearm, shorter, overlapping
+        for i in range(4):
+            f = i / 3
+            bx, by = lerp(e[0], w[0], f), lerp(e[1], w[1], f)
+            lag = 7 * math.sin(ripple - 0.8 - f * 0.8)
+            ang = a2 - math.radians(102 - lag)
+            ln = (4.0 + 1.2 * f) * size * (0.55 + 0.45 * spread)
+            gid += 1
+            pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.6 * size, 0.7, fmat, group=gid)
+        # two tertials by the root
+        for i in range(2):
+            f = 0.4 + 0.4 * i
+            bx, by = lerp(rx, e[0], f), lerp(ry, e[1], f)
+            lag = 5 * math.sin(ripple - f * 0.6)
+            ang = a1 - math.radians(108 - lag)
+            ln = (3.0 + i) * size * (0.6 + 0.4 * spread)
+            gid += 1
+            pp.limb(bx, by, bx + side * math.cos(ang) * ln * sq, by - math.sin(ang) * ln, 1.5 * size, 0.8, fmat, group=gid)
+    if parts in ("all", "arm"):
+        gid += 1                                   # the leading edge: coverts over the bones
+        pp.limb(rx, ry, e[0], e[1], 1.9 * size, 1.7 * size, cmat, group=gid)
+        pp.limb(e[0], e[1], w[0], w[1], 1.7 * size, 1.35 * size, cmat, group=gid)
+        pp.limb(w[0], w[1], t[0], t[1], 1.25 * size, 0.6, cmat, group=gid)
+        if joint:                                  # the scapular tuft on the back
+            pp.ellipse(rx + side * 0.6, ry, AR_JOINT[0] * 0.85, AR_JOINT[1] * 0.85, cmat, group=gid)
+    return e, w, t
+
+
+# The chibi head fills the whole sprite width down to row 8, so a wing arm that rises straight
+# from the shoulder blade passes behind the head and reads as growing from it. The humerus
+# therefore leaves the shoulder blade LEVEL, out past the body's edge, and only then do the
+# forearm and hand rise: the wing makes its V outside the head's silhouette.
+# front / back poses: (th, el, wr, spread, size, fold)
+AR_FOLD = (4, -30, -10, 0.0, 0.85, 0.28)  # folded back along the body: short stubs behind the shoulders
+AR_REST = (0, -40, -10, 0.9, 1.0, 1.0)    # open, relaxed (breathing round it)
+AR_HIGH = (8, -56, -14, 0.8, 1.0, 1.0)    # a soft beat, up
+# side poses: the humerus goes back level from the shoulder blade, then the wing rises up-back;
+# folded, it lies along the back pointing down and back
+AS_FOLD = (-62, 18, 10, 0.3, 0.38, 0.8)    # short, feathers closed, lying along the back from the shoulder to the hip
+AS_REST = (4, -48, -10, 0.95, 1.0, 1.0)
+AS_HIGH = (10, -64, -12, 0.85, 1.0, 1.0)
+
+
+def ar_mix(a, b, u, fu=None):
+    fu = u if fu is None else fu
+    return (lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], fu), lerp(a[4], b[4], fu), lerp(a[5], b[5], u))
+
+
+def ar_cascade(a, b, u):
+    """Unfold from the root out: the shoulder moves first, the elbow a little later, the wrist
+    later still, the feathers last (with a small overshoot)."""
+    us, ue, uw = ease(min(1, u * 1.6)), ease(min(1, max(0, u * 1.6 - 0.25))), ease(min(1, max(0, u * 1.6 - 0.5)))
+    uf = min(1.0, max(0.0, u * 1.4 - 0.4))
+    over = 1 + 0.12 * math.sin(uf * math.pi) if uf < 1 else 1.0
+    return (lerp(a[0], b[0], us), lerp(a[1], b[1], ue), lerp(a[2], b[2], uw), min(1.05, lerp(a[3], b[3], uf) * over), lerp(a[4], b[4], ue),
+            lerp(a[5], b[5], us))
+
+
+def ar_fold(a, b, u):
+    """Fold: the feathers tuck first, then the wrist and elbow, the shoulder settles last."""
+    uf = ease(min(1, u * 1.8))
+    uw, ue, us = ease(min(1, max(0, u * 1.6 - 0.1))), ease(min(1, max(0, u * 1.5 - 0.2))), ease(min(1, max(0, u * 1.4 - 0.4)))
+    return (lerp(a[0], b[0], us), lerp(a[1], b[1], ue), lerp(a[2], b[2], uw), lerp(a[3], b[3], uf), lerp(a[4], b[4], uf),
+            lerp(a[5], b[5], ue))
+
+
+AR_SEQ = []                                    # (front pose, side pose, root lift px, ripple, motes, gone)
+for i in range(10):                            # opening: 10 frames, root first
+    u = i / 9
+    AR_SEQ.append((ar_cascade(AR_FOLD, AR_REST, u), ar_cascade(AS_FOLD, AS_REST, u), 0, i * 0.6, i <= 1, None))
+for i in range(16):                            # breathing: the shoulder lifts, a wave along the feathers
+    ph = i / 16 * 2 * math.pi
+    b = 0.5 - 0.5 * math.cos(ph)
+    fp = (AR_REST[0] + 3 * b, AR_REST[1] - 2 * b, AR_REST[2], AR_REST[3] + 0.05 * b, 1.0, 1.0)
+    sp = (AS_REST[0] + 3 * b, AS_REST[1] - 2 * b, AS_REST[2], AS_REST[3], 1.0, 1.0)
+    AR_SEQ.append((fp, sp, round(b), ph, False, None))
+for i in range(8):                             # a soft beat: up slowly, down quickly
+    if i < 5:
+        u = ease(i / 4)
+        AR_SEQ.append((ar_mix(AR_REST, AR_HIGH, u), ar_mix(AS_REST, AS_HIGH, u), 1, 2 * math.pi + i * 0.4, False, None))
+    else:
+        u = ease((i - 4) / 3)
+        AR_SEQ.append((ar_mix(AR_HIGH, AR_REST, u), ar_mix(AS_HIGH, AS_REST, u), 0, 2 * math.pi + i * 0.9, False, None))
+for i in range(9):                             # closing: feathers tuck first, then scatter into motes
+    u = min(1.0, i / 6)
+    AR_SEQ.append((ar_fold(AR_REST, AR_FOLD, u), ar_fold(AS_REST, AS_FOLD, u), 0, 0.0, False, (i - 5) / 4 if i >= 6 else None))
+
+
 def asas_do_arauto():
-    """Asas do Arauto (Herald), anatomy pass: the wings join the body at the shoulder blades
-    (body row 9) in every view; the humerus goes out-and-up from there (elbows away from the
-    head), the forearm and hand carry the height. Front: behind the torso, emerging from the
-    shoulders. Back: in front, the two joints visible on the upper back. Side: the far wing
-    behind the body, the near one over the back edge, both foreshortened. Rest = folded along
-    the back; enter unfolds from the root out; loop = slow upstroke, fast downstroke with the
-    primaries bending; exit folds them back and scatters them."""
-    sheets = {v: [] for v in ("main", "n_back", "n", "side", "side_front")}
-    for k, (pose, motes, gone) in enumerate(HERALD_SEQ):
-        def draw(pp, view, pose=pose):
-            if view == "main":
-                for sd, (bx, by) in zip((-1, 1), WING_ATTACH["s"]):
-                    angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50)
-            elif view in ("n_back", "n"):              # from behind: feathers behind, arm and joints in front
-                for sd, (bx, by) in zip((-1, 1), WING_ATTACH["n"]):
-                    angel_wing3(pp, *body_xy(bx, by), sd, pose, g0=100 + sd * 50, root_blob=view == "n",
-                                parts="feathers" if view == "n_back" else "arm")
-            elif view == "side":                        # the far wing and the near wing feathers
-                far = (pose[0] + 8, pose[1], pose[2], pose[3], pose[4], pose[5] * 0.92)
-                angel_wing3(pp, *body_xy(*WING_ATTACH["e_far"]), -1, far, sq=0.5, mat="far", cov="far", g0=10)
-                angel_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, pose, sq=0.66, g0=60, parts="feathers")
-            else:                                       # the near wing arm over the back
-                angel_wing3(pp, *body_xy(*WING_ATTACH["e_near"]), -1, pose, sq=0.66, g0=60, root_blob=True, parts="arm")
-        fr = _wing_sheets(draw, "cyan", "navy", "white", k, motes, gone, 4500)
-        for v in sheets:
-            sheets[v].append(fr[v])
+    """Asas do Arauto, art pass 4 (see the notes above): chibi proportions, a real back view with
+    the scapular joints on the upper back, a redrawn side view with the near and far wings,
+    and motion that starts at the root."""
+    views = ("main", "n_back", "n", "side", "side_front")
+    sheets = {v: [] for v in views}
+    for k, (fp, sp, lift, rip, motes, gone) in enumerate(AR_SEQ):
+        for view in views:
+            fr = Frame(AR_W, AR_H)
+            if motes:
+                cx, cy = ar_xy(7.5, 9) if view in ("main", "n_back", "n") else ar_xy(4, 9)
+                converge(fr, cx, cy, (k + 1) / 2, 14, 12, "white", 400 + k)
+            pp = Puppet(AR_W, AR_H, AR_MATS)
+            if view in ("main", "n_back", "n"):
+                pts = AR_ATTACH["s" if view == "main" else "n"]
+                for sd, (bx, by) in zip((-1, 1), pts):
+                    rx, ry = ar_xy(bx, by - lift)
+                    part = "all" if view == "main" else ("feathers" if view == "n_back" else "arm")
+                    ar_wing(pp, rx, ry, sd, fp, g0=100 + sd * 50, parts=part, ripple=rip, joint=view == "n")
+            elif view == "side":                   # the far wing (higher, smaller, darker) + the near wing's feathers
+                rx, ry = ar_xy(*AR_ATTACH["e_far"])
+                far = (sp[0] + 6, sp[1], sp[2], sp[3], sp[4] * 0.85, sp[5])
+                ar_wing(pp, rx + 1, ry - 1 - lift, -1, far, sq=0.9, mats=("far", "farp", "far"), g0=10, ripple=rip + 0.7)
+                rx, ry = ar_xy(*AR_ATTACH["e_near"])
+                ar_wing(pp, rx, ry - lift, -1, sp, sq=0.95, g0=60, parts="feathers", ripple=rip)
+            else:                                   # the near wing's arm and joint over the back edge
+                rx, ry = ar_xy(*AR_ATTACH["e_near"])
+                ar_wing(pp, rx, ry - lift, -1, sp, sq=0.95, g0=60, parts="arm", ripple=rip, joint=True)
+            pp.render(fr, outline="navy", glow=None)
+            if gone is not None and gone > 0:
+                dissolve(fr, gone, 4500 + k * 7 + len(view), drift=(0, -8), palette_fade="ice")
+            sheets[view].append(fr)
     save_sheet("asas_do_arauto", sheets["main"])
-    for v in ("n_back", "n", "side", "side_front"):
+    for v in views[1:]:
         save_sheet("asas_do_arauto_" + v, sheets[v])
-    n = len(HERALD_SEQ)
+    n = len(AR_SEQ)
     register("asas_do_arauto", name="Asas do Arauto", outfit="herald", kind="wings",
-             w=WING_W, h=WING_H, anchor=[WING_AX, WING_AY], frames=n, frame_ms=85, layers=["main"],
-             views=WING_VIEWS, attach=WING_ATTACH,
-             phases={"enter": [0, 8], "loop": [9, 20], "exit": [21, 28]}, facing="wings", refined_from="asas_do_arauto",
-             note="Asas de energia presas às escápulas (abaixo da cabeça) em todas as vistas: de frente saem por trás dos ombros; de costas as duas articulações aparecem na parte de cima das costas; de lado a asa distante fica atrás do corpo e a próxima sobre o dorso, em escorço. Em repouso ficam dobradas ao longo das costas; abrem da raiz para fora, batem (subida lenta, descida rápida com as penas dobrando) e na saída se recolhem e se desfazem em partículas.")
+             w=AR_W, h=AR_H, anchor=[AR_AX, AR_AY], frames=n, frame_ms=95, layers=["main"],
+             views=WING_VIEWS, attach=AR_ATTACH, joint=list(AR_JOINT),
+             phases={"enter": [0, 9], "loop": [10, 33], "exit": [34, 42]}, facing="wings", refined_from="asas_do_arauto",
+             note="Asas de luz em proporção chibi (envergadura de cerca de três corpos), presas às escápulas: de costas, as articulações aparecem como um tufo de penas na parte de cima das costas, de onde o braço da asa sai para fora e para cima; de lado, as duas asas erguidas para trás, a próxima na frente e a distante mais alta e mais escura atrás. Abrem a partir da raiz (ombro, cotovelo, pulso, penas), respiram devagar (o ombro sobe um pixel, uma onda corre pelas penas da raiz às pontas), dão uma batida suave e, ao sair, recolhem as penas primeiro.")
 
 
 def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False, parts="all"):
@@ -1662,10 +1811,11 @@ def apply_layer_rules():
                             moved += 1
             if fk in joints:
                 pts = [(ax_ - 8 + jx + 0.5, ay_ - 15 + jy + 0.5) for (jx, jy) in joints[fk]]
+                jr = m.get("joint", [2.6, 2.6])            # the joint disc (or the scapular tuft) kept in front
                 for i in range(n):
                     for y in range(max(0, y1), min(H, ay_ + 1)):
                         for x in range(max(0, x0), min(W, x1)):
-                            if any((x + 0.5 - px_) ** 2 + (y + 0.5 - py_) ** 2 <= 2.6 ** 2 for (px_, py_) in pts):
+                            if any(((x + 0.5 - px_) / jr[0]) ** 2 + ((y + 0.5 - py_) / jr[1]) ** 2 <= 1.0 for (px_, py_) in pts):
                                 continue
                             px = fim.getpixel((i * W + x, y))
                             if px[3] > 0:

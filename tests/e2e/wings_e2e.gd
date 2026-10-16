@@ -72,7 +72,9 @@ func _w_a() -> void:
 		var fr: bool = cf.front.visible
 		match str(f[1]):
 			"frente": check("front: the wings behind the body only", b and not fr)
-			"costas": check("back: the back-view sheet in front of the body", fr and not b and cf.front.texture == CosmeticFx.texture(cf.def, "_n"))
+			# from behind: the feathers behind the body (n_back), only the arm and the scapular
+			# joints in front (n) - the layer rule of the body-cosmetic review
+			"costas": check("back: feathers behind, arm and joints in front", fr and b and cf.back.texture == CosmeticFx.texture(cf.def, "_n_back") and cf.front.texture == CosmeticFx.texture(cf.def, "_n"))
 			"direita": check("right: far wing behind, near wing over the back", b and fr and not cf.back.flip_h)
 			"esquerda": check("left: the same, mirrored", b and fr and cf.back.flip_h)
 	# 5 walking each way (3 tiles), 6 turning mid-animation
