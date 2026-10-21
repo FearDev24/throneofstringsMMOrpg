@@ -55,8 +55,8 @@ optional short reply (at most 300 characters):
 .\tools\resolve_tickets.ps1 -Account ady -Id 1791862564-aea2 -Reopen    # back to received
 ```
 
-The account and the id come from the report: each ticket shows its id and whether it is open or
-resolved.
+The account and the id come from the report. It lists only the open tickets, each with its id;
+the resolved ones are only counted at the top. `tools/tickets_report.py ... --all` lists them too.
 
 How it reaches the server and the player:
 
