@@ -1,0 +1,36 @@
+{
+  "id": "wings_token_angel",
+  "category": "items",
+  "size": 16,
+  "outline": "none",
+  "notes": "Angel Wings Token: the wings open, on a medallion (tools/art/pass_wings_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_stone",
+    "B": "db_ice",
+    "C": "void_dk",
+    "D": "db_white",
+    "E": "db_navy",
+    "F": "db_sky"
+  },
+  "frames": [
+    [
+      ".......AA.......",
+      "....AABBBBAA....",
+      "...ABBBCCBBBA...",
+      "..ABDCCCCCCBBA..",
+      ".ABBCCCCCCCCBBA.",
+      ".ABCCCCCCCCCCBA.",
+      ".BBCCCCCCCCCCBB.",
+      "ABCCEFFCCCFFECBA",
+      "ABCDEEDCCCDEEBBA",
+      ".BBCCCDDCDDCCBB.",
+      ".ABCCCCECECCCBA.",
+      ".ABBCCCCCCCCBBA.",
+      "..ABBCCCCCCBBA..",
+      "...ABBBCCBBBA...",
+      "....AABBBBAA....",
+      ".......AA......."
+    ]
+  ]
+}

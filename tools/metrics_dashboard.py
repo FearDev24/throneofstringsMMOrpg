@@ -6,9 +6,9 @@ Reads the server's <day>.jsonl files (MetricsService) and writes small CSV table
 only (no hashes, no names): the dashboard artifact attaches them as its data.
     daily.csv     day, players, new_chars, sessions, minutes_median, deaths, level_ups
     funnel.csv    level, chars (characters that reached it)
-    systems.csv   day and counts of boss_kill, quest_done, hunt_task, daily, pass_level,
-                  pass_claim, pet_unlock, market_sale, token_sale, trade
-    pass.csv      pass_level, chars (characters whose highest pass level is at least it)
+    systems.csv   day and counts of boss_kill, quest_done, hunt_task, daily, pass_mission,
+                  pass_claim, pet_unlock, cosmetic_unlock, market_sale, token_sale, trade
+    pass.csv      mission, chars (characters that completed each battle pass mission)
     pets.csv      pet, how, unlocks
     deaths.csv    map, deaths
 """
@@ -22,7 +22,7 @@ import sys
 import time
 
 FUNNEL = [2, 5, 10, 20, 30, 50, 80]
-SYSTEMS = ["boss_kill", "quest_done", "hunt_task", "daily", "pass_level", "pass_claim", "pet_unlock", "market_sale", "token_sale", "trade"]
+SYSTEMS = ["boss_kill", "quest_done", "hunt_task", "daily", "pass_mission", "pass_claim", "pet_unlock", "cosmetic_unlock", "market_sale", "token_sale", "trade"]
 
 
 def load(folder):
@@ -87,8 +87,8 @@ def main(argv):
             d["sys"][k] += 1
         if k == "market_sale" and e.get("pet_token"):
             d["sys"]["token_sale"] += 1
-        if k == "pass_level" and c:
-            max_pass[c] = max(max_pass.get(c, 0), int(e.get("pl", 0)))
+        if k == "pass_mission" and c:
+            max_pass.setdefault(str(e.get("mission", "?")), set()).add(c)
         if k == "pet_unlock":
             pets[(str(e.get("pet", "?")), str(e.get("how", "?")))] += 1
     write(os.path.join(out, "daily.csv"), ["day", "players", "new_chars", "sessions", "minutes_median", "deaths", "level_ups"],
@@ -97,9 +97,7 @@ def main(argv):
     write(os.path.join(out, "funnel.csv"), ["level", "chars"],
           [[lv, sum(1 for m in max_lvl.values() if m >= lv)] for lv in FUNNEL])
     write(os.path.join(out, "systems.csv"), ["day"] + SYSTEMS, [[k] + [v["sys"][s] for s in SYSTEMS] for k, v in days.items()])
-    top = max([20] + list(max_pass.values()))
-    write(os.path.join(out, "pass.csv"), ["pass_level", "chars"],
-          [[lv, sum(1 for m in max_pass.values() if m >= lv)] for lv in range(1, top + 1)])
+    write(os.path.join(out, "pass.csv"), ["mission", "chars"], [[k, len(v)] for k, v in sorted(max_pass.items())])
     write(os.path.join(out, "pets.csv"), ["pet", "how", "unlocks"], [[p, h, n] for (p, h), n in pets.most_common()])
     write(os.path.join(out, "deaths.csv"), ["map", "deaths"], [[m, n] for m, n in deaths.most_common(12)])
     print("events %d, days %d -> %s" % (len(ev), len(days), out))

@@ -1423,6 +1423,140 @@ def asas_do_arauto_silhouette(key):
              note="Proposta de silhueta %s (%s): a asa é desenhada no próprio plano e projetada em cada direção, varrida para trás; sai do alto das costas, abaixo da nuca, e sobe antes de abrir." % (key[1], D["name"]))
 
 
+# ---------------------------------------------------------------------- battle pass wings (D-094)
+# The beta battle pass ends with a choice of two wings. Angel = the Herald's p2 silhouette
+# ("angelicais majestosas"). Demon = the same skeleton, projection, timing and layer views, but
+# a membrane wing: humerus and forearm, three long fingers fanning from the wrist, the membrane
+# scalloped between the finger tips and running back to the lower back, a pale claw at the wrist.
+# Production copies (assets/cosmetics/pass_wings_*) are made by tools/art/pass_wings_art.py.
+DW_L = (7.0, 7.2, 12.5, 12.0, 9.5, 5.0)          # humerus, forearm, upper / middle / lower finger, membrane down the back
+DW_POSES = {
+    # (humerus, forearm, upper, middle, lower finger angles; unused; spread, size, sweep)
+    "fold": (44, 96, -86, -96, -106, 0, 0.15, 0.9, 64),
+    "open": (26, 74, 6, -34, -72, 0, 1.0, 1.0, 38),
+    "high": (32, 82, 24, -14, -56, 0, 1.0, 1.0, 34),
+}
+DW_MATS = dict(AR_MATS)
+DW_MATS["dmem"] = {"ramp": ["crimson", "rose", "rose", "pink"], "line": "black", "a": (255, 255, 255, 255)}
+DW_MATS["dbone"] = {"ramp": ["plum", "umber", "brown", "tan"], "line": "black", "a": (255, 255, 255, 255)}
+DW_MATS["dclaw"] = {"ramp": ["mauve", "steel", "ice", "white"], "line": "night", "a": (255, 255, 255, 255)}
+DW_MATS["dmemf"] = {"ramp": ["plum", "crimson", "crimson", "rose"], "line": "black", "a": (255, 255, 255, 255)}
+DW_MATS["dbonef"] = {"ramp": ["night", "plum", "plum", "umber"], "line": "black", "a": (255, 255, 255, 255)}
+
+
+def dw_wing(pp, view, rx, ry, side, P, Ls, far=False, g0=100, parts="all", ripple=0.0, drag=0.0, size_k=1.0, tilt=0.0):
+    hum, fore, f_up, f_mid, f_low, _unused, spread, size, sweep = P
+    size *= size_k
+    L1, L2, l1, l2, l3, lb = (l * size for l in Ls)
+    d1, d2 = sw_dir(hum), sw_dir(fore)
+    e = (d1[0] * L1, d1[1] * L1)
+    w = (e[0] + d2[0] * L2, e[1] + d2[1] * L2)
+    fs = 0.45 + 0.55 * spread
+    tips = []
+    for i, (a, ln) in enumerate(((f_up, l1), (f_mid, l2), (f_low, l3))):
+        a += 5 * math.sin(ripple - 1.2 - i * 0.9) + drag * (0.5 + 0.3 * i)
+        d = sw_dir(a)
+        tips.append((w[0] + d[0] * ln * fs, w[1] + d[1] * ln * fs))
+    back = (0.8 * size, -lb)                          # the membrane ends low on the back
+    S = lambda q: sw_proj(view, rx, ry, side, sweep, q[0], q[1], tilt)
+    mem, bone = ("dmemf", "dbonef") if far else ("dmem", "dbone")
+    if parts in ("all", "feathers"):
+        chain = tips + [back]
+        pts = [(0, 0), e, w, tips[0]]
+        for j, (p0, p1) in enumerate(zip(chain, chain[1:])):
+            mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+            k = 0.3 + 0.1 * math.sin(ripple + j * 1.7)        # the scallop billows between the fingers
+            pts.append((mx + (w[0] - mx) * k, my + (w[1] - my) * k))
+            pts.append(p1)
+        pp.poly([S(q) for q in pts], mem, lv=1, group=g0 + 1)
+    if parts not in ("all", "arm"):
+        return
+    W_ = S(w)
+    for tx, ty in (S(t) for t in tips):
+        pp.limb(W_[0], W_[1], tx, ty, 0.7 * size, 0.4, bone, group=g0 + 2, flat=1)
+    r, E = S((0, 0)), S(e)
+    pp.limb(r[0], r[1], E[0], E[1], 0.9 * size, 1.1 * size, bone, group=g0 + 3, flat=1)
+    pp.limb(E[0], E[1], W_[0], W_[1], 1.1 * size, 0.9 * size, bone, group=g0 + 3, flat=1)
+    claw = S((w[0] + d2[0] * 2.6 * size, w[1] + d2[1] * 2.6 * size + 0.6))
+    pp.limb(W_[0], W_[1], claw[0], claw[1], 0.9 * size, 0.4, "dclaw", group=g0 + 4)
+    pp.ellipse(W_[0], W_[1], 1.1 * size, 1.1 * size, bone, group=g0 + 4, flat=3)
+    pp.ellipse(r[0], r[1], 1.4 * size, 1.2 * size, bone, group=g0 + 5, flat=2)     # the root on the shoulder blade
+
+
+def dw_seq():
+    """Open 10, breathe 16, one slow beat 8, close 9 (the same timing as the angel wings)."""
+    Q = DW_POSES
+    seq = []
+    for i in range(10):
+        u = i / 9
+        seq.append((sw_cascade(Q["fold"], Q["open"], u), 0, i * 0.6, 10 * math.sin(u * math.pi), i <= 1, None))
+    for i in range(16):
+        ph = i / 16 * 2 * math.pi
+        b = 0.5 - 0.5 * math.cos(ph)
+        o = Q["open"]
+        seq.append(((o[0] + 3 * b, o[1] + 2 * b, o[2] + 3 * b, o[3] + 2 * b, o[4] + 1 * b, 0, o[6], o[7], o[8] - 3 * b), round(b), ph, -3 * math.sin(ph), False, None))
+    for i in range(8):
+        if i < 5:
+            u = ease(i / 4)
+            seq.append((sw_mix(Q["open"], Q["high"], u), 1, 2 * math.pi + i * 0.4, 6 * math.sin(u * math.pi), False, None))
+        else:
+            u = ease((i - 4) / 3)
+            seq.append((sw_mix(Q["high"], Q["open"], u), 0, 2 * math.pi + i * 0.9, -10 * math.sin(u * math.pi), False, None))
+    for i in range(9):
+        u = min(1.0, i / 6)
+        seq.append((sw_fold(Q["open"], Q["fold"], u), 0, 0.0, -10 * math.sin(u * math.pi), False, (i - 5) / 4 if i >= 6 else None))
+    return seq
+
+
+def asas_demoniacas():
+    """Demon wings for the battle pass (lab preview; production copy by pass_wings_art.py)."""
+    D = SW_DESIGNS["p2"]
+    fid = "asas_demoniacas"
+    views = ("main", "n_back", "n", "side", "side_front")
+    sheets = {v: [] for v in views}
+    seq = dw_seq()
+    tilt = 30
+    for k, (P, lift, rip, drag, motes, gone) in enumerate(seq):
+        for view in views:
+            fr = Frame(AR_W, AR_H)
+            if motes:
+                cx, cy = ar_xy(7.5, 8) if view in ("main", "n_back", "n") else ar_xy(4, 8)
+                converge(fr, cx, cy, (k + 1) / 2, 14, 12, "crimson", 700 + k)
+            pp = Puppet(AR_W, AR_H, DW_MATS)
+            if view == "main":
+                for sd, (bx, by) in zip((-1, 1), D["root_s"]):
+                    rx, ry = ar_xy(bx - 0.5, by - lift)
+                    dw_wing(pp, "s", rx, ry, sd, P, DW_L, g0=100 + sd * 50, ripple=rip, drag=drag, tilt=tilt)
+            elif view in ("n_back", "n"):
+                for sd, (bx, by) in zip((-1, 1), D["root_n"]):
+                    rx, ry = ar_xy(bx - 0.5, by - lift)
+                    dw_wing(pp, "n", rx, ry, sd, P, DW_L, g0=100 + sd * 50, parts="feathers" if view == "n_back" else "arm",
+                            ripple=rip, drag=drag, tilt=tilt)
+            elif view == "side":
+                bx, by = D["side_root"]
+                rx, ry = ar_xy(bx - 0.5, by - lift)
+                dw_wing(pp, "far", rx + 0.5, ry - 1.2, -1, P, DW_L, far=True, g0=10, ripple=rip + 0.5, drag=drag, size_k=0.94, tilt=tilt)
+                dw_wing(pp, "near", rx, ry + 0.6, -1, P, DW_L, g0=60, parts="feathers", ripple=rip, drag=drag, tilt=tilt)
+            else:
+                bx, by = D["side_root"]
+                rx, ry = ar_xy(bx - 0.5, by - lift)
+                dw_wing(pp, "near", rx, ry + 0.6, -1, P, DW_L, g0=60, parts="arm", ripple=rip, drag=drag, tilt=tilt)
+            pp.render(fr, outline="black", glow=None)
+            if gone is not None and gone > 0:
+                dissolve(fr, gone, 4800 + k * 7 + len(view), drift=(0, -8), palette_fade="crimson")
+            sheets[view].append(fr)
+    save_sheet(fid, sheets["main"])
+    for v in views[1:]:
+        save_sheet(fid + "_" + v, sheets[v])
+    sr = D["side_root"]
+    attach = {"s": D["root_s"], "n": D["root_n"], "e_near": (int(sr[0]), int(sr[1] + 0.6)), "e_far": (int(sr[0]), int(sr[1] - 1.2))}
+    register(fid, name="Asas Demoníacas", outfit="herald", kind="wings",
+             w=AR_W, h=AR_H, anchor=[AR_AX, AR_AY], frames=len(seq), frame_ms=95, layers=["main"],
+             views=WING_VIEWS, attach=attach, joint=D["joint"], root_style="a", silhouette="demon",
+             phases={"enter": [0, 9], "loop": [10, 33], "exit": [34, 42]}, facing="wings", refined_from="asas_do_arauto_p2",
+             note="Asas de membrana para o passe de batalha: o mesmo esqueleto e a mesma projeção das asas de anjo (p2), com úmero e antebraço, três dedos longos abrindo do pulso, a membrana em festões entre as pontas e descendo até a lombar, e uma garra clara no pulso.")
+
+
 def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False, parts="all"):
     """A torn shadow wing joined at the shoulder blade: humerus, forearm, three long fingers
     and a thumb claw; the membrane runs from the fingers back to the body ALONG THE BACK (from
@@ -2088,6 +2222,7 @@ def build():
     guardiao_das_cordas_a()
     guardiao_das_cordas_b()
     asas_do_arauto()
+    asas_demoniacas()
     asas_do_abismo()
     lobo_ancestral()
     espirito_da_floresta()

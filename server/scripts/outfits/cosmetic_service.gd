@@ -80,6 +80,23 @@ func unlock(p: ServerPlayer, id: String, announce := true) -> bool:
 	send(p)
 	return true
 
+## Using a cosmetic token (inventory, D-094): unlocks its cosmetic and consumes the token.
+## Returns "" or why not. The token is tradeable; the cosmetic, once unlocked, is not.
+func use_token(p: ServerPlayer, idx: int) -> String:
+	var st: Dictionary = p.inventory[idx]
+	var d := gs.data.item(str(st.get("id", "")))
+	if d == null or d.type != "cosmetic_token" or not CosmeticCatalog.exists(d.cosmetic):
+		return "This token does not hold a cosmetic."
+	if p.cosmetics.has(d.cosmetic):
+		return "You already have this cosmetic. The token can still be sold or traded."
+	st["count"] = int(st.get("count", 1)) - 1
+	if int(st["count"]) <= 0:
+		p.inventory.remove_at(idx)
+	p.dirty_inv = true
+	unlock(p, d.cosmetic)
+	gs.metrics.event("cosmetic_unlock", p, {"cosmetic": d.cosmetic, "how": "token"})
+	return ""
+
 ## S_COSMETICS: what this character owns and wears (the client has the catalogue itself; lab
 ## tells it to load the prototypes too, so both sides list the same ids).
 func send(p: ServerPlayer) -> void:

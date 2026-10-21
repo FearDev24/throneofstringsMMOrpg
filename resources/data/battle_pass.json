@@ -1,30 +1,27 @@
 {
-  "_notes": "Battle pass (BattlePassService, D-094): one free track for everyone. Pass XP comes from play (kills by bestiary class, boss kills, quests, hunting tasks, the daily chest); kill XP has a daily cap so no single hunt spot can be farmed for the whole pass. Each level's reward is claimed by hand. Pet tokens are the cosmetic rewards: items that can be sold on the market and traded until they are used.",
+  "_notes": "Battle pass (BattlePassService, D-094): one free track for everyone, made of missions. The two dungeons count when the character has their victory flag (any time); boss victories count only from the season start until `ends` (UTC date), and only for a valid victor who did at least `min_share` of the damage, or healed at least `min_share` of the boss's health during the fight. A reward is claimed once its missions are done, with a choice; it is given as a token item that can be sold on the market and traded until used.",
   "season": "beta1",
   "name": "Beta Season",
-  "ends": "",
-  "xp_per_level": 100,
-  "xp": {"kill": {"harmless": 0, "easy": 1, "medium": 2, "hard": 3, "boss": 40}, "kill_daily_cap": 300, "quest": 40, "hunting": 30, "daily": 50},
-  "levels": [
-    {"level": 1, "rewards": [{"kind": "gold", "amount": 500}]},
-    {"level": 2, "rewards": [{"kind": "item", "id": "health_potion", "count": 10}]},
-    {"level": 3, "rewards": [{"kind": "item", "id": "pet_token_beta_moss_toad", "count": 1}]},
-    {"level": 4, "rewards": [{"kind": "gold", "amount": 1000}]},
-    {"level": 5, "rewards": [{"kind": "item", "id": "mana_potion", "count": 15}]},
-    {"level": 6, "rewards": [{"kind": "item", "id": "pet_token_beta_gilded_beetle", "count": 1}]},
-    {"level": 7, "rewards": [{"kind": "gold", "amount": 1500}]},
-    {"level": 8, "rewards": [{"kind": "item", "id": "health_potion", "count": 20}]},
-    {"level": 9, "rewards": [{"kind": "item", "id": "pet_token_beta_dusk_moth", "count": 1}]},
-    {"level": 10, "rewards": [{"kind": "gold", "amount": 2000}]},
-    {"level": 11, "rewards": [{"kind": "item", "id": "mana_potion", "count": 25}]},
-    {"level": 12, "rewards": [{"kind": "item", "id": "pet_token_beta_frost_wisp", "count": 1}]},
-    {"level": 13, "rewards": [{"kind": "gold", "amount": 2500}]},
-    {"level": 14, "rewards": [{"kind": "item", "id": "health_potion", "count": 30}]},
-    {"level": 15, "rewards": [{"kind": "item", "id": "pet_token_beta_spark_hound", "count": 1}]},
-    {"level": 16, "rewards": [{"kind": "gold", "amount": 3000}]},
-    {"level": 17, "rewards": [{"kind": "item", "id": "mana_potion", "count": 30}]},
-    {"level": 18, "rewards": [{"kind": "gold", "amount": 4000}]},
-    {"level": 19, "rewards": [{"kind": "item", "id": "health_potion", "count": 40}]},
-    {"level": 20, "rewards": [{"kind": "item", "id": "pet_token_beta_ember_pup", "count": 1}]}
+  "ends": "2026-12-21",
+  "min_share": 0.05,
+  "missions": [
+    {"id": "orc_fortress", "kind": "flag", "flag": "orc_fortress.shortcut", "name": "Complete the Orc Fortress"},
+    {"id": "matriarch_sanctum", "kind": "flag", "flag": "matriarch_sanctum.shortcut", "name": "Complete the Matriarch's Sanctum"},
+    {"id": "orc_chief", "kind": "boss", "boss": "orc_chief", "count": 15, "name": "Defeat the Orc Chief"},
+    {"id": "mire_matriarch", "kind": "boss", "boss": "mire_matriarch", "count": 15, "name": "Defeat the Mire Matriarch"}
+  ],
+  "rewards": [
+    {"id": "pet", "name": "A pet of your choice", "needs": ["orc_fortress", "matriarch_sanctum"], "choices": [
+      {"id": "beta_ember_pup", "item": "pet_token_beta_ember_pup"},
+      {"id": "beta_frost_wisp", "item": "pet_token_beta_frost_wisp"},
+      {"id": "beta_moss_toad", "item": "pet_token_beta_moss_toad"},
+      {"id": "beta_gilded_beetle", "item": "pet_token_beta_gilded_beetle"},
+      {"id": "beta_dusk_moth", "item": "pet_token_beta_dusk_moth"},
+      {"id": "beta_spark_hound", "item": "pet_token_beta_spark_hound"}
+    ]},
+    {"id": "wings", "name": "Wings of your choice", "needs": ["orc_chief", "mire_matriarch"], "choices": [
+      {"id": "angel", "item": "wings_token_angel"},
+      {"id": "demon", "item": "wings_token_demon"}
+    ]}
   ]
 }

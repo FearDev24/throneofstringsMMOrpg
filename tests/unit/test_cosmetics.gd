@@ -29,7 +29,13 @@ func _approve(id: String, cat := "aura", beh := "continuous", approved := true, 
 	CosmeticCatalog.reset()
 
 func test_production_lists_only_approved_cosmetics_and_none_yet() -> void:
-	assert_eq(CosmeticCatalog.all().size(), 0, "no cosmetic is approved yet: the section shows only None")
+	# the only approved cosmetics are the battle pass wings (D-094); they come from a pass token
+	var ids: Array = CosmeticCatalog.all().map(func(d): return str(d["id"]))
+	ids.sort()
+	assert_eq(ids, ["pass_wings_angel", "pass_wings_demon"], "only the battle pass wings are approved")
+	for e in GameData.get_instance().cosmetics_cfg.get("cosmetics", []):
+		if bool(e.get("approved", false)):
+			assert_eq(str(e.get("source", "")), "battle_pass", "%s comes from the battle pass" % e["id"])
 	assert_false(CosmeticCatalog.lab, "lab mode is off by default")
 	assert_false(CosmeticCatalog.exists("lab_asas_do_arauto"), "prototypes are not production items")
 	_approve("test_unapproved", "aura", "continuous", false)

@@ -745,6 +745,11 @@ class InventoryWindow extends GameWindow:
 				var ub := UiKit.button("Unlock pet", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}); sel_src = "", 70, 16)
 				ub.name = "PetUnlock"
 				acts.append(ub)
+			elif d3.type == "cosmetic_token":
+				# D-094: the wings are unlocked and bound (Menu > Outfit > Cosmetics); the token is tradeable until then
+				var cb := UiKit.button("Unlock cosmetic", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}); sel_src = "", 84, 16)
+				cb.name = "CosmeticUnlock"
+				acts.append(cb)
 			elif d3.type == "container":
 				acts.append(UiKit.button("Wear", func(): send({"t": Proto.C_BAG, "op": "wear", "inv": sel_index}); sel_src = "", 44, 16))
 			if worn and sel_src == "inv" and d3.type != "container":

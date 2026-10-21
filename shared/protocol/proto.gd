@@ -123,8 +123,8 @@ const C_PET_GET := "pet_get"             # {} -> S_PETS
 const C_PET_SET := "pet_set"             # {id} the pet that follows the character ("" = none; D-094)
 const S_PETS := "pets"                   # {owned: [id], equipped: id}
 const C_PASS_GET := "pass_get"           # {} -> S_PASS
-const C_PASS_CLAIM := "pass_claim"       # {level} claim a battle pass reward (D-094)
-const S_PASS := "pass"                   # {season, name, xp, per_level, levels, claimed, kx, kx_cap}
+const C_PASS_CLAIM := "pass_claim"       # {reward, choice} claim a battle pass reward (D-094)
+const S_PASS := "pass"                   # {season, name, ends, open, missions: [{id, done, of}], rewards: [{id, choices, ready, claimed}]}
 const C_TICKET_GET := "ticket_get"     # {} -> S_TICKET (docs/TICKETS.md)
 const C_TICKET_SEND := "ticket_send"   # {kind: suggestion|complaint|bug, text}
 const S_TICKET := "ticket"             # {mine: [{at, kind, text, status}], min, max, per_day}

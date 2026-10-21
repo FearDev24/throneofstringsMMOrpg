@@ -1,18 +1,147 @@
 {
  "_notes": "Cosmetic effects (docs/STRINGS_COSMETIC_SELECTION_SYSTEM.md, D-092): visual effects a character equips independently of the outfit (auras, wings, spirit manifestations). Purely visual: no stats, no collision, no picking. One per character for now. Only entries with \"approved\": true are loaded; the round-one / round-two prototypes in design/cosmetic_fx* are NOT listed here until the owner approves them (they exist only in the isolated lab mode, --cosmetics-lab, on test servers). Art goes in assets/cosmetics/<sheet>[_back|_front|_side].png (frames left to right).",
  "categories": [
-  {"id": "aura", "name": "Auras"},
-  {"id": "wings", "name": "Wings"},
-  {"id": "spirit", "name": "Spirit manifestations"},
-  {"id": "other", "name": "Other visual effects"}
+  {
+   "id": "aura",
+   "name": "Auras"
+  },
+  {
+   "id": "wings",
+   "name": "Wings"
+  },
+  {
+   "id": "spirit",
+   "name": "Spirit manifestations"
+  },
+  {
+   "id": "other",
+   "name": "Other visual effects"
+  }
  ],
  "behaviors": {
-  "continuous": {"_notes": "always on, also in combat (auras, permanent wings); faded where it would cover a boss telegraph"},
-  "periodic_out_of_combat": {"interval_s": 10, "first_stagger_s": 3, "_notes": "one manifestation every interval_s seconds, only out of combat (the server battle lock); entering combat cuts it at once, nothing queues; leaving combat restarts the count"}
+  "continuous": {
+   "_notes": "always on, also in combat (auras, permanent wings); faded where it would cover a boss telegraph"
+  },
+  "periodic_out_of_combat": {
+   "interval_s": 10,
+   "first_stagger_s": 3,
+   "_notes": "one manifestation every interval_s seconds, only out of combat (the server battle lock); entering combat cuts it at once, nothing queues; leaving combat restarts the count"
+  }
  },
  "limits": {
   "max_spirits_on_screen": 3,
   "_notes": "periodic manifestations playing at the same time in view; one that would start while full waits (retries) instead of cutting another; the viewer's own always plays"
  },
- "cosmetics": []
+ "cosmetics": [
+  {
+   "id": "pass_wings_angel",
+   "name": "Angel Wings",
+   "category": "wings",
+   "behavior": "continuous",
+   "approved": true,
+   "source": "battle_pass",
+   "how": "Battle pass, beta season: defeat the Orc Chief and the Mire Matriarch 15 times each.",
+   "w": 56,
+   "h": 46,
+   "anchor": [
+    28,
+    38
+   ],
+   "frames": 43,
+   "frame_ms": 95,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "n_back",
+     "front": "n"
+    },
+    "e": {
+     "back": "side",
+     "front": "side_front"
+    }
+   },
+   "phases": {
+    "enter": [
+     0,
+     9
+    ],
+    "loop": [
+     10,
+     33
+    ],
+    "exit": [
+     34,
+     42
+    ]
+   },
+   "facing": "wings",
+   "layer_class": "behind_body",
+   "head_box": [
+    20,
+    22,
+    36,
+    32
+   ]
+  },
+  {
+   "id": "pass_wings_demon",
+   "name": "Demon Wings",
+   "category": "wings",
+   "behavior": "continuous",
+   "approved": true,
+   "source": "battle_pass",
+   "how": "Battle pass, beta season: defeat the Orc Chief and the Mire Matriarch 15 times each.",
+   "w": 56,
+   "h": 46,
+   "anchor": [
+    28,
+    38
+   ],
+   "frames": 43,
+   "frame_ms": 95,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "n_back",
+     "front": "n"
+    },
+    "e": {
+     "back": "side",
+     "front": "side_front"
+    }
+   },
+   "phases": {
+    "enter": [
+     0,
+     9
+    ],
+    "loop": [
+     10,
+     33
+    ],
+    "exit": [
+     34,
+     42
+    ]
+   },
+   "facing": "wings",
+   "layer_class": "behind_body",
+   "head_box": [
+    20,
+    22,
+    36,
+    32
+   ]
+  }
+ ]
 }

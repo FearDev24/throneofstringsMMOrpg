@@ -148,7 +148,6 @@ func turn_in(p: ServerPlayer, npc_id: int, qid: String) -> void:
 	gs.fx(p.map_id, "quest", p.id, p.id)
 	send_log(p)
 	gs.npcs.talk(p, npc_id, "quest", q.complete_text)
-	gs.battle_pass.on_event(p, "quest")             # pass XP (D-094)
 	gs.metrics.event("quest_done", p, {"quest": qid})
 	gs.player_sessions.save_player(p)
 

@@ -77,7 +77,7 @@ var cosmetic_change_at := 0         # runtime throttle
 var pets := {}                      # pet id -> unix time it was unlocked (always bound to the character)
 var pet := ""                       # the pet following the character ("" = none)
 var pet_change_at := 0              # runtime throttle
-var bpass := {}                     # battle pass {season, xp, claimed: [levels]} (BattlePassService)
+var bpass := {}                     # battle pass {season, boss: {id: wins}, claimed: {reward: choice}} (BattlePassService)
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -260,11 +260,15 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	p.pet = str(pw) if pw is String else ""
 	var bp = r.get("bpass", {})                      # battle pass (absent in older saves: nothing earned)
 	if bp is Dictionary:
-		var cl: Array = []
-		for v in (bp.get("claimed", []) if bp.get("claimed") is Array else []):
-			cl.append(int(v))
-		p.bpass = {"season": str(bp.get("season", "")), "xp": maxi(0, int(bp.get("xp", 0))), "claimed": cl,
-			"day": str(bp.get("day", "")), "kx": maxi(0, int(bp.get("kx", 0)))}
+		var wins := {}
+		var cl := {}
+		if bp.get("boss") is Dictionary:
+			for k in bp["boss"]:
+				wins[str(k)] = maxi(0, int(bp["boss"][k]))
+		if bp.get("claimed") is Dictionary:
+			for k in bp["claimed"]:
+				cl[str(k)] = str(bp["claimed"][k])
+		p.bpass = {"season": str(bp.get("season", "")), "boss": wins, "claimed": cl}
 	for k in ["daily", "stats", "achievements", "outfits", "cosmetics", "pets"]:      # plain {string: int} maps (absent in older saves)
 		var src = r.get(k, {})
 		var dst := {}

@@ -7,7 +7,7 @@ extends RefCounted
 
 var gs: GameServer
 
-const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck | /quest <id> [done|reset] | /passxp <n>"
+const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck | /quest <id> [done|reset] | /passboss <boss> <n> | /passdone"
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -224,11 +224,22 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			var tier := mini(_i(a, 2, 0), ForgeRules.max_tier(d, gs.data.forge_cfg))     # optional tier (Weaver's Anvil)
 			var left := gs.inventory.add_item(p, a[0], clampi(_i(a, 1, 1), 1, 1000), -1, maxi(0, tier))
 			return "Given. (%d did not fit)" % left
-		"passxp":
-			# test servers: battle pass XP (D-094)
-			gs.battle_pass.add_xp(p, clampi(_i(a, 0, 100), 1, 100000), "gm")
+		"passdone":
+			# test servers: every battle pass mission done (both dungeons, every boss count; D-094)
+			for ms in gs.data.pass_cfg.get("missions", []):
+				if str(ms.get("kind", "")) == "flag":
+					gs.dungeons.grant(p, str(ms.get("flag", "")))
+				elif str(ms.get("kind", "")) == "boss":
+					gs.battle_pass.state(p)["boss"][str(ms.get("boss", ""))] = int(ms.get("count", 1))
 			gs.battle_pass.send(p)
-			return "Pass XP: %d." % int(gs.battle_pass.state(p)["xp"])
+			return "Pass: every mission done."
+		"passboss":
+			# test servers: battle pass boss victories (D-094)
+			if a.is_empty() or not gs.data.monsters.has(a[0]):
+				return "Usage: /passboss <boss> <n>"
+			gs.battle_pass.state(p)["boss"][a[0]] = clampi(_i(a, 1, 1), 0, 1000)
+			gs.battle_pass.send(p)
+			return "Pass: %s %d." % [a[0], int(gs.battle_pass.state(p)["boss"][a[0]])]
 		"dailyreset":
 			# test servers: today's chest can be opened again, keeping the streak
 			p.daily["last_day"] = gs.daily.today() - 1

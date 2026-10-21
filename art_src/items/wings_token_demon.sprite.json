@@ -1,0 +1,37 @@
+{
+  "id": "wings_token_demon",
+  "category": "items",
+  "size": 16,
+  "outline": "none",
+  "notes": "Demon Wings Token: the wings open, on a medallion (tools/art/pass_wings_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_darkolive",
+    "B": "db_tan",
+    "C": "outline",
+    "D": "db_white",
+    "E": "db_black",
+    "F": "db_rose",
+    "G": "db_umber"
+  },
+  "frames": [
+    [
+      ".......AA.......",
+      "....AABBBBAA....",
+      "...ABBBCCBBBA...",
+      "..ABDCCCCCCBBA..",
+      ".ABBCCCCCCCCBBA.",
+      ".ABCCCCCCCCCCBA.",
+      ".BBCECCCCCCCEBB.",
+      "ABCCFEECCCEEFCBA",
+      "ABCCCEGCCCGECCBA",
+      ".BBCCCGCCCGCCBB.",
+      ".ABCCCCECECCCBA.",
+      ".ABBCCCCCCCCBBA.",
+      "..ABBCCCCCCBBA..",
+      "...ABBBCCBBBA...",
+      "....AABBBBAA....",
+      ".......AA......."
+    ]
+  ]
+}

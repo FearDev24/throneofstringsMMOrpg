@@ -1,13 +1,16 @@
 class_name PassWindow
 extends GameWindow
-## Battle pass (D-094): the season's levels in order, each with its reward; the levels reached
-## and not claimed carry a Claim button, the claimed ones a tick, the coming ones are dimmed.
-## Pet tokens say they can be sold and traded until used. The server decides everything.
+## Battle pass (D-094): the season's missions with their progress, then the rewards. A reward
+## whose missions are done offers its choices (one of six pets, angel or demon wings): pick one,
+## then Claim. Rewards come as tokens that can be sold and traded until used. The server
+## decides everything.
 
 const C_GOLD := Color(1.0, 0.82, 0.35)
 
+var _pick := {}                       # reward id -> the choice selected (not sent until Claim)
+
 func _init(p_gc: Node) -> void:
-	super(p_gc, "Battle Pass", Vector2(330, 330) if UiKit.text_boost == 0 else Vector2(440, 440), "pass")
+	super(p_gc, "Battle Pass", Vector2(340, 360) if UiKit.text_boost == 0 else Vector2(460, 470), "pass")
 	send({"t": Proto.C_PASS_GET})
 	refresh()
 
@@ -21,62 +24,113 @@ func refresh() -> void:
 	if d.is_empty():
 		text("Loading...", 8, UiKit.C_MUTED)
 		return
-	var per := maxi(1, int(d.get("per_level", 100)))
-	var xp := int(d.get("xp", 0))
-	var levels: Array = d.get("levels", [])
-	var lv := mini(levels.size(), xp / per)
-	text("%s: free for everyone. Play to earn pass XP (hunts, bosses, quests, hunting tasks, the daily chest)." % str(d.get("name", "")), 7, UiKit.C_MUTED)
-	var head := "Level %d of %d" % [lv, levels.size()]
-	var into := xp - lv * per
-	var bar := UiKit.bar(C_GOLD, 180, 7)
-	bar.max_value = per
-	bar.value = per if lv >= levels.size() else into
-	row([UiKit.label(head, 9, C_GOLD), bar, UiKit.label("%d / %d XP" % [per if lv >= levels.size() else into, per], 7, UiKit.C_TEXT)])
-	text("Kills today: %d / %d pass XP (bosses, quests and tasks have no daily limit)." % [int(d.get("kx", 0)), int(d.get("kx_cap", 0))], 7, UiKit.C_MUTED)
-	var claimed: Array = d.get("claimed", [])
-	for e in levels:
-		var n := int(e.get("level", 0))
-		body.add_child(_level_row(n, e.get("rewards", []), n <= lv, claimed.has(n)))
+	text(str(d.get("name", "")), 9, C_GOLD)
+	var left := int(d.get("ends_at", 0)) - int(d.get("now", 0))
+	if not bool(d.get("open", true)):
+		text("The season is over: missions no longer count. Rewards already earned can still be claimed.", 7, UiKit.C_MUTED)
+	elif int(d.get("ends_at", 0)) > 0:
+		text("Free for everyone. Ends %s (%d days left)." % [_date(str(d.get("ends", ""))), ceili(left / 86400.0)], 7, UiKit.C_MUTED)
+	text("Missions", 8, UiKit.C_ACCENT)
+	for m in d.get("missions", []):
+		body.add_child(_mission_row(m))
+	text("A boss victory counts when you did at least %d%% of the damage, or healed at least %d%% of the boss's health." % [
+		roundi(float(d.get("min_share", 0.05)) * 100), roundi(float(d.get("min_share", 0.05)) * 100)], 6, UiKit.C_MUTED)
+	text("Rewards", 8, UiKit.C_ACCENT)
+	for r in d.get("rewards", []):
+		body.add_child(_reward_box(r, d.get("missions", [])))
 
-func _level_row(n: int, rewards: Array, reached: bool, got: bool) -> Control:
-	var panel := PanelContainer.new()
-	var col := UiKit.C_GOOD if got else (C_GOLD if reached else UiKit.C_BORDER)
-	panel.add_theme_stylebox_override("panel", UiKit.box(Color(0.1, 0.08, 0.12, 0.9), col, 2 if reached and not got else 1, 3, 2))
+static func _date(iso: String) -> String:
+	var p := iso.split("-")
+	return "%s/%s" % [p[2], p[1]] if p.size() == 3 else iso
+
+func _mission_row(m: Dictionary) -> Control:
+	var ok := int(m.get("done", 0)) >= int(m.get("of", 1))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
-	panel.add_child(h)
-	var num := UiKit.label("%d" % n, 9, col if reached else UiKit.C_MUTED)
-	num.custom_minimum_size.x = 18
-	h.add_child(num)
+	var name := UiKit.label(("✓ " if ok else "") + Lang.t(str(m.get("name", ""))), 7, UiKit.C_GOOD if ok else UiKit.C_TEXT)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(name)
+	if int(m.get("of", 1)) > 1:
+		var bar := UiKit.bar(UiKit.C_GOOD if ok else C_GOLD, 90, 6)
+		bar.max_value = int(m["of"])
+		bar.value = int(m.get("done", 0))
+		h.add_child(bar)
+	h.add_child(UiKit.label("%d/%d" % [int(m.get("done", 0)), int(m.get("of", 1))], 7, UiKit.C_GOOD if ok else UiKit.C_MUTED))
+	return h
+
+## A choice's picture and name: the pet itself, or the wings' token.
+func _choice_info(item_id: String) -> Array:
+	var idef := GameData.get_instance().item(item_id)
+	if idef == null:
+		return [null, item_id]
+	if idef.type == "pet_token" and PetCatalog.exists(idef.pet):
+		var pd := PetCatalog.get_def(idef.pet)
+		return [UiKit.frame_tex(str(pd["cat"]), str(pd["sprite"])), Lang.t(str(pd.get("name", idef.pet)))]
+	if idef.type == "cosmetic_token" and CosmeticCatalog.exists(idef.cosmetic):
+		return [AssetRegistry.texture("items", idef.icon), Lang.t(str(CosmeticCatalog.get_def(idef.cosmetic).get("name", idef.cosmetic)))]
+	return [AssetRegistry.texture("items", idef.icon), idef.name]
+
+func _reward_box(r: Dictionary, missions: Array) -> Control:
+	var rid := str(r.get("id", ""))
+	var claimed := str(r.get("claimed", ""))
+	var ready := bool(r.get("ready", false))
+	var panel := PanelContainer.new()
+	var col := UiKit.C_GOOD if claimed != "" else (C_GOLD if ready else UiKit.C_BORDER)
+	panel.add_theme_stylebox_override("panel", UiKit.box(Color(0.1, 0.08, 0.12, 0.9), col, 2 if ready and claimed == "" else 1, 3, 3))
 	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(v)
-	for r in rewards:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 3)
-		var cap := ""
-		var note := ""
-		match str(r.get("kind", "")):
-			"gold":
-				line.add_child(ItemSlot.new({"id": Coins.GOLD, "count": 1}, "pass"))
-				cap = "%s gold" % UiKit.fmt_num(int(r["amount"]))
-			"item":
-				var c := int(r.get("count", 1))
-				line.add_child(ItemSlot.new({"id": str(r["id"]), "count": 1}, "pass"))
-				cap = ("%dx " % c if c > 1 else "") + GameWindow.item_name(str(r["id"]))
-				var idef := GameData.get_instance().item(str(r["id"]))
-				if idef and idef.type == "pet_token":
-					note = "Pet. Tradeable until used."
-		var t := UiKit.vbox([UiKit.label(cap, 7, UiKit.C_TEXT if not got else UiKit.C_MUTED)])
-		if note != "":
-			t.add_child(UiKit.label(note, 6, C_GOLD))
-		line.add_child(t)
-		line.modulate = Color(1, 1, 1, 1.0 if reached or got else 0.55)
-		v.add_child(line)
-	if got:
-		h.add_child(UiKit.label("✓", 10, UiKit.C_GOOD))
-	elif reached:
-		var b := UiKit.button("Claim", func(): send({"t": Proto.C_PASS_CLAIM, "level": n}), 52, 18)
-		b.name = "PassClaim_%d" % n
-		h.add_child(b)
+	v.add_theme_constant_override("separation", 3)
+	panel.add_child(v)
+	v.add_child(UiKit.label(str(r.get("name", "")), 8, col if (ready or claimed != "") else UiKit.C_TEXT))
+	var needs: PackedStringArray = []
+	for n in r.get("needs", []):
+		for m in missions:
+			if str(m.get("id", "")) == str(n):
+				needs.append(Lang.t(str(m.get("name", n))))
+	v.add_child(UiKit.label(Lang.t("Needs: %s") % ", ".join(needs), 6, UiKit.C_MUTED))
+	var g := HFlowContainer.new()
+	g.add_theme_constant_override("h_separation", 3)
+	g.add_theme_constant_override("v_separation", 3)
+	v.add_child(g)
+	for c in r.get("choices", []):
+		var cid := str(c.get("id", ""))
+		var info := _choice_info(str(c.get("item", "")))
+		var b := Button.new()
+		b.name = "PassPick_%s_%s" % [rid, cid]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(40, 40)
+		b.icon = info[0]
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.tooltip_text = str(info[1])
+		var chosen := (claimed == cid) or (claimed == "" and str(_pick.get(rid, "")) == cid)
+		b.add_theme_stylebox_override("normal", UiKit.box(Color(0.1, 0.08, 0.12, 0.9), C_GOLD if chosen else UiKit.C_BORDER, 2 if chosen else 1, 3, 2))
+		if claimed != "" and claimed != cid:
+			b.modulate = Color(1, 1, 1, 0.35)
+		elif claimed == "" and not ready:
+			b.modulate = Color(1, 1, 1, 0.6)
+		if ready and claimed == "":
+			b.pressed.connect(func(): _pick[rid] = cid; refresh())
+		else:
+			b.disabled = claimed != ""
+		g.add_child(b)
+	if claimed != "":
+		var got := ""
+		for c in r.get("choices", []):
+			if str(c.get("id", "")) == claimed:
+				got = str(_choice_info(str(c.get("item", "")))[1])
+		v.add_child(UiKit.label(Lang.t("✓ Claimed: %s") % got, 7, UiKit.C_GOOD))
+	elif ready:
+		var pick := str(_pick.get(rid, ""))
+		var label := Lang.t("Pick one above")
+		if pick != "":
+			for c in r.get("choices", []):
+				if str(c.get("id", "")) == pick:
+					label = Lang.t("Claim: %s") % str(_choice_info(str(c.get("item", "")))[1])
+		var cb := UiKit.button(label, func(): send({"t": Proto.C_PASS_CLAIM, "reward": rid, "choice": str(_pick.get(rid, ""))}), 120, 18)
+		cb.name = "PassClaim_" + rid
+		cb.disabled = pick == ""
+		v.add_child(cb)
+		v.add_child(UiKit.label("The choice is final. The reward comes as a token you can use, sell or trade.", 6, UiKit.C_MUTED))
+	else:
+		v.add_child(UiKit.label("Finish its missions to choose.", 6, UiKit.C_MUTED))
 	return panel

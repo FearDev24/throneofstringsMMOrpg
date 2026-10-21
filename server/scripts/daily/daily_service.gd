@@ -63,7 +63,6 @@ func claim(p: ServerPlayer) -> void:
 	gs.notice(p, "Daily chest, day %d: %s." % [day, ", ".join(got)], "info")
 	gs.fx(p.map_id, "daily", p.id, p.id)
 	gs.log.info("daily", "%s claimed day %d (streak %d)" % [p.name, day, int(st["streak"])])
-	gs.battle_pass.on_event(p, "daily")             # pass XP (D-094)
 	gs.metrics.event("daily", p, {"day": day})
 	gs.player_sessions.save_player(p)
 	send(p)

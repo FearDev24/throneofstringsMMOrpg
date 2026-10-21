@@ -18,8 +18,9 @@ The public server writes one JSON line per event to `<data dir>/metrics/<day>.js
 | `quest_done` | a quest is turned in | `quest` |
 | `hunt_task` | a hunting task is reported | `task` |
 | `daily` | the daily chest is opened | `day` |
-| `pass_level` | a battle pass level is reached (D-094) | `pl`, `why` |
-| `pass_claim` | a pass reward is claimed | `pl` |
+| `pass_mission` | a battle pass mission is completed (D-094) | `mission` |
+| `pass_claim` | a pass reward is claimed | `reward`, `choice` |
+| `cosmetic_unlock` | a cosmetic is unlocked from a token | `cosmetic`, `how` |
 | `pet_unlock` | a pet is unlocked | `pet`, `how` (token, bestiary) |
 | `market_sale` | a market offer is accepted | `item`, `n`, `price`, `pet_token` |
 | `trade` | a player trade completes | `stacks`, `pet_tokens` |
@@ -44,4 +45,4 @@ It downloads the folder read-only and writes `build\metrics\<date>\report.md`, w
 
 ## Dashboard
 
-`tools/metrics_dashboard.py <metrics folder> <out folder>` writes small CSV tables of totals only (no hashes): daily activity, the level funnel, the new systems per day, pass levels, pets and deaths by map. `tools/collect_metrics.ps1` runs it after the report (`build/metrics/<date>/dashboard/`); the tables feed the private dashboard artifact.
+`tools/metrics_dashboard.py <metrics folder> <out folder>` writes small CSV tables of totals only (no hashes): daily activity, the level funnel, the new systems per day, pass missions completed, pets and deaths by map. `tools/collect_metrics.ps1` runs it after the report (`build/metrics/<date>/dashboard/`); the tables feed the private dashboard artifact.

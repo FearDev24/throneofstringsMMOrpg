@@ -1097,33 +1097,54 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   pass with beta-test cosmetics (2026-10-18). Owner choices:
   - only battle-pass items are tradeable;
   - one free track for everyone;
-  - a private metrics dashboard.
+  - a private metrics dashboard;
+  - (2026-10-21) the pass is missions, not XP: complete the two current dungeons and win 30 boss
+    fights (15 Orc Chief + 15 Mire Matriarch) by the end of the beta (~2 months); the rewards are
+    one of the six pets and a choice between angel and demon wings.
 - **What:**
   - **Battle pass** (`server/scripts/pass/battle_pass_service.gd`, `resources/data/battle_pass.json`):
-    - season "beta1", 20 levels, 100 pass XP each;
-    - XP from kills by bestiary class (harmless 0, easy 1, medium 2, hard 3, capped at 300 a day),
-      bosses 40, quests 40, hunting tasks 30 and the daily chest 50;
-    - each level's reward is claimed by hand (`C_PASS_CLAIM`); a new season id starts it over.
+    - season "beta1", ends 2026-12-21 (UTC), four missions:
+      - complete the Orc Fortress and the Matriarch's Sanctum (their victory flags, any time);
+      - defeat the Orc Chief 15 times and the Mire Matriarch 15 times during the season.
+    - **Fair victories:** a boss win counts for a valid victor (BossService.victors) who did at
+      least 5% of the damage, or healed at least 5% of the boss's health in that fight.
+      BossService now sums the healing done in the room (`_heals`).
+    - **Rewards** (`C_PASS_CLAIM {reward, choice}`): the dungeons give a pet of your choice (one
+      of six); the 30 victories give angel or demon wings. The choice is final.
+    - A new season id starts it over.
+    - **Why 30:** with the 20-hour boss cooldown, 60 days allow about 72 wins per boss. 30 is about
+      20% of that: about two wins a week on each boss from the start, still possible for someone
+      who starts a month late.
   - **Pets** (`server/scripts/outfits/pet_service.gd`, `shared/util/pet_catalog.gd`): a slot of
     their own beside the cosmetic effect (save `pets`/`pet`, net field "pet").
     - Purely visual: the pet trails behind its owner (`client/scripts/world/pet_follower.gd`).
     - Six battle-pass pets (`resources/data/pets.json`, art by `tools/art/pet_art.py`, Strings
       creatures repainted).
-  - **Tradeable only from the pass:** the pass gives a pet *token* item (type `pet_token`). Tokens
-    can be sold on the market and traded. Using one (Unlock pet) consumes it and binds the pet to
-    the character. Pets themselves, miniatures and every other cosmetic are never traded.
+  - **Tradeable only from the pass:** the pass gives *token* items: `pet_token` (a pet) and
+    `cosmetic_token` (wings). Tokens can be sold on the market and traded. Using one (Unlock pet /
+    Unlock cosmetic) consumes it and binds the reward to the character. Pets, wings, miniatures
+    and every other cosmetic are never traded themselves.
+  - **Wings** (`assets/cosmetics/pass_wings_angel|demon*`, `resources/data/cosmetics.json`):
+    - Angel = the Herald's silhouette proposal p2;
+    - Demon = a new membrane wing on the same skeleton, projection and timing
+      (`asas_demoniacas` in `tools/art/cosmetic_fx_v2.py`);
+    - `tools/art/pass_wings_art.py` copies both to production and draws their tokens.
   - **Bestiary miniatures:** completing a creature's bestiary unlocks `mini_<monster>` (its own
     sheet, smaller), always bound. Older saves get the ones they have earned at login.
   - **Windows:** Battle Pass and Pets, reached from the PC grid ("Pass", "Pets") and the Menu.
   - **Metrics:**
-    - new events: `boss_kill`, `quest_done`, `hunt_task`, `daily`, `pass_level`, `pass_claim`,
-      `pet_unlock`, `market_sale` (with `pet_token`) and `trade` (with `pet_tokens`);
+    - new events: `boss_kill`, `quest_done`, `hunt_task`, `daily`, `pass_mission`, `pass_claim`,
+      `pet_unlock`, `cosmetic_unlock`, `market_sale` (with `pet_token`) and `trade` (with
+      `pet_tokens`);
     - a death is now recorded on the map where it happened (it was recorded after the respawn,
       so always in town);
     - `tools/metrics_dashboard.py` turns the events into anonymous total tables for the private
       dashboard artifact (`tools/collect_metrics.ps1` runs it).
-  - **GM:** `/passxp <n>`; `/bestiary <monster>` also grants the miniature.
+  - **GM (test servers):** `/passboss <boss> <n>`, `/passdone`; `/bestiary <monster>` also
+    grants the miniature.
 - **Tests:**
-  - unit: test_pets_pass (9 tests);
-  - real-client E2E: pets_pass_e2e phase pp, 19 / 0 (claim, token in the backpack, Unlock pet,
-    the pet following in the world, the miniature).
+  - unit: test_pets_pass (11 tests);
+  - real-client E2E: pets_pass_e2e phase pp, 23 / 0:
+    - the pass window, picking and claiming;
+    - both tokens unlocked from the backpack;
+    - the demon wings in each facing and the angel wings, with the pet following.

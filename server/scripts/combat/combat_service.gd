@@ -322,7 +322,7 @@ func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
 	if healer != target and gs.party.same_party(healer, target) and target.is_battle_locked(gs.now_ms):
 		healer.last_party_contribution_at = gs.now_ms
 	if healer != target and real > 0:
-		gs.bosses.note_fight(healer, target)          # healing the group in a boss room (D-084)
+		gs.bosses.note_fight(healer, target, "", real)  # healing the group in a boss room (D-084; amount: D-094)
 	return real
 
 # ---- deaths -----------------------------------------------------------------------
@@ -351,7 +351,6 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		gs.forge.on_kill(p, m)                     # soul threads
 		gs.hunting.on_kill(p, m)                   # hunting tasks (elite ones count furious kills)
 		gs.weekly.on_kill(p, m.def.id)             # weekly board
-		gs.battle_pass.on_kill(p, m.def)           # pass XP (D-094)
 		if m.def.is_boss:
 			gs.metrics.event("boss_kill", p, {"boss": m.def.id, "group": m.damage_by_player.size()})
 	gs.bosses.on_kill(m)                       # Bosstiary (before the corpse: the loot bonus counts this kill)
