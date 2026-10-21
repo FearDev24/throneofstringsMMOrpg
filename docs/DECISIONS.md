@@ -1091,3 +1091,39 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - integration: 70 / 0;
   - real-client E2E: proto_e2e (mm, mm2, wm, pre, pm) and lots_e2e (inv, trade_a+b, an), all
     passing.
+
+## D-094 — Beta battle pass, pets, bestiary miniatures and game metrics
+- **Why:** the owner asked for game metrics, a cosmetic pet, bestiary miniatures and a battle
+  pass with beta-test cosmetics (2026-10-18). Owner choices:
+  - only battle-pass items are tradeable;
+  - one free track for everyone;
+  - a private metrics dashboard.
+- **What:**
+  - **Battle pass** (`server/scripts/pass/battle_pass_service.gd`, `resources/data/battle_pass.json`):
+    - season "beta1", 20 levels, 100 pass XP each;
+    - XP from kills by bestiary class (harmless 0, easy 1, medium 2, hard 3, capped at 300 a day),
+      bosses 40, quests 40, hunting tasks 30 and the daily chest 50;
+    - each level's reward is claimed by hand (`C_PASS_CLAIM`); a new season id starts it over.
+  - **Pets** (`server/scripts/outfits/pet_service.gd`, `shared/util/pet_catalog.gd`): a slot of
+    their own beside the cosmetic effect (save `pets`/`pet`, net field "pet").
+    - Purely visual: the pet trails behind its owner (`client/scripts/world/pet_follower.gd`).
+    - Six battle-pass pets (`resources/data/pets.json`, art by `tools/art/pet_art.py`, Strings
+      creatures repainted).
+  - **Tradeable only from the pass:** the pass gives a pet *token* item (type `pet_token`). Tokens
+    can be sold on the market and traded. Using one (Unlock pet) consumes it and binds the pet to
+    the character. Pets themselves, miniatures and every other cosmetic are never traded.
+  - **Bestiary miniatures:** completing a creature's bestiary unlocks `mini_<monster>` (its own
+    sheet, smaller), always bound. Older saves get the ones they have earned at login.
+  - **Windows:** Battle Pass and Pets, reached from the PC grid ("Pass", "Pets") and the Menu.
+  - **Metrics:**
+    - new events: `boss_kill`, `quest_done`, `hunt_task`, `daily`, `pass_level`, `pass_claim`,
+      `pet_unlock`, `market_sale` (with `pet_token`) and `trade` (with `pet_tokens`);
+    - a death is now recorded on the map where it happened (it was recorded after the respawn,
+      so always in town);
+    - `tools/metrics_dashboard.py` turns the events into anonymous total tables for the private
+      dashboard artifact (`tools/collect_metrics.ps1` runs it).
+  - **GM:** `/passxp <n>`; `/bestiary <monster>` also grants the miniature.
+- **Tests:**
+  - unit: test_pets_pass (9 tests);
+  - real-client E2E: pets_pass_e2e phase pp, 19 / 0 (claim, token in the backpack, Unlock pet,
+    the pet following in the world, the miniature).

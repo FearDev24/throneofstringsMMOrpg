@@ -222,6 +222,8 @@ func accept(p: ServerPlayer, oid: int, amount: int) -> void:
 	gs.player_sessions.save_player(p)
 	gs.log.info("market", "%s accepted %s offer #%d of %s: %dx %s @%d" % [p.name, o["kind"], oid, o["owner"], amount, key_of(id, tier), int(o["price"])])
 	gs.notice(p, "Trade done.", "info")
+	var sold := gs.data.item(id)
+	gs.metrics.event("market_sale", p, {"item": id, "n": amount, "price": int(o["price"]), "pet_token": sold != null and sold.type == "pet_token"})
 	gs.storage.send_state(p)
 	send_item(p, id, tier)
 	send_summary(p)

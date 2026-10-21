@@ -7,7 +7,7 @@ extends RefCounted
 
 var gs: GameServer
 
-const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck | /quest <id> [done|reset]"
+const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck | /quest <id> [done|reset] | /passxp <n>"
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -224,6 +224,11 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			var tier := mini(_i(a, 2, 0), ForgeRules.max_tier(d, gs.data.forge_cfg))     # optional tier (Weaver's Anvil)
 			var left := gs.inventory.add_item(p, a[0], clampi(_i(a, 1, 1), 1, 1000), -1, maxi(0, tier))
 			return "Given. (%d did not fit)" % left
+		"passxp":
+			# test servers: battle pass XP (D-094)
+			gs.battle_pass.add_xp(p, clampi(_i(a, 0, 100), 1, 100000), "gm")
+			gs.battle_pass.send(p)
+			return "Pass XP: %d." % int(gs.battle_pass.state(p)["xp"])
 		"dailyreset":
 			# test servers: today's chest can be opened again, keeping the streak
 			p.daily["last_day"] = gs.daily.today() - 1
@@ -332,7 +337,11 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 				names.append("%s(%d,%s)" % [pl.name, pl.level, pl.map_id])
 			return "Online: " + ", ".join(names)
 		"bestiary", "charmpts", "charmluck":
-			return gs.charms.admin(p, cmd, a)
+			var out: String = gs.charms.admin(p, cmd, a)
+			if cmd == "bestiary":
+				gs.pets.on_login(p)                  # miniatures of the creatures now complete (D-094)
+				gs.pets.send(p)
+			return out
 		"partytest":
 			var t2 := gs.world.find_player_by_name(" ".join(a))
 			if t2 == null:

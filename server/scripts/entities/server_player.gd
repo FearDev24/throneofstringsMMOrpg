@@ -73,6 +73,11 @@ var outfit_look := {}               # {o: outfit id, a: addons worn, c: [primary
 var cosmetics := {}                 # cosmetic id -> unix time it was unlocked
 var cosmetic := ""                  # the one equipped ("" = none)
 var cosmetic_change_at := 0         # runtime throttle
+## Pets (PetService, D-094): a slot of their own, beside the cosmetic effect.
+var pets := {}                      # pet id -> unix time it was unlocked (always bound to the character)
+var pet := ""                       # the pet following the character ("" = none)
+var pet_change_at := 0              # runtime throttle
+var bpass := {}                     # battle pass {season, xp, claimed: [levels]} (BattlePassService)
 var forge := {}                     # {threads, cap} soul threads for the Weaver's Anvil (ForgeService)
 var charms_unlocked: Array = []     # charm ids bought with charm points (CharmService)
 var charms := {}                    # charm id -> monster id it is bound to
@@ -148,6 +153,7 @@ func net_state() -> Dictionary:
 	s["oc"] = (outfit_look.get("c", [0, 0]) as Array).duplicate()
 	s["prm"] = premium                   # the gold star by the name
 	s["cfx"] = cosmetic                  # cosmetic effect equipped, always sent: unequipping must clear it (D-092)
+	s["pet"] = pet                       # pet following the character, always sent (D-094)
 	s["bt"] = battle_lock_until > 0      # in combat (the battle lock): spirit manifestations pause
 	return s
 
@@ -183,6 +189,7 @@ func to_record() -> Dictionary:
 		"weekly": weekly.duplicate(true),
 		"outfits": outfits.duplicate(), "outfit_look": outfit_look.duplicate(true),
 		"cosmetics": cosmetics.duplicate(), "cosmetic": cosmetic,
+		"pets": pets.duplicate(), "pet": pet, "bpass": bpass.duplicate(true),
 		"charms_unlocked": charms_unlocked.duplicate(), "charms": charms.duplicate(),
 		"map": map_id, "x": pos.x, "y": pos.y, "stamina_minutes": stamina_minutes,
 		"offline_training": offline_training.duplicate(true), "last_logout_at": last_logout_at,
@@ -249,7 +256,16 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 	# id at login, so a cosmetic no longer known falls back to none)
 	var cw = r.get("cosmetic", "")
 	p.cosmetic = str(cw) if cw is String and CosmeticCatalog.valid_id(cw) else ""
-	for k in ["daily", "stats", "achievements", "outfits", "cosmetics"]:      # plain {string: int} maps (absent in older saves)
+	var pw = r.get("pet", "")                        # PetService checks the id at login
+	p.pet = str(pw) if pw is String else ""
+	var bp = r.get("bpass", {})                      # battle pass (absent in older saves: nothing earned)
+	if bp is Dictionary:
+		var cl: Array = []
+		for v in (bp.get("claimed", []) if bp.get("claimed") is Array else []):
+			cl.append(int(v))
+		p.bpass = {"season": str(bp.get("season", "")), "xp": maxi(0, int(bp.get("xp", 0))), "claimed": cl,
+			"day": str(bp.get("day", "")), "kx": maxi(0, int(bp.get("kx", 0)))}
+	for k in ["daily", "stats", "achievements", "outfits", "cosmetics", "pets"]:      # plain {string: int} maps (absent in older saves)
 		var src = r.get(k, {})
 		var dst := {}
 		if src is Dictionary:

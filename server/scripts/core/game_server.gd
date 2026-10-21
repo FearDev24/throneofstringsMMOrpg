@@ -77,6 +77,8 @@ var guilds: GuildService
 var weekly: WeeklyService
 var outfits: OutfitService
 var cosmetics: CosmeticService
+var pets: PetService
+var battle_pass: BattlePassService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -147,6 +149,8 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	weekly = WeeklyService.new(self)
 	outfits = OutfitService.new(self)
 	cosmetics = CosmeticService.new(self)
+	pets = PetService.new(self)
+	battle_pass = BattlePassService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -296,6 +300,10 @@ func _register_routes() -> void:
 	_route(Proto.C_OUTFIT_SET, ST_GAME, func(s, m): outfits.set_look(s.player, m))
 	_route(Proto.C_COSMETIC_GET, ST_GAME, func(s, _m): cosmetics.send(s.player))
 	_route(Proto.C_COSMETIC_SET, ST_GAME, func(s, m): cosmetics.set_cosmetic(s.player, m))
+	_route(Proto.C_PET_GET, ST_GAME, func(s, _m): pets.send(s.player))
+	_route(Proto.C_PET_SET, ST_GAME, func(s, m): pets.set_pet(s.player, m))
+	_route(Proto.C_PASS_GET, ST_GAME, func(s, _m): battle_pass.send(s.player))
+	_route(Proto.C_PASS_CLAIM, ST_GAME, func(s, m): battle_pass.claim(s.player, m))
 	_route(Proto.C_WEEKLY_GET, ST_GAME, func(s, _m): weekly.send(s.player))
 	_route(Proto.C_WEEKLY_DELIVER, ST_GAME, func(s, m): weekly.deliver(s.player, Proto.get_int(m, "npc"), Proto.get_int(m, "idx")))
 	_route(Proto.C_WEEKLY_CLAIM, ST_GAME, func(s, m): weekly.claim(s.player, Proto.get_int(m, "npc")))

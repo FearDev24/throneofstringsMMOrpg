@@ -1,0 +1,14 @@
+{
+  "_notes": "Pets (PetService, D-094): one follows the character, in its own slot beside the cosmetic effect. Battle-pass pets come only from their token item (pet_token_<id>): the token can be sold on the market and traded; once used, the pet is bound to the character. Bestiary miniatures (mini_<monster id>) unlock when a creature's bestiary is complete and are always bound. Art: tools/art/pet_art.py (base = the Strings creature repainted on its ramp).",
+  "miniature_scale": 0.6,
+  "pet_scale": 0.75,
+  "excluded_miniatures": ["straw_dummy"],
+  "pets": [
+    {"id": "beta_ember_pup", "name": "Ember Pup", "base": "wolf", "ramp": ["#5a1a0a", "#a8361a", "#e86a24", "#ffb04a", "#ffe08a"], "token_rim": "#c8a040", "token_face": "#3a1a2a", "glow": "#ff8a3a"},
+    {"id": "beta_frost_wisp", "name": "Frost Wisp", "base": "rimewisp", "ramp": ["#1a3a6a", "#2e74b8", "#5ab8e8", "#a8e8ff", "#eaffff"], "token_rim": "#c8a040", "token_face": "#1a2240", "glow": "#9ae4ff"},
+    {"id": "beta_moss_toad", "name": "Moss Toadling", "base": "mire_toad", "ramp": ["#1e3a14", "#3e6a1e", "#6aa82a", "#b4d84a", "#f0f08a"], "token_rim": "#c8a040", "token_face": "#1c2a18", "glow": "#c8f070"},
+    {"id": "beta_gilded_beetle", "name": "Gilded Beetle", "base": "shellback_beetle", "ramp": ["#4a2a0a", "#8a5a14", "#c8962a", "#f0cc4a", "#fff4b0"], "token_rim": "#e8e8f0", "token_face": "#2a1e10", "glow": "#ffe070"},
+    {"id": "beta_dusk_moth", "name": "Dusk Moth", "base": "gloomwing", "ramp": ["#2a1240", "#58248a", "#8e4ac8", "#c48aec", "#f0d8ff"], "token_rim": "#c8a040", "token_face": "#1e1028", "glow": "#c890ff"},
+    {"id": "beta_spark_hound", "name": "Spark Hound", "base": "spindle_hound", "ramp": ["#141a4a", "#2a3ea0", "#3e8ae8", "#8ae0ff", "#ffffff"], "token_rim": "#e8e8f0", "token_face": "#101838", "glow": "#9ad8ff"}
+  ]
+}

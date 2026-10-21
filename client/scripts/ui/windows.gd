@@ -8,7 +8,7 @@ class MenuWindow extends GameWindow:
 	const ICON_IDS := {"Ideas & Tickets": "ticket", "Store & Premium": "cash", "Inventory": "inventory",
 		"Character & Skills": "character", "Spellbook": "spellbook", "Quests": "quests", "Hunt Analyzer": "analyzer",
 		"Party": "party", "Hotkeys (set up the bar)": "!keys", "Bestiary": "bestiary", "Bosstiary": "bosstiary",
-		"Daily chest": "daily", "Achievements": "achievements", "Guild": "guild", "Friends": "friends", "Help & Codex": "codex", "GM Panel": "admin",
+		"Daily chest": "daily", "Battle Pass": "pass", "Pets": "pets", "Achievements": "achievements", "Guild": "guild", "Friends": "friends", "Help & Codex": "codex", "GM Panel": "admin",
 		"Outfit": "@items/cloth_robe", "Chat log": "@ui/icon_list", "Quest tracker": "@items/etched_rubbing",
 		"Hunters' Lodge": "@items/huntmasters_fang",
 		"Loot list": "@items/leather_backpack", "What's new": "@items/etched_rubbing"}
@@ -67,6 +67,8 @@ class MenuWindow extends GameWindow:
 				["Hunters' Lodge", func(): h.toggle_window("hunt"); close()],
 				["Bosstiary", func(): h.toggle_window("bosstiary"); close()],
 				["Daily chest", func(): h.toggle_window("daily"); close()],
+				["Battle Pass", func(): h.toggle_window("pass"); close()],
+				["Pets", func(): h.toggle_window("pets"); close()],
 				["Achievements", func(): h.toggle_window("achievements"); close()],
 				["Guild", func(): h.toggle_window("guild"); close()],
 				["Friends", func(): h.toggle_window("friends"); close()],
@@ -738,6 +740,11 @@ class InventoryWindow extends GameWindow:
 				acts.append(UiKit.button("Use", func(): gc.hud.use_rune(rid), 50, 16))
 			elif d3.equip_slot() != "":
 				acts.append(UiKit.button("Equip", func(): send({"t": Proto.C_EQUIP, "inv": sel_index}); sel_src = "", 50, 16))
+			elif d3.type == "pet_token":
+				# D-094: the pet is unlocked and bound; the token itself is tradeable until then
+				var ub := UiKit.button("Unlock pet", func(): send({"t": Proto.C_USE_ITEM, "inv": sel_index}); sel_src = "", 70, 16)
+				ub.name = "PetUnlock"
+				acts.append(ub)
 			elif d3.type == "container":
 				acts.append(UiKit.button("Wear", func(): send({"t": Proto.C_BAG, "op": "wear", "inv": sel_index}); sel_src = "", 44, 16))
 			if worn and sel_src == "inv" and d3.type != "container":

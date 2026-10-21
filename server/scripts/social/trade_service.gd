@@ -169,6 +169,12 @@ func _execute(t: Trade) -> void:
 	pa.dirty_inv = true
 	pb.dirty_inv = true
 	gs.log.info("trade", "%s <-> %s: %s | %s" % [pa.name, pb.name, _desc(oa), _desc(ob)])
+	var tokens := 0
+	for e in oa + ob:
+		var d := gs.data.item(str(e["id"]))
+		if d != null and d.type == "pet_token":
+			tokens += int(e["n"])
+	gs.metrics.event("trade", pa, {"stacks": oa.size() + ob.size(), "pet_tokens": tokens})
 	for p in [pa, pb]:
 		gs.send(p, gs.inv_payload(p))
 		gs.player_sessions.save_player(p)

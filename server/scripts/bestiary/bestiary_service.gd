@@ -41,6 +41,7 @@ func on_kill(p: ServerPlayer, m: Defs.MonsterDefinition) -> void:
 		if s1 >= 3:
 			p.charm_points += int(cl["charms"])
 			gs.notice(p, "Bestiary completed: %s (+%d charm points)." % [m.name, int(cl["charms"])], "good")
+			gs.pets.on_bestiary_complete(p, m)      # its miniature, as a pet (D-094)
 		else:
 			gs.notice(p, "Bestiary: you learned more about the %s (stage %d of 3)." % [m.name, s1], "good")
 

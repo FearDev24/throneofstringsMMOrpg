@@ -133,8 +133,12 @@ func test_every_item_has_a_source() -> void:
 				src[str(o.get("item", ""))] = true
 			elif str(o.get("type", "")) == "brew":
 				src[str(o.get("gives", {}).get("id", ""))] = true
+	for lv in _data().pass_cfg.get("levels", []):                # battle pass rewards (D-094)
+		for r in lv.get("rewards", []):
+			if str(r.get("kind", "")) == "item":
+				src[str(r["id"])] = true
 	for d in _data().items.values():
-		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure, anvil, gathering or brewing)" % d.id)
+		assert_true(src.has(d.id), "%s can be obtained (shop, loot, quest, start kit, conjure, anvil, gathering, brewing or battle pass)" % d.id)
 
 ## Rank-gated gear of the Hunters' Lodge (hunting.json): rare and up, sold only to ranked hunters.
 func _lodge_shop() -> Array:

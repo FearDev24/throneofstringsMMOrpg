@@ -1,0 +1,37 @@
+{
+  "id": "pet_token_beta_spark_hound",
+  "category": "items",
+  "size": 16,
+  "outline": "none",
+  "notes": "Spark Hound Token: the pet's first frame on a medallion (tools/art/pet_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_stone",
+    "B": "db_ice",
+    "C": "void_dk",
+    "D": "db_white",
+    "E": "db_black",
+    "F": "db_blue",
+    "G": "db_cyan"
+  },
+  "frames": [
+    [
+      ".......AA.......",
+      "....AABBBBAA....",
+      "...ABBBCCBBBA...",
+      "..ABDCCCCCCDBA..",
+      ".ABBCCCCCCEEBBA.",
+      ".ABEECCCCCECEBA.",
+      ".BBCFEEEEEGFGEB.",
+      "ABCCFEGGFFFFFEBA",
+      "ABCCFFFFFFCCECBA",
+      ".BBCFFFFCFCCEBB.",
+      ".ABCEFCFCFCECBA.",
+      ".ABBFCCCCEFEBBA.",
+      "..ABCCCCCECEBA..",
+      "...ABBBCCBBBA...",
+      "....AABBBBAA....",
+      ".......AA......."
+    ]
+  ]
+}

@@ -139,6 +139,7 @@ func setup(e: Dictionary) -> void:
 	_load_sheet(sid)
 	_apply_dye(e)
 	_apply_cosmetic(e)
+	_apply_pet(e)
 	_phase_ms = float((id * 137) % 997)
 	show_name = kind == "p" or kind == "n" or bool(e.get("boss", false))
 	z_index = -1 if kind == "c" or (kind == "f" and not bool(e.get("bar", false))) else 0
@@ -261,6 +262,23 @@ func _apply_cosmetic(e: Dictionary) -> void:
 	cosmetic.setup(self, CosmeticCatalog.get_def(cid))
 	add_child(cosmetic)
 
+## Players: the pet following them (net "pet", D-094), its own node drawn behind the body.
+var pet: PetFollower = null
+func _apply_pet(e: Dictionary) -> void:
+	if kind != "p":
+		return
+	var pid := str(e.get("pet", ""))
+	if pet != null and is_instance_valid(pet):
+		if pet.def.get("id", "") == pid:
+			return
+		pet.leave()
+		pet = null
+	if pid == "" or not PetCatalog.exists(pid):
+		return
+	pet = PetFollower.new()
+	add_child(pet)
+	pet.setup(self, PetCatalog.get_def(pid))
+
 ## Pose frame lists from sprites.json, kept only when this sheet really has every frame
 ## (old 3-frame sheets simply play no pose).
 func _valid(list) -> Array:
@@ -329,6 +347,8 @@ func update_state(e: Dictionary) -> void:
 			_apply_dye(e)
 		if str(e.get("cfx", "")) != str(data.get("cfx", "")) or (str(e.get("cfx", "")) != "" and cosmetic == null):
 			_apply_cosmetic(e)                  # independent of the outfit (D-092)
+		if str(e.get("pet", "")) != str(data.get("pet", "")) or (str(e.get("pet", "")) != "" and pet == null):
+			_apply_pet(e)                       # D-094
 	# the server's facing counts when it changes and we did not just turn on our own (a step
 	# or an attack seen here comes first)
 	var fl := bool(e.get("fl", false))

@@ -59,7 +59,7 @@ def main(argv):
     for e in ev:
         if e["ev"] == "char_created":
             import datetime as dt
-            per_day[dt.datetime.utcfromtimestamp(e["t"]).strftime("%Y-%m-%d")] += 1
+            per_day[dt.datetime.fromtimestamp(e["t"], dt.timezone.utc).strftime("%Y-%m-%d")] += 1
     L += ["## Personagens novos por dia", ""] + ["- %s: %d" % (d, n) for d, n in sorted(per_day.items())] + ["" if per_day else "Nenhum.", ""]
     firsts = [i["first_min"] for i in new if i["first_min"] is not None]
     L += ["## Primeira sessão", "",

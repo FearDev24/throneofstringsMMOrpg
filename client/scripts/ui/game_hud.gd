@@ -254,7 +254,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Awards", "achievements"], ["Guild", "guild"], ["Friends", "friends"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Pass", "pass"], ["Pets", "pets"], ["Awards", "achievements"], ["Guild", "guild"], ["Friends", "friends"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
 			var id: String = e[1]
 			var b := UiKit.button(e[0], func():
 				if id == "!battle":
@@ -742,6 +742,8 @@ func open_window(id: String, arg = null) -> void:
 		"market": w = MarketWindow.new(gc)
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
+		"pass": w = PassWindow.new(gc)
+		"pets": w = PetsWindow.new(gc)
 		"ticket": w = TicketWindow.new(gc)
 		"cash": w = CashShopWindow.new(gc)
 		"friends": w = FriendsWindow.new(gc)
@@ -781,7 +783,7 @@ func open_window(id: String, arg = null) -> void:
 const MENU_ICONS := {"inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "skills/ember_lance",
 	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/status_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
-	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
+	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "pass": "items/pet_token_beta_gilded_beetle", "pets": "items/pet_token_beta_ember_pup", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
 	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "friends": "ui/menu_party", "admin": "items/rimeguard_shield"}
 
 func menu_icon(id: String) -> Texture2D:

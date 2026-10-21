@@ -115,6 +115,7 @@ class ItemDefinition:
 	var slots := 0                 # containers (backpacks, D-074): how many stacks they hold
 	var stack_icons := {}          # min count -> icon: a bigger pile drawn for more coins (D-060)
 	var set_id := ""               # filled by GameData from item_sets.json ("" = no set)
+	var pet := ""                  # pet tokens (type "pet_token", D-094): the pet unlocked when the token is used
 	static func from_dict(d: Dictionary) -> ItemDefinition:
 		var o := ItemDefinition.new(); DefUtil.fill(o, d)
 		if d.get("weapon") is Dictionary: o.weapon = WeaponDefinition.from_dict(d["weapon"])

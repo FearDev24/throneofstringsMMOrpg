@@ -1,0 +1,38 @@
+{
+  "id": "pet_token_beta_dusk_moth",
+  "category": "items",
+  "size": 16,
+  "outline": "none",
+  "notes": "Dusk Moth Token: the pet's first frame on a medallion (tools/art/pet_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_darkolive",
+    "B": "db_tan",
+    "C": "outline",
+    "D": "db_white",
+    "E": "db_black",
+    "F": "db_purple",
+    "G": "void_dk",
+    "H": "db_ice"
+  },
+  "frames": [
+    [
+      ".......AA.......",
+      "....AABBBBAA....",
+      "...ABBBCCBBBA...",
+      "..ABDCCCCCCBBA..",
+      ".ABBCCCECCECBBA.",
+      ".ABCCCEFEEFCCBA.",
+      ".BBCEFEFFFGEFEB.",
+      "ABCEFGFFFFGFGEBA",
+      "ABCEGGGGGGGGGEBA",
+      ".BBEGGGFFFHGGEB.",
+      ".ABEEGGFFGGGGBA.",
+      ".ABBCECEGGECEBA.",
+      "..ABBCCEEGEBBA..",
+      "...ABBBCCEBBA...",
+      "....AABBBBAA....",
+      ".......AA......."
+    ]
+  ]
+}

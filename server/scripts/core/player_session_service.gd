@@ -69,6 +69,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	p.xp = maxi(p.xp, gs.data.xp_for_level(p.level))
 	gs.outfits.apply(p, false)                   # the outfit worn (docs/OUTFITS.md)
 	gs.cosmetics.apply(p, false)                 # the cosmetic worn, checked (D-092)
+	gs.pets.on_login(p)                          # miniatures earned, the pet checked (D-094)
 	gs.dungeons.migrate(p)                       # earlier boss victories open their shortcuts (D-084)
 	p.id = gs.world.new_id()
 	p.session_id = s.id
@@ -102,6 +103,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	if not training_report.is_empty(): report["training"] = training_report
 	if stamina_report > 0.0: report["stamina_gained"] = int(stamina_report)
 	gs.cosmetics.send(p)                     # before the world: the client knows the catalogue (lab or not)
+	gs.pets.send(p)
 	_send_enter(p, report)
 	if resumed:
 		gs.resume.restore_target(p)

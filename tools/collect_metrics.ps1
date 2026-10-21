@@ -22,4 +22,6 @@ if ("$b64".Trim() -ne "") {
 }
 $a = @("$PSScriptRoot\metrics_report.py", (Join-Path $out "metrics"), (Join-Path $out "report.md"))
 & python @a
+& python "$PSScriptRoot/metrics_dashboard.py" (Join-Path $out "metrics") (Join-Path $out "dashboard")
 Write-Host "Report: $(Join-Path $out 'report.md')"
+Write-Host "Dashboard tables: $(Join-Path $out 'dashboard')"

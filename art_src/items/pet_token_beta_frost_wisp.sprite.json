@@ -1,0 +1,38 @@
+{
+  "id": "pet_token_beta_frost_wisp",
+  "category": "items",
+  "size": 16,
+  "outline": "none",
+  "notes": "Frost Wisp Token: the pet's first frame on a medallion (tools/art/pet_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_darkolive",
+    "B": "db_tan",
+    "C": "void_dk",
+    "D": "db_white",
+    "E": "outline",
+    "F": "db_ice",
+    "G": "db_navy",
+    "H": "db_cyan"
+  },
+  "frames": [
+    [
+      ".......AA.......",
+      "....AABBBBAA....",
+      "...ABBBCCBBBA...",
+      "..ABDCCCECCEDA..",
+      ".ABBEDEEEEEEBBA.",
+      ".ABCCEDDDDDCEBA.",
+      ".BBCDEDDDDFEEBB.",
+      "ABCCEEDGDGGECCBA",
+      "ABCCCEDDGGHECCBA",
+      ".BBCCCFFFHHCCBB.",
+      ".ABCCCEHHHECCBA.",
+      ".ABBCCCEHECCBBA.",
+      "..ABBCCEHECBBA..",
+      "...ABBBCEBBBA...",
+      "....AABBBBAA....",
+      ".......AA......."
+    ]
+  ]
+}

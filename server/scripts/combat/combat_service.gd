@@ -351,6 +351,9 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		gs.forge.on_kill(p, m)                     # soul threads
 		gs.hunting.on_kill(p, m)                   # hunting tasks (elite ones count furious kills)
 		gs.weekly.on_kill(p, m.def.id)             # weekly board
+		gs.battle_pass.on_kill(p, m.def)           # pass XP (D-094)
+		if m.def.is_boss:
+			gs.metrics.event("boss_kill", p, {"boss": m.def.id, "group": m.damage_by_player.size()})
 	gs.bosses.on_kill(m)                       # Bosstiary (before the corpse: the loot bonus counts this kill)
 	gs.loot.create_corpse(m)
 	gs.spawns.on_monster_died(m)
@@ -379,8 +382,9 @@ func _player_died(p: ServerPlayer, killer: Creature) -> void:
 	gs.targets.clear(p, "dead")
 	gs.world.set_follow(p, 0)
 	gs.training.cancel(p, "dead")
+	var died_on := p.map_id                       # the metric names where it happened, not the temple
 	var home: Defs.MapDefinition = gs.data.maps[gs.data.character.home_map]
 	gs.world.change_map(p, home.id, home.spawn_point)
 	gs.send(p, {"t": Proto.S_DEATH, "xp_lost": loss, "killer": killer.name if killer else ""})
-	gs.metrics.event("death", p, {"by": killer.name if killer else ""})
+	gs.metrics.event("death", p, {"by": killer.name if killer else "", "map": died_on})
 	gs.player_sessions.save_player(p)

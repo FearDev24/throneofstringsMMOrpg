@@ -54,6 +54,8 @@ var storage := {}
 var weekly := {}                     # weekly board of the lodge (S_WEEKLY)
 var outfits := {}                    # outfits owned and the look worn (S_OUTFITS, docs/OUTFITS.md)
 var cosmetics := {}                  # cosmetic effects owned and the one worn (S_COSMETICS, D-092)
+var pets := {}                       # pets owned and the one following (S_PETS, D-094)
+var battle_pass := {}                # the season and this character's progress (S_PASS, D-094)
 var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var restart := {}                    # announced restart (S_RESTART, docs/RESTART.md): {left, reason}
@@ -188,6 +190,12 @@ func apply(msg: Dictionary) -> void:
 			CosmeticCatalog.set_lab(bool(msg.get("lab", false)))
 			cosmetics = msg
 			changed.emit("cosmetics")
+		Proto.S_PETS:
+			pets = msg
+			changed.emit("pets")
+		Proto.S_PASS:
+			battle_pass = msg
+			changed.emit("pass")
 		Proto.S_GUILD:
 			guild = msg
 			changed.emit("guild")

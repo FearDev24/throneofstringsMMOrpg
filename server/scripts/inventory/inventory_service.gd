@@ -499,6 +499,10 @@ func use_index(p: ServerPlayer, idx: int) -> void:
 		gs.notice(p, "Stand next to a Training Dummy and tap it to train.")
 	elif d.type == "container":
 		wear_bag(p, idx)
+	elif d.type == "pet_token":
+		var why := gs.pets.use_token(p, idx)     # D-094: the pet is unlocked, the token used up
+		if why != "":
+			gs.notice(p, why, "error")
 	else:
 		gs.notice(p, "You cannot use this item.")
 

@@ -119,6 +119,12 @@ const S_OUTFITS := "outfits"             # {owned: {outfit: addons}, look: {o, a
 const C_COSMETIC_GET := "cosmetic_get"   # {} -> S_COSMETICS
 const C_COSMETIC_SET := "cosmetic_set"   # {id} equip a cosmetic effect ("" = none; D-092)
 const S_COSMETICS := "cosmetics"         # {owned: [id], equipped: id, lab: bool}
+const C_PET_GET := "pet_get"             # {} -> S_PETS
+const C_PET_SET := "pet_set"             # {id} the pet that follows the character ("" = none; D-094)
+const S_PETS := "pets"                   # {owned: [id], equipped: id}
+const C_PASS_GET := "pass_get"           # {} -> S_PASS
+const C_PASS_CLAIM := "pass_claim"       # {level} claim a battle pass reward (D-094)
+const S_PASS := "pass"                   # {season, name, xp, per_level, levels, claimed, kx, kx_cap}
 const C_TICKET_GET := "ticket_get"     # {} -> S_TICKET (docs/TICKETS.md)
 const C_TICKET_SEND := "ticket_send"   # {kind: suggestion|complaint|bug, text}
 const S_TICKET := "ticket"             # {mine: [{at, kind, text, status}], min, max, per_day}

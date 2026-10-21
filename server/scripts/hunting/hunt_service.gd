@@ -172,6 +172,8 @@ func report(p: ServerPlayer, npc_id: int, task_id: String) -> void:
 		gs.fx(p.map_id, "level_up", p.id, p.id, 0)
 	refresh_title(p)
 	gs.log.info("hunt", "%s reported %s (%d points)" % [p.name, task_id, points(p)])
+	gs.battle_pass.on_event(p, "hunting")           # pass XP (D-094)
+	gs.metrics.event("hunt_task", p, {"task": task_id})
 	gs.player_sessions.save_player(p)
 	send(p)
 
