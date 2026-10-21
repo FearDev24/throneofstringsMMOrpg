@@ -12,6 +12,7 @@ dev actions). Then ffmpeg makes, per scene:
 
   python3 tools/marketing/record_clips.py [scene ...]      # default: all scenes
   OUT=/some/dir GODOT=/path/to/godot python3 tools/marketing/record_clips.py tour
+  RENDER_ONLY=1 python3 tools/marketing/record_clips.py tour   # re-encode the last recording
 
 Needs: Linux, xvfb-run, Godot 4.7.1, Pillow and imageio-ffmpeg (pip install pillow imageio-ffmpeg).
 The rendered videos are NOT committed (they are large): they go to OUT (default
@@ -60,7 +61,7 @@ SCENES["tour"] = {
 # ---- mage spells on a pack of rats (frozen so every spell lands) -----------------------
 SCENES["mage"] = {
     "voc": "mage", "start": 6.2, "length": 20.0,
-    "say": INTRO + [("/tp greenwood 20 31", 4.6), ("/level 100", 5.1), ("/freeze", 5.6),
+    "say": INTRO + [("/tp greenwood 20 31", 4.6), ("/level 100", 5.1), ("/freeze", 5.6), ("/nocd on", 6.0),
                     ("/spawn rat 3", 6.4), ("!target", 7.0), ("ist pyra", 7.6),
                     ("/spawn rat 3", 9.2), ("!target", 9.7), ("unda pyra", 10.3),
                     ("/spawn rat 3", 11.9), ("!target", 12.4), ("radi vol dur", 13.0),
@@ -70,23 +71,28 @@ SCENES["mage"] = {
     "caption": "As magias do Mago",
 }
 
-# ---- a boss: the Hoarfrost Wyrm in Frostfen Reach, burned down with fire ---------------
+# ---- a boss: the Hoarfrost Wyrm, burned down with fire, on the creature-free showcase map so
+# the target is always the boss (god mode + no cooldowns keep the fight going on camera) ----
+_casts = ["ist pyra", "unda pyra", "tempes pyra", "ist pyra mor", "radi vol dur", "unda pyra",
+          "tempes pyra", "ist pyra mor", "unda pyra", "tempes pyra", "ist pyra mor", "unda pyra"]
 SCENES["boss"] = {
-    "voc": "mage", "start": 6.4, "length": 24.0,
-    "say": INTRO + [("/tp frostfen_reach 40 10", 4.6), ("/level 160", 5.1), ("/god", 5.6),
-                    ("/spawn hoarfrost_wyrm 1", 6.4), ("!target", 7.4)]
-           + [(w, 8.0 + i * 2.1) for i, w in enumerate(["ist pyra", "unda pyra", "tempes pyra", "ist pyra mor",
-                                                         "radi vol dur", "ist pyra", "unda pyra", "tempes pyra",
-                                                         "ist pyra mor", "unda pyra", "ist pyra"])],
+    "voc": "mage", "segments": [(7.0, 12.0), (0.0, 0.0)],   # end segment filled in below
+    "say": INTRO + [("/tp kit_showcase 28 21", 4.6), ("/level 300", 5.1), ("/god on", 5.6), ("/nocd on", 6.1), ("/skill magic 120", 6.4),
+                    ("/spawn hoarfrost_wyrm 1", 6.6), ("!target", 7.2)]
+           + [(w, 8.0 + i * 1.8) for i, w in enumerate(_casts * 3)]
+           + [("!gotit", 9.0 + i * 3.0) for i in range(22)] + [("/heal", 12.9 + i * 8.0) for i in range(7)],
     "caption": "Chefe: Hoarfrost Wyrm",
+    "thumb_at": 0.3,
 }
+# the kill lands around 43 s: the second segment shows the last third of its life and the body
+SCENES["boss"]["segments"][1] = (float(os.environ.get("BOSS_END_AT", "32.0")), 13.0)
 
 # ---- runes over the classic areas ------------------------------------------------------
 SCENES["runes"] = {
     "voc": "mage", "start": 9.4, "length": 16.0,
     "say": INTRO + [("/tp greenwood 20 31", 4.6), ("/level 100", 5.1), ("/skill magic 20", 5.6), ("/freeze", 6.1),
                     ("/give rune_ember_burst 2", 6.6), ("/give rune_frost_burst 2", 7.1), ("/give rune_shock_burst 2", 7.6),
-                    ("/give rune_cinder_bomb 2", 8.1), ("/give rune_storm_burst 2", 8.6),
+                    ("/give rune_cinder_bomb 2", 8.1), ("/give rune_storm_burst 2", 8.6), ("!gotit", 9.0), ("!gotit", 10.9), ("!gotit", 13.9),
                     ("/spawn rat 3", 9.4), ("!target", 9.9), ("!rune rune_ember_burst", 10.4),
                     ("/spawn rat 3", 12.4), ("!target", 12.9), ("!rune rune_frost_burst", 13.4),
                     ("/spawn rat 3", 15.4), ("!target", 15.9), ("!rune rune_shock_burst", 16.4),
@@ -95,14 +101,14 @@ SCENES["runes"] = {
     "caption": "Runas de área",
 }
 
-# ---- warrior: melee, strikes, cleave and a level up (monsters walk in) -----------------
+# ---- warrior: melee and strikes on sturdier creatures that walk in (no freeze) ------------
 SCENES["warrior"] = {
-    "voc": "warrior", "start": 6.0, "length": 18.0,
-    "say": INTRO + [("/tp greenwood 20 31", 4.6), ("/level 120", 5.1), ("/skill sword 90", 5.6),
-                    ("/spawn rat 2", 6.2), ("!target", 6.9),
-                    ("/spawn wolf 2", 9.4), ("!target", 10.0), ("kor fer", 10.6),
-                    ("/spawn rat 3", 12.6), ("kor vas", 13.2), ("/spawn wolf 1", 15.0), ("!target", 15.6), ("kor mor", 16.2),
-                    ("/spawn goblin 2", 18.0), ("!target", 18.6), ("kor vas", 19.4), ("/xp 15000", 21.6)],
+    "voc": "warrior", "start": 6.4, "length": 17.0,
+    "say": INTRO + [("/tp greenwood 20 31", 4.6), ("/level 120", 5.1), ("/skill sword 90", 5.6), ("/nocd on", 6.0),
+                    ("/spawn wolf 3", 6.3), ("!target", 6.9), ("kor fer", 8.0), ("!target", 9.8), ("kor vas", 10.2),
+                    ("/spawn goblin 3", 12.0), ("!target", 12.6), ("kor mor", 13.0), ("!target", 15.0), ("kor vas", 15.4),
+                    ("/spawn orc 2", 17.0), ("!target", 17.6), ("kor fer", 18.2), ("!target", 20.0), ("kor mor", 20.4),
+                    ("!target", 21.8), ("kor vas", 22.2)],
     "caption": "Guerreiro na linha de frente",
 }
 
@@ -113,7 +119,7 @@ def ff(*args):
 
 def caption_png(text, path, w=1080):
     """A top band with outlined text (drawn here: this ffmpeg build has no drawtext)."""
-    img = Image.new("RGBA", (w, 360), (0, 0, 0, 0))
+    img = Image.new("RGBA", (w, 480), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     lines = text.split("\n")
     size = 64
@@ -122,7 +128,7 @@ def caption_png(text, path, w=1080):
         if max(d.textlength(ln, font=font) for ln in lines) <= w - 80:
             break
         size -= 2
-    y = 70
+    y = 130   # below the target frame (top centre), above the server messages
     for ln in lines:
         tw = d.textlength(ln, font=font)
         d.text(((w - tw) / 2, y), ln, font=font, fill=(251, 242, 54, 255), stroke_width=7, stroke_fill=(20, 12, 28, 255))
@@ -138,7 +144,8 @@ def record(name, sc):
                             "--data-dir=" + os.path.join(tmp, "srv"), "--no-backup", "--quiet"],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(5)
-    quit_at = sc["start"] + sc["length"] + 0.5
+    end = max(a + n for a, n in sc["segments"]) if "segments" in sc else sc["start"] + sc["length"]
+    quit_at = end + 0.5
     say = "|".join("%s@%.2f" % (ln, t) for ln, t in sc["say"])
     avi = os.path.join(tmp, "raw.avi")
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", GODOT, "--path", ROOT,
@@ -153,13 +160,35 @@ def record(name, sc):
     return avi
 
 
+def length_of(sc):
+    return sum(b for _, b in sc["segments"]) if "segments" in sc else sc["length"]
+
+
+def cut_source(name, sc, avi):
+    """The scene's footage as one file at 1280x720: one range, or several ranges joined with hard
+    cuts ("segments": [(start, length), ...]) for fights too long for a Short."""
+    out = os.path.join(TMP, name, "cut.mkv")
+    segs = sc["segments"] if "segments" in sc else [(sc["start"], sc["length"])]
+    parts, labels = [], ""
+    for i, (a, n) in enumerate(segs):
+        parts.append("[0:v]trim=start=%.2f:duration=%.2f,setpts=PTS-STARTPTS[v%d];"
+                     "[0:a]atrim=start=%.2f:duration=%.2f,asetpts=PTS-STARTPTS[a%d]" % (a, n, i, a, n, i))
+        labels += "[v%d][a%d]" % (i, i)
+    graph = ";".join(parts) + ";%sconcat=n=%d:v=1:a=1[v][a]" % (labels, len(segs))
+    ff("-i", avi, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+       "-c:v", "libx264", "-crf", "8", "-preset", "fast", "-c:a", "pcm_s16le", out)
+    return out
+
+
 def render(name, sc, avi):
     os.makedirs(OUT, exist_ok=True)
     base = os.path.join(OUT, name)
-    cut = ["-ss", "%.2f" % sc["start"], "-t", "%.2f" % sc["length"], "-i", avi]
+    src = cut_source(name, sc, avi)
+    length = length_of(sc)
+    cut = ["-i", src]
     enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS),
            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"]
-    fade = "afade=t=in:d=0.4,afade=t=out:st=%.2f:d=0.8" % (sc["length"] - 0.8)
+    fade = "afade=t=in:d=0.4,afade=t=out:st=%.2f:d=0.8" % (length - 0.8)
     ff(*cut, "-vf", "scale=1920:1080:flags=neighbor", "-af", fade, *enc, base + "_16x9.mp4")
     cap = os.path.join(TMP, name, "caption.png")
     caption_png(sc["caption"], cap)
@@ -167,7 +196,7 @@ def render(name, sc, avi):
     ff(*cut, "-i", cap, "-filter_complex",
        "[0:v]crop=%d:%d:%d:%d,scale=1080:1920:flags=neighbor[v];[v][1:v]overlay=0:0" % (w, h, x, y),
        "-af", fade, *enc, base + "_9x16.mp4")
-    ff("-ss", "%.2f" % (sc["start"] + sc["length"] * 0.55), "-i", avi, "-frames:v", "1",
+    ff("-ss", "%.2f" % (length * sc.get("thumb_at", 0.55)), "-i", src, "-frames:v", "1",
        "-vf", "scale=1920:1080:flags=neighbor", base + "_thumb.png")
     for suffix in ("_16x9.mp4", "_9x16.mp4"):
         print("  %s%s  %.1f MB" % (name, suffix, os.path.getsize(base + suffix) / 1e6))
@@ -182,7 +211,10 @@ def main():
             f.write(REC_PREFS)
         for n in names:
             print(n)
-            render(n, SCENES[n], record(n, SCENES[n]))
+            avi = os.path.join(TMP, n, "raw.avi")
+            if not (os.environ.get("RENDER_ONLY") and os.path.exists(avi)):
+                avi = record(n, SCENES[n])
+            render(n, SCENES[n], avi)
     finally:
         if saved is None:
             os.remove(PREFS)
