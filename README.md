@@ -7,6 +7,8 @@ offline training, stamina, parties with Shared Experience, a Hunt Analyzer, and 
 
 > Master spec: `Fe4r_Codex_Documento_Mestre_v1_2.md`. Progress: `docs/IMPLEMENTATION_STATUS.md`.
 
+**Official channels:** [YouTube @StringMMORPG](https://www.youtube.com/@StringMMORPG) · [Instagram @stringsmmo](https://www.instagram.com/stringsmmo/) — plan and clip tools in `docs/marketing/`.
+
 ## Requirements
 - Godot **4.7.1** (console build for server/tests). Scripts look for it at
   `%USERPROFILE%\Desktop\godot\Godot_v4.7.1-stable_win64_console.exe`, or set `FE4R_GODOT`.

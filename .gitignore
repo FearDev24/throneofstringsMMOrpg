@@ -11,3 +11,5 @@ export/
 .claude/settings.local.json
 __pycache__/
 *.pyc
+# rendered marketing videos (large; rebuilt by tools/marketing/record_clips.py)
+docs/marketing/clips/
