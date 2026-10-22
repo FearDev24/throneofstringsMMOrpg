@@ -31,6 +31,10 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 	if clean.begins_with("/"):
 		gs.admin.handle(p, clean)
 		return
+	var muted := gs.moderation.chat_refusal(s)            # a muted account cannot speak or whisper
+	if muted != "":
+		gs.notice(p, muted, "error")
+		return
 	if clean.begins_with("@"):
 		private_message(p, clean)
 		return

@@ -78,6 +78,7 @@ var weekly: WeeklyService
 var outfits: OutfitService
 var cosmetics: CosmeticService
 var pets: PetService
+var moderation: ModerationService
 var battle_pass: BattlePassService
 var charms: CharmService
 var chat: ChatService
@@ -150,6 +151,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	outfits = OutfitService.new(self)
 	cosmetics = CosmeticService.new(self)
 	pets = PetService.new(self)
+	moderation = ModerationService.new(self)
 	battle_pass = BattlePassService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)

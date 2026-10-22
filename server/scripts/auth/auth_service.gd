@@ -151,6 +151,11 @@ func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 		if s.login_failures >= gs.cfg.max_login_failures:
 			gs.kick(s.id, "too many failed logins")
 		return
+	var banned := gs.moderation.login_refusal(doc)       # launch review 2026-10-22: bans hold at login
+	if banned != "":
+		gs.log.info("auth", "login refused, banned: %s" % acc)
+		_err(s, "banned", banned)
+		return
 	if gs.cfg.require_email_confirmation and not email_confirmed(doc):
 		gs.log.info("auth", "login refused, e-mail not confirmed: %s" % acc)
 		_err(s, "email_unconfirmed", "Confirm your e-mail first: open the link we sent you (check spam). For a new link, sign in at %s" % _site())
@@ -208,6 +213,8 @@ func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
 		_err(s, "too_many", "Character limit reached."); return
 	if gs.persistence.character_exists(name) or gs.security.reserved_character(name):
 		_err(s, "name_taken", "That name is taken."); return
+	if gs.moderation.name_blocked(name):
+		_err(s, "bad_name", "That name is not allowed. Please choose another."); return
 	var rec := new_character_record(name, s.account, voc_id)
 	if not gs.persistence.save_character(name, rec):
 		_err(s, "server", "Could not create character."); return

@@ -1148,3 +1148,31 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
     - the pass window, picking and claiming;
     - both tokens unlocked from the backpack;
     - the demon wings in each facing and the angel wings, with the pet following.
+
+## D-095 — Moderation: ban, mute, name filter
+- **Why:** the launch review (`docs/launch/2026-10-22_launch_review.md`, blocker 2) found the
+  GMs had only `/kick` and no name filter. Private messages, trade and the market are now live,
+  which is not enough to get through a launch day.
+- **What** (`server/scripts/admin/moderation_service.gd`):
+  - **GM commands:**
+    - `/ban <player> <hours|perm> [reason]` and `/unban <player>`;
+    - `/mute <player> <minutes|perm> [reason]` and `/unmute <player>`.
+    - The name runs up to the first number or "perm", so names with spaces work.
+    - The player can be online or offline. GM accounts and the GM's own account are not
+      moderated from here.
+    - Every command is in the GM audit log and the server log.
+  - **Stored in the account file:** `ban` / `mute` = {until (0 = permanent), reason, by, at},
+    so both hold across logins and restarts.
+    - A banned account is refused at login, with the end date and the reason. If it is
+      online, it is sent off at once.
+    - A muted account cannot speak in local, party or guild chat, nor send private messages.
+  - **Character names:** names are checked against `resources/data/name_blocklist.json`
+    (pt-BR and English).
+    - A word of 6 or more letters counts anywhere in the name.
+    - A shorter word counts only where a part of the name starts with it, so "Computador" and
+      "Deputado" pass.
+- **Not in this entry:** transport encryption (DTLS) and renaming a character. Both need the
+  owner's decision: DTLS needs a certificate on the server and a deploy.
+- **Tests:**
+  - unit: test_moderation (7);
+  - real client: a banned account sees the refusal on the login screen.

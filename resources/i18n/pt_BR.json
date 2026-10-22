@@ -2259,6 +2259,14 @@
   "%s: talk to %s": "%s: fale com %s",
   "Hunting task %s: %d %s": "Tarefa de caça %s: %d %s",
   "Hunting tasks are taken from Huntmaster Corra (Hollowmere, by the east garden).": "As tarefas de caça são pegas com a Huntmaster Corra (Hollowmere, perto do jardim leste).",
-  "Your next quest opens at level %d.": "A sua próxima missão abre no nível %d."
+  "Your next quest opens at level %d.": "A sua próxima missão abre no nível %d.",
+  "This account is banned. Reason: %s": "Esta conta está banida. Motivo: %s",
+  "This account is banned.": "Esta conta está banida.",
+  "This account is banned until %s (UTC). Reason: %s": "Esta conta está banida até %s (UTC). Motivo: %s",
+  "This account is banned until %s (UTC).": "Esta conta está banida até %s (UTC).",
+  "You are muted.": "Você está silenciado.",
+  "You are muted for %d more minutes.": "Você está silenciado por mais %d minutos.",
+  "You can chat again.": "Você pode falar no chat de novo.",
+  "That name is not allowed. Please choose another.": "Esse nome não é permitido. Escolha outro."
  }
 }

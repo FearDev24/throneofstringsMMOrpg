@@ -34,7 +34,7 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h>"
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h>"
 		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
 		"god", "allspells", "nocd", "ghost":
 			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
@@ -113,6 +113,17 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 				gs.notice(pl, "%s: %s" % [p.name, text], "info")
 				gs.system_msg(pl, "[Broadcast] %s: %s" % [p.name, text])
 			return ""
+		"ban", "mute":
+			# /ban <player> <hours|perm> [reason]   /mute <player> <minutes|perm> [reason]
+			var pr := ModerationService.parse(a)
+			if pr.is_empty():
+				return "Usage: /%s <player> <%s|perm> [reason]" % [cmd, "hours" if cmd == "ban" else "minutes"]
+			var mins: int = int(pr["amount"]) * (60 if cmd == "ban" else 1)
+			return gs.moderation.apply(p, cmd, str(pr["name"]), mins, str(pr["reason"]))
+		"unban", "unmute":
+			if a.is_empty():
+				return "Usage: /%s <player>" % cmd
+			return gs.moderation.lift(p, cmd.substr(2), " ".join(a))
 		"kick":
 			var who3 := gs.world.find_player_by_name(" ".join(a))
 			if who3 == null or who3 == p:
