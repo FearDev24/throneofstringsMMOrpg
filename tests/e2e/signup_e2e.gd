@@ -14,6 +14,7 @@ const MAIL := "teste.fios@example.com"
 func _main() -> void:
 	await frames(10)
 	gc.back_to_login()
+	gc.set("_connect_deadline", 0)       # the runner's auto-login attempt must not report later over our status
 	if not await wait(func(): return gc.screen is Screens.LoginScreen, 20, "login screen"):
 		finish(); return
 	await frames(20)
@@ -35,7 +36,8 @@ func run() -> void:
 	await _field(ls.password2, PW + "!")
 	await _field(ls.email, MAIL)
 	await shot("02_cadastro_preenchido")
-	await press("Create account")
+	var clicked := await press("Create account")
+	say("after the click: clicked=%s pw=%d confirm=%d registering=%s status='%s'" % [clicked, ls.password.text.length(), ls.password2.text.length(), ls.registering, ls.status.text])
 	check("passwords that differ are caught on the client", await wait(func(): return ls.status.text.contains("passwords") or ls.status.text.contains("senhas"), 5, "mismatch status"), ls.status.text)
 	await shot("03_senhas_diferentes")
 	await _field(ls.password2, PW)

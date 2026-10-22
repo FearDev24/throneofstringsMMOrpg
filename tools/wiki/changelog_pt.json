@@ -97,5 +97,6 @@
   "D-095": {"title": "Moderação", "text": "A equipe agora pode banir e silenciar contas que quebram as regras, e nomes de personagem ofensivos são recusados na criação.", "tag": "sistema", "icon": "🛡️"},
   "D-096": {"title": "Login criptografado e cadastro no jogo", "text": "O login e o cadastro agora viajam criptografados, e o jogo só conversa com o servidor oficial do Strings. Dá para criar a conta aqui mesmo no jogo: enviamos um link por e-mail para confirmar. As versões antigas do jogo pedem para baixar a nova.", "tag": "sistema", "icon": "🔒"},
   "D-097": {"title": "Missões do nível 12 ao 19", "text": "Cinco missões novas cobrem os níveis 12 a 19. Na história, o velho Hesk manda você vigiar a última Pedra Tecida, no gelo da Frostfen Reach, sem acordar o Wyrm, e a trilha segue até o Capitão Brannoc e os orcs. Missões paralelas: os espectros da Ashen Dungeon (Maelis), escamas de brasa para a forja da Hilda, os glacier brutes da Frostfen (Corra) e a estrada das caravanas da Sunscar Wastes (Tamsin). Whispers in the Fen agora abre no nível 18.", "tag": "conteudo", "icon": "📜"},
-  "D-098": null
+  "D-098": null,
+  "D-099": {"title": "Senhas guardadas com mais proteção", "text": "As senhas agora são guardadas com uma proteção dez vezes mais forte, sem deixar o jogo travado quando alguém entra ou cria uma conta. Quem já tinha conta é atualizado sozinho no próximo login.", "tag": "sistema", "icon": "🔐"}
 }

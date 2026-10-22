@@ -111,7 +111,7 @@ class ServerConfig:
 	## admin_accounts only counts on throw-away test servers started with --gm-insecure-test.
 	var admin_accounts := []
 	var gm_insecure_test := false
-	var password_iterations := 20000
+	var password_iterations := 200000      # PBKDF2 rounds; hashed off the game loop above HashJobs.ASYNC_MIN
 	var autosave_interval_ms := 60000
 	var max_msgs_per_second := 40
 	var kick_msgs_per_second := 150

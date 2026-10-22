@@ -53,15 +53,26 @@ func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 	if why != "":
 		gs.log.warn("auth", "sign-up refused (%s) from %s" % [why, s.address])
 		_err(s, "rate_limited", "Too many new accounts right now. Try again later."); return
-	var r := create_account(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game", email)
-	if r.has("code"):
-		_err(s, r.code, r.text); return
-	signup_done(s.address)
-	var ok := {"t": Proto.S_REGISTER_OK, "account": r.account}
-	if email != "" and gs.email_confirm.is_valid() and gs.email_confirm.call(r.account):
-		ok["email"] = WebApi.mask_email(email.to_lower())
-		ok["confirm"] = confirm          # the client waits for the link instead of logging in
-	gs.send_session(s.id, ok)
+	if s.auth_busy:
+		return
+	s.auth_busy = true
+	var sid := s.id
+	var addr := s.address
+	create_account_async(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game", email, func(r: Dictionary):
+		var cs: GameServer.Session = gs.sessions.get(sid)
+		if cs:
+			cs.auth_busy = false
+		if r.has("code"):
+			if cs: _err(cs, r.code, r.text)
+			return
+		signup_done(addr)
+		if cs == null:
+			return                       # the account exists; the player left before the answer
+		var ok := {"t": Proto.S_REGISTER_OK, "account": r.account}
+		if email != "" and gs.email_confirm.is_valid() and gs.email_confirm.call(r.account):
+			ok["email"] = WebApi.mask_email(email.to_lower())
+			ok["confirm"] = confirm      # the client waits for the link instead of logging in
+		gs.send_session(sid, ok))
 
 ## "" when a new account may be made from `address` now, else "address" or "global" (D-082).
 func signup_limited(address: String) -> String:
@@ -117,26 +128,81 @@ static func password_problem(pw: String, acc := "") -> String:
 ## both may give an e-mail, which then gets the confirmation link (D-096).
 ## Returns {"account": name} on success, or {"code": ..., "text": ...}.
 func create_account(account: String, pw: String, via: String, email := "") -> Dictionary:
+	var out := [{}]
+	_create(account, pw, via, email, func(r): out[0] = r, true)
+	return out[0]
+
+## The same, with the password hashed off the game loop (HashJobs); `done(result)` runs on the
+## main thread. The name is checked again after hashing (it may have been taken meanwhile).
+func create_account_async(account: String, pw: String, via: String, email: String, done: Callable) -> void:
+	_create(account, pw, via, email, done, false)
+
+func _create(account: String, pw: String, via: String, email: String, done: Callable, now: bool) -> void:
 	var acc := account.strip_edges().to_lower()
+	email = email.strip_edges().to_lower()
+	var bad := _new_account_problem(acc, pw, email)
+	if not bad.is_empty():
+		done.call(bad); return
+	var it := gs.cfg.password_iterations
+	var save := func(hashed: Dictionary):
+		var again := _new_account_problem(acc, pw, email)
+		if not again.is_empty():
+			done.call(again); return
+		var doc := {"name": acc, "password": hashed, "created_at": gs.unix_time(), "characters": []}
+		if email != "":
+			doc["email"] = email
+		if not gs.persistence.save_account(acc, doc):
+			done.call({"code": "server", "text": "Could not create account."}); return
+		gs.log.info("auth", "account registered: %s (%s)" % [acc, via])
+		done.call({"account": acc})
+	if now:
+		save.call(PasswordHasher.hash_password(pw, it))
+	else:
+		gs.hash_jobs.run(it, func(): return PasswordHasher.hash_password(pw, it), save)
+
+## Why a new account cannot be made ({} = it can).
+func _new_account_problem(acc: String, pw: String, email: String) -> Dictionary:
 	var bad_acc := account_problem(acc)
 	if bad_acc != "":
 		return {"code": "bad_account", "text": bad_acc}
 	var bad_pw := password_problem(pw, acc)
 	if bad_pw != "":
 		return {"code": "bad_password", "text": bad_pw}
-	email = email.strip_edges().to_lower()
 	if email != "" and not valid_email(email):
 		return {"code": "bad_email", "text": "Invalid e-mail address."}
 	if gs.persistence.account_exists(acc) or gs.security.reserved_account(acc):
 		return {"code": "account_taken", "text": "Account already exists."}
-	var doc := {"name": acc, "password": PasswordHasher.hash_password(pw, gs.cfg.password_iterations),
-		"created_at": gs.unix_time(), "characters": []}
-	if email != "":
-		doc["email"] = email
-	if not gs.persistence.save_account(acc, doc):
-		return {"code": "server", "text": "Could not create account."}
-	gs.log.info("auth", "account registered: %s (%s)" % [acc, via])
-	return {"account": acc}
+	return {}
+
+## Checks a password off the game loop; `done(doc_or_null, ok)` on the main thread. An unknown
+## account costs the same work (no timing hint that a name exists). A right password stored
+## with fewer rounds than the server now asks for is hashed again and saved (quick win 7).
+func check_password(acc: String, pw: String, done: Callable) -> void:
+	var doc = gs.persistence.load_account(acc) if acc != "" else null
+	var stored: Dictionary = doc.get("password", {}) if doc is Dictionary else {}
+	var want := gs.cfg.password_iterations
+	var it := int(stored.get("iterations", want)) if not stored.is_empty() else want
+	gs.hash_jobs.run(it, func():
+		if stored.is_empty():
+			PasswordHasher.hash_password(pw, it)
+			return false
+		return PasswordHasher.verify(pw, stored), func(ok: bool):
+		done.call(doc, ok)
+		if ok and doc is Dictionary and int(stored.get("iterations", 0)) < want:
+			_rehash(acc, pw, stored))
+
+func _rehash(acc: String, pw: String, old: Dictionary) -> void:
+	var want := gs.cfg.password_iterations
+	gs.hash_jobs.run(want, func(): return PasswordHasher.hash_password(pw, want), func(h: Dictionary):
+		var doc = gs.persistence.load_account(acc)
+		if not doc is Dictionary or doc.get("password", {}) != old:
+			return                       # changed meanwhile (a reset): keep the newer one
+		doc["password"] = h
+		gs.persistence.save_account(acc, doc)
+		for s in gs.sessions.values():
+			if s.account == acc:
+				s.account_doc = doc
+		gs.log.info("auth", "password hash raised to %d rounds: %s" % [want, acc]))
 
 func email_confirmed(doc: Dictionary) -> bool:
 	return str(doc.get("email", "")) != "" and bool(doc.get("email_verified", false))
@@ -162,8 +228,21 @@ func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 	if wait > 0:
 		_err(s, "locked", "Too many failed logins. Try again in %d s." % wait)
 		return
-	var doc = gs.persistence.load_account(acc)
-	if doc == null or not PasswordHasher.verify(pw, doc.get("password", {})):
+	if s.auth_busy:
+		return                           # one password check at a time per connection
+	s.auth_busy = true
+	var sid := s.id
+	check_password(acc, pw, func(doc, ok: bool):
+		var cs: GameServer.Session = gs.sessions.get(sid)
+		if cs == null:
+			return                       # left while the password was checked
+		cs.auth_busy = false
+		_after_password(cs, acc, doc, ok, keys))
+
+func _after_password(s: GameServer.Session, acc: String, doc, ok: bool, keys: Array) -> void:
+	if s.player != null:
+		return
+	if doc == null or not ok:
 		gs.security.login_failed(keys)
 		if gs.security.is_gm_account(acc):
 			gs.security.audit(acc, s.address, "failed login on a GM account")

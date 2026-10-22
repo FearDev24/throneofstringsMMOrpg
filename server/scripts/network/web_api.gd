@@ -36,6 +36,7 @@ class Conn extends RefCounted:
 	var tcp: StreamPeerTCP
 	var buf := PackedByteArray()
 	var opened_ms := 0
+	var waiting := false        # answered later, when its password work is done (HashJobs)
 
 var gs: GameServer
 var server: TCPServer = null
@@ -86,6 +87,8 @@ func poll() -> void:
 		if st != StreamPeerTCP.STATUS_CONNECTED or now - c.opened_ms > TIMEOUT_MS:
 			_close(c)
 			continue
+		if c.waiting:
+			continue
 		var n := c.tcp.get_available_bytes()
 		if n > 0:
 			var r := c.tcp.get_partial_data(mini(n, MAX_REQUEST_BYTES + 1 - c.buf.size()))
@@ -98,11 +101,36 @@ func poll() -> void:
 		if req.is_empty():
 			continue        # incomplete: wait for more bytes
 		var ip := client_ip(c.tcp.get_connected_host(), req.headers)
+		_conn = c
 		var res := handle(req.method, req.path, req.headers, req.body, ip)
+		_conn = null
+		if res.has("pending"):
+			c.waiting = true            # its answer comes from _later
+			continue
 		_reply(c, int(res.status), res.body)
 
 ## Parses one HTTP request. Returns {} while the request is incomplete, or a bad request
 ## marker ({"method": "", ...}) when it can never be valid.
+var _conn: Conn = null          # the connection being handled (for answers that come later)
+
+## Password work off the game loop for a website request: `finish(result) -> response` runs on
+## the main thread. Done at once (tests, low rounds): the response is returned. Otherwise the
+## request answers {"pending": true} and its connection gets the response when it is ready.
+func _later(iterations: int, work: Callable, finish: Callable) -> Dictionary:
+	var c := _conn
+	var st := {"done": false, "res": {}, "deferred": false}
+	gs.hash_jobs.run(iterations, work, func(r):
+		var out: Dictionary = finish.call(r)
+		st.res = out
+		st.done = true
+		if st.deferred and c != null and c in _conns:
+			c.waiting = false
+			_reply(c, int(out.status), out.body))
+	if st.done:
+		return st.res
+	st.deferred = true
+	return {"pending": true}
+
 static func parse_request(buf: PackedByteArray) -> Dictionary:
 	var text := buf.get_string_from_ascii()
 	var head_end := text.find("\r\n\r\n")
@@ -223,8 +251,19 @@ func _login(body: String, ip: String) -> Dictionary:
 	var wait := gs.security.locked_for(keys)
 	if wait > 0:
 		return _res(429, "locked", "Too many failed logins. Try again in %d s." % wait)
-	var doc = gs.persistence.load_account(acc) if acc != "" else null
-	if doc == null or not PasswordHasher.verify(pw, doc.get("password", {})):
+	var st := {"doc": null, "ok": false}
+	var it := gs.cfg.password_iterations
+	var doc0 = gs.persistence.load_account(acc) if acc != "" else null
+	if doc0 is Dictionary:
+		it = int(doc0.get("password", {}).get("iterations", it))
+	return _later(it, func():
+		if not doc0 is Dictionary:
+			PasswordHasher.hash_password(pw, it)          # same work for an unknown name
+			return false
+		return PasswordHasher.verify(pw, doc0.get("password", {})), func(ok): return _login_checked(acc, doc0 if ok else null, keys, ip))
+
+func _login_checked(acc: String, doc, keys: Array, ip: String) -> Dictionary:
+	if doc == null:
 		gs.security.login_failed(keys)
 		if gs.security.is_gm_account(acc):
 			gs.security.audit(acc, ip, "failed website login on a GM account")
@@ -295,9 +334,18 @@ func _set_email(acc: String, body: String, ip: String) -> Dictionary:
 	if wait > 0:
 		return _res(429, "locked", "Too many failed logins. Try again in %d s." % wait)
 	var pw := str(m.get("password", "")).left(128)
-	if not PasswordHasher.verify(pw, doc.get("password", {})):
-		gs.security.login_failed(keys)
-		return _res(401, "bad_password_check", "Wrong password.")
+	var stored: Dictionary = doc.get("password", {})
+	return _later(int(stored.get("iterations", gs.cfg.password_iterations)), func(): return PasswordHasher.verify(pw, stored),
+		func(ok): return _email_checked(acc, email, keys) if ok else _wrong_password(keys))
+
+func _wrong_password(keys: Array) -> Dictionary:
+	gs.security.login_failed(keys)
+	return _res(401, "bad_password_check", "Wrong password.")
+
+func _email_checked(acc: String, email: String, _keys: Array) -> Dictionary:
+	var doc = gs.persistence.load_account(acc)
+	if not doc is Dictionary:
+		return _res(401, "auth", "Sign in again.")
 	if email == str(doc.get("email", "")) and bool(doc.get("email_verified", false)):
 		return {"status": 200, "body": {"ok": true, "email": email, "email_verified": true}}
 	var left := _mail_wait("confirm:" + acc)      # every change sends an e-mail: no spamming inboxes
@@ -405,8 +453,15 @@ func _reset_password(m: Dictionary, ip: String) -> Dictionary:
 	var bad_pw := AuthService.password_problem(pw, acc)
 	if bad_pw != "":
 		return _res(400, "bad_password", bad_pw)
+	var it := gs.cfg.password_iterations
+	return _later(it, func(): return PasswordHasher.hash_password(pw, it), func(h): return _reset_done(acc, h, r, ip))
+
+func _reset_done(acc: String, hashed: Dictionary, used_reset: Dictionary, ip: String) -> Dictionary:
+	var doc = gs.persistence.load_account(acc)
+	if not doc is Dictionary or doc.get("password_reset", {}) != used_reset:
+		return _res(400, "bad_token", "This link is invalid or has expired.")
 	doc.erase("password_reset")
-	doc["password"] = PasswordHasher.hash_password(pw, gs.cfg.password_iterations)
+	doc["password"] = hashed
 	if not _save_account(acc, doc):
 		return _res(500, "server", "Could not save.")
 	# Everything signed in with the old password ends: site sessions and game connections.

@@ -1254,3 +1254,28 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - unit: test_client_errors (5; on a scratch data folder);
   - real client: `tests/e2e/client_errors_e2e.gd` (an error on the client is listed by
     `/errors`).
+
+## D-099 — Password hashing off the game loop; 200 000 rounds
+- **Why:** the launch review (quick win 7) and `docs/SECURITY.md` ask for about 200 000 PBKDF2
+  rounds; the server used 20 000. Hashing runs in GDScript and takes about 0.6 s at 200 000.
+  On the main thread, every login or sign-up would have frozen the world for everyone.
+- **What:**
+  - **`HashJobs`** (`server/scripts/auth/hash_jobs.gd`): password work runs on the
+    `WorkerThreadPool`. The caller's next step runs on the main thread when the work is done
+    (polled every tick). Below 50 000 rounds (tests, tools) it runs at once, by the same path.
+  - **Game:** login and sign-up use it. The rest of each step runs when the answer is ready:
+    - one check at a time per connection;
+    - a player who left meanwhile is simply forgotten;
+    - an unknown account costs the same work as a wrong password, so timing does not tell
+      whether a name exists;
+    - the name is checked again before saving.
+  - **Website:** login, e-mail change and password reset use it; the HTTP connection waits
+    for its answer.
+  - **Rounds:** `password_iterations` is 200 000. A right password stored with fewer rounds
+    is hashed again and saved at login. Older hashes keep working until then.
+- **Tests:**
+  - unit: test_async_hash (5: login and sign-up return at once, refusals look alike, an old
+    hash is raised, a player leaving mid-check, a website request answering later);
+  - the full suite and integration (70/70);
+  - real client: sign-up and login at 200 000 rounds over DTLS; the server log shows
+    `password hash raised to 200000 rounds`.

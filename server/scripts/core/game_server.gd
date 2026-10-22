@@ -22,6 +22,7 @@ class Session extends RefCounted:
 	var last_chat_ms := 0
 	var proto := 1                 # protocol version agreed in hello (2 = partial updates)
 	var secure := false            # D-096: the connection runs over DTLS (ServerNet's secure link)
+	var auth_busy := false         # a password check of this connection is running (HashJobs)
 
 const ST_ANY := 0
 const ST_AUTHED := 1
@@ -81,6 +82,7 @@ var cosmetics: CosmeticService
 var pets: PetService
 var moderation: ModerationService
 var client_errors: ClientErrorService
+var hash_jobs := HashJobs.new()          # password hashing off the game loop
 var battle_pass: BattlePassService
 var charms: CharmService
 var chat: ChatService
@@ -438,6 +440,7 @@ func handle_message(sid: int, msg) -> void:
 # ---- simulation -------------------------------------------------------------------
 func tick(p_now_ms: int) -> void:
 	var t0 := Time.get_ticks_usec()
+	hash_jobs.poll()                     # logins and sign-ups whose password work is done
 	var dt := p_now_ms - now_ms if tick_count > 0 else 0
 	now_ms = p_now_ms
 	tick_count += 1
