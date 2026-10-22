@@ -60,17 +60,11 @@ static func discord_button() -> Control:
 	b.pressed.connect(func(): OS.shell_open(Fe4rConst.DISCORD_URL))
 	return b
 
-## Pre-game panels: deep night glass with a steel frame and a thin gold inner line.
+## Pre-game panels: the in-game windows' bronze frame (bevel lit top-left, rivets) over a deep
+## night glass that lets the key art show a little (art review 2026-10-22: the steel frame made
+## the login and the lobby look like another game).
 static func card_style(p: PanelContainer) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.04, 0.08, 0.9)
-	sb.border_color = Color(0.5, 0.55, 0.64)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(8)
-	sb.shadow_color = Color(0, 0, 0, 0.5)
-	sb.shadow_size = 6
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", BronzeStyleBox.new(Color(0.05, 0.04, 0.08, 0.92), 9.0))
 
 ## Thin gold divider (the logo's thread).
 static func rule() -> Control:
