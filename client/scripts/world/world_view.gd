@@ -29,7 +29,8 @@ const AREA_AMBIENT := {"town": Color(1, 1, 1), "hunt": Color(1, 1, 1), "cave": C
 ## torches hung automatically on wall fronts (every few tiles), each with a flickering light.
 const DARK_AREAS := ["cave", "dungeon", "boss"]
 const TORCH_SPACING := 6
-static var _light_tex: Texture2D
+static var _light_tex := {}         # radius in px -> light texture (art pixels, see _light_texture)
+const LIGHT_STEPS := 8.0
 var player_light: PointLight2D
 var _torches: Array = []            # [Sprite2D torch, PointLight2D, phase]
 ## Fire and lamp decor that lights its surroundings in dark areas (Art Pass 3.1, D-090: braziers,
@@ -844,28 +845,32 @@ func _quest_marker(d: Defs.NpcDefinition, taken: Dictionary, level: int) -> Stri
 				mk = "!"
 	return mk
 
-## Soft round light in a few pixel-art bands (constant steps, not a smooth blur).
-static func _light_texture() -> Texture2D:
-	if _light_tex:
-		return _light_tex
-	var g := Gradient.new()
-	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	g.offsets = PackedFloat32Array([0.0, 0.34, 0.58, 0.78, 0.93])
-	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.72), Color(1, 1, 1, 0.46), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 0.5)
-	t.width = 128
-	t.height = 128
-	_light_tex = t
+## Round light drawn in art pixels (art review 2026-10-22, item 4): one texel per world pixel at
+## scale 1 (was a 128 px texture stretched by a fractional scale, so band edges came out soft and
+## in screen pixels), and a smooth falloff in 8 small steps instead of 4 hard bands, so where two
+## lights overlap their steps no longer add up into rings ("target" look). Cached per radius.
+static func _light_texture(radius_px: int) -> Texture2D:
+	if _light_tex.has(radius_px):
+		return _light_tex[radius_px]
+	var d := radius_px * 2
+	var img := Image.create_empty(d, d, false, Image.FORMAT_RGBA8)
+	for y in d:
+		for x in d:
+			var r := Vector2(x + 0.5 - radius_px, y + 0.5 - radius_px).length() / radius_px
+			var a := 0.0
+			if r < 1.0:
+				a = pow(1.0 - r, 0.9)            # about the old bands' brightness, without their edges
+				a = ceilf(a * LIGHT_STEPS) / LIGHT_STEPS
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	var t := ImageTexture.create_from_image(img)
+	_light_tex[radius_px] = t
 	return t
 
 func _make_light(col: Color, energy: float, radius_tiles: float) -> PointLight2D:
 	var l := PointLight2D.new()
-	l.texture = _light_texture()
-	l.texture_scale = radius_tiles * TS / 64.0
+	l.texture = _light_texture(int(round(radius_tiles * TS)))
+	l.texture_scale = 1.0
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	l.color = col
 	l.energy = energy
 	return l
