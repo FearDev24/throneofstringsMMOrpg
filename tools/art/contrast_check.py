@@ -21,7 +21,8 @@ PAIRS = [
     ("monsters", "gloomwing", "cave_floor"), ("monsters", "orc_shaman", "fort_floor"),
     ("monsters", "orc", "fort_floor"), ("monsters", "orc_guard", "fort_floor"), ("monsters", "orc_archer", "fort_floor"),
     ("monsters", "rat", "sewer_floor"), ("monsters", "wolf", "grass"), ("monsters", "thornling", "grass"),
-    ("monsters", "goblin", "grass"),
+    ("monsters", "goblin", "grass"), ("monsters", "skeleton", "dungeon_floor"), ("monsters", "ashen_ghoul", "dungeon_floor"),
+    ("monsters", "hollow_wraith", "dungeon_floor"), ("monsters", "orc", "dungeon_floor"),
     ("npcs", "huntmaster", "town_stone"), ("npcs", "blacksmith", "town_stone"), ("npcs", "warden", "town_stone"),
     ("npcs", "merchant", "town_stone"), ("npcs", "banker", "town_stone"), ("npcs", "captain", "town_stone"),
 ]

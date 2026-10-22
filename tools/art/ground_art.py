@@ -451,7 +451,9 @@ BOSS_PAL = {"m": "db_umber", "h": "db_brown", "d": "db_plum", "j": "db_night", "
             "k": "db_night", "g": "db_darkolive", "w": "db_steel", "u": "db_plum", "r": "db_crimson"}
 SEWER_PAL = {"m": "db_stone", "h": "db_mauve", "d": "db_charcoal", "j": "db_night", "s": "db_slate",
              "k": "db_night", "g": "db_olive", "w": "db_steel", "u": "db_darkolive"}
-DUNGEON_PAL = {"m": "db_mauve", "h": "db_steel", "d": "db_slate", "j": "db_stone", "s": "db_slate",
+# one value step down (art review 2026-10-22, item 17): the floor measured L 119, above the
+# floors' L 56-100, and the orcs of the Ashen Dungeon read at +9 L on it (rule 1 wants 15)
+DUNGEON_PAL = {"m": "db_slate", "h": "db_mauve", "d": "db_stone", "j": "db_charcoal", "s": "db_stone",
                "k": "db_charcoal", "g": "db_olive", "w": "db_ice", "u": "db_plum"}
 
 

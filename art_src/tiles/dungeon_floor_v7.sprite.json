@@ -6,11 +6,11 @@
   "notes": "Dungeon flagstones: mauve slabs with lit top-left rims, shaded bottom-right, stone joints. Variant 7. (tools/art/ground_art.py)",
   "palette": {
     ".": "transparent",
-    "m": "db_mauve",
-    "h": "db_steel",
-    "d": "db_slate",
-    "j": "db_stone",
-    "s": "db_slate"
+    "m": "db_slate",
+    "h": "db_mauve",
+    "d": "db_stone",
+    "j": "db_charcoal",
+    "s": "db_stone"
   },
   "frames": [
     [
