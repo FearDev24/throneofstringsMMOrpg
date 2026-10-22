@@ -2244,6 +2244,14 @@
   "No messages yet. Type below to talk to the players near you.": "Nenhuma mensagem ainda. Escreva abaixo para falar com quem está perto.",
   "Loot, server notices and system messages appear here.": "O espólio, os avisos do servidor e as mensagens do sistema aparecem aqui.",
   "The market opens at a depot.": "O mercado abre num depósito.",
-  "Stand next to a depot chest (Hollowmere has one in the depot hall), open it and choose Market.": "Fique ao lado de um baú de depósito (Hollowmere tem um no salão do depósito), abra-o e escolha Mercado."
+  "Stand next to a depot chest (Hollowmere has one in the depot hall), open it and choose Market.": "Fique ao lado de um baú de depósito (Hollowmere tem um no salão do depósito), abra-o e escolha Mercado.",
+  "[Broadcast] %s: %s": "[Anúncio] %s: %s",
+  "You were summoned by %s.": "Você foi chamado por %s.",
+  "Confirm your e-mail first: open the link we sent you (check spam). For a new link, sign in at %s": "Confirme seu e-mail primeiro: abra o link que enviamos (veja também o spam). Para receber um novo link, entre em %s",
+  "Create your account on the website: %s": "Crie sua conta no site: %s",
+  "You are a game master until %s.": "Você é game master até %s.",
+  "Drag to resize": "Arraste para redimensionar",
+  "No trade.": "Nenhuma troca.",
+  "amount": "quantidade"
  }
 }
