@@ -3,14 +3,14 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Shock Burst: rune tablet in the physical colour, cross glyph.",
+  "notes": "Shock Burst: rune tablet in the shock colour, cross glyph.",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_navy",
+    "m": "db_indigo",
+    "d": "db_night",
     "W": "db_white",
-    "a": "db_steel",
+    "a": "db_yellow",
     "A": "db_white"
   },
   "frames": [

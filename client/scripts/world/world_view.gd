@@ -1931,9 +1931,9 @@ class Roof extends Node2D:
 		if _shades.has(key):
 			return _shades[key]
 		var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
-		var yr := int(h * 0.34)                                  # ridge line
+		var yr := int(h * 0.45)                                  # ridge line, near the middle (seen from above)
 		var a := mini(int(h * 0.42), int(w * 0.4))               # how far the hips reach in
-		var line := Color(0.1, 0.06, 0.04, 0.5)
+		var line := Color(0.1, 0.06, 0.04, 0.85)               # solid hip and ridge lines
 		var prev := 0
 		for y in h:
 			# the hip's x at this row: slants in to (a, yr), then back out to the eave corners
@@ -1945,14 +1945,14 @@ class Roof extends Node2D:
 			for x in w:
 				var c := Color(0, 0, 0, 0)
 				if x < hxi:
-					c = Color(0, 0, 0, 0.12)                     # west hip
+					c = Color(1, 0.95, 0.8, 0.05)                # west hip, turned to the light
 				elif x > w - 1 - hxi:
 					c = Color(0, 0, 0, 0.32)                     # east hip, away from the light
 				elif y < yr:
 					c = Color(1, 0.95, 0.8, 0.1)                 # north slope, facing the light
 				else:
 					var band := int(3.0 * (y - yr) / maxf(1.0, h - yr))
-					c = Color(0, 0, 0, 0.05 + 0.07 * band)       # south slope, darker to the eave
+					c = Color(0, 0, 0, 0.08 + 0.07 * band)       # south slope, darker to the eave
 				if (x >= l0 and x <= l1) or (w - 1 - x >= l0 and w - 1 - x <= l1):
 					c = line
 				elif y == yr and x > hxi and x < w - 1 - hxi:

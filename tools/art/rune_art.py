@@ -62,8 +62,8 @@ ICON_PAL = {"h": "db_steel", "m": "db_mauve", "d": "db_stone", "W": "db_white"}
 # Rune and the physical runes stay grey.
 TABLET_COL = {"fire": ("db_brown", "db_umber", "db_plum"), "ice": ("db_blue", "db_navy", "db_indigo"),
               "energy": ("db_purple", "db_plum", "db_night"), "earth": ("db_moss", "db_olive", "db_darkolive"),
-              "arcane": ("db_blue", "db_indigo", "db_night")}
-GLYPH_ON_TINT = {"energy": ("db_pink", "db_white"), "earth": ("db_lime", "db_peach"), "arcane": ("db_cyan", "db_ice")}
+              "arcane": ("db_blue", "db_indigo", "db_night"), "shock": ("db_navy", "db_indigo", "db_night")}
+GLYPH_ON_TINT = {"energy": ("db_pink", "db_white"), "earth": ("db_lime", "db_peach"), "arcane": ("db_cyan", "db_ice"), "shock": ("db_yellow", "db_white")}
 
 
 def icon(sid, glyph, el, name):
@@ -83,7 +83,7 @@ def icon(sid, glyph, el, name):
 icon("blank_rune", None, "physical", "Blank rune")
 for rid, glyph, el in [("ember_burst", "burst", "fire"), ("frost_burst", "burst", "ice"),
                        ("storm_burst", "burst", "energy"), ("rock_burst", "burst", "earth"),
-                       ("shock_burst", "cross", "physical"), ("cinder_bomb", "bomb", "fire"),
+                       ("shock_burst", "cross", "shock"), ("cinder_bomb", "bomb", "fire"),
                        ("spark_bomb", "bomb", "energy"), ("venom_bomb", "bomb", "earth"),
                        ("cinder_wall", "wall", "fire"), ("spark_wall", "wall", "energy"),
                        ("venom_wall", "wall", "earth"), ("binding_rune", "chain", "ice"),

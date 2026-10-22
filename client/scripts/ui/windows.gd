@@ -1451,6 +1451,25 @@ class NpcWindow extends GameWindow:
 		var d: Defs.NpcDefinition = GameData.get_instance().npcs.get(str(e.get("npc", "")))
 		var reach := d.talk_range if d else 3
 		return GridUtil.dist(me, Vector2i(int(e.get("x", 0)), int(e.get("y", 0)))) > reach
+	## Art review 2026-10-22, item 15: whoever speaks gets a face beside the words. The NPC's own
+	## sprite (frame 0) at 3x in a bronze frame of 52 px, the speech beside it. No new art.
+	func _add_portrait(speech: Label) -> void:
+		var e: Dictionary = state().entities.get(_npc_id(), {})
+		var d: Defs.NpcDefinition = GameData.get_instance().npcs.get(str(e.get("npc", "")))
+		if d == null or d.sprite == "" or not AssetRegistry.exists("npcs", d.sprite):
+			return
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", UiKit.box(UiKit.C_SLOT, UiKit.C_FRAME_GOLD, 1, 2, 1))
+		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		frame.add_child(UiKit.icon(UiKit.frame_tex("npcs", d.sprite), 48))
+		var at := speech.get_index()
+		body.remove_child(speech)
+		speech.custom_minimum_size.x = maxf(60.0, speech.custom_minimum_size.x - 60.0)
+		speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row := UiKit.hbox([frame, speech])
+		row.add_theme_constant_override("separation", 8)
+		body.add_child(row)
+		body.move_child(row, at)
 	func refresh() -> void:
 		UiKit.clear(body)
 		var n := state().npc
@@ -1469,6 +1488,7 @@ class NpcWindow extends GameWindow:
 			_speech_h = 0.0
 		speech.custom_minimum_size.y = _speech_h
 		_speech = speech
+		_add_portrait(speech)
 		var replies: Array = []
 		for t in n.get("topics", []):
 			if str(t).ends_with("?"):
