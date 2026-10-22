@@ -76,7 +76,12 @@ var mobile_zoom_pref := 0
 const MOBILE_ROWS := 15
 var cinematic := false              # dev: --cinematic (promo videos): no HUD, closer camera
 
+## Errors on this machine go to the server once a session (ErrorReporter, ClientErrorService).
+var errors := ErrorReporter.new()
+var _greeted := false
+
 func _ready() -> void:
+	OS.add_logger(errors)
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	# PC: the game opens filling the screen as a maximized window, so the title bar keeps the
 	# minimize / restore / close buttons (F11: borderless full screen and back; --windowed keeps
@@ -787,6 +792,9 @@ func _save_prefs() -> void:
 func _process(delta: float) -> void:
 	net.poll()
 	_trace_step()
+	if _greeted and net.is_connected_to_server():
+		for r in errors.take():
+			send({"t": Proto.C_CLIENT_ERROR, "m": r["m"], "at": r["at"], "cb": Fe4rConst.CLIENT_BUILD, "os": OS.get_name()})
 	# PC layout: follow the real window size every frame (fullscreen / maximize transitions
 	# report their final size late), so the layout always fills the window unstretched.
 	var ws := get_window().size
@@ -844,12 +852,14 @@ func start_session(host: String, port: int, account: String, password: String, r
 
 func _on_connected() -> void:
 	_connect_deadline = 0
+	_greeted = false                         # reports wait for this connection's hello
 	_hello_v = Proto.VERSION
 	send({"t": Proto.C_HELLO, "v": _hello_v, "cb": Fe4rConst.CLIENT_BUILD})
 
 func _on_message(msg: Dictionary) -> void:
 	var t := str(msg.get("t", ""))
 	if t == Proto.S_HELLO_OK:
+		_greeted = true
 		# the server knows a newer client release: offer the download (playing still works)
 		newer_build = int(msg.get("build", 0)) > Fe4rConst.CLIENT_BUILD
 		if newer_build and screen is Screens.LoginScreen:
@@ -980,6 +990,7 @@ func _on_logged_out(msg: Dictionary) -> void:
 		screen.set_status("You are resting at the Training Statue. Log in later to collect your offline training.")
 
 func _on_disconnected() -> void:
+	_greeted = false
 	if state.in_game or _reconnecting:
 		state.in_game = false
 		_reconnecting = true

@@ -7,7 +7,7 @@ extends RefCounted
 
 var gs: GameServer
 
-const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck | /quest <id> [done|reset] | /passboss <boss> <n> | /passdone"
+const HELP := "/spawn <monster> [n] | /tp <map> [x y] | /tpto <player> | /give <item> [n] | /gold <n> | /xp <n> | /level <n> | /skill <skill> <lvl> | /heal | /mana | /resetanalyzer | /offline <minutes> | /respawn | /stamina <min> | /net | /spawninfo | /freeze | /who | /partytest <player> | /bestiary <monster|all> | /charmpts <n> | /charmluck | /quest <id> [done|reset] | /passboss <boss> <n> | /passdone | /errors"
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
@@ -348,6 +348,8 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			p.stamina_minutes = clampf(float(_i(a, 0, 2520)), 0.0, float(gs.data.stamina.max_stamina_minutes))
 			p.dirty_self = true
 			return "Stamina %d min." % int(p.stamina_minutes)
+		"errors":
+			return gs.client_errors.summary()
 		"net":
 			var n_mon := 0
 			for e in gs.world.entities.values():

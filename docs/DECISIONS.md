@@ -1236,3 +1236,21 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - unit: test_quest_gap (every level of 12-19 has a quest; the story's next step; givers
     and targets exist);
   - real client: `tests/e2e/quest_gap_e2e.gd`.
+
+## D-098 — Client error reports
+- **Why:** the launch review (suggestion 10) found no way to know about errors on players'
+  machines.
+- **What:**
+  - **Client:** `ErrorReporter` (`client/scripts/debug/error_reporter.gd`, a Godot `Logger`)
+    keeps engine and script errors (not warnings), each distinct one once a session, at most
+    20. The client sends them after the server's hello: message, script place, client build,
+    operating system. Nothing else leaves the machine.
+  - **Server:** `ClientErrorService` (`server/scripts/core/client_error_service.gd`) takes
+    reports only from a greeted connection, at most 20 a connection, cut to 300 / 160
+    characters. They go to `<data dir>/client_errors.jsonl` (one line each, with the account;
+    kept under 2 MB, plus one `.old` file) and are counted since start.
+  - **GM command:** `/errors` lists the most frequent client errors since the server started.
+- **Tests:**
+  - unit: test_client_errors (5; on a scratch data folder);
+  - real client: `tests/e2e/client_errors_e2e.gd` (an error on the client is listed by
+    `/errors`).

@@ -18,6 +18,7 @@ const C_CREATE_CHAR := "create_character"
 const C_ENTER := "enter_world"
 const C_LOGOUT := "logout"
 const C_PING := "ping"
+const C_CLIENT_ERROR := "client_error"   # {m, at, cb, os}: an error on the player's client (ClientErrorService)
 const C_MOVE := "move"                 # {d: Dir 0..8} (5..8 = diagonals, slower)
 const C_WALK_TO := "walk_to"           # {x, y, r}: server pathfinds (tap-to-walk); r = stop range 0..3
 const C_TARGET := "target"             # {id}  (0 = clear)

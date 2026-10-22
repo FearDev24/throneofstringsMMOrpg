@@ -80,6 +80,7 @@ var outfits: OutfitService
 var cosmetics: CosmeticService
 var pets: PetService
 var moderation: ModerationService
+var client_errors: ClientErrorService
 var battle_pass: BattlePassService
 var charms: CharmService
 var chat: ChatService
@@ -157,6 +158,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	cosmetics = CosmeticService.new(self)
 	pets = PetService.new(self)
 	moderation = ModerationService.new(self)
+	client_errors = ClientErrorService.new(self)
 	battle_pass = BattlePassService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
@@ -269,6 +271,7 @@ func on_connect(sid: int, address := "", secure := false) -> void:
 	log.info("net", "connect session=%d addr=%s%s" % [sid, address, " (dtls)" if secure else ""])
 
 func on_disconnect(sid: int) -> void:
+	client_errors.forget(sid)
 	var s: Session = sessions.get(sid)
 	if s == null:
 		return
@@ -288,6 +291,7 @@ func kick(sid: int, reason: String) -> void:
 func _register_routes() -> void:
 	_route(Proto.C_HELLO, ST_ANY, player_sessions.handle_hello)
 	_route(Proto.C_PING, ST_ANY, func(s, m): send_session(s.id, {"t": Proto.S_PONG, "c": Proto.get_int(m, "c"), "srv": now_ms}))
+	_route(Proto.C_CLIENT_ERROR, ST_ANY, client_errors.handle_report)
 	_route(Proto.C_REGISTER, ST_ANY, auth.handle_register)
 	_route(Proto.C_LOGIN, ST_ANY, auth.handle_login)
 	_route(Proto.C_GM_CHALLENGE, ST_LOGGED, security.handle_challenge)
