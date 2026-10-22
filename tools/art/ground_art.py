@@ -148,7 +148,7 @@ def grass(seed, dark=False, flowers=None, detail=None, tufts=(2, 4)):
 
 GRASS_PAL = {"o": "db_olive", "d": "db_darkolive", "m": "db_moss", "T": "db_green", "B": "db_moss",
              "R": "db_darkolive", "P": "db_rose", "y": "db_yellow", "w": "db_white", "s": "db_sky",
-             "k": "db_pink", "h": "db_ice", "g": "db_steel", "G": "db_slate", "r": "db_crimson",
+             "k": "db_pink", "h": "db_steel", "g": "db_slate", "G": "db_stone", "r": "db_crimson",
              "c": "db_peach"}
 # the pebble shadow and mushroom stem reuse 's'/'c' with their own colour below
 PEBBLE_PAL = {"s": "db_darkolive"}
@@ -605,7 +605,7 @@ def build():
     out = []
     grass_pal = {**GP, "s": "db_darkolive"}
     out += family("grass", [grass(3), grass(17), grass(29), grass(41), grass(53), grass(67),
-                            grass(79, detail="daisies"), grass(83, detail="pebble")],
+                            grass(79, detail="clover"), grass(83, detail="pebble")],     # no white daisy in 1 cell of 8 (art review item 6)
                   {**grass_pal, "c": "db_peach"},
                   "Grass: olive field, tufts lit on the left (green tips, moss blades, dark roots).")
     out += family("grass_dark", [grass(5, dark=True), grass(19, dark=True), grass(31, dark=True),

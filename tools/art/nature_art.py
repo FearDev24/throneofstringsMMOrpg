@@ -16,8 +16,9 @@ def blank(n):
     return [["."] * n for _ in range(n)]
 
 
-def canopy(g, blobs, seed, keys="HMLD"):
-    """Union of leaf clusters; each cluster is shaded from the top-left."""
+def canopy(g, blobs, seed, keys="HMLD", hi_at=1.04, mid_at=0.74, lo_at=0.5, speckle=0.05):
+    """Union of leaf clusters; each cluster is shaded from the top-left. `hi_at`: how lit a leaf
+    must be to take the highlight; `mid_at`/`lo_at` where the mid and shade tones start."""
     hi, mid, lo, dk = keys
     N = len(g)
     for y in range(N):
@@ -34,11 +35,11 @@ def canopy(g, blobs, seed, keys="HMLD"):
                 continue
             n = h01(x, y, seed)
             v = best + (n - 0.5) * 0.14
-            g[y][x] = hi if v > 1.04 else mid if v > 0.74 else lo if v > 0.5 else dk
+            g[y][x] = hi if v > hi_at else mid if v > mid_at else lo if v > lo_at else dk
     # leaf speckles
     for y in range(N):
         for x in range(N):
-            if g[y][x] in (mid, lo) and h01(x, y, seed + 7) < 0.05:
+            if g[y][x] in (mid, lo) and h01(x, y, seed + 7) < speckle:
                 g[y][x] = hi if g[y][x] == mid else mid
 
 
@@ -52,7 +53,9 @@ def trunk(g, x0, y0, y1, w=3):
 def oak(seed, blobs):
     g = blank(32)
     trunk(g, 14, 20, 30)
-    canopy(g, blobs, seed)
+    # art review 2026-10-22, item 6: was ~85 % flat db_green ("candy" trees); now a lime rim on the
+    # top-left, green in the middle and more olive shade to the bottom-right: a crown with volume
+    canopy(g, blobs, seed, hi_at=1.0, mid_at=0.8, lo_at=0.6, speckle=0.02)
     return g
 
 

@@ -12,9 +12,9 @@
     "B": "db_moss",
     "R": "db_darkolive",
     "s": "db_darkolive",
-    "h": "db_ice",
-    "g": "db_steel",
-    "G": "db_slate"
+    "h": "db_steel",
+    "g": "db_slate",
+    "G": "db_stone"
   },
   "frames": [
     [
