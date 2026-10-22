@@ -818,16 +818,25 @@ func _process(delta: float) -> void:
 		_show_overlay("Reconnecting... (%d)" % _reconnect_attempts)
 		_reconnect_at = Time.get_ticks_msec() + 3000
 		_pending = "login"
-		net.connect_to(str(creds["host"]), int(creds["port"]))
+		_connect(str(creds["host"]), int(creds["port"]))
+
+## D-096: a server whose certificate this client pins is reached over DTLS on its secure port
+## (the public server always; a server on this computer once it has run); any other server on
+## its plain port, as before.
+func _connect(host: String, port: int) -> Error:
+	var tls := NetSecurity.client_options(host, port)
+	if tls != null:
+		return net.connect_to(host, NetSecurity.secure_port(port), tls)
+	return net.connect_to(host, port)
 
 func send(msg: Dictionary) -> void:
 	net.send(msg)
 
 # ---- session flow -----------------------------------------------------------------
-func start_session(host: String, port: int, account: String, password: String, register: bool) -> void:
-	creds = {"host": host, "port": port, "account": account, "password": password}
+func start_session(host: String, port: int, account: String, password: String, register: bool, email := "") -> void:
+	creds = {"host": host, "port": port, "account": account, "password": password, "email": email}
 	_pending = "register" if register else "login"
-	var err := net.connect_to(host, port)
+	var err := _connect(host, port)
 	if err != OK:
 		_login_status("Cannot connect (%d)." % err)
 	else:
@@ -846,10 +855,18 @@ func _on_message(msg: Dictionary) -> void:
 		if newer_build and screen is Screens.LoginScreen:
 			screen.show_update(false)
 		if _pending == "register":
-			send({"t": Proto.C_REGISTER, "account": creds["account"], "password": creds["password"]})
+			send({"t": Proto.C_REGISTER, "account": creds["account"], "password": creds["password"], "email": str(creds.get("email", ""))})
 		elif _pending == "login":
 			send({"t": Proto.C_LOGIN, "account": creds["account"], "password": creds["password"]})
 	elif t == Proto.S_REGISTER_OK:
+		if bool(msg.get("confirm", false)):
+			# D-096: the account plays once its e-mail is confirmed; the password is not kept
+			_pending = ""
+			creds["password"] = ""
+			net.close()
+			if screen is Screens.LoginScreen:
+				screen.registered(str(msg.get("email", "")))
+			return
 		_pending = "login"
 		send({"t": Proto.C_LOGIN, "account": creds["account"], "password": creds["password"]})
 	state.apply(msg)

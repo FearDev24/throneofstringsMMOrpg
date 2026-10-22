@@ -1,6 +1,14 @@
 # Strings — Network Protocol (v2, v1 still accepted)
 
 Transport: ENet over UDP (default port **7878**), channel 0, reliable, range-coder compression.
+
+The same game also runs over **DTLS** on the next port (**7879**, D-096):
+- A client that pins the server's certificate (`NetSecurity`) logs in there.
+- With `require_secure_login`, the plain port answers `register` and `login` only with
+  `error {code: "update"}`.
+- `register` may carry `email`. `register_ok` may then carry `email` (masked) and
+  `confirm: true`: the client waits for the link and does not log in.
+
 The server queues its packets and sends them together after each poll and each tick. The
 packets themselves are the same.
 Each packet is `var_to_bytes(Dictionary)`; the server decodes with `bytes_to_var` (Objects are

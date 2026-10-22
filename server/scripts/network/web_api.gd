@@ -329,6 +329,14 @@ func _resend_confirmation(acc: String) -> Dictionary:
 		return _res(500, "server", "Could not save.")
 	return {"status": 200, "body": {"ok": true}}
 
+## The confirmation e-mail of an account made in the game (D-096, AuthService.handle_register):
+## the same link the website sends.
+func send_confirmation(acc: String) -> bool:
+	var doc = gs.persistence.load_account(acc)
+	if not doc is Dictionary or str(doc.get("email", "")) == "":
+		return false
+	return _send_confirmation(acc, doc)
+
 ## Stores a new confirmation secret in the account (only its hash) and e-mails the link.
 ## A newer link replaces the older one.
 func _send_confirmation(acc: String, doc: Dictionary) -> bool:

@@ -112,6 +112,14 @@ class LoginScreen extends PanelContainer:
 	var status: Label
 	var update_box: VBoxContainer
 	var remember: CheckBox
+	# D-096: sign-up in the game, with an e-mail (the website's confirmation link)
+	var email: LineEdit
+	var password2: LineEdit
+	var reg_box: VBoxContainer
+	var login_row: Control
+	var reg_row: Control
+	var title: Label
+	var registering := false
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		custom_minimum_size = Vector2(240, 0)
@@ -121,7 +129,7 @@ class LoginScreen extends PanelContainer:
 		add_child(v)
 		# heading with the language flags on the right (the logo sits above the panel)
 		var head := HBoxContainer.new()
-		var title := UiKit.label("Sign in", 10, Screens.C_STEEL)
+		title = UiKit.label("Sign in", 10, Screens.C_STEEL)
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(title)
 		head.add_child(Screens.language_row(gc))   # flags: pick the language
@@ -136,7 +144,20 @@ class LoginScreen extends PanelContainer:
 		account = _field(v, "Account", str(cfg.get("account", "")))
 		password = _field(v, "Password", "")
 		password.secret = true
-		password.text_submitted.connect(func(_t): _go(false))
+		password.text_submitted.connect(func(_t): _go(registering))
+		reg_box = VBoxContainer.new()
+		reg_box.add_theme_constant_override("separation", 4)
+		reg_box.visible = false
+		v.add_child(reg_box)
+		password2 = _field(reg_box, "Confirm", "")
+		password2.secret = true
+		email = _field(reg_box, "E-mail", "")
+		email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+		email.text_submitted.connect(func(_t): _go(true))
+		var hint := UiKit.label("We will e-mail you a link to confirm the account.", 7, UiKit.C_MUTED)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x = 230
+		reg_box.add_child(hint)
 		# remembers the account name only (never the password, never a GM account)
 		remember = CheckBox.new()
 		remember.text = "Remember account"
@@ -156,7 +177,11 @@ class LoginScreen extends PanelContainer:
 				box.set_pixelv(p, UiKit.C_MUTED)
 		remember.add_theme_icon_override("unchecked", ImageTexture.create_from_image(box))
 		v.add_child(remember)
-		v.add_child(UiKit.hbox([UiKit.button("Login", func(): _go(false), 110, 20), UiKit.button("Register", func(): _go(true), 110, 20)]))
+		login_row = UiKit.hbox([UiKit.button("Login", func(): _go(false), 110, 20), UiKit.button("Register", func(): set_registering(true), 110, 20)])
+		v.add_child(login_row)
+		reg_row = UiKit.hbox([UiKit.button("Create account", func(): _go(true), 110, 20), UiKit.button("Back", func(): set_registering(false), 110, 20)])
+		reg_row.visible = false
+		v.add_child(reg_row)
 		# PC dev runs only: the map editor dev tool (editor/map_editor.tscn, docs/MAP_EDITOR.md)
 		if not OS.has_feature("mobile") and not Fe4rConst.player_build():
 			var ed := UiKit.button("Map Editor", func(): gc.open_map_editor(), 223, 18)
@@ -191,13 +216,38 @@ class LoginScreen extends PanelContainer:
 		host.text = str(d.get("host", host.text))
 		port.text = str(d.get("port", port.text))
 
+	## The sign-up fields (confirm password, e-mail) open under the password; the buttons become
+	## "Create account" and "Back".
+	func set_registering(on: bool) -> void:
+		registering = on
+		reg_box.visible = on
+		reg_row.visible = on
+		login_row.visible = not on
+		remember.visible = not on
+		title.text = Lang.t("Create account") if on else Lang.t("Sign in")
+		set_status("", false)
+		(email if on and account.text != "" else account).grab_focus()
 	func _go(register: bool) -> void:
 		if account.text.strip_edges() == "" or password.text == "":
 			set_status("Enter account and password.")
 			return
+		if register:
+			if password2.text != password.text:
+				set_status("The passwords do not match.")
+				return
+			if not email.text.strip_edges().contains("@"):
+				set_status("Enter your e-mail.")
+				return
 		set_status("Connecting...", false)
 		gc.remember_account = remember.button_pressed
-		gc.start_session(host.text.strip_edges(), int(port.text), account.text.strip_edges(), password.text, register)
+		gc.start_session(host.text.strip_edges(), int(port.text), account.text.strip_edges(), password.text, register,
+			email.text.strip_edges() if register else "")
+	## The account exists and its confirmation link is on its way: back to signing in.
+	func registered(masked_email: String) -> void:
+		set_registering(false)
+		password.text = ""
+		password2.text = ""
+		set_status(Lang.tf("Account created! We sent a confirmation link to %s. Open it, then log in.", [masked_email]), false)
 	func set_status(t: String, err := true) -> void:
 		status.text = t
 		status.add_theme_color_override("font_color", UiKit.C_BAD if err else UiKit.C_MUTED)

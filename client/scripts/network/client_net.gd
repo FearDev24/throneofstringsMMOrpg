@@ -17,10 +17,15 @@ var last_rtt_ms := -1
 var bytes_by_type := {}            # message type -> payload bytes received (debug / load test)
 var _ping_sent := {}
 
-func connect_to(p_host: String, p_port: int) -> Error:
+var secure := false                # D-096: this connection runs over DTLS
+
+## Connects to `p_host`:`p_port`; with `tls` (NetSecurity.client_options) the link is DTLS and
+## only a server holding the pinned certificate gets through the handshake.
+func connect_to(p_host: String, p_port: int, tls: TLSOptions = null) -> Error:
 	close()
 	host = p_host
 	port = p_port
+	secure = tls != null
 	# Phones change networks (mobile data <-> Wi-Fi). Godot caches name lookups, and the
 	# address found on one network (on an IPv6-only mobile network, a NAT64 IPv6 one) does not
 	# work on the next, so every attempt looks the name up again, IPv4 first (the server is
@@ -36,6 +41,13 @@ func connect_to(p_host: String, p_port: int) -> Error:
 	if err != OK:
 		peer = null
 		return err
+	if tls != null:
+		# before the first poll: the connect request leaves inside the DTLS handshake
+		err = peer.host.dtls_client_setup(NetSecurity.COMMON_NAME, tls)
+		if err != OK:
+			peer.close()
+			peer = null
+			return err
 	peer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
 	peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
 	_was_connected = false

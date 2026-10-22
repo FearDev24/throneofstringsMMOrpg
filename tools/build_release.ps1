@@ -5,11 +5,22 @@
 # Settings (docs/ANDROID_BUILD.md). Then send them with .\tools\upload_builds.ps1
 #   .\tools\build_release.ps1
 #   .\tools\build_release.ps1 -Only windows     (or -Only android)
-param([ValidateSet("all", "android", "windows")][string]$Only = "all")
+#   .\tools\build_release.ps1 -AllowPlainLogin  (only while the public server has no certificate yet)
+param([ValidateSet("all", "android", "windows")][string]$Only = "all", [switch]$AllowPlainLogin)
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\_godot.ps1"
 $out = "$Fe4rRoot\build\downloads"
 New-Item -ItemType Directory -Force $out | Out-Null
+
+# D-096: downloads log in over DTLS and pin the public server's certificate. Without it they
+# would fall back to the plain port, so a release without it is refused unless asked for.
+$cert = "$Fe4rRoot\resources\security\public_server.crt"
+if (-not (Test-Path $cert)) {
+    if (-not $AllowPlainLogin) {
+        throw "Missing $cert (the public server's DTLS certificate, docs/WEBSITE.md 'Encrypted login'). Fetch it from the VM, or pass -AllowPlainLogin."
+    }
+    Write-Warning "Building WITHOUT the public server's certificate: this release logs in unencrypted."
+}
 
 Write-Host "== Importing the project"
 & $Godot --headless --path $Fe4rRoot --import | Out-Null

@@ -99,8 +99,9 @@ seconds), `rate_limited` and `bad_request`.
 With `"require_email_confirmation": true` in `server_config.json` (the public server), an account
 is only usable after its e-mail is confirmed:
 
-- **Sign-up is on the website only.** The game answers sign-up with `register_on_site` and the
-  site's address, because an account made in game would have no e-mail.
+- **Sign-up in the game or on the website (D-096).** The game asks for an e-mail too and sends
+  the same confirmation link. Without the website API (no mailer), the game answers
+  `register_on_site` with the site's address.
 - **Game login** is refused with `email_unconfirmed` until the e-mail is confirmed.
 - **Website login** of an unconfirmed account answers `403 email_unconfirmed`, with the masked
   address. With the right password it also sends the link again (once every 2 minutes), and
@@ -212,7 +213,8 @@ and on the AMD E2.1.Micro.
      - a read-only GitHub deploy key in `/etc/strings/deploy_key`;
      - the `strings-install` and `strings-update` commands.
 2. **Open the ports in the cloud's rules:** on Oracle Cloud, *Subnet → Default Security List →
-   Add Ingress Rules*, source `0.0.0.0/0`: **UDP 7878** (the game) and **TCP 80, 443** (the site
+   Add Ingress Rules*, source `0.0.0.0/0`: **UDP 7878 and 7879** (the game; 7879 is the
+   encrypted login, D-096) and **TCP 80, 443** (the site
    and its certificate). Never expose 8787.
 3. **Point the domain at the VM:** on DuckDNS, set the subdomain's IP to the VM's public IP.
    Also add that IP to Brevo's authorized IPs (see "E-mail").
@@ -245,6 +247,33 @@ sudo systemctl restart strings-server
 sudo journalctl -u caddy -n 50         # HTTPS certificate problems
 tail -f /var/log/cloud-init-output.log # first-boot set-up progress
 ```
+
+### Encrypted login (DTLS, D-096)
+
+The game also listens over DTLS on **UDP 7879** (the game port + 1). Logins and sign-ups go
+there. On its first start the server makes its key and certificate in
+`/var/lib/strings/security/dtls.key` and `dtls.crt`. The key never leaves the VM: no copies,
+no backups elsewhere. The certificate is public, and the client pins it.
+
+Turning it on is the owner's call, in this order:
+
+1. **Open UDP 7879:**
+   - on the VM: `sudo iptables -I INPUT -p udp --dport 7879 -j ACCEPT`, then save the rules
+     as the other ports are saved;
+   - in Oracle's Security List: the same ingress rule as 7878.
+2. **Deploy the server** (`sudo strings-update`). The log shows
+   `listening on UDP port 7878 and 7879 (DTLS)`.
+3. **Bring the certificate into the repository** (public, safe to commit):
+   `scp ubuntu@<ip>:/var/lib/strings/security/dtls.crt resources/security/public_server.crt`.
+   The `strings` user owns it; copy it with `sudo cat` if the file mode blocks the copy.
+4. **Raise `CLIENT_BUILD`**, build with `.\tools\build_release.ps1` (it refuses to build
+   without that file), and upload with `.\tools\upload_builds.ps1`.
+5. **Add `--require-secure-login`** to `ExecStart` in `deploy/strings-server.service` and update
+   the VM. Older clients then only see "download the new version" (they already get it from
+   `--require-latest-client`).
+
+Never regenerate the key on its own. Deleting `dtls.key` makes a new one that the published
+clients do not trust, and they cannot connect until a new release.
 
 ### Updating
 

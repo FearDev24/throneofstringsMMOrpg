@@ -21,6 +21,7 @@ class Session extends RefCounted:
 	var gm_ok := false             # GM powers unlocked on this connection (GmSecurity)
 	var last_chat_ms := 0
 	var proto := 1                 # protocol version agreed in hello (2 = partial updates)
+	var secure := false            # D-096: the connection runs over DTLS (ServerNet's secure link)
 
 const ST_ANY := 0
 const ST_AUTHED := 1
@@ -95,6 +96,10 @@ var friends: FriendService
 var trade: TradeService
 ## Set by ServerHost: stops the process cleanly (the announced restart calls it at zero).
 var quit_cb := Callable()
+## Sends the e-mail confirmation link of a new account (WebApi.send_confirmation; set by the
+## server when the website API runs). Without it, in-game sign-up on a server that needs a
+## confirmed e-mail sends players to the website (D-096).
+var email_confirm := Callable()          # func(account: String) -> bool
 
 var _routes := {}
 var _last_tick_ms := 0
@@ -254,13 +259,14 @@ func anticheat(p_or_session, what: String) -> void:
 	log.rate_limited(ServerLog.Level.WARN, who + what, "anticheat", "%s: %s" % [who, what])
 
 # ---- connection lifecycle ---------------------------------------------------------
-func on_connect(sid: int, address := "") -> void:
+func on_connect(sid: int, address := "", secure := false) -> void:
 	var s := Session.new()
 	s.id = sid
 	s.address = address
+	s.secure = secure
 	s.window_start_ms = now_ms
 	sessions[sid] = s
-	log.info("net", "connect session=%d addr=%s" % [sid, address])
+	log.info("net", "connect session=%d addr=%s%s" % [sid, address, " (dtls)" if secure else ""])
 
 func on_disconnect(sid: int) -> void:
 	var s: Session = sessions.get(sid)

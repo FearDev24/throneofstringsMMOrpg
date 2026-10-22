@@ -12,7 +12,11 @@
 # -Data name is a copy of it; screenshots and logs go to $Work\out\<Data>\<phase>\.
 param([string]$Data, [switch]$Fresh, [string]$Runs, [int]$Port = 7941, [string]$Out = "", [string]$Script = "",
       [switch]$Lab, [string]$Proto = "", [string]$Extra = "", [string]$WinSize = "1366x768",
-      [string]$Work = "$env:LOCALAPPDATA\StringsE2E", [ValidateSet("pc", "mobile")][string]$Hud = "pc")
+      [string]$Work = "$env:LOCALAPPDATA\StringsE2E", [ValidateSet("pc", "mobile")][string]$Hud = "pc",
+      [switch]$EmailConfirm, [string]$ServerExtra = "")
+# -EmailConfirm: accounts need a confirmed e-mail (sign-up in the game sends the link; with no
+#   mail key it goes to server.log) and the website API runs on 127.0.0.1:<Port+60>.
+# -ServerExtra: more server options, e.g. "--require-secure-login" (D-096).
 . "$PSScriptRoot\_godot.ps1"
 $root = $Fe4rRoot
 $con = $Godot
@@ -26,7 +30,7 @@ if ($Fresh -or -not (Test-Path "$Work\$Data")) {
   Remove-Item -Recurse -Force "$Work\$Data" -ErrorAction SilentlyContinue
   Copy-Item -Recurse "$Work\promodata_base" "$Work\$Data"
 }
-$srv = Start-Process -PassThru -FilePath $con -WindowStyle Hidden -RedirectStandardOutput "$Out\server.log" -RedirectStandardError "$Out\server.err.log" -ArgumentList (@('--headless','--path',"`"$root`"",'--','--server',"--port=$Port","--data-dir=$Work\$Data",'--no-backup','--gm-insecure-test','--no-email-confirmation') + $(if ($Lab) { @('--cosmetics-lab') } else { @() }) + $(if ($Proto) { @("--proto=$Proto") } else { @() }))
+$srv = Start-Process -PassThru -FilePath $con -WindowStyle Hidden -RedirectStandardOutput "$Out\server.log" -RedirectStandardError "$Out\server.err.log" -ArgumentList (@('--headless','--path',"`"$root`"",'--','--server',"--port=$Port","--data-dir=$Work\$Data",'--no-backup','--gm-insecure-test') + $(if ($EmailConfirm) { @("--http-port=$($Port + 60)") } else { @('--no-email-confirmation') }) + $(if ($ServerExtra) { $ServerExtra -split ' ' } else { @() }) + $(if ($Lab) { @('--cosmetics-lab') } else { @() }) + $(if ($Proto) { @("--proto=$Proto") } else { @() }))
 Start-Sleep 6
 $codes = @()
 try {

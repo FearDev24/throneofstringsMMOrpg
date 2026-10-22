@@ -11,6 +11,9 @@ extends Node
 ##   --require-latest-client (only the newest client release may log in: public server)
 ##   --no-email-confirmation (local play: accounts log in without a confirmed e-mail)
 ##   --daily-save=HH:MM (UTC; the daily announced restart, public server)
+##   --secure-port=N (encrypted login over DTLS, D-096; default the game port + 1, 0 = off)
+##   --require-secure-login (sign-up and login only over DTLS; the plain port tells older
+##     clients to download the new version)
 
 var gs: GameServer
 var net: ServerNet
@@ -42,6 +45,8 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a.begins_with("--min-client-build="): o["min_client_build"] = maxi(0, int(a.get_slice("=", 1)))
 		elif a.begins_with("--daily-save="): o["daily_save_utc"] = a.get_slice("=", 1)
 		elif a == "--no-email-confirmation": o["require_email_confirmation"] = false   # local play only
+		elif a.begins_with("--secure-port="): o["secure_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
+		elif a == "--require-secure-login": o["require_secure_login"] = true
 	return o
 
 func _ready() -> void:
@@ -83,12 +88,24 @@ func start() -> bool:
 	gs.announce.host = self               # Discord posts run as HTTP requests under this node
 	gs.announce.on_start()
 	net = ServerNet.new(gs)
-	var err := net.start(cfg.port, cfg.max_clients)
+	var sport := NetSecurity.secure_port(cfg.port) if cfg.secure_port < 0 else cfg.secure_port
+	var tls: TLSOptions = null
+	if sport > 0:
+		var why: Array = []
+		var dir := cfg.dtls_dir if cfg.dtls_dir != "" else ProjectSettings.globalize_path(cfg.data_dir).path_join("security")
+		tls = NetSecurity.server_options(dir, sport, why)
+		if tls == null:
+			log.error("net", "encrypted login off: %s" % ", ".join(why))
+	if tls == null and cfg.require_secure_login:
+		log.error("net", "require_secure_login is on but there is no DTLS key: refusing to start")
+		return false
+	var err := net.start(cfg.port, cfg.max_clients, sport, tls)
 	if err != OK:
-		log.error("net", "cannot listen on port %d (error %d)" % [cfg.port, err])
+		log.error("net", "cannot listen on port %d / %d (error %d)" % [cfg.port, sport, err])
 		return false
 	if cfg.http_port > 0:
 		web = WebApi.new(gs, Mailer.new(cfg, log, self))
+		gs.email_confirm = web.send_confirmation
 		if cfg.site_url == "":
 			log.warn("mail", "site_url is empty: links in account e-mails will not work")
 		var werr := web.start(cfg.http_port, cfg.http_bind)
@@ -105,7 +122,9 @@ func start() -> bool:
 			gs.profiling = true
 	_clock_ms = Time.get_ticks_msec()
 	gs.tick(_clock_ms)
-	log.info("net", "listening on UDP port %d; data dir %s" % [cfg.port, ProjectSettings.globalize_path(cfg.data_dir)])
+	log.info("net", "listening on UDP port %d%s; data dir %s" % [cfg.port,
+		(" and %d (DTLS%s)" % [net.secure_port(), ", required" if cfg.require_secure_login else ""]) if net.secure_port() > 0 else "",
+		ProjectSettings.globalize_path(cfg.data_dir)])
 	Engine.max_fps = 60
 	return true
 

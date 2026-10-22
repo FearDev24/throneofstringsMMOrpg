@@ -1176,3 +1176,42 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:**
   - unit: test_moderation (7);
   - real client: a banned account sees the refusal on the login screen.
+
+## D-096 — Encrypted login (DTLS) and sign-up in the game with an e-mail
+- **Why:** the launch review (`docs/launch/2026-10-22_launch_review.md`) found the password
+  crossing the network in plain text (ENet over UDP, no encryption). The owner chose DTLS and
+  in-game sign-up with an e-mail (2026-10-22).
+- **Transport** (`shared/security/net_security.gd`, `server/scripts/network/server_net.gd`):
+  - The server listens on two UDP ports: the game port (7878) as before, and the same game over
+    **DTLS on the next port (7879)**.
+  - Session ids are now the server's own numbers, mapped to (link, ENet peer). Every session
+    knows whether it is encrypted (`Session.secure`).
+  - **Key:** the server makes an RSA 2048 key and a self-signed certificate (CN
+    `strings-server`, 20 years) in `<data dir>/security/dtls.key|crt` on its first start. The
+    key never leaves the machine (owner-only file mode on Linux).
+  - **Pinning:** the client trusts exactly one certificate per server:
+    - the public server's ships in the client, as `resources/security/public_server.crt`
+      (public);
+    - a server on the same computer leaves its certificate in
+      `user://dtls_trust/<secure port>.crt`, for local play and test servers.
+    - A server with another key never completes the handshake.
+    - An unknown server (no pinned certificate) is reached on the plain port, as before.
+  - **`require_secure_login`** (`--require-secure-login`): sign-up and login only over DTLS.
+    The plain port then answers `update` (download the new version) to older clients; the
+    game protocol is otherwise unchanged.
+  - **Release guard:** `tools/build_release.ps1` refuses to build without
+    `public_server.crt` (`-AllowPlainLogin` to override). `export_presets.cfg` exports
+    `resources/security/*.crt`.
+- **Sign-up in the game** (`auth_service.handle_register`, `screens.gd` LoginScreen):
+  - "Register" opens the confirm-password and e-mail fields.
+  - On a server that needs a confirmed e-mail, the game now takes the sign-up: the same rules
+    and limits as the website (D-082), and the website's confirmation link
+    (`WebApi.send_confirmation` through `GameServer.email_confirm`).
+  - The client shows "Conta criada! Enviamos um link de confirmação para m***a@…", keeps no
+    password and goes back to signing in.
+  - Without the website API (no mailer), it still answers `register_on_site`.
+- **Tests:**
+  - unit: test_secure_login (5, real ENet + DTLS in-process), test_scripts_parse;
+  - real client: `tests/e2e/signup_e2e.gd` (sign-up, mismatch, created, waiting for the link,
+    all over DTLS on a server with `--require-secure-login`), and a play session over DTLS.
+- **Deploy:** owner's command only. Steps in `docs/WEBSITE.md`, "Encrypted login".

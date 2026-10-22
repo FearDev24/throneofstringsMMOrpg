@@ -134,6 +134,15 @@ class ServerConfig:
 	## Public server: only the newest client release (Fe4rConst.CLIENT_BUILD, shared with this
 	## server) may log in; older ones are told to download it. --require-latest-client.
 	var require_latest_client := false
+	## Encrypted login (D-096, NetSecurity): the game also listens over DTLS on this UDP port.
+	## -1 = the game port + 1 (what clients expect), 0 = off. --secure-port=N.
+	var secure_port := -1
+	## Where the DTLS key and certificate live ("" = <data_dir>/security). Made on first start.
+	var dtls_dir := ""
+	## Sign-up and login only over DTLS: the plain port then only tells older clients to download
+	## the new version. Turn on once the client that speaks DTLS is published.
+	## --require-secure-login.
+	var require_secure_login := false
 	## Discord announcements (AnnounceService, docs/DISCORD.md): levels worth a post.
 	var announce_levels := [25, 50, 75, 100]
 	var log_file := "user://logs/server.log"

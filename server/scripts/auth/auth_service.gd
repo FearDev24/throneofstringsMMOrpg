@@ -24,11 +24,27 @@ func _init(p_gs: GameServer) -> void:
 func _err(s: GameServer.Session, code: String, text: String) -> void:
 	gs.send_session(s.id, {"t": Proto.S_ERROR, "code": code, "text": text})
 
+## Passwords travel only over DTLS once the server asks for it (D-096): on the plain port an
+## older client is told to download the version that encrypts them.
+func _insecure(s: GameServer.Session) -> bool:
+	if gs.cfg.require_secure_login and not s.secure:
+		_err(s, "update", "This version of %s is too old. Download the new one at %s" % [Fe4rConst.GAME_NAME, Fe4rConst.DOWNLOAD_URL])
+		return true
+	return false
+
 func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 	if not s.greeted:
 		_err(s, "hello_required", "Handshake required."); return
-	if gs.cfg.require_email_confirmation:
+	if _insecure(s):
+		return
+	var email := Proto.get_str(m, "email", 256).strip_edges()
+	# D-096: a server that needs a confirmed e-mail takes in-game sign-ups too, with an e-mail
+	# (the website's confirmation link); without the e-mail service, the website it is
+	var confirm := gs.cfg.require_email_confirmation
+	if confirm and not gs.email_confirm.is_valid():
 		_err(s, "register_on_site", "Create your account on the website: %s" % _site()); return
+	if confirm and email == "":
+		_err(s, "bad_email", "An e-mail address is required."); return
 	# one attempt every 2 s per connection (D-082): no scripted guessing loops
 	if gs.now_ms - s.last_register_ms < gs.cfg.register_interval_ms:
 		_err(s, "rate_limited", "Wait a moment before trying again."); return
@@ -37,11 +53,15 @@ func handle_register(s: GameServer.Session, m: Dictionary) -> void:
 	if why != "":
 		gs.log.warn("auth", "sign-up refused (%s) from %s" % [why, s.address])
 		_err(s, "rate_limited", "Too many new accounts right now. Try again later."); return
-	var r := create_account(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game")
+	var r := create_account(Proto.get_str(m, "account", 32), Proto.get_str(m, "password", 128), "game", email)
 	if r.has("code"):
 		_err(s, r.code, r.text); return
 	signup_done(s.address)
-	gs.send_session(s.id, {"t": Proto.S_REGISTER_OK, "account": r.account})
+	var ok := {"t": Proto.S_REGISTER_OK, "account": r.account}
+	if email != "" and gs.email_confirm.is_valid() and gs.email_confirm.call(r.account):
+		ok["email"] = WebApi.mask_email(email.to_lower())
+		ok["confirm"] = confirm          # the client waits for the link instead of logging in
+	gs.send_session(s.id, ok)
 
 ## "" when a new account may be made from `address` now, else "address" or "global" (D-082).
 func signup_limited(address: String) -> String:
@@ -93,8 +113,8 @@ static func password_problem(pw: String, acc := "") -> String:
 		return "The password must not contain the account name."
 	return ""
 
-## Validates and saves a new account. Shared by the game protocol and the website (WebApi),
-## which also sends an e-mail (the game does not ask for one; it can be added on the site).
+## Validates and saves a new account. Shared by the game protocol and the website (WebApi);
+## both may give an e-mail, which then gets the confirmation link (D-096).
 ## Returns {"account": name} on success, or {"code": ..., "text": ...}.
 func create_account(account: String, pw: String, via: String, email := "") -> Dictionary:
 	var acc := account.strip_edges().to_lower()
@@ -130,6 +150,8 @@ func valid_email(email: String) -> bool:
 func handle_login(s: GameServer.Session, m: Dictionary) -> void:
 	if not s.greeted:
 		_err(s, "hello_required", "Handshake required."); return
+	if _insecure(s):
+		return
 	if s.player != null:
 		_err(s, "bad_state", "Already in game."); return
 	var acc := Proto.get_str(m, "account", 32).strip_edges().to_lower()

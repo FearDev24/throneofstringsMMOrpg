@@ -72,9 +72,7 @@ func _steps(gs: GameServer) -> Dictionary:
 
 ## Bytes ENet really sent in the last second (after compression, with protocol overhead).
 static func _wire_out(net: ServerNet) -> int:
-	if net.peer == null or net.peer.host == null:
-		return 0
-	return net.peer.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
+	return net.pop_wire_out()
 
 func close() -> void:
 	if _file:

@@ -108,7 +108,7 @@ write_files:
       echo "Done. Checklist:"
       echo "  - DuckDNS: $DOMAIN must point to $IP"
       echo "  - Brevo: authorize $IP under Security -> Authorized IPs"
-      echo "  - Oracle Security List: UDP 7878, TCP 80 and TCP 443 open"
+      echo "  - Oracle Security List: UDP 7878 and 7879, TCP 80 and TCP 443 open"
       echo "  - Site: https://$DOMAIN   (the HTTPS certificate can take a minute)"
       echo "  - In the game, Server: $DOMAIN"
 
@@ -158,6 +158,7 @@ runcmd:
   - '[ -f /etc/strings/deploy_key ] || ssh-keygen -q -t ed25519 -N "" -C "strings-vm-deploy" -f /etc/strings/deploy_key'
   # The VM's own firewall: Oracle's Ubuntu images reject everything but SSH.
   - iptables -I INPUT -p udp --dport 7878 -j ACCEPT
+  - iptables -I INPUT -p udp --dport 7879 -j ACCEPT   # encrypted login (DTLS, D-096)
   - iptables -I INPUT -p tcp --dport 80 -j ACCEPT
   - iptables -I INPUT -p tcp --dport 443 -j ACCEPT
   - command -v netfilter-persistent >/dev/null && netfilter-persistent save || true
