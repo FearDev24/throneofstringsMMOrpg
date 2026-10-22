@@ -118,3 +118,11 @@ The metrics (2026-10-21) show most new characters stop between levels 5 and 10, 
 | # | Item | Status | Notes |
 |---|---|---|---|
 | 54 | Next step in the tracker and the Quests window | done | The server picks it (`QuestService.next_steps`, sent with the quest log): up to three quests the character can take now (story first, then nearest its level, never dailies or paused ones) with who gives each and on which map; the hunting task that fits its level (never elite); with nothing open, the level of the next quest. Shown when nothing is tracked, and under the Quests tab. Tests: `test_next_step` (4); real client: tracker and Quests window |
+
+## Round 12 (2026-10-22): level signposts at the town gates
+
+Launch review suggestion 3: 8 of 30 new characters went first to the Bramble Hills (south gate) instead of the Greenwood, and one new warrior died three times to goblins at levels 1-2 and never came back.
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 55 | Signposts at Hollowmere's east and south gates | done | Readable signs (the dungeons' `sign` object, `signpost` art) beside each gate. East: "Portão leste: o Greenwood", rats, wolves and thornlings, levels 1 to 8, "start on this road". South: "Portão sul: as Bramble Hills", goblins and beetles, level 8 and up, "new here? take the east gate first". Levels from the creatures' intended levels (`tools/xp_sim.py`). Map saved through the editor's writer (`tools/resave_maps.gd`). Real client: both read in pt-BR (`ui_audit_e2e.gd` phase signs) |

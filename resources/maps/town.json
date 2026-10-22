@@ -157,6 +157,30 @@
         42,
         13
       ]
+    },
+    {
+      "type": "sign",
+      "pos": [
+        54,
+        19
+      ],
+      "sprite": "signpost",
+      "name": "Signpost: Greenwood",
+      "key": "town_sign_east",
+      "title": "East gate: the Greenwood",
+      "text": "Rats, wolves and thornlings. Good hunting from level 1 to 8. New here? Start on this road."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        28,
+        36
+      ],
+      "sprite": "signpost",
+      "name": "Signpost: Bramble Hills",
+      "key": "town_sign_south",
+      "title": "South gate: the Bramble Hills",
+      "text": "Goblin raiders and shellback beetles. For adventurers of level 8 and up. New here? Take the east gate to the Greenwood first."
     }
   ],
   "teleports": [
