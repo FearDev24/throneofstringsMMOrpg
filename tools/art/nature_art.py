@@ -151,14 +151,23 @@ def snow_pine(seed):
 
 
 def reeds(seed):
+    """A clump of reeds (art review 2026-10-22, item 12: six equal upright stems 3 px apart read
+    as a barcode). Stems of 1 px fan out from a tight base, lean left or right as they rise,
+    stand at different heights, and only two carry a cattail head."""
     g = blank(32)
-    for i in range(6):
-        x = 9 + i * 3
-        top = 11 + int(h01(i, 1, seed) * 8)
+    stems = [(-5, 14, -3), (-3, 9, -1), (-1, 12, 0), (1, 7, 1), (2, 13, 2), (4, 10, 3), (6, 16, 4)]
+    heads = 0
+    for i, (dx, top, lean) in enumerate(stems):
+        top += int(h01(i, 1, seed) * 3)
         for y in range(top, 31):
-            g[y][x] = "H" if y < top + 4 else "M"
-            g[y][x + 1] = "M" if y < top + 4 else "L"
-        if h01(i, 3, seed) < 0.7:
+            t = (30 - y) / max(1, 30 - top)                       # 0 at the base, 1 at the tip
+            x = 15 + dx // 2 + int(round(lean * t))
+            g[y][x] = "H" if t > 0.75 else ("M" if t > 0.3 else "L")
+            if y > 26:
+                g[y][x + 1] = "L"                                 # the base is denser and darker
+        if heads < 2 and h01(i, 3, seed) < 0.45:
+            heads += 1
+            x = 15 + dx // 2 + lean
             for y in range(top - 3, top):
                 g[y][x] = "b"; g[y][x + 1] = "u"               # cattail head
     return g

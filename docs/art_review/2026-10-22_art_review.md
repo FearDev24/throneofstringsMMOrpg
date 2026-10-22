@@ -116,3 +116,30 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 - **Asas e mascotes no personagem:** a pasta `e2e_pets2` não existe em `StringsE2E\out`. As asas também aguardam decisão do dono.
 - **Celular de verdade:** as capturas "mobile" são o cliente de PC no layout de celular.
 - **Contraste sob a luz real de cada mapa:** a medição usa a arte crua, sem a penumbra das masmorras. Nas áreas escuras o contraste real é menor.
+
+## Andamento (rodadas de arte A1–A19, 22/10, commits locais)
+
+| Rodada | Item | O que mudou | Prova |
+|---|---|---|---|
+| A1 | 3, 5 | Fundo do login em escala inteira; monstros e NPCs com contraste (regra 1, teste) | `img/10_contraste_monstros.png` |
+| A2–A3 | 1, 13 | Pátio da Fortaleza: terra calma, calçamento raro (`rare_variant`); topo da muralha mais escuro | `img/11_*`, `img/13_*` |
+| A4 | 4 | Luz em pixel de arte, queda suave em 8 degraus, sem anéis | `img/14_luz_antes_depois.png` |
+| A5, A7 | 5 | bog_lurker em lama (+40 L), separado do spitter | `img/15_lurker_spitter.png` |
+| A6, A8 | 6, 10 | Carvalhos com volume; grama sem margaridas; árvores deslocadas por célula | `img/16_*`, `img/18_*` |
+| A7, A10, A17 | 2 | Telhado de quatro águas em pixel de arte; palha mais forte | `img/17_*` |
+| A9, A10 | 9 | Runas tingidas pelo elemento | `img/20_*` |
+| A10 | 15 | Retrato do NPC no diálogo | `img/21_retrato_npc.png` |
+| A11, A16 | 7 | Vórtice de chegada em pixel de arte, 3 braços, faixa atrás das falas | `img/22_*` |
+| A12 | 10 | Pinheiro só sem árvore na frente; borda do bosque não cobre o portal | `img/18_cinturao_v2.png` |
+| A13, A15 | 8 | Ícones próprios: Amigos, Passe, Ficha, Chefes, Batalha, Mascotes, Loja | `img/23_*` |
+| A14 | 17 | Piso da Ashen Dungeon um passo mais escuro; criaturas no teste | `img/24_masmorra_piso.png` |
+| A18–A19 | 12 | Marsh grass sem confete; juncos em touceira | `img/26_*`, `img/27_juncos.png` |
+
+**Pendentes (revisor, 22/10):**
+- rato com dorso quente (some no chão cinza da caverna e do esgoto);
+- aranhas e fantasmas da masmorra um passo mais claros;
+- musgo de verdade na Mossy Cave;
+- ícones Caça e Magias;
+- relayout do Greenwood (item 11, M–G);
+- portal sul da cidade ainda sob a copa da fileira de trás;
+- itens 14 (efeito de subir de nível), 16 e 18.
