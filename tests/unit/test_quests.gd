@@ -132,7 +132,9 @@ func test_main_chain_is_one_line_across_regions_ending_at_a_boss() -> void:
 	for q in gd.quests.values():
 		mains += 1 if q.kind == "main" else 0
 	assert_eq(chain.size(), mains, "every main quest is on the chain")
-	assert_true(chain.size() >= 5 and chain.size() <= 7, "5-7 steps (%d)" % chain.size())
+	# 8 since The Watcher on the Ice (launch review 2026-10-22: the level 12-20 gap) sits
+	# before the paused Wyrm step
+	assert_true(chain.size() >= 5 and chain.size() <= 8, "5-8 steps (%d)" % chain.size())
 	var last: Defs.QuestDefinition = chain[-1]
 	var boss := false
 	for o in last.objectives:

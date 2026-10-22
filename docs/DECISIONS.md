@@ -1215,3 +1215,24 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - real client: `tests/e2e/signup_e2e.gd` (sign-up, mismatch, created, waiting for the link,
     all over DTLS on a server with `--require-secure-login`), and a play session over DTLS.
 - **Deploy:** owner's command only. Steps in `docs/WEBSITE.md`, "Encrypted login".
+
+## D-097 — Quests for levels 12 to 19, and the story goes on past the Wyrm's pause
+- **Why:** the launch review (suggestion 6) found no new quest between The Stone in the Sand
+  (level 11) and the Orc Fortress (20). The main story stopped at the paused Wyrm step (D-085).
+- **What** (`resources/data/quests.json`, givers in `npcs.json`):
+  - **The Watcher on the Ice** (main, level 14, Old Hesk): look at the last Woven Stone without
+    waking the Wyrm, and clear 8 rimewisps. Its end points at Captain Brannoc and the orcs who
+    left the Ashen Dungeon, so the story leads on to Smoke Over the Brambles (20).
+    The paused Wyrm step now follows it, and the chain stays one line (8 steps).
+  - **The Hollow Ones** (12, Chronicler Maelis): 6 hollow wraiths and 4 grave dust.
+  - **Scales for the Forge** (13, Hilda): 5 ember scales from the scorchbacks, to line her new
+    hearth.
+  - **Frost and Stone** (16, Huntmaster Corra): 6 glacier brutes and 6 frost essence.
+  - **The Caravan Road** (18, Ranger Tamsin): 6 scorchbacks and 10 sandcoils.
+  - **Whispers in the Fen** opens at 18, where the Mirefen Verge starts (D-089); it was 22.
+- **Rewards:** about 70% of a level for a side quest and about a level and a half for the story
+  step, at the quest's level, plus potions.
+- **Tests:**
+  - unit: test_quest_gap (every level of 12-19 has a quest; the story's next step; givers
+    and targets exist);
+  - real client: `tests/e2e/quest_gap_e2e.gd`.
