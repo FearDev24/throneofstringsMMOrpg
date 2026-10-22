@@ -5,6 +5,7 @@ extends "res://tests/e2e/ui_tickets_e2e.gd"
 ##   hud      the HUD in town, in a hunt and in a dungeon
 ##   windows  each window from WINDOWS, alone over the map
 ##   topbars  Menu > Interface switches the PC top HP / mana strip on and back off
+##   context  screens that need a place: NPC talk, the shop, the banker, the item card, the market
 
 const WINDOWS := ["menu", "inventory", "backpack", "character", "spellbook", "quests", "tracker", "analyzer", "party",
 	"bestiary", "bosstiary", "hunt", "daily", "pass", "pets", "achievements", "guild", "friends", "ticket", "cash",
@@ -20,6 +21,7 @@ func run() -> void:
 		"hud": await _hud()
 		"windows": await _windows()
 		"topbars": await _topbars()
+		"context": await _context()
 		_: check("known phase", false, phase)
 
 func _close_all() -> void:
@@ -72,3 +74,53 @@ func _topbars() -> void:
 	check("back off", await wait(func(): return not hud.top_bars.visible and hud.world_rect().position.y < 5.0, 4, "off"))
 	await _close_all()
 	await _screen_shot("topbars_off")
+
+const NPCS := [["merchant", 30, 13, "brom"], ["captain", 36, 36, "capitao"], ["banker", 42, 31, "banqueiro"], ["blacksmith", 42, 13, "ferreiro"]]
+
+func _context() -> void:
+	await gm("/level 40")
+	await _close_all()
+	for n in NPCS:
+		check("travel near " + str(n[0]), await travel(int(n[1]), int(n[2]), "town"))
+		await sleep(0.6)
+		if await talk(str(n[0])):
+			await sleep(0.6)
+			await _screen_shot("npc_" + str(n[3]))
+			if str(n[0]) == "merchant" and find_button("Trade") != null:
+				await _click_button("Trade")
+				await sleep(0.8)
+				await _screen_shot("npc_brom_loja")
+			await close_npc()
+		await _close_all()
+	# the item card: hover a backpack item
+	var hud = gc.hud
+	hud.open_inventory()
+	await wait(func(): return hud.windows.has("backpack"), 6, "backpack")
+	await frames(10)
+	var all: Array = []
+	hud.windows["backpack"]._collect_slots(hud.windows["backpack"].body, all)
+	var slot = null
+	for c in all:
+		if c.source == "inv" and not c.stack.is_empty():
+			slot = c
+			break
+	check("an item to hover", slot != null)
+	if slot:
+		_move_mouse(slot.get_global_transform_with_canvas() * (slot.size / 2.0))
+		await sleep(1.4)
+		await _screen_shot("cartao_item")
+	await _close_all()
+	hud.open_window("market")
+	if await wait(func(): return hud.windows.has("market"), 4, "market"):
+		await sleep(1.0)
+		await _screen_shot("mercado")
+	await _close_all()
+
+func _click_button(text: String) -> bool:
+	var hold: Array = [null]
+	if not await wait(func(): hold[0] = find_button(text); return hold[0] != null, 8, "button " + text):
+		return false
+	var b: Button = hold[0]
+	await _click(b.get_global_transform_with_canvas() * (b.size / 2.0))
+	await frames(6)
+	return true

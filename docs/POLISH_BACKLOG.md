@@ -79,3 +79,13 @@ client, PC and mobile, with before/after captures (`tests/e2e/ui_audit_e2e.gd`).
 | 43 | Bar slot keys readable | done | Short key names on the slot ("Kp 5" -> "Num5", "Space" -> "Spc"; tooltips keep the full name) on a small dark plate, apart from the frame's rivets. The plate also helps the labelled mobile buttons (USAR, SEGUIR) over a busy map |
 | 44 | Floating windows open in one place | not needed | They already open centred on the map; only their height differs |
 | 45 | Empty chat says what it is for | done | An empty Chat tab says to type below to talk to players nearby; an empty Server Log tab says what appears there |
+
+## Round 7 (UI audit, 2026-10-22): screens that need a place
+
+New capture phase `context` in `tests/e2e/ui_audit_e2e.gd`: NPC talk (Brom, the captain, the banker, the blacksmith), Brom's shop, the item card, the market.
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 46 | Market away from a depot | done | It used to stay on "Loading..." forever. The server now answers `away` and the window says the market opens at a depot and how to get there, at the size of that message |
+| 47 | NPC topics capitalised the Portuguese way | done | "Perguntar sobre Trompa de guerra", not "Trompa De Guerra": a lower-case catalogue entry shown as a topic capitalises only its first letter |
+| — | NPC talk, shop, banker, item card | checked | No other problem found |

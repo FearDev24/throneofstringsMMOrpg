@@ -13,6 +13,7 @@ var _fee_label: Label
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Market", Vector2(330, 300) if UiKit.text_boost == 0 else Vector2(420, 420), "market")
+	state().market = {}                  # a fresh answer each time it opens (at a depot or not)
 	send({"t": Proto.C_MARKET_OPEN})
 	refresh()
 
@@ -28,6 +29,13 @@ func refresh() -> void:
 	var m: Dictionary = state().market
 	if m.is_empty():
 		text("Loading...", 8, UiKit.C_MUTED)
+		return
+	if bool(m.get("away", false)):
+		# opened away from a depot: say where it works (UI audit 2026-10-21)
+		text("The market opens at a depot.", 9, UiKit.C_ACCENT)
+		text("Stand next to a depot chest (Hollowmere has one in the depot hall), open it and choose Market.", 8, UiKit.C_TEXT)
+		auto_height = true                   # a short message: no big empty window
+		call_deferred("fit_to_content")
 		return
 	var fee: Array = m.get("fee", [0.02, 20, 1000000])
 	text("Gold %s (+%s bank)   ·   fee %d%% (%s-%s gold), not returned   ·   offers last %d days" % [UiKit.fmt_num(int(m.get("gold", 0))), UiKit.fmt_num(int(state().me.get("bank", 0))),

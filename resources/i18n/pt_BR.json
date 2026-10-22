@@ -2242,6 +2242,8 @@
   "HP and mana bars on top": "Vida e mana no topo da tela",
   "A full-width strip at the top of the screen (the vitals panel already shows them)": "Uma faixa na largura toda do topo da tela (o painel do personagem já as mostra)",
   "No messages yet. Type below to talk to the players near you.": "Nenhuma mensagem ainda. Escreva abaixo para falar com quem está perto.",
-  "Loot, server notices and system messages appear here.": "O espólio, os avisos do servidor e as mensagens do sistema aparecem aqui."
+  "Loot, server notices and system messages appear here.": "O espólio, os avisos do servidor e as mensagens do sistema aparecem aqui.",
+  "The market opens at a depot.": "O mercado abre num depósito.",
+  "Stand next to a depot chest (Hollowmere has one in the depot hall), open it and choose Market.": "Fique ao lado de um baú de depósito (Hollowmere tem um no salão do depósito), abra-o e escolha Mercado."
  }
 }

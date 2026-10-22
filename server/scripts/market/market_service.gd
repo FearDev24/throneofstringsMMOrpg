@@ -130,6 +130,8 @@ func on_login(p: ServerPlayer) -> void:
 func open(p: ServerPlayer) -> void:
 	if _at_depot(p):
 		send_summary(p)
+	else:
+		gs.send(p, {"t": Proto.S_MARKET, "away": true})      # the window explains (UI audit 2026-10-21)
 
 func create(p: ServerPlayer, kind: String, id: String, tier: int, amount: int, price: int) -> void:
 	if not _at_depot(p):

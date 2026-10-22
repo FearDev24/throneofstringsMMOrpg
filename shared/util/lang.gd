@@ -92,7 +92,7 @@ func _load() -> void:
 		else:
 			exact[en] = pt.replace("%%", "%") if _spec.search(en) == null else pt
 			if en == en.to_lower() and not en.contains(" ") and not strings.has(en.capitalize()):
-				exact[en.capitalize()] = pt.capitalize()      # NPC topics show as "Supplies"
+				exact[en.capitalize()] = pt.left(1).to_upper() + pt.substr(1)      # NPC topics show as "Supplies"; pt-BR capitalises the first word only
 	for list in [by_head, by_tail]:
 		for k in list:
 			list[k].sort_custom(func(a, b): return pats[a][2] > pats[b][2])
