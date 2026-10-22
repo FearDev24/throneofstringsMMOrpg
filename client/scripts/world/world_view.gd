@@ -1538,8 +1538,8 @@ func show_fx(msg: Dictionary) -> void:
 				_float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
 				_ring(dst.visual_center(), 1, Color(1, 0.85, 0.3))
 				_ring(dst.visual_center(), 2, Color(1, 0.95, 0.6))
-				# a column of gold light standing on the character's tile, stars climbing beside it
-				if not _anim(dst.position + Vector2(0, -16 - 1), "fx_levelup", 0.9):
+				# gold threads spiral up around the character and tie a knot above its head (art review item 14)
+				if not _anim(dst.position + Vector2(0, -16 - 1), "fx_levelup", 1.2):
 					_anim(dst.visual_center() + Vector2(0, -2), "fx_holy", 0.7)
 				_fx_light(dst.visual_center(), Color(1, 0.85, 0.4), 4.0, 1.1, 1.2)
 		"skill_up":

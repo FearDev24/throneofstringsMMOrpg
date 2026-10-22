@@ -9,7 +9,7 @@ Sheets
 - fx_haste / fx_shield / fx_ward / fx_fury / fx_focus / fx_arcane / fx_bless / fx_conjure
                   16x16, 5 frames: gentle buff effects on the caster, one per buff kind.
 - fx_cleave       32x32, 5 frames: a spinning slash around the caster (small melee circles).
-- fx_levelup      32x32, 6 frames: a column of gold light with stars (level up).
+- fx_levelup      32x32, 8 frames: three gold threads spiral up, knot above the head, sparks (level up).
 - bolt_blade      16x16, 4 frames: a thrown blade spinning (Hurl Blade).
 - rune_stone      16x16, 4 frames: a thrown rune stone turning in the air.
 
@@ -282,31 +282,48 @@ def cleave_frames():
 
 # ------------------------------------------------------------------ level up (32x32)
 def levelup_frames():
+    """Level up (art review 2026-10-22, item 14: a thin column with the heal's crosses): three
+    gold threads climb around the character in a spiral (the far side dimmer), meet above the
+    head and tie a knot (the game's name, Strings), and the knot bursts into sparks. 8 frames."""
     out = []
-    for f in range(6):
+    cx = 15.5
+    for f in range(8):
         g = G(32)
-        w = [1, 3, 4, 3, 2, 1][f]
-        top = [26, 12, 4, 2, 2, 8][f]
-        for y in range(top, 29):
-            for x in range(int(16 - w), int(16 + w)):
-                edge = x in (int(16 - w), int(16 + w) - 1)
-                k = "m" if edge else ("w" if abs(x - 15.5) < 1 else "h")
-                if f >= 4 and h01(x, y, f) < 0.45:
-                    continue
-                g.put(x, y, k)
-        if f >= 1:
-            g.ring(15.5, 28, 3 + f * 2.2, "h" if f < 4 else "m", keep=0.8 if f < 4 else 0.4, seed=f, ry=1 + f * 0.6)
-        for i in range(5):                          # stars climbing beside the column
-            x = 8 + h01(i, 1, 90) * 16
-            y = 28 - ((f * 4 + h01(i, 2, 90) * 20) % 26)
-            if abs(x - 15.5) < w + 1:
-                continue
-            g.put(x, y, "w"); g.put(x - 1, y, "h"); g.put(x + 1, y, "h"); g.put(x, y - 1, "h"); g.put(x, y + 1, "h")
+        if f <= 4:
+            head = 28 - f * 5                       # the threads' tips climb 5 px a frame
+            for i in range(3):
+                phase = i * math.tau / 3
+                prev = None
+                for y in range(min(28, head + 11), head - 1, -1):     # from the tail up to the tip
+                    ang = phase + (28 - y) * 0.38 + f * 0.35
+                    r = 3.0 + 8.5 * (y - 2) / 26.0      # wider than the character at its feet, narrowing as it rises
+                    x = int(round(cx + r * math.sin(ang)))
+                    k = "h" if math.cos(ang) >= 0 else "m"          # the far side dimmer
+                    if prev is not None:
+                        g.line(prev[0], prev[1], x, y, k)        # unbroken thread
+                    else:
+                        g.put(x, y, k)
+                    prev = (x, y)
+                g.put(prev[0], prev[1], "w")                    # the bright tip
+        elif f == 5:
+            # the knot: a small loop above the head, the three threads leading into it
+            g.ring(cx, 5, 2.6, "h", keep=1.0, seed=f)
+            g.put(15, 5, "w"); g.put(16, 5, "w")
+            for (x0, x1) in ((11, 14), (20, 17), (15, 15)):
+                g.line(x0, 11, x1, 7, "m")
+        else:
+            g.put(15, 5, "w" if f == 6 else "h"); g.put(16, 5, "w" if f == 6 else "h")
+            rr = 4.5 if f == 6 else 8.0
+            for k in range(8):                     # sparks thrown out of the knot
+                ang = k * math.tau / 8 + (0.2 if f == 7 else 0.0)
+                x = int(round(cx + rr * math.cos(ang)))
+                y = int(round(5 + rr * 0.8 * math.sin(ang)))
+                g.put(x, y, "h" if f == 6 else "m")
+                if f == 6:
+                    g.put(int(round(cx + (rr - 1.5) * math.cos(ang))), int(round(5 + (rr - 1.5) * 0.8 * math.sin(ang))), "w")
         out.append(g.rows())
     return out
 
-
-# ------------------------------------------------------------------ thrown things
 def blade_frames():
     """A short sword spinning (points right in frame 0). Steel ramp + wood grip."""
     out = []
@@ -350,7 +367,7 @@ def all_sheets():
     for kind, ramp in BUFF_RAMPS.items():
         out.append(sheet("fx_" + kind, buff_frames(kind), ramp, note="Buff effect (%s), 5 frames." % kind))
     out.append(sheet("fx_cleave", cleave_frames(), "physical", 32, "Spinning slash around the caster, 32x32."))
-    out.append(sheet("fx_levelup", levelup_frames(), "holy", 32, "Level-up column of light, 32x32."))
+    out.append(sheet("fx_levelup", levelup_frames(), "holy", 32, "Level up: gold threads spiral up, tie a knot above the head, sparks; 32x32, 8 frames."))
     out.append(sheet("bolt_blade", blade_frames(), "physical", note="Spinning thrown blade, 4 frames."))
     out.append(sheet("rune_stone", rune_frames(), "support", note="Thrown rune stone turning, 4 frames."))
     return out
