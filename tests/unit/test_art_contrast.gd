@@ -61,3 +61,20 @@ func test_creatures_and_npcs_read_on_their_floor() -> void:
 	for p in PAIRS:
 		var d := _sprite_l("res://assets/%s/%s.png" % [p[0], p[1]]) - _floor_l(str(p[2]))
 		assert_true(absf(d) >= MIN, "%s on %s: %+.1f L (rule 1 wants %d)" % [p[1], p[2], d, int(MIN)])
+
+## Art review 2026-10-22 (A2 review): a feature variant (the yard's worn paving) is a rare patch,
+## not a stamp in 1 cell of 8; the other variants still share the rest evenly.
+func test_rare_variant_shows_in_few_cells() -> void:
+	var cols := [10, 11, 12, 13, 14, 15, 16, 17]
+	var seen := {}
+	var rare := 0
+	for y in 64:
+		for x in 64:
+			var c: int = WorldView._pick_variant(cols, 24, x, y)
+			seen[c] = true
+			if c == 17:
+				rare += 1
+	var share := float(rare) / (64.0 * 64.0)
+	assert_true(share > 0.02 and share < 0.07, "rare variant share %.3f" % share)
+	assert_eq(seen.size(), 8, "every variant still used")
+	assert_eq(WorldView._pick_variant(cols, 0, 5, 9), cols[WorldView._cell_hash(5, 9) % 8], "rare 0 keeps the old pick")

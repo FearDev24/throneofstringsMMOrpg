@@ -8,26 +8,28 @@
     ".": "transparent",
     "e": "db_brown",
     "u": "db_umber",
-    "r": "db_crimson"
+    "s": "db_brown",
+    "l": "db_tan",
+    "d": "db_umber"
   },
   "frames": [
     [
+      "eeuueeeeeeeeeeee",
       "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeueee",
+      "eelllldeeelldeee",
+      "elsssssdelsssdeu",
+      "essssssdessssdee",
+      "edsssssdedsssdee",
+      "eedddddeeedddeee",
       "eeeeeeeeeeeeeeee",
-      "ueeeuueeeeeeeeee",
-      "eeeeeeeeeeuueeee",
-      "eeeeeeeeeeeeeeee",
-      "eeueeeeeeereeeee",
-      "eeeeeeeeeerrueee",
-      "eeeeeeeeeeeeeeee",
-      "ueeeeeeeeeeeeeee",
-      "eeeeeeeeeuueeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeueeeeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeeeee"
+      "eeeeellllldeeeee",
+      "eeeulssssssdeuee",
+      "eeeesssssssdeeee",
+      "eueudssssssdeeee",
+      "eeeeeddddddeeeee",
+      "eeeeeeeeeeeeeuue",
+      "eeeeeeeeeeeueeue"
     ]
   ]
 }

@@ -18,6 +18,7 @@ class TileDefinition:
 	var art := ""                  # texture id override (reuse another tile's art, e.g. PZ garden grass = grass)
 	var floor_anim := ""           # animated floor effect (assets/effects/<id>.png frames): portals, water crests, murk bubbles
 	var foam := ""                 # liquids: shore line colour (hex) where ground spills onto them; "" = white surf
+	var rare_variant := 0          # 1 in N cells shows the LAST art variant (a feature patch, e.g. a worn paving); 0 = all variants equal
 	var height_px := 0             # front-row walls rise this many px above their tile, y-sorted with creatures (depth)
 	var index := 0
 	static func from_dict(d: Dictionary) -> TileDefinition:

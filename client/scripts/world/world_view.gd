@@ -600,7 +600,7 @@ func load_map(map_id: String) -> void:
 				var below := data.tile_for_symbol(str(map_def.rows[y + 1])[x])
 				if not below.autoface:
 					cols = _face_cols[t.index]
-			var col: int = cols[0] if cols.size() == 1 else cols[_cell_hash(x, y) % cols.size()]
+			var col: int = cols[0] if cols.size() == 1 else _pick_variant(cols, t.rare_variant, x, y)
 			if t.vertical_art and _vert_cols.has(t.index):
 				var sym := row[x]
 				var horiz := (x > 0 and row[x - 1] == sym) or (x + 1 < map_def.width and row[x + 1] == sym)
@@ -660,6 +660,17 @@ func load_map(map_id: String) -> void:
 	ambient_air.scan()
 
 ## Deterministic per-cell choice (same variant every time, no visible pattern).
+## The art variant of a cell. With rare_variant N the last variant is a feature (art review
+## 2026-10-22: a stamp in 1 cell of 8 reads as a repeated pattern) shown in about 1 cell of N.
+static func _pick_variant(cols: Array, rare: int, x: int, y: int) -> int:
+	var h := _cell_hash(x, y)
+	if rare <= 0 or cols.size() < 3:
+		return cols[h % cols.size()]
+	if (h >> 3) % rare == 0:
+		return cols[cols.size() - 1]
+	return cols[h % (cols.size() - 1)]
+
+
 static func _cell_hash(x: int, y: int) -> int:
 	var h := (x * 73856093) ^ (y * 19349663)
 	h = (h ^ (h >> 13)) * 1274126177

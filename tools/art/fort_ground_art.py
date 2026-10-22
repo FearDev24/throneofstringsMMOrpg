@@ -7,7 +7,7 @@ of the single bright brick floor of Update 2.0 (audit A3/A4).
 
 Families (8 variants each, picked by the client's cell hash; the wall top has 3):
   fort_floor  (6)  war yard, entrance and corridors: trodden red-brown earth, a group of small
-                   flush slabs in one variant only, so they fall as a worn patch here and there
+                   flush slabs in the last variant only, which tiles.json rare_variant shows in ~1 cell of 24
   fort_planks ({)  barracks: dark boards, staggered end joints, straw and spilt earth
   fort_stone  (})  gallery, guard hall, shortcut room: worked stone in staggered courses
   fort_ritual (|)  ritual chambers: rough dark stone, a dim blood rune, stains
@@ -325,12 +325,13 @@ def wall_top(seed):
     return g
 
 
-WALLTOP_PAL = {"b": "db_plum", "h": "db_umber", "p": "db_night", "n": "db_night"}
+# one step darker and colder than every floor, the ritual stone included (art review 2026-10-22, item 13)
+WALLTOP_PAL = {"b": "db_night", "h": "db_plum", "p": "db_night", "n": "db_black"}
 
 
 def build():
-    save_family("fort_floor", [yard(3), yard(17, 3), yard(29, 0, "pebbles"), yard(41, 0, "prints"), yard(53),
-                               yard(67, 0, "ruts"), yard(79), yard(83, 0, "stain")], YARD_PAL,
+    save_family("fort_floor", [yard(3), yard(17), yard(29, 0, "pebbles"), yard(41, 0, "prints"), yard(53),
+                               yard(67, 0, "ruts"), yard(83, 0, "stain"), yard(79, 3)], YARD_PAL,
                 "Orc fortress war yard: trodden red-brown earth, a group of small flush slabs in one variant (Art Pass 3.1, art review 2026-10-22).")
     save_family("fort_planks", [planks(3), planks(17), planks(29), planks(41, "knot"), planks(53, "nail"),
                                 planks(67, "straw"), planks(79, "earth"), planks(83, "straw")], PLANK_PAL,

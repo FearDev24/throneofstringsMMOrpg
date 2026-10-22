@@ -7,26 +7,27 @@
   "palette": {
     ".": "transparent",
     "e": "db_brown",
-    "u": "db_umber"
+    "u": "db_umber",
+    "r": "db_crimson"
   },
   "frames": [
     [
-      "eeuueeeeeeeeeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeueee",
-      "eeeeeeeeeeeeeeee",
-      "eeeuueeeeeeeeeeu",
-      "eeeeeeeeeeeeeeee",
-      "eeeeueeeeeuueeee",
       "eeeeeeeeeeeeeeee",
       "eeeeeeeeeeeeeeee",
-      "eeeeeeeueeeeeeee",
-      "eeeuueeeeuueeuee",
+      "ueeeuueeeeeeeeee",
+      "eeeeeeeeeeuueeee",
       "eeeeeeeeeeeeeeee",
-      "eueuueeeeeeeeeee",
-      "eeeeeeeueeeeeeee",
-      "eeeeeeeeeeeeeuue",
-      "eeeeeeeeeeeueeue"
+      "eeueeeeeeereeeee",
+      "eeeeeeeeeerrueee",
+      "eeeeeeeeeeeeeeee",
+      "ueeeeeeeeeeeeeee",
+      "eeeeeeeeeuueeeee",
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeueeeeeee",
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeeeee",
+      "eeeeeeeeeeeeeeee"
     ]
   ]
 }
