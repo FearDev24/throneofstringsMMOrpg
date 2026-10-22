@@ -6,12 +6,12 @@
   "notes": "Conjure a Storm Burst Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_purple",
+    "m": "db_plum",
+    "d": "db_night",
     "W": "db_white",
-    "a": "db_purple",
-    "A": "db_pink",
+    "a": "db_pink",
+    "A": "db_white",
     "*": "db_yellow",
     "o": "db_white",
     "K": "db_night"

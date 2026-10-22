@@ -6,11 +6,11 @@
   "notes": "Conjure a Bramble Growth Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
-    "a": "db_green",
-    "A": "db_lime",
+    "h": "db_moss",
+    "m": "db_olive",
+    "d": "db_darkolive",
+    "a": "db_lime",
+    "A": "db_peach",
     "*": "db_yellow",
     "o": "db_white",
     "K": "db_night"

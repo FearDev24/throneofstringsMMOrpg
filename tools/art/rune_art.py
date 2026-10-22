@@ -56,6 +56,14 @@ GLYPHS = {
 ELCOL = {"fire": ("db_orange", "db_yellow"), "ice": ("db_sky", "db_ice"), "energy": ("db_purple", "db_pink"),
          "earth": ("db_green", "db_lime"), "physical": ("db_steel", "db_white"), "arcane": ("db_blue", "db_cyan")}
 ICON_PAL = {"h": "db_steel", "m": "db_mauve", "d": "db_stone", "W": "db_white"}
+# Art review 2026-10-22, item 9: every rune was the same grey tablet, so Ember, Frost, Storm and
+# Rock Burst looked alike in the shop and on the bar. The stone now takes the element's colour
+# (lit lip, body, shade), and the glyph is the brightest pair so it still reads on it. The Blank
+# Rune and the physical runes stay grey.
+TABLET_COL = {"fire": ("db_brown", "db_umber", "db_plum"), "ice": ("db_blue", "db_navy", "db_indigo"),
+              "energy": ("db_purple", "db_plum", "db_night"), "earth": ("db_moss", "db_olive", "db_darkolive"),
+              "arcane": ("db_blue", "db_indigo", "db_night")}
+GLYPH_ON_TINT = {"energy": ("db_pink", "db_white"), "earth": ("db_lime", "db_peach"), "arcane": ("db_cyan", "db_ice")}
 
 
 def icon(sid, glyph, el, name):
@@ -65,8 +73,11 @@ def icon(sid, glyph, el, name):
             for x, ch in enumerate(r):
                 if ch != ".":
                     g[4 + y][4 + x] = ch
-    a, A = ELCOL.get(el, ELCOL["physical"])
-    emit("items", sid, [g], {**ICON_PAL, "a": a, "A": A}, "%s: rune tablet, %s glyph." % (name, glyph or "no"))
+    a, A = GLYPH_ON_TINT.get(el, ELCOL.get(el, ELCOL["physical"]))
+    pal = dict(ICON_PAL)
+    if el in TABLET_COL:
+        pal["h"], pal["m"], pal["d"] = TABLET_COL[el]
+    emit("items", sid, [g], {**pal, "a": a, "A": A}, "%s: rune tablet in the %s colour, %s glyph." % (name, el, glyph or "no"))
 
 
 icon("blank_rune", None, "physical", "Blank rune")

@@ -6,9 +6,9 @@
   "notes": "Conjure a Cinder Wall Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_brown",
+    "m": "db_umber",
+    "d": "db_plum",
     "a": "db_orange",
     "A": "db_yellow",
     "*": "db_yellow",

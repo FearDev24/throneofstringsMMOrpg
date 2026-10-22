@@ -3,15 +3,15 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Rock Burst: rune tablet, burst glyph.",
+  "notes": "Rock Burst: rune tablet in the earth colour, burst glyph.",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_moss",
+    "m": "db_olive",
+    "d": "db_darkolive",
     "W": "db_white",
-    "a": "db_green",
-    "A": "db_lime"
+    "a": "db_lime",
+    "A": "db_peach"
   },
   "frames": [
     [

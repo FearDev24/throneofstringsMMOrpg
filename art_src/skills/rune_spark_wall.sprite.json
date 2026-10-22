@@ -6,11 +6,11 @@
   "notes": "Throw the Spark Wall Rune (icon = the rune). (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
-    "a": "db_purple",
-    "A": "db_pink"
+    "h": "db_purple",
+    "m": "db_plum",
+    "d": "db_night",
+    "a": "db_pink",
+    "A": "db_white"
   },
   "frames": [
     [

@@ -6,9 +6,9 @@
   "notes": "Conjure a Binding Rune: the rune with a gold sparkle. (tools/art/rune_skill_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_blue",
+    "m": "db_navy",
+    "d": "db_indigo",
     "a": "db_sky",
     "A": "db_ice",
     "*": "db_yellow",

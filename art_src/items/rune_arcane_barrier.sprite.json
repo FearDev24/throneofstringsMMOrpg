@@ -3,15 +3,15 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Arcane Barrier: rune tablet, crystal glyph.",
+  "notes": "Arcane Barrier: rune tablet in the arcane colour, crystal glyph.",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_blue",
+    "m": "db_indigo",
+    "d": "db_night",
     "W": "db_white",
-    "a": "db_blue",
-    "A": "db_cyan"
+    "a": "db_cyan",
+    "A": "db_ice"
   },
   "frames": [
     [

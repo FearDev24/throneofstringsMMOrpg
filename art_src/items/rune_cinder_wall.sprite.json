@@ -3,12 +3,12 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Cinder Wall: rune tablet, wall glyph.",
+  "notes": "Cinder Wall: rune tablet in the fire colour, wall glyph.",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "d": "db_stone",
+    "h": "db_brown",
+    "m": "db_umber",
+    "d": "db_plum",
     "W": "db_white",
     "a": "db_orange",
     "A": "db_yellow"

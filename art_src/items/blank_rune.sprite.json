@@ -3,7 +3,7 @@
   "category": "items",
   "size": 16,
   "outline": "auto",
-  "notes": "Blank rune: rune tablet, no glyph.",
+  "notes": "Blank rune: rune tablet in the physical colour, no glyph.",
   "palette": {
     ".": "transparent",
     "h": "db_steel",
