@@ -47,3 +47,31 @@ func test_a_tab_is_the_pressed_button_and_stays_chosen() -> void:
 
 func test_npc_topics_capitalise_only_the_first_word() -> void:
 	assert_eq(Lang.t("Warhorn"), "Trompa de guerra")
+
+## Every player-facing data text (descriptions, NPC lines, quest texts) has its pt-BR entry, so a
+## new item or quest cannot ship in English (UI audit 2026-10-22).
+const DATA_FIELDS := ["description", "text", "greeting", "offer_text", "complete_text", "progress_text", "accept_text", "intro", "farewell", "how", "summary"]
+
+func _texts(node, out: Array) -> void:
+	if node is Dictionary:
+		for k in node:
+			if str(k).begins_with("_"):
+				continue
+			var v = node[k]
+			if str(k) in DATA_FIELDS and v is String and v.length() > 12:
+				out.append(v)
+			_texts(v, out)
+	elif node is Array:
+		for v in node:
+			_texts(v, out)
+
+func test_every_data_text_has_a_translation() -> void:
+	var cat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://resources/i18n/pt_BR.json"))["strings"]
+	var dir := DirAccess.open("res://resources/data")
+	for f in dir.get_files():
+		if not f.ends_with(".json"):
+			continue
+		var texts: Array = []
+		_texts(JSON.parse_string(FileAccess.get_file_as_string("res://resources/data/" + f)), texts)
+		for t in texts:
+			assert_true(cat.has(t), "%s: '%s' has a pt-BR entry" % [f, t.left(60)])

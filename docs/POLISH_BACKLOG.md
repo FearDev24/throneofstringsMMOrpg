@@ -99,3 +99,14 @@ New capture phase `newbie` (a new account and character with `--register` on the
 | 48 | Opening lines large enough | done | The arrival scene's lines were ~11 px on a full black screen; now `tsz(11)` with more spacing, the waking line `tsz(15)` |
 | 49 | Tutorial card title inside its frame | done | The card's lines sit in a small margin: "Tutorial 1 / 8" no longer starts under the gold corner |
 | 50 | Mobile first minute: tracker size | to check | On the mobile layout the quest tracker opens large on the left for a new character. The test runs on a PC (the HUD-choice prompt appears too), so this needs a real phone before changing anything |
+
+## Round 9 (2026-10-22): translation sweeps in the code
+
+Static sweeps over the server messages, the client's own texts and the data files (no client run):
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 51 | Last untranslated server messages | done | GM summon, broadcast, the e-mail and website sign-up messages at login, "game master until" |
+| 52 | Last untranslated client texts | done | "Drag to resize", "No trade.", the market's amount box |
+| 53 | Item descriptions | done | The Leather Backpack and the Woven Pack; a unit test now requires a pt-BR entry for every player-facing data text (`test_ui_polish`), so new content cannot ship in English |
+| — | Fixed-width buttons in Portuguese | checked | A sweep found 15 labels longer than their minimum width; Godot buttons grow to fit, and the captures show them whole, so nothing to fix |
