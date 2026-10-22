@@ -9,7 +9,6 @@
     "m": "db_olive",
     "d": "db_darkolive",
     "w": "db_charcoal",
-    "s": "db_teal",
     "g": "db_moss",
     "G": "db_darkolive"
   },
@@ -19,7 +18,7 @@
       "mmmmmmmmmmmmmmmm",
       "mmmggmmwwmmmmmmm",
       "mmmGdmwwwwmmmmmm",
-      "mmmmmmmwsmmmmmmm",
+      "mmmmmmmwwmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
@@ -27,8 +26,8 @@
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmwwwmm",
-      "mmmmmmmmmmwswwwm",
-      "mmmmmmmmmmmmwsmm",
+      "mmmmmmmmmmwwwwwm",
+      "mmmmmmmmmmmmwwmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm"
     ]

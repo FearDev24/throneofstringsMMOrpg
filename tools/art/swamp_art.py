@@ -60,11 +60,12 @@ def marsh_grass(seed, detail=None):
     blobs(g, seed + 1, "w", 1 + int(h01(seed, 5, 1) * 2), "m")          # soggy hollows
     for y in range(1, N - 1):                                         # a wet sheen inside them
         for x in range(1, N - 1):
-            if g[y][x] == "w" and g[y - 1][x] == "w" and g[y + 1][x] != "w" and h01(x, y, seed + 7) < 0.5:
+            # 0.15 (was 0.5): the teal glints read as confetti across the marsh (art review item 12)
+            if g[y][x] == "w" and g[y - 1][x] == "w" and g[y + 1][x] != "w" and h01(x, y, seed + 7) < 0.15:
                 g[y][x] = "s"
     scatter(g, seed + 3, SEDGE, 1 + int(h01(seed, 4, 2) * 2), over="md")
     if detail == "cotton":                                            # bog cotton: white tufts on stalks
-        scatter(g, seed + 41, [["c.", "cc", "G.", "d."], [".c", "cc", ".G"]], 2, over="md")
+        scatter(g, seed + 41, [["c.", "cc", "G.", "d."], [".c", "cc", ".G"]], 1, over="md")
     elif detail == "cattail":
         scatter(g, seed + 43, [["b.", "b.", "G.", "Gg"], [".b", ".b", "gG"]], 1, over="md")
     elif detail == "spawn":                                           # a clutch of frog spawn in a puddle
@@ -75,7 +76,7 @@ def marsh_grass(seed, detail=None):
 
 
 MARSH_PAL = {"m": "db_olive", "d": "db_darkolive", "w": "db_charcoal", "s": "db_teal", "g": "db_moss",
-             "G": "db_darkolive", "c": "db_ice", "b": "db_brown", "k": "db_night", "p": "db_mauve", "q": "db_stone"}
+             "G": "db_darkolive", "c": "db_steel", "b": "db_brown", "k": "db_night", "p": "db_mauve", "q": "db_stone"}
 
 
 # ---- peat floor (Peat Grottos): fibrous umber peat, roots, a damp olive sheen

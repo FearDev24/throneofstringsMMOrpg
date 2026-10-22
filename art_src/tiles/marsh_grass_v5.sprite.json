@@ -12,14 +12,14 @@
     "s": "db_teal",
     "g": "db_moss",
     "G": "db_darkolive",
-    "c": "db_ice"
+    "c": "db_steel"
   },
   "frames": [
     [
       "mmmmmmmmmmmmmmmm",
-      "mmmmmcmmmmmmmmmm",
-      "mmmmccmmmmmmmmmm",
-      "mmmmmGmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmggmmm",
       "mmmmmmmmmmmGdmmm",
       "mmmmmmmmmmmmmmdm",
@@ -27,7 +27,7 @@
       "mmmmmmmmmmmmmmmm",
       "mmmmwwmmmmmcmmmm",
       "mmmwwwwmmmmccmmm",
-      "mdmmssmmmmmGmmmm",
+      "mdmmswmmmmmGmmmm",
       "mmmmmmmmmmmdmmmm",
       "mmggmmmmmmmmmmmm",
       "mmGdmmmmmmmmmmmm",
