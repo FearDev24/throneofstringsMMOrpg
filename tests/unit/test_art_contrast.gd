@@ -10,7 +10,7 @@ const PAIRS := [
 	["monsters", "bog_lurker", "marsh_grass"], ["monsters", "spawnling", "marsh_grass"],
 	["monsters", "gloomwing", "cave_floor"], ["monsters", "orc_shaman", "fort_floor"],
 	["monsters", "orc", "fort_floor"], ["monsters", "orc_guard", "fort_floor"], ["monsters", "orc_archer", "fort_floor"],
-	["monsters", "rat", "sewer_floor"], ["monsters", "wolf", "grass"], ["monsters", "thornling", "grass"],
+	["monsters", "rat", "sewer_floor"], ["monsters", "rat", "cave_floor"], ["monsters", "wolf", "grass"], ["monsters", "thornling", "grass"],
 	["monsters", "goblin", "grass"], ["monsters", "skeleton", "dungeon_floor"], ["monsters", "ashen_ghoul", "dungeon_floor"],
 	["monsters", "hollow_wraith", "dungeon_floor"], ["monsters", "orc", "dungeon_floor"],
 	["npcs", "huntmaster", "town_stone"], ["npcs", "blacksmith", "town_stone"], ["npcs", "warden", "town_stone"],

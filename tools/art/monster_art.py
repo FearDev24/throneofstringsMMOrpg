@@ -176,7 +176,8 @@ def classic(body, legs_rows, breath, attack, pass_a=None, pass_b=None):
 
 
 # ================================================================ rat (side view)
-RAT = {"h": "db_mauve", "G": "db_slate", "u": "db_stone", "d": "db_charcoal", "b": "bone_lo",
+# warm brown back (art review A14, reviewer): the grey rat vanished on the grey cave and sewer floors
+RAT = {"h": "db_tan", "G": "db_brown", "u": "db_umber", "d": "db_plum", "b": "bone_lo",
        "q": "pink_hi", "P": "pink", "p": "skin_lo", "x": "skin", "k": "outline", "w": "white",
        "H": "grey_hi"}
 rat_body = [

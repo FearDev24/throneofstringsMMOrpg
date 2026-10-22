@@ -6,9 +6,9 @@
   "notes": "Dead rat on its back, feet up, pink tail, small pool.",
   "palette": {
     ".": "transparent",
-    "h": "db_mauve",
-    "G": "db_slate",
-    "u": "db_stone",
+    "h": "db_tan",
+    "G": "db_brown",
+    "u": "db_umber",
     "b": "bone_lo",
     "q": "pink_hi",
     "p": "skin_lo",
