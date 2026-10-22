@@ -1161,7 +1161,7 @@ func _draw_slots(show := true) -> void:
 				b.empty = true
 				b.text = "+"
 		if pc:
-			b.text = slot_key_name(i) if slot_keys[i] != 0 else ("+" if b.empty else "")
+			b.text = short_key(slot_key_name(i)) if slot_keys[i] != 0 else ("+" if b.empty else "")
 		b.tooltip_text = _slot_tooltip(i)
 		b.queue_redraw()
 
@@ -1327,6 +1327,15 @@ func set_slot_key(i: int, key: int) -> void:
 
 func slot_key_name(i: int) -> String:
 	return OS.get_keycode_string(slot_keys[i]) if i < slot_keys.size() and slot_keys[i] != 0 else "none"
+
+## The key as written ON a bar slot (UI audit 2026-10-21): short enough for a 34 px slot
+## ("Kp 5" -> "Num5", "Space" -> "Spc"); tooltips and the hotkey window keep the full name.
+static func short_key(full: String) -> String:
+	var s := full
+	for pair in [["Kp ", "Num"], ["Space", "Spc"], ["Escape", "Esc"], ["Backspace", "Bksp"], ["Enter", "Ent"],
+			["Shift+", "S+"], ["Ctrl+", "C+"], ["Alt+", "A+"], ["PageUp", "PgUp"], ["PageDown", "PgDn"], ["Delete", "Del"], ["Insert", "Ins"]]:
+		s = s.replace(pair[0], pair[1])
+	return s
 
 func open_hotkey(i: int) -> void:
 	if windows.has("hotkey"):

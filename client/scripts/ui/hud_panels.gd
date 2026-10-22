@@ -345,4 +345,8 @@ class ChatBox extends VBoxContainer:
 			if str(l["from"]) == "":
 				txt = Lang.t(txt)                  # game and server lines follow the language
 			lines.append("[color=%s]%s%s%s[/color]" % [col, tag, _esc(who), _esc(txt)])
+		if lines.is_empty() and tabs:
+			# an empty tab says what it is for instead of leaving a blank band (UI audit 2026-10-21)
+			var hint := "No messages yet. Type below to talk to the players near you." if tab == "chat" else "Loot, server notices and system messages appear here."
+			lines.append("[color=#8a8378]%s[/color]" % _esc(Lang.t(hint)))
 		log_label.text = "\n".join(lines)

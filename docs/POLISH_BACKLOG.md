@@ -71,3 +71,11 @@ client, PC and mobile, with before/after captures (`tests/e2e/ui_audit_e2e.gd`).
 | 40 | Battle list filters as pictures | done | Monsters / players / NPCs / party as icons with tooltips (no "Mon/Jog/NPC/Grp"); the chosen one is the pressed gold button. With nothing nearby the sort row hides, so the panel stays small on mobile |
 | 41 | Locked pets recognisable | done | Locked cells are lighter grey with a small gold padlock in the corner |
 | 42 | Interface options fit their window | done | Shorter labels ("Névoa nas áreas não exploradas"), the details in the tooltip |
+
+## Round 6 (UI audit, 2026-10-21): the small items
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 43 | Bar slot keys readable | done | Short key names on the slot ("Kp 5" -> "Num5", "Space" -> "Spc"; tooltips keep the full name) on a small dark plate, apart from the frame's rivets. The plate also helps the labelled mobile buttons (USAR, SEGUIR) over a busy map |
+| 44 | Floating windows open in one place | not needed | They already open centred on the map; only their height differs |
+| 45 | Empty chat says what it is for | done | An empty Chat tab says to type below to talk to players nearby; an empty Server Log tab says what appears there |
