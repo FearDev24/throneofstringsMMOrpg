@@ -13,6 +13,12 @@ const FRAGMENTS := [
 	"...a door of light. Falling.",
 ]
 const LINE_TIME := 1.6
+# DB32 ramps of the void (the Great Portal's colours): [even ring, odd ring]. Dim on purpose:
+# the memories are read over the centre, so no ring is brighter than violet there.
+const RAMP_OUT := [Color("222034"), Color("45283c")]      # db_night, db_plum
+const RAMP_MID := [Color("3f3f74"), Color("306082")]      # db_indigo, db_navy
+const RAMP_IN := [Color("76428a"), Color("3f3f74")]       # db_purple, db_indigo
+const MOTE := Color("eec39a")                               # db_peach
 var _t := 0.0
 var _speed := 1.0
 var _done := false
@@ -52,24 +58,36 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var c := size / 2
 	draw_rect(r, Color(0.03, 0.02, 0.06))
-	# the void turning: rings of thread, purple and cyan, slowly spiralling inward
+	# the void turning (art review 2026-10-22, item 7): rings of thread drawn in art pixels, squares
+	# of `px` screen pixels on one grid (was smooth vector arcs, "another game"), in the Great
+	# Portal's DB32 ramp: indigo far out, violet, then pink and cyan near the centre. No blending.
 	var k := minf(size.x, size.y)
+	var px := maxf(2.0, floorf(k / 180.0))
 	for i in 14:
 		var rad := fposmod(k * 0.9 - _t * 40.0 - i * k * 0.065, k * 0.9)
 		if rad < 4.0:
 			continue
 		var a0 := _t * (0.6 + i * 0.05) + i
-		var fade := clampf(rad / (k * 0.25), 0.0, 1.0)          # rings fade as they reach the centre
-		var col := Color(0.55, 0.3, 0.9, 0.42 * fade) if i % 2 == 0 else Color(0.35, 0.8, 0.95, 0.32 * fade)
-		draw_arc(c, rad, a0, a0 + PI * 1.3, 64, col, 3.0)
-	# motes drawn toward the centre
+		var near := 1.0 - clampf(rad / (k * 0.9), 0.0, 1.0)
+		var col: Color = RAMP_OUT[i % 2] if near < 0.4 else (RAMP_MID[i % 2] if near < 0.75 else RAMP_IN[i % 2])
+		var steps := int(rad * PI * 1.3 / px) + 1
+		var last := Vector2(-1e9, -1e9)
+		for s in steps:
+			var ang := a0 + PI * 1.3 * s / steps
+			var q := ((c + Vector2(cos(ang), sin(ang)) * rad) / px).floor() * px
+			if q != last:
+				draw_rect(Rect2(q, Vector2(px, px)), col)
+				last = q
+	# motes drawn toward the centre, one art pixel each
 	for m in _motes:
 		var ang: float = m[0] + _t * 0.4 * m[2]
 		var d: float = fmod(m[1] - _t * 0.08 * m[2], 1.0)
 		if d < 0.0:
 			d += 1.0
-		var p := c + Vector2(cos(ang), sin(ang)) * d * k * 0.7
-		draw_rect(Rect2(p.round(), Vector2(1, 1)), Color(1, 0.92, 0.7, 0.7 * d))
+		if d < 0.15:
+			continue
+		var p := ((c + Vector2(cos(ang), sin(ang)) * d * k * 0.7) / px).floor() * px
+		draw_rect(Rect2(p, Vector2(px, px)), MOTE if d > 0.5 else RAMP_MID[0])
 	# the white flash of the crossing
 	var flash := clampf(1.0 - _t / 1.2, 0.0, 1.0)
 	if flash > 0.0:
