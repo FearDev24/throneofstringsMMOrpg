@@ -292,6 +292,27 @@
       "y": 21,
       "w": 7,
       "h": 3
+    },
+    {
+      "sprite": "hearth",
+      "x": 32,
+      "y": 9,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "hearth",
+      "x": 45,
+      "y": 24,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "hearth",
+      "x": 42,
+      "y": 9,
+      "w": 1,
+      "h": 1
     }
   ],
   "roofs": [
@@ -307,21 +328,24 @@
       "y": 9,
       "w": 9,
       "h": 6,
-      "style": "red"
+      "style": "red",
+      "chimney": 32
     },
     {
       "x": 38,
       "y": 9,
       "w": 9,
       "h": 6,
-      "style": "red"
+      "style": "red",
+      "chimney": 42
     },
     {
       "x": 38,
       "y": 24,
       "w": 10,
       "h": 7,
-      "style": "thatch"
+      "style": "thatch",
+      "chimney": 45
     }
   ],
   "arrival_point": [

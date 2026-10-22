@@ -47,6 +47,7 @@
     "blightroot_colossus": {"frame_ms": 120, "idle_frames": [0, 0, 0, 0, 0, 3, 3, 3, 3, 3], "walk_frames": [1, 4, 2, 5], "attack_frames": [6], "idle_bob_ms": 0, "walk_bob_px": 0},
     "orc_portal_lit": {"frame_ms": 120, "idle_frames": [0, 1, 2, 3]},
     "brazier": {"frame_ms": 120, "idle_frames": [0, 1, 2, 3]},
+    "hearth": {"frame_ms": 150, "idle_frames": [0, 1, 2, 3]},
     "orc_campfire": {"frame_ms": 110, "idle_frames": [0, 1, 2, 3]},
     "war_altar_lit": {"frame_ms": 115, "idle_frames": [0, 1, 2, 3]},
     "orc_totem_horn_lit": {"frame_ms": 170, "idle_frames": [0, 1, 2]},

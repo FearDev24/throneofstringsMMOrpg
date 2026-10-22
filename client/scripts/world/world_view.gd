@@ -41,6 +41,7 @@ const LIT_DECOR := {
 	"orc_campfire": [Color(1.0, 0.6, 0.3), 0.7, 2.6],
 	"orc_cauldron": [Color(0.55, 1.0, 0.4), 0.5, 1.6],
 	"stilt_lamp": [Color(0.62, 1.0, 0.52), 0.6, 2.2],
+	"hearth": [Color(1.0, 0.6, 0.3), 0.6, 2.4],
 }
 var _decor_lights: Array = []       # [PointLight2D, phase, energy, is a fire (sheds embers)]
 ## Decor whose art is a strip of square frames loops it (Art Pass 3.1: braziers, banners, glowing
@@ -668,6 +669,7 @@ func load_map(map_id: String) -> void:
 		rn.rect = Rect2i(int(r.get("x", 0)), int(r.get("y", 0)), int(r.get("w", 1)), int(r.get("h", 1)))
 		rn.style = str(r.get("style", "red"))
 		rn.lift = int(r.get("lift", 1))
+		rn.chimney = int(r.get("chimney", -1))
 		rn.position = Vector2(rn.rect.position.x * TS, (rn.rect.end.y + 1) * TS)
 		entity_layer.add_child(rn)
 		_roofs.append(rn)
@@ -1929,6 +1931,7 @@ class Roof extends Node2D:
 	var rect := Rect2i()
 	var style := "red"
 	var lift := 1
+	var chimney := -1                   # map column of the chimney (over the house's fire); -1 = default spot
 	static var _shades := {}            # "WxH" -> hip roof shading (ImageTexture)
 	func _init() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

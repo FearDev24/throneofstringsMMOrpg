@@ -128,7 +128,8 @@ func scan() -> void:
 			if rn.style == "slate":
 				continue                 # temples and halls have no hearth
 			var r: Rect2i = rn.rect
-			var cx: int = r.position.x * TS + int(r.size.x * TS * 0.7)
+			# over the house's hearth or forge (the map's "chimney" column), else 70 % along the roof
+			var cx: int = rn.chimney * TS + TS / 2 if rn.chimney >= 0 else r.position.x * TS + int(r.size.x * TS * 0.7)
 			var top_y: int = (r.end.y + 1) * TS - (r.size.y + 1 + rn.lift) * TS
 			chimneys.append([Vector2(cx, top_y + 3), rn])
 
