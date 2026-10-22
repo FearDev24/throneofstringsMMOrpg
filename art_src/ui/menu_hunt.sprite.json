@@ -1,0 +1,35 @@
+{
+  "id": "menu_hunt",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "B": "db_brown",
+    "s": "db_ice",
+    "a": "db_tan",
+    "h": "db_steel",
+    "f": "db_crimson"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "..hh............",
+      "..ha....BBBBBs..",
+      "....a.BBB...s...",
+      ".....aB....s....",
+      "....BBa...s.....",
+      "....B..a.s......",
+      "...BB...a.......",
+      "...B...s.a......",
+      "...B..s...af....",
+      "...B.s....ff....",
+      "...Bs...........",
+      "...s............",
+      "................",
+      "................"
+    ]
+  ]
+}

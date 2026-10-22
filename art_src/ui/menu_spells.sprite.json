@@ -1,0 +1,36 @@
+{
+  "id": "menu_spells",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "y": "db_orange",
+    "Y": "db_yellow",
+    "W": "db_white",
+    "o": "db_crimson",
+    "b": "db_umber",
+    "T": "db_tan"
+  },
+  "frames": [
+    [
+      "................",
+      "..........y.....",
+      ".........yYy....",
+      "........yYWYy...",
+      "........oYWYo...",
+      ".........oYo....",
+      "........bboo....",
+      ".......bTb......",
+      "......bTb.......",
+      ".....bTb........",
+      "....bTb.........",
+      "...bTb..........",
+      "..bTb...........",
+      "..bb............",
+      "................",
+      "................"
+    ]
+  ]
+}

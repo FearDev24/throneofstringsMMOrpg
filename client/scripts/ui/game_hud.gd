@@ -800,8 +800,8 @@ func open_window(id: String, arg = null) -> void:
 
 ## Icon of a menu button (PC grid and the Menu window): new art in assets/ui/menu_*
 ## (tools/art/menu_icons.py) and item / skill / HUD icons that already say the same thing.
-const MENU_ICONS := {"character": "ui/menu_sheet", "inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "skills/ember_lance",
-	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/menu_battle",
+const MENU_ICONS := {"character": "ui/menu_sheet", "inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "ui/menu_spells",
+	"quests": "items/sealed_orders", "analyzer": "ui/menu_hunt", "party": "ui/menu_party", "!battle": "ui/menu_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
 	"bosstiary": "ui/menu_bosses", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "pets": "ui/menu_pets", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
 	"ticket": "ui/menu_ideas", "cash": "ui/menu_shop", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield"}
