@@ -110,3 +110,11 @@ Static sweeps over the server messages, the client's own texts and the data file
 | 52 | Last untranslated client texts | done | "Drag to resize", "No trade.", the market's amount box |
 | 53 | Item descriptions | done | The Leather Backpack and the Woven Pack; a unit test now requires a pt-BR entry for every player-facing data text (`test_ui_polish`), so new content cannot ship in English |
 | — | Fixed-width buttons in Portuguese | checked | A sweep found 15 labels longer than their minimum width; Godot buttons grow to fit, and the captures show them whole, so nothing to fix |
+
+## Round 10 (2026-10-22): "what now?" — the next step
+
+The metrics (2026-10-21) show most new characters stop between levels 5 and 10, and the launch review (`docs/launch/2026-10-22_launch_review.md`, suggestion 2) found the first chapter ends near level 3 without pointing anywhere.
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 54 | Next step in the tracker and the Quests window | done | The server picks it (`QuestService.next_steps`, sent with the quest log): up to three quests the character can take now (story first, then nearest its level, never dailies or paused ones) with who gives each and on which map; the hunting task that fits its level (never elite); with nothing open, the level of the next quest. Shown when nothing is tracked, and under the Quests tab. Tests: `test_next_step` (4); real client: tracker and Quests window |

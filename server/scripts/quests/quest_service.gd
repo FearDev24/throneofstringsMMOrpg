@@ -307,4 +307,50 @@ func send_log(p: ServerPlayer) -> void:
 		list.append({"id": q.id, "name": q.name, "description": q.description, "state": state_of(p, qid),
 			"complete": state_of(p, qid) == "active" and is_complete(p, q), "objectives": objs,
 			"giver": ender.name if ender else "", "kind": q.kind, "ready_in": ready_in(p, q)})
-	gs.send(p, {"t": Proto.S_QUESTS, "quests": list})
+	gs.send(p, {"t": Proto.S_QUESTS, "quests": list, "next": next_steps(p)})
+
+## "What now?" (metrics 2026-10-21: most new characters stop between levels 5 and 10): the quests
+## this character can take right now, nearest its level first, each with who gives it and where;
+## the hunting task that fits its level; and, when nothing is open, the level of the next quest.
+func next_steps(p: ServerPlayer) -> Dictionary:
+	var open: Array = []
+	var later := 0
+	for q in gs.data.quests.values():
+		if q.kind == "daily" or q.paused:
+			continue
+		var st := state_of(p, q.id)
+		if st != "none":
+			continue
+		if can_accept(p, q):
+			open.append(q)
+		elif is_unlocked(p, q) and q.level_req > p.level and (later == 0 or q.level_req < later):
+			later = q.level_req
+	# the story first, then the closest to the character's level
+	var rank := func(q) -> int: return (0 if q.kind in ["main", "story"] else 1)
+	open.sort_custom(func(a, b): return rank.call(a) < rank.call(b) or (rank.call(a) == rank.call(b) and a.level_req > b.level_req))
+	var quests: Array = []
+	for q in open.slice(0, 3):
+		var npc: Defs.NpcDefinition = gs.data.npcs.get(q.giver)
+		quests.append({"id": q.id, "name": q.name, "level": q.level_req, "npc": npc.name if npc else "",
+			"npc_id": q.giver, "map": _npc_map_name(q.giver)})
+	var hunt := {}
+	if gs.hunting:
+		var best := -1
+		for tid in gs.hunting.tasks:
+			var t: Dictionary = gs.hunting.tasks[tid]
+			var lv: Array = t.get("level", [0, 0])
+			if bool(t.get("elite", false)) or gs.hunting._active(p).has(tid):
+				continue
+			if p.level >= int(lv[0]) and (int(lv[1]) <= 0 or p.level <= int(lv[1])) and int(lv[0]) > best:
+				best = int(lv[0])
+				hunt = {"id": tid, "name": str(t.get("name", tid)), "kills": int(t.get("kills", 0)),
+					"monsters": (t.get("monsters", []) as Array).map(func(m): return gs.data.monsters[m].name if gs.data.monsters.has(m) else str(m))}
+	return {"quests": quests, "hunt": hunt, "later": later if quests.is_empty() else 0}
+
+static var _npc_maps := {}
+func _npc_map_name(def_id: String) -> String:
+	if _npc_maps.is_empty():
+		for md in gs.data.maps.values():
+			for n in md.npcs:
+				_npc_maps[str(n.get("def", ""))] = md.name
+	return str(_npc_maps.get(def_id, ""))

@@ -1012,9 +1012,32 @@ class QuestWindow extends GameWindow:
 				if expanded.has(key): text(str(entry["description"]), 8, UiKit.C_TEXT)     # D-078: the quest text in body size, full contrast
 		if shown == 0:
 			text("No active hunting tasks. Visit a Huntmaster." if tab == "hunt" else ("No completed quests yet." if tab == "done" else "No active quests."), 8, UiKit.C_MUTED)
+		if tab == "quest":
+			NextStep.add(self, state().quest_next)
 		if tab == "hunt":
 			row([UiKit.button("Hunters' Lodge", func(): gc.hud.open_window("hunt"), 0, 20)])
 		scroll.set_deferred("scroll_vertical", old_scroll)
+
+## "What now?" (metrics 2026-10-21: most new characters stop between levels 5 and 10): the
+## quests this character can take now with who gives them and where, the hunting task for its
+## level, or the level of the next quest. The server picks them (QuestService.next_steps).
+class NextStep:
+	static func add(w: GameWindow, nx: Dictionary) -> bool:
+		var qs: Array = nx.get("quests", [])
+		var hunt: Dictionary = nx.get("hunt", {})
+		var later := int(nx.get("later", 0))
+		if qs.is_empty() and hunt.is_empty() and later <= 0:
+			return false
+		w.text("Next step", 9, UiKit.C_ACCENT)
+		for q in qs:
+			var where := str(q.get("map", ""))
+			w.text("• " + Lang.tf("%s: talk to %s", [Lang.t(str(q.get("name", ""))), str(q.get("npc", ""))]) + ((" (" + where + ")") if where != "" else ""), 8, UiKit.C_TEXT)
+		if not hunt.is_empty():
+			w.text("• " + Lang.tf("Hunting task %s: %d %s", [Lang.t(str(hunt.get("name", ""))), int(hunt.get("kills", 0)), ", ".join(hunt.get("monsters", []))]), 8, UiKit.C_TEXT)
+			w.text(Lang.t("Hunting tasks are taken from Huntmaster Corra (Hollowmere, by the east garden)."), 7, UiKit.C_MUTED)
+		if qs.is_empty() and later > 0:
+			w.text(Lang.tf("Your next quest opens at level %d.", later), 8, UiKit.C_MUTED)
+		return true
 
 ## Shared compact cards: translated objective name, authoritative counter and a quiet bar.
 class MissionCard:
@@ -1196,7 +1219,8 @@ class QuestTrackerWindow extends GameWindow:
 		for entry in entries:
 			MissionCard.add(body, entry, gc.hud, true)
 		if entries.is_empty():
-			text("Choose quests or hunting tasks in Missions to track them here.", 7, UiKit.C_MUTED)
+			if not NextStep.add(self, state().quest_next):
+				text("Choose quests or hunting tasks in Missions to track them here.", 7, UiKit.C_MUTED)
 		row([UiKit.button("Choose missions", func(): gc.hud.open_window("quests"), 0, 19)])
 		scroll.set_deferred("scroll_vertical", old_scroll)
 

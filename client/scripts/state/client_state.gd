@@ -55,7 +55,8 @@ var weekly := {}                     # weekly board of the lodge (S_WEEKLY)
 var outfits := {}                    # outfits owned and the look worn (S_OUTFITS, docs/OUTFITS.md)
 var cosmetics := {}                  # cosmetic effects owned and the one worn (S_COSMETICS, D-092)
 var pets := {}                       # pets owned and the one following (S_PETS, D-094)
-var battle_pass := {}                # the season and this character's progress (S_PASS, D-094)
+var battle_pass := {}
+var quest_next := {}                 # "what now?": quests to take, a hunting task, the next quest level (S_QUESTS)                # the season and this character's progress (S_PASS, D-094)
 var guild := {}                      # guild state (S_GUILD)
 var daily := {}                      # daily chest (S_DAILY)
 var restart := {}                    # announced restart (S_RESTART, docs/RESTART.md): {left, reason}
@@ -178,6 +179,7 @@ func apply(msg: Dictionary) -> void:
 			changed.emit("bestiary")
 		Proto.S_QUESTS:
 			quests = msg.get("quests", [])
+			quest_next = msg.get("next", {}) if msg.get("next") is Dictionary else {}
 			changed.emit("quests")
 		Proto.S_WEEKLY:
 			weekly = msg

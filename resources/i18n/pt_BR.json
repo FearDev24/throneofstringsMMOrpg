@@ -2254,6 +2254,11 @@
   "No trade.": "Nenhuma troca.",
   "amount": "quantidade",
   "A sturdy pack for the shoulders: 15 more slots, apart from your inventory. Use it to wear it.": "Uma mochila resistente para as costas: 15 espaços a mais, à parte do seu inventário. Use para vesti-la.",
-  "Lodge cloth stitched with gold thread, given to proven hunters: 30 more slots, apart from your inventory. Use it to wear it.": "Tecido da cabana costurado com fio de ouro, dado aos caçadores reconhecidos: 30 espaços a mais, à parte do seu inventário. Use para vesti-la."
+  "Lodge cloth stitched with gold thread, given to proven hunters: 30 more slots, apart from your inventory. Use it to wear it.": "Tecido da cabana costurado com fio de ouro, dado aos caçadores reconhecidos: 30 espaços a mais, à parte do seu inventário. Use para vesti-la.",
+  "Next step": "Próximo passo",
+  "%s: talk to %s": "%s: fale com %s",
+  "Hunting task %s: %d %s": "Tarefa de caça %s: %d %s",
+  "Hunting tasks are taken from Huntmaster Corra (Hollowmere, by the east garden).": "As tarefas de caça são pegas com a Huntmaster Corra (Hollowmere, perto do jardim leste).",
+  "Your next quest opens at level %d.": "A sua próxima missão abre no nível %d."
  }
 }
