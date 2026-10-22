@@ -1,0 +1,35 @@
+{
+  "id": "menu_pass",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "u": "purple_lo",
+    "U": "purple",
+    "y": "gold_lo",
+    "Y": "gold",
+    "W": "gold_hi"
+  },
+  "frames": [
+    [
+      "................",
+      "...uu......uu...",
+      "...uUu....uUu...",
+      "....uUu..uUu....",
+      ".....uUuuUu.....",
+      "......uUUu......",
+      ".....yyyyyy.....",
+      "....yWWYYYYy....",
+      "...yWYYYYYYYy...",
+      "...yWYYyyYYYy...",
+      "...yYYyWWyYYy...",
+      "...yYYYyyYYYy...",
+      "...yYYYYYYYYy...",
+      "....yYYYYYYy....",
+      ".....yyyyyy.....",
+      "................"
+    ]
+  ]
+}

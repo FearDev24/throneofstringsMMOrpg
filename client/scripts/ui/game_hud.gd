@@ -803,8 +803,8 @@ func open_window(id: String, arg = null) -> void:
 const MENU_ICONS := {"inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "skills/ember_lance",
 	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/status_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
-	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "pass": "items/pet_token_beta_gilded_beetle", "pets": "items/pet_token_beta_ember_pup", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
-	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "friends": "ui/menu_party", "admin": "items/rimeguard_shield"}
+	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "pets": "items/pet_token_beta_ember_pup", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
+	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield"}
 
 func menu_icon(id: String) -> Texture2D:
 	if id == "character":                       # your own character
