@@ -6,9 +6,9 @@
   "notes": "Bog Lurker (swamp, medium): a hunched mound of living mud lit moss-green from the top-left and sinking to umber and plum, tan reeds growing from its back, yellow eyes above a dark maw dripping lime slime, a long clawed arm. Idle: the mound sags; attack: the claw swipes forward.",
   "palette": {
     ".": "transparent",
-    "g": "db_moss",
-    "G": "db_olive",
-    "D": "db_darkolive",
+    "g": "db_lime",
+    "G": "db_moss",
+    "D": "db_olive",
     "K": "db_umber",
     "y": "db_yellow",
     "k": "outline",

@@ -731,7 +731,7 @@ def corpses():
     for sid, pal, notes in [
             ("orc_archer", {"a": "db_umber", "A": "db_brown", "s": "moss_hi", "S": "moss", "n": "moss_lo"}, "Dead orc archer in leather, hood fallen off."),
             ("orc_guard", {"a": "db_slate", "A": "db_steel", "s": "steel_hi", "S": "steel_hi", "n": "steel"}, "Dead orc guard in heavy plate, steel helm beside it."),
-            ("orc_shaman", {"a": "db_plum", "A": "db_mauve", "s": "red_hi", "S": "red", "n": "red_lo"}, "Dead orc shaman in a plum robe, feather crown fallen."),
+            ("orc_shaman", {"a": "db_purple", "A": "db_pink", "s": "red_hi", "S": "red", "n": "red_lo"}, "Dead orc shaman in a purple robe, feather crown fallen."),
             ("orc_brute", {"a": "moss", "A": "moss_hi", "s": "steel_hi", "S": "steel", "n": "steel_lo"}, "Dead orc brute, bare green back, iron collar fallen.")]:
         d = copy.deepcopy(base)
         d["id"] = "corpse_" + sid
@@ -783,7 +783,7 @@ def main():
         save("objects", sid, [fn()], notes + " (Art Pass 3.1)")
     monster("orc_archer", "Orc archer: hood and leather, bone bow; steps back and shoots.", {"G": "moss", "t": "db_umber", "q": "db_tan", "v": "db_white", "h": "bone_hi"}, archer_edit)
     monster("orc_guard", "Orc guard: full steel helm, tower shield, spear.", {"y": "gold", "a": "db_slate"}, guard_edit)
-    monster("orc_shaman", "Orc shaman: red feather crown, plum robe, bone staff with a skull.", {"R": "db_crimson", "m": "db_plum", "A": "db_mauve", "h": "bone_hi"}, shaman_edit)
+    monster("orc_shaman", "Orc shaman: red feather crown, plum robe, bone staff with a skull.", {"R": "db_crimson", "m": "db_purple", "A": "db_pink", "h": "bone_hi"}, shaman_edit)   # robe a step lighter (art review 2026-10-22, rule 1)
     monster("orc_brute", "Orc brute: shaved head, bare chest, iron collar, spiked club.", {"G": "moss", "D": "moss_lo", "s": "steel_hi", "S": "steel", "t": "db_umber", "h": "bone_hi"}, brute_edit)
     items()
     print("orc fortress art written")

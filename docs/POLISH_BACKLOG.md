@@ -143,3 +143,12 @@ Launch review suggestion 3: 8 of 30 new characters went first to the Bramble Hil
 | # | Item | Status | Notes |
 |---|---|---|---|
 | 61 | Global Help channel | done | Launch review suggestion 4: with at most 15 players a day, nobody met. Every online player hears it, on any map; the channel button cycles Local > Help > Party > Guild; lines show as "[Ajuda] Name: ..." in gold. One message every 20 s per player; muted players and ignore lists hold; metric `help_msg`. Tests: `test_help_channel` (3); real client with two players on different maps (`ui_audit_e2e.gd` phases help_a + help_b) |
+
+## Art round A1 (2026-10-22): the art review, first pass
+
+Art review: `docs/art_review/2026-10-22_art_review.md` (an art-director agent over the real-client captures). This pass takes its items 3 (login, scale) and 5 (creatures that vanish on their floor).
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 62 | Login backdrop at a whole-number scale | done | The 960x540 key art was stretched 1.42x (1- and 2-pixel columns mixed). Now drawn at the smallest whole scale that covers the screen (2x on 1366x768 and 1080p), centred and cropped (`PixelCover` in `game_client.gd`). The art itself (it shows a boss that is still closed) is left for a later pass |
+| 63 | Creatures and NPCs read on their floor (rule 1) | done | `tools/art/contrast_check.py` measures it (and `test_art_contrast` holds it): 8 cases were under 15 L. Recoloured one value step: mire toad with an ochre back, fen spitter and bog lurker a step lighter, gloomwing with steel-grey wings and lighter shadows, orc shaman in a purple robe (corpses to match); Warden Elsa in a dark indigo cloak, Huntmaster Corra with a pale wolf pelt, Hilda with a pale shirt. Now every pair is 17 L or more. Before / after: `docs/art_review/img/10_contraste_monstros.png`; checked in the real client (swamp, town, fortress) |

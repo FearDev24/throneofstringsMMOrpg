@@ -454,8 +454,9 @@ _chief()
 # details (eyes, teeth, horns, claws). One pose function per creature returns each frame.
 
 # ---------------------------------------------------------------- gloomwing (cave bat, harmless)
-BAT = {"f": "db_mauve", "F": "db_purple", "D": "db_plum", "V": "db_night", "w": "db_indigo",
-       "W": "db_night", "b": "db_purple", "e": "db_rose", "x": "white", "p": "db_pink", "m": "db_crimson"}
+# Art review 2026-10-22 (rule 1, contrast on cave_floor): steel-grey wings over the purple
+BAT = {"f": "db_steel", "F": "db_mauve", "D": "db_purple", "V": "db_plum", "w": "db_purple",
+       "W": "db_indigo", "b": "db_mauve", "e": "db_rose", "x": "white", "p": "db_pink", "m": "db_crimson"}
 _BAT_WINGS = {
     "mid": [(7, 8.5), (4, 5.8), (0.6, 6.6), (1.2, 11.2), (2.4, 9.8), (3.4, 12), (4.6, 10.4), (6.5, 12.5)],
     "mid2": [(7, 8.8), (4, 6.4), (0.6, 7.4), (1.2, 12), (2.4, 10.6), (3.4, 12.6), (4.6, 11), (6.5, 12.8)],
@@ -505,7 +506,8 @@ sprite("gloomwing", BAT, sheet({p: gloomwing(p) for p in ORDER}),
        "Walk: wing flap up/down; attack: mouth wide open.")
 
 # ---------------------------------------------------------------- mire toad (swamp, harmless)
-TOAD = {"g": "db_moss", "G": "db_olive", "D": "db_darkolive", "K": "db_charcoal", "y": "db_peach",
+# Art review 2026-10-22 (rule 1, contrast on marsh_grass): a warm ochre back, one value step up
+TOAD = {"g": "db_tan", "G": "db_moss", "D": "db_olive", "K": "db_charcoal", "y": "db_peach",
         "Y": "db_tan", "Z": "db_bronze", "e": "gold_hi", "k": "outline", "m": "db_plum", "l": "db_lime", "r": "db_rose"}
 
 
@@ -675,7 +677,8 @@ sprite("rimewisp", WISP, sheet({p: rimewisp(p) for p in ORDER}),
        "tail of mist that touches the ground. Walk: the tail sways; attack: shards flung forward.")
 
 # ---------------------------------------------------------------- bog lurker (swamp, medium)
-LURK = {"g": "db_moss", "G": "db_olive", "D": "db_darkolive", "K": "db_umber", "y": "db_yellow",
+# Art review 2026-10-22 (rule 1): one value step up off the marsh grass
+LURK = {"g": "db_lime", "G": "db_moss", "D": "db_olive", "K": "db_umber", "y": "db_yellow",
         "k": "outline", "t": "db_tan", "T": "db_brown", "l": "db_lime", "L": "db_green", "m": "db_charcoal",
         "h": "db_tan"}
 

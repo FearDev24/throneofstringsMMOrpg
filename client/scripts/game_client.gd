@@ -994,6 +994,22 @@ var _backdrop: TextureRect = null
 const BACKDROP := "res://assets/ui/key_art.png"
 const BACKDROP_OLD := "res://assets/ui/login_bg.png"
 
+## The backdrop art at a WHOLE-number scale (2x on 1366x768 and 1080p), centred and cropped to
+## cover the screen: every art pixel the same size (a 1.42x stretch mixed 1- and 2-pixel columns;
+## art review 2026-10-22).
+class PixelCover extends TextureRect:
+	var art: Texture2D
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			queue_redraw()
+	func _draw() -> void:
+		if art == null:
+			return
+		var src := Vector2(art.get_width(), art.get_height())
+		var k := maxf(1.0, ceilf(maxf(size.x / src.x, size.y / src.y)))
+		var sz := src * k
+		draw_texture_rect(art, Rect2(((size - sz) * 0.5).round(), sz), false)
+
 func _show_backdrop(on: bool) -> void:
 	if not on:
 		if _backdrop:
@@ -1003,11 +1019,10 @@ func _show_backdrop(on: bool) -> void:
 	var art := BACKDROP if ResourceLoader.exists(BACKDROP) else BACKDROP_OLD
 	if _backdrop or not ResourceLoader.exists(art):
 		return
-	_backdrop = TextureRect.new()
-	_backdrop.texture = load(art)
+	var cover := PixelCover.new()
+	cover.art = load(art)
+	_backdrop = cover
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_backdrop.modulate = Color(0.8, 0.8, 0.86) if art == BACKDROP else Color(0.42, 0.42, 0.5)   # the key art is already lit
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE

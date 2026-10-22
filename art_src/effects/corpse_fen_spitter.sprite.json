@@ -6,9 +6,9 @@
   "notes": "Dead fen spitter, legs folded, its venom sac burst.",
   "palette": {
     ".": "transparent",
-    "g": "db_green",
-    "G": "db_olive",
-    "D": "db_darkolive",
+    "g": "db_lime",
+    "G": "db_green",
+    "D": "db_olive",
     "K": "db_charcoal",
     "o": "db_orange",
     "O": "db_bronze",

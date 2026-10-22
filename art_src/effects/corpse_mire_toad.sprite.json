@@ -6,9 +6,9 @@
   "notes": "Dead mire toad belly-up, legs splayed, in a puddle of bog water.",
   "palette": {
     ".": "transparent",
-    "g": "db_moss",
-    "G": "db_olive",
-    "D": "db_darkolive",
+    "g": "db_tan",
+    "G": "db_moss",
+    "D": "db_olive",
     "K": "db_charcoal",
     "y": "db_peach",
     "Y": "db_tan",

@@ -74,7 +74,8 @@ reg("spawnling", SPAWN, spawnling,
 
 
 # ------------------------------------------------------------------ fen spitter (ranged, venom)
-SPIT = {"g": "db_green", "G": "db_olive", "D": "db_darkolive", "K": "db_charcoal", "o": "db_orange", "O": "db_bronze",
+# Art review 2026-10-22 (rule 1): one value step up off the marsh grass
+SPIT = {"g": "db_lime", "G": "db_green", "D": "db_olive", "K": "db_charcoal", "o": "db_orange", "O": "db_bronze",
         "y": "db_yellow", "l": "db_lime", "t": "db_tan", "T": "db_brown", "e": "db_yellow", "k": "outline"}
 
 

@@ -6,9 +6,9 @@
   "notes": "Fen Spitter (swamp, ranged, venom): a long-legged marsh lizard, tall and spindly, green lit from the top-left to olive, tail held up, a long neck and narrow head, an orange throat sac full of venom and tan frill spines. Idle: the sac swells; attack: spits lime venom.",
   "palette": {
     ".": "transparent",
-    "g": "db_green",
-    "G": "db_olive",
-    "D": "db_darkolive",
+    "g": "db_lime",
+    "G": "db_green",
+    "D": "db_olive",
     "K": "db_charcoal",
     "o": "db_orange",
     "O": "db_bronze",

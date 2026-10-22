@@ -6,9 +6,9 @@
   "notes": "Mire Toad (harmless swamp toad): squat moss-green body lit from the top-left, lime warts, peach throat and belly, gold eye on a raised bump, wide plum mouth. Idle: throat sac puffs. Walk: hind leg pushes; attack: rose tongue lashes out.",
   "palette": {
     ".": "transparent",
-    "g": "db_moss",
-    "G": "db_olive",
-    "D": "db_darkolive",
+    "g": "db_tan",
+    "G": "db_moss",
+    "D": "db_olive",
     "K": "db_charcoal",
     "y": "db_peach",
     "Y": "db_tan",

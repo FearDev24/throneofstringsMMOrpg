@@ -1,0 +1,63 @@
+extends TestCase
+## Art Pass 3.1 rule 1 (docs/ART_STANDARD.md; art review 2026-10-22): a creature or NPC differs
+## from the floor of its habitat by at least 15 L on average (DB32 luminance of its first frame
+## without the outline, against the floor tile family). The same measure as
+## tools/art/contrast_check.py.
+
+const MIN := 15.0
+const PAIRS := [
+	["monsters", "mire_toad", "marsh_grass"], ["monsters", "fen_spitter", "marsh_grass"],
+	["monsters", "bog_lurker", "marsh_grass"], ["monsters", "spawnling", "marsh_grass"],
+	["monsters", "gloomwing", "cave_floor"], ["monsters", "orc_shaman", "fort_floor"],
+	["monsters", "orc", "fort_floor"], ["monsters", "orc_guard", "fort_floor"], ["monsters", "orc_archer", "fort_floor"],
+	["monsters", "rat", "sewer_floor"], ["monsters", "wolf", "grass"], ["monsters", "thornling", "grass"],
+	["monsters", "goblin", "grass"],
+	["npcs", "huntmaster", "town_stone"], ["npcs", "blacksmith", "town_stone"], ["npcs", "warden", "town_stone"],
+	["npcs", "merchant", "town_stone"], ["npcs", "banker", "town_stone"], ["npcs", "captain", "town_stone"],
+]
+
+static func _lum(c: Color) -> float:
+	return 0.299 * c.r8 + 0.587 * c.g8 + 0.114 * c.b8
+
+static func _img(path: String) -> Image:
+	return Image.load_from_file(ProjectSettings.globalize_path(path))
+
+func _sprite_l(path: String) -> float:
+	var im := _img(path)
+	var h := im.get_height()
+	var sum := 0.0
+	var n := 0
+	for y in h:
+		for x in h:
+			var c := im.get_pixel(x, y)
+			if c.a8 == 0 or (c.r8 == 0x1d and c.g8 == 0x1d and c.b8 == 0x1c) or (c.r8 == 0 and c.g8 == 0 and c.b8 == 0):
+				continue
+			sum += _lum(c)
+			n += 1
+	return sum / maxf(1.0, n)
+
+func _floor_l(family: String) -> float:
+	var files: Array = []
+	for f in DirAccess.get_files_at("res://assets/tiles"):
+		if not f.ends_with(".png"):
+			continue
+		var rest := f.trim_prefix(family)
+		if rest != f and (rest == ".png" or rest.begins_with("_v")):
+			files.append(f)
+	files.sort()
+	var sum := 0.0
+	var n := 0
+	for f in files.slice(0, 8):
+		var im := _img("res://assets/tiles/" + str(f))
+		for y in im.get_height():
+			for x in im.get_width():
+				var c := im.get_pixel(x, y)
+				if c.a8 > 0:
+					sum += _lum(c)
+					n += 1
+	return sum / maxf(1.0, n)
+
+func test_creatures_and_npcs_read_on_their_floor() -> void:
+	for p in PAIRS:
+		var d := _sprite_l("res://assets/%s/%s.png" % [p[0], p[1]]) - _floor_l(str(p[2]))
+		assert_true(absf(d) >= MIN, "%s on %s: %+.1f L (rule 1 wants %d)" % [p[1], p[2], d, int(MIN)])
