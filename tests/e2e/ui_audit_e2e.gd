@@ -4,6 +4,7 @@ extends "res://tests/e2e/ui_tickets_e2e.gd"
 ## game's own pixels). Nothing here changes the game.
 ##   hud      the HUD in town, in a hunt and in a dungeon
 ##   windows  each window from WINDOWS, alone over the map
+##   topbars  Menu > Interface switches the PC top HP / mana strip on and back off
 
 const WINDOWS := ["menu", "inventory", "backpack", "character", "spellbook", "quests", "tracker", "analyzer", "party",
 	"bestiary", "bosstiary", "hunt", "daily", "pass", "pets", "achievements", "guild", "friends", "ticket", "cash",
@@ -18,6 +19,7 @@ func run() -> void:
 	match phase:
 		"hud": await _hud()
 		"windows": await _windows()
+		"topbars": await _topbars()
 		_: check("known phase", false, phase)
 
 func _close_all() -> void:
@@ -51,3 +53,22 @@ func _windows() -> void:
 			await _screen_shot("%02d_%s" % [i, id])
 		await _close_all()
 		i += 1
+
+func _topbars() -> void:
+	var hud = gc.hud
+	check("the strip is off by default", not hud.top_bars.visible and hud.world_rect().position.y < 5.0, str(hud.world_rect()))
+	hud.open_window("interface")
+	await wait(func(): return hud.windows.has("interface"), 4, "interface")
+	await frames(6)
+	check("switch it on", await _click_node("TopBars"))
+	check("the strip shows, the map moves down", await wait(func(): return hud.top_bars.visible and hud.world_rect().position.y > 20.0, 4, "on"), str(hud.world_rect()))
+	await _close_all()
+	await sleep(0.5)
+	await _screen_shot("topbars_on")
+	hud.open_window("interface")
+	await wait(func(): return hud.windows.has("interface"), 4, "interface")
+	await frames(6)
+	check("switch it off", await _click_node("TopBars"))
+	check("back off", await wait(func(): return not hud.top_bars.visible and hud.world_rect().position.y < 5.0, 4, "off"))
+	await _close_all()
+	await _screen_shot("topbars_off")

@@ -25,9 +25,15 @@ class BattleList extends PanelContainer:
 		var fb := HBoxContainer.new()
 		fb.add_theme_constant_override("separation", 1)
 		v.add_child(fb)
-		for f in [["m", "Mon"], ["p", "Ply"], ["n", "NPC"], ["pt", "Pty"]]:
-			var b := UiKit.button(f[1], _set_filter.bind(f[0]), 0, 12)
-			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
+		# filters as pictures with a tooltip instead of cryptic abbreviations (UI audit 2026-10-21)
+		for f in [["m", "Monsters", "ui", "menu_beasts"], ["p", "Players", "characters", "warrior"],
+				["n", "NPCs", "npcs", "banker"], ["pt", "Party", "ui", "menu_party"]]:
+			var b := UiKit.button("", _set_filter.bind(f[0]), 0, 20)
+			b.name = "BattleFilter_" + str(f[0])
+			b.icon = UiKit.frame_tex(str(f[2]), str(f[3]))
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.tooltip_text = str(f[1])
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			fb.add_child(b)
 			_filter_btns[f[0]] = b
@@ -45,7 +51,10 @@ class BattleList extends PanelContainer:
 	func _set_filter(f: String) -> void:
 		filter = f
 		for k in _filter_btns:
-			_filter_btns[k].modulate = Color(1, 0.85, 0.5) if k == f else Color(0.75, 0.75, 0.75)
+			var b: Button = _filter_btns[k]
+			b.toggle_mode = true
+			b.set_pressed_no_signal(k == f)                  # the chosen filter: the pressed gold button
+			b.modulate = Color.WHITE if k == f else Color(0.6, 0.6, 0.65)
 		refresh()
 
 	func _cycle_sort() -> void:
@@ -101,6 +110,7 @@ class BattleList extends PanelContainer:
 			row.visible = true
 			row.set_entry(list[i]["e"], int(list[i]["d"]), int(list[i]["e"]["id"]) == state.target_id)
 		empty_label.visible = list.is_empty()
+		sort_btn.visible = not list.is_empty()             # nothing to sort: the panel stays small
 
 ## One Battle List entry: creature icon, name, distance and HP bar (drawn, tappable).
 class BattleRow extends Control:

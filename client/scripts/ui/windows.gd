@@ -184,12 +184,23 @@ class InterfaceWindow extends GameWindow:
 	func _map_options() -> void:
 		var cb := CheckBox.new()
 		cb.name = "MapFog"
-		cb.text = "Fog over unexplored areas (minimap and world map)"
+		cb.text = "Fog over unexplored areas"
+		cb.tooltip_text = "On the minimap and the world map"
 		cb.focus_mode = Control.FOCUS_NONE
 		cb.button_pressed = MapMemory.fog_enabled()
 		cb.add_theme_font_size_override("font_size", UiKit.tsz(8))
 		cb.toggled.connect(func(on): MapMemory.set_fog_enabled(on); gc.hud.minimap.queue_redraw())
 		body.add_child(cb)
+		if gc.pc_layout:
+			var tb := CheckBox.new()
+			tb.name = "TopBars"
+			tb.text = "HP and mana bars on top"
+			tb.tooltip_text = "A full-width strip at the top of the screen (the vitals panel already shows them)"
+			tb.focus_mode = Control.FOCUS_NONE
+			tb.button_pressed = gc.hud.show_top_bars
+			tb.add_theme_font_size_override("font_size", UiKit.tsz(8))
+			tb.toggled.connect(func(on): gc.hud.set_top_bars(on))
+			body.add_child(tb)
 	func _cosmetic_effects() -> void:
 		text("Cosmetic effects", 9, UiKit.C_ACCENT)
 		var fx := HFlowContainer.new()

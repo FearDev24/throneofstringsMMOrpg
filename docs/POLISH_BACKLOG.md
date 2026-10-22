@@ -60,3 +60,14 @@ client, PC and mobile, with before/after captures (`tests/e2e/ui_audit_e2e.gd`).
 | 34 | One tab look | done | `UiKit.tab()`: the active tab is the pressed gold button. Hunters' Lodge, Achievements, Market and Forge no longer mark it with "> " |
 | 35 | Daily chest: the chest is the focus | done | A big gold "Abrir o baú de hoje (dia N)" button, centred; the streak and the next day in words |
 | 36 | Docked windows keep their first controls | done | A docked window is never shorter than 170 px (a saved smaller height grows to it), so tabs and the first button are never cut |
+
+## Round 5 (UI audit, 2026-10-21): the medium items
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 37 | No HP / mana strip across the top of the PC screen | done | It repeated the vitals panel. Off by default; Menu > Interface "Vida e mana no topo da tela" turns it back on. The map and both columns start at the top (`GameHud.top_h()`). Real-client E2E `ui_audit_e2e.gd` phase topbars: on and off by click, 5 / 0 |
+| 38 | World map shows the map, not stretched grass | done | Only the part of the view that is on the map is drawn (outside it the texture repeated its edge colour), on a dark parchment with a faint grid. It opens at the biggest zoom where the whole map fits (2x or more), and the view stays on the map while dragging |
+| 39 | Store prices readable when Spools are short | done | The price stays gold, its tooltip says how many are missing, and the card has "Faltam N: Recompensas grátis", which opens the free-rewards tab |
+| 40 | Battle list filters as pictures | done | Monsters / players / NPCs / party as icons with tooltips (no "Mon/Jog/NPC/Grp"); the chosen one is the pressed gold button. With nothing nearby the sort row hides, so the panel stays small on mobile |
+| 41 | Locked pets recognisable | done | Locked cells are lighter grey with a small gold padlock in the corner |
+| 42 | Interface options fit their window | done | Shorter labels ("Névoa nas áreas não exploradas"), the details in the tooltip |

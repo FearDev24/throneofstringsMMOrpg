@@ -2231,6 +2231,15 @@
   "Next: %d more victory for +%d%%": "Próximo: mais %d vitória para +%d%%",
   "Next: %d more victories for +%d%%": "Próximo: mais %d vitórias para +%d%%",
   "%d kills": "%d abates",
-  "Today's chest is open: come back tomorrow for day %d.": "O baú de hoje já foi aberto: volte amanhã para o dia %d."
+  "Today's chest is open: come back tomorrow for day %d.": "O baú de hoje já foi aberto: volte amanhã para o dia %d.",
+  "You need %d more Spools.": "Faltam %d Carretéis.",
+  "%d more needed: Free rewards": "Faltam %d: Recompensas grátis",
+  "Monsters": "Monstros",
+  "Players": "Jogadores",
+  "NPCs": "NPCs",
+  "Fog over unexplored areas": "Névoa nas áreas não exploradas",
+  "On the minimap and the world map": "No minimapa e no mapa-múndi",
+  "HP and mana bars on top": "Vida e mana no topo da tela",
+  "A full-width strip at the top of the screen (the vitals panel already shows them)": "Uma faixa na largura toda do topo da tela (o painel do personagem já as mostra)"
  }
 }

@@ -59,9 +59,28 @@ func _cell(p: Dictionary, have: bool, worn: bool) -> Control:
 	if have:
 		b.pressed.connect(func(): send({"t": Proto.C_PET_SET, "id": "" if worn else id}))
 	else:
-		b.modulate = Color(0.42, 0.42, 0.5, 0.9)       # dimmed until it is earned
+		# not earned yet: still recognisable (UI audit 2026-10-21), greyed, with a small padlock
 		b.disabled = true
+		b.self_modulate = Color(0.62, 0.62, 0.68, 0.9)
+		var lock := LockBadge.new()
+		lock.position = Vector2(26, 26)
+		b.add_child(lock)
 	return b
+
+## A tiny gold padlock drawn in the corner of a locked cell.
+class LockBadge extends Control:
+	func _init() -> void:
+		custom_minimum_size = Vector2(10, 10)
+		size = Vector2(10, 10)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var dark := Color(0.05, 0.04, 0.06, 0.95)
+		var gold := Color(0.9, 0.72, 0.36)
+		draw_rect(Rect2(1, 4, 8, 6), dark)
+		draw_rect(Rect2(2, 5, 6, 4), gold)
+		draw_arc(Vector2(5, 4), 2.5, PI, TAU, 8, dark, 2.5)
+		draw_arc(Vector2(5, 4), 2.5, PI, TAU, 8, gold, 1.2)
+		draw_rect(Rect2(4.5, 6, 1, 2), dark)
 
 ## A pet's name in the player's language (a miniature is named after its creature).
 static func _name(p: Dictionary) -> String:

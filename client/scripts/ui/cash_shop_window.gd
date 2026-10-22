@@ -70,7 +70,7 @@ func _skill_picker(skills: Array) -> void:
 		h.add_child(b)
 	body.add_child(h)
 
-func _card(title: String, line: String, action: Button) -> void:
+func _card(title: String, line: String, action: Button, note: Control = null) -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UiKit.box(Color(0.1, 0.08, 0.13, 0.9), UiKit.C_BORDER, 1, 3, 4))
 	var h := HBoxContainer.new()
@@ -82,6 +82,8 @@ func _card(title: String, line: String, action: Button) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = custom_minimum_size.x - 140
 		v.add_child(l)
+	if note:
+		v.add_child(note)
 	h.add_child(v)
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(action)
@@ -96,8 +98,20 @@ func _store(c: Dictionary) -> void:
 		var price := int(prod.get("price", 0))
 		var b := UiKit.button(Lang.t("%d Spools" % price), func(): send({"t": Proto.C_CASH_BUY, "product": pid, "skill": skill}), 90, 20)
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.disabled = int(c.get("spools", 0)) < price
-		_card(str(prod["name"]), str(prod.get("text", "")), b)
+		var short := price - int(c.get("spools", 0))
+		var note: Control = null
+		if short > 0:
+			# not enough Spools: the price stays readable (not a grey "broken" button) and the
+			# card says how many are missing and where to get them (UI audit 2026-10-21)
+			b.disabled = true
+			b.add_theme_color_override("font_disabled_color", GOLD)
+			b.tooltip_text = Lang.tf("You need %d more Spools.", short)
+			var free := UiKit.button(Lang.tf("%d more needed: Free rewards", short), func(): tab = "free"; refresh(), 0, 15)
+			free.name = "StoreNeed_" + pid
+			free.add_theme_font_size_override("font_size", UiKit.tsz(7))
+			free.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			note = free
+		_card(str(prod["name"]), str(prod.get("text", "")), b, note)
 	text("In the beta, Spools come from free rewards. Buying them with money comes later.", 7, UiKit.C_MUTED)
 
 func _premium(c: Dictionary, left: int) -> void:

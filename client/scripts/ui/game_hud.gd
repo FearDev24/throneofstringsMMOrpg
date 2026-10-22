@@ -401,7 +401,22 @@ func _geom() -> Dictionary:
 	var left := floorf(free / 2) if free >= COL_MIN * 2 else 0.0
 	var mx := floorf(3 + (left + 5 if left > 0 else 1.0))
 	var rx := mx + ms.x + 5
-	return {"map": Rect2(Vector2(mx, 22), ms), "left": left, "rx": rx, "rw": vs.x - rx - 3}
+	return {"map": Rect2(Vector2(mx, top_h() + 1), ms), "left": left, "rx": rx, "rw": vs.x - rx - 3}
+
+## PC: the full-width HP / mana strip at the top of the screen repeats the vitals panel, so it is
+## off by default (UI audit 2026-10-21, Menu > Interface turns it back on); the map and the
+## columns start right under it, or at the top of the screen.
+func top_h() -> float:
+	return 21.0 if show_top_bars else 1.0
+
+var show_top_bars := false
+
+func set_top_bars(on: bool) -> void:
+	show_top_bars = on
+	_save_hud_pref("top_bars", on)
+	if top_bars:
+		top_bars.visible = on
+	_layout()
 
 ## The map's frame in the PC layout (virtual pixels); the full screen on mobile.
 func world_rect() -> Rect2:
@@ -420,6 +435,9 @@ func _load_hud_prefs() -> void:
 	for id in HIDEABLE:
 		if bool(uc.get_value("hud", "hide_" + id, false)):
 			hidden_parts[id] = true
+	show_top_bars = bool(uc.get_value("hud", "top_bars", false))
+	if top_bars:
+		top_bars.visible = show_top_bars
 
 ## Menu > Interface: what is shown (mobile; saved, applied at once).
 func set_hidden(id: String, hide: bool) -> void:
@@ -552,6 +570,8 @@ func _layout_pc() -> void:
 	var left: float = g["left"]
 	top_bars.position = Vector2(2, 1)
 	top_bars.size = Vector2(W - 4, 19)
+	top_bars.visible = show_top_bars
+	var t := top_h()
 	# windows move between columns when the left one appears / disappears
 	for w in dock.get_children() + dock_left.get_children():
 		if w is GameWindow and w.get_parent() != _dock_for(w.window_id):
@@ -560,21 +580,21 @@ func _layout_pc() -> void:
 	side_bg_left.visible = left > 0
 	dock_left_scroll.visible = left > 0
 	if left > 0:
-		side_bg_left.position = Vector2(1, 21); side_bg_left.size = Vector2(left + 6, H - 22)
+		side_bg_left.position = Vector2(1, t); side_bg_left.size = Vector2(left + 6, H - t - 1)
 		_fit_dock(dock_left, left - 14)
-		dock_left_scroll.position = Vector2(4, 25)
-		dock_left_scroll.size = Vector2(left, H - 29)
+		dock_left_scroll.position = Vector2(4, t + 4)
+		dock_left_scroll.size = Vector2(left, H - t - 8)
 	var sx: float = float(g["rx"]) + 2
 	var sw: float = float(g["rw"]) - 2
-	side_bg.position = Vector2(sx - 3, 21); side_bg.size = Vector2(sw + 6, H - 22)
+	side_bg.position = Vector2(sx - 3, t); side_bg.size = Vector2(sw + 6, H - t - 1)
 	var by := wr.end.y + 4
 	bottom_bg.position = Vector2(wr.position.x - 3, by - 1); bottom_bg.size = Vector2(wr.size.x + 6, H - by)
 	# right column
-	vitals.position = Vector2(sx + 1, 25)
+	vitals.position = Vector2(sx + 1, t + 4)
 	minimap.set_base_zoom(2.0)
 	minimap.custom_minimum_size = Vector2(maxf(60.0, sw - 160), 100)
 	minimap.size = minimap.custom_minimum_size
-	minimap.position = Vector2(sx + sw - minimap.size.x - 1, 25)
+	minimap.position = Vector2(sx + sw - minimap.size.x - 1, t + 4)
 	var gy := minimap.position.y + minimap.size.y + 5
 	menu_grid.position = Vector2(sx + 1, gy)
 	menu_grid.size = Vector2(sw - 2, 32)

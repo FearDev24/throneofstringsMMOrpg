@@ -67,10 +67,33 @@ class MapCanvas extends Control:
 			if center_on.x < 0:
 				var st: ClientState = win.state()
 				center_on = Vector2(st.my_tile()) if st.map_id == id else Vector2(md.width, md.height) * 0.5
+				_fit_pending = true
 		queue_redraw()
 
+	## On opening a map (UI audit 2026-10-21): the biggest zoom at which the whole map fits, when
+	## it fits at 2x or more; a bigger map keeps 3x around the player.
+	var _fit_pending := false
+	func _fit_zoom() -> void:
+		if not _fit_pending or md == null or size.x <= 0.0:
+			return
+		_fit_pending = false
+		var fit := minf(size.x / md.width, size.y / md.height)
+		var best := 3.0
+		for z in ZOOMS:
+			if z >= 2.0 and z <= fit:
+				best = z
+		zoom = best
+
+	## The view never wanders off the map: a map smaller than the view sits in its middle; a
+	## bigger one keeps its edges inside the view.
 	func _origin() -> Vector2:
-		return center_on - size / zoom * 0.5
+		var view := size / zoom
+		var c := center_on
+		if md:
+			for k in 2:
+				var span := float(md.width if k == 0 else md.height)
+				c[k] = span * 0.5 if span <= view[k] else clampf(c[k], view[k] * 0.5, span - view[k] * 0.5)
+		return c - view * 0.5
 
 	func tile_at(pos: Vector2) -> Vector2i:
 		return Vector2i((_origin() + pos / zoom).floor())
@@ -103,7 +126,7 @@ class MapCanvas extends Control:
 			var d: Vector2 = event.position - _drag_from
 			if d.length() > 3.0:
 				_drag_moved = true
-				center_on -= d / zoom
+				center_on = _origin() + size / zoom * 0.5 - d / zoom
 				_drag_from = event.position
 				queue_redraw()
 			accept_event()
@@ -112,16 +135,35 @@ class MapCanvas extends Control:
 		if visible:
 			queue_redraw()
 
+	const C_PARCHMENT := Color(0.11, 0.09, 0.08)       # around the map: dark parchment, not stretched grass
+	const C_GRID := Color(0.17, 0.14, 0.11)
+
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 1))
+		_fit_zoom()
+		draw_rect(Rect2(Vector2.ZERO, size), C_PARCHMENT)
+		var gx := 0.0
+		while gx < size.x:                                  # a faint chart grid every 16 px
+			draw_line(Vector2(gx, 0), Vector2(gx, size.y), C_GRID, 1.0)
+			gx += 16.0
+		var gy := 0.0
+		while gy < size.y:
+			draw_line(Vector2(0, gy), Vector2(size.x, gy), C_GRID, 1.0)
+			gy += 16.0
 		if tex == null:
 			return
-		var view := size / zoom
 		var origin := _origin()
-		draw_texture_rect_region(tex, Rect2(Vector2.ZERO, size), Rect2(origin, view))
+		# only the part of the view that is on the map (outside it the texture would repeat its
+		# edge colour across the whole window)
+		var map_rect := Rect2(-origin * zoom, Vector2(md.width, md.height) * zoom)
+		var dst := map_rect.intersection(Rect2(Vector2.ZERO, size))
+		if dst.size.x <= 0.0 or dst.size.y <= 0.0:
+			return
+		var src := Rect2(origin + dst.position / zoom, dst.size / zoom)
+		draw_rect(dst.grow(2.0), Color(0, 0, 0, 0.6), false, 2.0)            # the map's own edge
+		draw_texture_rect_region(tex, dst, src)
 		var fog := win.memory().fog_texture(md.id)
 		if fog:
-			draw_texture_rect_region(fog, Rect2(Vector2.ZERO, size), Rect2(origin, view))
+			draw_texture_rect_region(fog, dst, src)
 		HudWidgets.Minimap.draw_marks(self, win.memory().marks(md.id), origin, zoom, Rect2(Vector2.ZERO, size))
 		var st: ClientState = win.state()
 		if st.map_id == md.id:
