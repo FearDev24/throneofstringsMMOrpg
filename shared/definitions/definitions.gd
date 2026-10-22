@@ -294,7 +294,7 @@ class MapDefinition:
 	var area_type := "hunt"        # town | hunt | cave | dungeon | boss
 	var width := 0
 	var height := 0
-	var rows := []                 # ASCII rows, chars resolved through tiles.json
+	var rows := []                 # one character per cell (ASCII, or beyond it: docs/TILE_KIT.md), resolved through tiles.json
 	var spawn_point := Vector2i.ZERO
 	## Where a brand-new character wakes (Chapter I: in front of the Great Portal). (-1, -1) = the
 	## spawn point. Deaths still wake at the spawn point (the temple).

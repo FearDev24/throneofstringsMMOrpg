@@ -317,6 +317,37 @@ def cave_floor(seed, detail=None):
 
 CAVE_PAL = {"b": "db_stone", "d": "db_charcoal", "h": "db_slate", "l": "db_mauve", "u": "db_umber",
             "n": "db_navy", "w": "db_steel", "g": "db_olive", "G": "db_teal"}
+
+
+# ------------------------------------------------------------------ mossy cave floor (cave_moss)
+def cave_moss(seed, detail=None):
+    """The Mossy Cave's damp floor (art review 2026-10-22, item 17: the cave read as one grey):
+    a carpet of moss over the cave stone. Clumps lit on their top lip (moss tips), damp dark
+    hollows, a few stones showing through. It sits above cave_floor in the border order, so
+    the terrain borders give the mats their ragged edge onto the bare stone."""
+    E = 707
+    g = grid("g")
+    for y in range(N):
+        for x in range(N):
+            n = fbm(x, y, seed, E)
+            if n < 0.28:
+                g[y][x] = "k"                                           # damp hollows
+            elif n < 0.5:
+                g[y][x] = "j"                                           # older, darker moss
+    # small tufts catching the light (top-left), never big pale shapes
+    scatter(g, seed + 11, [["m.", "gm"], [".m", "mg"], ["mm", "g."], ["m.m", "gmg"]], 4 + int(h01(seed, 4, 9) * 3), over="gjk")
+    # stones showing through the moss: a lit top-left, a dark lower lip
+    scatter(g, seed + 3, [["lh", "hd"], ["l.", "hd"], [".l", "hd"]], 1 + int(h01(seed, 1, 9) * 2), over="gjkm")
+    if detail == "puddle":
+        scatter(g, seed + 45, [[".nn.", "nwnn", ".nn."], ["nnn", "wnn"]], 1, over="gjkm")
+    elif detail == "rubble":
+        scatter(g, seed + 51, [["lh.", "hdd"], [".lh", "lhd", ".dd"]], 2, over="gjkm")
+    return g
+
+
+# mottled moss: olive and darkolive in clusters, charcoal hollows, moss tufts (one olive mat
+# read as grass under the torches; one darkolive mat read as mud)
+MOSS_PAL = {**CAVE_PAL, "g": "db_olive", "j": "db_darkolive", "m": "db_moss", "k": "db_charcoal"}
 BONE_PAL = {"w": "db_ice"}
 
 
@@ -637,6 +668,9 @@ def build():
                                  cave_floor(79, detail="puddle"), cave_floor(83, detail="moss")],
                   {**CAVE_PAL}, "Cave floor: packed stone earth, charcoal hollows, slate rises, lit pebbles.")
     out[-1]["notes"] = out[-1]["notes"]
+    out += family("cave_moss", [cave_moss(5), cave_moss(19), cave_moss(31), cave_moss(43), cave_moss(57),
+                                cave_moss(71, detail="rubble"), cave_moss(85, detail="puddle"), cave_moss(97)],
+                  MOSS_PAL, "Mossy cave floor: the cave floor with solid moss mats in its low ground, lit tips, dark lower lip.")
     out += family("dungeon_floor", [dungeon_floor(3, 0), dungeon_floor(17, 1), dungeon_floor(29, 2),
                                     dungeon_floor(41, 3), dungeon_floor(53, 5), dungeon_floor(67, 0, "crack"),
                                     dungeon_floor(79, 3, "moss"), dungeon_floor(83, 0, "chip")], DUNGEON_PAL,

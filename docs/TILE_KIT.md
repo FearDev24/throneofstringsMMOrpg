@@ -54,10 +54,14 @@ itself, so a map author only places characters. See `/tp kit_showcase` in game (
 | `{` | fort_planks | yes | 9 | Orc Fortress barracks |
 | `}` | fort_stone (ashlar) | yes | 10 | fortress gallery, guard hall, lever rooms, Orc Chief arena |
 | `\|` | fort_ritual (rough dark stone) | yes | 8 | ritual chambers, arena ring |
+| `µ` | cave_moss (mottled moss mat over cave stone, lit tufts) | yes | 11 | Mossy Cave: wall feet and damp corridors |
 
-Free symbols: none left except `` ` ``, which `tests/unit/test_map_editor.gd` keeps as the
-"unknown symbol" example. A new ground should re-style a family only one region uses (as the
-leaf litter became the Rootwood's floor) or free a symbol first.
+Free symbols: the ASCII set is used up, except `` ` ``, which `tests/unit/test_map_editor.gd`
+keeps as the "unknown symbol" example. Since 2026-10-22, a tile symbol may be **any single
+character beyond ASCII** (`µ` cave_moss was the first). Rows stay one character per cell;
+nothing reads them as bytes. Pick a character that is easy to tell apart in a text editor.
+Before taking a new symbol, a new ground can still re-style a family that only one region
+uses, as the leaf litter became the Rootwood's floor.
 
 ## Decor (32 px art on a 1-tile base, solid)
 | Char | Tile | Ground | Notes |

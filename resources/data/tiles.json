@@ -17,6 +17,7 @@
     {"id": "bridge", "symbol": "b", "walkable": true, "pz": false, "blocks_projectile": false, "color": "9b7446"},
     {"id": "rock", "symbol": "r", "walkable": false, "pz": false, "blocks_projectile": true, "color": "6e6a64", "autoface": true, "height_px": 6},
     {"id": "cave_floor", "symbol": "c", "walkable": true, "pz": false, "blocks_projectile": false, "color": "5a4a3c", "border": 10},
+    {"id": "cave_moss", "symbol": "µ", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4b5a2e", "border": 11},
     {"id": "cave_wall", "symbol": "C", "walkable": false, "pz": false, "blocks_projectile": true, "color": "2e2620", "autoface": true, "height_px": 6},
     {"id": "dungeon_floor", "symbol": "d", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4a4a55", "border": 10},
     {"id": "dungeon_wall", "symbol": "D", "walkable": false, "pz": false, "blocks_projectile": true, "color": "22222b", "autoface": true, "height_px": 8},

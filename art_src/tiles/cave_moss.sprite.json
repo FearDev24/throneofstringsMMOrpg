@@ -1,0 +1,36 @@
+{
+  "id": "cave_moss",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mossy cave floor: the cave floor with solid moss mats in its low ground, lit tips, dark lower lip. (tools/art/ground_art.py)",
+  "palette": {
+    ".": "transparent",
+    "d": "db_charcoal",
+    "h": "db_slate",
+    "l": "db_mauve",
+    "g": "db_olive",
+    "j": "db_darkolive",
+    "m": "db_moss"
+  },
+  "frames": [
+    [
+      "jjjjjjjgggggggjj",
+      "jjjjjmgmgggggggj",
+      "jjjjjgmgjjjggggg",
+      "gggggggjjjgggggg",
+      "ggggggjjjmgglhgg",
+      "ggggggjjjgmghdgg",
+      "ggggmgggjggggggg",
+      "gggggmgggggggggg",
+      "gggmgjgggggggggg",
+      "ggmggggggggggggg",
+      "ggjgggmgggggjggg",
+      "gggggmggggggjjjg",
+      "gggggggggggjjjjj",
+      "gmgmgggggggjjjjj",
+      "jgmggggggggjjjjj",
+      "jjggggjggggggjjj"
+    ]
+  ]
+}
