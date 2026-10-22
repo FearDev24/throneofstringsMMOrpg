@@ -309,7 +309,10 @@ func _add_decor(sprite_id: String, x: int, y: int, jitter := false) -> void:
 		# art review 2026-10-22, item 10: tile trees stood on a perfect 16 px grid (the town's
 		# south belt read as a row of clones); a few art pixels of offset per cell break it up
 		var h := _cell_hash(x, y)
-		sp.position += Vector2(float((h >> 4) % 7) - 3.0, -float((h >> 9) % 4))
+		# only inside a wood does a tree rise off its baseline: one with open ground above stays
+		# put, so it never covers the path, a portal or a sign behind it
+		var inner := y > 0 and str(map_def.rows[y - 1])[x] == str(map_def.rows[y])[x]
+		sp.position += Vector2(float((h >> 4) % 7) - 3.0, -float((h >> 9) % 7) if inner else 0.0)
 	var nf := _animate_decor(sp, sprite_id, x, y)
 	sp.offset = Vector2(-tex.get_width() / nf / 2, -tex.get_height() + 1)
 	entity_layer.add_child(sp)
@@ -597,7 +600,14 @@ func load_map(map_id: String) -> void:
 		for x in map_def.width:
 			var t := data.tile_for_symbol(row[x])
 			if not t.decor.is_empty():
-				_add_decor(str(t.decor[_cell_hash(x, y) % t.decor.size()]), x, y, true)
+				var pick: Array = t.decor
+				# a pine with another tree right in front of it shows only a dark sliver between the
+				# crowns (art review 2026-10-22, A8 review): pines stand where nothing hides them
+				if y + 1 < map_def.height and str(map_def.rows[y + 1])[x] == row[x]:
+					var broad := pick.filter(func(id): return not str(id).contains("pine"))
+					if not broad.is_empty():
+						pick = broad
+				_add_decor(str(pick[_cell_hash(x, y) % pick.size()]), x, y, true)
 			if t.floor_anim != "":
 				_add_floor_anim(t.floor_anim, x, y, not t.walkable)
 			t = _look_at(t, x, y)
