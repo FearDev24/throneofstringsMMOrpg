@@ -137,3 +137,9 @@ Launch review suggestion 3: 8 of 30 new characters went first to the Bramble Hil
 | 59 | Chapter I points onward | done | The Herald's last line of "The First Threads" now sends the player to Warden Elsa at the Portal (the next main quest, "Tracks That End") |
 | 60 | Mobile first minute, checked like a real phone | done | `tools/e2e_run.ps1` now also sets "never ask" during a run (restored after), so a mobile capture shows what a phone shows: the tutorial card on the right, the tracker on the left, the centre clear |
 | — | Stronger password hashing (200k rounds) | not now | Measured: 20k rounds = 60 ms, 200k = 590 ms per login on this PC, on the game's own thread (every login would stall the server for everyone). The hashing must move off the main thread first |
+
+## Round 14 (2026-10-22): a Help channel
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 61 | Global Help channel | done | Launch review suggestion 4: with at most 15 players a day, nobody met. Every online player hears it, on any map; the channel button cycles Local > Help > Party > Guild; lines show as "[Ajuda] Name: ..." in gold. One message every 20 s per player; muted players and ignore lists hold; metric `help_msg`. Tests: `test_help_channel` (3); real client with two players on different maps (`ui_audit_e2e.gd` phases help_a + help_b) |

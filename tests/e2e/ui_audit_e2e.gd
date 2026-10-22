@@ -8,6 +8,7 @@ extends "res://tests/e2e/ui_tickets_e2e.gd"
 ##   context  screens that need a place: NPC talk, the shop, the banker, the item card, the market
 ##   newbie   a brand-new character's first minute (run with --register on a new account)
 ##   signs    the level signposts at Hollowmere's east and south gates, read in the client
+##   help_a   (with help_b, together) asks in the Help channel from the town; help_b hears it in the Greenwood
 
 const WINDOWS := ["menu", "inventory", "backpack", "character", "spellbook", "quests", "tracker", "analyzer", "party",
 	"bestiary", "bosstiary", "hunt", "daily", "pass", "pets", "achievements", "guild", "friends", "ticket", "cash",
@@ -26,6 +27,8 @@ func run() -> void:
 		"context": await _context()
 		"newbie": await _newbie()
 		"signs": await _signs()
+		"help_a": await _help_a()
+		"help_b": await _help_b()
 		_: check("known phase", false, phase)
 
 func _close_all() -> void:
@@ -158,3 +161,18 @@ func _signs() -> void:
 		await sleep(0.8)
 		await _screen_shot(str(sg[4]) + "_lida")
 		await _close_all()
+
+func _help_a() -> void:
+	await sleep(4.0)                                 # the other client is in the world
+	gc.hud.chat.channel = "help"
+	gc.send({"t": Proto.C_CHAT, "ch": "help", "text": "alguem para a fortaleza orc?"})
+	await sleep(1.0)
+	await _screen_shot("ajuda_quem_pergunta")
+	check("my own line shows in the Help channel", gc.state.chat_log.any(func(l): return str(l["ch"]) == "help"))
+
+func _help_b() -> void:
+	check("travel to the Greenwood", await travel(30, 30, "greenwood"))
+	var ok := await wait(func(): return gc.state.chat_log.any(func(l): return str(l["ch"]) == "help" and str(l["from"]) != gc.state.me.get("name", "")), 20, "help line")
+	check("a Help message from another map arrives", ok)
+	await sleep(0.5)
+	await _screen_shot("ajuda_quem_ouve")
