@@ -8,6 +8,7 @@ var name_edit: LineEdit
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Friends", Vector2(250, 260) if UiKit.text_boost == 0 else Vector2(340, 380), "friends")
+	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	send({"t": Proto.C_FRIENDS, "op": "get"})
 	refresh()
 
@@ -16,6 +17,7 @@ func on_state_changed(w: String) -> void:
 		refresh()
 
 func refresh() -> void:
+	call_deferred("fit_to_content")      # a new tab or new data: fit again
 	UiKit.clear(body)
 	var f: Dictionary = state().friends
 	var list: Array = f.get("list", [])

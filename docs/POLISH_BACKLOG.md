@@ -45,3 +45,18 @@ real client.
 | 27 | Terrain quality: tiles, borders, wall fronts, nature and props | done | Terrain kit v2 (D-039): 8 seam-safe variants for the big grounds, with rare details. Lit border lips and shore foam. Cave and dungeon wall fronts, plus a third stone and wood front. Deep water with animated crests. New decor with depth: stump, log, small rocks, crate, barrel, fence, lamppost, signpost, well, bush and boulder variants. Placed in Hollowmere, Greenwood and the kit showcase. Before/after screenshots in `docs/art_screens/tiles/` |
 | 28 | Terrain kit v3: calm biome grounds, murky water, new decor | done | D-040. Snow, ice, mud, leaf litter, swamp and sewer water redrawn calmer (blob patches, drifts), 8 variants for more grounds, boss and sewer flagstones, darker cave rock. Murky water bubbles (`murk_anim`) and a per-liquid shore colour (`foam`). New decor: snow rock, fern, stalagmite, woodpile, placed in the kit showcase, Greenwood, the Mossy Cave and Hollowmere. Screenshots in `docs/art_screens/terrain_v3/` |
 | 29 | Windows show items sharp and square | done | 2026-10-02 to 10-06: item cells draw icons square and pixel-perfect (1x or 2x), never stretched by the row. Shops, forge, market, lodge and banker use 2x items; Codex, training, GM panel and spell lists use 1x cells/icons. Checked in game on PC and in the phone layout |
+
+## Round 4 (UI audit, 2026-10-21): seven quick wins
+
+Audit: `docs/ui_polish/2026-10-21_ui_audit.md` (skill game-ui-polish). Verified in the real
+client, PC and mobile, with before/after captures (`tests/e2e/ui_audit_e2e.gd`).
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 30 | Interface sentences fully in Portuguese | done | Sentences built from pieces are translated piece by piece with the new `Lang.tf(format, values)` (the template is translated before the values go in). Fixed: daily streak, Hunters' Lodge header and task rows (level, kills, rewards), spell effect descriptions (target, wave, area, buffs), Codex control switch. Tibia vocabulary kept on purpose (Outfit, Bosstiary, Charms, Magic Level, Shielding), as are official names (monsters, items, maps, quests, ranks) |
+| 31 | Numbers written the Portuguese way | done | `UiKit.fmt_num` groups thousands with "." in pt-BR ("1.500", "917.800") and "," in English |
+| 32 | Bosstiary honest about closed bosses | done | The server sends `closed`; a boss whose dungeon has not opened shows "Em breve" instead of a lever "ready". Plurals spelled out ("1 vez", "mais 1 vitória") |
+| 33 | Windows as tall as their content | done | Guild, Friends, Ideas & Tickets, Daily chest, Store and Sound use `auto_height` and fit again after each refresh (no empty panel) |
+| 34 | One tab look | done | `UiKit.tab()`: the active tab is the pressed gold button. Hunters' Lodge, Achievements, Market and Forge no longer mark it with "> " |
+| 35 | Daily chest: the chest is the focus | done | A big gold "Abrir o baú de hoje (dia N)" button, centred; the streak and the next day in words |
+| 36 | Docked windows keep their first controls | done | A docked window is never shorter than 170 px (a saved smaller height grows to it), so tabs and the first button are never cut |

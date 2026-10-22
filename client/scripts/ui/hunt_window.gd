@@ -26,9 +26,10 @@ func refresh() -> void:
 		return
 	var title := str(h.get("title", ""))
 	var nx: Dictionary = h.get("next", {})
-	var head := "%s  ·  %d lodge points" % [title if title != "" else "No rank yet", int(h.get("points", 0))]
+	# each piece translated before it is joined (UI audit 2026-10-21)
+	var head := Lang.tf("%s  ·  %d lodge points", [title if title != "" else Lang.t("No rank yet"), int(h.get("points", 0))])
 	if not nx.is_empty():
-		head += "  ·  %s at %d" % [str(nx["name"]), int(nx["points"])]
+		head += "  ·  " + Lang.tf("%s at %d points", [str(nx["name"]), int(nx["points"])])
 	text(head, 9, Color(0.55, 0.85, 0.45))
 	if not nx.is_empty():
 		var prev := 0
@@ -42,7 +43,7 @@ func refresh() -> void:
 	var tabs: Array = []
 	for t in [["tasks", "Tasks"], ["weekly", "Weekly"], ["travel", "Travel"], ["shop", "Shop"], ["ranks", "Ranks & perks"]]:
 		var id: String = t[0]
-		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; refresh(), 0, 15))
+		tabs.append(UiKit.tab(t[1], tab == id, func(): tab = id; refresh()))
 	flow(tabs)
 	if npc_id == 0:
 		text("Taking tasks, buying and travel happen next to a Huntmaster (Hollowmere, by the east garden).", 7, UiKit.C_MUTED)
@@ -92,12 +93,12 @@ func _tasks(h: Dictionary) -> void:
 			text("Other levels", 8, UiKit.C_MUTED)
 		var tid := str(t["id"])
 		var lv: Array = t["level"]
-		var lvl := "level %d+" % int(lv[0]) if int(lv[1]) <= 0 else "level %d-%d" % [int(lv[0]), int(lv[1])]
+		var lvl := Lang.tf("level %d+", int(lv[0])) if int(lv[1]) <= 0 else Lang.tf("level %d-%d", [int(lv[0]), int(lv[1])])
 		var elite := bool(t.get("elite", false))
-		var reward := "%d pt, %s xp, %s gold" % [int(t["points"]), UiKit.fmt_num(int(t["xp"])), UiKit.fmt_num(int(t["gold"]))]
+		var reward := Lang.tf("%d pt, %s xp, %s gold", [int(t["points"]), UiKit.fmt_num(int(t["xp"])), UiKit.fmt_num(int(t["gold"]))])
 		if not t.get("items", []).is_empty():
 			reward += ", " + ", ".join(t["items"])
-		var info2 := UiKit.vbox([UiKit.label("%s%s  ·  %d kills  ·  %s%s" % ["ELITE  " if elite else "", t["name"], int(t["kills"]), lvl, ("  ·  done %dx" % int(t["done"])) if int(t["done"]) > 0 else ""], 8,
+		var info2 := UiKit.vbox([UiKit.label("%s%s  ·  %s  ·  %s%s" % [(Lang.t("ELITE") + "  ") if elite else "", t["name"], Lang.tf("%d kills", int(t["kills"])), lvl, ("  ·  " + Lang.tf("done %dx", int(t["done"]))) if int(t["done"]) > 0 else ""], 8,
 				(C_ELITE if elite else UiKit.C_TEXT) if bool(t["level_ok"]) else UiKit.C_MUTED),
 			UiKit.label("%s  ·  %s" % [", ".join(t["monsters"]), reward], 7, UiKit.C_MUTED)])
 		if elite and not _has(h, "elite"):

@@ -17,6 +17,7 @@ var _sent_count := -1          # own tickets last shown: a new one clears the ed
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Ideas & Tickets", Vector2(300, 330) if UiKit.text_boost == 0 else Vector2(400, 430), "ticket")
+	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	# the note every player reads when the window opens
 	var note := PanelContainer.new()
 	note.add_theme_stylebox_override("panel", UiKit.box(Color(0.16, 0.12, 0.05, 0.95), C_NOTE, 1, 3, 4))
@@ -105,6 +106,7 @@ func _send() -> void:
 	send({"t": Proto.C_TICKET_SEND, "kind": kind, "text": editor.text})
 
 func refresh() -> void:
+	call_deferred("fit_to_content")      # a new tab or new data: fit again
 	UiKit.clear(mine_box)
 	var t: Dictionary = state().ticket
 	if t.is_empty():

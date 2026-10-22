@@ -60,8 +60,7 @@ func _controls() -> void:
 	var cx := Onboarding.codex()
 	_head("PC controls" if show_pc else "Touch controls")
 	_pairs(cx.get("controls_pc" if show_pc else "controls_mobile", []))
-	var other := "touch" if show_pc else "PC"
-	row([UiKit.button("Show %s controls" % other, func(): show_pc = not show_pc; refresh(), 0, 14)])
+	row([UiKit.button("Show touch controls" if show_pc else "Show PC controls", func(): show_pc = not show_pc; refresh(), 0, 14)])
 	text("The HUD layout is your choice: Menu > HUD switches between Mobile and PC.", 7, UiKit.C_MUTED)
 
 func _spells() -> void:

@@ -54,7 +54,7 @@ func _cell(p: Dictionary, have: bool, worn: bool) -> Control:
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_theme_stylebox_override("normal", UiKit.box(Color(0.1, 0.08, 0.12, 0.9), C_ON if worn else (UiKit.C_BORDER if have else UiKit.C_SLOT_DARK), 2 if worn else 1, 3, 2))
-	b.tooltip_text = _name(p) if have else Lang.t("%s (not unlocked)") % _name(p)
+	b.tooltip_text = _name(p) if have else Lang.tf("%s (not unlocked)", _name(p))
 	b.name = "Pet_" + id
 	if have:
 		b.pressed.connect(func(): send({"t": Proto.C_PET_SET, "id": "" if worn else id}))
@@ -67,5 +67,5 @@ func _cell(p: Dictionary, have: bool, worn: bool) -> Control:
 static func _name(p: Dictionary) -> String:
 	if str(p.get("source", "")) == "miniature":
 		var m = GameData.get_instance().monsters.get(str(p.get("monster", "")))
-		return Lang.t("Miniature %s") % Lang.t(m.name if m else "?")
+		return Lang.tf("Miniature %s", Lang.t(m.name) if m else "?")
 	return Lang.t(str(p.get("name", "")))

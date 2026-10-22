@@ -8,6 +8,7 @@ const C_TODAY := Color(1.0, 0.82, 0.35)
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Daily Chest", Vector2(400, 210) if UiKit.text_boost == 0 else Vector2(520, 290), "daily")
+	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	if state().daily.is_empty():
 		send({"t": Proto.C_DAILY_GET})
 	refresh()
@@ -17,6 +18,7 @@ func on_state_changed(w: String) -> void:
 		refresh()
 
 func refresh() -> void:
+	call_deferred("fit_to_content")      # a new tab or new data: fit again
 	UiKit.clear(body)
 	var d: Dictionary = state().daily
 	if d.is_empty():
@@ -33,11 +35,22 @@ func refresh() -> void:
 		var n := int(e["day"])
 		var opened := n < day or (n == day and not can)
 		h.add_child(_card(n, e.get("rewards", []), opened, n == day and can))
-	var line := "Streak: %d day%s." % [streak, "" if streak == 1 else "s"]
+	var next_day := day % maxi(1, d.get("days", []).size()) + 1
+	var line := Lang.tf("Streak: %d day." if streak == 1 else "Streak: %d days.", streak)
 	if can:
-		row([UiKit.label("Today: day %d." % day, 9, C_TODAY), UiKit.button("Open today's chest", func(): send({"t": Proto.C_DAILY_CLAIM}), 130, 20)])
+		# the chest is the point of this window: one big gold button, centred (UI audit 2026-10-21)
+		var b := UiKit.button(Lang.tf("Open today's chest (day %d)", day), func(): send({"t": Proto.C_DAILY_CLAIM}), 220, 26)
+		b.name = "DailyClaim"
+		b.add_theme_font_size_override("font_size", UiKit.tsz(10))
+		b.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
+		b.add_theme_stylebox_override("normal", UiKit.box(Color(0.42, 0.29, 0.1), C_TODAY, 2, 4, 4))
+		b.add_theme_stylebox_override("hover", UiKit.box(Color(0.52, 0.36, 0.12), C_TODAY, 2, 4, 4))
+		var c := CenterContainer.new()
+		c.add_child(b)
+		body.add_child(c)
+		line += " " + Lang.tf("Come back tomorrow for day %d.", next_day)
 	else:
-		line += "  Today's chest is open: come back tomorrow for day %d." % (day % maxi(1, d.get("days", []).size()) + 1)
+		line += " " + Lang.tf("Today's chest is open: come back tomorrow for day %d.", next_day)
 	text(line, 8, UiKit.C_TEXT)
 
 ## A picture that is not an item (soul threads) in the same 22 px cell look.

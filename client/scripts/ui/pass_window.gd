@@ -86,7 +86,7 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 		for m in missions:
 			if str(m.get("id", "")) == str(n):
 				needs.append(Lang.t(str(m.get("name", n))))
-	v.add_child(UiKit.label(Lang.t("Needs: %s") % ", ".join(needs), 6, UiKit.C_MUTED))
+	v.add_child(UiKit.label(Lang.tf("Needs: %s", ", ".join(needs)), 6, UiKit.C_MUTED))
 	var g := HFlowContainer.new()
 	g.add_theme_constant_override("h_separation", 3)
 	g.add_theme_constant_override("v_separation", 3)
@@ -118,14 +118,14 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 		for c in r.get("choices", []):
 			if str(c.get("id", "")) == claimed:
 				got = str(_choice_info(str(c.get("item", "")))[1])
-		v.add_child(UiKit.label(Lang.t("✓ Claimed: %s") % got, 7, UiKit.C_GOOD))
+		v.add_child(UiKit.label(Lang.tf("✓ Claimed: %s", got), 7, UiKit.C_GOOD))
 	elif ready:
 		var pick := str(_pick.get(rid, ""))
 		var label := Lang.t("Pick one above")
 		if pick != "":
 			for c in r.get("choices", []):
 				if str(c.get("id", "")) == pick:
-					label = Lang.t("Claim: %s") % str(_choice_info(str(c.get("item", "")))[1])
+					label = Lang.tf("Claim: %s", str(_choice_info(str(c.get("item", "")))[1]))
 		var cb := UiKit.button(label, func(): send({"t": Proto.C_PASS_CLAIM, "reward": rid, "choice": str(_pick.get(rid, ""))}), 120, 18)
 		cb.name = "PassClaim_" + rid
 		cb.disabled = pick == ""

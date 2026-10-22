@@ -31,7 +31,7 @@ func refresh() -> void:
 	var tabs: Array = []
 	for t in [["all", "All"], ["open", "To do"], ["done", "Reached"]]:
 		var id: String = t[0]
-		tabs.append(UiKit.button(("> " if show == id else "") + t[1], func(): show = id; refresh(), 0, 15))
+		tabs.append(UiKit.tab(t[1], show == id, func(): show = id; refresh()))
 	flow(tabs)
 	for e in items:
 		var reached := bool(e["done"])

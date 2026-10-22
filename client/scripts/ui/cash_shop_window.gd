@@ -9,6 +9,7 @@ var skill := ""
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Store", Vector2(320, 300) if UiKit.text_boost == 0 else Vector2(430, 400), "cash")
+	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	send({"t": Proto.C_CASH_GET})
 	refresh()
 
@@ -24,6 +25,7 @@ static func time_left(sec: int) -> String:
 	return ("%dd %dh" % [d, h]) if d > 0 else ("%dh %dm" % [h, (sec % 3600) / 60])
 
 func refresh() -> void:
+	call_deferred("fit_to_content")      # a new tab or new data: fit again
 	UiKit.clear(body)
 	var c: Dictionary = state().cash
 	if c.is_empty():

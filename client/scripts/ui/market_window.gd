@@ -35,7 +35,7 @@ func refresh() -> void:
 	var tabs: Array = []
 	for t in [["browse", "Browse"], ["mine", "My offers (%d)" % m.get("mine", []).size()], ["history", "History"]]:
 		var id: String = t[0]
-		tabs.append(UiKit.button(("> " if tab == id else "") + t[1], func(): tab = id; state().market_item = {}; refresh(), 0, 15))
+		tabs.append(UiKit.tab(t[1], tab == id, func(): tab = id; state().market_item = {}; refresh()))
 	flow(tabs)
 	match tab:
 		"browse":

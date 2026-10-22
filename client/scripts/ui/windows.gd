@@ -347,24 +347,31 @@ class SpellbookWindow extends GameWindow:
 	static func _secs(ms: int) -> String:
 		return str(ms / 1000) if ms % 1000 == 0 else "%.1f" % (ms / 1000.0)
 
+	## What a spell does, in the player's language: each piece is translated before it is put
+	## together (a sentence built in English first could never be matched; UI audit 2026-10-21).
+	const BUFF_STATS := {"speed": "speed", "damage_taken_pct": "damage taken", "weapon_damage_pct": "weapon damage",
+		"distance_damage_pct": "distance damage", "mana_shield": "mana shield", "hp_regen": "health regeneration",
+		"magic_skill": "magic level", "melee_skill": "melee skill", "shielding_skill": "shielding"}
 	static func describe(s: Defs.SpellDefinition) -> String:
-		var el := "" if s.element == "physical" else " (%s)" % s.element
+		var el := "" if s.element == "physical" else " (%s)" % Lang.t(s.element.capitalize())
 		match s.type:
-			"target_damage": return "target, range %d%s" % [s.range_tiles, el]
-			"wave": return "wave %d deep%s" % [s.widths.size(), el]
-			"front": return "strike in front%s" % el
-			"beam": return "beam %d tiles%s" % [s.length, el]
-			"circle": return "area radius %d%s" % [s.radius, el]
-			"self_heal": return "heals you"
-			"target_heal": return "heals an ally (range %d)" % s.range_tiles
-			"party_heal": return "heals party (radius %d)" % s.radius
-			"heal_over_time": return "heals over %ss" % _secs(s.duration_ms)
-			"taunt": return "pulls monsters (radius %d)" % s.radius
-			"conjure": return "creates %d %s" % [int(s.conjure.get("count", 1)), str(s.conjure.get("item", "")).replace("_", " ")]
+			"target_damage": return Lang.tf("target, range %d", s.range_tiles) + el
+			"wave": return Lang.tf("wave %d deep", s.widths.size()) + el
+			"front": return Lang.t("strike in front") + el
+			"beam": return Lang.tf("beam %d tiles", s.length) + el
+			"circle": return Lang.tf("area radius %d", s.radius) + el
+			"self_heal": return Lang.t("heals you")
+			"target_heal": return Lang.tf("heals an ally (range %d)", s.range_tiles)
+			"party_heal": return Lang.tf("heals party (radius %d)", s.radius)
+			"heal_over_time": return Lang.tf("heals over %ss", _secs(s.duration_ms))
+			"taunt": return Lang.tf("pulls monsters (radius %d)", s.radius)
+			"conjure":
+				var it := GameData.get_instance().item(str(s.conjure.get("item", "")))
+				return Lang.tf("creates %d %s", [int(s.conjure.get("count", 1)), it.name if it else str(s.conjure.get("item", ""))])
 			"buff", "party_buff":
-				var st := str(s.buff.get("stat", "")).replace("_", " ")
-				var who := "party " if s.type == "party_buff" else ""
-				return "%sbuff: %s for %ss" % [who, st, _secs(int(s.buff.get("duration_ms", 0)))]
+				var st := Lang.t(str(BUFF_STATS.get(str(s.buff.get("stat", "")), str(s.buff.get("stat", "")).replace("_", " "))))
+				var fmt := "party buff: %s for %ss" if s.type == "party_buff" else "buff: %s for %ss"
+				return Lang.tf(fmt, [st, _secs(int(s.buff.get("duration_ms", 0)))])
 		return s.type
 
 # ------------------------------------------------------------------------------ inventory

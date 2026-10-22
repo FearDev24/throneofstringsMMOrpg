@@ -29,6 +29,7 @@ var by_head := {}          # first 2 literal chars -> [pattern index]
 var by_tail := {}          # last 2 literal chars (patterns that start with a value) -> [pattern index]
 var loose: Array = []      # patterns with values at both ends
 var cache := {}
+var templates := {}        # English format string with values -> its Portuguese format (Lang.tf)
 
 static var _spec := RegEx.create_from_string("%(\\d+\\$)?[-+0]*\\d*(\\.\\d+)?([sdfcxXo%])")
 
@@ -64,6 +65,17 @@ static func t(text: String) -> String:
 		return text
 	return inst.lookup(text)
 
+## A format string translated BEFORE its values go in: tf("Streak: %d days.", 3). For a piece
+## of a longer sentence (the whole sentence, built in English, would match no entry).
+static func tf(fmt: String, args = []) -> String:
+	var a: Array = args if args is Array else [args]
+	if current == "en" or inst == null:
+		return fmt % a
+	var tpl: String = inst.templates.get(fmt, "")
+	if tpl == "" or tpl.contains("$"):              # no entry, or values reordered: match the filled text
+		return inst.lookup(fmt % a)
+	return tpl % a
+
 # ---- catalog ------------------------------------------------------------------------------
 func _load() -> void:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(CATALOG)) if FileAccess.file_exists(CATALOG) else null
@@ -76,6 +88,7 @@ func _load() -> void:
 			continue
 		if _spec.search(en) != null and not en.replace("%%", "").is_empty() and _has_value(en):
 			_add_pattern(en, pt)
+			templates[en] = pt
 		else:
 			exact[en] = pt.replace("%%", "%") if _spec.search(en) == null else pt
 			if en == en.to_lower() and not en.contains(" ") and not strings.has(en.capitalize()):

@@ -257,6 +257,15 @@ static func button(text: String, cb: Callable, min_w := 0, min_h := 16) -> Butto
 	b.pressed.connect(cb)
 	return b
 
+## A tab of a window (UI audit 2026-10-21): the active one is the pressed, gold button, the same
+## in every window (never a "> " marker in the text).
+static func tab(text: String, active: bool, cb: Callable, min_w := 0, min_h := 15) -> Button:
+	var b := button(text, cb, min_w, min_h)
+	b.toggle_mode = true
+	b.set_pressed_no_signal(active)
+	b.toggled.connect(func(_on): b.set_pressed_no_signal(true))     # a tab stays chosen until another is
+	return b
+
 static func hbox(children: Array = []) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	for c in children:
@@ -304,11 +313,14 @@ static func fmt_ms(ms: int) -> String:
 	var s := ms / 1000
 	return "%d:%02d:%02d" % [s / 3600, (s / 60) % 60, s % 60]
 
+## Thousands grouped the way the player's language writes them: 1,500 in English, 1.500 in
+## Portuguese (UI audit 2026-10-21).
 static func fmt_num(n: int) -> String:
 	var neg := n < 0
 	var s := str(absi(n))
 	var out := ""
+	var sep := "." if Lang.current == "pt_BR" else ","
 	while s.length() > 3:
-		out = "," + s.substr(s.length() - 3) + out
+		out = sep + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if neg else "") + s + out

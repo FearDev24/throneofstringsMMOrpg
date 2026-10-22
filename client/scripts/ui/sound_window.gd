@@ -9,9 +9,11 @@ const STEP := 0.1
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Sound", Vector2(200, 196 if UiKit.text_boost == 0 else 270), "sound")
+	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	refresh()
 
 func refresh() -> void:
+	call_deferred("fit_to_content")      # a new tab or new data: fit again
 	UiKit.clear(body)
 	var au: AudioService = AudioService.current
 	if au == null:

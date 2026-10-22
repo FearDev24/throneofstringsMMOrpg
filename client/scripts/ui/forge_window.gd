@@ -57,11 +57,8 @@ func refresh() -> void:
 	var tabs: Array = []
 	for t in [["fusion", "Fusion"], ["transfer", "Transfer"], ["convert", "Threads"]]:
 		var id: String = t[0]
-		var b := UiKit.button(t[1], func(): tab = id; refresh(), 0, 17)
+		var b := UiKit.tab(t[1], tab == id, func(): tab = id; refresh(), 0, 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if tab == id:
-			b.add_theme_color_override("font_color", UiKit.C_ACCENT)
-			b.text = "> " + t[1] + " <"
 		tabs.append(b)
 	flow(tabs)
 	match tab:

@@ -208,7 +208,9 @@ func _scroll_for(win: Vector2) -> Vector2:
 func _set_window_size(v: Vector2) -> void:
 	var vs := get_viewport_rect().size if is_inside_tree() else Vector2(4096, 4096)
 	var w := v.x if not docked else custom_minimum_size.x
-	var smallest := Vector2(minf(_base_size.x, 200.0), minf(_base_size.y, 120.0))
+	# docked: tall enough for a window's first controls (tabs, a line, a button), even when an
+	# older saved height was smaller (UI audit 2026-10-21)
+	var smallest := Vector2(minf(_base_size.x, 200.0), minf(_base_size.y, 170.0 if docked else 120.0))
 	var nv := Vector2(clampf(w, smallest.x, maxf(smallest.x, vs.x - 8)), clampf(v.y, smallest.y, maxf(smallest.y, vs.y - 30)))
 	custom_minimum_size = nv
 	scroll.custom_minimum_size = _scroll_for(nv)

@@ -14,6 +14,7 @@ var _confirm := ""                   # "disband" / "leave": asks once more
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Guild", Vector2(300, 320) if UiKit.text_boost == 0 else Vector2(400, 440), "guild")
+	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	send({"t": Proto.C_GUILD, "op": "get"})
 	refresh()
 
@@ -36,6 +37,7 @@ func _field(placeholder: String, value: String, cb: Callable, w := 150) -> LineE
 	return le
 
 func refresh() -> void:
+	call_deferred("fit_to_content")      # a new tab or new data: fit again
 	UiKit.clear(body)
 	var g: Dictionary = state().guild
 	if g.is_empty():

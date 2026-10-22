@@ -241,7 +241,7 @@ func send(p: ServerPlayer) -> void:
 		var md: Defs.MonsterDefinition = gs.data.monsters.get(bid)
 		entries.append({"id": bid, "seen": bool(e.get("seen", false)), "kills": kills, "bonus": bonus_for_kills(kills),
 			"next": nxt, "cooldown": cooldown_left(p, bid), "map": gs.data.maps[str(by_id[bid]["lever_map"])].name,
-			"hp": md.hp if md else 0})
+			"hp": md.hp if md else 0, "closed": bool(by_id[bid].get("closed", false))})
 	gs.send(p, {"t": Proto.S_BOSSTIARY, "entries": entries, "stages": stages})
 
 static func _hm(sec: int) -> String:
