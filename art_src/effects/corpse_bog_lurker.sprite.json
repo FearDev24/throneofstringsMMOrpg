@@ -6,9 +6,9 @@
   "notes": "Dead bog lurker collapsed into a flat pile of mud, reeds still standing.",
   "palette": {
     ".": "transparent",
-    "g": "db_moss",
-    "G": "db_bronze",
-    "D": "db_darkolive",
+    "g": "db_tan",
+    "G": "db_moss",
+    "D": "db_bronze",
     "K": "db_umber",
     "t": "db_tan",
     "T": "db_brown",

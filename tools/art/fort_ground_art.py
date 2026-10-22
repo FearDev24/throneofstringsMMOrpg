@@ -7,7 +7,7 @@ of the single bright brick floor of Update 2.0 (audit A3/A4).
 
 Families (8 variants each, picked by the client's cell hash; the wall top has 3):
   fort_floor  (6)  war yard, entrance and corridors: trodden red-brown earth, a group of small
-                   flush slabs in the last variant only, which tiles.json rare_variant shows in ~1 cell of 24
+                   flush slabs in the last variant only, which tiles.json rare_variant shows in ~1 cell of 56
   fort_planks ({)  barracks: dark boards, staggered end joints, straw and spilt earth
   fort_stone  (})  gallery, guard hall, shortcut room: worked stone in staggered courses
   fort_ritual (|)  ritual chambers: rough dark stone, a dim blood rune, stains

@@ -1914,6 +1914,50 @@ class Roof extends Node2D:
 	var rect := Rect2i()
 	var style := "red"
 	var lift := 1
+	static var _shades := {}            # "WxH" -> hip roof shading (ImageTexture)
+	func _init() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	## Art review 2026-10-22, item 2 (mockup img/02_telhado_cumeeira.png): the roof read as a flat
+	## striped carpet. This overlay gives it a hip shape in art pixels: the ridge in the upper third,
+	## the north slope lit, the west hip a little and the east hip much darker (light from the top
+	## left), the south slope darkening in 3 bands to the eave, and 1 px lines on the hips and ridge.
+	static func _hip_shade(w: int, h: int) -> Texture2D:
+		var key := "%dx%d" % [w, h]
+		if _shades.has(key):
+			return _shades[key]
+		var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+		var yr := int(h * 0.34)                                  # ridge line
+		var a := mini(int(h * 0.42), int(w * 0.4))               # how far the hips reach in
+		var line := Color(0.1, 0.06, 0.04, 0.5)
+		var prev := 0
+		for y in h:
+			# the hip's x at this row: slants in to (a, yr), then back out to the eave corners
+			var hx := float(a) * y / maxf(1.0, yr) if y <= yr else float(a) * (h - 1 - y) / maxf(1.0, h - 1 - yr)
+			var hxi := int(round(hx))
+			var l0 := mini(prev, hxi) if y > 0 else hxi          # the hip line, unbroken where it is steep
+			var l1 := maxi(prev, hxi)
+			prev = hxi
+			for x in w:
+				var c := Color(0, 0, 0, 0)
+				if x < hxi:
+					c = Color(0, 0, 0, 0.12)                     # west hip
+				elif x > w - 1 - hxi:
+					c = Color(0, 0, 0, 0.32)                     # east hip, away from the light
+				elif y < yr:
+					c = Color(1, 0.95, 0.8, 0.1)                 # north slope, facing the light
+				else:
+					var band := int(3.0 * (y - yr) / maxf(1.0, h - yr))
+					c = Color(0, 0, 0, 0.05 + 0.07 * band)       # south slope, darker to the eave
+				if (x >= l0 and x <= l1) or (w - 1 - x >= l0 and w - 1 - x <= l1):
+					c = line
+				elif y == yr and x > hxi and x < w - 1 - hxi:
+					c = line
+				elif y == yr - 1 and x > hxi and x < w - 1 - hxi:
+					c = Color(1, 0.95, 0.8, 0.22)                # the ridge catches the light
+				img.set_pixel(x, y, c)
+		var t := ImageTexture.create_from_image(img)
+		_shades[key] = t
+		return t
 	func _draw() -> void:
 		var ts := WorldView.TS
 		var rows := rect.size.y + lift
@@ -1932,10 +1976,9 @@ class Roof extends Node2D:
 					if part == "_ridge": c = c.lightened(0.15)
 					if part == "_eave": c = c.darkened(0.3)
 					draw_rect(Rect2(p, Vector2(ts, ts)), c)
-		# volume: darker left/right edges, eave shadow on the facade, dark outline
+		# volume: a hip roof shaded in art pixels, eave shadow on the facade, dark outline
 		var full := Rect2(Vector2(0, top), Vector2(rect.size.x * ts, rows * ts))
-		draw_rect(Rect2(full.position, Vector2(3, full.size.y)), Color(0, 0, 0, 0.22))
-		draw_rect(Rect2(full.end - Vector2(3, full.size.y), Vector2(3, full.size.y)), Color(0, 0, 0, 0.3))
+		draw_texture(_hip_shade(int(full.size.x), int(full.size.y)), full.position)
 		draw_rect(Rect2(Vector2(0, full.end.y), Vector2(full.size.x, 3)), Color(0, 0, 0, 0.28))
 		draw_rect(full, Color(0.08, 0.06, 0.08, 0.9), false, 1.0)
 

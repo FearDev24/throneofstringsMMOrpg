@@ -678,7 +678,7 @@ sprite("rimewisp", WISP, sheet({p: rimewisp(p) for p in ORDER}),
 
 # ---------------------------------------------------------------- bog lurker (swamp, medium)
 # Art review 2026-10-22 (rule 1): one value step up off the marsh grass
-LURK = {"g": "db_moss", "G": "db_bronze", "D": "db_darkolive", "K": "db_umber", "y": "db_yellow",
+LURK = {"g": "db_tan", "G": "db_moss", "D": "db_bronze", "K": "db_umber", "y": "db_yellow",
         "k": "outline", "t": "db_tan", "T": "db_brown", "l": "db_lime", "L": "db_green", "m": "db_charcoal",
         "h": "db_tan"}
 
