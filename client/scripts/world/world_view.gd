@@ -297,7 +297,7 @@ static func _shade_face(img: Image) -> void:
 
 ## Big per-cell decor (trees, bushes, boulders): 32 px sprites standing on the
 ## bottom-center of their tile, y-sorted with creatures so canopies overlap.
-func _add_decor(sprite_id: String, x: int, y: int) -> void:
+func _add_decor(sprite_id: String, x: int, y: int, jitter := false) -> void:
 	_maybe_decor_light(sprite_id, x, y)
 	var tex := AssetRegistry.texture("objects", sprite_id)
 	var sp := Sprite2D.new()
@@ -305,6 +305,11 @@ func _add_decor(sprite_id: String, x: int, y: int) -> void:
 	sp.centered = false
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sp.position = Vector2(x * TS + TS / 2, (y + 1) * TS - 1)
+	if jitter:
+		# art review 2026-10-22, item 10: tile trees stood on a perfect 16 px grid (the town's
+		# south belt read as a row of clones); a few art pixels of offset per cell break it up
+		var h := _cell_hash(x, y)
+		sp.position += Vector2(float((h >> 4) % 7) - 3.0, -float((h >> 9) % 4))
 	var nf := _animate_decor(sp, sprite_id, x, y)
 	sp.offset = Vector2(-tex.get_width() / nf / 2, -tex.get_height() + 1)
 	entity_layer.add_child(sp)
@@ -592,7 +597,7 @@ func load_map(map_id: String) -> void:
 		for x in map_def.width:
 			var t := data.tile_for_symbol(row[x])
 			if not t.decor.is_empty():
-				_add_decor(str(t.decor[_cell_hash(x, y) % t.decor.size()]), x, y)
+				_add_decor(str(t.decor[_cell_hash(x, y) % t.decor.size()]), x, y, true)
 			if t.floor_anim != "":
 				_add_floor_anim(t.floor_anim, x, y, not t.walkable)
 			t = _look_at(t, x, y)
