@@ -39,6 +39,8 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 		private_message(p, clean)
 		return
 	match ch:
+		"help":
+			help_say(p, clean)
 		"party":
 			gs.party.channel_say(p, clean)
 		"guild":
@@ -50,6 +52,24 @@ func say(s: GameServer.Session, ch: String, text: String) -> void:
 				if other != p and gs.friends.ignores(other, p):
 					continue                     # an ignored player is not heard (prototype "pm")
 				gs.send(other, {"t": Proto.S_MSG, "ch": "local", "from": p.name, "text": clean})
+
+## Help channel (launch review 2026-10-22, suggestion 4): one channel every online player hears,
+## for questions and finding a group ("anyone for the Orc Fortress?"). One message every
+## HELP_GAP_MS per player; muted players are already stopped in say(); ignore lists hold.
+const HELP_GAP_MS := 20000
+var _help_last := {}                     # player id -> ms of the last help message
+
+func help_say(p: ServerPlayer, text: String) -> void:
+	var last := int(_help_last.get(p.id, -HELP_GAP_MS))
+	if gs.now_ms - last < HELP_GAP_MS:
+		gs.notice(p, "One message in the Help channel every %d seconds." % (HELP_GAP_MS / 1000), "error")
+		return
+	_help_last[p.id] = gs.now_ms
+	for other in gs.world.players.values():
+		if other != p and gs.friends.ignores(other, p):
+			continue
+		gs.send(other, {"t": Proto.S_MSG, "ch": "help", "from": p.name, "text": text})
+	gs.metrics.event("help_msg", p)
 
 ## Private messages (lot L3, docs/tibia_reference): "@Name message" reaches only that character,
 ## if online. The sender gets the same echo whether or not the receiver ignores them, so an ignore

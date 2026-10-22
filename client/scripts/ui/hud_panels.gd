@@ -215,7 +215,7 @@ class ChatBox extends VBoxContainer:
 	var tab_btns := {}
 	var _seen := {"chat": 0, "log": 0}
 	const LOG_CHANNELS := ["system", "loot"]
-	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "guild": "#c8a0ff", "loot": "#a0ffa0", "spell": "#ffcc66", "pm": "#ffb0d8"}
+	const COLORS := {"system": "#e8d8a0", "local": "#ffffff", "party": "#80d0ff", "guild": "#c8a0ff", "loot": "#a0ffa0", "spell": "#ffcc66", "pm": "#ffb0d8", "help": "#ffe27a"}
 
 	## Puts text in the input and focuses it (GM panel: "write this command").
 	func prefill(t: String) -> void:
@@ -295,8 +295,8 @@ class ChatBox extends VBoxContainer:
 		return is_log if id == "log" else not is_log
 
 	func _toggle_channel() -> void:
-		# Local -> Party -> Guild -> Local
-		channel = {"local": "party", "party": "guild"}.get(channel, "local")
+		# Local -> Help -> Party -> Guild -> Local (Help: every online player hears it)
+		channel = {"local": "help", "help": "party", "party": "guild"}.get(channel, "local")
 		ch_btn.text = channel.capitalize()
 
 	func _submit(t: String) -> void:
@@ -340,7 +340,7 @@ class ChatBox extends VBoxContainer:
 			var l: Dictionary = shown[i]
 			var col: String = COLORS.get(str(l["ch"]), "#ffffff")
 			var who := ("%s: " % l["from"]) if str(l["from"]) != "" else ""
-			var tag: String = {"party": "[P] ", "guild": "[G] ", "pm": "[PM] "}.get(str(l["ch"]), "")
+			var tag: String = {"party": "[P] ", "guild": "[G] ", "pm": "[PM] ", "help": "[%s] " % Lang.t("Help")}.get(str(l["ch"]), "")
 			var txt := str(l["text"])
 			if str(l["from"]) == "":
 				txt = Lang.t(txt)                  # game and server lines follow the language
