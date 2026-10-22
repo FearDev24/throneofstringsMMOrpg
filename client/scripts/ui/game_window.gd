@@ -294,12 +294,8 @@ func set_docked() -> void:
 	_grip.vertical_only = true                 # the column sets the width; height is the player's
 	_grip.mouse_default_cursor_shape = Control.CURSOR_VSIZE
 	_apply_saved_size()
-	var full_h := custom_minimum_size.y
-	_min_btn = UiKit.button("–", func():
-		scroll.visible = not scroll.visible
-		_min_btn.text = "–" if scroll.visible else "+"
-		custom_minimum_size.y = full_h if scroll.visible else 0.0
-		reset_size(), 16, 14)
+	_full_h = custom_minimum_size.y
+	_min_btn = UiKit.button("–", func(): set_collapsed(scroll.visible), 16, 14)
 	_bar.add_child(_min_btn)
 	_bar.move_child(_min_btn, _bar.get_child_count() - 3)   # before X (and the corner spacer)
 	# move to the other side column (only meaningful when both columns exist)
@@ -307,6 +303,20 @@ func set_docked() -> void:
 	swap.tooltip_text = "Move to the other side"
 	_bar.add_child(swap)
 	_bar.move_child(swap, _bar.get_child_count() - 4)
+
+var _full_h := 0.0
+
+## Docked windows: folds the window to its title bar (or opens it again), like its "–" button.
+func set_collapsed(on: bool) -> void:
+	if _min_btn == null:
+		return
+	scroll.visible = not on
+	_min_btn.text = "+" if on else "–"
+	custom_minimum_size.y = 0.0 if on else _full_h
+	reset_size()
+
+func is_collapsed() -> bool:
+	return _min_btn != null and not scroll.visible
 
 func state() -> ClientState:
 	return gc.state

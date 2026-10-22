@@ -55,7 +55,8 @@ def oak(seed, blobs):
     trunk(g, 14, 20, 30)
     # art review 2026-10-22, item 6: was ~85 % flat db_green ("candy" trees); now a lime rim on the
     # top-left, green in the middle and more olive shade to the bottom-right: a crown with volume
-    canopy(g, blobs, seed, hi_at=1.03, mid_at=0.8, lo_at=0.6, speckle=0.02)
+    # (mid_at 0.9: the green a third of the crown, as much as the olive shade; A16 review: still neon)
+    canopy(g, blobs, seed, hi_at=1.03, mid_at=0.9, lo_at=0.62, speckle=0.02)
     return g
 
 

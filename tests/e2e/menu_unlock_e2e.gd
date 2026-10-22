@@ -35,6 +35,16 @@ func run() -> void:
 	await wait(func(): return gc.find_children("*", "ArrivalScene", true, false).is_empty(), 40, "arrival scene over")
 	await frames(20)
 	await shot("01_menu_novato")
+	if gc.hud.pc:
+		var inv: GameWindow = gc.hud.windows.get("inventory")
+		var bag: GameWindow = gc.hud.windows.get("backpack")
+		check("the paperdoll starts folded for a newcomer", inv != null and inv.is_collapsed())
+		var vh: float = gc.get_viewport().get_visible_rect().size.y
+		check("the backpack's title and slots are on screen", bag != null and bag.get_global_rect().position.y + 60.0 < vh,
+			"%s of %s" % [bag.get_global_rect() if bag else "-", vh])
+		check("Equip opens the folded paperdoll", await press("Equip") and not inv.is_collapsed())
+		await frames(10)
+		await shot("01c_equipar_aberto")
 	var mark := notices.size()
 	# Skip asks once more ("Sure?") before it tells the server
 	check("the tutorial can be skipped", await press("Skip") and await press("Sure?"))

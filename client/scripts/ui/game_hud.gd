@@ -354,6 +354,11 @@ func _first_quest_log() -> void:
 	var zoom_pref = gc.get("map_zoom_pref")
 	if pc and newcomer and zoom_pref != null and float(zoom_pref) <= 0.0 and float(gc.map_zoom_max) > 1.0:
 		gc.zoom_map(float(gc.map_zoom_max) - float(gc.map_zoom) * float(get_tree().root.content_scale_factor))
+	if pc and newcomer and windows.has("inventory"):
+		# the column holds the tracker, the equipment and the backpack: the paperdoll starts
+		# folded so the backpack (loot, potions) is in sight; "Equip" opens it (A16 review)
+		(windows["inventory"] as GameWindow).set_collapsed(true)
+		_layout()
 	if pc and not newcomer:
 		open_window("analyzer")
 		var w: GameWindow = windows.get("analyzer")
@@ -888,7 +893,10 @@ func menu_icon(id: String) -> Texture2D:
 	return tex
 
 func toggle_window(id: String) -> void:
-	if windows.has(id):
+	if windows.has(id) and (windows[id] as GameWindow).is_collapsed():
+		(windows[id] as GameWindow).set_collapsed(false)      # folded in the column: open it up
+		_layout()
+	elif windows.has(id):
 		close_window(windows[id])
 	else:
 		open_window(id)

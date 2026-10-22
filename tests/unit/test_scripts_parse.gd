@@ -2,7 +2,7 @@ extends TestCase
 ## Every game script parses. The unit tests run the server side, so a parse error in a client
 ## script (the arrival scene, a window) only showed when a real client started (art round A16).
 
-const ROOTS := ["res://client", "res://shared", "res://server"]
+const ROOTS := ["res://client", "res://shared", "res://server", "res://tests/e2e"]   # e2e: a broken scenario hangs the runner
 
 static func _scripts(dir: String, out: Array) -> void:
 	for f in DirAccess.get_files_at(dir):
