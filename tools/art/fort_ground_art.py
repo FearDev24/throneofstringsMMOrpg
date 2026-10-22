@@ -6,8 +6,8 @@ of the single bright brick floor of Update 2.0 (audit A3/A4).
     godot --headless --path . --script res://tools/sprite_forge.gd -- all
 
 Families (8 variants each, picked by the client's cell hash; the wall top has 3):
-  fort_floor  (6)  war yard, entrance and corridors: trodden red-brown earth, a few big worn
-                   flagstones sunk in it (in some variants only, so they fall irregularly)
+  fort_floor  (6)  war yard, entrance and corridors: trodden red-brown earth, a group of small
+                   flush slabs in one variant only, so they fall as a worn patch here and there
   fort_planks ({)  barracks: dark boards, staggered end joints, straw and spilt earth
   fort_stone  (})  gallery, guard hall, shortcut room: worked stone in staggered courses
   fort_ritual (|)  ritual chambers: rough dark stone, a dim blood rune, stains
@@ -35,18 +35,18 @@ TILES = os.path.join(ROOT, "art_src", "tiles")
 
 
 # ------------------------------------------------------------------ helpers
-def earth(seed, E, base="e", hollow="u", clod="c", grit="u"):
-    """Packed earth: calm base, darker hollows as clustered blobs, a few lit clods; seamless."""
+def earth(seed, E, base="e", hollow="u", grit="h"):
+    """Packed earth (art review 2026-10-22, item 1): a calm base with small damp specks and a rare
+    lit grain, no big blob that would mark every tile the same way. Per-pixel hash, so seamless."""
     g = grid(base)
     for y in range(N):
         for x in range(N):
-            n = lattice(x, y, seed, E, 4)                      # one smooth octave: round patches
-            r = h01(x, y, seed + 5)
-            if n < 0.2:
-                g[y][x] = hollow                                # damp, darker earth (low contrast)
-            elif n > 0.78:
-                g[y][x] = clod                                  # dry, lighter trodden patch
-            elif r > 0.985:
+            r = h01(x, y, seed + E)
+            if r < 0.05:
+                g[y][x] = hollow
+                if h01(x, y, seed + 7) < 0.4 and x + 1 < N:
+                    g[y][x + 1] = hollow                        # a 2 px speck now and then
+            elif r > 0.997:
                 g[y][x] = grit
     return g
 
@@ -90,81 +90,58 @@ def save_family(tid, gens, pal, notes):
 
 
 # ------------------------------------------------------------------ war yard: trodden earth, a few big worn flagstones
-def slab_mask(w, h, seed):
-    """An irregular flagstone outline: a rectangle with rounded corners and chipped edges."""
+def flagstone(g, x0, y0, w, h, seed):
+    """A worn slab sunk flush into the earth (art review 2026-10-22, item 1): the earth's own
+    brown, smooth (no specks), a 1 px lit lip along the top and a damp lip bottom/right. No cast
+    shadow, nothing growing under it: it reads as part of the floor, not a loose stone."""
     m = [[True] * w for _ in range(h)]
     for (cx, cy) in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-        m[cy][cx] = False
-    for k in range(3):
-        side = int(h01(k, 1, seed) * 4)
-        t = h01(k, 2, seed)
-        if side == 0:
-            m[0][1 + int(t * (w - 2))] = False
-        elif side == 1:
-            m[h - 1][1 + int(t * (w - 2))] = False
-        elif side == 2:
-            m[1 + int(t * (h - 2))][0] = False
-        else:
-            m[1 + int(t * (h - 2))][w - 1] = False
-    return m
-
-
-def flagstone(g, x0, y0, w, h, seed):
-    """A big worn slab sunk into the earth: lit top/left lip, dark bottom/right lip, a dark
-    joint where it meets the earth below, a smoother worn patch in the middle."""
-    m = slab_mask(w, h, seed)
+        m[cy][cx] = False                                       # rounded corners, no chips
     for y in range(h):
         for x in range(w):
             if not m[y][x]:
                 continue
             up = y == 0 or not m[y - 1][x]
-            left = x == 0 or not m[y][x - 1]
             down = y == h - 1 or not m[y + 1][x]
             right = x == w - 1 or not m[y][x + 1]
-            ch = "d" if (down or right) else ("h" if (up or left) else "s")
-            g[y0 + y][x0 + x] = ch
-            if down and y0 + y + 1 < N - 1 and g[y0 + y + 1][x0 + x] in "euc":
-                g[y0 + y + 1][x0 + x] = "j"
-    for y in range(2, h - 2):
-        for x in range(2, w - 2):
-            if m[y][x] and fbm(x0 + x, y0 + y, seed, 615) > 0.5:
-                g[y0 + y][x0 + x] = "w"
+            g[y0 + y][x0 + x] = "d" if (down or right) else ("l" if up else "s")
+    # one hairline crack, off the centre, different per slab
+    cx = 1 + int(h01(1, 9, seed) * (w - 3))
+    for y in range(2, 2 + int(h01(2, 9, seed) * 2)):
+        if y < h - 1 and g[y0 + y][x0 + cx] == "s":
+            g[y0 + y][x0 + cx] = "d"
 
 
 def yard(seed, stones=0, detail=None):
-    """Trodden red-brown earth. Some variants carry one or two big worn flagstones of
-    different sizes, so stones show up irregularly across the yard, not one per tile."""
+    """Trodden red-brown earth. One variant carries a small worn paving of 2-3 flush slabs (two
+    side by side, one below set off by half a slab), so stones fall as a patch here and there
+    instead of one dot per tile."""
     g = earth(seed, 611)
-    placed = []
-    for k in range(60):
-        if len(placed) >= stones:
-            break
-        w = 8 + int(h01(k, 1, seed) * 5)
-        h = 5 + int(h01(k, 4, seed) * 4)
-        x0 = 1 + int(h01(k, 2, seed) * (N - 2 - w))
-        y0 = 1 + int(h01(k, 3, seed) * (N - 2 - h))
-        if any(not (x0 + w + 1 < a or a + bw + 1 < x0 or y0 + h + 1 < c or c + bh + 1 < y0) for a, c, bw, bh in placed):
-            continue
-        placed.append((x0, y0, w, h))
-        flagstone(g, x0, y0, w, h, seed + k)
-    if detail == "ruts":                 # a boot-worn rut
-        y = 5 + int(h01(1, 1, seed) * 6)
-        for x in range(1, N - 1):
-            if g[y][x] in "euc":
+    if stones:
+        x0 = 1 + int(h01(1, 5, seed) * 2)
+        y0 = 1 + int(h01(2, 5, seed) * 3)
+        a = 6 + int(h01(3, 5, seed) * 2)
+        flagstone(g, x0, y0, a, 5, seed + 1)
+        flagstone(g, x0 + a + 1, y0, 12 - a, 5, seed + 2)
+        if stones > 2:
+            flagstone(g, x0 + 3, y0 + 6, 8, 5, seed + 3)
+    if detail == "ruts":                 # a short boot-worn rut, off the centre
+        y = 3 + int(h01(1, 1, seed) * 10)
+        x0 = 1 + int(h01(1, 2, seed) * 7)
+        for x in range(x0, x0 + 4 + int(h01(1, 3, seed) * 4)):
+            if g[y][x] in "eu":
                 g[y][x] = "u"
-                if g[y + 1][x] in "euc" and h01(x, 2, seed) < 0.6:
-                    g[y + 1][x] = "c"
     elif detail == "prints":             # orc boot prints
-        scatter(g, seed + 41, [["u.", ".u"], [".u", "u."]], 3, over="euc")
+        scatter(g, seed + 41, [["u.", ".u"], [".u", "u."]], 2, over="eu")
     elif detail == "pebbles":
-        scatter(g, seed + 43, [["h", "d"], ["hd"]], 2, over="euc")
+        scatter(g, seed + 43, [["l", "d"], ["ld"]], 2, over="eu")
     elif detail == "stain":              # dried blood soaked into the earth
-        scatter(g, seed + 49, [[".r.", "rrr"], ["rr", ".r"]], 1, over="euc")
+        scatter(g, seed + 49, [["r.", "rr"], ["rr"]], 1, over="eu")
     return g
 
 
-YARD_PAL = {"e": "db_brown", "u": "db_umber", "c": "db_bronze", "h": "db_slate", "s": "db_stone",
-            "d": "db_charcoal", "w": "db_slate", "j": "db_charcoal", "r": "db_crimson"}
+YARD_PAL = {"e": "db_brown", "u": "db_umber", "h": "db_tan", "s": "db_brown", "l": "db_tan",
+            "d": "db_umber", "r": "db_crimson"}
 
 
 # ------------------------------------------------------------------ barracks: boards and straw
@@ -352,9 +329,9 @@ WALLTOP_PAL = {"b": "db_plum", "h": "db_umber", "p": "db_night", "n": "db_night"
 
 
 def build():
-    save_family("fort_floor", [yard(3), yard(17, 1), yard(29), yard(41, 0, "prints"), yard(53),
+    save_family("fort_floor", [yard(3), yard(17, 3), yard(29, 0, "pebbles"), yard(41, 0, "prints"), yard(53),
                                yard(67, 0, "ruts"), yard(79), yard(83, 0, "stain")], YARD_PAL,
-                "Orc fortress war yard: trodden red-brown earth, a few big worn flagstones sunk in it (Art Pass 3.1).")
+                "Orc fortress war yard: trodden red-brown earth, a group of small flush slabs in one variant (Art Pass 3.1, art review 2026-10-22).")
     save_family("fort_planks", [planks(3), planks(17), planks(29), planks(41, "knot"), planks(53, "nail"),
                                 planks(67, "straw"), planks(79, "earth"), planks(83, "straw")], PLANK_PAL,
                 "Orc barracks floor: dark boards with staggered end joints, straw and spilt earth (Art Pass 3.1).")

@@ -3,36 +3,34 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Orc fortress war yard: trodden red-brown earth, a few big worn flagstones sunk in it (Art Pass 3.1). Variant 1. (tools/art/fort_ground_art.py)",
+  "notes": "Orc fortress war yard: trodden red-brown earth, a group of small flush slabs in one variant (Art Pass 3.1, art review 2026-10-22). Variant 1. (tools/art/fort_ground_art.py)",
   "palette": {
     ".": "transparent",
     "e": "db_brown",
     "u": "db_umber",
-    "c": "db_bronze",
-    "h": "db_slate",
-    "s": "db_stone",
-    "d": "db_charcoal",
-    "w": "db_slate",
-    "j": "db_charcoal"
+    "h": "db_tan",
+    "s": "db_brown",
+    "l": "db_tan",
+    "d": "db_umber"
   },
   "frames": [
     [
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeeeue",
-      "eeehhhhhhhhdceee",
-      "eehsssssssssdcee",
-      "eehswwwwwwwsdeeu",
-      "eehswwwwwwwsdeee",
-      "eehswwwwwwwdjeee",
-      "eehswwwwwwsdeeue",
-      "eedssssssssdeeee",
-      "eejdddddddddeeee",
-      "eeejjjjjjjjjueee",
-      "eeeccceuuuuuueee",
-      "eeeccceeuuueeeee",
-      "eeeeeeeeeeeeeeee",
-      "eeeeeeeeeeeeeeee"
+      "eeeeeeeeeeeeeuee",
+      "eeellldeeellldee",
+      "eelssssdulssssde",
+      "hesdsssdesssssdu",
+      "eedssssdedssssde",
+      "uueddddeuuddddee",
+      "eeeeeeuueuueeeee",
+      "eeeeeellllldeuee",
+      "eeeeelssssssdeee",
+      "eeeeesssssssdeee",
+      "eeeeedssssssdeee",
+      "eeeeeeddddddeeee",
+      "eeeeeeeeeeeeeeeu",
+      "eeeeeeeeuueeeeee",
+      "eeeeeueeeheeeeeu",
+      "eeeeeeeeuueeeeee"
     ]
   ]
 }
