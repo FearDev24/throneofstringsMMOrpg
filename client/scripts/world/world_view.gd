@@ -1535,9 +1535,8 @@ func show_fx(msg: Dictionary) -> void:
 				_float(dst.visual_center() + Vector2(0, -14), "COMBO x%d" % int(msg.get("amount", 2)), Color(1, 0.6, 0.2).lerp(Color(1, 0.25, 0.2), (int(msg.get("amount", 2)) - 2) / 2.0), 0.9)
 		"level_up":
 			if dst:
-				_float(dst.visual_center() + Vector2(0, -8), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
-				_ring(dst.visual_center(), 1, Color(1, 0.85, 0.3))
-				_ring(dst.visual_center(), 2, Color(1, 0.95, 0.6))
+				# above the name (it covered it), and no vector rings: the pixel-art threads say it (A24 review)
+				_float(dst.visual_center() + Vector2(0, -26), "LEVEL %d!" % int(msg.get("amount", 0)), Color(1, 0.85, 0.3), 1.6)
 				# gold threads spiral up around the character and tie a knot above its head (art review item 14)
 				if not _anim(dst.position + Vector2(0, -16 - 1), "fx_levelup", 1.2):
 					_anim(dst.visual_center() + Vector2(0, -2), "fx_holy", 0.7)

@@ -298,19 +298,20 @@ def levelup_frames():
                     ang = phase + (28 - y) * 0.38 + f * 0.35
                     r = 3.0 + 8.5 * (y - 2) / 26.0      # wider than the character at its feet, narrowing as it rises
                     x = int(round(cx + r * math.sin(ang)))
-                    k = "h" if math.cos(ang) >= 0 else "m"          # the far side dimmer
+                    k = "m" if math.cos(ang) >= 0 else "l"          # gold thread: tan in front, bronze behind
                     if prev is not None:
                         g.line(prev[0], prev[1], x, y, k)        # unbroken thread
                     else:
                         g.put(x, y, k)
                     prev = (x, y)
-                g.put(prev[0], prev[1], "w")                    # the bright tip
+                g.put(prev[0], prev[1], "h")                    # the bright tip (yellow only here)
         elif f == 5:
             # the knot: a small loop above the head, the three threads leading into it
-            g.ring(cx, 5, 2.6, "h", keep=1.0, seed=f)
-            g.put(15, 5, "w"); g.put(16, 5, "w")
-            for (x0, x1) in ((11, 14), (20, 17), (15, 15)):
-                g.line(x0, 11, x1, 7, "m")
+            g.ring(cx, 6, 3.3, "m", keep=1.0, seed=f)       # a knot of 6-7 px
+            g.ring(cx, 6, 2.2, "h", keep=1.0, seed=f + 1)
+            g.put(15, 6, "w"); g.put(16, 6, "w")
+            for (x0, x1) in ((10, 13), (21, 18), (15, 15)):
+                g.line(x0, 13, x1, 9, "l")
         else:
             g.put(15, 5, "w" if f == 6 else "h"); g.put(16, 5, "w" if f == 6 else "h")
             rr = 4.5 if f == 6 else 8.0

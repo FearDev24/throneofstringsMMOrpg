@@ -103,16 +103,21 @@ func _draw() -> void:
 	if icon:
 		var isz := minf(24.0, floorf(rad * 1.25 / 8.0) * 8.0) if not empty else 12.0
 		isz = maxf(isz, 12.0)
-		if not is_round and not empty and size.y >= 36:
+		var strip := not is_round and size.y >= size.x + 6.0     # a key strip under a square icon area
+		if not is_round and not empty and size.x >= 36:
 			# square PC slots: the 16 px art at a whole scale (2x), never squeezed (art review item 16)
-			isz = floorf((minf(size.x, size.y) - 4.0) / 16.0) * 16.0
+			isz = floorf((size.x - 4.0) / 16.0) * 16.0
 		var mod := Color(1, 1, 1, 0.45) if disabled else Color.WHITE
 		var ic := c - Vector2(isz, isz) * 0.5 - Vector2(0, 2 if text != "" and size.y >= 30 else 0)
+		if strip:
+			ic = Vector2((size.x - isz) * 0.5, (size.x - isz) * 0.5)   # the icon in the top square
 		draw_texture_rect(icon, Rect2(ic.round(), Vector2(isz, isz)), false, mod)
 	var f := ThemeDB.fallback_font
 	if text != "":
 		var fs := (8 if Lang.t(text).length() <= 4 else 7) if icon == null else 6
 		var ty := c.y + fs * 0.35 if icon == null else size.y - 3
+		if icon == null and not is_round and size.y >= size.x + 6.0:
+			ty = size.x * 0.5 + fs * 0.35                          # "+" of an empty slot: in its square
 		var col := Color(1, 1, 1, 0.95 * a) if not disabled else Color(0.6, 0.6, 0.6)
 		var shown := Lang.t(text)                 # drawn by hand: translated here (docs/LANGUAGES.md)
 		if icon != null:

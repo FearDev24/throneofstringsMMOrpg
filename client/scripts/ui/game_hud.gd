@@ -303,7 +303,7 @@ func setup(p_gc: Node) -> void:
 		# buttons of the mobile layout are replaced by configurable slots
 		for b in spell_btns:
 			b.is_round = false
-			b.custom_minimum_size = Vector2(38, 38)   # room for 32 px icons (2x art; art review item 16)
+			b.custom_minimum_size = Vector2(38, 46)   # 32 px icons (2x art) and a key strip under them (art review item 16)
 			b.size = b.custom_minimum_size
 		for b in [btn_hp, btn_mp, btn_attack, btn_stop, btn_mode, btn_loot, btn_use, btn_turn]:
 			b.visible = false
@@ -634,9 +634,9 @@ func _layout_pc() -> void:
 	cd_strip.position = Vector2(start_x - cd_strip.size.x - 8, by + 5)
 	preset_label.visible = true
 	preset_label.text = "%d/%d" % [bar_preset(), PRESETS]
-	preset_label.position = Vector2(start_x + row.size() * slot + 2, by + 14)
+	preset_label.position = Vector2(start_x + row.size() * slot + 2, by + 18)
 	zoom_box.reset_size()
-	var cy := by + slot + 9
+	var cy: float = by + (row[0] as Control).size.y + 13
 	zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 9, cy + 1)
 	chat.log_label.custom_minimum_size = Vector2(wr.size.x - 18, clampf(H - cy - 65, 24.0, 92.0))
 	chat.input.custom_minimum_size.x = 120
