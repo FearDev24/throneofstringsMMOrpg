@@ -79,6 +79,10 @@ class MenuWindow extends GameWindow:
 				["Debug overlay", func(): h.toggle_debug(); close()], ["Logout", func(): gc.send({"t": Proto.C_LOGOUT}); close()]]:
 			if e[0] == "GM Panel" and not state().gm_revealed:
 				continue
+			# the newcomer's menu (GameHud.MENU_UNLOCK): the same entries wait on the phone layout
+			var wid := str(ICON_IDS.get(e[0], ""))
+			if wid != "" and not wid.begins_with("@") and not h.menu_unlocked(wid):
+				continue
 			var b := UiKit.button(e[0], e[1], 150, 18)
 			_iconize(b, e[0])
 			body.add_child(b)

@@ -347,7 +347,7 @@ def cave_moss(seed, detail=None):
 
 # mottled moss: olive and darkolive in clusters, charcoal hollows, moss tufts (one olive mat
 # read as grass under the torches; one darkolive mat read as mud)
-MOSS_PAL = {**CAVE_PAL, "g": "db_olive", "j": "db_darkolive", "m": "db_moss", "k": "db_charcoal"}
+MOSS_PAL = {**CAVE_PAL, "g": "db_olive", "j": "db_darkolive", "m": "db_teal", "k": "db_charcoal"}   # cold teal tufts: db_moss ones glowed in the dark (A22 review)
 BONE_PAL = {"w": "db_ice"}
 
 

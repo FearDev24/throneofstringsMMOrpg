@@ -4,17 +4,31 @@ extends E2EDriver
 ##   .\tools\e2e_run.ps1 -Data e2e_menu -Fresh -Runs "novo=menunovo1:pw123456:Ysolde" `
 ##     -Script "res://tests/e2e/menu_unlock_e2e.gd" -Extra "--register"
 
+## The menu buttons shown: the side grid on PC; on the phone, the entries of the Menu window
+## (opened again, so it lists what the character has now).
 func _visible_ids() -> Array:
 	var out: Array = []
-	for b in gc.hud.menu_grid.get_children():
-		if b.visible and str(b.get_meta("window", "")) != "":
-			out.append(str(b.get_meta("window", "")))
+	if gc.hud.menu_grid != null:
+		for b in gc.hud.menu_grid.get_children():
+			if b.visible and str(b.get_meta("window", "")) != "":
+				out.append(str(b.get_meta("window", "")))
+		return out
+	if gc.hud.windows.has("menu"):
+		gc.hud.close_window(gc.hud.windows["menu"])
+	gc.hud.open_window("menu")
+	for c in gc.hud.windows["menu"].find_children("*", "Button", true, false):
+		var id := str(Windows.MenuWindow.ICON_IDS.get(str(c.text), ""))
+		if id != "" and not id.begins_with("@"):
+			out.append(id)
 	return out
 
 func run() -> void:
 	var first := _visible_ids()
 	say("menu at level 1: %s" % [first])
-	check("a new character sees 10 menu buttons", first.size() == 10 and first.has("party"), str(first))
+	if gc.hud.menu_grid != null:
+		check("a new character sees 10 menu buttons", first.size() == 10 and first.has("party"), str(first))
+	else:
+		check("the phone menu lists the first entries only", first.has("inventory") and first.has("party") and not first.has("daily"), str(first))
 	check("Feras is there for the tutorial's step 8", first.has("bestiary"))
 	check("Ficha, Caça and Guilda wait", not first.has("character") and not first.has("analyzer") and not first.has("guild"))
 	# a new character first sees the arrival scene: wait until it is over, as a player would
