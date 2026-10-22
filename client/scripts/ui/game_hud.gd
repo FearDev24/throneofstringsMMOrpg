@@ -275,6 +275,7 @@ func setup(p_gc: Node) -> void:
 				b.visible = gc.state.gm_revealed
 			if id == "ticket" or id == "cash":
 				TicketWindow.highlight(b)        # stands out: players should find it easily
+		refresh_menu(false)
 		btn_menu.visible = false
 		btn_bl.visible = false
 		zoom_box = HBoxContainer.new()
@@ -800,6 +801,60 @@ func open_window(id: String, arg = null) -> void:
 
 ## Icon of a menu button (PC grid and the Menu window): new art in assets/ui/menu_*
 ## (tools/art/menu_icons.py) and item / skill / HUD icons that already say the same thing.
+## The newcomer's menu (launch review 2026-10-22, suggestion 5): a level 1 character saw 21
+## buttons, half of them useless for the first half hour. A button not listed here is always
+## there (Party too: friends start together, and first-time tips point at it); the others
+## appear when they become useful, with a short glow and a notice:
+##   0  = after the tutorial (done or skipped), or from level 3 for characters without one;
+##   N  = from level N (the guild at 10; bosses, the pass and pets with the Orc Fortress, 20).
+const MENU_UNLOCK := {"character": 0, "analyzer": 0, "!battle": 0, "!keys": 0, "daily": 0,
+	"friends": 0, "achievements": 0, "guild": 10, "bosstiary": 20, "pass": 20, "pets": 20}
+## The character's level and tutorial arrive just after the HUD is built: until this time the
+## menu settles in silence, so a veteran logging in is not told about buttons it always had.
+var _menu_quiet_until := 0
+
+func menu_unlocked(id: String) -> bool:
+	if not MENU_UNLOCK.has(id):
+		return true
+	var lvl := int(state.me.get("level", 1))
+	var need := int(MENU_UNLOCK[id])
+	if need > 0:
+		return lvl >= need
+	var tut: Dictionary = state.tutorial
+	return lvl >= 3 or bool(tut.get("done", false)) or bool(tut.get("skipped", false))
+
+## Shows the menu buttons this character has reached. With `glow`, one that just appeared
+## flashes and says so (the first build of the menu never glows).
+func refresh_menu(glow := true) -> void:
+	if menu_grid == null:
+		return
+	if not glow:
+		_menu_quiet_until = Time.get_ticks_msec() + 4000
+	elif Time.get_ticks_msec() < _menu_quiet_until or not state.me.has("level"):
+		glow = false
+	var shown: Array = []
+	var changed := false
+	for b in menu_grid.get_children():
+		var id := str(b.get_meta("window", ""))
+		if id == "" or id == "admin":
+			continue
+		var on := menu_unlocked(id)
+		if on and not b.visible and glow:
+			shown.append(b)
+		changed = changed or b.visible != on
+		b.visible = on
+	var names: Array = []
+	for b in shown:
+		var tw: Tween = (b as Control).create_tween()
+		for i in 3:
+			tw.tween_property(b, "modulate", Color(1.6, 1.35, 0.7), 0.25)
+			tw.tween_property(b, "modulate", Color.WHITE, 0.35)
+		names.append(Lang.t(str((b as Button).text)))
+	if not names.is_empty():                 # one notice for all of them, not one each
+		state.notice.emit(Lang.tf("New in the menu: %s", [", ".join(names)]), "info")
+	if changed:
+		call_deferred("_layout")         # the grid changed size (deferred: also during set-up)
+
 const MENU_ICONS := {"character": "ui/menu_sheet", "inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "ui/menu_spells",
 	"quests": "items/sealed_orders", "analyzer": "ui/menu_hunt", "party": "ui/menu_party", "!battle": "ui/menu_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
@@ -999,6 +1054,8 @@ func _on_offline_report(r: Dictionary) -> void:
 	_show_message("Welcome back", lines)
 
 func _on_state_changed(what: String) -> void:
+	if what in ["self", "tutorial"]:
+		refresh_menu()
 	match what:
 		"self":
 			_refresh_spells()
