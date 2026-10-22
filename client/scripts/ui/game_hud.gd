@@ -303,7 +303,7 @@ func setup(p_gc: Node) -> void:
 		# buttons of the mobile layout are replaced by configurable slots
 		for b in spell_btns:
 			b.is_round = false
-			b.custom_minimum_size = Vector2(34, 34)
+			b.custom_minimum_size = Vector2(38, 38)   # room for 32 px icons (2x art; art review item 16)
 			b.size = b.custom_minimum_size
 		for b in [btn_hp, btn_mp, btn_attack, btn_stop, btn_mode, btn_loot, btn_use, btn_turn]:
 			b.visible = false
@@ -623,7 +623,7 @@ func _layout_pc() -> void:
 	name_overlay.size = wr.size
 	# under the map: the hotbar row (keys written on the buttons), then the chat, which
 	# takes whatever height is left
-	var slot := 37.0
+	var slot := 41.0
 	var row := spell_btns
 	# One centered action strip. Utility controls belong to the chat header below it.
 	var start_x := wr.position.x + floorf((wr.size.x - (row.size() * slot - 3)) * 0.5)
