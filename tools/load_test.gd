@@ -14,6 +14,7 @@ extends SceneTree
 ##   --shots=DIR (16 client screenshots, 100 ms apart, needs --client)
 ##   --spread=N (bots start within N tiles of the observer; 0 = anywhere on the map)
 ##   --per-worker=N (bots per worker process, default 25) --client-args="a;b" (extra client args, ;-separated)
+##   --dtls (bots log in over DTLS on the server's secure port, as the clients do since D-096)
 ##
 ## The coordinator writes every account and character to a throw-away data dir before the
 ## server starts (level 30, placed on the map), so no admin command is needed. It then starts
@@ -34,6 +35,7 @@ var seed_n := 7
 var spread := 0
 var out_path := ""
 var with_client := false
+var dtls := false          # --dtls: every bot connects over DTLS (the encrypted link, D-096)
 var shots_dir := ""
 var per_worker := 25
 var client_args := ""
@@ -75,6 +77,7 @@ func _initialize() -> void:
 		elif a.begins_with("--spread="): spread = int(a.get_slice("=", 1))
 		elif a.begins_with("--out="): out_path = a.get_slice("=", 1)
 		elif a == "--client": with_client = true
+		elif a == "--dtls": dtls = true
 		elif a.begins_with("--shots="): shots_dir = a.get_slice("=", 1)
 		elif a.begins_with("--per-worker="): per_worker = maxi(1, int(a.get_slice("=", 1)))
 		elif a.begins_with("--client-args="): client_args = a.substr(14)
@@ -162,7 +165,7 @@ static func spells_for(data: GameData, voc: String, level: int) -> Array:
 # ------------------------------------------------------------------------------ coordinator
 func start_server() -> void:
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--server",
-		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--quiet",
+		"--port=%d" % port, "--data-dir=" + data_dir, "--no-backup", "--quiet", "--no-email-confirmation",
 		"--max-clients=%d" % (bots_n + 16), "--perf-log=" + data_dir + "/server_perf.jsonl"]
 	server_pid = OS.create_process(OS.get_executable_path(), args, false)
 
@@ -190,12 +193,14 @@ func start_workers(n: int) -> Array:
 		var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tools/load_test.gd", "--",
 			"--worker=%d" % w, "--workers=%d" % n, "--bots=%d" % bots_n, "--port=%d" % port, "--seed=%d" % seed_n,
 			"--data-dir=" + data_dir, "--t-login=%d" % t_login, "--t-start=%d" % t_start, "--t-end=%d" % t_end]
+		if dtls:
+			args.append("--dtls")
 		pids.append(OS.create_process(OS.get_executable_path(), args, false))
 	return pids
 
 func run() -> void:
 	var nw := ceili(float(bots_n) / per_worker)
-	print("== load test: %d bots on %s in %d worker(s), %.0f s window%s ==" % [bots_n, map_id, nw, secs, " + rendering client" if with_client else ""])
+	print("== load test: %d bots on %s in %d worker(s), %.0f s window%s%s ==" % [bots_n, map_id, nw, secs, " + rendering client" if with_client else "", " over DTLS" if dtls else ""])
 	seed_data()
 	start_server()
 	var now := unix_ms()
@@ -343,8 +348,14 @@ func handshake(d: BotDriver) -> void:
 	match d.stage:
 		0:
 			if b.net.peer == null or now >= d.next_action_ms:
-				b.net.connect_to("127.0.0.1", port)
 				d.next_action_ms = now + 3000       # retry if the handshake never completes
+				if dtls:
+					# the server leaves its certificate for local clients once it is up
+					var tls := NetSecurity.client_options("127.0.0.1", port)
+					if tls != null:
+						b.net.connect_to("127.0.0.1", NetSecurity.secure_port(port), tls)
+				else:
+					b.net.connect_to("127.0.0.1", port)
 			if b.net.is_connected_to_server():
 				b.send({"t": Proto.C_HELLO, "v": Proto.VERSION})
 				d.stage = 1

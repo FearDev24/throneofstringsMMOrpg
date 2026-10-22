@@ -119,7 +119,28 @@ among 12 bots under xvfb (`tools/load_test.gd --bots=12 --spread=6 --client --sh
 strip and the GIF (`smooth_walk_strip.png`, `smooth_walk.gif`, made with `tools/anim_strip.py`)
 show the bots gliding tile to tile at an even pace.
 
-## 6. Limits and risks
+## 6. Launch check (2026-10-22): 100 players, with and without DTLS
+Same tool, 100 bots on the Greenwood, 30 s window, on the development PC (faster than the
+ARM VM). Command: `tools/load_test.gd -- --bots=100 --secs=30 [--dtls]`.
+Results: `docs/performance/launch_100_plain.json` and `launch_100_dtls.json`.
+
+| | plain port | DTLS (D-096) |
+|---|---|---|
+| server tick, average | 6.1 ms | 6.3 ms |
+| server tick, p95 | 9.8 ms | 9.8 ms |
+| server tick, worst | 23 ms | 18 ms |
+| network poll, average | 0.92 ms | 1.34 ms |
+| server wire out | 538 kbps | 554 kbps (+3 %) |
+| per client in | 13.4 kbps | 13.9 kbps |
+| round trip, p95 | 35 ms | 34 ms |
+
+- Encryption costs about 0.4 ms per poll and 3 % of the traffic at 100 players: far inside the
+  50 ms tick.
+- **Fix found by this check:** the load test's bots could no longer log in once
+  `require_email_confirmation` became the default. Its server now runs with
+  `--no-email-confirmation`, as the integration test already did.
+
+## 7. Limits and risks
 - One VM, software rendering: the FPS numbers are relative. A phone GPU gains most from the draw
   call reduction, which these numbers barely show.
 - The area of interest is as big as the largest minimap, so nothing visible changes. On small maps
