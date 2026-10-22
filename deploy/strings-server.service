@@ -3,7 +3,7 @@
 #   sudo systemctl daemon-reload && sudo systemctl enable --now strings-server
 #   journalctl -u strings-server -f
 [Unit]
-Description=Strings authoritative game server (UDP 7878) + website API (127.0.0.1:8787)
+Description=Strings authoritative game server (UDP 7878, DTLS 7879) + website API (127.0.0.1:8787)
 After=network-online.target
 Wants=network-online.target
 
@@ -14,7 +14,7 @@ WorkingDirectory=/opt/strings
 EnvironmentFile=-/etc/strings/mail.env
 # Players' Discord channel webhook (docs/DISCORD.md): STRINGS_ANNOUNCE_WEBHOOK=... ; optional.
 EnvironmentFile=-/etc/strings/announce.env
-ExecStart=/opt/godot/godot --headless --path /opt/strings -- --server --port=7878 --http-port=8787 --data-dir=/var/lib/strings --no-dev --daily-save=09:00 --require-latest-client
+ExecStart=/opt/godot/godot --headless --path /opt/strings -- --server --port=7878 --http-port=8787 --data-dir=/var/lib/strings --no-dev --daily-save=09:00 --require-latest-client --require-secure-login
 # always: the daily server save (06:00 Brasília = 09:00 UTC, docs/RESTART.md) stops the server
 # cleanly after saving everyone, and systemd starts it again (a start-up backup each day)
 Restart=always
