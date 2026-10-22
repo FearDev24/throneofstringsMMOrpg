@@ -1936,8 +1936,10 @@ class Roof extends Node2D:
 	## striped carpet. This overlay gives it a hip shape in art pixels: the ridge in the upper third,
 	## the north slope lit, the west hip a little and the east hip much darker (light from the top
 	## left), the south slope darkening in 3 bands to the eave, and 1 px lines on the hips and ridge.
-	static func _hip_shade(w: int, h: int) -> Texture2D:
-		var key := "%dx%d" % [w, h]
+	## `k` scales the shading: thatch (a light, busy texture) needs more than slate or tile to
+	## show its slopes (A10 review).
+	static func _hip_shade(w: int, h: int, k := 1.0) -> Texture2D:
+		var key := "%dx%d@%.2f" % [w, h, k]
 		if _shades.has(key):
 			return _shades[key]
 		var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
@@ -1969,6 +1971,8 @@ class Roof extends Node2D:
 					c = line
 				elif y == yr - 1 and x > hxi and x < w - 1 - hxi:
 					c = Color(1, 0.95, 0.8, 0.22)                # the ridge catches the light
+				if c != line:
+					c.a = minf(1.0, c.a * k)
 				img.set_pixel(x, y, c)
 		var t := ImageTexture.create_from_image(img)
 		_shades[key] = t
@@ -1993,7 +1997,7 @@ class Roof extends Node2D:
 					draw_rect(Rect2(p, Vector2(ts, ts)), c)
 		# volume: a hip roof shaded in art pixels, eave shadow on the facade, dark outline
 		var full := Rect2(Vector2(0, top), Vector2(rect.size.x * ts, rows * ts))
-		draw_texture(_hip_shade(int(full.size.x), int(full.size.y)), full.position)
+		draw_texture(_hip_shade(int(full.size.x), int(full.size.y), 1.8 if style == "thatch" else 1.0), full.position)
 		draw_rect(Rect2(Vector2(0, full.end.y), Vector2(full.size.x, 3)), Color(0, 0, 0, 0.28))
 		draw_rect(full, Color(0.08, 0.06, 0.08, 0.9), false, 1.0)
 
