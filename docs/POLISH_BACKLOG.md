@@ -126,3 +126,14 @@ Launch review suggestion 3: 8 of 30 new characters went first to the Bramble Hil
 | # | Item | Status | Notes |
 |---|---|---|---|
 | 55 | Signposts at Hollowmere's east and south gates | done | Readable signs (the dungeons' `sign` object, `signpost` art) beside each gate. East: "Portão leste: o Greenwood", rats, wolves and thornlings, levels 1 to 8, "start on this road". South: "Portão sul: as Bramble Hills", goblins and beetles, level 8 and up, "new here? take the east gate first". Levels from the creatures' intended levels (`tools/xp_sim.py`). Map saved through the editor's writer (`tools/resave_maps.gd`). Real client: both read in pt-BR (`ui_audit_e2e.gd` phase signs) |
+
+## Round 13 (2026-10-22): launch review quick wins
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 56 | The "switch HUD?" question is always in front | done | The quest tracker that opens with the HUD a moment later covered its left edge ("arece que você..."); the question now comes to the front |
+| 57 | Public server name | done | `server_name` "Strings" (it said "Strings Dev Server" in /api/status). The message of the day is already translated by the client |
+| 58 | Wiki plurals | done | "1 criatura · 11 NPCs", "3 pontos": no "(s)" (`plural()` in `tools/wiki/build_wiki.py`); wiki regenerated |
+| 59 | Chapter I points onward | done | The Herald's last line of "The First Threads" now sends the player to Warden Elsa at the Portal (the next main quest, "Tracks That End") |
+| 60 | Mobile first minute, checked like a real phone | done | `tools/e2e_run.ps1` now also sets "never ask" during a run (restored after), so a mobile capture shows what a phone shows: the tutorial card on the right, the tracker on the left, the centre clear |
+| — | Stronger password hashing (200k rounds) | not now | Measured: 20k rounds = 60 ms, 200k = 590 ms per login on this PC, on the game's own thread (every login would stall the server for everyone). The hashing must move off the main thread first |

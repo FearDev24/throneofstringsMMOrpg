@@ -1,5 +1,5 @@
 {
-  "server_name": "Strings Dev Server",
+  "server_name": "Strings",
   "port": 7878,
   "max_clients": 64,
   "tick_ms": 50,

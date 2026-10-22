@@ -111,6 +111,11 @@ MAP_ORDER = {"town": 0, "hunt": 1, "cave": 2, "dungeon": 3, "boss": 4}
 
 
 # ---- formatting ----------------------------------------------------------------------
+def plural(n: int, one: str, many: str) -> str:
+    """"1 criatura", "3 criaturas": never "criatura(s)" (launch review 2026-10-22)."""
+    return f"{n} {one if n == 1 else many}"
+
+
 def esc(s) -> str:
     return html.escape(str(s), quote=True)
 
@@ -999,7 +1004,7 @@ class Site:
         out = []
         for map_id, sps in by_map.items():
             total = sum(int(s.get("count", 1)) for s in sps)
-            out.append(f'<h3>{self.a_map(map_id)} <span class="small muted">· {len(sps)} ponto(s), {total} criatura(s)</span></h3>')
+            out.append(f'<h3>{self.a_map(map_id)} <span class="small muted">· {plural(len(sps), "ponto", "pontos")}, {plural(total, "criatura", "criaturas")}</span></h3>')
             crops = []
             for s in sps:
                 cx, cy = s["center"]
@@ -1683,7 +1688,7 @@ class Site:
             cards.append(f'<a class="card" href="{R}mapas/{mid}.html" style="flex-direction:column;align-items:stretch">'
                          f'<span style="display:block;height:140px;background:#000 url(\'{R}img/mapas/{mid}.png\') center/cover no-repeat;image-rendering:pixelated;border:1px solid #000"></span>'
                          f'<span class="t">{esc(m["name"])}</span><span class="d">{esc(AREA_TYPE_PT.get(m.get("area_type"), ""))} · {W}×{H} · '
-                         f'{len(mons)} criatura(s) · {len(m.get("npcs", []))} NPC(s)</span></a>')
+                         f'{plural(len(mons), "criatura", "criaturas")} · {plural(len(m.get("npcs", [])), "NPC", "NPCs")}</span></a>')
         # world graph as a list
         edges = []
         for mid in d.maps:

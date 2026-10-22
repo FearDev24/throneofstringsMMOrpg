@@ -31,7 +31,10 @@ Start-Sleep 6
 $codes = @()
 try {
   $cfg = Get-Content "$bk\ui_prefs.cfg" -Raw
-  [IO.File]::WriteAllText("$ud\ui_prefs.cfg", ($cfg -replace '(?m)^hud=.*$', "hud=`"$Hud`""))   # the HUD under test (prefs restored after)
+  # the HUD under test, and no "switch HUD?" question (a phone never sees it; prefs restored after)
+  $cfg = $cfg -replace '(?m)^hud=.*$', "hud=`"$Hud`""
+  if ($cfg -match '(?m)^never_ask=') { $cfg = $cfg -replace '(?m)^never_ask=.*$', 'never_ask=true' } else { $cfg = $cfg -replace '(?m)^(hud=.*)$', "`$1`r`nnever_ask=true" }
+  [IO.File]::WriteAllText("$ud\ui_prefs.cfg", $cfg)
   $x = 0
   foreach ($seq in $Runs.Split(";")) {
     $procs = @()

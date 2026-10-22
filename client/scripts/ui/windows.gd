@@ -232,6 +232,12 @@ class HudChoiceWindow extends GameWindow:
 		device = p_device
 		super(p_gc, "HUD", Vector2(230, 96), "hud_choice")
 		refresh()
+	func _ready() -> void:
+		super()
+		# a question: always in front, even of the windows that open with the HUD a moment
+		# later (the quest tracker used to cover its left edge; launch review 2026-10-22)
+		for t in [0.2, 0.8, 1.6]:
+			get_tree().create_timer(t).timeout.connect(func(): if is_instance_valid(self): move_to_front())
 	func refresh() -> void:
 		UiKit.clear(body)
 		var where := "a PC" if device == "pc" else "a phone"
