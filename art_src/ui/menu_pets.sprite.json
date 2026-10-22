@@ -1,0 +1,32 @@
+{
+  "id": "menu_pets",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_peach",
+    "b": "db_tan"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "..WW........WW..",
+      ".WWWW......WWWW.",
+      ".WWWWWWWWWWWWWb.",
+      "..bWWWWWWWWWWb..",
+      ".WWWbbbbbbbbWWb.",
+      ".WWWb......bWbb.",
+      "..bb........bb..",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

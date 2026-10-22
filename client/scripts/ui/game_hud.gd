@@ -800,18 +800,13 @@ func open_window(id: String, arg = null) -> void:
 
 ## Icon of a menu button (PC grid and the Menu window): new art in assets/ui/menu_*
 ## (tools/art/menu_icons.py) and item / skill / HUD icons that already say the same thing.
-const MENU_ICONS := {"inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "skills/ember_lance",
-	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/status_battle",
+const MENU_ICONS := {"character": "ui/menu_sheet", "inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "skills/ember_lance",
+	"quests": "items/sealed_orders", "analyzer": "items/hunting_bow", "party": "ui/menu_party", "!battle": "ui/menu_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
-	"bosstiary": "items/mirecrown", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "pets": "items/pet_token_beta_ember_pup", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
-	"ticket": "ui/menu_ideas", "cash": "items/thread_knot", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield"}
+	"bosstiary": "ui/menu_bosses", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "pets": "ui/menu_pets", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
+	"ticket": "ui/menu_ideas", "cash": "ui/menu_shop", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield"}
 
 func menu_icon(id: String) -> Texture2D:
-	if id == "character":                       # your own character
-		var voc := str(state.me.get("voc", ""))
-		if voc != "":
-			return UiKit.frame_tex("characters", voc)
-		return load("res://assets/ui/slot_body.png")
 	var path := str(MENU_ICONS.get(id, ""))
 	if path == "":
 		return null

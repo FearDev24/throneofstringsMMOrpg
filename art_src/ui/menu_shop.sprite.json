@@ -1,0 +1,37 @@
+{
+  "id": "menu_shop",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "u": "db_umber",
+    "U": "db_brown",
+    "t": "db_brown",
+    "T": "db_tan",
+    "b": "db_bronze",
+    "y": "db_orange",
+    "Y": "db_yellow"
+  },
+  "frames": [
+    [
+      "................",
+      "......uuu.......",
+      ".....uUUUu......",
+      "......uuu.......",
+      ".....tTTTt......",
+      "....tTTTTTt.....",
+      "...tTTTTTTTt....",
+      "..tTTTTTTTTTt...",
+      "..tTTTTTTTTbt...",
+      "..tTTTTTTTbb.yy.",
+      "..tTTTTTTbbtyYYy",
+      "...tTTTTbbt.yYyy",
+      "....tttttt...yy.",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

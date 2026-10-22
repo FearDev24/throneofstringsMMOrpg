@@ -1,0 +1,35 @@
+{
+  "id": "menu_battle",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "B": "db_steel",
+    "W": "db_white",
+    "g": "db_bronze",
+    "h": "db_brown",
+    "y": "db_yellow"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "..BW........WB..",
+      "...BW......WB...",
+      "....BW....WB....",
+      ".....BW..WB.....",
+      "......BWWB......",
+      ".......WB.......",
+      ".....gWBBWg.....",
+      ".....Wg..gW.....",
+      ".....h.gg.h.....",
+      "....h......h....",
+      "...y........y...",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "menu_sheet",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "W": "db_peach",
+    "P": "db_white",
+    "t": "db_tan",
+    "u": "db_brown",
+    "r": "db_crimson",
+    "R": "db_rose"
+  },
+  "frames": [
+    [
+      "................",
+      "...PPPPPPPPP....",
+      "...PWWWWWWWWt...",
+      "...PWuuuuuuWt...",
+      "...PWWWWWWWWt...",
+      "...PWuuuuuWWt...",
+      "...PWWWWWWWWt...",
+      "...PWuuuuuuWt...",
+      "...PWWWWWWWWt...",
+      "...PWuuuuWWWt...",
+      "...PWWWWWWrrt...",
+      "...PWWWWWrRRr...",
+      "...PWWWWWrRrr...",
+      "....ttttttrrt...",
+      "................",
+      "................"
+    ]
+  ]
+}

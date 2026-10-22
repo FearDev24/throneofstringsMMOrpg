@@ -6,9 +6,9 @@
   "notes": "HUD menu button icon (tools/art/menu_icons.py).",
   "palette": {
     ".": "transparent",
-    "b": "brown_lo",
-    "B": "brown",
-    "h": "brown_hi"
+    "b": "tan_lo",
+    "B": "tan",
+    "h": "tan_hi"
   },
   "frames": [
     [

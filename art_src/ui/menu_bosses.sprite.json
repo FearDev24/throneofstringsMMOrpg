@@ -1,0 +1,35 @@
+{
+  "id": "menu_bosses",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "Y": "db_yellow",
+    "y": "db_orange",
+    "W": "db_ice",
+    "s": "db_steel",
+    "r": "db_crimson"
+  },
+  "frames": [
+    [
+      "................",
+      "...Y...Y...Y....",
+      "...YY.YYY.YY....",
+      "...YYYYYYYYY....",
+      "...yyyyyyyyy....",
+      "...WWWWWWWWW....",
+      "..WWWWWWWWWWs...",
+      "..WWrrWWWrrWs...",
+      "..WWrrWWWrrWs...",
+      "..WWWWWsWWWWs...",
+      "...WWWsWsWWs....",
+      "....WsWsWsWs....",
+      "....sWsWsWs.....",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}
