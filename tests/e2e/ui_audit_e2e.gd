@@ -6,6 +6,7 @@ extends "res://tests/e2e/ui_tickets_e2e.gd"
 ##   windows  each window from WINDOWS, alone over the map
 ##   topbars  Menu > Interface switches the PC top HP / mana strip on and back off
 ##   context  screens that need a place: NPC talk, the shop, the banker, the item card, the market
+##   newbie   a brand-new character's first minute (run with --register on a new account)
 
 const WINDOWS := ["menu", "inventory", "backpack", "character", "spellbook", "quests", "tracker", "analyzer", "party",
 	"bestiary", "bosstiary", "hunt", "daily", "pass", "pets", "achievements", "guild", "friends", "ticket", "cash",
@@ -22,6 +23,7 @@ func run() -> void:
 		"windows": await _windows()
 		"topbars": await _topbars()
 		"context": await _context()
+		"newbie": await _newbie()
 		_: check("known phase", false, phase)
 
 func _close_all() -> void:
@@ -124,3 +126,21 @@ func _click_button(text: String) -> bool:
 	await _click(b.get_global_transform_with_canvas() * (b.size / 2.0))
 	await frames(6)
 	return true
+
+func _newbie() -> void:
+	# a new character: what the first screens show, without touching anything
+	await sleep(1.0)
+	await _screen_shot("novato_00_entrada")
+	say("WINDOWS %s" % str(gc.hud.windows.keys()))
+	await sleep(4.0)
+	await _screen_shot("novato_01_5s")
+	say("WINDOWS %s" % str(gc.hud.windows.keys()))
+	await sleep(6.0)
+	await _screen_shot("novato_02_11s")
+	say("WINDOWS %s" % str(gc.hud.windows.keys()))
+	var qs: Array = gc.state.quests.get("active", []) if gc.state.quests is Dictionary else []
+	say("QUESTS %s" % str(qs.map(func(q): return str(q.get("id", "")))))
+	gc.hud.open_window("quests")
+	await sleep(1.0)
+	await _screen_shot("novato_03_missoes")
+	await _close_all()

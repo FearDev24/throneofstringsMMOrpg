@@ -49,7 +49,7 @@ func setup(p_gc: Node) -> void:
 	skip_btn.add_theme_font_size_override("font_size", UiKit.tsz(7))
 	head.add_child(card_step)
 	head.add_child(skip_btn)
-	card.get_child(0).add_child(head)
+	_box(card).add_child(head)
 	card_title = _line(card, "", 9, UiKit.C_ACCENT)
 	card_text = _line(card, "", 7, UiKit.C_TEXT)
 	tip_card = _panel()
@@ -57,7 +57,7 @@ func setup(p_gc: Node) -> void:
 	tip_text = _line(tip_card, "", 7, UiKit.C_TEXT)
 	var ok := UiKit.button("Got it", close_tip, 44, 14)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_END
-	tip_card.get_child(0).add_child(ok)
+	_box(tip_card).add_child(ok)
 	tip_card.visible = false
 	state.changed.connect(_on_changed)
 	state.fx.connect(func(m: Dictionary):
@@ -71,9 +71,15 @@ func setup(p_gc: Node) -> void:
 func _panel() -> PanelContainer:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	# a small inset so the first letters never sit under the frame's gold corner (UI audit 2026-10-22)
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 5)
+	m.add_theme_constant_override("margin_right", 3)
+	m.add_theme_constant_override("margin_top", 1)
+	p.add_child(m)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 1)
-	p.add_child(v)
+	m.add_child(v)
 	add_child(p)
 	return p
 
@@ -81,7 +87,7 @@ func _line(p: PanelContainer, t: String, size: int, col: Color) -> Label:
 	var l := UiKit.label(t, size, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = _card_w() - 10
-	p.get_child(0).add_child(l)
+	_box(p).add_child(l)
 	return l
 
 func _card_w() -> float:
@@ -338,3 +344,7 @@ func _compass(target: Vector2, a: float) -> void:
 		var at := p + dir * 16 * k + Vector2(-30, 4)
 		draw_string_outline(f, at, "%d sq" % tiles, HORIZONTAL_ALIGNMENT_CENTER, 60, fs, 3, C_DARK)
 		draw_string(f, at, Lang.t("%d sq" % tiles), HORIZONTAL_ALIGNMENT_CENTER, 60, fs, Color(C_GOLD, a))
+
+## The card's line column (inside its inset margin).
+func _box(p: PanelContainer) -> VBoxContainer:
+	return p.get_child(0).get_child(0)

@@ -75,14 +75,14 @@ func _draw() -> void:
 	if flash > 0.0:
 		draw_rect(r, Color(1, 0.97, 0.9, flash))
 	var f := ThemeDB.fallback_font
-	var fs := UiKit.tsz(9)
+	var fs := UiKit.tsz(11)                # the opening lines: large enough for a full black screen (UI audit 2026-10-22)
 	# the fragments: each fades in, holds, and dims as the next arrives
 	for i in FRAGMENTS.size():
 		var t0 := 1.2 + i * LINE_TIME
 		var a := clampf((_t - t0) / 0.6, 0.0, 1.0) * clampf(1.0 - (_t - t0 - LINE_TIME * 1.6) / 0.8, 0.25, 1.0)
 		if _t < t0:
 			continue
-		var y := c.y - 40 + i * (fs + 8)
+		var y := c.y - 48 + i * (fs + 10)
 		var line := Lang.t(FRAGMENTS[i])
 		draw_string_outline(f, Vector2(16, y), line, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32, fs, 3, Color(0, 0, 0, 0.8 * a))
 		draw_string(f, Vector2(16, y), line, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32, fs, Color(0.85, 0.82, 0.95, 0.9 * a))
@@ -90,7 +90,7 @@ func _draw() -> void:
 	var tw := 1.2 + FRAGMENTS.size() * LINE_TIME
 	if _t >= tw:
 		var a2 := clampf((_t - tw) / 0.6, 0.0, 1.0)
-		var big := UiKit.tsz(13)
+		var big := UiKit.tsz(15)
 		var wake := Lang.t("You wake beside the Great Portal.")
 		var y2 := c.y + 40 + FRAGMENTS.size() * 4
 		draw_string_outline(f, Vector2(16, y2), wake, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32, big, 5, Color(0, 0, 0, 0.9 * a2))

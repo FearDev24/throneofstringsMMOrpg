@@ -89,3 +89,13 @@ New capture phase `context` in `tests/e2e/ui_audit_e2e.gd`: NPC talk (Brom, the 
 | 46 | Market away from a depot | done | It used to stay on "Loading..." forever. The server now answers `away` and the window says the market opens at a depot and how to get there, at the size of that message |
 | 47 | NPC topics capitalised the Portuguese way | done | "Perguntar sobre Trompa de guerra", not "Trompa De Guerra": a lower-case catalogue entry shown as a topic capitalises only its first letter |
 | — | NPC talk, shop, banker, item card | checked | No other problem found |
+
+## Round 8 (UI audit, 2026-10-22): a new player's first minute
+
+New capture phase `newbie` (a new account and character with `--register` on the scratch server): the arrival scene, the first tutorial step, the quest tracker, the Quests window; PC and mobile.
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 48 | Opening lines large enough | done | The arrival scene's lines were ~11 px on a full black screen; now `tsz(11)` with more spacing, the waking line `tsz(15)` |
+| 49 | Tutorial card title inside its frame | done | The card's lines sit in a small margin: "Tutorial 1 / 8" no longer starts under the gold corner |
+| 50 | Mobile first minute: tracker size | to check | On the mobile layout the quest tracker opens large on the left for a new character. The test runs on a PC (the HUD-choice prompt appears too), so this needs a real phone before changing anything |
