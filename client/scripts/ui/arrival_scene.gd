@@ -19,6 +19,8 @@ const RAMP_OUT := [Color("222034"), Color("45283c")]      # db_night, db_plum
 const RAMP_MID := [Color("3f3f74"), Color("306082")]      # db_indigo, db_navy
 const RAMP_IN := [Color("76428a"), Color("3f3f74")]       # db_purple, db_indigo
 const MOTE := Color("eec39a")                               # db_peach
+const ARMS := 3
+const BAND := Color("222034")                               # db_night, behind each memory
 var _t := 0.0
 var _speed := 1.0
 var _done := false
@@ -63,21 +65,37 @@ func _draw() -> void:
 	# Portal's DB32 ramp: indigo far out, violet, then pink and cyan near the centre. No blending.
 	var k := minf(size.x, size.y)
 	var px := maxf(2.0, floorf(k / 180.0))
-	for i in 14:
-		var rad := fposmod(k * 0.9 - _t * 40.0 - i * k * 0.065, k * 0.9)
-		if rad < 4.0:
+	# (A11 review) concentric rings read as a radar: three spiral arms instead, each winding in
+	# toward the centre and turning; 2 art pixels thick in the inner third
+	var rmax := k * 0.9
+	for arm in ARMS:
+		var base := TAU * arm / ARMS + _t * 0.9
+		var last := Vector2(-1e9, -1e9)
+		var rr := rmax
+		while rr > 6.0:
+			var near := 1.0 - rr / rmax
+			var ang := base + log(rmax / rr) * 2.2
+			var col: Color = RAMP_OUT[arm % 2] if near < 0.4 else (RAMP_MID[arm % 2] if near < 0.75 else RAMP_IN[arm % 2])
+			var q := ((c + Vector2(cos(ang), sin(ang)) * rr) / px).floor() * px
+			if q != last:
+				var w := px * (2.0 if near > 0.66 else 1.0)
+				draw_rect(Rect2(q, Vector2(w, w)), col)
+				last = q
+			rr -= px * 0.5 * (0.35 + rr / rmax)                    # finer steps where the arm is tight
+	# faint thread rings still pass outward-in between the arms
+	for i in 6:
+		var rad := fposmod(rmax - _t * 40.0 - i * k * 0.15, rmax)
+		if rad < k * 0.25:
 			continue
 		var a0 := _t * (0.6 + i * 0.05) + i
-		var near := 1.0 - clampf(rad / (k * 0.9), 0.0, 1.0)
-		var col: Color = RAMP_OUT[i % 2] if near < 0.4 else (RAMP_MID[i % 2] if near < 0.75 else RAMP_IN[i % 2])
-		var steps := int(rad * PI * 1.3 / px) + 1
-		var last := Vector2(-1e9, -1e9)
-		for s in steps:
-			var ang := a0 + PI * 1.3 * s / steps
-			var q := ((c + Vector2(cos(ang), sin(ang)) * rad) / px).floor() * px
-			if q != last:
-				draw_rect(Rect2(q, Vector2(px, px)), col)
-				last = q
+		var steps := int(rad * PI * 0.6 / px) + 1
+		var prev := Vector2(-1e9, -1e9)
+		for st in steps:
+			var ang2 := a0 + PI * 0.6 * st / steps
+			var q2 := ((c + Vector2(cos(ang2), sin(ang2)) * rad) / px).floor() * px
+			if q2 != prev:
+				draw_rect(Rect2(q2, Vector2(px, px)), RAMP_OUT[i % 2])
+				prev = q2
 	# motes drawn toward the centre, one art pixel each
 	for m in _motes:
 		var ang: float = m[0] + _t * 0.4 * m[2]
@@ -102,6 +120,8 @@ func _draw() -> void:
 			continue
 		var y := c.y - 48 + i * (fs + 10)
 		var line := Lang.t(FRAGMENTS[i])
+		var tw0 := f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_rect(Rect2(Vector2(c.x - tw0 / 2 - 10, y - fs - 2), Vector2(tw0 + 20, fs + 8)), Color(BAND, 0.85 * a))
 		draw_string_outline(f, Vector2(16, y), line, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32, fs, 3, Color(0, 0, 0, 0.8 * a))
 		draw_string(f, Vector2(16, y), line, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32, fs, Color(0.85, 0.82, 0.95, 0.9 * a))
 	# waking
