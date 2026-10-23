@@ -125,6 +125,7 @@ func _ready() -> void:
 		predict_moves = bool(uc.get_value("net", "predict", false))
 		UiKit.text_size = clampi(int(uc.get_value("ui", "text_size", 0)), 0, UiKit.TEXT_SIZES.size() - 1)
 		CosmeticFx.set_view_mode(str(uc.get_value("fx", "cosmetics", "all")))     # D-092
+		WorldView.shake_pct = int(uc.get_value("fx", "shake", 100)) if int(uc.get_value("fx", "shake", 100)) in [0, 35, 100] else 100
 	if hud_pref not in ["mobile", "pc"]:
 		hud_pref = ""
 	# language (docs/LANGUAGES.md): the saved choice, else the system's; --lang= overrides it
@@ -683,6 +684,14 @@ func set_cosmetic_view(m: String) -> void:
 	var uc := ConfigFile.new()
 	uc.load(UI_PREFS)
 	uc.set_value("fx", "cosmetics", CosmeticFx.view_mode)
+	uc.save(UI_PREFS)
+
+## Menu > Interface > Camera shake: 100, 35 or 0 percent of the bosses' camera shake; saved.
+func set_camera_shake(pct: int) -> void:
+	WorldView.shake_pct = pct if pct in [0, 35, 100] else 100
+	var uc := ConfigFile.new()
+	uc.load(UI_PREFS)
+	uc.set_value("fx", "shake", WorldView.shake_pct)
 	uc.save(UI_PREFS)
 
 ## Menu > Interface > Text size (D-078): saved in the UI prefs; the HUD is rebuilt with the

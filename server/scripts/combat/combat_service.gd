@@ -171,10 +171,22 @@ func _auto_attack(p: ServerPlayer) -> void:
 	var m := gs.world.get_map(p.map_id)
 	if rng_tiles > 1 and not m.has_los(p.pos, t.pos):
 		return
+	if p.attack_block_target != p.target_id:
+		p.attack_block = ""                  # a new target: a stall is worth saying again
+		p.attack_block_target = p.target_id
 	if basic_attack(p, t):
 		p.next_attack_at = gs.now_ms + gs.data.combat.basic_attack_interval_ms
+		p.attack_block = ""
 	else:
 		p.next_attack_at = gs.now_ms + 1000
+
+## The auto-attack keeps trying every second while ammo or mana is missing; the player hears
+## about it once, when the stall starts (and again for a new target).
+func _stalled(p: ServerPlayer, why: String, text: String) -> void:
+	if p.attack_block == why:
+		return
+	p.attack_block = why
+	gs.notice(p, text, "error")
 
 ## One auto-attack round (target already validated in range). Returns true when executed.
 func basic_attack(p: ServerPlayer, t: Creature) -> bool:
@@ -190,7 +202,7 @@ func basic_attack(p: ServerPlayer, t: Creature) -> bool:
 			var ammo_st = p.equipment.get("ammo")
 			var ammo_def: Defs.ItemDefinition = gs.data.item(str(ammo_st["id"])) if ammo_st else null
 			if ammo_def == null or str(ammo_def.ammo.get("type", "")) != w.weapon.ammo_type:
-				gs.notice(p, "You have no ammunition.", "error")
+				_stalled(p, "ammo", "You have no ammunition.")
 				return false
 			gs.inventory.consume_ammo(p)
 			var dskill := effective_skill(p, "distance")
@@ -207,7 +219,7 @@ func basic_attack(p: ServerPlayer, t: Creature) -> bool:
 		"wand":
 			var cost := w.weapon.mana_cost
 			if p.mana < cost:
-				gs.notice(p, "You do not have enough mana.", "error")
+				_stalled(p, "mana", "You do not have enough mana.")
 				return false
 			p.mana -= cost
 			p.dirty_self = true
@@ -321,9 +333,40 @@ func heal(healer: ServerPlayer, target: ServerPlayer, amount: int) -> int:
 	# Healing an involved party member counts as participation for Shared Experience.
 	if healer != target and gs.party.same_party(healer, target) and target.is_battle_locked(gs.now_ms):
 		healer.last_party_contribution_at = gs.now_ms
+		if real > 0:
+			healer.last_support_at = gs.now_ms
 	if healer != target and real > 0:
 		gs.bosses.note_fight(healer, target, "", real)  # healing the group in a boss room (D-084; amount: D-094)
 	return real
+
+## Who gets a kill for quests, tasks, the bestiary and the hunt log: everyone who hit it, plus
+## party members who kept them alive (Codex review 2026-10-23, item 5). A supporter is alive, on
+## the same map, within SUPPORT_RANGE of the creature and healed a party member in the last
+## SUPPORT_WINDOW_MS; being in the party is not enough. Each player once.
+const SUPPORT_RANGE := 10
+const SUPPORT_WINDOW_MS := 15000
+
+func kill_credit(m: ServerMonster) -> Array:
+	var out: Array = []
+	var attackers: Array = []
+	for pid in m.damage_by_player:
+		var p := gs.world.get_player(pid)
+		if p != null:
+			out.append(p)
+			attackers.append(p)
+	var rm := gs.world.get_map(m.map_id)
+	if rm == null or attackers.is_empty():
+		return out
+	for pl in rm.players.values():
+		if out.has(pl) or not pl.is_alive():
+			continue
+		if gs.now_ms - pl.last_support_at > SUPPORT_WINDOW_MS or GridUtil.dist(pl.pos, m.pos) > SUPPORT_RANGE:
+			continue
+		for a in attackers:
+			if gs.party.same_party(pl, a):
+				out.append(pl)
+				break
+	return out
 
 # ---- deaths -----------------------------------------------------------------------
 func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
@@ -340,10 +383,7 @@ func _monster_killed(m: ServerMonster, killer: ServerPlayer) -> void:
 		gs.targets.on_creature_gone(m, "dead")
 		return
 	gs.experience.distribute_monster_xp(m)
-	for pid in m.damage_by_player:
-		var p := gs.world.get_player(pid)
-		if p == null:
-			continue
+	for p in kill_credit(m):
 		p.hunt.kills[m.def.name] = int(p.hunt.kills.get(m.def.name, 0)) + 1
 		gs.hunt.party_record(p, "kill", 1, m.def.name)
 		gs.quests.on_kill(p, m.def.id)

@@ -166,6 +166,7 @@ class InterfaceWindow extends GameWindow:
 		_map_options()
 		# cosmetic effects of other players (D-092): fewer effects in busy places and hunts
 		_cosmetic_effects()
+		_camera_shake()
 	func _refresh_pc() -> void:
 		text("Interface and text size", 9, UiKit.C_ACCENT)
 		_text_sizes()
@@ -173,6 +174,7 @@ class InterfaceWindow extends GameWindow:
 		text("Map zoom: the Map - and + buttons under the map.", 7, UiKit.C_MUTED)
 		_map_options()
 		_cosmetic_effects()
+		_camera_shake()
 	func _text_sizes() -> void:
 		var ts := HBoxContainer.new()
 		ts.add_theme_constant_override("separation", 4)
@@ -218,6 +220,20 @@ class InterfaceWindow extends GameWindow:
 				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
 			fx.add_child(b)
 		body.add_child(fx)
+	func _camera_shake() -> void:
+		text("Camera shake (bosses)", 9, UiKit.C_ACCENT)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		for m in [[100, "Normal"], [35, "Reduced"], [0, "Off"]]:
+			var v: int = m[0]
+			var b := UiKit.button(m[1], func(): gc.set_camera_shake(v); refresh(), 64, 20)
+			b.name = "Shake_%d" % v
+			if v == WorldView.shake_pct:
+				b.disabled = true
+				b.add_theme_color_override("font_disabled_color", UiKit.C_ACCENT)
+			row.add_child(b)
+		body.add_child(row)
+		text("Danger marks and sounds stay the same.", 7, UiKit.C_MUTED)
 	func _show(v: float) -> void:
 		pct.text = "%d%%" % int(round(v))
 	func _apply(v: float) -> void:

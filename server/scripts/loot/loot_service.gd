@@ -120,8 +120,10 @@ func take(p: ServerPlayer, corpse_id: int, index: int) -> Dictionary:
 		_send_corpse(p, c)
 	return got
 
-func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
-	var got := {"gold": 0, "items": [], "full": false}
+## quiet: quick loot sums up every corpse in one notice, so no "inventory full" per corpse.
+## got["filtered"] / got["no_room"]: stacks left by the loot filter / for lack of room.
+func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int, quiet := false) -> Dictionary:
+	var got := {"gold": 0, "items": [], "full": false, "filtered": 0, "no_room": 0}
 	if index >= c.items.size() or index < -2:
 		gs.anticheat(p, "corpse take invalid index %d" % index)
 		return got
@@ -137,6 +139,7 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 			i += 1
 			continue
 		if index == -1 and not wanted(p, id):          # the loot filter (D-074): left in the corpse
+			got["filtered"] = int(got["filtered"]) + 1
 			i += 1
 			continue
 		var want := int(it["count"])
@@ -158,6 +161,7 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 		if left > 0:
 			it["count"] = left
 			got["full"] = true
+			got["no_room"] = int(got["no_room"]) + 1
 			i += 1
 		else:
 			c.items.remove_at(i)
@@ -166,7 +170,7 @@ func _take(p: ServerPlayer, c: WorldEntities.Corpse, index: int) -> Dictionary:
 	p.dirty_inv = true
 	p.dirty_self = true
 	gs.world.mark_dirty(c)
-	if got["full"]:
+	if got["full"] and not quiet:
 		gs.notice(p, "Your inventory is full.", "error")
 	return got
 
@@ -214,24 +218,46 @@ func handle_filter(p: ServerPlayer, m: Dictionary) -> void:
 	gs.send(p, {"t": Proto.S_LOOT_FILTER, "mode": p.loot_filter["mode"], "items": items.duplicate(), "max": FILTER_MAX})
 
 func quick_loot(p: ServerPlayer) -> Dictionary:
-	var total := {"gold": 0, "items": [], "corpses": 0}
+	var total := {"gold": 0, "items": [], "corpses": 0, "filtered": 0, "no_room": 0}
 	var rng := gs.data.combat.quick_loot_range
 	for c in gs.world.get_map(p.map_id).corpses.values():
 		if _check_access(p, c, rng) != "":
 			continue
 		if c.gold == 0 and c.items.is_empty():
 			continue
-		var got := _take(p, c, -1)
+		var got := _take(p, c, -1, true)
 		if p.open_corpse_id == c.id:
 			_send_corpse(p, c)          # an open loot window shows what is left
 		total["gold"] += int(got.get("gold", 0))
 		total["items"].append_array(got.get("items", []))
 		total["corpses"] += 1
+		total["filtered"] += int(got["filtered"])
+		total["no_room"] += int(got["no_room"])
 	if total["corpses"] == 0:
 		gs.notice(p, "No lootable corpse nearby.")
 	else:
-		gs.notice(p, "Looted: %s" % describe(int(total["gold"]), total["items"]), "loot")
+		var t := quick_loot_text(int(total["gold"]), total["items"], int(total["filtered"]), int(total["no_room"]))
+		gs.notice(p, t, "error" if int(total["no_room"]) > 0 else "loot")
 	return total
+
+## One line for the whole quick loot (Codex review 2026-10-23, item 2): what was taken, and why
+## anything stayed behind, so a loot filter never looks like a broken button.
+func quick_loot_text(gold: int, items: Array, filtered: int, no_room: int) -> String:
+	var took := gold > 0 or not items.is_empty()
+	if not took and no_room > 0 and filtered > 0:
+		return "Nothing looted: your inventory is full. Left by your loot filter: %d." % filtered
+	if not took and no_room > 0:
+		return "Nothing looted: your inventory is full."
+	if not took and filtered > 0:
+		return "Nothing looted: your loot filter left %d." % filtered
+	var head := "Looted: %s" % describe(gold, items)
+	if filtered > 0 and no_room > 0:
+		return "%s. Left by your loot filter: %d. No room for %d more." % [head, filtered, no_room]
+	if filtered > 0:
+		return "%s. Left by your loot filter: %d." % [head, filtered]
+	if no_room > 0:
+		return "%s. No room for %d more." % [head, no_room]
+	return head
 
 func tick() -> void:
 	if gs.now_ms < _next_check:

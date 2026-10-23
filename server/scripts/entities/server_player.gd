@@ -57,6 +57,10 @@ var friendly_target_id := 0
 var follow_id := 0
 var follow_fail_since := 0
 var next_attack_at := 0
+## Why the auto-attack is stalled ("ammo" / "mana"), so the warning is said once, not every
+## second (Codex review 2026-10-23, item 3). Cleared by the next attack that lands, or a new target.
+var attack_block := ""
+var attack_block_target := 0
 var battle_lock_until := 0
 var bestiary := {}                  # monster id -> kills (BestiaryService)
 var charm_points := 0
@@ -92,6 +96,9 @@ var combo_until := 0
 var buffs := {}                     # stat -> {"amount", "until"}
 var party_id := 0
 var last_party_contribution_at := -10000000
+## Last time this player healed a party member in combat (kill credit for healers, Codex review
+## 2026-10-23 item 5).
+var last_support_at := -10000000
 var training := {}                  # {"item_id", "skill", "obj_id", "next_tick_at", "interval"}
 var hunt: HuntStats = HuntStats.new()
 var manual_until := 0

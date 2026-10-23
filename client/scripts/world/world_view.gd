@@ -66,8 +66,15 @@ var _shake_dur := 0.0
 var _shake_left := 0.0
 var _flash_rect: ColorRect = null
 
+## Menu > Interface > Camera shake (Codex review 2026-10-23, item 4): 100 normal, 35 reduced,
+## 0 off. Only the camera moves less: the danger marks, sounds and timings stay the same.
+static var shake_pct := 100
+
 ## A short camera shake (a boss's heavy blow). Strongest at once, fading out.
 func shake(px: float, dur: float) -> void:
+	px *= shake_pct / 100.0
+	if px < 0.5:
+		return
 	if px >= _shake_px * clampf(_shake_left / maxf(0.01, _shake_dur), 0.0, 1.0):
 		_shake_px = px
 		_shake_dur = dur

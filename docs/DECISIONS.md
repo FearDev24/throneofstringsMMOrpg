@@ -1279,3 +1279,34 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - the full suite and integration (70/70);
   - real client: sign-up and login at 200 000 rounds over DTLS; the server log shows
     `password hash raised to 200000 rounds`.
+
+## D-100 — Codex game-advisor review: five fixes to what exists
+- **Why:** the Codex `game-advisor` agent (`.codex/agents/game-advisor.toml`) reviewed the game
+  on 2026-10-23 (`docs/codex_review/2026-10-23_codex_sugestoes.md`). Each finding was checked in
+  the code before it was implemented.
+- **What changed:**
+  1. **Drops worth gold have a buyer.** Swamp and Frayed Ruins equipment (18 items) joined the
+     arms dealer's buy list; six loot materials joined the loot buyer's. The Hunt Analyzer no
+     longer counts gold nobody pays. Supplies (ammo, potions) and the quest piece
+     `frayed_thread` stay unsold.
+  2. **Quick loot says why things stayed behind.** One line for the whole action, for example
+     "Looted: 39 gold. Left by your loot filter: 6." or "Nothing looted: your loot filter
+     left 2.". There is no "Looted: nothing" when the filter took over, and no "inventory full"
+     per corpse.
+  3. **A stalled auto-attack warns once.** Out of ammo or mana, the attack keeps retrying every
+     second as before, but the warning and its sound come once. They come again for a new target,
+     and the stall clears when an attack lands (`ServerPlayer.attack_block`).
+  4. **Camera shake setting.** Menu > Interface > Camera shake (bosses): Normal 100%,
+     Reduced 35%, Off. It is saved in ui_prefs `[fx] shake`. Only the camera offset changes;
+     danger marks, sounds and timings stay.
+  5. **Healers get the kill.** `CombatService.kill_credit`: the players who hit the creature,
+     plus party members alive on the map, within 10 tiles, who healed a party member in the
+     last 15 s. They count for quests, hunting tasks, the bestiary, the weekly board and the
+     hunt log. Being in the party is not enough. The Bosstiary counts kill credit plus the boss
+     room's valid victors, each once.
+- **Tests:**
+  - unit: `test_drop_buyers` (2) and `test_codex_review_fixes` (9);
+  - the full suite: 687 tests, 0 failures;
+  - real client: `tests/e2e/codex_fixes_e2e.gd`. The camera shake choice is saved, and quick
+    loot over 3 orcs with an "only" filter shows "Saqueado: 39 de ouro. Deixados pelo
+    filtro: 6.".

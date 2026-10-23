@@ -200,10 +200,13 @@ func on_kill(m: ServerMonster) -> void:
 		for v in winners:
 			if gs.dungeons.grant(v, flag):
 				gs.notice(v, str(by_id[m.def.id].get("victory_text", "A new way opens for you.")), "info")
-	for pid in m.damage_by_player:
-		var p := gs.world.get_player(pid)
-		if p == null:
-			continue
+	# the Bosstiary counts everyone with kill credit (who hit it, and party healers who kept them
+	# alive) and every valid victor of a boss room, each once (Codex review 2026-10-23, item 5)
+	var credited: Array = gs.combat.kill_credit(m)
+	for v in winners:
+		if not credited.has(v):
+			credited.append(v)
+	for p in credited:
 		var e: Dictionary = p.bosstiary.get(m.def.id, {"kills": 0})
 		e["seen"] = true
 		e["kills"] = int(e.get("kills", 0)) + 1
