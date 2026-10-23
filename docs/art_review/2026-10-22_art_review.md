@@ -117,7 +117,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 - **Celular de verdade:** as capturas "mobile" são o cliente de PC no layout de celular.
 - **Contraste sob a luz real de cada mapa:** a medição usa a arte crua, sem a penumbra das masmorras. Nas áreas escuras o contraste real é menor.
 
-## Andamento (rodadas de arte A1–A19, 22/10, commits locais)
+## Andamento (rodadas de arte A1–A20, 22/10, commits locais)
 
 | Rodada | Item | O que mudou | Prova |
 |---|---|---|---|
@@ -134,12 +134,12 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 | A13, A15 | 8 | Ícones próprios: Amigos, Passe, Ficha, Chefes, Batalha, Mascotes, Loja | `img/23_*` |
 | A14 | 17 | Piso da Ashen Dungeon um passo mais escuro; criaturas no teste | `img/24_masmorra_piso.png` |
 | A18–A19 | 12 | Marsh grass sem confete; juncos em touceira | `img/26_*`, `img/27_juncos.png` |
+| A20 | 11 | Greenwood redesenhado (`tools/art/greenwood_layout.py`): 23 bosques com borda de fetos e folhas, clareiras floridas, grama escura em manchas, estrada de 2 tiles que sobe para o norte e desce até a caverna, lago com juncos e um laguinho a sudeste. Spawns, pontos de quest e saídas no mesmo lugar | `img/36_greenwood_antes_depois.png`, `img/37_greenwood_estrada_lago.png`, `img/38_greenwood_lago.png` (cliente real, `tests/e2e/greenwood_e2e.gd`) |
 
 **Pendentes (revisor, 22/10):**
 - rato com dorso quente (some no chão cinza da caverna e do esgoto);
 - aranhas e fantasmas da masmorra um passo mais claros;
 - musgo de verdade na Mossy Cave;
 - ícones Caça e Magias;
-- relayout do Greenwood (item 11, M–G);
 - portal sul da cidade ainda sob a copa da fileira de trás;
 - itens 14 (efeito de subir de nível), 16 e 18.
