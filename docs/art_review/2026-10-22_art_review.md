@@ -117,7 +117,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 - **Celular de verdade:** as capturas "mobile" são o cliente de PC no layout de celular.
 - **Contraste sob a luz real de cada mapa:** a medição usa a arte crua, sem a penumbra das masmorras. Nas áreas escuras o contraste real é menor.
 
-## Andamento (rodadas de arte A1–A21, 22/10, commits locais)
+## Andamento (rodadas de arte A1–A22, 22/10, commits locais)
 
 | Rodada | Item | O que mudou | Prova |
 |---|---|---|---|
@@ -137,6 +137,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 | A20 | 11 | Greenwood redesenhado (`tools/art/greenwood_layout.py`): 23 bosques com borda de fetos e folhas, clareiras floridas, grama escura em manchas, estrada de 2 tiles que sobe para o norte e desce até a caverna, lago com juncos e um laguinho a sudeste. Spawns, pontos de quest e saídas no mesmo lugar | `img/36_greenwood_antes_depois.png`, `img/37_greenwood_estrada_lago.png`, `img/38_greenwood_lago.png` (cliente real, `tests/e2e/greenwood_e2e.gd`) |
 | A20b | 11 | Retoques do crítico: estrada em rampa (1 tile a cada 4 colunas), lagos ovais com margem de lama e juncos num canto, sem serapilheira nas bordas, frente dos bosques recuada, árvores e tocos no campo central. Aprovado pelo crítico | `img/39_greenwood_lago_v2.png`, `img/40_greenwood_estrada_v2.png` |
 | A21 | 12, 18 | Regiões externas fotografadas pela primeira vez (`tests/e2e/regions_e2e.gd`, 22 capturas) e polidas por `tools/art/region_polish.py`: Bramble sem os rabiscos de areia, clareiras arredondadas, pedras e lajes soltas raleadas (aprovado); Frostfen com faixas onduladas, estrada em rampa e sem quadrados de grama na lama (aprovado); Mirefen e Sunscar só com cantos arredondados (o crítico pede rodadas próprias: estrada em rampa no pântano, mesas de rocha e cactos agrupados no deserto). Santuário (tile `S`) refeito como lajes de pedra com borda de grama e runa só em ~1/4 das lajes | `regions/antes_depois_*.png`, `img/41_santuario_lajes.png` |
+| A22 | 12 | Mirefen redesenhado (`tools/art/mirefen_layout.py`, a partir do mapa do construtor): a malha de lama em 90° deu lugar a uma estrada principal de 2 tiles, da vila às ruínas, em rampas que se sobrepõem no degrau, com dois ramais (leste até a saída de Rootwood pelo pé da ponte, oeste até o portal nas rochas); as 7 poças viraram ovais com anel raso e juncos; pontes, ninhos, placas, NPC, saídas e pontos de missão intactos, alcance conferido. Aprovado pelo crítico após alargar as rampas | `regions/antes_depois_mirefen_v2.png` |
 
 **Pendentes (revisor, 22/10):**
 - rato com dorso quente (some no chão cinza da caverna e do esgoto);
