@@ -117,7 +117,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 - **Celular de verdade:** as capturas "mobile" são o cliente de PC no layout de celular.
 - **Contraste sob a luz real de cada mapa:** a medição usa a arte crua, sem a penumbra das masmorras. Nas áreas escuras o contraste real é menor.
 
-## Andamento (rodadas de arte A1–A20, 22/10, commits locais)
+## Andamento (rodadas de arte A1–A21, 22/10, commits locais)
 
 | Rodada | Item | O que mudou | Prova |
 |---|---|---|---|
@@ -136,6 +136,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 | A18–A19 | 12 | Marsh grass sem confete; juncos em touceira | `img/26_*`, `img/27_juncos.png` |
 | A20 | 11 | Greenwood redesenhado (`tools/art/greenwood_layout.py`): 23 bosques com borda de fetos e folhas, clareiras floridas, grama escura em manchas, estrada de 2 tiles que sobe para o norte e desce até a caverna, lago com juncos e um laguinho a sudeste. Spawns, pontos de quest e saídas no mesmo lugar | `img/36_greenwood_antes_depois.png`, `img/37_greenwood_estrada_lago.png`, `img/38_greenwood_lago.png` (cliente real, `tests/e2e/greenwood_e2e.gd`) |
 | A20b | 11 | Retoques do crítico: estrada em rampa (1 tile a cada 4 colunas), lagos ovais com margem de lama e juncos num canto, sem serapilheira nas bordas, frente dos bosques recuada, árvores e tocos no campo central. Aprovado pelo crítico | `img/39_greenwood_lago_v2.png`, `img/40_greenwood_estrada_v2.png` |
+| A21 | 12, 18 | Regiões externas fotografadas pela primeira vez (`tests/e2e/regions_e2e.gd`, 22 capturas) e polidas por `tools/art/region_polish.py`: Bramble sem os rabiscos de areia, clareiras arredondadas, pedras e lajes soltas raleadas (aprovado); Frostfen com faixas onduladas, estrada em rampa e sem quadrados de grama na lama (aprovado); Mirefen e Sunscar só com cantos arredondados (o crítico pede rodadas próprias: estrada em rampa no pântano, mesas de rocha e cactos agrupados no deserto). Santuário (tile `S`) refeito como lajes de pedra com borda de grama e runa só em ~1/4 das lajes | `regions/antes_depois_*.png`, `img/41_santuario_lajes.png` |
 
 **Pendentes (revisor, 22/10):**
 - rato com dorso quente (some no chão cinza da caverna e do esgoto);

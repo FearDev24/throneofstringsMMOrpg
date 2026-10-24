@@ -1,0 +1,36 @@
+{
+  "id": "shrine_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Shrine flagstones with the small cyan rune and gold heart: the rare variant (tiles.json rare_variant), so a few slabs of each platform carry it.",
+  "palette": {
+    "k": "db_charcoal",
+    "h": "db_steel",
+    "b": "db_mauve",
+    "d": "db_slate",
+    "g": "db_olive",
+    "c": "db_cyan",
+    "y": "db_yellow"
+  },
+  "frames": [
+    [
+      "kkkkkkkkkkkkkkkk",
+      "khhhhhhhkhhhhhhh",
+      "khbbcbbdkhbbbbbd",
+      "khbcycbdkhdbbbbd",
+      "khbbcbbdkhbbbbbd",
+      "khbbbbbdkhbbbbbd",
+      "khbbbbbdkhbbbbbd",
+      "khddddddkhdddddd",
+      "kkkkkkkkkkkkkkkk",
+      "hhhhkhhhhhhhkghh",
+      "bbbdkhbbbbbdkhgb",
+      "bbbdkhbbbbbdkhbb",
+      "bbbdkhbbbbbdkhbb",
+      "bbbdkhbbbbbdkhbb",
+      "bbbdkhbbbbbdkhbb",
+      "ddddkhddddddkhdd"
+    ]
+  ]
+}

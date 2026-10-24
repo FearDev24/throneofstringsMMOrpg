@@ -1,0 +1,36 @@
+{
+  "id": "shrine_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Shrine flagstones, second wear pattern (no rune).",
+  "palette": {
+    "k": "db_charcoal",
+    "h": "db_steel",
+    "b": "db_mauve",
+    "d": "db_slate",
+    "g": "db_olive",
+    "c": "db_cyan",
+    "y": "db_yellow"
+  },
+  "frames": [
+    [
+      "kkkkkkkkkkkkkkkk",
+      "khhhhhhhkhhhhhhh",
+      "khbbbbbdkhbbbbbd",
+      "khbbbbbdkhbbbbbd",
+      "ghbbbbbdkhbbbbbd",
+      "khbbddbdkhbbbbbd",
+      "khbbbbbdkhbbbbbd",
+      "khddddddkhdddddd",
+      "kkkkkkkkkkkkkkkk",
+      "hhhhkhhhhhhhkhhh",
+      "bbbdkhbbggbdkhbb",
+      "bbbdkhbbbbbdkhbb",
+      "bbbdkhbbbbbdkhbb",
+      "bbbdkhbbbbbdkhdb",
+      "bbbdkhbbbbbdkhbb",
+      "ddddkhddddddkhdd"
+    ]
+  ]
+}

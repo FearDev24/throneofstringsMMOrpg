@@ -22,7 +22,7 @@
     {"id": "dungeon_floor", "symbol": "d", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4a4a55", "border": 10},
     {"id": "dungeon_wall", "symbol": "D", "walkable": false, "pz": false, "blocks_projectile": true, "color": "22222b", "autoface": true, "height_px": 8},
     {"id": "boss_floor", "symbol": "x", "walkable": true, "pz": false, "blocks_projectile": false, "color": "5a2a2a", "border": 10},
-    {"id": "shrine", "symbol": "S", "walkable": true, "pz": true, "blocks_projectile": false, "color": "b8d4e0"},
+    {"id": "shrine", "symbol": "S", "walkable": true, "pz": true, "blocks_projectile": false, "color": "b8d4e0", "border": 15, "rare_variant": 4},
     {"id": "portal", "symbol": ">", "walkable": true, "pz": false, "blocks_projectile": false, "color": "9a4ad0", "ground": "auto", "floor_anim": "portal_anim"},
     {"id": "battlement", "symbol": "B", "walkable": false, "pz": false, "blocks_projectile": false, "color": "6a655c", "vertical_art": true, "height_px": 8},
     {"id": "rampart", "symbol": "k", "walkable": true, "pz": false, "blocks_projectile": false, "color": "7a746a"},
