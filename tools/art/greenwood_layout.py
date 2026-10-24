@@ -75,35 +75,48 @@ for y in range(H):
 # --- 2. the road: two tiles wide, bending, meeting the bridge and the portals ---------------------
 road = set()
 
+def ramp(x, x0, x1, y0, y1):
+    return y0 + (y1 - y0) * (x - x0) / float(x1 - x0)
+
 def road_y(x):
+    # A20 retouch (critic): the bends climb one tile every 4 columns, a diagonal, not terraces
     if x <= 22:
         return 31.0
-    if x < 58:                            # west half: north bend then back to the bridge
-        t = (x - 22) / 36.0
-        return 31.0 - 2.2 * math.sin(t * math.pi) + 0.6 * math.sin(t * math.pi * 3)
+    if x <= 30:                           # west half: up two rows...
+        return ramp(x, 22, 30, 31, 29)
+    if x <= 50:
+        return 29.0
+    if x < 58:                            # ...and down again to the bridge
+        return ramp(x, 50, 58, 29, 31)
     if x <= 60:
         return 31.0
-    t = (x - 60) / 25.0                   # east half: a southern bend to the cave rocks
-    return 31.0 + 1.8 * math.sin(min(t, 1.0) * math.pi)
+    if x <= 69:                           # east half: down two rows to pass south of the grove...
+        return ramp(x, 60, 69, 31, 33)
+    if x <= 77:
+        return 33.0
+    return ramp(min(x, 85), 77, 85, 33, 31)   # ...and up to the cave mouth
 
 PROPS = set("hUlp")
+want = set()                              # every road cell first, so props can be moved clear of all of it
 for x in range(3, 86):
     yc = road_y(x)
     rows = {int(math.floor(yc)), int(math.floor(yc)) + 1}
     for nx in (x - 1, x + 1):             # where the road steps, this column spans both: a bevel, not a stair
         ny = int(math.floor(road_y(nx)))
         rows |= {ny, ny + 1} if abs(ny - int(math.floor(yc))) == 1 else set()
-    for y in sorted(rows):
-        if g[y][x] in PROPS and x not in (57, 61):     # a stump or log in the way: to the verge
-            yr = int(math.floor(yc))
-            for ny in (yr - 1, yr + 2, yr - 2, yr + 3):
-                if free(x, ny) and g[ny][x] in ".,":
-                    g[ny][x] = g[y][x]
-                    g[y][x] = "."
-                    break
-        if g[y][x] in FREE or g[y][x] == ":":
-            g[y][x] = ":"
-            road.add((x, y))
+    for y in rows:
+        want.add((x, y))
+for (x, y) in sorted(want):
+    if g[y][x] in PROPS and x not in (57, 61):     # a stump or log in the way: to the verge
+        for ny in (y - 1, y + 1, y - 2, y + 2, y - 3, y + 3):
+            if (x, ny) not in want and free(x, ny) and g[ny][x] in ".,":
+                g[ny][x] = g[y][x]
+                g[y][x] = "."
+                break
+for (x, y) in want:
+    if g[y][x] in FREE or g[y][x] == ":":
+        g[y][x] = ":"
+        road.add((x, y))
 # the old straight line becomes grass where the new road left it
 for x in range(3, 86):
     if g[31][x] == ":" and (x, 31) not in road:
@@ -116,33 +129,35 @@ for (x, y) in road:
         keep.add((x, y + dy))
 
 # --- 3. ponds ----------------------------------------------------------------------------------
-def pond(cx, cy, rx, ry, seed):
-    cells = []
-    for y in range(cy - ry - 2, cy + ry + 3):
-        for x in range(cx - rx - 2, cx + rx + 3):
-            a = math.atan2(y - cy, x - cx)
-            wob = 1.0 + 0.18 * math.sin(a * 3 + seed) + 0.1 * math.sin(a * 5 - seed)
-            r = math.hypot((x - cx) / rx, (y - cy) / ry)
-            if r <= wob and free(x, y) and (x, y) not in keep:
-                cells.append((x, y, r / wob))
-    water = {(x, y) for x, y, k in cells}
-    for _ in range(3):                    # smooth the shore: no one-tile spikes, no one-tile bays
-        n4 = lambda c: sum((c[0] + dx, c[1] + dy) in water for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        water = {c for c in water if n4(c) >= 2}
-        water |= {(x, y) for x, y, k in cells if (x, y) not in water and n4((x, y)) >= 4}
-    corner = lambda c: ((c[0] - 1, c[1]) not in water or (c[0] + 1, c[1]) not in water) and         ((c[0], c[1] - 1) not in water or (c[0], c[1] + 1) not in water)
-    water -= {c for c in water if corner(c)}    # round the corners off: a pond, not a pool
-    for _ in range(3):
-        water = {c for c in water if n4(c) >= 2}
-    cells = [(x, y, k) for x, y, k in cells if (x, y) in water]
-    for x, y, k in cells:
-        g[y][x] = "~"                     # shallow pond: the river's deep tile reads as a purple block here
-    for x, y, k in cells:                  # reeds on a few shore cells
-        if 0.82 < k <= 1.0 and rnd.random() < 0.35:
-            g[y][x] = "R"
+def pond(cx, cy, rx, ry, reed_corner):
+    """A20 retouch (critic): a plain ellipse (no L, no spikes),
+    a one-tile mud bank around it, and a clump of reeds on the bank at one corner."""
+    water = set()
+    for y in range(cy - ry, cy + ry + 1):
+        for x in range(cx - rx, cx + rx + 1):
+            if ((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2 <= 1.0 and free(x, y) and (x, y) not in keep:
+                water.add((x, y))
+    for x, y in list(water):              # only lone stubs go; cutting every corner made a plus sign
+        n4 = sum((x + dx, y + dy) in water for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if n4 <= 1:
+            water.discard((x, y))
+    bank = set()
+    for x, y in water:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                c = (x + dx, y + dy)
+                if c not in water and free(*c) and c not in keep:
+                    bank.add(c)
+    for x, y in water:
+        g[y][x] = "~"
+    for x, y in bank:
+        g[y][x] = "m"
+    sx, sy = reed_corner                  # reeds: the 3 bank cells nearest that corner
+    for x, y in sorted(bank, key=lambda c: (c[0] - sx) ** 2 + (c[1] - sy) ** 2)[:3]:
+        g[y][x] = "R"
 
-pond(29, 41, 4, 3, 0.8)
-pond(87, 55, 3, 2, 2.3)
+pond(29, 41, 4, 3, (34, 44))
+pond(87, 55, 3, 2, (83, 52))
 
 # --- 4. groves ---------------------------------------------------------------------------------
 groves = [  # centre, radius x, radius y
@@ -164,7 +179,23 @@ for gi, (cx, cy, rx, ry) in enumerate(groves):
                 g[y][x] = "T"
             elif r <= 1.35:
                 roll = rnd.random()
-                g[y][x] = "E" if roll < 0.10 else "%" if roll < 0.16 else "e" if roll < 0.62 else g[y][x]
+                # fern and bush at the edge; no leaf litter (it read as stains, A20 retouch)
+                g[y][x] = "E" if roll < 0.12 else "%" if roll < 0.2 else "," if roll < 0.55 else g[y][x]
+# the front edge of a grove is not a fence of trunks: step a third of it back (A20 retouch)
+for y in range(H - 3, 2, -1):
+    for x in range(3, W - 3):
+        if g[y][x] == "T" and g[y + 1][x] not in "T" and (x, y) not in keep and rnd.random() < 0.35:
+            if g[y - 1][x] == "T":
+                g[y][x] = "%" if rnd.random() < 0.4 else ","
+# the open middle of the map gets a few lone trees and stumps (A20 retouch)
+placed = 0
+for _ in range(400):
+    if placed >= 8:
+        break
+    x, y = rnd.randrange(30, 57), rnd.randrange(14, 50)
+    if free(x, y) and (x, y) not in keep and g[y][x] in ".," and all(g[y + dy][x + dx] in ".,f" for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+        g[y][x] = "T" if placed < 5 else "U"
+        placed += 1
 # a few lone trees in the open, away from the hunting circles
 for _ in range(40):
     x, y = rnd.randrange(3, W - 3), rnd.randrange(3, H - 3)
