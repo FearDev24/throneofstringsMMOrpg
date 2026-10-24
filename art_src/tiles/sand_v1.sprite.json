@@ -7,7 +7,6 @@
   "palette": {
     ".": "transparent",
     "t": "db_tan",
-    "p": "db_peach",
     "b": "db_bronze"
   },
   "frames": [
@@ -16,8 +15,8 @@
       "tttttttttttttttt",
       "ttttttttttttttbt",
       "tttttttttttttttt",
-      "tttttppptttttttt",
-      "ttttptttpttttttb",
+      "tttttttttttttttt",
+      "tttttttttttttttb",
       "tttttttttttttttt",
       "tttttttttttttttt",
       "ttttttttttttttbt",

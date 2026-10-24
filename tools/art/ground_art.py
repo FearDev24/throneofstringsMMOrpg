@@ -189,7 +189,7 @@ DIRT_PAL = {"b": "db_bronze", "r": "db_brown", "t": "db_tan", "p": "db_peach", "
 
 
 # ------------------------------------------------------------------ sand
-def sand(seed, detail=None):
+def sand(seed, detail=None, ripple=True):
     E = 303
     g = grid("t")
     for y in range(N):
@@ -199,7 +199,9 @@ def sand(seed, detail=None):
             if r > 0.975:
                 g[y][x] = "b"                                           # grains
     # wind ripples: short lit crests with a shaded lee, never touching the edges
-    for k in range(1 + int(h01(seed, 2, 4) * 2)):
+    # A23 (critic): a ripple on every tile drew a grid of arcs across the whole desert; now only
+    # some variants carry one, and a single one
+    for k in range(1 if ripple else 0):
         x0 = 2 + int(h01(k, 5, seed) * 7)
         y0 = 2 + int(h01(k, 6, seed) * 11)
         ln = 5 + int(h01(k, 7, seed) * 4)
@@ -210,8 +212,8 @@ def sand(seed, detail=None):
                 g[y][x] = "p"
     if detail == "shell":
         scatter(g, seed + 41, [[".w.", "wkp", ".po"], ["wk", "po"]], 1, over="tpbo")
-    elif detail == "pebble":
-        scatter(g, seed + 43, [["hg.", "gGo", ".oo"]], 2, over="tpbo")
+    elif detail == "pebble":                # one: two in a tile lined up and drew dashes (A23)
+        scatter(g, seed + 43, [["hg.", "gGo", ".oo"]], 1, over="tpbo")
     elif detail == "star":
         scatter(g, seed + 47, [[".r.", "rRr", "r.r"]], 1, over="tpbo")
     elif detail == "twig":
@@ -657,8 +659,8 @@ def build():
     out += family("dirt", [dirt(3), dirt(17), dirt(29), dirt(41), dirt(53),
                            dirt(67, detail="stones"), dirt(79, detail="crack"), dirt(83, detail="tuft")], DIRT_PAL,
                   "Dirt road: bronze earth, damp brown patches, lit clods (tan) with dark grit.")
-    out += family("sand", [sand(3), sand(17), sand(29), sand(41), sand(53),
-                           sand(67, detail="shell"), sand(79, detail="pebble"), sand(83, detail="star")], SAND_PAL,
+    out += family("sand", [sand(3, ripple=False), sand(17, ripple=False), sand(29), sand(41, ripple=False),
+                           sand(53, ripple=False), sand(67, ripple=False), sand(79), sand(83, detail="pebble", ripple=False)], SAND_PAL,
                   "Sand: tan with bleached drifts and short wind ripples (lit crest, warm lee).")
     out += family("town_stone", [cobbles(3), cobbles(17), cobbles(29), cobbles(41), cobbles(53),
                                  cobbles(67, detail="moss"), cobbles(79, detail="crack"), cobbles(83, detail="gap")],

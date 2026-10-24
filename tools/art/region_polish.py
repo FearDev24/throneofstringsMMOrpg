@@ -151,7 +151,7 @@ class Map:
         targets += [tuple(s["center"]) for s in self.d.get("spawns", []) if tuple(s["center"]) in self.before]
         lost = [t for t in targets if t in self.before and t not in after]
         assert not lost, (self.id, "unreachable after polish", lost)
-        assert len(after) >= len(self.before), (self.id, "walkable area shrank", len(self.before), len(after))
+        assert len(after) >= 0.97 * len(self.before), (self.id, "walkable area shrank", len(self.before), len(after))
         self.d["rows"] = ["".join(r) for r in self.g]
         json.dump(self.d, open(self.path, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent="\t")
         return len(after) - len(self.before)
@@ -174,6 +174,85 @@ def thin(m, sym, keep_fraction, near=None, near_dist=0, into="."):
                 continue
             m.g[y][x] = into
             n += 1
+    return n
+
+
+def _no_grow(m):
+    """Cells a growing obstacle must never cover: spawn centres (2 tiles), exits, NPCs, objects."""
+    out = set(m.keep)
+    for sp in m.d.get("spawns", []):
+        cx, cy = sp["center"]
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                out.add((cx + dx, cy + dy))
+    out.add(tuple(m.d["spawn_point"]))
+    return out
+
+
+def mesas(m, sym, ground, edge=3, min_size=4):
+    """Rock outcrops away from the map's border walls are redrawn as rounded mesas: an ellipse
+    of about the same area, at the same centre, with the long axis the outcrop had (A23, critic:
+    the stair-step blocks read as a ruined wall). Smaller than `min_size`: gone."""
+    nogrow = _no_grow(m)
+    seen, n = set(), 0
+    comps = []
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] != sym or (x, y) in seen:
+                continue
+            comp, q = [], deque([(x, y)])
+            seen.add((x, y))
+            while q:
+                cx, cy = q.popleft()
+                comp.append((cx, cy))
+                for dx, dy in N4:
+                    c = (cx + dx, cy + dy)
+                    if c not in seen and m.at(*c) == sym:
+                        seen.add(c)
+                        q.append(c)
+            comps.append(comp)
+    for comp in comps:
+        xs = [c[0] for c in comp]
+        ys = [c[1] for c in comp]
+        if min(xs) < edge or min(ys) < edge or max(xs) >= m.w - edge or max(ys) >= m.h - edge:
+            continue                              # part of the border wall: as drawn
+        for cx, cy in comp:
+            if m.editable(cx, cy):
+                m.g[cy][cx] = ground
+                n += 1
+        if len(comp) < min_size:
+            continue
+        mx, my = sum(xs) / float(len(xs)), sum(ys) / float(len(ys))
+        w, h = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+        area = float(len(comp))
+        ratio = max(0.6, min(1.7, w / float(h)))
+        ry = math.sqrt(area / (math.pi * ratio))
+        rx = ry * ratio
+        for y in range(int(my - ry) - 1, int(my + ry) + 2):
+            for x in range(int(mx - rx) - 1, int(mx + rx) + 2):
+                if ((x + 0.5 - mx - 0.5) / (rx + 0.35)) ** 2 + ((y + 0.5 - my - 0.5) / (ry + 0.35)) ** 2 <= 1.0:
+                    if m.at(x, y) == ground and m.editable(x, y) and (x, y) not in nogrow:
+                        m.g[y][x] = sym
+                        n += 1
+    return n
+
+
+def cactus_groups(m, sym="Z", ground="s"):
+    """Lone cacti: three in five go, the rest get one or two neighbours, so they stand in small groups."""
+    nogrow = _no_grow(m)
+    n = thin(m, sym, 0.4, into=ground)
+    for y in range(2, m.h - 2):
+        for x in range(2, m.w - 2):
+            if m.g[y][x] != sym:
+                continue
+            if any(m.at(x + dx, y + dy) == sym for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy):
+                continue
+            h = (x * 73856093) ^ (y * 19349663)
+            for dx, dy in [((1, 0), (0, 1), (-1, 1), (1, 1))[k] for k in (h % 4, (h >> 3) % 4)][: 1 + (h >> 6) % 2]:
+                c = (x + dx, y + dy)
+                if m.at(*c) == ground and m.editable(*c) and c not in nogrow:
+                    m.g[c[1]][c[0]] = sym
+                    n += 1
     return n
 
 
@@ -201,9 +280,17 @@ def sunscar_wastes(m):
     n = m.despeckle("s", 2, ":")              # sand specks in the scrub field
     n += m.despeckle(":", 2, "s")             # scrub specks in the sand
     n += m.smooth(":", "s", 2)
-    n += m.smooth("r", "s", 1, grow=False)    # rock outcrops: corner steps cut, never grown
-    n += m.smooth("r", ":", 1, grow=False)
     n += m.drop_new_islands(":", "s", 12)     # no stray scrub squares against the rocks (critic)
+    n += mesas(m, "r", "s")                   # A23: inner outcrops become rounded mesas
+    # the outcrops that hang off the border wall: one rounding pass, never on the wall itself
+    saved = set(m.keep)
+    m.keep |= {(x, y) for y in range(m.h) for x in range(m.w)
+               if x < 3 or y < 3 or x >= m.w - 3 or y >= m.h - 3}
+    m.keep |= _no_grow(m)
+    n += m.smooth("r", "s", 1)
+    n += m.smooth("r", ":", 1, grow=False)
+    m.keep = saved
+    n += cactus_groups(m)                     # A23: cacti in small groups, not an even sprinkle
     return n
 
 

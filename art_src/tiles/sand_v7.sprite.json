@@ -7,28 +7,29 @@
   "palette": {
     ".": "transparent",
     "t": "db_tan",
-    "p": "db_peach",
     "b": "db_bronze",
-    "r": "db_orange",
-    "R": "db_rose"
+    "o": "db_orange",
+    "h": "db_ice",
+    "g": "db_steel",
+    "G": "db_mauve"
   },
   "frames": [
     [
       "tttttttttttttttt",
       "tttttttttttttttt",
-      "ttttttttpppppttt",
-      "tttttttptttttptt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
       "tttttbttttbttttt",
-      "ttttttbtrttttttt",
-      "tttttttrRrtttttt",
-      "tttttttrtrtttbtt",
+      "ttttttbttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttbtt",
       "tttttttttttttttt",
       "tttttttttttttttt",
       "tttbtttttttttttb",
       "tttttttttttttttt",
-      "tttttttttttttttt",
-      "tttttttttttttttt",
-      "tttttttttttttttt",
+      "ttttthgttttttttt",
+      "tttttgGotttttttt",
+      "ttttttootttttttt",
       "ttttbttttttttttt"
     ]
   ]

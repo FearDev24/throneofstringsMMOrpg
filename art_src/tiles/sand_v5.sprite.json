@@ -7,11 +7,7 @@
   "palette": {
     ".": "transparent",
     "t": "db_tan",
-    "p": "db_peach",
-    "b": "db_bronze",
-    "o": "db_orange",
-    "w": "db_white",
-    "k": "db_pink"
+    "b": "db_bronze"
   },
   "frames": [
     [
@@ -21,14 +17,14 @@
       "tttttttttttttttt",
       "tttttttttttttttt",
       "tttttttttttttttt",
-      "tttttttttppppppt",
-      "ttttttttpttttttt",
+      "ttttttttttttttbt",
       "tttttttttttttttt",
       "tttttttttttttttt",
       "tttttttttttttttt",
-      "tbttttwttttttttt",
-      "tttttwkptttttttt",
-      "ttttptpopttttttt",
+      "tttttttttttttttt",
+      "tbtttttttttttttt",
+      "tttttttttttttttt",
+      "tttttttttttttttt",
       "tttttttttttttttt",
       "tttttttttttttttt"
     ]

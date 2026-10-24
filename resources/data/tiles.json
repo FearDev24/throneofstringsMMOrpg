@@ -4,7 +4,7 @@
     {"id": "grass_dark", "symbol": ",", "walkable": true, "pz": false, "blocks_projectile": false, "color": "33662e", "border": 30},
     {"id": "flowers", "symbol": "f", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4d8a40", "border": 30},
     {"id": "dirt", "symbol": ":", "walkable": true, "pz": false, "blocks_projectile": false, "color": "8a6a44", "border": 25},
-    {"id": "sand", "symbol": "s", "walkable": true, "pz": false, "blocks_projectile": false, "color": "c2a867", "border": 20},
+    {"id": "sand", "symbol": "s", "walkable": true, "pz": false, "blocks_projectile": false, "color": "c2a867", "border": 20, "rare_variant": 9},
     {"id": "town_stone", "symbol": "_", "walkable": true, "pz": true, "blocks_projectile": false, "color": "8c8c84", "border": 10},
     {"id": "temple_floor", "symbol": "+", "walkable": true, "pz": true, "blocks_projectile": false, "color": "c9c2a6"},
     {"id": "wood_floor", "symbol": "=", "walkable": true, "pz": true, "blocks_projectile": false, "color": "8f6436"},
