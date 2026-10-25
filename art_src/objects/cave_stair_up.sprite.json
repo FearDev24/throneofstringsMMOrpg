@@ -1,0 +1,52 @@
+{
+ "id": "cave_stair_up",
+ "category": "objects",
+ "size": 32,
+ "outline": "auto",
+ "notes": "Cave stair (Mossy Depths, A25): the peat stair recoloured to cave stone with moss (up).",
+ "palette": {
+  ".": "transparent",
+  "K": "db_night",
+  "W": "db_mauve",
+  "Z": "db_olive",
+  "q": "db_charcoal",
+  "t": "db_steel",
+  "u": "db_slate"
+ },
+ "frames": [
+  [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "......WWWWuuuKKWWWWuuuKKKu......",
+   "......WWWuuuZZZZZZZZuKKKuu......",
+   "......WWuuuuZttttttZuKKuuu......",
+   "......WuuuuuZttttttZuKuuuq......",
+   "......uuuuuqZttttttZKuuuqq......",
+   "......uuuuqqZZZZZZZZuKuqqq......",
+   "......uuuqqqttttttttqKKqqq......",
+   "......KKKKKKuuuuuuuuqKKKKK......",
+   "......WuuuKKuuuuuuuuuuuuuq......",
+   "......uuuuKKttttttttuuuuqq......",
+   "......uuuuKuuuuuuuuuuuuqqq......",
+   "......KKKKuuuuuuuuuuKuqqqq......",
+   "......uuuuKttttttttttKqqqq......",
+   "......uuuqKuuuuuuuuuuKKqqq......",
+   "......uuqqKuuuuuuuuuuKKKKK......",
+   "......KKKuuttttttttttKuuuq......",
+   "......uKKuuuuuuuuuuuuuuuqq......",
+   "......uuKuuuuuuuuuuuuuuqqq......",
+   "......uuuKttttttttttttqqqq......",
+   "......uuqKuuuuuuuuuuuuqqqq......",
+   "......uqqKuuuuuuuuuuuuqqqq......",
+   "................................"
+  ]
+ ]
+}

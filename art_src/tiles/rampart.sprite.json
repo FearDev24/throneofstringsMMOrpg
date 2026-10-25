@@ -6,10 +6,10 @@
   "notes": "Rampart walkway (top of the city wall): pale flagstones.",
   "palette": {
     ".": "transparent",
-    "h": "db_steel",
-    "m": "db_mauve",
-    "s": "db_slate",
-    "k": "db_stone"
+    "h": "db_slate",
+    "m": "db_stone",
+    "s": "db_charcoal",
+    "k": "db_night"
   },
   "frames": [
     [

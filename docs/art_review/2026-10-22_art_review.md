@@ -117,7 +117,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 - **Celular de verdade:** as capturas "mobile" são o cliente de PC no layout de celular.
 - **Contraste sob a luz real de cada mapa:** a medição usa a arte crua, sem a penumbra das masmorras. Nas áreas escuras o contraste real é menor.
 
-## Andamento (rodadas de arte A1–A23, 22/10, commits locais)
+## Andamento (rodadas de arte A1–A24, 22/10, commits locais)
 
 | Rodada | Item | O que mudou | Prova |
 |---|---|---|---|
@@ -139,6 +139,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 | A21 | 12, 18 | Regiões externas fotografadas pela primeira vez (`tests/e2e/regions_e2e.gd`, 22 capturas) e polidas por `tools/art/region_polish.py`: Bramble sem os rabiscos de areia, clareiras arredondadas, pedras e lajes soltas raleadas (aprovado); Frostfen com faixas onduladas, estrada em rampa e sem quadrados de grama na lama (aprovado); Mirefen e Sunscar só com cantos arredondados (o crítico pede rodadas próprias: estrada em rampa no pântano, mesas de rocha e cactos agrupados no deserto). Santuário (tile `S`) refeito como lajes de pedra com borda de grama e runa só em ~1/4 das lajes | `regions/antes_depois_*.png`, `img/41_santuario_lajes.png` |
 | A22 | 12 | Mirefen redesenhado (`tools/art/mirefen_layout.py`, a partir do mapa do construtor): a malha de lama em 90° deu lugar a uma estrada principal de 2 tiles, da vila às ruínas, em rampas que se sobrepõem no degrau, com dois ramais (leste até a saída de Rootwood pelo pé da ponte, oeste até o portal nas rochas); as 7 poças viraram ovais com anel raso e juncos; pontes, ninhos, placas, NPC, saídas e pontos de missão intactos, alcance conferido. Aprovado pelo crítico após alargar as rampas | `regions/antes_depois_mirefen_v2.png` |
 | A23 | 18 | Sunscar: rochas internas redesenhadas como mesas arredondadas (elipse de mesma área e centro), afloramentos presos à muralha arredondados sem tocar a muralha, cactos em grupos pequenos, pontinhos do campo de mato removidos. Família de areia (todos os mapas): ondinha de vento só em 2 de 7 variantes, uma única pedrinha numa variante rara (a variante antiga tinha duas na mesma coluna e desenhava tracejados, achado do crítico) | `regions/antes_depois_sunscar_v2.png` |
+| A24 | dono | Muralha da cidade em calcário frio (massa violeta-acinzentada, juntas índigo, adarve um passo mais escuro que o calçamento); bocas de caverna como um objeto desenhado (`cave_mouth`, 80×64 sobre 5×3: blocos de rocha com luz própria, arco com brilho de portal) na Mossy Cave e na Ashen Dungeon, com chegada na frente do arco; estradas do Bramble com 2 tiles, curvas e passando pelas clareiras. Aprovado pelo crítico | `docs/world/img/a24_*.png` |
 
 **Pendentes (revisor, 22/10):**
 - rato com dorso quente (some no chão cinza da caverna e do esgoto);

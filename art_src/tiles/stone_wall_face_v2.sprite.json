@@ -7,10 +7,10 @@
   "palette": {
     ".": "transparent",
     "W": "db_steel",
-    "H": "db_mauve",
-    "M": "db_slate",
-    "D": "db_stone",
-    "K": "db_charcoal",
+    "H": "db_steel",
+    "M": "db_mauve",
+    "D": "db_slate",
+    "K": "db_indigo",
     "S": "db_night",
     "G": "db_olive",
     "g": "db_moss"

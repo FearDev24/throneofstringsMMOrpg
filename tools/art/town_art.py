@@ -78,7 +78,10 @@ def stone_face(seed):
     return g
 
 
-STONE = {"W": "db_steel", "H": "db_mauve", "M": "db_slate", "D": "db_stone", "K": "db_charcoal", "S": "db_night"}
+# A24 (owner: the wall read as the same grey as the streets inside; critic: not warm sand):
+# cool, weathered limestone - a violet-grey mass with indigo joints, apart from the neutral grey
+# cobbles of the town by hue and by value
+STONE = {"W": "db_steel", "H": "db_steel", "M": "db_mauve", "D": "db_slate", "K": "db_indigo", "S": "db_night"}
 emit("tiles", "stone_wall", [stone_top(1)], STONE, "Stone wall seen from above (capstones). Front: stone_wall_face.")
 emit("tiles", "stone_wall_face", [stone_face(0)], STONE, "Stone wall front (south-facing): coping, brick courses, base shadow.")
 emit("tiles", "stone_wall_face_v1", [stone_face(3)], STONE, "Stone wall front variant (shifted joints).")
@@ -231,7 +234,7 @@ def rampart(seed):
     return g
 
 
-RAMP = {"h": "db_steel", "m": "db_mauve", "s": "db_slate", "k": "db_stone"}
+RAMP = {"h": "db_slate", "m": "db_stone", "s": "db_charcoal", "k": "db_night"}   # A24: walkway a step darker than the streets
 emit("tiles", "rampart", [rampart(2)], RAMP, "Rampart walkway (top of the city wall): pale flagstones.")
 emit("tiles", "rampart_v1", [rampart(9)], RAMP, "Rampart walkway variant.")
 
