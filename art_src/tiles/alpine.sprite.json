@@ -1,0 +1,43 @@
+{
+  "id": "alpine",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Upland meadow (A27): dry straw-coloured grass of a mountain plateau.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_stone",
+    "D": "db_slate",
+    "M": "db_mauve",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "o": "db_olive",
+    "g": "db_green",
+    "m": "db_moss",
+    "r": "db_darkolive",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "YYYYoYoYYYYYYoYo",
+      "nnYoYoYYYYoYYYYo",
+      "YYnoYoYoYYonoYYY",
+      "YoYYoYYYYoYYYYYo",
+      "YYYYYYYMDYYooYoo",
+      "YYYYYYYTCYYooYYY",
+      "oYYYYYYrrYYoYoYY",
+      "YYYYYYYoYYYoYYYY",
+      "YYYoYYooYoYooYYY",
+      "YYYYYYYYooYoYYYY",
+      "YoYYYYnYYoYYYYYY",
+      "YYYYoYoYYYYYYoYY",
+      "YoYYYYooYYYoYYoY",
+      "YoYooYYYYYooYYYY",
+      "YYYoYYoYYoYoYYYo",
+      "oYoYYYYoYYYoYYoY"
+    ]
+  ]
+}

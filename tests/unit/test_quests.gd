@@ -170,8 +170,15 @@ func _go_to_npc(p: ServerPlayer, def_id: String) -> WorldEntities.ServerNpc:
 			break
 	tw.gs.world.change_map(p, n.map_id, start)
 	tw.advance(400)
-	tw.send(p, {"t": Proto.C_WALK_TO, "x": n.pos.x, "y": n.pos.y, "r": 1})
-	tw.advance(3000)
+	# a monster standing in the way (spawns roll differently as maps are added) is cleared, then try again
+	for attempt in 3:
+		tw.send(p, {"t": Proto.C_WALK_TO, "x": n.pos.x, "y": n.pos.y, "r": 1})
+		tw.advance(3000)
+		if GridUtil.dist(p.pos, n.pos) <= n.def.talk_range:
+			break
+		for c in tw.gs.world.entities.values():
+			if c is ServerMonster and not c.dead and c.map_id == p.map_id and GridUtil.dist(c.pos, p.pos) <= 5:
+				tw.gs.combat.damage_monster(p, c, c.hp + 1000)
 	assert_true(GridUtil.dist(p.pos, n.pos) <= n.def.talk_range, "%s walked up to %s" % [p.name, n.def.name])
 	return n
 

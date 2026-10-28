@@ -1,0 +1,43 @@
+{
+  "id": "cliff_face_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cliff front variant with moss.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_stone",
+    "D": "db_slate",
+    "M": "db_mauve",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "o": "db_olive",
+    "g": "db_green",
+    "m": "db_moss",
+    "r": "db_darkolive",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "gggggooogggggggo",
+      "rrrrrgggrrrrrrrg",
+      "DTDMDrrrTMDDDTDr",
+      "DTDMDDDDTMDDDCCD",
+      "DTCMDDDCTMCDDTDD",
+      "CCDMDCCCTMDCmCCC",
+      "DTDDDDDDTDDDrTmD",
+      "CTDDDDDDTDDCCTrD",
+      "DTDDDDDDTDDDDTDC",
+      "TTCDTDDDTDCmTTDD",
+      "TTCDTTmTTDTrTTCT",
+      "TuCDTCrTuDCCCumC",
+      "TuCDTTTTuDTTTurT",
+      "TuCDTTTTuDTTTuCT",
+      "rCCCCCrrCrrrCrrr"
+    ]
+  ]
+}

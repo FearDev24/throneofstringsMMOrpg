@@ -116,6 +116,7 @@ Cada uma usa monstros que já existem, salvo onde está dito.
   - **Platô do posto orc:** orcs, arqueiros, guardas e xamãs. Anel de 6 acampamentos para times (T2→T3).
   - **Cume:** orc brutes e um pico com vista, para grupo.
 - **Cavernas dentro da montanha:** ligam a Serra às Profundezas Musgosas (2). Assim montanha e subsolo formam uma rede só.
+- **Feito (A27, 28/10):** mapa `split_ridge` (Split Ridge), com teleporte em Bramble (8,2) e missão The Split Ridge (Brannoc, nv 18). Os patamares usam tiles próprios (`cliff`, `ledge`, `scree`, `alpine`, `cliff_shadow`) em vez da parede de caverna. **Ainda falta:** a caverna interna ligando às Mossy Depths. Imagens: `img/a27_*.png`.
 
 **6. Espinha do Wyrm (montanha nevada a nordeste de Frostfen)**, `05_frostfen.png`
 - **Acesso:** subida em (64,6).
