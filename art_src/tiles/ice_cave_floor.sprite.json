@@ -1,0 +1,34 @@
+{
+  "id": "ice_cave_floor",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cold cave (A28): cave_floor recoloured by tools/art/ice_cave_art.py.",
+  "palette": {
+    ".": "transparent",
+    "b": "db_slate",
+    "d": "db_indigo",
+    "h": "db_mauve",
+    "l": "db_steel"
+  },
+  "frames": [
+    [
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbblbbbbbb",
+      "bbbbbbbbdhdbbbbb",
+      "bbbbdddbbbbbbbbb",
+      "bbldddbbbbbbhbbb",
+      "bbhdbbbbbbbbbbbb",
+      "bbbbbbbbdbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbddbdlb",
+      "bbbbbbbbdbbbbhdb",
+      "bbbbbbbbddbbbbbb",
+      "blbbbbbddbbbbbbb",
+      "bhdbbbdddbbbbbbb",
+      "bbbbbbbddbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "wyrm_spine",
+  "name": "Wyrm's Spine",
+  "area_type": "hunt",
+  "width": 80,
+  "height": 56,
+  "spawn_point": [
+    8,
+    51
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        10,
+        50
+      ],
+      "sprite": "signpost",
+      "name": "Hunter's Cairn",
+      "title": "Hunter's Cairn",
+      "text": "Stones piled by hunters, a horn on top: \"Wisps on the ledges; one hunter can handle them. Brutes on the glacier; go up as a party. On the spine itself the ice is cracked right through, and it breathes.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        57,
+        11
+      ],
+      "sprite": "signpost",
+      "name": "Breathing Crack",
+      "title": "Breathing Crack",
+      "text": "A crack runs down through the ice of the spine, too narrow to climb. Warm, stale air comes up it in slow breaths, and with every breath the rim frosts over. Far below, something huge is sleeping. The way down is choked with ice. Not yet."
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        8,
+        53
+      ],
+      "to_map": "frostfen_reach",
+      "to_pos": [
+        68,
+        15
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "ws_ledge_w_wisps",
+      "monster": "rimewisp",
+      "center": [
+        19,
+        31
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "ws_ledge_e_wisps",
+      "monster": "rimewisp",
+      "center": [
+        71,
+        33
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "ws_slope_s_wisps",
+      "monster": "rimewisp",
+      "center": [
+        36,
+        40
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "ws_glacier_w_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        31,
+        22
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "ws_glacier_s_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        46,
+        27
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "ws_glacier_e_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        61,
+        24
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "ws_glacier_n_wraiths",
+      "monster": "hollow_wraith",
+      "center": [
+        40,
+        19
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "ws_spine_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        50,
+        12
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "ws_spine_wisps",
+      "monster": "rimewisp",
+      "center": [
+        56,
+        12
+      ],
+      "radius": 3,
+      "count": 4,
+      "respawn_seconds": 90
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNnNNNnnnnNNNNnNNNNNNnNNNNnNNNNnnnnnNnNNNNNNNNNNNNnNNNNnnnnNNNNNNnNNN",
+    "NNNNNnNnnNnnNNNNNnnnnNNNNNnNnNNNNNNNNNNnnnnnnnnNNNNNnNNNNNNNnNnNNNnnnnNNNNNNNNNN",
+    "NNNnNNNNNNNNNNNNnnnnnnNNNNNNNNnNNNNNNNNNnnnnnnNNNNnNnNNNnnNnNNNNNnnnnnnNnNNNNnNN",
+    "NNNNnnnnNNNnnNNnnnnnnnnnNNNNNNNNNNNNNnNnnnnnnnnnnnNNNNnNNNNnnnNNnnnnnnnnNnnNNnNN",
+    "NNNNNNNNNNnNNNnnnnnnnnnnNNnnNNNNNNnnnNnnnnn±±±±±nNNnnNNNNNNNNNNnnnnnnnnnnNNnNNNN",
+    "NNNNNNNNNnNNnnnnnnnnnnnnnnNNN±±±±±±±±±±±±±±¶¶¶¶¶±±NNNNNNNnNNnnnnnnnnnnnnnnNnNnNN",
+    "NNNNNNNNNNnnnnnnnnnnnnnnnnn±±¶¶¶¶A¶¶¶¶±±±p¶¶¶¶¶¶¶¶±NNNnNNnNNnnnnnnnnnnnnnnnnNNNN",
+    "NNnNNNnNNNnnnnnnnnnnnnnnnn±¶¶¶¶A¶¶¶A±±±±±±±±¶¶¶¶¶¶¶±NNNNnNNnnnnnnnnnnnnnnnnnnNNN",
+    "NNnnnNNNNnnnnnnnnnnnnnnnnn±¶A¶¶¶¶pp±±±nnnnnn±±¶±±±±±±nnnnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnn±¶¶¶¶¶¶¶¶±i°nnnnnnnnn±nnnn::::::::nnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnnn±¶¶¶¶¶p±±ii°°°nnnnnnnnnn::::::::::°°°±±nnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnnnnnnnnnn±¶¶¶¶¶±±iiiii°°°°nnnnnnn::::nn°°°°°°°iii±±±±nnnnnnnnnnNN",
+    "NNnnnnNNnnnnnnnnnnnnnnnn±¶¶¶±±iiiiiiiii°°°°°°°°:::°°°°°°°°°iiiiiiii±±±nnnnnnnnNN",
+    "NNnnNnNNNnnnnnnnnnnnnnn±¶¶¶±iiiiiiiiiiiii°°°°°:::°°°°°iiiiiiiiiiiiiii±±±nnnnnNNN",
+    "NNnNNNNNnNNnnnnnnnnnnnn±¶¶±iiiiiiiiiiiiiiiiiii::°°iiiiiiiiiiiiiiiiiii±¶¶±nnnNNNN",
+    "NNnNNNNNNnNNnnnnnnnnnn±¶¶±iiiiiiiiiiiiiiiiiiii::iiiiiiiiiiiiiiiiiiiii±¶¶¶±nNNNNN",
+    "NNNNNNNNNNNNNnnnnnnnn±¶¶¶°iiiiiii:::::::::::::::iiiiiiiiiiiiiiiiiiiii±¶¶¶±NNNnNN",
+    "NNNNNNnNNnNNNNnnnnn±±¶¶¶¶°iii::::::::::::::::::::::::::::::::iiiiiiii°¶pA¶±NnNNN",
+    "NNNNNNNNNNNNNNNnnn±¶¶¶¶¶¶·°i::::::iiiiiiiiiiii:::::::::::::::::iiiiii°¶¶¶¶±NNNNN",
+    "NNNNnNnnNNNNNNnNn±¶¶¶¶¶¶A¶°°::::iiiiiiiiiiiiiiiiiiiiiiiiiiii:::::iii°·¶¶¶¶¶±nNNN",
+    "NNNNNNnNNNNNNNNN±¶¶¶¶¶¶A¶¶·°°°:::iiiiiiiiiiiiiiiiiiiiiiiiiiiii::::i°°¶¶¶¶¶¶±NNNN",
+    "NNnnNNNNNNNNNNN±¶¶¶¶¶A¶¶¶¶¶·°°°:::iiiiiiiiiiiiiiiiiiiiiiiiiiiii::::°·¶¶¶¶¶¶±NNNN",
+    "NNNNNnNNnNNNnN±¶¶¶¶¶¶¶¶¶¶¶¶¶··°i:::iiiiiiiiiiiiiiiiiiiiiiiiiii:::::·¶¶¶¶¶¶¶¶±NNN",
+    "NNNNNNNnNnNNnN±¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶·°i:::iiiiiiiiiiiiiiiiiiiiiiii::::°:::¶¶¶¶¶¶¶¶±NNN",
+    "NNNnnnNNNNNnN±¶p¶¶¶¶¶¶¶¶¶¶¶¶¶:::::::iiiiiiiiiiiiiiiiiiiiiii::::°°·:::¶¶¶¶¶¶¶±NNN",
+    "NNNNNNNnNNNNN±¶¶¶¶¶¶¶¶¶¶::::::::::::::iiiiiiiiiiiiii°°°iii:::°°°·¶¶:::¶¶¶¶¶¶A±NN",
+    "NNNNNNNNNNNNn°¶¶A¶¶¶¶¶::::::::¶¶·°i:::::iiiiiiiiii°°°:::::::°°··¶¶¶¶:::¶¶¶¶¶¶±NN",
+    "NNNNNNNNNNNnn°¶¶¶¶¶¶¶::::¶¶¶¶¶¶¶¶°°°°:::::iiiiii:::::::::::···¶¶¶¶A¶¶:::¶¶¶¶¶±NN",
+    "NNnnNNNnNnnnn·°¶¶¶¶::::¶¶¶¶¶¶¶A¶p·°°°°°:::::::::::::::¶····¶¶¶¶¶¶¶¶¶¶¶::¶¶¶¶¶±NN",
+    "NNnnnNNNnnnnnn°A¶¶::::¶¶p¶¶¶¶¶¶¶¶¶···°°°°::::::::·¶¶¶¶¶¶¶¶¶¶¶¶¶A¶¶¶¶¶¶::¶¶¶¶¶±NN",
+    "NNnnnnnnnnnnnn·°¶¶::¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶·····:::·°··¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶:::¶¶¶¶±NN",
+    "NNnnnnnnnnnnnnn°°¶:¶¶¶¶¶¶¶¶¶¶¶¶A¶¶¶¶¶¶¶¶¶¶::¶¶·¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶::¶¶¶¶°NN",
+    "NNnnnnnnnnnnnnn·°°¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶pp¶¶¶¶:::¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶A¶¶¶¶¶¶¶¶¶¶¶::¶¶¶¶°NN",
+    "NNnnnNNNnnnnnnnn·°°°¶¶A¶¶¶A¶¶¶¶¶¶¶¶¶¶¶¶¶:::¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶A¶¶¶¶¶¶A¶¶¶:::¶¶°·NN",
+    "NNnnNNNNNNnnnnnnn·°°°¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶::¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶p¶¶¶¶¶¶¶°°NNN",
+    "NNNNNNNNNNNnnnnnnn··°p¶¶¶¶p¶¶¶¶¶¶¶¶¶¶¶A¶::¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶°°·nNN",
+    "NNNNNnNNNNNNnnnnnnnn·°¶¶¶¶¶¶¶¶¶¶¶¶¶p¶¶¶¶:::¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶¶°°°°·NNNN",
+    "NNNNNNNNNnNNNnnnnnnnn°°¶¶¶¶¶¶¶A¶¶¶A¶¶p¶¶¶:::¶¶¶¶p¶¶¶¶¶¶¶¶¶¶¶A¶¶¶¶¶¶°°°°°°°·NnNNN",
+    "NNNNNNnNNNNNNNnnnnnnn·°°¶¶A¶¶¶¶¶¶A¶¶¶¶A¶¶¶:::¶¶¶A¶¶¶¶¶°°°°°°°°°°°°°°°°°···NNNNNN",
+    "NNNNNNNNNNnNNNNNnnnnnn·°°¶¶¶p¶¶¶¶¶¶¶¶¶¶¶¶¶¶:::¶¶¶¶¶¶°°°°°°°°°°°°°°°····NNnNNNNNN",
+    "NNNNNNNnNnNNNNNNnnnnnNN·°°¶p¶¶¶¶¶¶¶¶¶¶¶¶°°°°::::¶¶°°°°·············nnnNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNnnnnnNN·°°¶¶¶¶¶¶¶¶¶¶°°°°°°°:::°°°°°··nNNNNnNnNNNNnnnnnNNnNNNNNN",
+    "NNNNNnNnnNNNNNNNNnnnnNNnN·°°°¶¶¶p¶°°°°°°···:::°°°°··NNnNNNNnNNNnNNnnnnNNNnNNNNNN",
+    "NNNNNNnNNNNNNNNNnnnnnnNNnN·°°°°°°°°°°···Nn:::n····NnNNNNNNNNNNNNNnnnnnnNNNNNNNNN",
+    "NNNNNNNNNNNNNNnnnnnnnnnnnnn··°°°°°···nnnnn::nnnNNNNNNNNNNNNnNnnNnnnnnnnnNNnNNNNN",
+    "NNNNNNNNNNNNnnn:::::::::::::::::::::::::::::nnnnnNNNNNNNNnNnNNNnnnnnnnnnnnNNNNNN",
+    "NNnNNnNNNnnnn::::::::::::::::::::::::::::::nnnnnnnNNNNNNNNNNNNnnnnnnnnnnnnNnNNNN",
+    "NNNNNNNNNnnn::::nnnnnnnnnnnnnnnnnn::nnnnnnnnnnnnnnNnNNNNNNNnNnnnnnnnnnnnnnnNNNNN",
+    "NNnNnNNNnn::::nnnnnnnnnnnnnNnNNNNnnnnnnnnnnnnnnnnnnnNNNnNNNNnnnnnnnnnnnnnnnnNNNN",
+    "NNnnnNNn:::::nnnnnnnnnnnnnnnNNNNNNnnnnnnnnnnnnnnnnnnnnnNNNnnnnnnnnnnnnnnnnnnnNNN",
+    "NNnnnnNn:::nnnnnnnnnnnnnnnnnnnNNnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnn>:nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  ]
+}

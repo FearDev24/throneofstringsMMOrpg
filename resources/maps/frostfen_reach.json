@@ -29,6 +29,28 @@
       "title": "Wardens' Trail",
       "text": "A plank nailed to a stake: \"South: the Mirefen Verge and the wardens' camp. Mind the spawnlings.\"",
       "key": "verge_marker"
+    },
+    {
+      "type": "sign",
+      "pos": [
+        67,
+        14
+      ],
+      "sprite": "signpost",
+      "name": "Hunter's Cairn",
+      "title": "Hunter's Cairn",
+      "text": "East: the climb up the Wyrm's Spine. Wisps on the ledges, brutes on the glacier, and on the ridge itself a crack that breathes."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        52,
+        10
+      ],
+      "sprite": "signpost",
+      "name": "Frozen Marker",
+      "title": "Frozen Marker",
+      "text": "North: the Rimefall Grotto, a crack into the ice under the snow. Wisps and brutes inside; a black lake further down, for a party."
     }
   ],
   "teleports": [
@@ -52,6 +74,28 @@
       "to_pos": [
         39,
         2
+      ]
+    },
+    {
+      "pos": [
+        69,
+        15
+      ],
+      "to_map": "wyrm_spine",
+      "to_pos": [
+        8,
+        51
+      ]
+    },
+    {
+      "pos": [
+        50,
+        8
+      ],
+      "to_map": "rimefall_grotto",
+      "to_pos": [
+        32,
+        4
       ]
     }
   ],
@@ -150,18 +194,18 @@
     "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
     "NNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
     "NNnnnnnnnnANnnnnnnnnnnANnnNNnnnnnnNnnnnnnnnnnNnnnnNnnnnnnnnnnnnnnAnnnnNN",
-    "NNnnnnnnnnnnnnnNnnnnnnnnnnnNnnnnnnnnNnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnnnnnnnNnnnnnnnnnnnNnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
     "NNnnnnnnnnnnniiiiiiinnnnnnnnnnnnnnnnnnnnnnnnnnnnnAnnnnnnnnnAnnnnnnnnnnNN",
-    "NNnnnnNnnnniiiiiiiiiiinnnnnAnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
-    "NNnnnnnnnniiiiiiiiiiiiinnnnnnnnnnNnnnnNNnnnnnnnnnnnnnnnnnnnnnnnnnnnAnnNN",
-    "NNnnnnnnnniiiiiiiiiiiiinnnnNnnnnNnnNnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnNN",
+    "NNnnnnNnnnniiiiiiiiiiinnnnnAnnnnnNnnnnnnnnnnnnnnnrrrnnnnnnnnnnnnnnnnnnNN",
+    "NNnnnnnnnniiiiiiiiiiiiinnnnnnnnnnNnnnnNNnnnnnnnnrrrrrnnnnnnnnnnnnnnAnnNN",
+    "NNnnnnnnnniiiiiiiiiiiiinnnnNnnnnNnnNnnnnnnnnnnnnnr>rnnnnnnNnnnnnnnnnnnNN",
     "NNnNnnnnniiiiiiiiiiiiiiinnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNN",
     "NNnnnnnnNniiiiiiiiiiiiinnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnn&nnnNnnnnnNN",
     "NNnnnnnAnniiiiiiiiiiiiinnnnnnnnnnnnnNnnnnnnnnNnnNnnnnnninnnnnnnNnnnnnnNN",
     "NNnnnnNnnNniiiiiiiiiiinnNnnnnnnnnnnnnnnnnnnnNnnnnnnniiiiiiinnnnnnnnnnnNN",
     "NNnnnnnnnnnnniiiiiiinnNAnnnnnnnnnnnnNnNnNnnnnnnnnnniiiiiiiiinnnnnnnnNnNN",
     "NNnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnNNnniiiiiiiiiiinnnnnnnnnNN",
-    "NNnnnnnnnAnnnNnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnANnnnniiiiiiiiinnnnnnnnNnNN",
+    "NNnnnnnnnAnnnNnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnANnnnniiiiiiiiinnnnnn:::>NN",
     "NNnnnAnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnnnnnnnnnniiiiiiinnnnnnnnnnnNN",
     "NNnnnnnnnnnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnNnnnnnninnnnnnnnnnnnnnNN",
     "NNnnNnnnnnnnnnnnnnnnnnnnnnnn,,,,nnnnnnNnnnnnnnnnnnnnnnnnnnnnnnnNnnNnNnNN",
@@ -194,5 +238,14 @@
     "TTmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTmmmTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTmmmTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "decor": [
+    {
+      "sprite": "cave_mouth",
+      "x": 48,
+      "y": 6,
+      "w": 5,
+      "h": 3
+    }
   ]
 }

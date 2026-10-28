@@ -17,6 +17,8 @@ Floors (all generated here):
   mossy_depths   B2 (96x64): six halls in a ring around a chasm for team rotation (stonejaws,
                  skeletons, ashen ghouls), three solo pockets off the ring, a stair down
   crystal_hollow B3 (64x44): four halls in a ring and a great hall (hollow wraiths, glacier brutes)
+  rimefall_grotto, rimefall_deep (A28): under Frostfen - a loop of small ice halls for one or two,
+                 then six halls round a black lake for a party, and a wall of ice the Wyrm breathes behind
 
   python tools/art/cave_layout.py [ids...]
   godot --headless --path . --script res://tools/resave_maps.gd -- mossy_cave mossy_depths crystal_hollow
@@ -138,6 +140,45 @@ PLANS = {
         "spawns": [("dc_n_skeletons", "skeleton", (36, 7), 5, 5, 70), ("dc_ne_lurkers", "bog_lurker", (60, 13), 5, 4, 70),
                    ("dc_se_ghouls", "ashen_ghoul", (60, 37), 5, 4, 70), ("dc_s_lurkers", "bog_lurker", (36, 44), 5, 4, 70),
                    ("dc_w_ghouls", "ashen_ghoul", (12, 25), 5, 4, 70)],
+    },
+    # ---- A28: under the snow of Frostfen Reach ---------------------------------------------------
+    "rimefall_grotto": {
+        "name": "Rimefall Grotto", "w": 64, "h": 44, "seed": 19, "spawn_point": (32, 6), "moss": "i",
+        "moss_smooth": True, "wall": "²", "floor": "³", "ambient": [0.6, 0.66, 0.78],
+        "chambers": {"A": (32, 6, 4, 3), "W": (14, 14, 6, 4.5), "E": (50, 14, 6, 4.5), "C": (32, 22, 7, 5),
+                     "SW": (14, 33, 6, 4.5), "SE": (50, 34, 6, 4.5), "P": (58, 4, 3, 2), "D": (32, 39, 3.5, 2.5)},
+        "tunnels": [("A", "W"), ("A", "E"), ("W", "C"), ("E", "C"), ("W", "SW"), ("E", "SE"), ("SW", "D"),
+                    ("SE", "D"), ("C", "D"), ("E", "P")],
+        "teleports": [{"pos": [32, 3], "to_map": "frostfen_reach", "to_pos": [50, 9]}],
+        "keep_open": [(32, 4), (32, 5)],
+        "fixed": {},
+        "objects": [stair((32, 40), True, "rimefall_deep", (40, 6)),
+                    {"type": "sign", "pos": [34, 38], "sprite": "signpost", "name": "Frozen Marker", "title": "Frozen Marker",
+                     "text": "A marker half lost in the ice: \"Below: the deep grotto. Halls all the way round a black lake, and the cold comes from the east. Go down as a party.\""}],
+        # solo and duo: small groups in a loop, quick to come back
+        "spawns": [("rg_w_wisps", "rimewisp", (14, 14), 4, 4, 45), ("rg_e_wisps", "rimewisp", (50, 14), 4, 4, 45),
+                   ("rg_c_brutes", "glacier_brute", (32, 22), 5, 3, 60), ("rg_sw_wisps", "rimewisp", (14, 33), 4, 3, 45),
+                   ("rg_se_brutes", "glacier_brute", (50, 34), 4, 2, 60), ("rg_p_wisps", "rimewisp", (58, 4), 2, 2, 40)],
+    },
+    "rimefall_deep": {
+        "name": "Rimefall Deep", "w": 80, "h": 56, "seed": 23, "spawn_point": (40, 7), "moss": "i",
+        "moss_smooth": True, "wall": "²", "floor": "³", "ambient": [0.55, 0.6, 0.74],
+        "chambers": {"A": (40, 6, 4, 3), "NW": (18, 12, 7, 5), "NE": (62, 12, 7, 5), "E": (68, 30, 6, 6),
+                     "SE": (60, 47, 7, 4.5), "SW": (20, 47, 7, 4.5), "W": (12, 30, 6, 6), "X": (40, 28, 0.5, 0.5),
+                     "SEAL": (76, 30, 2, 2)},
+        "tunnels": [("A", "NW"), ("A", "NE"), ("NW", "W"), ("W", "SW"), ("SW", "SE"), ("SE", "E"), ("E", "NE"),
+                    ("NW", "X"), ("SE", "X"), ("E", "SEAL")],
+        "rim": (40, 28, 20, 13),
+        "pool": (40, 28, 14, 8, "~"),                         # a black lake under the ice, never frozen
+        "pool_deep": "V",
+        "teleports": [], "keep_open": [], "fixed": {},
+        "objects": [stair((40, 4), False, "rimefall_grotto", (32, 38)),
+                    {"type": "sign", "pos": [75, 31], "sprite": "signpost", "name": "Wall of Blue Ice", "title": "Wall of Blue Ice",
+                     "text": "The passage ends in a wall of blue ice, smooth as glass and too thick to see through. Something on the other side breathes, slow and huge, and the ice frosts over with every breath. Nothing gets through here. Not yet."}],
+        # a ring of six halls round the lake, for a party that keeps moving (T3)
+        "spawns": [("rd_nw_brutes", "glacier_brute", (18, 12), 5, 4, 75), ("rd_ne_wraiths", "hollow_wraith", (62, 12), 5, 4, 75),
+                   ("rd_e_brutes", "glacier_brute", (68, 30), 5, 4, 75), ("rd_se_wisps", "rimewisp", (60, 47), 5, 6, 75),
+                   ("rd_sw_wraiths", "hollow_wraith", (20, 47), 5, 4, 75), ("rd_w_brutes", "glacier_brute", (12, 30), 5, 4, 75)],
     },
 }
 
@@ -275,6 +316,17 @@ def build(mid, plan):
         for x in range(W):
             if plan["moss"] and g[y][x] == FLOOR and noise(x, y, seed, 3.3) > 0.35:
                 g[y][x] = plan["moss"]
+    for _ in range(2 if plan.get("moss_smooth") else 0):     # A28 (critic): round patches, no stepped blocks
+        out = []
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                if g[y][x] not in (FLOOR, plan["moss"]):
+                    continue
+                n = sum(g[y + dy][x + dx] == plan["moss"] for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                f = sum(g[y + dy][x + dx] in (FLOOR, plan["moss"]) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                out.append((x, y, plan["moss"] if n * 2 > f else FLOOR))
+        for x, y, c in out:
+            g[y][x] = c
     # props hugging the walls, never where they could pinch a tunnel
     protect = set()
     for o in plan["objects"]:
@@ -311,7 +363,7 @@ def build(mid, plan):
                 g[y][x] = z[0]
             elif c == FLOOR or (c == plan["moss"] and not z[2]):
                 g[y][x] = z[1]
-            elif c == "K" and z[0] != WALL:
+            elif c == "K" and z[0] not in (WALL, "²"):
                 g[y][x] = "r"                                 # built halls: rubble, not stalagmites
     # A26: a built wall is a lining (`lining` tiles, critic: 1) thick; deeper in, the rock it was cut from (a whole
     # mass of brick wall-tops read as a purple flood across the screen)

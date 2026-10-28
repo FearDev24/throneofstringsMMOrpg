@@ -1,0 +1,43 @@
+{
+  "id": "snow_scree",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Rocky snow (A28): the Wyrm's Spine's slopes, gravel through the snow.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_stone",
+    "D": "db_slate",
+    "M": "db_mauve",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "o": "db_white",
+    "g": "db_ice",
+    "m": "db_steel",
+    "r": "db_steel",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "oooooooooooMgMDo",
+      "oooooooooooTgTCo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "rooroorooooooooo",
+      "oogooooooMDooooo",
+      "oogooooooTCorroo",
+      "oooooooooooooooo",
+      "ooooooooooooooor",
+      "oooMDoooooMDoooo",
+      "oooTCoooooTCoooo",
+      "oooroooooooooooo",
+      "oooooroooooooooo",
+      "oooMDooooooooooo",
+      "oooTCooooooooooo",
+      "oooooooooooroooo"
+    ]
+  ]
+}

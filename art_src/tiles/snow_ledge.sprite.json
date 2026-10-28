@@ -1,0 +1,43 @@
+{
+  "id": "snow_ledge",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Snowy ledge (A28): outcrops breaking through the snow.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_stone",
+    "D": "db_slate",
+    "M": "db_mauve",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "o": "db_white",
+    "g": "db_ice",
+    "m": "db_steel",
+    "r": "db_steel",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "ooMMMDDDDooooooo",
+      "oMMDDDDDDToooooo",
+      "gMDDDDDDTToooooo",
+      "MDDDDDTTTTCMMDoo",
+      "rDDDDTTTTMMDDDDD",
+      "rDDDTTTCCMDDDDDT",
+      "orDTTTCCMDDDDTTT",
+      "oorrrCrrrDDDTTTC",
+      "gooooooorDDTTTCC",
+      "oooooMMDorrTCCrr",
+      "oooMMDDDDDorrroo",
+      "oooMDDDDDToMDDoo",
+      "ooMDDDDTTTMDDDTg",
+      "orrDDDTTTMDDDTTC",
+      "oorDDTTTCCDDTTCr",
+      "ooorrTCCrrrTTCrr"
+    ]
+  ]
+}

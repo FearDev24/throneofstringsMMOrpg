@@ -99,6 +99,7 @@ Cada uma usa monstros que já existem, salvo onde está dito.
 - **Dois andares** de gelo (≈80×56):
   - rimewisps e glacier brutes;
   - no segundo, um anel de salões para grupo e uma passagem secreta para a câmara do Wyrm (T3).
+- **Feito (A28, 28/10):** `rimefall_grotto` (64×44, laço de salões pequenos para solo e dupla; boca de caverna em Frostfen (50,8)) e `rimefall_deep` (80×56, seis salões em volta de um lago negro, para grupo). Rocha fria própria (`ice_cave_wall`, `ice_cave_floor`). Como o Wyrm continua pausado (D-085), a passagem termina numa parede de gelo azul com placa. Missões da Corra: The Rimefall Grotto (nv 16) e The Black Lake (nv 24). Imagens: `img/a28_*.png`.
 
 **7. Tocas de Areia (sob a Sunscar)**, `06_sunscar.png`
 - **Acesso:** dentro de uma das mesas de rocha, em (17,15).
@@ -124,6 +125,7 @@ Cada uma usa monstros que já existem, salvo onde está dito.
   - glacier brutes em grupo no platô;
   - rimewisps nas saliências estreitas, solo.
 - **No topo:** um segundo acesso ao covil do Wyrm, dando ao chefe uma "jornada" de subida.
+- **Feito (A28, 28/10):** `wyrm_spine` (80×56), feito pelo mesmo gerador da Split Ridge, com teleporte na borda leste de Frostfen (69,15). Tem pinheiral no sopé, encostas de neve com cascalho (rimewisps, solo), geleira de gelo (brutes e wraiths, grupo) e a crista. Usa tiles de neve próprios (`snow_cliff`, `snow_ledge`, `snow_scree`, `snow_shadow`). A "fenda que respira" no topo fica selada até o Wyrm voltar. Missão do Hesk: The Wyrm's Spine (nv 20).
 
 **8. Mesas Altas (planalto da Sunscar)**, `06_sunscar.png`
 - **Acesso:** escadas talhadas nas mesas a leste, em (54,10).

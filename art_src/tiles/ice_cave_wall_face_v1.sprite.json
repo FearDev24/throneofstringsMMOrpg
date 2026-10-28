@@ -1,0 +1,37 @@
+{
+  "id": "ice_cave_wall_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cold cave (A28): cave_wall_face_v1 recoloured by tools/art/ice_cave_art.py.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_steel",
+    "m": "db_navy",
+    "d": "db_indigo",
+    "k": "db_indigo",
+    "n": "db_night",
+    "I": "db_ice",
+    "W": "db_white"
+  },
+  "frames": [
+    [
+      "hhWhWhhhhhhWWWWh",
+      "hhImIhhmmmmIIIIm",
+      "kdIddkkkddddIIdd",
+      "ddkhddmmmmmhIIdm",
+      "mkhhmmmmmmmmmmmm",
+      "mkhmmmmmmmmmmmmm",
+      "mkkhmmddddddmmmd",
+      "dkkhddmhmhhhdddh",
+      "hkkhmmmmmmmmmmmm",
+      "mkmmmmmmmmmmmmmm",
+      "mkmddmdddddddmdd",
+      "dkmddddmhdhmdddh",
+      "dkkhhhmmdmmdmmhm",
+      "ddkkmmmddmmmdddm",
+      "kkkkkkkkkkkkkkkk",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

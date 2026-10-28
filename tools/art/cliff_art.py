@@ -14,9 +14,12 @@ and the ground that tells the height (critic, A27: "every terrace the same green
   alpine       the plateau: a dry, straw-coloured upland meadow
   cliff_shadow the lower ground at the foot of a south-facing cliff
 The rock is kept dark and warm so it never reads as ice beside the snow.
+snow_cliff, snow_ledge, snow_scree, snow_shadow (A28): the same with snow for grass, for the Wyrm's Spine.
 
   python tools/art/cliff_art.py
-  godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/tiles/cliff*.sprite.json art_src/tiles/ledge*.sprite.json \n      art_src/tiles/scree*.sprite.json art_src/tiles/alpine*.sprite.json
+  godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/tiles/cliff*.sprite.json art_src/tiles/ledge*.sprite.json
+      art_src/tiles/scree*.sprite.json art_src/tiles/alpine*.sprite.json art_src/tiles/snow_cliff*.sprite.json
+      art_src/tiles/snow_ledge*.sprite.json art_src/tiles/snow_scree*.sprite.json art_src/tiles/snow_shadow*.sprite.json
 """
 import json
 import math
@@ -117,9 +120,10 @@ def ledge(seed):
     return g
 
 
-def scree(seed):
-    """The slopes (L1): darker, stonier grass with gravel; the climb shows in the ground."""
-    g = [["o" if hsh(x, y, seed) < 0.68 else "r" for x in range(N)] for y in range(N)]
+def scree(seed, dark=0.32):
+    """The slopes (L1): darker, stonier grass with gravel; the climb shows in the ground.
+    Under snow (dark=0.06) the snow stays clean and only the gravel shows through."""
+    g = [["o" if hsh(x, y, seed) >= dark else "r" for x in range(N)] for y in range(N)]
     for k in range(6):
         x, y = int(hsh(k, 1, seed + 4) * 14), int(hsh(k, 2, seed + 4) * 14)
         g[y][x], g[y][x + 1] = "M", "D"
@@ -158,8 +162,13 @@ def shadow(seed):
     return g
 
 
-def write(name, frame, notes):
-    d = {"id": name, "category": "tiles", "size": 16, "outline": "none", "notes": notes, "palette": PAL,
+# A28: the same rock under snow (Wyrm's Spine): the grass becomes snow, its shadow blue-grey
+PAL_SNOW = dict(PAL, o="db_white", g="db_ice", r="db_steel", m="db_steel")
+PAL_SNOW_SHADOW = dict(PAL_SNOW, C="db_slate", r="db_steel")
+
+
+def write(name, frame, notes, pal=PAL):
+    d = {"id": name, "category": "tiles", "size": 16, "outline": "none", "notes": notes, "palette": pal,
          "frames": [["".join(r) for r in frame]]}
     json.dump(d, open("art_src/tiles/%s.sprite.json" % name, "w", encoding="utf-8", newline="\n"), indent=2)
 
@@ -173,6 +182,17 @@ write("cliff_face_v2", face(12, moss=True), "Cliff front variant with moss.")
 write("ledge", ledge(4), "Ledge (A27): outcrops breaking through the grass on a terrace rim facing away.")
 write("ledge_v1", ledge(11), "Ledge variant.")
 write("ledge_v2", ledge(17), "Ledge variant.")
+write("snow_cliff", cliff(5), "Snowy cliff top (A28): the cliff's rock with snow in the cracks.", PAL_SNOW)
+write("snow_cliff_v1", cliff(14), "Snowy cliff top variant.", PAL_SNOW)
+write("snow_cliff_face", face(3), "Snowy cliff front (A28): a lip of snow over the fluted rock.", PAL_SNOW)
+write("snow_cliff_face_v1", face(10), "Snowy cliff front variant.", PAL_SNOW)
+write("snow_ledge", ledge(6), "Snowy ledge (A28): outcrops breaking through the snow.", PAL_SNOW)
+write("snow_ledge_v1", ledge(19), "Snowy ledge variant.", PAL_SNOW)
+write("snow_scree", scree(4, 0.06), "Rocky snow (A28): the Wyrm's Spine's slopes, gravel through the snow.", PAL_SNOW)
+write("snow_scree_v1", scree(11, 0.06), "Rocky snow variant.", PAL_SNOW)
+write("snow_scree_v2", scree(18, 0.06), "Rocky snow variant.", PAL_SNOW)
+write("snow_shadow", shadow(6), "Snow in a cliff's shadow (A28): blue-grey, fading down.", PAL_SNOW_SHADOW)
+write("snow_shadow_v1", shadow(15), "Snow shadow variant.", PAL_SNOW_SHADOW)
 write("scree", scree(2), "Scree (A27): the mountain slopes, darker grass with gravel.")
 write("scree_v1", scree(9), "Scree variant.")
 write("scree_v2", scree(15), "Scree variant.")

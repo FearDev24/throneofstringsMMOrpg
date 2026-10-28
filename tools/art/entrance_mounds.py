@@ -7,7 +7,7 @@ around the portal goes back to grass, and the cell in front of the arch is open 
 The map's spawn point must still reach every exit afterwards.
 
   python tools/art/entrance_mounds.py      (after tools/art/bramble_roads.py for Bramble)
-  godot --headless --path . --script res://tools/resave_maps.gd -- greenwood bramble_hills
+  godot --headless --path . --script res://tools/resave_maps.gd -- greenwood bramble_hills frostfen_reach
 """
 import json
 from collections import deque
@@ -18,7 +18,8 @@ N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 ART = Image.open("assets/objects/cave_mouth.png").convert("RGBA")      # 80x64: 16 px rise + 5x3 tiles
 # map, portal, ground, cells that become road up to the front of the arch
 MOUTHS = [("greenwood", (86, 31), ".", [(84, 32), (85, 32), (86, 32)]),
-          ("bramble_hills", (80, 54), ".", [(79, 55), (80, 55)])]
+          ("bramble_hills", (80, 54), ".", [(79, 55), (80, 55)]),
+          ("frostfen_reach", (50, 8), "n", [])]                               # A28: the Rimefall Grotto
 
 
 def walkable(ch):

@@ -72,11 +72,30 @@ def ice(seed, detail=None, glints=1):
     """Ice as a SOLID surface (A25, critic: the old calm cyan with ripples read as water):
     pale ice with steel-grey glassy patches, thin broken cracks (sky blue with a white lit lip)
     and short diagonal glints top-left. No wave strokes."""
-    g = grid("m")
-    blobs(g, seed + 1, "l", 1 + int(h01(seed, 5, 1) * 2), "m", LENSES)   # glassy, clearer patches
+    g = grid("m")                                          # A28: a pale, frosted steel surface...
+    # ...split by a network of deep cracks (A28 critic: pools of navy read as bricks or camouflage).
+    # Every tile's cracks leave by the same edge points (x 6 on top and bottom, y 9 on the sides),
+    # so across the sheet they join into one network, whichever variants sit side by side. The
+    # dark cracks also keep white beasts standing out (rule 1).
+    nx, ny = 4 + int(h01(seed, 1, 31) * 8), 4 + int(h01(seed, 2, 31) * 8)
+    ends = [(6, -1), (6, N), (-1, 9), (N, 9)]
+    skip = int(h01(seed, 3, 31) * 6)                       # most tiles drop one arm: dead ends, not a grid
+    for e, (ex, ey) in enumerate(ends):
+        if e == skip:
+            continue
+        steps = max(abs(ex - nx), abs(ey - ny))
+        for t in range(steps + 1):
+            x = int(round(nx + (ex - nx) * t / float(steps)))
+            y = int(round(ny + (ey - ny) * t / float(steps)))
+            for cx, cy in ((x, y), (x + 1, y) if abs(ey - ny) > abs(ex - nx) else (x, y + 1)):
+                if 0 <= cx < N and 0 <= cy < N:
+                    g[cy][cx] = "q"
+            if 0 <= x - 1 < N and 0 <= y - 1 < N and g[y - 1][x - 1] == "m" and h01(x, y, seed + 33) < 0.4:
+                g[y - 1][x - 1] = "w"                          # the lit lip on the upper-left side
+    blobs(g, seed + 1, "l", 1 + int(h01(seed, 5, 1) * 2), "m", LENSES)   # frost catching the light
     cracks = [["c.....", ".cc...", "...cw.", "....c."], ["..c..", ".cw..", ".c...", "c...."],
               ["cc.....", "..ccw..", ".....cc"]]
-    scatter(g, seed + 31, cracks, 1 + int(h01(seed, 8, 2) * 2), over="ml")
+    scatter(g, seed + 31, cracks, 1 + int(h01(seed, 8, 2) * 2), over="mlq")
     for k in range(glints):                               # light on the hard surface, top-left
         scatter(g, seed + 9 + k, [["..w", ".w.", "w.."], [".w", "w."]], 1, over="ml",
                 test=lambda x, y: x < N // 2 + 2 and y < N // 2 + 2)
@@ -90,7 +109,10 @@ def ice(seed, detail=None, glints=1):
 
 
 # a step below the snow and the white beasts that walk on it (critic: glacier brutes vanished on db_ice)
-ICE_PAL = {"w": "db_white", "m": "db_sky", "l": "db_steel", "c": "db_ice", "d": "db_navy"}   # brute 174.6 L vs ice ~155: rule 1
+# A28 (critic: db_sky with pale strokes read as water again): a pale, unsaturated steel surface, deep
+# navy where you look into clear ice, db_ice only where it catches the light, cracks as dark broken lines
+# with a white lit lip
+ICE_PAL = {"w": "db_white", "m": "db_steel", "q": "db_navy", "l": "db_ice", "c": "db_indigo", "d": "db_navy"}
 
 
 # ------------------------------------------------------------------ mud
