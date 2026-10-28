@@ -1,0 +1,37 @@
+{
+  "id": "chasm_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Chasm edge variant.",
+  "palette": {
+    "S": "db_steel",
+    "T": "db_stone",
+    "C": "db_charcoal",
+    "N": "db_night",
+    "B": "db_black",
+    "I": "db_indigo",
+    "Y": "db_cyan",
+    "D": "db_slate"
+  },
+  "frames": [
+    [
+      "SSSSSSSSSSSSSSSS",
+      "TTTTTTTTTTTTTTTT",
+      "TTTTTTTTTTTTTTTT",
+      "DDDDCCCCDDDDCCCC",
+      "CCCCCCCCCCCCCCNC",
+      "CCCCDDDDCCCCDDDD",
+      "DDDDCCCCDDDDNCCC",
+      "CCNCCCNNCNNCNCNC",
+      "CCCNNCNCNCCCNNNC",
+      "CCNNCCCCNCNNCNNN",
+      "CNNNNNNCCCNNNNNN",
+      "CCNNNNNNNNNNCCNN",
+      "NCNNCNCNNCNNCNNN",
+      "BBBBBNBNBBBNBBBB",
+      "BBBNNBNNNBNBBNBB",
+      "BBNBBBBBNBNBBBBB"
+    ]
+  ]
+}

@@ -1,0 +1,270 @@
+"""Cave maps from a plan of chambers and tunnels (world plan item 2, round A25, 2026-10-25).
+
+The owner asked for bigger caves with room to hunt, rotations for teams and more than one floor.
+A plan names its chambers (noisy ovals), the tunnels between them (2-3 tiles wide, winding), an
+optional chasm, the stairs to other floors and the spawns. From it this script draws:
+
+  * walls everywhere, chambers and tunnels carved, a 3x3 majority smoothing (no 90-degree steps),
+    any floor the entrance cannot reach walled up again;
+  * moss (or ice) in soft patches, stalagmites and rocks hugging the walls, never in a tunnel;
+  * the floor's stairs as portal objects, its spawns, its entrance teleport if it has one.
+
+It checks that the spawn point reaches every spawn centre, stair and teleport.
+
+Floors (all generated here):
+  mossy_cave     B1, redrawn round: the same chambers, spawns and quest spot as before,
+                 winding 3-tile tunnels instead of 1-tile corridors, a stair down in the NE hall
+  mossy_depths   B2 (96x64): six halls in a ring around a chasm for team rotation (stonejaws,
+                 skeletons, ashen ghouls), three solo pockets off the ring, a stair down
+  crystal_hollow B3 (64x44): four halls in a ring and a great hall (hollow wraiths, glacier brutes)
+
+  python tools/art/cave_layout.py [ids...]
+  godot --headless --path . --script res://tools/resave_maps.gd -- mossy_cave mossy_depths crystal_hollow
+"""
+import json
+import math
+import sys
+from collections import deque
+
+TILES = {t["symbol"]: t for t in json.load(open("resources/data/tiles.json", encoding="utf-8"))["tiles"]}
+N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+WALL, FLOOR, CHASM = "C", "c", "¤"       # the chasm is shaped into ¦ (edge), § (rim), ¤ (deep)
+
+
+def walkable(ch):
+    return bool(TILES.get(ch, {}).get("walkable", False))
+
+
+def hsh(x, y, s=0):
+    return (((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) % 10007) / 10007.0
+
+
+def noise(x, y, seed, scale):
+    return (math.sin(x / scale + seed) + math.sin(y / (scale * 1.3) - seed * 0.7)
+            + math.sin((x + y) / (scale * 0.8) + seed * 1.9)) / 3.0
+
+
+def stair(pos, down, to_map, to_pos):
+    return {"type": "portal", "pos": list(pos), "sprite": "cave_stair_down" if down else "cave_stair_up",
+            "name": "Stair Down" if down else "Stair Up", "to_map": to_map, "to_pos": list(to_pos),
+            "no_battle": False, "denied": ""}
+
+
+PLANS = {
+    "mossy_cave": {
+        "name": "Mossy Cave", "w": 64, "h": 44, "seed": 3, "spawn_point": (6, 22), "moss": "µ",
+        "chambers": {"E": (8, 22, 4, 3.5), "G": (28, 12, 6, 5), "W": (39, 15, 4, 2.5), "NE": (54, 11, 5.5, 5),
+                     "SE": (46, 29, 7, 6), "S": (40, 37, 5, 2.5), "R": (22, 34, 6, 4)},
+        "tunnels": [("E", "G"), ("G", "W"), ("W", "NE"), ("NE", "SE"), ("SE", "S"), ("S", "R"), ("R", "E")],
+        "teleports": [{"pos": [4, 22], "to_map": "greenwood", "to_pos": [86, 32]}],
+        "keep_open": [(4, 22), (5, 22), (6, 22)],
+        "fixed": {(54, 9): "&"},                          # the Woven Stone; the quest spot (54, 10) stands below it
+        "objects": [stair((58, 14), True, "mossy_depths", (8, 31)),
+                    {"type": "sign", "pos": [56, 12], "sprite": "signpost", "name": "Carved Warning", "title": "Carved Warning",
+                     "text": "Scratched into the rock beside the stair: \"Down: the Mossy Depths. Six halls round a drop with no bottom; hunt them as a party and keep moving round. Lone hunters, try the dead ends off the ring. Deeper still, something cold.\""}],
+        "spawns": [("mc_goblins", "goblin", (28, 12), 5, 4, 40), ("mc_skeletons_a", "skeleton", (46, 28), 6, 4, 50),
+                   ("mc_skeletons_b", "skeleton", (52, 12), 4, 3, 50), ("mc_rats", "rat", (22, 34), 4, 5, 30),
+                   ("mc_gloomwings", "gloomwing", (39, 15), 3, 3, 30), ("mc_stonejaws_a", "stonejaw", (41, 37), 3, 3, 50),
+                   ("mc_stonejaws_b", "stonejaw", (55, 8), 3, 2, 50)],
+    },
+    "mossy_depths": {
+        "name": "Mossy Depths", "w": 96, "h": 64, "seed": 7, "spawn_point": (9, 30), "moss": "µ",
+        "chambers": {"A": (8, 30, 4.5, 4), "NW": (22, 21, 7, 5.5), "N": (48, 11, 8, 5.5), "NE": (73, 18, 7, 5.5),
+                     "SE": (76, 41, 7, 6), "S": (52, 52, 8, 5.5), "SW": (25, 46, 7, 5.5),
+                     "P1": (88, 8, 3.5, 3), "P2": (90, 55, 3.5, 3), "P3": (9, 56, 3.5, 3), "D": (63, 60, 3, 2.5),
+                     "X": (48, 32, 0.5, 0.5)},                # the abyss's middle: tunnels end on its rim
+        "tunnels": [("A", "NW"), ("A", "SW"), ("NW", "N"), ("N", "NE"), ("NE", "SE"), ("SE", "S"), ("S", "SW"),
+                    ("SW", "NW"), ("NE", "P1"), ("SE", "P2"), ("SW", "P3"), ("S", "D"),
+                    ("NW", "X"), ("NE", "X"), ("S", "X")],          # three ways out onto the rim
+        "rim": (48, 32, 17, 12),                          # the open cavern the ring looks into
+        "chasm": (48, 32, 12.5, 7.5),
+        "teleports": [],
+        "keep_open": [],
+        "fixed": {},
+        "objects": [stair((6, 30), False, "mossy_cave", (57, 14)), stair((64, 61), True, "crystal_hollow", (9, 22))],
+        # the ring (6 halls) turns over in about the time a party of four takes to go round
+        "spawns": [("md_nw_skeletons", "skeleton", (22, 21), 6, 5, 75), ("md_n_stonejaws", "stonejaw", (48, 11), 6, 5, 75),
+                   ("md_ne_ghouls", "ashen_ghoul", (73, 18), 5, 4, 75), ("md_se_skeletons", "skeleton", (76, 41), 5, 5, 75),
+                   ("md_s_stonejaws", "stonejaw", (52, 52), 6, 5, 75), ("md_sw_ghouls", "ashen_ghoul", (25, 46), 5, 4, 75),
+                   # solo pockets off the ring: few, quick to come back
+                   ("md_p1_ghouls", "ashen_ghoul", (88, 8), 2, 2, 45), ("md_p2_stonejaws", "stonejaw", (90, 55), 2, 3, 45),
+                   ("md_p3_skeletons", "skeleton", (9, 56), 2, 3, 45)],
+    },
+    "crystal_hollow": {
+        "name": "Crystal Hollow", "w": 64, "h": 44, "seed": 11, "spawn_point": (10, 22), "moss": "i",
+        "chambers": {"A": (8, 22, 4, 3.5), "N1": (24, 9, 6, 4.5), "N2": (44, 10, 6, 4.5), "E": (54, 27, 6, 6),
+                     "S": (30, 35, 7, 4.5), "H": (32, 21, 8, 5.5)},
+        "tunnels": [("A", "N1"), ("N1", "N2"), ("N2", "E"), ("E", "S"), ("S", "A"), ("H", "N1"), ("H", "E"), ("H", "S")],
+        "teleports": [],
+        "keep_open": [],
+        "fixed": {},
+        "objects": [stair((6, 22), False, "mossy_depths", (63, 59))],
+        "spawns": [("ch_n1_wraiths", "hollow_wraith", (24, 9), 4, 3, 80), ("ch_n2_brutes", "glacier_brute", (44, 10), 4, 2, 80),
+                   ("ch_e_wraiths", "hollow_wraith", (54, 27), 5, 3, 80), ("ch_s_brutes", "glacier_brute", (30, 35), 5, 2, 80),
+                   ("ch_hall_brutes", "glacier_brute", (30, 20), 5, 3, 90), ("ch_hall_wraiths", "hollow_wraith", (35, 22), 5, 3, 90)],
+    },
+}
+
+
+def build(mid, plan):
+    W, H, seed = plan["w"], plan["h"], plan["seed"]
+    g = [[WALL] * W for _ in range(H)]
+
+    def carve_disc(cx, cy, r, ch=FLOOR):
+        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+            for x in range(int(cx - r) - 1, int(cx + r) + 2):
+                if 2 <= x < W - 2 and 2 <= y < H - 2 and (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    g[y][x] = ch
+
+    ch = plan["chambers"]
+    for k, (cx, cy, rx, ry) in ch.items():
+        for y in range(int(cy - ry) - 2, int(cy + ry) + 3):
+            for x in range(int(cx - rx) - 2, int(cx + rx) + 3):
+                if not (2 <= x < W - 2 and 2 <= y < H - 2):
+                    continue
+                a = math.atan2(y - cy, x - cx)
+                wob = 1.0 + 0.16 * math.sin(a * 3 + seed + cx) + 0.09 * math.sin(a * 5 - cy)
+                if math.hypot((x - cx) / rx, (y - cy) / ry) <= wob:
+                    g[y][x] = FLOOR
+    if "rim" in plan:                                         # an open cavern, its middle falls away below
+        cx, cy, rx, ry = plan["rim"]
+        for y in range(H):
+            for x in range(W):
+                a = math.atan2(y - cy, x - cx)
+                if math.hypot((x - cx) / rx, (y - cy) / ry) <= 1.0 + 0.08 * math.sin(a * 4 + seed) and 2 <= x < W - 2 and 2 <= y < H - 2:
+                    g[y][x] = FLOOR
+    for i, (a, b) in enumerate(plan["tunnels"]):
+        ax, ay = ch[a][0], ch[a][1]
+        bx, by = ch[b][0], ch[b][1]
+        L = math.hypot(bx - ax, by - ay)
+        nx, ny = -(by - ay) / L, (bx - ax) / L               # perpendicular, for the winding
+        steps = int(L * 2)
+        for s in range(steps + 1):
+            t = s / float(steps)
+            off = 2.6 * math.sin(t * math.pi * 2 + i * 1.7 + seed) * math.sin(t * math.pi)
+            carve_disc(ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off, 1.45)
+    # 3x3 majority: rounded corners, no stair-steps, no lone pillars or pits
+    for _ in range(2):
+        out = []
+        for y in range(2, H - 2):
+            for x in range(2, W - 2):
+                n = sum(g[y + dy][x + dx] == WALL for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                if g[y][x] == WALL and n <= 3:
+                    out.append((x, y, FLOOR))
+                elif g[y][x] == FLOOR and n >= 7:
+                    out.append((x, y, WALL))
+        for x, y, c in out:
+            g[y][x] = c
+    if "chasm" in plan:                                       # the drop in the middle of the ring
+        cx, cy, rx, ry = plan["chasm"]
+        for y in range(H):
+            for x in range(W):
+                r = math.hypot((x - cx) / rx, (y - cy) / ry) + (hsh(x, y, 5) - 0.5) * 0.15
+                if r <= 1.0 and g[y][x] == FLOOR:
+                    g[y][x] = CHASM
+        for _ in range(2):                                    # a round rim, no 16 px steps
+            out = []
+            for y in range(2, H - 2):
+                for x in range(2, W - 2):
+                    if g[y][x] not in (CHASM, FLOOR):
+                        continue
+                    n = sum(g[y + dy][x + dx] == CHASM for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                    if g[y][x] == FLOOR and n >= 6:
+                        out.append((x, y, CHASM))
+                    elif g[y][x] == CHASM and n <= 3:
+                        out.append((x, y, FLOOR))
+            for x, y, c in out:
+                g[y][x] = c
+        # A25 (critic): an edge you can read. The tile below the floor's edge shows the lip and
+        # the rock face falling away; the rest of the rim fades from charcoal; the middle is deep.
+        shaped = [row[:] for row in g]
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                if g[y][x] != CHASM:
+                    continue
+                if walkable(g[y - 1][x]) or g[y - 1][x] == WALL:
+                    shaped[y][x] = "¦"
+                elif any(g[y + dy][x + dx] not in (CHASM,) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                    shaped[y][x] = "§"
+                else:
+                    shaped[y][x] = "¤"
+        g = shaped
+    for (x, y) in plan["keep_open"]:
+        g[y][x] = FLOOR
+    for t in plan["teleports"]:
+        g[t["pos"][1]][t["pos"][0]] = ">"
+    # floor the spawn point cannot reach goes back to rock
+    sx, sy = plan["spawn_point"]
+    seen = {(sx, sy)}
+    q = deque([(sx, sy)])
+    while q:
+        x, y = q.popleft()
+        for dx, dy in N4:
+            c = (x + dx, y + dy)
+            if c not in seen and 0 <= c[0] < W and 0 <= c[1] < H and walkable(g[c[1]][c[0]]):
+                seen.add(c)
+                q.append(c)
+    for y in range(H):
+        for x in range(W):
+            if g[y][x] == FLOOR and (x, y) not in seen:
+                g[y][x] = WALL
+    # ground cover: moss (or ice) in soft patches
+    for y in range(H):
+        for x in range(W):
+            if g[y][x] == FLOOR and noise(x, y, seed, 3.3) > 0.35:
+                g[y][x] = plan["moss"]
+    # props hugging the walls, never where they could pinch a tunnel
+    protect = set()
+    for o in plan["objects"]:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                protect.add((o["pos"][0] + dx, o["pos"][1] + dy))
+    for s in plan["spawns"]:
+        protect.add(tuple(s[2]))
+    for y in range(3, H - 3):
+        for x in range(3, W - 3):
+            if g[y][x] not in (FLOOR, plan["moss"]) or (x, y) in protect or (x, y) in plan["fixed"]:
+                continue
+            walls4 = sum(g[y + dy][x + dx] == WALL for dx, dy in N4)
+            floors8 = sum(walkable(g[y + dy][x + dx]) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
+            if walls4 == 1 and floors8 >= 5:
+                r = hsh(x, y, seed)
+                if r < 0.05:
+                    g[y][x] = "K"
+                elif r < 0.07:
+                    g[y][x] = "r"
+    for (x, y), c in plan["fixed"].items():
+        g[y][x] = c
+    for o in plan["objects"]:
+        g[o["pos"][1]][o["pos"][0]] = FLOOR
+    # checks
+    seen = {(sx, sy)}
+    q = deque([(sx, sy)])
+    while q:
+        x, y = q.popleft()
+        for dx, dy in N4:
+            c = (x + dx, y + dy)
+            if c not in seen and 0 <= c[0] < W and 0 <= c[1] < H and walkable(g[c[1]][c[0]]):
+                seen.add(c)
+                q.append(c)
+    for s in plan["spawns"]:
+        assert tuple(s[2]) in seen, (mid, "spawn centre unreachable", s[0], s[2])
+    for o in plan["objects"]:
+        assert any((o["pos"][0] + dx, o["pos"][1] + dy) in seen for dx, dy in N4), (mid, "stair unreachable", o["pos"])
+    for t in plan["teleports"]:
+        assert tuple(t["pos"]) in seen, (mid, "teleport unreachable", t["pos"])
+    for (x, y) in plan["fixed"]:
+        assert any((x + dx, y + dy) in seen for dx, dy in N4), (mid, "fixed spot unreachable", (x, y))
+    d = {"id": mid, "name": plan["name"], "area_type": "cave", "width": W, "height": H,
+         "spawn_point": list(plan["spawn_point"]), "npcs": [], "objects": plan["objects"],
+         "teleports": plan["teleports"],
+         "spawns": [{"id": s[0], "monster": s[1], "center": list(s[2]), "radius": s[3], "count": s[4],
+                     "respawn_seconds": s[5]} for s in plan["spawns"]],
+         "rows": ["".join(r) for r in g]}
+    json.dump(d, open("resources/maps/%s.json" % mid, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent="\t")
+    print("%s: %dx%d, %d walkable, %d spawns, %d stairs" % (mid, W, H, len(seen), len(plan["spawns"]), len(plan["objects"])))
+
+
+if __name__ == "__main__":
+    for mid in (sys.argv[1:] or list(PLANS)):
+        build(mid, PLANS[mid])

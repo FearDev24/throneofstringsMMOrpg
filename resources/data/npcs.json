@@ -70,7 +70,7 @@
      "greeting": "The Hunters' Lodge keeps the roads clear. Take a task, bring me proof of the kills, and earn your name.",
      "topics": {"lodge": "Hunters report here. Every task you finish earns lodge points; points earn ranks, and ranks open my stock.",
                 "ranks": "Trapper, Tracker, Beastbreaker, Trophy Warden, and the few who become Master of the Hunt."},
-     "sells": [], "buys": [], "quests": ["outfit_huntsman", "addon_huntsman_1", "addon_huntsman_2", "frost_and_stone"]},
+     "sells": [], "buys": [], "quests": ["outfit_huntsman", "addon_huntsman_1", "addon_huntsman_2", "frost_and_stone", "below_the_moss", "the_crystal_hollow"]},
     {"id": "ranger", "wander_radius": 1, "name": "Ranger Tamsin", "sprite": "ranger",
      "greeting": "Easy, stranger. You walk loud for the Greenwood. What brings you to the forest edge?",
      "topics": {"forest": "Twenty years I have walked the Greenwood. It keeps changing its mind: paths close, and clearings open where there were none.",

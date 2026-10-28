@@ -1,0 +1,145 @@
+{
+  "id": "crystal_hollow",
+  "name": "Crystal Hollow",
+  "area_type": "cave",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    10,
+    22
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        6,
+        22
+      ],
+      "sprite": "cave_stair_up",
+      "name": "Stair Up",
+      "to_map": "mossy_depths",
+      "to_pos": [
+        63,
+        59
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
+  "teleports": [],
+  "spawns": [
+    {
+      "id": "ch_n1_wraiths",
+      "monster": "hollow_wraith",
+      "center": [
+        24,
+        9
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "ch_n2_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        44,
+        10
+      ],
+      "radius": 4,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "ch_e_wraiths",
+      "monster": "hollow_wraith",
+      "center": [
+        54,
+        27
+      ],
+      "radius": 5,
+      "count": 3,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "ch_s_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        30,
+        35
+      ],
+      "radius": 5,
+      "count": 2,
+      "respawn_seconds": 80
+    },
+    {
+      "id": "ch_hall_brutes",
+      "monster": "glacier_brute",
+      "center": [
+        30,
+        20
+      ],
+      "radius": 5,
+      "count": 3,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "ch_hall_wraiths",
+      "monster": "hollow_wraith",
+      "center": [
+        35,
+        22
+      ],
+      "radius": 5,
+      "count": 3,
+      "respawn_seconds": 90
+    }
+  ],
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCcccciiCCCCCCCCCCCCCCCCccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccccccciiicCCCCCCCCCCCCCccccCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCcccccccciiiccCCCCccKcccccccccccCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCcccccccciiicccCCCccccccccccccccccCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCcccccccicccccccccccKcccccccccccrCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccccccccccccciiiCCicccccccccccCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccccccccccciiiCCCCiccccccccccCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCicccccccccciiiCCCCCCccccccccccCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCiccccccccCCCCCCCCCCCCccKccccciCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCiccCCCccccCCCCCCCCCCCCCCCCccciiiiCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCiccCCCccccciiiiiCCCCCCCCCCCCciiiiiCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCcccCCCCccciiiiiiiiiCCCCCCCCCCCiKiiiCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCicccCCCCCCcciiiiiiiiccCCCCCCCCCCCCiiiCCCCCCCCCCC",
+    "CCCCCCCCcCiiiiiiccccCCCCCCcciiiiiiiccccCCCCCCCCCCCiiiCCCCCCCCCCC",
+    "CCCCCCCcciiiiiiccccCCCCCcKcciiiiiicccccCCCCCCCCCCCiccCCCCCCCCCCC",
+    "CCCCCCccciiiiiCCCCCCCCCcccciiiiiiccccccccccCCCCCCCKccCCCCCCCCCCC",
+    "CCCCCcccciiiiCCCCCCCCCCccccciiiccccccccccccccCCCCCccccCCCCCCCCCC",
+    "CCCCCcccciiicCCCCCCCCCCcccccccccccccccccccccccCCCCcccccCCCCCCCCC",
+    "CCCCCcccciicCCCCCCCCCCCCcccccccccccccccCCCCccccCCCccccccccccCCCC",
+    "CCCCCcccccccCCCCCCCCCCCCCccccccccccccccCCCCCccccCccccccccccccCCC",
+    "CCCCCcccCccccrccccrcCCCCCCCccccccccccccCCCCCCccccccccccccccccCCC",
+    "CCCCCCCCCCcccccccccccccCCCCCcccccccccccCCCCCCccccccccccccccccCCC",
+    "CCCCCCCCCCCCccccccccccccCCCCcccccCCCCCCCCCCCCCcccccccccccccccCCC",
+    "CCCCCCCCCCCCCCCCCCCCcccccCCCcccCCCCCCCCCCCCCCCCCccccccccccccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCccccCccKCCCCCCCcccccccCCCCKccciiccccccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCccccccccCCCCcccccccccccrcccciiicccccCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCcccccccciiiccccccccccccccciiiiccccCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCccccccciiiiicccCCCCCCcccccCiiicccCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCcccccciiiiiicccCCCCCCCCCCCCCiiccCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCccccciiiiiiicccCCCCCCCCCCCCCCiCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCccciiiiiiiicccCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCciiiiiiiiccCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCiiiiiiiicCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCiiiiiiiiCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCiiiiiicCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCiiCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  ]
+}

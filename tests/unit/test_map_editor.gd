@@ -162,7 +162,7 @@ func test_validation_reports_problems() -> void:
 	assert_eq(v.errors.size(), 0, "a fresh map is valid: %s" % [v.errors])
 	m.set_cell(Vector2i(6, 6), "#")
 	m.set_spawn_point(Vector2i(6, 6))
-	m.set_cell(Vector2i(0, 0), "¤")                 # (no tile uses it; '@' became ruin_wall (D-089), '`' the fort dais (3.1.1))
+	m.set_cell(Vector2i(0, 0), "¬")                 # (no tile uses it; '@' became ruin_wall (D-089), '`' the fort dais (3.1.1), '¤' the chasm (A25))
 	m.add_entity("teleports", {"pos": [2, 2], "to_map": "nowhere", "to_pos": [1, 1]})
 	m.add_entity("teleports", {"pos": [3, 3], "to_map": "town", "to_pos": [0, 0]})
 	m.add_entity("spawns", {"id": "gw_rats_a", "monster": "dragon", "center": [4, 4], "radius": 2, "count": 0, "respawn_seconds": 30})
@@ -170,7 +170,7 @@ func test_validation_reports_problems() -> void:
 	var e: Array = m.validate(gd).errors
 	var all := "\n".join(PackedStringArray(e))
 	assert_true(all.contains("Spawn point 6,6"), "spawn point on a wall")
-	assert_true(all.contains("Unknown tile symbol '¤'"), "unknown symbol")
+	assert_true(all.contains("Unknown tile symbol '¬'"), "unknown symbol")
 	assert_true(all.contains("'nowhere', which does not exist"), "portal to a missing map")
 	assert_true(all.contains("solid tile 0,0 in 'town'"), "portal into a wall of another map")
 	assert_true(all.contains("already used in map"), "spawn ids are global")

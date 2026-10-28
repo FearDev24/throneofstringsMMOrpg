@@ -69,23 +69,28 @@ SNOW_PAL = {"h": "db_white", "m": "db_ice", "l": "db_steel", "b": "db_brown", "u
 
 # ------------------------------------------------------------------ ice
 def ice(seed, detail=None, glints=1):
-    """Frozen lake: calm cyan, deeper sky-blue patches, frosted ice-white streaks and a
-    rare diagonal glint (low-left to up-right, like light on a flat sheet)."""
+    """Ice as a SOLID surface (A25, critic: the old calm cyan with ripples read as water):
+    pale ice with steel-grey glassy patches, thin broken cracks (sky blue with a white lit lip)
+    and short diagonal glints top-left. No wave strokes."""
     g = grid("m")
-    blobs(g, seed + 1, "l", 1 + int(h01(seed, 5, 1) * 2), "m", LENSES)   # deeper, clearer ice
-    blobs(g, seed + 2, "h", int(h01(seed, 6, 1) * 2), "m", LENSES[1:])   # frost
-    for k in range(glints):
-        scatter(g, seed + 9 + k, [["..w", ".w.", "h.."], ["...w", "..w.", ".h..", "h..."]], 1, over="mlh")
-    if detail == "crack":                                  # hairline: dark wall, lit lower lip
-        scatter(g, seed + 41, [["dd....", ".hdd..", "...hdd", ".....h"], ["d...", "hd..", ".hdd", "...h"]], 1, over="mlh")
+    blobs(g, seed + 1, "l", 1 + int(h01(seed, 5, 1) * 2), "m", LENSES)   # glassy, clearer patches
+    cracks = [["c.....", ".cc...", "...cw.", "....c."], ["..c..", ".cw..", ".c...", "c...."],
+              ["cc.....", "..ccw..", ".....cc"]]
+    scatter(g, seed + 31, cracks, 1 + int(h01(seed, 8, 2) * 2), over="ml")
+    for k in range(glints):                               # light on the hard surface, top-left
+        scatter(g, seed + 9 + k, [["..w", ".w.", "w.."], [".w", "w."]], 1, over="ml",
+                test=lambda x, y: x < N // 2 + 2 and y < N // 2 + 2)
+    if detail == "crack":                                  # one long crack across the sheet
+        scatter(g, seed + 41, [["cc......", "..cw....", "...ccc..", "......cw"], ["c...", "cw..", ".cc.", "..cw"]], 2, over="ml")
     elif detail == "bubbles":                              # air trapped under the sheet
-        scatter(g, seed + 43, [[".h.", "h.h", ".h."], ["hh", "hh"]], 2, over="ml")
+        scatter(g, seed + 43, [[".l.", "l.l", ".l."], ["ll", "ll"]], 2, over="m")
     elif detail == "snow":                                 # a little blown snow
-        scatter(g, seed + 45, [[".ww.", "wwwh", ".hh."]], 1, over="mlh")
+        scatter(g, seed + 45, [[".ww.", "wwwl", ".ll."]], 1, over="ml")
     return g
 
 
-ICE_PAL = {"w": "db_white", "h": "db_ice", "m": "db_cyan", "l": "db_sky", "d": "db_navy"}
+# a step below the snow and the white beasts that walk on it (critic: glacier brutes vanished on db_ice)
+ICE_PAL = {"w": "db_white", "m": "db_sky", "l": "db_steel", "c": "db_ice", "d": "db_navy"}   # brute 174.6 L vs ice ~155: rule 1
 
 
 # ------------------------------------------------------------------ mud
@@ -220,7 +225,7 @@ def tile(sid, g, pal, notes):
 FAMILIES = [
     ("snow", SNOW_PAL, "Snow: ice-blue field, sunlit swells and wind drifts (white crest, steel lee).",
      [snow(3), snow(17), snow(29), snow(41), snow(53), snow(67, "twig"), snow(79, "rock"), snow(83, "tracks")]),
-    ("ice", ICE_PAL, "Ice: calm cyan sheet, sky-blue depths, frost and a rare glint.",
+    ("ice", ICE_PAL, "Ice (A25): a solid pale sheet, steel glassy patches, broken sky-blue cracks, glints.",
      [ice(3), ice(17, glints=0), ice(29), ice(41, glints=0), ice(53, "crack"), ice(67, "bubbles")]),
     ("mud", MUD_PAL, "Swamp mud: brown, wet umber hollows with an olive sheen, lit clods.",
      [mud(3), mud(17), mud(29), mud(41), mud(53, "puddle"), mud(67), mud(79, "prints"), mud(83, "sprout")]),

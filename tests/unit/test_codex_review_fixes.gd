@@ -97,6 +97,7 @@ func test_the_stall_clears_when_ammo_is_back() -> void:
 	p.equipment["ammo"] = ammo
 	tw.advance(2500)
 	assert_eq(p.attack_block, "", "shooting again clears the stall")
+	tw.advance(10000)                     # an arrow can miss: give the bow a few rounds
 	assert_lt(wolf.hp, wolf.max_hp, "and the attack resumed by itself")
 
 # ---- 4. camera shake -----------------------------------------------------------------------

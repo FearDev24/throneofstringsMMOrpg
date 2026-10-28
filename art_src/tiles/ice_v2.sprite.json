@@ -3,31 +3,31 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Ice: calm cyan sheet, sky-blue depths, frost and a rare glint. Variant 2. (tools/art/biome_art.py)",
+  "notes": "Ice (A25): a solid pale sheet, steel glassy patches, broken sky-blue cracks, glints. Variant 2. (tools/art/biome_art.py)",
   "palette": {
     ".": "transparent",
     "w": "db_white",
-    "h": "db_ice",
-    "m": "db_cyan",
-    "l": "db_sky"
+    "m": "db_sky",
+    "l": "db_steel",
+    "c": "db_ice"
   },
   "frames": [
     [
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmlllmmmmmm",
-      "mmmmmllllmmmmmmm",
+      "mmmwmmmlllmmmmmm",
+      "mmwmmllllmmmmmmm",
+      "mwmmmmmmmmmmmmmm",
+      "mmmmmmcmmmmmmmmm",
+      "mmmmmmmccmmmmmmm",
+      "mmmmmmmmmcwmmmmm",
+      "mmmmmmmmmmcmmmmm",
       "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmmmmwmm",
-      "mmmmmmmmmmmmwmmm",
-      "mmmmmmmmmmmhmmmm",
-      "mmmmmmmmmmhmmmmm",
-      "mmmmmmmmmmmmmmmm",
-      "mmmmmmmmmmllllmm",
-      "mmmmmmmmmllllmmm",
-      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmcmmmmmmmm",
+      "mmmmmmcwmmllllmm",
+      "mmmmmmcmmllllmmm",
+      "mmmmmcmmmmmmmmmm",
       "mmmmmmmmmmmmmmmm"
     ]
   ]

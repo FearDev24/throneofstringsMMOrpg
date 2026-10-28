@@ -1,0 +1,37 @@
+{
+  "id": "chasm_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Chasm edge (A25): lit stone lip, rock face falling into the dark.",
+  "palette": {
+    "S": "db_steel",
+    "T": "db_stone",
+    "C": "db_charcoal",
+    "N": "db_night",
+    "B": "db_black",
+    "I": "db_indigo",
+    "Y": "db_cyan",
+    "D": "db_slate"
+  },
+  "frames": [
+    [
+      "SSSSSSSSSSSSSSSS",
+      "TTTTTTTTTTTTTTTT",
+      "TTTTTTTTTTTTTTTT",
+      "CCCCDDDDCCCCDDDD",
+      "NCCNCCNCCCCCCCCC",
+      "DDDDCCCCDDDDCCCC",
+      "NCNCDDDDCCCCNNDD",
+      "NCCNCCNNCCNNCNNN",
+      "NCNCCCNCNCCNCCCN",
+      "CCCCNCCCNNCNCNNN",
+      "NNNNCCNCNNNCNNNN",
+      "NNCNCNNNNNNNNCNN",
+      "NNNNNNNNNNNCNNNC",
+      "BBBBBNBBBNNBBNBB",
+      "BBNBNNNBBBBBBBBN",
+      "BNBNBNBBBBBBNBNB"
+    ]
+  ]
+}

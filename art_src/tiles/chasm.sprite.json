@@ -1,0 +1,37 @@
+{
+  "id": "chasm",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "The depth of a chasm: night to black (A25).",
+  "palette": {
+    "S": "db_steel",
+    "T": "db_stone",
+    "C": "db_charcoal",
+    "N": "db_night",
+    "B": "db_black",
+    "I": "db_indigo",
+    "Y": "db_cyan",
+    "D": "db_slate"
+  },
+  "frames": [
+    [
+      "BBBBBBBNBBBBBBBB",
+      "BBBBBBBNBNBBBBBB",
+      "BBBBBBBBNBBBBBBB",
+      "BBBBBBNBBBBBBNBB",
+      "NNBBNBNBBBBBBNBB",
+      "BNBBNBBBBBBBBBBB",
+      "BNBBNNBBBNBBBBBB",
+      "BBNNBBBBBBBBBBBB",
+      "BBNBBBBBBBBBBNBN",
+      "BBBNBBBNBBBBBBBB",
+      "BBNNBBNNBBBNBBBN",
+      "BBBNBNBNBBBBBBNB",
+      "BBNNBBBBNNBBBBBN",
+      "NBBBBBBBBBBBNBBB",
+      "BBBBBBBBBBBBBNBB",
+      "BBBNBBBBBNBBBBBN"
+    ]
+  ]
+}

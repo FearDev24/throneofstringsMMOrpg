@@ -1,0 +1,214 @@
+{
+  "id": "mossy_depths",
+  "name": "Mossy Depths",
+  "area_type": "cave",
+  "width": 96,
+  "height": 64,
+  "spawn_point": [
+    9,
+    30
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        6,
+        30
+      ],
+      "sprite": "cave_stair_up",
+      "name": "Stair Up",
+      "to_map": "mossy_cave",
+      "to_pos": [
+        57,
+        14
+      ],
+      "no_battle": false,
+      "denied": ""
+    },
+    {
+      "type": "portal",
+      "pos": [
+        64,
+        61
+      ],
+      "sprite": "cave_stair_down",
+      "name": "Stair Down",
+      "to_map": "crystal_hollow",
+      "to_pos": [
+        9,
+        22
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
+  "teleports": [],
+  "spawns": [
+    {
+      "id": "md_nw_skeletons",
+      "monster": "skeleton",
+      "center": [
+        22,
+        21
+      ],
+      "radius": 6,
+      "count": 5,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "md_n_stonejaws",
+      "monster": "stonejaw",
+      "center": [
+        48,
+        11
+      ],
+      "radius": 6,
+      "count": 5,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "md_ne_ghouls",
+      "monster": "ashen_ghoul",
+      "center": [
+        73,
+        18
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "md_se_skeletons",
+      "monster": "skeleton",
+      "center": [
+        76,
+        41
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "md_s_stonejaws",
+      "monster": "stonejaw",
+      "center": [
+        52,
+        52
+      ],
+      "radius": 6,
+      "count": 5,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "md_sw_ghouls",
+      "monster": "ashen_ghoul",
+      "center": [
+        25,
+        46
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 75
+    },
+    {
+      "id": "md_p1_ghouls",
+      "monster": "ashen_ghoul",
+      "center": [
+        88,
+        8
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "md_p2_stonejaws",
+      "monster": "stonejaw",
+      "center": [
+        90,
+        55
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "md_p3_skeletons",
+      "monster": "skeleton",
+      "center": [
+        9,
+        56
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 45
+    }
+  ],
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµKµµccccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccccccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcµµµµµcccccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccµµµµcccccccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccµµµcccccccccccCCCCCCCCCCCCCCCCCCCCCCccccccccccccccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccccccccccccccccCCCCCCCCCCCCCCCCCCCCCcccccccccccCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccccccccccccccccCCCCCCCCCCCCCCCCCCCcccccKcccccCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccccccccccccCCCCCCCCCCCCCCCCCCccccccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCKccccccccccccccCCCCCccccccccccccccccccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccccccccccccccccKcccccccccccccccccccccrCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCccccKccCCCCCCCCCCcccccCCCCCcccccCcccccccccccccccccccccccccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccccccccccccccccccccccCCCCCCCcccCCCCcccccCCCCCcccccccccccccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCccccccccccccccccccccccccccCCCCCCCCCCCCCCCCCCCCCCCCCµµccccccccccccCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCcccccccccccccccCCccccKcccCCCCCCCCCCCCCCCCCCCCCCCCCCCµµccccccccccccCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCcccccccccccccccCCCCCCCCCCCCCCCCCCµµcccccCCCCCCCCCCCCrµccccccccccccCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCcccccccccccccccCCCCCCCCCCCCCCCµµKµµcccccccCCCCCCCCCCµµcccccccccccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCcccccccccccccµµµcccccCCCCCCCcµµµµµµccccccccCCccµµµµµµµccccccccccCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCcccccccccccµµµµµµcccccccCccccµµµµµµµcccccccccccµµµµµµµcccCCcccccCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCcccCCCccccµµµµµµrcccccccccccµµµµµµµµccccccccccµµµµµµµµcCCCCccccCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCcccCCCcccµµµµµµCCCCccccccccµµµµµ¦¦¦¦¦¦¦cc¦ccccµµµCCCCCCCCCCCcccCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCcccCCCCcµµµµµµCCCCCcccccccµµµ¦¦¦§¤¤¤¤¤§¦¦§¦¦cµµµµCCCCCCCCCCCccccCCCCCCCCCCCCCCCCCCC",
+    "CCCCµµµµµµµCcccCCCCCµµµCCCCCCCCCcccccccµ¦¦§¤¤¤¤¤¤¤¤¤¤¤¤¤§µµµµµµCCCCCCCCCCCccccCCCCCCCCCCCCCCCCCC",
+    "CCCCµµµµµµcccccCCCCCµµµCCCCCCCCccccccc¦¦§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§¦¦¦µµµµCCCCCCCCCCCcccCCCCCCCCCCCCCCCCCC",
+    "CCCCµµµµµµcccKCCCCCCµµµCCCCCCCCcccccc¦§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§µccccCCCCCCCCCCCcccCCCCCCCCCCCCCCCCC",
+    "CCCCCµcµµcccccCCCCCCµµµCCCCCCCcccccc¦§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§ccccccCCCCCCCCCCcccCCCCCCCCCCCCCCCCC",
+    "CCCCCµµµccccccCCCCCCµµµµCCCCCCcccccc§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§cccccµCCCCCCCCCCcccCCCCCCCCCCCCCCCCC",
+    "CCCCCµµccccccccCCCCCCµµKCCCCCCCccccc§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§¦ccccrCCCCCCCCCCcccCCCCCCCCCCCCCCCCC",
+    "CCCCCµµccccccccccCCCCCµµcCCCCCCccccc§§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§§cccµµµCCCCCCCCCcccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCcccCCccccccCCCCµcccCCCCCcccccc§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§ccccµµµCCCCCCCCcccCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCccccCCCCccccCCCCCccccc§§§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§§ccccµµCCCCCCCcccccCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCcccCCCCCcccCCCCCCcccccc§§¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤¤§§cccccµµCCCCCCccccccCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCKccCCCCCcccCCCCCCcccccc§§¤¤¤¤¤¤¤¤¤¤¤¤¤¤§§cccccµµCCCCCCccccccccCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCcccCCCCCcccCCCCCCCcccccc§§§¤¤¤¤¤¤¤¤§§§§§ccccccµµCCCCCcccccccccccccCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCcccCCCCCcccCCCCCCCCccccccc§§§§§§§§§§ccccccccccCCCCCCCccccccccccccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCccCCCcccccCCCCCCCCCCccccccccccccccccccccccccCCCCCCCCcccccccccccccccCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCcccCccccccCCCCCCCCCCCccccccccccccccccccccCCCCCCCCCCCCccccccccccccccCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCccccccccccCCCCCCCCCCCCcccccccccccccccCCCCCCCCCCCCCCCCcccccccccccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccccccccrccCCCCCCCCCCccccccccccccccCCCCCCCCCCCCCCCCccccccccccccCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccccµµccccccCCCCCCCCCCCcccccccCCcccCCCCCCCCCCCCCCCCcccccccccccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCcccµµµµccccccCCCCccKcCCCCCCCCCCCCcccCCCCCCCCCCCCCCcccccccccccccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCccµµµµµccccccccccccccccCCCCCCCCCCcccCCCcccccccccccccccccccCcCCcccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCccKcµµµµµccccccccccccccccccCCCCCcccccccccccccccccccccccccccCCCCCCcccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCcccccµµµµµcccccccccccCCCCcccccCcccccccccccccccccccccµµµCCCCCCCCCCCccKCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCKcrcµµµµµµccccccccCCCCCCCCccccccccccccccccccccCCCCCCCCCCCCCCCCCCCCCcµCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCcccCCCµµµµccccccccCCCCCCCCCCCccccccµµccccccccccCCCCCCCCCCCCCCCCCCCCCµµµCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCrccCCCCµµµcCCCCCCCCCCCCCCCCCCCcµµµµµµµcccccccccCCCCCCCCCCCCCCCCCCCCCµµµCCCCCCCCCCC",
+    "CCCCCCCCCCCCCcccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµµµµµcccccccccCCCCCCCCCCCCCCCCCCCCCCµµµµµCCCCCCCC",
+    "CCCCCCCCCCCcccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµµµµµcccccccccCCCCCCCCCCCCCCCCCCCCCCµµµµµcccccCCC",
+    "CCCCCCcccrcccccµCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµµccccccccccµCCCCCCCCCCCCCCCCCCCCCCCµµµccccccCC",
+    "CCCCCCcccccccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµcccccccccµµµCCCCCCCCCCCCCCCCCCCCCCCCCccccccCC",
+    "CCCCCCccccccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµccccccccccµµµCCCCCCCCCCCCCCCCCCCCCCCCCrccccCCC",
+    "CCCCCCccµµµµcCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccCCCCCCµµKCCCCCCCCCCCCCCCCCCCCCCCCCcccµCCCC",
+    "CCCCCCCCµµµCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccccCCCCCCCµµµµCCCCCCCCCCCCCCCCCCCCCCCCCµµµCCCC",
+    "CCCCCCCCCµcCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµµcCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  ]
+}
