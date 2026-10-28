@@ -44,8 +44,8 @@ def noise(x, y, seed, scale):
             + math.sin((x + y) / (scale * 0.8) + seed * 1.9)) / 3.0
 
 
-def stair(pos, down, to_map, to_pos):
-    return {"type": "portal", "pos": list(pos), "sprite": "cave_stair_down" if down else "cave_stair_up",
+def stair(pos, down, to_map, to_pos, kind="cave"):
+    return {"type": "portal", "pos": list(pos), "sprite": "%s_stair_%s" % (kind, "down" if down else "up"),
             "name": "Stair Down" if down else "Stair Up", "to_map": to_map, "to_pos": list(to_pos),
             "no_battle": False, "denied": ""}
 
@@ -102,6 +102,42 @@ PLANS = {
         "spawns": [("ch_n1_wraiths", "hollow_wraith", (24, 9), 4, 3, 80), ("ch_n2_brutes", "glacier_brute", (44, 10), 4, 2, 80),
                    ("ch_e_wraiths", "hollow_wraith", (54, 27), 5, 3, 80), ("ch_s_brutes", "glacier_brute", (30, 35), 5, 2, 80),
                    ("ch_hall_brutes", "glacier_brute", (30, 20), 5, 3, 90), ("ch_hall_wraiths", "hollow_wraith", (35, 22), 5, 3, 90)],
+    },
+    # ---- A26: under the town's sewer -------------------------------------------------------------
+    "old_galleries": {
+        "name": "Old Galleries", "w": 64, "h": 44, "seed": 13, "spawn_point": (56, 22), "moss": "µ",
+        "ambient": [0.5, 0.52, 0.47],
+        "chambers": {"A": (57, 22, 4.5, 4), "E1": (50, 10, 6, 4.5), "E2": (50, 34, 6, 4.5),
+                     "G1": (31, 10, 6, 4), "G2": (31, 22, 7, 4.5), "G3": (31, 34, 6, 4),
+                     "C1": (11, 12, 6, 4.5), "C2": (11, 32, 6, 4.5)},
+        "tunnels": [("A", "E1"), ("A", "E2"), ("E1", "G1"), ("E2", "G3"), ("G1", "G2"), ("G2", "G3"),
+                    ("G1", "C1"), ("G3", "C2"), ("C1", "C2"), ("G2", "A")],
+        # the old brick galleries in the middle, the crypt wing in the west, the east fallen into cave
+        "zones": [(0, 0, 21, 43, "D", "d", False), (22, 0, 42, 43, "D", "u", False)], "wall_fill": "C", "lining": 1,
+        "teleports": [], "keep_open": [], "fixed": {},
+        "objects": [stair((61, 22), False, "hollowmere_sewers", (39, 21), "abbey"),
+                    stair((7, 35), True, "drowned_cistern", (9, 41), "abbey")],
+        "spawns": [("og_e1_goblins", "goblin", (50, 10), 4, 4, 40), ("og_e2_rats", "rat", (50, 34), 4, 5, 30),
+                   ("og_g1_rats", "rat", (31, 10), 4, 4, 30), ("og_g2_goblins", "goblin", (31, 22), 5, 4, 40),
+                   ("og_g3_gloomwings", "gloomwing", (31, 34), 4, 4, 30),
+                   ("og_c1_skeletons", "skeleton", (11, 12), 4, 4, 50), ("og_c2_skeletons", "skeleton", (12, 31), 4, 3, 50)],
+    },
+    "drowned_cistern": {
+        "name": "Drowned Cistern", "w": 72, "h": 50, "seed": 17, "spawn_point": (9, 41), "moss": None,
+        "ambient": [0.45, 0.5, 0.44], "wall": "D", "floor": "u", "wall_fill": "C", "lining": 1,
+        "chambers": {"A": (8, 42, 4, 3), "W": (12, 25, 6, 5), "N": (36, 7, 7, 4), "NE": (60, 13, 6, 4.5),
+                     "SE": (60, 37, 6, 4.5), "S": (36, 44, 7, 3.5), "X": (36, 25, 0.5, 0.5)},
+        "tunnels": [("A", "W"), ("A", "S"), ("W", "N"), ("N", "NE"), ("NE", "SE"), ("SE", "S"),
+                    ("N", "X"), ("SE", "X"), ("W", "X")],
+        "rim": (36, 25, 18, 12),
+        "pool": (36, 25, 13, 7.5, "~"),                       # the cistern itself: deep, still water
+        "pool_deep": "V",                                     # its middle, darker
+        "teleports": [], "keep_open": [], "fixed": {},
+        "objects": [stair((6, 42), False, "old_galleries", (8, 35), "abbey")],
+        # a ring of five halls round the water, for a party that keeps moving
+        "spawns": [("dc_n_skeletons", "skeleton", (36, 7), 5, 5, 70), ("dc_ne_lurkers", "bog_lurker", (60, 13), 5, 4, 70),
+                   ("dc_se_ghouls", "ashen_ghoul", (60, 37), 5, 4, 70), ("dc_s_lurkers", "bog_lurker", (36, 44), 5, 4, 70),
+                   ("dc_w_ghouls", "ashen_ghoul", (12, 25), 5, 4, 70)],
     },
 }
 
@@ -189,6 +225,32 @@ def build(mid, plan):
                 else:
                     shaped[y][x] = "¤"
         g = shaped
+    if "pool" in plan:                                        # A26: still water in the middle of a hall
+        cx, cy, rx, ry, tile = plan["pool"]
+        for y in range(H):
+            for x in range(W):
+                r = math.hypot((x - cx) / rx, (y - cy) / ry) + (hsh(x, y, 6) - 0.5) * 0.18
+                if r <= 1.0 and g[y][x] == FLOOR:
+                    g[y][x] = tile
+        for _ in range(2):
+            out = []
+            for y in range(2, H - 2):
+                for x in range(2, W - 2):
+                    if g[y][x] not in (tile, FLOOR):
+                        continue
+                    n = sum(g[y + dy][x + dx] == tile for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                    if g[y][x] == FLOOR and n >= 6:
+                        out.append((x, y, tile))
+                    elif g[y][x] == tile and n <= 3:
+                        out.append((x, y, FLOOR))
+            for x, y, c in out:
+                g[y][x] = c
+        if plan.get("pool_deep"):                            # deep water away from the edge
+            deep = [(x, y) for y in range(1, H - 1) for x in range(1, W - 1) if g[y][x] == tile and
+                    all(g[y + dy][x + dx] == tile for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)
+                        if 0 <= y + dy < H and 0 <= x + dx < W)]
+            for x, y in deep:
+                g[y][x] = plan["pool_deep"]
     for (x, y) in plan["keep_open"]:
         g[y][x] = FLOOR
     for t in plan["teleports"]:
@@ -211,7 +273,7 @@ def build(mid, plan):
     # ground cover: moss (or ice) in soft patches
     for y in range(H):
         for x in range(W):
-            if g[y][x] == FLOOR and noise(x, y, seed, 3.3) > 0.35:
+            if plan["moss"] and g[y][x] == FLOOR and noise(x, y, seed, 3.3) > 0.35:
                 g[y][x] = plan["moss"]
     # props hugging the walls, never where they could pinch a tunnel
     protect = set()
@@ -237,6 +299,35 @@ def build(mid, plan):
         g[y][x] = c
     for o in plan["objects"]:
         g[o["pos"][1]][o["pos"][0]] = FLOOR
+    # A26: materials by zone - (x0, y0, x1, y1, wall, floor, moss allowed). The first zone that
+    # holds a cell decides; outside every zone the plan's own wall and floor (cave by default).
+    zones = plan.get("zones", [])
+    base = (plan.get("wall", WALL), plan.get("floor", FLOOR), True)
+    for y in range(H):
+        for x in range(W):
+            z = next(((zw, zf, zm) for (x0, y0, x1, y1, zw, zf, zm) in zones if x0 <= x <= x1 and y0 <= y <= y1), base)
+            c = g[y][x]
+            if c == WALL:
+                g[y][x] = z[0]
+            elif c == FLOOR or (c == plan["moss"] and not z[2]):
+                g[y][x] = z[1]
+            elif c == "K" and z[0] != WALL:
+                g[y][x] = "r"                                 # built halls: rubble, not stalagmites
+    # A26: a built wall is a lining (`lining` tiles, critic: 1) thick; deeper in, the rock it was cut from (a whole
+    # mass of brick wall-tops read as a purple flood across the screen)
+    fill = plan.get("wall_fill")
+    depth = plan.get("lining", 2)
+    if fill:
+        lined = [row[:] for row in g]
+        for y in range(H):
+            for x in range(W):
+                if g[y][x] == fill or walkable(g[y][x]):
+                    continue
+                if g[y][x] in [z[4] for z in zones] + [plan.get("wall", WALL)] and not any(
+                        0 <= x + dx < W and 0 <= y + dy < H and walkable(g[y + dy][x + dx])
+                        for dx in range(-depth, depth + 1) for dy in range(-depth, depth + 1)):
+                    lined[y][x] = fill
+        g = lined
     # checks
     seen = {(sx, sy)}
     q = deque([(sx, sy)])
@@ -256,7 +347,8 @@ def build(mid, plan):
     for (x, y) in plan["fixed"]:
         assert any((x + dx, y + dy) in seen for dx, dy in N4), (mid, "fixed spot unreachable", (x, y))
     d = {"id": mid, "name": plan["name"], "area_type": "cave", "width": W, "height": H,
-         "spawn_point": list(plan["spawn_point"]), "npcs": [], "objects": plan["objects"],
+         "spawn_point": list(plan["spawn_point"]), **({"ambient": plan["ambient"]} if "ambient" in plan else {}),
+         "npcs": [], "objects": plan["objects"],
          "teleports": plan["teleports"],
          "spawns": [{"id": s[0], "monster": s[1], "center": list(s[2]), "radius": s[3], "count": s[4],
                      "respawn_seconds": s[5]} for s in plan["spawns"]],

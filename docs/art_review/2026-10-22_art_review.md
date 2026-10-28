@@ -117,7 +117,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 - **Celular de verdade:** as capturas "mobile" são o cliente de PC no layout de celular.
 - **Contraste sob a luz real de cada mapa:** a medição usa a arte crua, sem a penumbra das masmorras. Nas áreas escuras o contraste real é menor.
 
-## Andamento (rodadas de arte A1–A25, 22/10, commits locais)
+## Andamento (rodadas de arte A1–A26, 22/10, commits locais)
 
 | Rodada | Item | O que mudou | Prova |
 |---|---|---|---|
@@ -141,6 +141,7 @@ Depois de mexer nos geradores, rodar `tools/art/ambient_anim_art.py` (memória d
 | A23 | 18 | Sunscar: rochas internas redesenhadas como mesas arredondadas (elipse de mesma área e centro), afloramentos presos à muralha arredondados sem tocar a muralha, cactos em grupos pequenos, pontinhos do campo de mato removidos. Família de areia (todos os mapas): ondinha de vento só em 2 de 7 variantes, uma única pedrinha numa variante rara (a variante antiga tinha duas na mesma coluna e desenhava tracejados, achado do crítico) | `regions/antes_depois_sunscar_v2.png` |
 | A24 | dono | Muralha da cidade em calcário frio (massa violeta-acinzentada, juntas índigo, adarve um passo mais escuro que o calçamento); bocas de caverna como um objeto desenhado (`cave_mouth`, 80×64 sobre 5×3: blocos de rocha com luz própria, arco com brilho de portal) na Mossy Cave e na Ashen Dungeon, com chegada na frente do arco; estradas do Bramble com 2 tiles, curvas e passando pelas clareiras. Aprovado pelo crítico | `docs/world/img/a24_*.png` |
 | A25 | dono | Cavernas em vários andares (`tools/art/cave_layout.py`): Mossy Cave redesenhada (túneis de 3 tiles sinuosos, escada para baixo com placa), **Mossy Depths** nova (96×64: 6 salões em anel em volta de um abismo para rotação de grupo, 3 bolsões solo) e **Crystal Hollow** nova (64×44: anel de 4 salões e um grande salão). Abismo com tiles próprios (borda iluminada com face de rocha, aro em degradê, fundo com cristais distantes); gelo como superfície sólida (azul com rachaduras, sem ondas), com contraste testado contra glacier brute e rimewisp. Missões da Corra: Below the Moss (nv 20) e The Crystal Hollow (nv 32). Aprovado pelo crítico | `docs/world/img/a25_*.png` |
+| A26 | dono | Andares sob o esgoto (`cave_layout.py` com zonas de material, poça central e revestimento de 1 tile): **Old Galleries** (64×44: galerias de tijolo, ala de criptas, leste desabado em caverna; ratos, gloomwings, goblins contrabandistas e esqueletos, em laço para solo e dupla) e **Drowned Cistern** (72×50: anel de 5 salões de tijolo em volta de uma cisterna de água funda; bog lurkers, ghouls e esqueletos, para grupo). Escada e aviso no esgoto; missões do Brannoc: Smugglers Below (nv 10) e The Drowned Cistern (nv 22). Aprovado pelo crítico | `docs/world/img/a26_*.png` |
 
 **Pendentes (revisor, 22/10):**
 - rato com dorso quente (some no chão cinza da caverna e do esgoto);

@@ -53,7 +53,7 @@
                 "fortress": ["The orcs left the Ashen Dungeon. Orcs never leave without a reason; they went somewhere stronger.", "My scouts saw orc tracks leaving the Ashen Dungeon's old war camp, in its east end, heading west across the Bramble Hills.", "The orc fortress lies in the south-west of the Bramble Hills: follow the trail south from the road, west of the hills' middle. Its gate opens only to an orc horn."]},
      "sells": [], "buys": [],
      "quests": ["sewer_wings", "orders_for_tamsin", "goblin_raiders", "daily_rat_patrol", "outfit_warden", "addon_warden_1", "addon_warden_2",
-                "fortress_scouting", "fortress_orders", "fortress_open", "fortress_seals"]},
+                "fortress_scouting", "fortress_orders", "fortress_open", "fortress_seals", "smugglers_below", "the_drowned_cistern"]},
     {"id": "peddler", "wander_radius": 0, "name": "Pell the Peddler", "sprite": "peddler",
      "greeting": "Pell, trader of the long roads! Potions, runes, curiosities, and I pay well for strange things.",
      "topics": {"roads": "I have walked roads that were not there the year before, and slept in villages that swore they had stood for a thousand years. Nobody else seems to notice.",

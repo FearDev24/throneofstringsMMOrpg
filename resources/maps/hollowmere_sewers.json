@@ -14,7 +14,35 @@
     0.47
   ],
   "npcs": [],
-  "objects": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        40,
+        21
+      ],
+      "sprite": "abbey_stair_down",
+      "name": "Stair Down",
+      "to_map": "old_galleries",
+      "to_pos": [
+        59,
+        22
+      ],
+      "no_battle": false,
+      "denied": ""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        38,
+        22
+      ],
+      "sprite": "signpost",
+      "name": "Faded Notice",
+      "title": "Faded Notice",
+      "text": "A town notice, half washed away: \"Old Galleries below - closed by order of the Watch. Smugglers seen. Further down, the old cistern floods; do not go alone.\""
+    }
+  ],
   "teleports": [
     {
       "pos": [

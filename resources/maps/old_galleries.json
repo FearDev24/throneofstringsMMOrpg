@@ -1,0 +1,177 @@
+{
+  "id": "old_galleries",
+  "name": "Old Galleries",
+  "area_type": "cave",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    56,
+    22
+  ],
+  "ambient": [
+    0.5,
+    0.52,
+    0.47
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        61,
+        22
+      ],
+      "sprite": "abbey_stair_up",
+      "name": "Stair Up",
+      "to_map": "hollowmere_sewers",
+      "to_pos": [
+        39,
+        21
+      ],
+      "no_battle": false,
+      "denied": ""
+    },
+    {
+      "type": "portal",
+      "pos": [
+        7,
+        35
+      ],
+      "sprite": "abbey_stair_down",
+      "name": "Stair Down",
+      "to_map": "drowned_cistern",
+      "to_pos": [
+        9,
+        41
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
+  "teleports": [],
+  "spawns": [
+    {
+      "id": "og_e1_goblins",
+      "monster": "goblin",
+      "center": [
+        50,
+        10
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "og_e2_rats",
+      "monster": "rat",
+      "center": [
+        50,
+        34
+      ],
+      "radius": 4,
+      "count": 5,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "og_g1_rats",
+      "monster": "rat",
+      "center": [
+        31,
+        10
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "og_g2_goblins",
+      "monster": "goblin",
+      "center": [
+        31,
+        22
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "og_g3_gloomwings",
+      "monster": "gloomwing",
+      "center": [
+        31,
+        34
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "og_c1_skeletons",
+      "monster": "skeleton",
+      "center": [
+        11,
+        12
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 50
+    },
+    {
+      "id": "og_c2_skeletons",
+      "monster": "skeleton",
+      "center": [
+        12,
+        31
+      ],
+      "radius": 4,
+      "count": 3,
+      "respawn_seconds": 50
+    }
+  ],
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDCCCCCCCCCCCCCCCcccCCCCCCCCCCCC",
+    "CCCCCCCCCCCDDDDDCCCCCCCCCCCCDDuuuDDDDDDDDDDCCCCCcccccCCCCCCCCCCC",
+    "CCCCCCCCCCDDdddDCDDDDDDDDCDDDuuuuuDDuuuruuDCCCCccccccCCCCCCCCCCC",
+    "CCCCCCCDDDDddddDDDdddduuDDDuuuuuuuuuuuuuuuuCCCµccccccccCCCCCCCCC",
+    "CCCCCCDDdddddddddddddduuuDuuuuuuuuuuuuuuuuucCµµµcccccccKcCCCCCCC",
+    "CCCCCDDdddddddddddddDduuuuuuuuuuuuuuuuDDDuucµµµµcccccccccCCCCCCC",
+    "CCCCDDdddddddddddddDDDDuuuuuuuuuuuuuuuDCDDuµµµµccccccccccCCCCCCC",
+    "CCCCDddddddddddddDDDCCDDDuuuuuuuuuuuuDDCCDDµµµµcccccccccCCCCCCCC",
+    "CCCCDddddddddddddDCCCCCCDDuuuuuuuuuuDDCCCCDCCµµcccccccccCCCCCCCC",
+    "CCCCDddddddddddddDCCCCCCCDDuuuuuuuuDDCCCCCCCCµµccccccccCCCCCCCCC",
+    "CCCCDDddddddddddDDCCCCCCCCDDDDuuuuuDCCCCCCCCCCCCCccccccCCCCCCCCC",
+    "CCCCCDDDDddddddDDCCCCCCCCCCCCDDuuurDCCCCCCCCCCCCCCcccccccCCCCCCC",
+    "CCCCCCCCDDddddDDCCCCCCCCCCCCDDuuuuuDCCCCCCCCCCCCCCCcccccccCCCCCC",
+    "CCCCCCCCCDddddDCCCCCCCCCCCCDDuuuuuuDDDDDDDDCCCCCCCCCCµµccccCCCCC",
+    "CCCCCCCCCDDdddDDCCCCCCCCCDDDuuuuuuuDDuuuuuDCCCCCCCCCCCcccccCCCCC",
+    "CCCCCCCCCCDDdddDCCCCCCCCDDuuuuuuuuuuuuuuuuucCCCCCCCCCCcccccccCCC",
+    "CCCCCCCCCCCDdddDDCCCCCCCDuuuuuuuuuuuuuuuuuuccCCCCCCCCcccccccccCC",
+    "CCCCCCCCCCCDDdddDCCCCCCCDuuuuuuuuuuuuuuDDuucµµµCCCCCccccccccccCC",
+    "CCCCCCCCCCCDdddDDCCCCCCCDuuuuuuuuuuuuuDDDDDcµµµµµµµcccccccccccCC",
+    "CCCCCCCCCCDDdddDCCCCCCCCDuuuuuuuuuuuuuDCCCDCCµµµµµµcccccccccccCC",
+    "CCCCCCCCCCDddddDCCCCCCCCDuuuuuuuuuuuuuDCCCCCCCCµµµccCCcccccKcCCC",
+    "CCCCCCCCCDDdddDDCCCCCCCCDDuuuuDDuuuuuDDCCCCCCCCCCCCCCCcccKCCCCCC",
+    "CCCCCCCCDDddddDDDCCCCCCCCDDDDDDDuurDDDCCCCCCCCCCCCCCCCCcccCCCCCC",
+    "CCCCCCCDDdddddddDCCCCCCCCCCCDDuuuuuDCCCCCCCCCCCCCCCCCCCcccCCCCCC",
+    "CCCCCCDDddddddddDCCCCCDDDDDCDuuuuuDDCCCCCCCCCCCCCcccccccccCCCCCC",
+    "CCCCDDDdddddddddDCCCDDDuuuDDDuuuuDDCCCCDDDDCCCCCcccccccccCCCCCCC",
+    "CCCDDdddddddddddDCCDDduuuuuuuuuuuuDDDCDDuuucccCCccccccccCCCCCCCC",
+    "CCCDddddddddddddDDDDdduuuuuuuuuuuuuuDDDuuuucccccccccccccCCCCCCCC",
+    "CCCDdddddddddddddddddduDDuuuuuuuuuuuuDuuuuucccccccccccccCCCCCCCC",
+    "CCCDDdddddddddddddddddDDDuuuuuuuuuuuuuuuuDDCccccccccccccCCCCCCCC",
+    "CCCCDDDdddddddddddddDDDCDuuuuuuuuuuuuuuuDDCCccccccccccccCCCCCCCC",
+    "CCCCCCDDDDddddddDDDDDCCCDDuuuuuuuuuuuuDDDCCCCcccccccccccCCCCCCCC",
+    "CCCCCCCCCDDDDDDDDCCCCCCCCDDuuuuuuuuuuDDCCCCCCccccccKccccCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCDDuuDDDDuDDDCCCCCCCCccµµCCcccCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDCCDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  ]
+}

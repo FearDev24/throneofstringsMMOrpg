@@ -1,0 +1,145 @@
+{
+  "id": "drowned_cistern",
+  "name": "Drowned Cistern",
+  "area_type": "cave",
+  "width": 72,
+  "height": 50,
+  "spawn_point": [
+    9,
+    41
+  ],
+  "ambient": [
+    0.45,
+    0.5,
+    0.44
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        6,
+        42
+      ],
+      "sprite": "abbey_stair_up",
+      "name": "Stair Up",
+      "to_map": "old_galleries",
+      "to_pos": [
+        8,
+        35
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
+  "teleports": [],
+  "spawns": [
+    {
+      "id": "dc_n_skeletons",
+      "monster": "skeleton",
+      "center": [
+        36,
+        7
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "dc_ne_lurkers",
+      "monster": "bog_lurker",
+      "center": [
+        60,
+        13
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "dc_se_ghouls",
+      "monster": "ashen_ghoul",
+      "center": [
+        60,
+        37
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "dc_s_lurkers",
+      "monster": "bog_lurker",
+      "center": [
+        36,
+        44
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 70
+    },
+    {
+      "id": "dc_w_ghouls",
+      "monster": "ashen_ghoul",
+      "center": [
+        12,
+        25
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 70
+    }
+  ],
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDuruDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDuuuuruuuuuruDCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDuuuuuuuuuuuuuDDDDCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDuuuuuuuuuuuuuuuuDDCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDuuuuuuuuuuuuuuuuuDDCCCCCCCDDDDCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDuuuuuuuuuuuuuuuuuuDDCCCCCDDuuDDDCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDuuuuuuuuuuuDDDuuuuDDCCCCDuuuuuDDDDDCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCDDDDDuuuuuuuuuDDDDCDDuuuuDDCCCDuuuuuuuuuDDCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCDDDDuuuuuuuuuuuuuDCCCCCDDuuuuDDDDDuuuuuuuuuuDDCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCDDuuuuuuuuuuDDDuuuDDCCCCCDDuuuuuuuruuuuuuuuuuuDCCCC",
+    "CCCCCCCCCCCCCCCCCCCCDDuuuuuuuuuuuDDDuuuuDDDDDDDDDuuuuuuuuuuuuuuuuuuDCCCC",
+    "CCCCCCCCCCCCCCCCCCCDDuuuuuuuuuuuuuuuuuuuuuuuuuDDDDDuuuuuuuuuuuuuuuuDCCCC",
+    "CCCCCCCCCCCCCCCCCCDDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDDDDDDuuuuuuuuuuuuDCCCC",
+    "CCCCCCCCCCCCCCCCCCDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDDCCDDuuuuuuuuuDDDCCCC",
+    "CCCCCCCCCCCCCCCCCDDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDDCCDDuuuuuDDDDCCCCCC",
+    "CCCCCCCCCCCCCCCCCDuuuuuuuuuuuuuuu~u~~~~uuuuuuuuuuuuuDCCCDDuuuuDCCCCCCCCC",
+    "CCCCCCCCCCCCCDDDDDuuuuuuuuuu~~~~~~~~~~~~~~~~~uuuuuuuDDCCCDuuuuDCCCCCCCCC",
+    "CCCCCCCDDDDDDDuuuuuuuuuuuuu~~~~~~~~~~~~~~~~~~~~uuuuuuDCCDDuuuDDCCCCCCCCC",
+    "CCCCCCDDuuuDDuuuuuuuuuuuu~~~~~VVVVVVVVVVVVV~~~~uuuuuuDCCDuuuuDCCCCCCCCCC",
+    "CCCCCCDuuuuuuuuuuuuuuuuu~~~~~VVVVVVVVVVVVVVVV~~uuuuuuDCCDuuuDDCCCCCCCCCC",
+    "CCCCCDDuuuuuuuuuuuDDuuuu~~~VVVVVVVVVVVVVVVVVV~~~uuuuuDCDDuuuDCCCCCCCCCCC",
+    "CCCCCDuuuuuuuuuuuuDDuuu~~~VVVVVVVVVVVVVVVVVVV~~~~uuuuDCDuuuDDCCCCCCCCCCC",
+    "CCCCCDuuuuuuuuuuuuuruuu~~~VVVVVVVVVVVVVVVVVVVV~~~~uuuDCDDruDDCCCCCCCCCCC",
+    "CCCCCDuuuuuuuuuuuuuuuuuu~~~~VVVVVVVVVVVVVVVVVVV~~uuuuDCCDuuuDCCCCCCCCCCC",
+    "CCCCCDDuuuuuuuuuuuuuuuuu~~~~VVVVVVVVVVVVVVVVV~~~~uuuuDCCDuuuDDCCCCCCCCCC",
+    "CCCCCCDDDuuuuuuuuDDuuuuuuu~~~VVVVVVVVVVVVVVVV~~~~uuuuDCCDDuuuDDCCCCCCCCC",
+    "CCCCCCCCDDuuuuuuDDDDuuuuuu~~~~~~VVVVVVVVV~~~~~~uuuuuDDCCCDuuuuDCCCCCCCCC",
+    "CCCCCCCCCDDuuuuDDCCDuuuuuuu~~~~~~~~VVVVVV~~~~~~uuuuuDCCCCDDuuuDCCCCCCCCC",
+    "CCCCCCCCCCDuuuDDCCCDDuuuuuuuuu~~~~~~~~~~~~~uuuuuuuuuDDCCCCDuuuDDCCCCCCCC",
+    "CCCCCCCCCCDDuuuDCCCCDuuuuuuuuuuuu~~~~~~~~~~uuuuuuuuuuDCDDDDuuuuDCCCCCCCC",
+    "CCCCCCCCCCDDuuuDCCCCDDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDDDuuuuuuuDDCCCCCCC",
+    "CCCCCCCCCDDuuuuDCCCCCDDuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuDDuuuuuuuuDDDCCCCC",
+    "CCCCCCCCDDuuuuDDCCCCCCDDuuuuuuuuuuuuuuuuuuuuuuuuDDDuuuuuuuuuuuuuuuDDCCCC",
+    "CCCCCCCDDuuuuDDCCCCCCCCDDDDuuuuuuuuuuuuruuuuuuuDDCDDuuuuuuuuuuuuuuuDDCCC",
+    "CCCCCCDDuuuuDDCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDCDDuuuuuuuuuuuuuuuuuDCCC",
+    "CCCCCCDuuuuDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDuuuuuuuuuuuuuuuuuuDCCC",
+    "CCCCCDDuuuDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDuuuuDDuuuuuuuuuuuuDDCCC",
+    "CCCCDDuuuuDDDCCCCCCCCCCDDDDDDDDDDDDDDDDDDDCCCCDDuuuuDDDuuuuuuuuDDDDDCCCC",
+    "CCCCDuuuuuuuDDDCCCCCCDDDuuuuuuuuuuuuDDuuuDDDCDDuuuuDDCDDDuuuuuDDCCCCCCCC",
+    "CCCDDuuuuuuuuuDDDCCDDDuuuuuuuuuuuuuuuuuuuuuDDDuuuuDDCCCCDDDDDDDCCCCCCCCC",
+    "CCCDuuuuuuuuuuuuDDDDuuuuuuuuDuuuuuuuuuuuuuuuuuuuuDDCCCCCCCCCCCCCCCCCCCCC",
+    "CCCDDuuuuuuuuuuuuuuuuuuuuDDDDDuuuuuuuuuuuuuuuuuuDDCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCDDDDDDDDDuuuuuuuuuDDDDCCCDuuuuuuuuuuuuruuuDDDCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCDDDDuuuuDDDCCCCCCDDuuuuuuuuuuuDDDDDCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCDDDDDDCCCCCCCCCDDDDuuuuDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  ]
+}
