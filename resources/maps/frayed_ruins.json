@@ -9,7 +9,24 @@
     21
   ],
   "npcs": [],
-  "objects": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        7,
+        3
+      ],
+      "sprite": "abbey_stair_up",
+      "name": "Stair Up",
+      "to_map": "frayed_approach",
+      "to_pos": [
+        9,
+        8
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
   "teleports": [
     {
       "pos": [

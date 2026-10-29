@@ -1,0 +1,44 @@
+{
+  "id": "corpse_goblin_warchief",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead goblin warchief face down in its crimson tunic, the horned helm rolled aside, cleaver beside it.",
+  "palette": {
+    ".": "transparent",
+    "g": "moss_hi",
+    "G": "moss",
+    "D": "moss_lo",
+    "Z": "moss_lo",
+    "k": "outline",
+    "v": "wood",
+    "s": "steel_hi",
+    "S": "steel",
+    "h": "bone_hi",
+    "H": "bone",
+    "C": "db_crimson",
+    "c": "red_lo",
+    "r": "red_lo",
+    "R": "red"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..h.......s.....",
+      "..hHHHgGD.sS....",
+      "..CCcCgkkD.v....",
+      ".GCCCCCDDD..v...",
+      "..rRRRRrZZ......",
+      "...rRRRRRr......",
+      "................"
+    ]
+  ]
+}

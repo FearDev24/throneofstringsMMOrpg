@@ -1,0 +1,33 @@
+{
+  "id": "mesa_path_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mesa trail variant.",
+  "palette": {
+    "o": "db_tan",
+    "r": "db_bronze",
+    "D": "db_brown",
+    "T": "db_umber"
+  },
+  "frames": [
+    [
+      "DrrrorDDTDrDDTrD",
+      "DoDDorrDrDDDorDD",
+      "oDDDDDrDrorDroDo",
+      "DDDrDorrrrTDDDro",
+      "DDDDDorrDDDoroDD",
+      "oDoDDrDoDDDooDDr",
+      "DDoDDDDDDrDrDooD",
+      "oTorDoDorooDDoDo",
+      "oTDorDDrDDoDDDoD",
+      "DDDooDooDDDDDoor",
+      "DDDDrDrDDorooorD",
+      "rDoDDDoorDDDroDD",
+      "DDooooDoDrrDrDDo",
+      "DoDDoDDoorDooroo",
+      "oororDDDoDoDoDrD",
+      "DDDDDDoDDDorDDDD"
+    ]
+  ]
+}

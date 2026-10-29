@@ -1,0 +1,33 @@
+{
+  "id": "mesa_path",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mesa trail (A29): warm sandstone grit. (tools/art/desert_art.py)",
+  "palette": {
+    "o": "db_tan",
+    "r": "db_bronze",
+    "D": "db_brown",
+    "T": "db_umber"
+  },
+  "frames": [
+    [
+      "oDDDroDTDDoDoroD",
+      "DDoDDDoDDDDroDDr",
+      "DrDDoroDDrDDDDrr",
+      "DDDDrDDDrDrrDoDD",
+      "oooDoDoDDooTroDr",
+      "DoorDDorrrDrDooD",
+      "DorDDoDoooDroDoo",
+      "oDooooTDDDDrrrDo",
+      "DooDoDDrrrrrrDDD",
+      "rDDoDDDoDrrroDDo",
+      "DrDoDDooDrooDDoo",
+      "DDDDrDroDDDDDDDD",
+      "TDoDDDrroorrrDrD",
+      "DDorDDDDDoDDoDoD",
+      "oDoDoTrDoDDrDDDr",
+      "DDDDDrorooDrDoDo"
+    ]
+  ]
+}

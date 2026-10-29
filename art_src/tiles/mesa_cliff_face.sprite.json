@@ -1,0 +1,43 @@
+{
+  "id": "mesa_cliff_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mesa front (A29): a lip of sand over fluted red sandstone.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_brown",
+    "D": "db_brown",
+    "M": "db_orange",
+    "C": "db_umber",
+    "K": "db_night",
+    "o": "db_tan",
+    "g": "db_peach",
+    "m": "db_bronze",
+    "r": "db_bronze",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "ogogogoggogogogg",
+      "grgrgrgrrgrgrgrr",
+      "rDrMrDrDMrDrDrDD",
+      "DDTMDDTDMDDTDMCD",
+      "DDTMDDTDMDDTDMDD",
+      "DDTMDDTDMDDTCMDD",
+      "DDTDDDTDDDDTDDDD",
+      "CCCDDCCCCCCCDDDC",
+      "DDCDDDTDDDDTDDDD",
+      "DTTDDTTDCDTTDDTT",
+      "TTTDCTTCDTTTCDTT",
+      "TTTDTTCCDTTTCDTT",
+      "TTuDTTuCDTTuCDTT",
+      "TTuDCCCCDTTuCCCC",
+      "rrCrCCrrCrrrrCrr"
+    ]
+  ]
+}

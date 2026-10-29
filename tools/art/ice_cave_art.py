@@ -5,8 +5,12 @@ family - and icicles hanging off the wall's front.
   ice_cave_wall (+ _face)  navy and indigo rock, the front lit steel, icicles of db_ice
   ice_cave_floor           cold grey stone, indigo cracks
 
+and the same for the sand caves under the Sunscar (A29, the Sand Burrows):
+  sand_cave_wall (+ _face) dark sandstone, plum in the cracks, the front lit brown
+  sand_cave_floor          packed umber earth, plum cracks (sand drifts lie on it)
+
   python tools/art/ice_cave_art.py
-  godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/tiles/ice_cave_*.sprite.json
+  godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/tiles/ice_cave_*.sprite.json art_src/tiles/sand_cave_*.sprite.json
 """
 import glob
 import json
@@ -15,17 +19,21 @@ import os
 COLD = {"db_stone": "db_navy", "db_charcoal": "db_indigo", "db_night": "db_night", "db_slate": "db_steel",
         "db_plum": "db_indigo", "db_mauve": "db_steel"}
 FLOOR = {"db_stone": "db_slate", "db_charcoal": "db_indigo", "db_slate": "db_mauve", "db_mauve": "db_steel"}
+# A29 (contrast rule 1): the floor kept dark, so the pale sandcoils and the dark scorchbacks both stand out
+SAND = {"db_stone": "db_umber", "db_charcoal": "db_plum", "db_night": "db_night", "db_slate": "db_brown",
+        "db_mauve": "db_bronze"}
+SAND_FLOOR = {"db_stone": "db_umber", "db_charcoal": "db_plum", "db_slate": "db_brown", "db_mauve": "db_bronze"}
 
 
 def hsh(x, y, s=0):
     return (((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) % 1000) / 1000.0
 
 
-def recolour(src, dst, table, icicles=False):
+def recolour(src, dst, table, icicles=False, what="Cold cave (A28)"):
     d = json.load(open(src, encoding="utf-8"))
     d["id"] = os.path.basename(dst).replace(".sprite.json", "")
     d["palette"] = {k: table.get(v, v) for k, v in d["palette"].items()}
-    d["notes"] = "Cold cave (A28): %s recoloured by tools/art/ice_cave_art.py." % os.path.basename(src).replace(".sprite.json", "")
+    d["notes"] = what + ": %s recoloured by tools/art/ice_cave_art.py." % os.path.basename(src).replace(".sprite.json", "")
     if icicles:                                         # hanging from the top of the wall's front
         d["palette"]["I"] = "db_ice"
         d["palette"]["W"] = "db_white"
@@ -44,4 +52,8 @@ for f in sorted(glob.glob("art_src/tiles/cave_wall*.sprite.json")):
     recolour(f, f.replace("cave_wall", "ice_cave_wall"), COLD, icicles="_face" in f)
 for f in sorted(glob.glob("art_src/tiles/cave_floor*.sprite.json")):
     recolour(f, f.replace("cave_floor", "ice_cave_floor"), FLOOR)
-print("ice cave tiles written")
+for f in sorted(glob.glob("art_src/tiles/cave_wall*.sprite.json")):
+    recolour(f, f.replace("cave_wall", "sand_cave_wall"), SAND, what="Sand cave (A29)")
+for f in sorted(glob.glob("art_src/tiles/cave_floor*.sprite.json")):
+    recolour(f, f.replace("cave_floor", "sand_cave_floor"), SAND_FLOOR, what="Sand cave (A29)")
+print("ice and sand cave tiles written")

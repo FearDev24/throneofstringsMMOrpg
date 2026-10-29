@@ -1,4 +1,5 @@
-"""Mountains: Split Ridge (world plan item 4, round A27) and Wyrm's Spine (item 6, round A28).
+"""Mountains: Split Ridge (world plan item 4, round A27), Wyrm's Spine (item 6, round A28) and the
+High Mesas (item 8, round A29).
 
 The game had no mountain: every outdoor map is flat. Height here is told the way a top-down map
 can tell it: terraces, each one ringed by a cliff (tools/art/cliff_art.py; its face shows to the south),
@@ -13,11 +14,15 @@ The Wyrm's Spine (A28) is the same build in snow: pine forest at the foot, open 
 the narrow slopes (rimewisps, for one), a glacier plateau (glacier brutes in camps, for a party)
 and one long ridge on top, the spine, where a crack in the ice runs down towards the Wyrm.
 
+The High Mesas (A29) are the same build in the desert, but split: a terrace level may be a list of
+separate ellipses, so the sand floor holds five mesas of red sandstone, each climbed by its own cut
+stair, small plateaus for lone hunters; the largest has a second tier on top.
+
 Everything a player must reach (spawn centres, the exit) is checked from the way in, and no
 terrace may be climbed except by the trail's ramps.
 
   python tools/art/mountain_layout.py [ids...]
-  godot --headless --path . --script res://tools/resave_maps.gd -- split_ridge wyrm_spine
+  godot --headless --path . --script res://tools/resave_maps.gd -- split_ridge wyrm_spine high_mesas
 """
 import json
 import math
@@ -44,17 +49,26 @@ def inside(x, y, cx, cy, rx, ry, seed):
     return math.hypot((x - cx) / rx, (y - cy) / ry) <= wob
 
 
+def within(x, y, shapes, seed):
+    """One ellipse, or (A29) a list of separate ones."""
+    if not isinstance(shapes[0], (list, tuple)):
+        return inside(x, y, *shapes, seed)
+    return any(inside(x, y, *s, seed + 10 * i) for i, s in enumerate(shapes))
+
+
 def build(MID, P):
     W, H = P["w"], P["h"]
     L1, L2, SUMMITS = P["L1"], P["L2"], P["summits"]
+    PATH = P.get("path", ":")
+    RIMS = P.get("rims")                                # A29: a rim tile per side the drop faces, not a ledge
     # ---- 1. height: nested terraces -----------------------------------------------------------------
     lvl = [[0] * W for _ in range(H)]
     for y in range(H):
         for x in range(W):
             k = 0
-            if inside(x, y, *L1, 1):
+            if within(x, y, L1, 1):
                 k = 1
-                if inside(x, y, *L2, 2):
+                if L2 and within(x, y, L2, 2):
                     k = 2
                     if any(inside(x, y, *s, 3 + i) for i, s in enumerate(SUMMITS)):
                         k = 3
@@ -77,7 +91,11 @@ def build(MID, P):
                     if lvl[y - 1][x] == k:
                         g[y - 1][x] = CLIFF
                 elif g[y][x] != CLIFF:
-                    g[y][x] = LEDGE
+                    if RIMS:
+                        side = "n" if lvl[y - 1][x] < k else "e" if lvl[y][x + 1] < k else "w"
+                        g[y][x] = RIMS[side]
+                    else:
+                        g[y][x] = LEDGE
     # the lower ground at the foot of a cliff lies in its shadow (the shadow tile is grass)
     shadow, under = P.get("shadow") or (None, "")
     for y in range(1, H - 2 if shadow else 1):
@@ -117,7 +135,8 @@ def build(MID, P):
         lay(points)
     for (x, y) in trail:
         if 2 <= x < W - 2 and 2 <= y < H - 2:
-            g[y][x] = PATH                                                      # a ramp where it crosses a cliff
+            ramp = g[y][x] in (CLIFF, LEDGE) + tuple((RIMS or {}).values())  # cut through the rock
+            g[y][x] = P.get("ramp", PATH) if ramp else PATH                     # a ramp where it crosses a cliff
 
     # ---- 4. the outpost: barricades, banners, braziers round each camp, the middle kept open -------
     PROPS = P.get("props", "")
@@ -130,7 +149,7 @@ def build(MID, P):
     # ---- 5. dressing: trees round the foot, boulders on the slopes, snow rocks and pines up top ------
     for y in range(2, H - 2):
         for x in range(2, W - 2):
-            if g[y][x] not in ".,ni¶" + SCREE + ALPINE or (x, y) in trail:
+            if g[y][x] not in P.get("dressable", ".,ni¶" + SCREE + ALPINE) or (x, y) in trail:
                 continue
             near_trail = any((x + dx, y + dy) in trail for dx in (-1, 0, 1) for dy in (-1, 0, 1))
             if near_trail:
@@ -229,6 +248,20 @@ def spine_dress(k, r, x, y):
     return None
 
 
+def mesa_ground(k, x, y, r):
+    if k == 0:                                          # the desert floor: sand (hardpan would read as the trail)
+        return "s"
+    return "¾"                                          # stony sand on the mesas and their high tier (olive read as pasture)
+
+
+def mesa_dress(k, r, x, y):
+    if k == 0 and r < 0.035:
+        return "Z" if r < 0.025 else "X"                # cactus and dead trees on the sand
+    if k >= 1 and r < 0.02:
+        return "p"                                      # loose rocks on the tops
+    return None
+
+
 SR_CAMPS = [(22, 21), (31, 29), (48, 31), (65, 29), (74, 21), (48, 10)]   # the outpost ring on the plateau
 PLANS = {
     "split_ridge": {
@@ -283,6 +316,32 @@ PLANS = {
             ("ws_glacier_e_brutes", "glacier_brute", (61, 24), 3, 3, 75), ("ws_glacier_n_wraiths", "hollow_wraith", (40, 19), 3, 3, 75),
             # the spine: a mix, for a strong group
             ("ws_spine_brutes", "glacier_brute", (50, 12), 3, 3, 90), ("ws_spine_wisps", "rimewisp", (56, 12), 3, 4, 90)],
+    },
+    "high_mesas": {
+        "name": "High Mesas", "w": 80, "h": 56,
+        # five mesas apart on the sand; the middle one is the biggest and has a second tier
+        "L1": [(16, 15, 9, 6), (62, 14, 10, 6), (40, 27, 12, 7), (17, 40, 9, 5.5), (63, 40, 10, 5.5)],
+        "L2": [(40, 26, 6, 3.5)], "summits": [],
+        "ground": mesa_ground, "dress": mesa_dress, "dressable": "s:¾",
+        "shadow": ("»", "s:«"), "cliff": "¼", "frame": ("r", "r"), "open": "«",
+        "rims": {"n": "¡", "e": "¨", "w": "ª"}, "path": "«", "ramp": "¯",
+        "arrive": (40, 51), "tp": (40, 53), "camps": [],
+        "trails": [[(40, 52), (36, 47), (40, 41), (40, 37)],                         # north from the way in, up the big mesa
+                   [(40, 37), (40, 33), (36, 30), (40, 27)],                         # its second tier
+                   [(36, 47), (28, 46), (22, 46), (17, 44)],                         # the south-west mesa
+                   [(40, 41), (50, 45), (58, 46), (62, 44)],                         # the south-east mesa
+                   [(28, 46), (28, 34), (24, 24), (18, 20), (16, 16)],               # round the west, up the north-west mesa
+                   [(50, 45), (54, 34), (58, 24), (62, 19), (63, 15)]],              # round the east, up the north-east mesa
+        "objects": [{"type": "sign", "pos": [42, 50], "sprite": "signpost", "name": "Caravan Marker", "title": "Caravan Marker",
+                     "text": "A cairn the caravans used to steer by: \"Five mesas, each with a stair cut in its side. The tops are small and the beasts few: one hunter at a time. The big one in the middle has a second tier, and the scorchbacks there are old and slow to die.\""}],
+        "teleports": [{"pos": [40, 53], "to_map": "sunscar_wastes", "to_pos": [53, 4]}],
+        "spawns": [
+            # a mesa each, few, quick to come back, for one hunter (T3 low)
+            ("hm_nw_coils", "sandcoil", (15, 14), 3, 3, 45), ("hm_ne_scorch", "scorchback", (63, 13), 3, 2, 50),
+            ("hm_sw_scorch", "scorchback", (16, 39), 3, 2, 50), ("hm_se_coils", "sandcoil", (64, 39), 3, 3, 45),
+            ("hm_mid_coils", "sandcoil", (33, 30), 3, 3, 45), ("hm_top_scorch", "scorchback", (42, 25), 2, 3, 60),
+            # on the sand between: a few coils
+            ("hm_sand_coils", "sandcoil", (50, 50), 4, 2, 45)],
     },
 }
 

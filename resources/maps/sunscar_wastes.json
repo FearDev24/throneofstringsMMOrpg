@@ -9,7 +9,30 @@
     22
   ],
   "npcs": [],
-  "objects": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        12,
+        18
+      ],
+      "sprite": "signpost",
+      "name": "Burrow Stake",
+      "title": "Burrow Stake",
+      "text": "A caravan stake by a hole in the mesa: \"The Sand Burrows. Coils and scorchbacks in the tunnels, few at a time. The lower burrows run into the ruins' old stone: go there as a party.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        55,
+        4
+      ],
+      "sprite": "signpost",
+      "name": "Cut Stair",
+      "title": "Cut Stair",
+      "text": "Steps cut into the rock lead up through a notch: \"The High Mesas. Five tops with a stair each, a beast or two on every one. A place for one hunter.\""
+    }
+  ],
   "teleports": [
     {
       "pos": [
@@ -31,6 +54,28 @@
       "to_pos": [
         4,
         21
+      ]
+    },
+    {
+      "pos": [
+        10,
+        16
+      ],
+      "to_map": "sand_burrows",
+      "to_pos": [
+        32,
+        4
+      ]
+    },
+    {
+      "pos": [
+        53,
+        2
+      ],
+      "to_map": "high_mesas",
+      "to_pos": [
+        40,
+        52
       ]
     }
   ],
@@ -127,7 +172,7 @@
   "rows": [
     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
-    "rrrrrsrrsrrsssrrsssrssrsrssrssrrsrsrsrrrssrrsssrsssr::rrsssrrrrr",
+    "rrrrrsrrsrrsssrrsssrssrsrssrssrrsrsrsrrrssrrsssrsssrr>rrsssrrrrr",
     "rrrsssssssssssrrrrrrsssssssssZZssssssssssssss::ss::::::::::::rrr",
     "rrrssXssssssssssrrrrssssssssZsssrrrrrssssssss::ss::::::::::::srr",
     "rrrsssssssssssssrrrsssssssssssssrrrrrrsssssss::::::::::::::::rrr",
@@ -139,10 +184,10 @@
     "rrrsssssssssssssssZsXssssssssssssssssssrrrrsX::ss::::::::::::rrr",
     "rrsssssssssssssssssZsssssssssssssssssssssssss::::::::::::::::rrr",
     "rrrssXsssssssssssssssssssssssssssssssssssssss::::::::::::::::srr",
-    "rrrsssssrrrssssXsssssZrrrrssssssssssssssssZs:::::::::::::::::rrr",
-    "rrrssZssrrrrssssssssssrrrrssssssssssssssssZs:::::::::::::::::rrr",
-    "rrsZZZssrrrrsXsZssssssrrrssssss&sssssssssssX:::::::::::::::::rrr",
-    "rrssZsssrrrsssssZssZZsssssssssssssssssssssss::::::::::ss:::::rrr",
+    "rrrssssssrrrsssXsssssZrrrrssssssssssssssssZs:::::::::::::::::rrr",
+    "rrrssZssrrrrrsssssssssrrrrssssssssssssssssZs:::::::::::::::::rrr",
+    "rrsZZZsssr>rsXsZssssssrrrssssss&sssssssssssX:::::::::::::::::rrr",
+    "rrssZsssssssssssZssZZsssssssssssssssssssssss::::::::::ss:::::rrr",
     "rrsssssssssssssssZsZssZsXsss:::P:::sssssssss:::::::::ss:::X::rrr",
     "rrrsssssssssssssssssssZssss:::::::::ssssssss::::::ssss:::::::srr",
     "rrrsssssssssssssssssssssssP::~~~~~::Psssssss::X::Xssrr:::::::rrr",
@@ -169,5 +214,14 @@
     "rrrsrsrrrssrrrrrrsrrrrssrssssrsssrrrsrsrrZssssrrrsrrssrrrrsrsrrr",
     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+  ],
+  "decor": [
+    {
+      "sprite": "sand_mouth",
+      "x": 8,
+      "y": 14,
+      "w": 5,
+      "h": 3
+    }
   ]
 }

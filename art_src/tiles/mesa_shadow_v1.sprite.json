@@ -1,0 +1,43 @@
+{
+  "id": "mesa_shadow_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mesa shadow variant.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_brown",
+    "D": "db_brown",
+    "M": "db_orange",
+    "C": "db_brown",
+    "K": "db_night",
+    "o": "db_tan",
+    "g": "db_peach",
+    "m": "db_bronze",
+    "r": "db_bronze",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "CrrrrCCCrCCrCrCC",
+      "CrrCrrrrCCrrrCCr",
+      "CCrCrCCrrCrrrrCr",
+      "rrrrrooorrorrrrr",
+      "rrrrrCrorrroorrr",
+      "rrrrorrrrrrrrrrr",
+      "rrrrororrrrrrCrr",
+      "oroororroooooroo",
+      "oorrrroooorroror",
+      "rrroorooroooorrr",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

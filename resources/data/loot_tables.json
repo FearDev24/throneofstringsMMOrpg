@@ -14,6 +14,13 @@
       {"item": "leather_helmet", "chance": 0.08, "min": 1, "max": 1},
       {"item": "health_potion", "chance": 0.05, "min": 1, "max": 1}
     ]},
+    {"id": "goblin_warchief", "gold": [30, 70], "gold_chance": 1.0, "entries": [
+      {"item": "goblin_ear", "chance": 1.0, "min": 2, "max": 3},
+      {"item": "hand_axe", "chance": 0.15, "min": 1, "max": 1},
+      {"item": "iron_helmet", "chance": 0.06, "min": 1, "max": 1},
+      {"item": "copper_ring", "chance": 0.08, "min": 1, "max": 1},
+      {"item": "health_potion", "chance": 0.3, "min": 1, "max": 2}
+    ]},
     {"id": "skeleton", "gold": [5, 20], "gold_chance": 0.9, "entries": [
       {"item": "bone_shard", "chance": 0.45, "min": 1, "max": 2},
       {"item": "mace", "chance": 0.05, "min": 1, "max": 1},

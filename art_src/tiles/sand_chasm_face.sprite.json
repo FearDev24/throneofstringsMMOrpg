@@ -1,0 +1,35 @@
+{
+  "id": "sand_chasm_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "The Frayed Approach's fall (A29): sandstone lip, face into the dark.",
+  "palette": {
+    "g": "db_peach",
+    "D": "db_brown",
+    "T": "db_umber",
+    "C": "db_plum",
+    "K": "db_night",
+    "B": "db_black"
+  },
+  "frames": [
+    [
+      "gggggggggggggggg",
+      "DDDDDDDDDDDDDDDD",
+      "DTDTDDTTDDTDTDDT",
+      "TTDTTDTTDTTDTTDT",
+      "TDTTDTTDTTDTTDTT",
+      "TDTTDTTDTTDTTDTT",
+      "DTTDTTDTTDTTDTTD",
+      "CCTCCCTTCTTCCCCC",
+      "CCCTTCTCCCCCTTCC",
+      "CCCTCCCCTCCCCTCC",
+      "CTCTCTCCCCCCCTCC",
+      "KCKKCKKKKKKCCCKK",
+      "KKCKKKCKKCKKKCKK",
+      "KKKKCKCKKKKCCKCC",
+      "BBBBBBBBBBBBBBBB",
+      "BBBBBBBBBBBBBBBB"
+    ]
+  ]
+}

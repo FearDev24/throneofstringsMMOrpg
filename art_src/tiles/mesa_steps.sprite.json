@@ -1,0 +1,34 @@
+{
+  "id": "mesa_steps",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Steps cut in the sandstone where a mesa trail climbs a cliff (A29).",
+  "palette": {
+    "o": "db_tan",
+    "g": "db_peach",
+    "D": "db_brown",
+    "T": "db_umber",
+    "C": "db_plum"
+  },
+  "frames": [
+    [
+      "CggggggggggggggC",
+      "CooooooooooooooC",
+      "CDDDDDDDDDDDDDDC",
+      "CTTTTTTTTTTTTTTC",
+      "CggggggggggggggC",
+      "CooooooooooooooC",
+      "CDDDDDDDDDDDDDDC",
+      "CTTTTTTTTTTTTTTC",
+      "CggggggggggggggC",
+      "CooooooooooooooC",
+      "CDDDDDDDDDDDDDDC",
+      "CTTTTTTTTTTTTTTC",
+      "CggggggggggggggC",
+      "CooooooooooooooC",
+      "CDDDDDDDDDDDDDDC",
+      "CTTTTTTTTTTTTTTC"
+    ]
+  ]
+}

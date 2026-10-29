@@ -3,6 +3,7 @@
   "monsters": {
     "rat": ["A sewer rat. Harmless alone, a nuisance in packs.", "Um rato de esgoto. Inofensivo sozinho, um incômodo em bando."],
     "wolf": ["A grey forest wolf that hunts in packs. Frost barely slows it.", "Um lobo cinzento da floresta que caça em matilha. O frio quase não o atrasa."],
+    "goblin_warchief": ["The chief of the goblin warren, under a helm of horned bone. It chops with a broad cleaver, and when it bleeds it shrieks for the warren to come.", "O chefe da toca dos goblins, sob um elmo de osso com chifres. Golpeia com um cutelo largo e, quando sangra, guincha chamando a toca inteira."],
     "goblin": ["A spear-throwing goblin of the hills. Keeps its distance and pokes from afar.", "Um goblin das colinas que arremessa lanças. Mantém distância e ataca de longe."],
     "skeleton": ["Old bones raised by dark magic. Immune to death, shattered by holy light.", "Ossos antigos erguidos por magia sombria. Imune a morte, despedaçado pela luz sagrada."],
     "orc": ["A plate-armoured orc warrior with a heavy axe.", "Um guerreiro orc de armadura de placas, com um machado pesado."],

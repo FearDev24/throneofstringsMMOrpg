@@ -1,0 +1,156 @@
+{
+  "id": "goblin_warren_deep",
+  "name": "Warren Depths",
+  "area_type": "cave",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    32,
+    38
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        32,
+        40
+      ],
+      "sprite": "cave_stair_up",
+      "name": "Stair Up",
+      "to_map": "goblin_warren",
+      "to_pos": [
+        32,
+        6
+      ],
+      "no_battle": false,
+      "denied": ""
+    }
+  ],
+  "teleports": [],
+  "spawns": [
+    {
+      "id": "gd_sw_goblins",
+      "monster": "goblin",
+      "center": [
+        13,
+        32
+      ],
+      "radius": 4,
+      "count": 6,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gd_se_goblins",
+      "monster": "goblin",
+      "center": [
+        51,
+        32
+      ],
+      "radius": 4,
+      "count": 6,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gd_w_beetles",
+      "monster": "shellback_beetle",
+      "center": [
+        11,
+        16
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gd_e_goblins",
+      "monster": "goblin",
+      "center": [
+        53,
+        16
+      ],
+      "radius": 4,
+      "count": 6,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gd_c_gloomwings",
+      "monster": "gloomwing",
+      "center": [
+        32,
+        24
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 30
+    },
+    {
+      "id": "gd_throne_guard",
+      "monster": "goblin",
+      "center": [
+        32,
+        9
+      ],
+      "radius": 5,
+      "count": 4,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "gd_warchief",
+      "monster": "goblin_warchief",
+      "center": [
+        32,
+        7
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 600
+    }
+  ],
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCC4ccccc4ccCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCC1ccccccccc1cCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCccccccccccccc4CCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCcccccccccccccccccCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCccccccccccccccccc3CCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCcccccccccccccccccccCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCcccCCcccccccccccccccCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCcccCCCCCCcccCCCCCccccccccccccccCCCCCCCCCµµcCCCCCCCCCC",
+    "CCCCCCCCccccccccCCCccccCCCCCCCCcc5CCCCCccccCCCCCµhµµµccccCCCCCCC",
+    "CCCCCCcaccccccccCCccccCCCCCCCCCµµµcCCCCCcccczcµµµµµµµccccccCCCCC",
+    "CCCCCCcccccccccccccccCCCCCCCCCCCµµccCCCCCccccµµµµµµµµcccccccCCCC",
+    "CCCCCCccccccµµccccccCCCCCCCCCCCCCµccCCCCCCccµµµCCµµµµccccccCCCCC",
+    "CCCCCCCcµµµµµµµcccCCCCCCCCCCCCCCCC4cCCCCCCCCCCCCCCµµccccccCCCCCC",
+    "CCCCCCCµµµµµµµµCCCCCCCCCCCCCCCCCCµccCCCCCCCCCCCCCCµµcccccCCCCCCC",
+    "CCCCCCCCµµµµµµµCCCCCCCCCCCCCCCCCµcccCCCCCCCCCCCCCCµµccccCCCCCCCC",
+    "CCCCCCCCCCCµµµcCCCCCCCCCCCCCCCCCµccCCCCCCCCCCCCCCCµcccccCCCCCCCC",
+    "CCCCCCCCCCCCµccCCCCCCCCCCCCCCCµ3cccCCCCCCCCCCCCCCCCCccKCCCCCCCCC",
+    "CCCCCCCCCCCCKccCCCCCCCCCCCCCCµµccccCCCCCCCCCCCCCCCCCCcccCCCCCCCC",
+    "CCCCCCCCCCCµcccCCCCCCCCCCCCCCµcccccccCCCCCCCCCCCCCCCCcccCCCCCCCC",
+    "CCCCCCCCCCµcccCCCCCCCCCCCCCCµcccccccccCCCCCCCCCCCCCCCCcccCCCCCCC",
+    "CCCCCCCCCCcccCCCCCCCCCCCCCCµccccccccccCCCCCCCCCCCCCCCcccCCCCCCCC",
+    "CCCCCCCCCcccCCCCCCCCCCCCCCCcccccccccccCCCCCCCCCCCCCCccccCCCCCCCC",
+    "CCCCCCCCCccccCCCCCCCCCCCCCCCcccCccccCCCCCCCCCCCCCccKcccCCCCCCCCC",
+    "CCCCCCCCCCrcccccCCCCCCCCCCCCCCCCCcc3CCCCCCCCCCCCccccccCCCCCCCCCC",
+    "CCCCCCCCCCcccccccCCCCCCCCCCCCCCCCcccCCCCCCCCCCCCcccccccCCCCCCCCC",
+    "CCCCCCCCCCccccccccCCCCCCCCCCCCCCccccCCCCCCCCCCCCccccccccCCCCCCCC",
+    "CCCCCCCCccccccccccCCCCCCCCCCCCCccccCCCCCCc5ccCCccccccccccCCCCCCC",
+    "CCCCCCCccccccccccccCCCCCCCCCCCccccCCCCCCccccccccccccccccccCCCCCC",
+    "CCCCCCCcccccccccccccCCccccccCC5ccCCCCCCcccccccccccccccccccCCCCCC",
+    "CCCCCCCccccccccccccccccccccccccccCCCCCccccCCCcccccccccccccCCCCCC",
+    "CCCCCCCCcccccccccccccc3cccccccccccCCCccccCCCCCcccccccrccccCCCCCC",
+    "CCCCCCCCCCCcccCCchccccCCCCCµµµcccccCccccCCCCCCCCccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCµµcccccccccCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCµccccccccCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCµccccccccCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCccccccccCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  ]
+}

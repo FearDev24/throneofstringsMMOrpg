@@ -1,0 +1,32 @@
+{
+  "id": "sand_chasm_near",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "The edge of the sand chasm's dark (A29).",
+  "palette": {
+    "C": "db_plum",
+    "K": "db_night",
+    "B": "db_black"
+  },
+  "frames": [
+    [
+      "BKCCKBBKKCKKCBKK",
+      "KKCKKKKKKKCCCBKK",
+      "KKKCKKCKKKKCKKCK",
+      "KKKKKKBCCKBCKKCK",
+      "KKKBKKCCBKCCKKKB",
+      "CKCKKKKCKCCCKBKK",
+      "BCCKKKBKKCBKCCKK",
+      "CKKKKCCCKCKBKCKC",
+      "KKKKKKKBBKKKCCCC",
+      "KKKKKKBBKBKKCKCK",
+      "KKCCCBCCCKCKKCCK",
+      "KKCKBKKKKKKKKCBK",
+      "KKKCBBKKKKBKKKCK",
+      "KBKKBKKCKKKKKBKB",
+      "KCKKKCBBKKKCBKCK",
+      "BCBBKKKKCKKKKCKB"
+    ]
+  ]
+}

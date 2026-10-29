@@ -1,0 +1,175 @@
+{
+  "id": "high_mesas",
+  "name": "High Mesas",
+  "area_type": "hunt",
+  "width": 80,
+  "height": 56,
+  "spawn_point": [
+    40,
+    51
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        42,
+        50
+      ],
+      "sprite": "signpost",
+      "name": "Caravan Marker",
+      "title": "Caravan Marker",
+      "text": "A cairn the caravans used to steer by: \"Five mesas, each with a stair cut in its side. The tops are small and the beasts few: one hunter at a time. The big one in the middle has a second tier, and the scorchbacks there are old and slow to die.\""
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        40,
+        53
+      ],
+      "to_map": "sunscar_wastes",
+      "to_pos": [
+        53,
+        4
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "hm_nw_coils",
+      "monster": "sandcoil",
+      "center": [
+        15,
+        14
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "hm_ne_scorch",
+      "monster": "scorchback",
+      "center": [
+        63,
+        13
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 50
+    },
+    {
+      "id": "hm_sw_scorch",
+      "monster": "scorchback",
+      "center": [
+        16,
+        39
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 50
+    },
+    {
+      "id": "hm_se_coils",
+      "monster": "sandcoil",
+      "center": [
+        64,
+        39
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "hm_mid_coils",
+      "monster": "sandcoil",
+      "center": [
+        33,
+        30
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 45
+    },
+    {
+      "id": "hm_top_scorch",
+      "monster": "scorchback",
+      "center": [
+        42,
+        25
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 60
+    },
+    {
+      "id": "hm_sand_coils",
+      "monster": "sandcoil",
+      "center": [
+        50,
+        50
+      ],
+      "radius": 4,
+      "count": 2,
+      "respawn_seconds": 45
+    }
+  ],
+  "rows": [
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrsssssssssssssssssssssssssssssssssssssssssssssssssXssssssssssssZsssssssssssssrr",
+    "rrsssssssssssssssssssssssssssssssssssssssssXsssssssssssssssssssssZssssssssssssrr",
+    "rrssssssssssXssssssssssssssssssssZssssssssssssssssssssssssssssZsZssssZssssssssrr",
+    "rrssssssssssssssssssssssssssssssssssssssssssXsssssssssssssssssssssssssssssssssrr",
+    "rrssssssssssZssssssssssssssssssssssssssssssssssssssssssssssssssssssssssZsssssZrr",
+    "rrsssZsssssssssssssssssssssssssssssZssssssssssssssssssZsssssssssssssssssssssssrr",
+    "rrsssssssssssssssssssssssssssssssZsssssssssssssssssssssssssssss¡¡¡ssssssssssssrr",
+    "rrssssssssss¡¡¡¡¡¡ssssssXssssssZsssZZsssssssssssssssssssss¡¡¡¡¡¾¾¾¡¡¡sssssssssrr",
+    "rrsssssssss¡¾¾¾¾p¾¡ssssZssXsZssssssssssssssssssssssssssZ¡¡¾¾¾¾¾¾¾¾¾¾¾¡ssssssssrr",
+    "rrsssZssss¡p¾¾¾¾¾¾¾¡¡¡¡sssssssssssssssssssssssssssssss¡¡¾¾¾¾¾¾¾¾¾¾¾¾¾¾¡sssssssrr",
+    "rrssssssssª¾¾¾¾¾¾¾¾¾¾¾¾¡¡sssssssssZsssssssssssssssss¡¡¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¨sssssssrr",
+    "rrsssssss¡¾p¾¾¾¾¾¾¾¾¾¾¾¾¨ssssssssssssssssssssssssss¡¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¨sssssssrr",
+    "rrssssss¡¾¾¾p¾¾¾p¾¾¾¾¾¾¾¨ssssssssssssssssssssssssss¼¾¾pp¾¾¾¾¾¾¾¾¾¾¾¾¾¾¨sssssssrr",
+    "rrssssssª¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¡ssssssssssZssssssssssssss¼¼¼¾¾¾¾¾¾¾¾«««¾¾¾¾¾¨sssssssrr",
+    "rrssssss¼¾¾¾¾¾¾¾««¾¾¾¾¾¾¾¨ssssssssssssssssssssssssZ»¼¼¼¼¾¾¾¾¾¾««¾¾¾¾¾¾¨sssssssrr",
+    "rrssssZs¼¼¾¾¾¾¾¾«««¾¾¾¾¾¾¼ssssssssssssssssZsssssssss»»¼¼¼¾¾¾¾¾««¾¾¾¾¾¼¼sssssssrr",
+    "rrsZssss»¼¾¾¾¾¾¾¾««¼¼¼¼¼¼¼ssZsssssssssssssssssssssssss»»¼¼¼¼¼¼««¾¾¼¼¼¼¼sssssssrr",
+    "rrsssssXs»¼¾¾¾¼¼¼¯¯¯¼¼¼¼¼»ssssssssssssssssssssZsZsssssss»¼¼¼¼¯¯¯¼¼¼¼¼»»sZsssssrr",
+    "rrssssssss¼¼¼¼¼¼¼¼¯«»»»»»ssssssssZ¡¡¡¡ssssssXssssssssssss»»»««¯¼¼¼»»»sssssssssrr",
+    "rrssssssss»¼¼¼»»»»«««sssZssssssss¡¾¾¾¾¡¡¡¡¡¡sssssssssssXZss«««»»»»ssssssssssssrr",
+    "rrssZssssss»»»sssss««««ssssssssX¡¾¾¾¾¾¾¾¾¾¾p¡¡¡¡¡¡¡sssssss«««sssssssssssssssssrr",
+    "rrssssssssssssssssss««««sssssss¡¾¾¾¾¾¡¡¡¡¡¡¾¾¾¾¾¾¾¾¡ssssss««ssssssssssssssssssrr",
+    "rrssssssssssssssssssss««««ssss¡¾¾¾¾¾¡¾¾¾¾¾¾¡¡¡¾¾¾¾¾¾¡ssss«««ssssssssssssssssssrr",
+    "rrssssssssssssXssssssss«««sss¡¾¾p¾¾¼¾¾¾¾¾¾¾¾¾¾¼¾¾¾¾¾¨ssss««sssssssssssssssssssrr",
+    "rrssssssssssssssssssssss«««ss¼¾p¾¾¾¼¾¾¾¾¾¾¾¾¾¼¼¾¾¾¾p¼sss«««sssssZZsssZssssssssrr",
+    "rrsZsssssssssssssssssssss««ss¼¼¾¾¾¾¾¼¾¾««¾¼¼¼¼¾¾¾¾¾¾¼sss««sssssssXssssssssssXsrr",
+    "rrssssssssssssssZssssssss«««s»¼¼¾¾¾¾¼¼¯¯¯¼¼¼¼¾¾¾¾¾¾¼»sss««ssssssssssssssssssssrr",
+    "rrssssssssssssssssssssssss««ss»¼¾¾¾¾¾¯¯¯¼¼¾¾¾¾¾¾¾¾¾¼sss«««sZssssssZsssssssssssrr",
+    "rrsssssssssssssssXssssssss««ssZ»¼¾p¾«««¾¾¾¾¾¾¾¾¾¾¼¼»sss««sssssssssssssssssssssrr",
+    "rrssssZsssZssssZssssssssss«««sss¼¾¾¾«««¾¾¾¾¼¼¼¼¼¼¼¼sss«««ssssssZssssssssssssssrr",
+    "rrsssssZsssssssssssssssssss««sss»¼¼¾¾«««¾¾¼¼¼¼¼¼¼»»sss««ssssssssssssssssssssssrr",
+    "rrsssssssssssssssssssssssss«««sZs¼¼¼¼¼¯¯¯¯¼»»»»»»sssss««ssssssssssssssssssssssrr",
+    "rrssssssssssssssss¡¡ssssssss««sss»»¼¼¼¼¯¯¯»ssssssssss«««sssZssssssssssssssssssrr",
+    "rrsssssZssssss¡¡¡¡¾¾¡sXsssXs««sssss»»»»»««sssssssssss««ssss¡¡¡ss¡¡¡¡sssssssssZrr",
+    "rrssssssssZss¡¾p¾¾¾¾¾¡ssssss««ssssssssss««ssssssssss«««¡¡¡¡¾¾¾¡¡¾¾¾¾¡¡¡¡ssssssrr",
+    "rrsssssssss¡¡¾¾¾¾¾¾¾¾¾¡¡ssss««ssssssssXs««ssssssssss««¡¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¡sssssrr",
+    "rrsssssss¡¡¾¾¾¾¾¾¾¾¾¾¾¾¾¡¡ss««ssssssssss««ssssssssss«¯¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¼ssssrr",
+    "rrssssss¡¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¨ss««ssssZsssss««sssssssss««¯¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¼¼ssssrr",
+    "rrssssss¼¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¨Zs««sssXssssss««ssssssZss««¼¼¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¼¼»ssssrr",
+    "rrssssss¼¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¨ss««sssssssss«««««sssssss««»¼¼¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¼»sssssrr",
+    "rrssssss»¼¾¾¾¾¾¾¾¾¾¾¾¾¾¾¾¼ss««ssssssss««««««««ssss«««s»¼¼¾¾¾¾¾¾¾¾¾¾¾¾¾¼»ssssssrr",
+    "rrssssssX¼¼¼p¾¼¼¼¾¾¾¾¾¾¾¼¼ss««ssssssss««sss««««««s««sss»¼¼¼¼¼¾¾¾¾¾¾¼¼¼¼sssssssrr",
+    "rrsssssss»¼¼¼¼¼¼¼¯¯¯¼¼¼¼¼»ss««sssssss«««sssss«««««««ssss»¼¼¼¼¯«¾¾¼¼¼¼¼»sssssssrr",
+    "rrssssssss»»¼¼»»»¯¯¯¯¯¼¼»sss««ssssss«««sssssssss«««««««««««««¯¯¼¼¼¼»»»ssssssssrr",
+    "rrssssssssZs»»sss»»«««««««««««««««««««ssssssssssss««««««««««««¼¼¼»»sssssssssssrr",
+    "rrsssssssssssssssssss«««««««««««««««««ssssssssssssssssssss««ss»»»sssssssZsssssrr",
+    "rrsXsssssssssssssssssssssssssssssss««««sssssXsssssssssssssssssssssssssssssssssrr",
+    "rrssssssssssssssssssssssZssssssssssss«««ssssssssssssssssZsZsssssssssssssssssssrr",
+    "rrssssssssssssssssssssssssssssssssssss«««ssssZsssssXsssssssssssssZssssssssssssrr",
+    "rrsssssssssssssssssXsssssssssssssssssss«««sssssssssssssssssssssssssZssssssssssrr",
+    "rrsssssssssssssssssssssssssssssZssssssss««ssssssssssssssZssssZssssssssssssssssrr",
+    "rrssssssssssssssssssssssssssssssssssssss>sssssssssssssssssssssssssssssssssssssrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+  ]
+}

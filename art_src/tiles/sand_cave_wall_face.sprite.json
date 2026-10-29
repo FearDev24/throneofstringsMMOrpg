@@ -1,0 +1,35 @@
+{
+  "id": "sand_cave_wall_face",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sand cave (A29): cave_wall_face recoloured by tools/art/ice_cave_art.py.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_brown",
+    "m": "db_umber",
+    "d": "db_plum",
+    "k": "db_plum",
+    "n": "db_night"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhh",
+      "hhhhmmmhmmhhmmhh",
+      "kkdkdddddkddkddk",
+      "mmmdddkhddddkhmm",
+      "mmmmmhmmhmmhmkhm",
+      "mmmmmkhmmmmmdddd",
+      "dddmmmmmmmmkhmmm",
+      "mmhdkhdddddkhmmm",
+      "mmmmkhhmhmhkhmmm",
+      "mmmkmmmmmmmmkmdd",
+      "ddddmdddmmmmmmmm",
+      "hhmddddddddddkmm",
+      "mmmkmmmmmhmhmkmd",
+      "dmmkmmmmmdmdddkm",
+      "kkkkkkkkkkkkkkkk",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

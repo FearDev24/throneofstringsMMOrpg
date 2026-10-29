@@ -1,0 +1,37 @@
+{
+  "id": "mesa_rim_e",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mesa rim facing e (A29): stony top, pale lip, a band of rock face at the edge. (tools/art/desert_art.py)",
+  "palette": {
+    "o": "db_tan",
+    "r": "db_bronze",
+    "g": "db_peach",
+    "M": "db_orange",
+    "D": "db_brown",
+    "T": "db_umber",
+    "C": "db_plum",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "oooooooMDorgDTCK",
+      "oooooooDTrrgDTTK",
+      "oooorooororgDCTK",
+      "oooooorooorgCTTK",
+      "rroororooorgDTCK",
+      "oroorooooorgCTTK",
+      "oroorrooorgDTTTK",
+      "MMDroooooorgDTTK",
+      "DDTooooooorgDTTK",
+      "oooroooroorgDTTK",
+      "oorroorroorgDCTK",
+      "ooorororoorgDTTK",
+      "oorroooorrrgCCCK",
+      "roroooooorgCTTTK",
+      "oorooooooorgDCTK",
+      "ooorooooorrgCTTK"
+    ]
+  ]
+}

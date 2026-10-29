@@ -1,0 +1,35 @@
+{
+  "id": "sand_chasm_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Sand chasm face variant.",
+  "palette": {
+    "g": "db_peach",
+    "D": "db_brown",
+    "T": "db_umber",
+    "C": "db_plum",
+    "K": "db_night",
+    "B": "db_black"
+  },
+  "frames": [
+    [
+      "gggggggggggggggg",
+      "DDDDDDDDDDDDDDDD",
+      "TTDTTDDDDTTDTTDT",
+      "TTDTTDTTDTTDTTDT",
+      "TDTTDTTDTTDTTDTT",
+      "TDTTDTTDTTDTTDTT",
+      "DTTDTTDTTDTTDTTD",
+      "CCCTTCCCCCTTCTCC",
+      "CCTCCCCTCCCTCCCT",
+      "CCCCCTCTCTTTCCCC",
+      "CCTTCCCCTCCTTCCC",
+      "KKKKKKKCKKKKKKCK",
+      "CKKCKKKKCCKKKCCK",
+      "KKKKKCKCKKKCKKKK",
+      "BBBBBBBBBBBBBBBB",
+      "BBBBBBBBBBBBBBBB"
+    ]
+  ]
+}

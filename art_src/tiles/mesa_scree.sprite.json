@@ -1,0 +1,43 @@
+{
+  "id": "mesa_scree",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Stony sand (A29): the High Mesas' slopes, gravel in the sand.",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_brown",
+    "D": "db_brown",
+    "M": "db_orange",
+    "C": "db_umber",
+    "K": "db_night",
+    "o": "db_tan",
+    "g": "db_peach",
+    "m": "db_bronze",
+    "r": "db_bronze",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "ooooooooooororro",
+      "oooooooooooMDroo",
+      "roooMDoooooTCrrr",
+      "roooTCoooooooroo",
+      "oooooooroooroooo",
+      "ooMDoooooooroooo",
+      "grTCooroooororoo",
+      "gDoorooooororogo",
+      "TCoooooooooooogo",
+      "ooororoooroooooo",
+      "rroooMDororMDooo",
+      "oooroTCooroTCooo",
+      "oorooooororooroo",
+      "oooroooooooooooo",
+      "oooorooroooorror",
+      "ooooooroororoooo"
+    ]
+  ]
+}

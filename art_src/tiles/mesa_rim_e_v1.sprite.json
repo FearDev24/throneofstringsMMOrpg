@@ -1,0 +1,37 @@
+{
+  "id": "mesa_rim_e_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Mesa rim variant.",
+  "palette": {
+    "o": "db_tan",
+    "r": "db_bronze",
+    "g": "db_peach",
+    "M": "db_orange",
+    "D": "db_brown",
+    "T": "db_umber",
+    "C": "db_plum",
+    "K": "db_night"
+  },
+  "frames": [
+    [
+      "roorooooorrgDTTK",
+      "ooMDooooorrgDTTK",
+      "roDToooorrgDTTTK",
+      "oMDrroroorgDTTTK",
+      "oDTrroooorgDCTTK",
+      "oroooooooorgDTCK",
+      "ooorooooorgCTTTK",
+      "oooooooooorgDTTK",
+      "rooooooooorgDTTK",
+      "oooooorroorgDTTK",
+      "orrororooorgDTTK",
+      "oooooooroorgDTCK",
+      "oooroooororgDTTK",
+      "oorMDoooorgDTTTK",
+      "oooDTooororgDTTK",
+      "ooooooooorgDTTTK"
+    ]
+  ]
+}

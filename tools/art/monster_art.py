@@ -304,6 +304,44 @@ sprite("goblin", GOB, classic(
     "Goblin spear thrower: lime-lit green head with big ears, yellow eyes, toothy grin, brown rag tunic "
     "shaded to plum, bronze belt with a gold buckle, wooden spear with a steel tip. Attack: spear thrust.")
 
+# ---------------------------------------------------------------- goblin warchief (A29, the Goblin Warren)
+GOBC = dict(GOB, h="bone_hi", H="bone", n="bone_lo", C="db_crimson", c="red_lo", G="moss", g="moss_hi", D="moss_lo")
+gobc_body = [
+    "................",
+    "...h......h.....",
+    "...hH.....Hh.sS.",
+    ".g..HHHHHHn.sSSs",
+    ".gg.hHHHHHnD.sS.",
+    "..ggGCGGCGD..v..",
+    "...GykGGykD..v..",
+    "...GGGGGGDD..v..",
+    "...GmWmWmD...v..",
+    "....DDDDD....v..",
+    "..bCCCCCcUbgGv..",
+    "...GCCCCcU...v..",
+    "....bbYbb....v..",
+]
+
+
+def _gobc_attack(f):
+    c = Cv.of(f)
+    for y in range(16):                              # the cleaver comes down in front
+        for x in range(12, 16):
+            c.clear(x, y)
+    c.stamp(10, 9, ["..sS", "GGvsSs", "...sS"])
+    c.move(3, 10, 0, 12, 1, 0)
+    return c.rows()
+
+
+sprite("goblin_warchief", GOBC, classic(
+    gobc_body, GOB_LEGS,
+    breath=lambda f: moved(f, 3, 9, 1, 12, 0, 1),
+    attack=_gobc_attack,
+    pass_a=[".....DD......v..", "....ZZZ.........", "................"],
+    pass_b=["....D.D......v..", "....ZZ.ZZ.......", "................"]),
+    "Goblin warchief: a darker goblin under a horned bone helm, red war paint on the cheeks, a crimson "
+    "tunic with bronze shoulder studs, a broad steel cleaver on a wooden haft. Attack: the cleaver chops down.")
+
 # ================================================================ orc (front view)
 ORC = {"s": "steel_hi", "S": "steel", "n": "steel_lo", "h": "bone_hi", "H": "bone", "g": "moss_hi",
        "G": "moss", "D": "moss_lo", "k": "db_charcoal", "e": "eye_red", "W": "white", "m": "db_plum",
@@ -1153,6 +1191,16 @@ corpse("goblin", GOB, [
     "...rRRRRRr......",
     "................",
 ], "Dead goblin face down in its rag tunic, dropped spear beside it.")
+
+corpse("goblin_warchief", GOBC, [
+    "..h.......s.....",
+    "..hHHHgGD.sS....",
+    "..CCcCgkkD.v....",
+    ".GCCCCCDDD..v...",
+    "..rRRRRrZZ......",
+    "...rRRRRRr......",
+    "................",
+], "Dead goblin warchief face down in its crimson tunic, the horned helm rolled aside, cleaver beside it.")
 
 corpse("orc", ORC, [
     ".........sSn....",

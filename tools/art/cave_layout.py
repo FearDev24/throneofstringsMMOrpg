@@ -19,6 +19,10 @@ Floors (all generated here):
   crystal_hollow B3 (64x44): four halls in a ring and a great hall (hollow wraiths, glacier brutes)
   rimefall_grotto, rimefall_deep (A28): under Frostfen - a loop of small ice halls for one or two,
                  then six halls round a black lake for a party, and a wall of ice the Wyrm breathes behind
+  goblin_warren, goblin_warren_deep (A29): east of the Bramble Hills - a loop of halls for one or two,
+                 then four halls round the goblin warchief's hall
+  sand_burrows, frayed_approach (A29): under the Sunscar - sandstone burrows for one or two, then a ring
+                 of six halls round a fall where the burrows run into the top of the Frayed Ruins (party)
 
   python tools/art/cave_layout.py [ids...]
   godot --headless --path . --script res://tools/resave_maps.gd -- mossy_cave mossy_depths crystal_hollow
@@ -180,6 +184,78 @@ PLANS = {
                    ("rd_e_brutes", "glacier_brute", (68, 30), 5, 4, 75), ("rd_se_wisps", "rimewisp", (60, 47), 5, 6, 75),
                    ("rd_sw_wraiths", "hollow_wraith", (20, 47), 5, 4, 75), ("rd_w_brutes", "glacier_brute", (12, 30), 5, 4, 75)],
     },
+    # ---- A29: the Goblin Warren, east of the Bramble Hills ----------------------------------------
+    "goblin_warren": {
+        "name": "Goblin Warren", "w": 64, "h": 44, "seed": 29, "spawn_point": (32, 38), "moss": "µ",
+        "dress": "4553az3h",                              # braziers, bone piles, stolen crates and barrels, barricades, woodpiles
+        "chambers": {"A": (32, 38, 4, 3), "W": (14, 30, 6, 4.5), "E": (50, 30, 6, 4.5), "C": (32, 22, 7, 5),
+                     "NW": (14, 12, 6, 4.5), "NE": (50, 12, 6, 4.5), "D": (32, 6, 4, 2.5), "P": (58, 4, 3, 2)},
+        "tunnels": [("A", "W"), ("A", "E"), ("W", "C"), ("E", "C"), ("W", "NW"), ("E", "NE"), ("NW", "D"),
+                    ("NE", "D"), ("C", "D"), ("NE", "P")],
+        "teleports": [{"pos": [32, 41], "to_map": "bramble_hills", "to_pos": [88, 39]}],
+        "keep_open": [(32, 39), (32, 40)],
+        "fixed": {},
+        "objects": [stair((32, 4), True, "goblin_warren_deep", (32, 38)),
+                    {"type": "sign", "pos": [34, 6], "sprite": "signpost", "name": "Scratched Warning", "title": "Scratched Warning",
+                     "text": "Goblin scratches on the rock, and under them in a hunter's hand: \"Below: more of them, and the big one with the horned helm. It shrieks when it bleeds, and the whole warren comes. Go down in pairs.\""}],
+        # solo and duo: small groups in a loop, quick to come back (T1, levels 10-20)
+        "spawns": [("gw_w_goblins", "goblin", (14, 30), 4, 4, 40), ("gw_e_beetles", "shellback_beetle", (50, 30), 4, 4, 40),
+                   ("gw_c_goblins", "goblin", (32, 22), 5, 5, 40), ("gw_nw_thornlings", "thornling", (14, 12), 4, 4, 40),
+                   ("gw_ne_goblins", "goblin", (50, 12), 4, 4, 40), ("gw_p_gloomwings", "gloomwing", (58, 4), 2, 3, 30)],
+    },
+    "goblin_warren_deep": {
+        "name": "Warren Depths", "w": 64, "h": 44, "seed": 31, "spawn_point": (32, 38), "moss": "µ",
+        "dress": "4553az3h",
+        "chambers": {"A": (32, 38, 4, 3), "SW": (13, 32, 6, 4.5), "SE": (51, 32, 6, 4.5), "W": (11, 16, 5, 4.5),
+                     "E": (53, 16, 5, 4.5), "C": (32, 24, 5, 3.5), "T": (32, 8, 8, 4.5)},
+        "tunnels": [("A", "SW"), ("A", "SE"), ("SW", "W"), ("SE", "E"), ("W", "T"), ("E", "T"), ("A", "C"), ("C", "T")],
+        "teleports": [], "keep_open": [], "fixed": {(27, 6): "1", (37, 6): "1", (29, 5): "4", (35, 5): "4"},   # the warchief's banners and fires
+        "objects": [stair((32, 40), False, "goblin_warren", (32, 6))],
+        # a loop of four halls round the warchief's hall in the north (T1 -> T2, duo)
+        "spawns": [("gd_sw_goblins", "goblin", (13, 32), 4, 6, 40), ("gd_se_goblins", "goblin", (51, 32), 4, 6, 40),
+                   ("gd_w_beetles", "shellback_beetle", (11, 16), 4, 4, 40), ("gd_e_goblins", "goblin", (53, 16), 4, 6, 40),
+                   ("gd_c_gloomwings", "gloomwing", (32, 24), 3, 3, 30),
+                   ("gd_throne_guard", "goblin", (32, 9), 5, 4, 45), ("gd_warchief", "goblin_warchief", (32, 7), 2, 1, 600)],
+    },
+    # ---- A29: the Sand Burrows, under the Sunscar Wastes, and the way down into the Frayed Ruins ----
+    "sand_burrows": {
+        "name": "Sand Burrows", "w": 64, "h": 44, "seed": 37, "spawn_point": (32, 6), "moss": None,
+        "wall": "¹", "floor": "º", "ambient": [0.72, 0.62, 0.5],
+        "chambers": {"A": (32, 6, 4, 3), "W": (13, 15, 6, 4.5), "E": (51, 15, 6, 4.5), "C": (32, 21, 7, 5),
+                     "SW": (13, 33, 6, 4.5), "SE": (51, 33, 6, 4.5), "D": (32, 38, 3.5, 2.5)},
+        "tunnels": [("A", "W"), ("A", "E"), ("W", "C"), ("E", "C"), ("W", "SW"), ("E", "SE"), ("SW", "D"),
+                    ("SE", "D"), ("C", "D")],
+        "teleports": [{"pos": [32, 3], "to_map": "sunscar_wastes", "to_pos": [10, 17]}],
+        "keep_open": [(32, 4), (32, 5)],
+        "fixed": {},
+        "objects": [stair((32, 40), True, "frayed_approach", (60, 8)),
+                    {"type": "sign", "pos": [34, 38], "sprite": "signpost", "name": "Caravan Stake", "title": "Caravan Stake",
+                     "text": "A caravan stake driven into the sand, a rag tied to it: \"Below, the burrows run into old stone: halls that are not ours, threads hanging from the ceilings. That is the top of the Frayed Ruins. Go down as a party.\""}],
+        # one hunter, or two: small groups round a loop (T2 -> T3)
+        "spawns": [("sb_w_coils", "sandcoil", (13, 15), 4, 4, 45), ("sb_e_coils", "sandcoil", (51, 15), 4, 4, 45),
+                   ("sb_c_scorch", "scorchback", (32, 21), 5, 3, 55), ("sb_sw_scorch", "scorchback", (13, 33), 4, 2, 55),
+                   ("sb_se_coils", "sandcoil", (51, 33), 4, 4, 45)],
+    },
+    "frayed_approach": {
+        "name": "Frayed Approach", "w": 72, "h": 50, "seed": 41, "spawn_point": (60, 8), "moss": None,
+        "wall": "¹", "floor": "º", "ambient": [0.62, 0.56, 0.52],
+        "chambers": {"A": (60, 8, 4, 3), "NE": (44, 9, 6, 4.5), "E": (61, 26, 6, 5), "SE": (50, 42, 7, 4),
+                     "SW": (22, 42, 7, 4), "W": (10, 26, 6, 5), "NW": (22, 9, 6, 4.5), "D": (10, 8, 3.5, 3),
+                     "X": (36, 25, 0.5, 0.5)},
+        "tunnels": [("A", "NE"), ("A", "E"), ("NE", "NW"), ("E", "SE"), ("SE", "SW"), ("SW", "W"), ("W", "NW"),
+                    ("NW", "D"), ("NE", "X"), ("SW", "X")],
+        "rim": (36, 25, 15, 9),
+        "chasm": (36, 25, 10, 5.5),                        # the burrows fall in where the ruins' roof gave way
+        "chasm_tiles": ("´", "¸", "¤"),                    # its lip in sandstone
+        # the burrows (east) run into the top of the Frayed Ruins (west): built walls, no sand
+        "zones": [(0, 0, 31, 49, "D", "d", False)], "wall_fill": "¹", "lining": 1,
+        "teleports": [], "keep_open": [], "fixed": {},
+        "objects": [stair((63, 6), False, "sand_burrows", (32, 39)), stair((8, 7), True, "frayed_ruins", (7, 4), "abbey")],
+        # a ring of six halls round the fall, for a party: desert beasts in the burrows, the ruins' own in the halls (T3 -> T4)
+        "spawns": [("fa_ne_scorch", "scorchback", (44, 9), 5, 4, 75), ("fa_e_scorch", "scorchback", (61, 26), 5, 4, 75),
+                   ("fa_se_coils", "sandcoil", (50, 42), 5, 6, 75), ("fa_sw_hounds", "spindle_hound", (22, 42), 5, 4, 80),
+                   ("fa_w_stalkers", "loomstalker", (10, 26), 5, 3, 80), ("fa_nw_revenants", "frayed_revenant", (22, 9), 5, 3, 80)],
+    },
 }
 
 
@@ -259,12 +335,13 @@ def build(mid, plan):
             for x in range(1, W - 1):
                 if g[y][x] != CHASM:
                     continue
+                edge, near, deep = plan.get("chasm_tiles", ("¦", "§", "¤"))
                 if walkable(g[y - 1][x]) or g[y - 1][x] == WALL:
-                    shaped[y][x] = "¦"
+                    shaped[y][x] = edge
                 elif any(g[y + dy][x + dx] not in (CHASM,) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
-                    shaped[y][x] = "§"
+                    shaped[y][x] = near
                 else:
-                    shaped[y][x] = "¤"
+                    shaped[y][x] = deep
         g = shaped
     if "pool" in plan:                                        # A26: still water in the middle of a hall
         cx, cy, rx, ry, tile = plan["pool"]
@@ -347,6 +424,8 @@ def build(mid, plan):
                     g[y][x] = "K"
                 elif r < 0.07:
                     g[y][x] = "r"
+                elif plan.get("dress") and r < 0.16:          # A29: the camp of whoever lives here
+                    g[y][x] = plan["dress"][int(hsh(x, y, seed + 3) * len(plan["dress"]))]
     for (x, y), c in plan["fixed"].items():
         g[y][x] = c
     for o in plan["objects"]:
@@ -363,7 +442,7 @@ def build(mid, plan):
                 g[y][x] = z[0]
             elif c == FLOOR or (c == plan["moss"] and not z[2]):
                 g[y][x] = z[1]
-            elif c == "K" and z[0] not in (WALL, "²"):
+            elif c == "K" and z[0] not in (WALL, "²", "¹"):
                 g[y][x] = "r"                                 # built halls: rubble, not stalagmites
     # A26: a built wall is a lining (`lining` tiles, critic: 1) thick; deeper in, the rock it was cut from (a whole
     # mass of brick wall-tops read as a purple flood across the screen)

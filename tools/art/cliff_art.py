@@ -15,11 +15,13 @@ and the ground that tells the height (critic, A27: "every terrace the same green
   cliff_shadow the lower ground at the foot of a south-facing cliff
 The rock is kept dark and warm so it never reads as ice beside the snow.
 snow_cliff, snow_ledge, snow_scree, snow_shadow (A28): the same with snow for grass, for the Wyrm's Spine.
+mesa_cliff, mesa_scree, mesa_shadow (A29): red sandstone over sand, for the High Mesas (its other rims: desert_art.py).
 
   python tools/art/cliff_art.py
   godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/tiles/cliff*.sprite.json art_src/tiles/ledge*.sprite.json
       art_src/tiles/scree*.sprite.json art_src/tiles/alpine*.sprite.json art_src/tiles/snow_cliff*.sprite.json
       art_src/tiles/snow_ledge*.sprite.json art_src/tiles/snow_scree*.sprite.json art_src/tiles/snow_shadow*.sprite.json
+      art_src/tiles/mesa_*.sprite.json
 """
 import json
 import math
@@ -166,6 +168,11 @@ def shadow(seed):
 PAL_SNOW = dict(PAL, o="db_white", g="db_ice", r="db_steel", m="db_steel")
 PAL_SNOW_SHADOW = dict(PAL_SNOW, C="db_slate", r="db_steel")
 
+# A29: red sandstone in the desert (High Mesas): the grass becomes sand, the rock rust and umber
+PAL_MESA = dict(PAL, o="db_tan", g="db_peach", r="db_bronze", m="db_bronze",
+                M="db_orange", D="db_brown", T="db_brown", C="db_umber", u="db_umber")   # few, soft cracks: calmer
+PAL_MESA_SHADOW = dict(PAL_MESA, C="db_brown", r="db_bronze")
+
 
 def write(name, frame, notes, pal=PAL):
     d = {"id": name, "category": "tiles", "size": 16, "outline": "none", "notes": notes, "palette": pal,
@@ -193,6 +200,14 @@ write("snow_scree_v1", scree(11, 0.06), "Rocky snow variant.", PAL_SNOW)
 write("snow_scree_v2", scree(18, 0.06), "Rocky snow variant.", PAL_SNOW)
 write("snow_shadow", shadow(6), "Snow in a cliff's shadow (A28): blue-grey, fading down.", PAL_SNOW_SHADOW)
 write("snow_shadow_v1", shadow(15), "Snow shadow variant.", PAL_SNOW_SHADOW)
+write("mesa_cliff", cliff(4), "Mesa top (A29): red sandstone facets lit top-left, sand in the cracks.", PAL_MESA)
+write("mesa_cliff_v1", cliff(16), "Mesa top variant.", PAL_MESA)
+write("mesa_cliff_face", face(4), "Mesa front (A29): a lip of sand over fluted red sandstone.", PAL_MESA)
+write("mesa_cliff_face_v1", face(9), "Mesa front variant.", PAL_MESA)
+write("mesa_scree", scree(6, 0.2), "Stony sand (A29): the High Mesas' slopes, gravel in the sand.", PAL_MESA)
+write("mesa_scree_v1", scree(13, 0.2), "Stony sand variant.", PAL_MESA)
+write("mesa_shadow", shadow(7), "Sand in a mesa's shadow (A29).", PAL_MESA_SHADOW)
+write("mesa_shadow_v1", shadow(17), "Mesa shadow variant.", PAL_MESA_SHADOW)
 write("scree", scree(2), "Scree (A27): the mountain slopes, darker grass with gravel.")
 write("scree_v1", scree(9), "Scree variant.")
 write("scree_v2", scree(15), "Scree variant.")

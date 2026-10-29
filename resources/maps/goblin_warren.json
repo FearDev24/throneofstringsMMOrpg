@@ -1,0 +1,168 @@
+{
+  "id": "goblin_warren",
+  "name": "Goblin Warren",
+  "area_type": "cave",
+  "width": 64,
+  "height": 44,
+  "spawn_point": [
+    32,
+    38
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "portal",
+      "pos": [
+        32,
+        4
+      ],
+      "sprite": "cave_stair_down",
+      "name": "Stair Down",
+      "to_map": "goblin_warren_deep",
+      "to_pos": [
+        32,
+        38
+      ],
+      "no_battle": false,
+      "denied": ""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        34,
+        6
+      ],
+      "sprite": "signpost",
+      "name": "Scratched Warning",
+      "title": "Scratched Warning",
+      "text": "Goblin scratches on the rock, and under them in a hunter's hand: \"Below: more of them, and the big one with the horned helm. It shrieks when it bleeds, and the whole warren comes. Go down in pairs.\""
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        32,
+        41
+      ],
+      "to_map": "bramble_hills",
+      "to_pos": [
+        88,
+        39
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "gw_w_goblins",
+      "monster": "goblin",
+      "center": [
+        14,
+        30
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gw_e_beetles",
+      "monster": "shellback_beetle",
+      "center": [
+        50,
+        30
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gw_c_goblins",
+      "monster": "goblin",
+      "center": [
+        32,
+        22
+      ],
+      "radius": 5,
+      "count": 5,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gw_nw_thornlings",
+      "monster": "thornling",
+      "center": [
+        14,
+        12
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gw_ne_goblins",
+      "monster": "goblin",
+      "center": [
+        50,
+        12
+      ],
+      "radius": 4,
+      "count": 4,
+      "respawn_seconds": 40
+    },
+    {
+      "id": "gw_p_gloomwings",
+      "monster": "gloomwing",
+      "center": [
+        58,
+        4
+      ],
+      "radius": 2,
+      "count": 3,
+      "respawn_seconds": 30
+    }
+  ],
+  "rows": [
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCccCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµccccCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCcccccCCCCCCCCCCCCCCCCCCµ3µµccccCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCccCCCCccccµµµµµccCCCCCCCCCCCCCKµµcccccCCC",
+    "CCCCCCCCCCCCCCCCCCCCCcccccccccccµµcµµµcccCCCCCCCCCCCµµµ3ccCcCCCC",
+    "CCCCCCCCCCCCCCCµµCCCcccccccccccµµµµµµµccccCCCCCCCCCCµµµCCCCCCCCC",
+    "CCCCCCCCCCCCCµµµµµCccccCCcccccµµµµµCCCCccccCCCccCCCµµµµCCCCCCCCC",
+    "CCCCCCCCCCCµrµµµµµµcccCCCCCCCCµµµµCCCCCCcccCCcccµµµµµµµcCCCCCCCC",
+    "CCCCCCCCCCµµµµµµµµµccCCCCCCCCCCµµµCCCCCCCcchrccµµµµµµµccCCCCCCCC",
+    "CCCCCCCCCcµµµµµµµµcccCCCCCCCCCCµµµµCCCCCCccccccµµµµµµµccCCCCCCCC",
+    "CCCCCCCCcµµµµµµµµµccCCCCCCCCCCCCµµµµCCCCCCccccµµµµµcccccCCCCCCCC",
+    "CCCCCCCCµµµµµµµµµcccCCCCCCCCCCCCCµµµCCCCCCCccccccccccccµCCCCCCCC",
+    "CCCCCCCCµµµµµµµµµcccCCCCCCCCCCCCCCµccCCCCCCCCcccccccccµCCCCCCCCC",
+    "CCCCCCCCCµµµµµµµccccCCCCCCCCCCCCCcccCCCCCCCCCCCcccccccCCCCCCCCCC",
+    "CCCCCCCCCCCCCµµcccCCCCCCCCCCCCCCCcccCCCCCCCCCCCccccccCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCcccCCCCCCCCCCCCCCCccccCCCCCCCCCCCcccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCccccCCCCCCCCCCCCCccccµKµCCCCCCCCCccccCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCcccCCCCCCCcccc3cccccµµµµCCCCCCCCCcccCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCcccCCCCCccccccccccµµµµµCCCCCCCCCccccCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCcccCCCCCCKcccccccccµµµµcCCCCCCCCCCcccµCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCcc3CCCCCcccccccccccµµµcccCCCCCCCCCCccµµCCCCCCCCCC",
+    "CCCCCCCCCCCCCCccccCCCCcccccccccccµµµcccrCCCCCCCCCCCcccCCCCCCCCCC",
+    "CCCCCCCCCCCCCccccCCCCccccccccccccµµccccccCCCCCCCCCCcccCCCCCCCCCC",
+    "CCCCCCCCCCCCCccccCCCccccCCCCccccccccccrcccCCCCCCCCCrccCCCCCCCCCC",
+    "CCCCCCCCCCCCccccccCCcccCCCCCCccccccccCCcccCCCCcCCCccccCCCCCCCCCC",
+    "CCCCCCCCCCccccccccccccCCCCCCCCCCCccccCCccccCcccccccccccCCCCCCCCC",
+    "CCCCCCCCCccccµccccccccCCCCCCCCCCCCCCCCCCccccccccccccccccCCCCCCCC",
+    "CCCCCCCCCcccµµccccccccCCCCCCCCCCCCCCCCCCCccccccccccccccccCCCCCCC",
+    "CCCCCCCCcccµµµccccccccccCCCCCCCCCCCCCCCCCCcccccccccccccccCCCCCCC",
+    "CCCCCCCCccµµµccccccccccccCCCCCCCCCCCCCCCCCCcccccccccccccCCCCCCCC",
+    "CCCCCCCCccµµµccccccccchcccCCCCCCCCCCCCCCCCCcccacccccccCCCCCCCCCC",
+    "CCCCCCCCCµµµcccccccCCCC4ccCCCCCCCCCCCCCCCCcccCCcccccccCCCCCCCCCC",
+    "CCCCCCCCCCCCCCccccCCCCCccccCCCCCCCCCCCCCCccccCCCCccccCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCcCCCCCCCcccCCCCCCccCCCCCCcccCCCCCCccµCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCcccCCcccµµµµµµKµcccCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCcccccccµµµµµµµµcccCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCcccccµµµµµµµµµccCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCcccµµµµµCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCµµµµµCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC>µCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  ]
+}

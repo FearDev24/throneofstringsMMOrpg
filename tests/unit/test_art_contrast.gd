@@ -14,6 +14,9 @@ const PAIRS := [
 	["monsters", "goblin", "grass"], ["monsters", "goblin", "cave_moss"], ["monsters", "skeleton", "dungeon_floor"], ["monsters", "ashen_ghoul", "dungeon_floor"],
 	["monsters", "hollow_wraith", "dungeon_floor"], ["monsters", "orc", "dungeon_floor"],
 	["monsters", "glacier_brute", "ice"], ["monsters", "rimewisp", "ice"],          # the Crystal Hollow and the Frostfen lakes (A25)
+	["monsters", "goblin_warchief", "cave_moss"], ["monsters", "goblin_warchief", "cave_floor"],     # the Goblin Warren (A29)
+	["monsters", "sandcoil", "sand_cave_floor"], ["monsters", "scorchback", "sand_cave_floor"],       # the Sand Burrows (A29)
+	["monsters", "sandcoil", "mesa_scree"], ["monsters", "scorchback", "mesa_scree"],                 # the High Mesas (A29)
 	["npcs", "huntmaster", "town_stone"], ["npcs", "blacksmith", "town_stone"], ["npcs", "warden", "town_stone"],
 	["npcs", "merchant", "town_stone"], ["npcs", "banker", "town_stone"], ["npcs", "captain", "town_stone"],
 ]

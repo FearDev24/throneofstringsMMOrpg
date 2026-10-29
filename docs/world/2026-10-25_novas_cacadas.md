@@ -93,6 +93,7 @@ Cada uma usa monstros que já existem, salvo onde está dito.
   - goblins, besouros e thornlings no primeiro (T1);
   - no segundo, goblins em maior número e um mini-chefe goblin. É o único monstro novo, e opcional.
 - **Caçada:** solo e dupla nos níveis 10–20.
+- **Feito (A29, 28/10):** `goblin_warren` (Goblin Warren, 64×44, laço de 6 salões para solo e dupla: goblins, besouros, thornlings, gloomwings) e `goblin_warren_deep` (Warren Depths, 4 salões em volta do salão do chefe). Boca de caverna em Bramble (88,38). Monstro novo **Goblin Warchief** (elmo de osso com chifres, cutelo; abaixo de 70% de vida chama 2 goblins; volta em 10 min). Salões vestidos com braseiros, ossos, caixotes, barris e barricadas; estandartes no salão do chefe. Missões do Brannoc: The Goblin Warren (nv 10) e The Warchief (nv 14). Imagens: `img/a29_bramble_boca.png`, `img/a29_toca_chefe.png`.
 
 **5. Gruta Rimefall (norte de Frostfen)**, `05_frostfen.png`
 - **Acesso:** fenda de gelo na neve, em (50,8).
@@ -106,6 +107,7 @@ Cada uma usa monstros que já existem, salvo onde está dito.
 - **Dois andares:**
   - sandcoils e scorchbacks;
   - o segundo desce até uma ala superior das Frayed Ruins (T3→T4), para grupo.
+- **Feito (A29, 28/10):** `sand_burrows` (Sand Burrows, 64×44, solo e dupla: sandcoils e scorchbacks) com boca de arenito no bloco de rocha oeste da Sunscar (10,16), e `frayed_approach` (Frayed Approach, 72×50): a metade leste é toca de areia, a oeste já é alvenaria das Frayed Ruins, com um desabamento no meio; anel de 6 salões para grupo (T3→T4) e escada que desce para as Frayed Ruins (com escada de volta lá em (7,3)). Rocha própria `sand_cave_*`, escura para o contraste dos dois monstros. Missões da Tamsin: The Sand Burrows (nv 22) e The Frayed Approach (nv 30). Imagens: `img/a29_sunscar_boca.png`, `img/a29_aproximacao.png`.
 
 ### Montanhas
 
@@ -130,6 +132,7 @@ Cada uma usa monstros que já existem, salvo onde está dito.
 **8. Mesas Altas (planalto da Sunscar)**, `06_sunscar.png`
 - **Acesso:** escadas talhadas nas mesas a leste, em (54,10).
 - **Platôs pequenos** para caça solo de scorchbacks e sandcoils (T3 baixo), com vista para o deserto.
+- **Feito (A29, 28/10):** `high_mesas` (High Mesas, 80×56), pelo `mountain_layout.py`, que agora aceita vários maciços separados por nível: cinco mesas de arenito vermelho na areia, cada uma com uma escada talhada; a do meio tem um segundo patamar. Acesso por uma fenda na rocha do norte da Sunscar (53,2). Tiles `mesa_*` (penhasco, borda contínua por lado, trilha de arenito, degraus). Missão da Tamsin: The High Mesas (nv 25). Imagem: `img/a29_mesas_topo.png`.
 
 ## 4. Ordem que eu sugiro
 

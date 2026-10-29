@@ -7,7 +7,7 @@ around the portal goes back to grass, and the cell in front of the arch is open 
 The map's spawn point must still reach every exit afterwards.
 
   python tools/art/entrance_mounds.py      (after tools/art/bramble_roads.py for Bramble)
-  godot --headless --path . --script res://tools/resave_maps.gd -- greenwood bramble_hills frostfen_reach
+  godot --headless --path . --script res://tools/resave_maps.gd -- greenwood bramble_hills frostfen_reach sunscar_wastes
 """
 import json
 from collections import deque
@@ -19,7 +19,9 @@ ART = Image.open("assets/objects/cave_mouth.png").convert("RGBA")      # 80x64: 
 # map, portal, ground, cells that become road up to the front of the arch
 MOUTHS = [("greenwood", (86, 31), ".", [(84, 32), (85, 32), (86, 32)]),
           ("bramble_hills", (80, 54), ".", [(79, 55), (80, 55)]),
-          ("frostfen_reach", (50, 8), "n", [])]                               # A28: the Rimefall Grotto
+          ("frostfen_reach", (50, 8), "n", []),                               # A28: the Rimefall Grotto
+          ("bramble_hills", (88, 38), ".", []),                               # A29: the Goblin Warren
+          ("sunscar_wastes", (10, 16), "s", [], "sand_mouth")]                # A29: the Sand Burrows, sandstone
 
 
 def walkable(ch):
@@ -49,7 +51,8 @@ def coverage(col, row):
     return n / 256.0
 
 
-for mid, (px, py), ground, front in MOUTHS:
+for mid, (px, py), ground, front, *art in MOUTHS:
+    sprite = art[0] if art else "cave_mouth"                       # the sand mouth has the same shape
     path = "resources/maps/%s.json" % mid
     d = json.load(open(path, encoding="utf-8"))
     g = [list(r) for r in d["rows"]]
@@ -76,8 +79,8 @@ for mid, (px, py), ground, front in MOUTHS:
     for x, y in front:                             # the road runs on up to the arch
         if g[y][x] in ".,:fs":
             g[y][x] = ":"
-    d["decor"] = [e for e in d.get("decor", []) if not (e.get("sprite") == "cave_mouth" and abs(e["x"] - x0) < 6 and abs(e["y"] - y0) < 6)]
-    d["decor"].append({"sprite": "cave_mouth", "x": x0, "y": y0, "w": 5, "h": 3})
+    d["decor"] = [e for e in d.get("decor", []) if not (e.get("sprite") == sprite and abs(e["x"] - x0) < 6 and abs(e["y"] - y0) < 6)]
+    d["decor"].append({"sprite": sprite, "x": x0, "y": y0, "w": 5, "h": 3})
     after = reach(g, tuple(d["spawn_point"]))
     exits = [tuple(t["pos"]) for t in d["teleports"]]
     lost = [e for e in exits if e in before and e not in after]
