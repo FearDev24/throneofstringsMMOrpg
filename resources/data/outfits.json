@@ -1,5 +1,5 @@
 {
-  "_notes": "Outfits (docs/OUTFITS.md, D-071): looks any vocation can wear, Tibia-style. Base outfits belong to every character; the others are rewards of the quest named in 'quest', and each of their two addons comes from its own quest. The sheet worn is sprite (+ _a1 / _a2 / _a3 for addons 1 / 2 / both, tools/art/outfit_art.py). dye = the colours of the sheet that the player may recolour (primary / secondary), light to dark; colors = the choices, each as light, mid and dark shades (index 0 = keep the outfit's own colours).",
+  "_notes": "Outfits (docs/OUTFITS.md, D-071, D-091): looks any vocation can wear, Tibia-style. Base outfits belong to every character; the others are rewards of the quest named in 'quest'. Each outfit is one complete look: one sheet per view (sprite, sprite_s, sprite_n; tools/art/outfit_final_art.py), no addons (retired by D-091 on 2026-10-29). dye = the colours of the sheet that the player may recolour (primary / secondary), light to dark; colors = the choices, each as light, mid and dark shades (index 0 = keep the outfit's own colours).",
   "colors": [
     {"id": "crimson", "name": "Crimson", "shades": ["#d95763", "#ac3232", "#663931"]},
     {"id": "orange", "name": "Orange", "shades": ["#d9a066", "#df7126", "#8f563b"]},
@@ -15,14 +15,22 @@
     {"id": "white", "name": "White", "shades": ["#ffffff", "#cbdbfc", "#9badb7"]}
   ],
   "outfits": [
-    {"id": "warrior", "name": "Warrior", "sprite": "warrior", "base": true, "dye": {"primary": ["#d95763", "#ac3232"], "secondary": []}, "addons": []},
-    {"id": "archer", "name": "Archer", "sprite": "archer", "base": true, "dye": {"primary": ["#99e550", "#6abe30", "#4b692f"], "secondary": []}, "addons": []},
-    {"id": "mage", "name": "Mage", "sprite": "mage", "base": true, "dye": {"primary": ["#d95763", "#ac3232"], "secondary": ["#d77bba"]}, "addons": []},
-    {"id": "cleric", "name": "Cleric", "sprite": "cleric", "base": true, "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": []}, "addons": []},
-    {"id": "huntsman", "name": "Huntsman", "sprite": "outfit_huntsman", "quest": "outfit_huntsman", "dye": {"primary": ["#99e550", "#6abe30", "#4b692f"], "secondary": ["#d9a066", "#663931"]}, "addons": [{"name": "Feathered Hood", "quest": "addon_huntsman_1"}, {"name": "Fur Mantle", "quest": "addon_huntsman_2"}]},
-    {"id": "ranger", "name": "Ranger", "sprite": "outfit_ranger", "quest": "outfit_ranger", "dye": {"primary": ["#8f974a", "#4b692f"], "secondary": ["#d9a066", "#8f563b"]}, "addons": [{"name": "Leaf Band", "quest": "addon_ranger_1"}, {"name": "Quiver", "quest": "addon_ranger_2"}]},
-    {"id": "warden", "name": "Warden", "sprite": "outfit_warden", "quest": "outfit_warden", "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": []}, "addons": [{"name": "Crest Plume", "quest": "addon_warden_1"}, {"name": "Watch Cape", "quest": "addon_warden_2"}]},
-    {"id": "thread_weaver", "name": "Thread Weaver", "sprite": "outfit_thread_weaver", "quest": "outfit_thread_weaver", "dye": {"primary": ["#76428a", "#45283c"], "secondary": ["#d77bba"]}, "addons": [{"name": "Loom Circlet", "quest": "addon_thread_weaver_1"}, {"name": "Thread Shawl", "quest": "addon_thread_weaver_2"}]},
-    {"id": "herald", "name": "Herald", "sprite": "outfit_herald", "quest": "outfit_herald", "aura": true, "hidden": true, "dye": {"primary": ["#639bff", "#5b6ee1"], "secondary": ["#fcc501", "#8a6f30"]}, "addons": [{"name": "Second Wings", "quest": "addon_herald_1"}, {"name": "Crown of Eyes", "quest": "addon_herald_2"}]}
+    {"id": "warrior", "name": "Warrior", "sprite": "warrior", "base": true, "dye": {"primary": ["#d95763", "#ac3232"], "secondary": []}},
+    {"id": "archer", "name": "Archer", "sprite": "archer", "base": true, "dye": {"primary": ["#99e550", "#6abe30", "#4b692f"], "secondary": []}},
+    {"id": "mage", "name": "Mage", "sprite": "mage", "base": true, "dye": {"primary": ["#d95763", "#ac3232"], "secondary": ["#d77bba"]}},
+    {"id": "cleric", "name": "Cleric", "sprite": "cleric", "base": true, "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": []}},
+    {"id": "huntsman", "name": "Huntsman", "sprite": "outfit_huntsman", "quest": "outfit_huntsman", "dye": {"primary": ["#6abe30", "#4b692f"], "secondary": ["#8f563b", "#663931"]}},
+    {"id": "ranger", "name": "Ranger", "sprite": "outfit_ranger", "quest": "outfit_ranger", "dye": {"primary": ["#8f974a", "#4b692f", "#524b24"], "secondary": ["#d9a066", "#8f563b"]}},
+    {"id": "warden", "name": "Warden", "sprite": "outfit_warden", "quest": "outfit_warden", "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": ["#d95763", "#ac3232"]}},
+    {"id": "thread_weaver", "name": "Thread Weaver", "sprite": "outfit_thread_weaver", "quest": "outfit_thread_weaver", "dye": {"primary": ["#d77bba", "#76428a", "#45283c"], "secondary": ["#5fcde4", "#37946e"]}},
+    {"id": "herald", "name": "Herald", "sprite": "outfit_herald", "quest": "outfit_herald", "aura": true, "hidden": true, "dye": {"primary": ["#639bff", "#5b6ee1"], "secondary": ["#fbf236", "#8a6f30"]}},
+    {"id": "tunnel_delver", "name": "Tunnel Delver", "sprite": "outfit_tunnel_delver", "quest": "addon_huntsman_1", "dye": {"primary": ["#4b692f", "#524b24"], "secondary": ["#8f563b", "#663931"]}},
+    {"id": "wyrmslayer", "name": "Frostfen Wyrmslayer", "sprite": "outfit_wyrmslayer", "quest": "addon_huntsman_2", "dye": {"primary": ["#5b6ee1", "#3f3f74"], "secondary": ["#d95763", "#ac3232"]}},
+    {"id": "sunscar_nomad", "name": "Sunscar Nomad", "sprite": "outfit_sunscar_nomad", "quest": "addon_ranger_1", "dye": {"primary": ["#d9a066", "#8f563b", "#663931"], "secondary": ["#5b6ee1", "#3f3f74"]}},
+    {"id": "grove_keeper", "name": "Grove Keeper", "sprite": "outfit_grove_keeper", "quest": "addon_ranger_2", "dye": {"primary": ["#8f974a", "#4b692f"], "secondary": ["#99e550", "#6abe30"]}},
+    {"id": "tusk_raider", "name": "Tusk Raider", "sprite": "outfit_tusk_raider", "quest": "addon_warden_1", "dye": {"primary": ["#4b692f", "#524b24"], "secondary": ["#d95763", "#ac3232"]}},
+    {"id": "ashen_exorcist", "name": "Ashen Exorcist", "sprite": "outfit_ashen_exorcist", "quest": "addon_warden_2", "dye": {"primary": ["#847e87", "#595652"], "secondary": ["#d95763", "#ac3232"]}},
+    {"id": "needlebearer", "name": "Needlebearer", "sprite": "outfit_needlebearer", "quest": "addon_thread_weaver_1", "dye": {"primary": ["#5b6ee1", "#306082"], "secondary": ["#fbf236", "#df7126"]}},
+    {"id": "portal_chronicler", "name": "Portal Chronicler", "sprite": "outfit_portal_chronicler", "quest": "addon_thread_weaver_2", "dye": {"primary": ["#5b6ee1", "#306082"], "secondary": ["#d95763", "#ac3232"]}}
   ]
 }

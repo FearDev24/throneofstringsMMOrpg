@@ -1,7 +1,7 @@
 class_name OutfitLook
 extends RefCounted
-## How an outfit is drawn (docs/OUTFITS.md, D-071): which sheet (the outfit with its addons)
-## and the colour swap for the primary / secondary colours the player picked.
+## How an outfit is drawn (docs/OUTFITS.md, D-071): which sheet and the colour swap for the
+## primary / secondary colours the player picked. One complete sheet per outfit (D-091).
 
 static var _shader: Shader = null
 
@@ -15,11 +15,9 @@ static func outfit(id: String) -> Dictionary:
 			return o
 	return {}
 
-## The sheet worn: the outfit's sprite, + _a1 / _a2 / _a3 for addon 1 / 2 / both.
-static func sheet(id: String, addons: int) -> String:
-	var o := outfit(id)
-	var s := str(o.get("sprite", id))
-	return s + ("_a%d" % addons if addons > 0 and not (o.get("addons", []) as Array).is_empty() else "")
+## The sheet worn: the outfit's sprite. addons is ignored (retired by D-091; old callers pass it).
+static func sheet(id: String, _addons := 0) -> String:
+	return str(outfit(id).get("sprite", id))
 
 ## The shader that repaints the outfit's dye colours, or null when nothing changes.
 ## picks = [primary, secondary] colour indexes (0 = the outfit's own colours).

@@ -1,8 +1,10 @@
 # Retiring outfit addons — technical proposal and migration plan (D-091)
 
-**Status: proposal only.** Nothing here is implemented. The addon system keeps working in
-production until the owner approves the definitive outfit designs (`docs/OUTFIT_STUDIO.md`,
-`design/outfit_proposals/`) and gives a specific go to integrate them and run the migration.
+**Status (2026-10-29): phase 1 implemented (D-102), locally, not deployed yet.** The owner
+approved the definitive designs (Outfit Studio round two: 5 refined and 8 new outfits; Patchwork
+Knight and Festival Dancer not approved) and gave the go to migrate. Section 4 was decided as
+neither (a) nor (b): each of the eight addon quests now gives one of the eight new outfits (same
+ids, objectives, requirements and levels; new texts). Phases 2 and 3 are still to come.
 
 Goal: `selected outfit -> one complete spritesheet -> its animations`. No addons, no layers,
 no modular parts. Dye stays as an independent system.

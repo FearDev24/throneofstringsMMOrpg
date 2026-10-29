@@ -263,7 +263,7 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 				return "Outfits: all, " + ", ".join(PackedStringArray(gs.outfits.order))
 			for oid in ids:
 				if not bool(gs.outfits.by_id[oid].get("base", false)):
-					p.outfits[oid] = 3                   # the outfit with both addons
+					p.outfits[oid] = int(p.outfits.get(oid, 0))   # the outfit (no addons since D-091)
 			gs.outfits.send(p)
 			gs.player_sessions.save_player(p)
 			return "Outfit unlocked: %s." % ", ".join(PackedStringArray(ids))

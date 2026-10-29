@@ -575,6 +575,11 @@ def preview(out_png, sc=6):
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         preview(sys.argv[sys.argv.index("--preview") + 1])
+    elif "--legacy" not in sys.argv:
+        # D-091 (2026-10-29): the quest outfits now come from tools/art/outfit_final_art.py, one
+        # complete sheet each, without addons. This file stays as the frame builder the Outfit
+        # Studio uses (_frames); writing its old addon sheets would bring them back.
+        sys.exit("outfit_art.py no longer writes sheets: run tools/art/outfit_final_art.py (or pass --legacy).")
     else:
         for d in sheets():
             json.dump(d, open("art_src/characters/%s.sprite.json" % d["id"], "w", encoding="utf-8", newline="\n"), indent=2)

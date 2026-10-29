@@ -1,12 +1,14 @@
 extends E2EDriver
 ## Outfits through the real Set Outfit window (docs/OUTFITS.md): every outfit is reached with the
-## window's own arrows, worn with both addons through Apply, and seen in the world by everyone's
-## net state ("of"). Declared setup: /outfit all (GM, test servers) gives every outfit with both
-## addons. Screenshots of the window and of the character walk, for the outfit review package.
+## window's own arrows, worn through Apply, and seen in the world by everyone's net state ("of").
+## Since D-091 each outfit is one complete look (no addons): 4 base + 5 quest + 8 new = 17.
+## Declared setup: /outfit all (GM, test servers) gives every outfit. Screenshots of the window
+## and of the character walk.
+##   .\tools\e2e_run.ps1 -Data e2e_outfits -Fresh -Runs "outfits=dev:pw123456:Bram" -Script "res://tests/e2e/outfit_e2e.gd"
 
 func run() -> void:
 	await gm("/outfit all")
-	check("every outfit owned", await wait(func(): return (gc.state.outfits.get("owned", {}) as Dictionary).size() >= 9, 10, "outfits owned"))
+	check("every outfit owned", await wait(func(): return (gc.state.outfits.get("owned", {}) as Dictionary).size() >= 17, 10, "outfits owned"))
 	await travel(40, 31, "town")                    # the open square in front of the hall
 	gc.zoom_map(1)
 	gc.zoom_map(1)                                   # closer, so the looks can be reviewed
@@ -15,7 +17,7 @@ func run() -> void:
 	check("Set Outfit window opens", await wait(func(): return gc.hud.windows.has("outfit"), 5, "outfit window"))
 	await frames(10)
 	var seen := {}
-	for step in 12:
+	for step in 20:
 		var win = gc.hud.windows.get("outfit")
 		if win == null:
 			break
@@ -47,7 +49,7 @@ func run() -> void:
 		if not await press(">"):
 			break
 		await frames(6)
-	check("every outfit reached with the arrows", seen.size() >= 9, "%d: %s" % [seen.size(), ", ".join(PackedStringArray(seen.keys()))])
+	check("every outfit reached with the arrows", seen.size() >= 17, "%d: %s" % [seen.size(), ", ".join(PackedStringArray(seen.keys()))])
 	# colours: the first two swatches of each part on the current outfit (the window's own buttons)
 	if gc.hud.windows.has("outfit"):
 		gc.hud.close_window(gc.hud.windows["outfit"])

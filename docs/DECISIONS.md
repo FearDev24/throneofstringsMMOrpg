@@ -1329,3 +1329,29 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** the full suite (687, 0 failures); real-client E2E per round (`regions_e2e`,
   `caves_e2e`, `deep_caves_e2e`, `sewer_floors_e2e`, `mountain_e2e`, `frost_e2e`,
   `a29_hunts_e2e`): every entrance and stair used.
+
+## D-102 — D-091 phase 1: the outfit migration (addons retired, eight new outfits)
+- **Why:** on 2026-10-29 the owner approved the Outfit Studio round two and gave the go to
+  migrate. The real-client board is `docs/decisoes/outfits_migrados_cliente_real.png`.
+- **What changed:**
+  1. **Art:** `tools/art/outfit_final_art.py` turns the approved designs into the production
+     sheets: 13 outfits x 3 views, pixel-identical to the approved board. The 45 addon sheets are
+     gone, and `outfit_art.py` no longer writes sheets.
+  2. **Refined outfits:** Huntsman, Ranger, Warden, Thread Weaver and Herald are redrawn as
+     complete looks. The Herald stays hidden.
+  3. **Eight new outfits:** Tunnel Delver, Frostfen Wyrmslayer, Sunscar Nomad, Grove Keeper,
+     Tusk Raider, Ashen Exorcist, Needlebearer and Portal Chronicler, one per former addon quest.
+     Those quests keep their ids, objectives, requirements and levels, so active progress is
+     kept; they get new names and texts.
+  4. **Server:**
+     - the sprite has no `_aN` suffix, and `look.a` is always 0;
+     - `C_OUTFIT_SET` ignores an `a` sent by an older client;
+     - the addon bits in saves stay untouched (phase 3 archives them);
+     - `/outfit` no longer sets addon bits.
+  5. **Client:** the Set Outfit window loses the addon checkboxes, and `OutfitLook.sheet` returns
+     the outfit's own sheet.
+- **Tests:**
+  - `test_outfits`: 9 tests. They include an old save with addon bits 3, an `a` sent by an old
+    client, and every addon quest giving a different new outfit.
+  - Real client: `outfit_e2e` passed 37 checks, with all 17 outfits worn through the window's own
+    arrows and Apply.

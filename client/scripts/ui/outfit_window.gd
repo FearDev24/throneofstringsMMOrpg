@@ -3,9 +3,9 @@ extends GameWindow
 ## Set Outfit (docs/OUTFITS.md, D-071) and Cosmetics (D-092,
 ## docs/STRINGS_COSMETIC_SELECTION_SYSTEM.md), two tabs of one window.
 ##
-## Outfits: a walking preview, arrows to go through the outfits, the two addons, the primary /
-## secondary colours, then Apply. Outfits and addons not owned yet are listed with the quest
-## (and who gives it) that earns them.
+## Outfits: a walking preview, arrows to go through the outfits, the primary / secondary colours,
+## then Apply. Outfits not owned yet are listed with the quest (and who gives it) that earns them.
+## Each outfit is one complete look (D-091: no addons).
 ## Cosmetics: an aura, wings or a spirit manifestation, chosen independently of the outfit
 ## (changing one never changes the other). Pick one from the list (or None) and the live preview
 ## shows it on the outfit worn now, animated, turning, with and without it, at the game's size or
@@ -14,7 +14,6 @@ extends GameWindow
 
 var tab := "outfits"                # outfits | cosmetics
 var sel := ""                       # outfit being looked at
-var addons := 0                     # addons ticked (bit 1, bit 2)
 var picks := [0, 0]                 # primary / secondary colour (0 = the outfit's own)
 var _preview: TextureRect
 var _frame := 0
@@ -40,7 +39,6 @@ func on_state_changed(w: String) -> void:
 		var lk: Dictionary = state().outfits.get("look", {})
 		if sel == "" or not _owned().has(sel):
 			sel = str(lk.get("o", ""))
-			addons = int(lk.get("a", 0))
 			picks = (lk.get("c", [0, 0]) as Array).duplicate()
 		refresh()
 	elif w == "cosmetics":
@@ -95,12 +93,10 @@ func _refresh_outfits() -> void:
 	if not ids.has(sel):                    # first look: what is worn now
 		var lk: Dictionary = state().outfits.get("look", {})
 		sel = str(lk.get("o", ""))
-		addons = int(lk.get("a", 0))
 		picks = (lk.get("c", [0, 0]) as Array).duplicate()
 		if not ids.has(sel):
 			sel = ids[0]
 	var o := OutfitLook.outfit(sel)
-	addons &= int(owned.get(sel, 0))
 	# preview + arrows + name
 	_preview = TextureRect.new()
 	_preview.custom_minimum_size = Vector2(64, 64) if UiKit.text_boost == 0 else Vector2(96, 96)
@@ -123,21 +119,6 @@ func _refresh_outfits() -> void:
 	body.add_child(head)
 	text("%d / %d outfits" % [ids.size(), _all().size()], 7, UiKit.C_MUTED)
 	_show_frame()
-	# addons
-	var ads: Array = o.get("addons", [])
-	for k in ads.size():
-		var bit := 1 << k
-		var have := (int(owned.get(sel, 0)) & bit) != 0
-		var cb := CheckBox.new()
-		cb.text = "Addon %d: %s" % [k + 1, str(ads[k].get("name", ""))]
-		cb.disabled = not have
-		cb.button_pressed = (addons & bit) != 0
-		cb.add_theme_font_size_override("font_size", UiKit.tsz(8))
-		cb.toggled.connect(func(on: bool): addons = (addons | bit) if on else (addons & ~bit); _show_frame())
-		var parts: Array = [cb]
-		if not have:
-			parts.append(UiKit.label(_how(str(ads[k].get("quest", ""))), 7, UiKit.C_MUTED))
-		row(parts)
 	# colours
 	var dye: Dictionary = o.get("dye", {})
 	for pi in 2:
@@ -160,7 +141,7 @@ func _refresh_outfits() -> void:
 			var idx := pi
 			sw.pressed.connect(func(): picks[idx] = c; refresh())
 			h.add_child(sw)
-	row([UiKit.button("Apply", func(): send({"t": Proto.C_OUTFIT_SET, "o": sel, "a": addons, "c": picks}), 80, 18),
+	row([UiKit.button("Apply", func(): send({"t": Proto.C_OUTFIT_SET, "o": sel, "c": picks}), 80, 18),
 		UiKit.button("Close", close, 60, 18)])
 	# the ones still to earn
 	# a "hidden" outfit (not released yet, outfits.json) is never advertised
@@ -174,7 +155,6 @@ func _refresh_outfits() -> void:
 
 func _go(ids: Array, i: int) -> void:
 	sel = ids[posmod(i, ids.size())]
-	addons = int(_owned().get(sel, 0))
 	refresh()
 
 ## The preview walks in place: idle, step, idle, step.
@@ -185,7 +165,7 @@ func _tick() -> void:
 func _show_frame() -> void:
 	if _preview == null or not is_instance_valid(_preview):
 		return
-	var tex := AssetRegistry.texture("characters", OutfitLook.sheet(sel, addons))
+	var tex := AssetRegistry.texture("characters", OutfitLook.sheet(sel))
 	var n := maxi(1, tex.get_width() / maxi(1, tex.get_height()))
 	var f: int = [0, 1, 0, 2][_frame] if n >= 3 else 0
 	var at := AtlasTexture.new()
