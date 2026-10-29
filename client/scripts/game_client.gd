@@ -1110,10 +1110,12 @@ func _place(c: Control) -> void:
 	# interface size) is shrunk as a whole to fit, never cut
 	# (containers reset their children's scale, so the centring box itself is scaled)
 	center.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var fit := _fit_screen.bind(center, col)
+	# a lambda per screen: bound copies of one method compare equal, so the next screen's
+	# connect was refused ("already connected") and the old one's disconnect failed
+	var fit := func(): _fit_screen(center, col)
 	col.resized.connect(fit)
 	ui_root.resized.connect(fit)
-	center.tree_exiting.connect(func(): ui_root.resized.disconnect(fit))
+	center.tree_exiting.connect(func(): if ui_root.resized.is_connected(fit): ui_root.resized.disconnect(fit))
 	fit.call()
 
 ## Scales a lobby screen down until it fits inside the view (with a margin), centred.

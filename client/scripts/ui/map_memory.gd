@@ -54,7 +54,7 @@ func ensure(map_id: String, w: int, h: int) -> Dictionary:
 	var cf := ConfigFile.new()
 	var loaded := false
 	if cf.load(CFG) == OK:
-		var raw = cf.get_value("seen", _key(map_id), null)
+		var raw = cf.get_value("seen", _key(map_id)) if cf.has_section_key("seen", _key(map_id)) else null
 		if raw is PackedByteArray and raw.size() > 0:
 			var un: PackedByteArray = (raw as PackedByteArray).decompress(w * h, FileAccess.COMPRESSION_DEFLATE)
 			if un.size() == w * h:
