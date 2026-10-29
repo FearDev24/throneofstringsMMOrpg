@@ -8,6 +8,30 @@
 
 Este documento propõe quanto custa e como cobrar. Depois que o dono aprovar, a decisão vira uma D-entry e a implementação segue `docs/STORE.md`.
 
+## Decisão do dono (2026-10-29, depois da proposta)
+
+- **A Loja é só no PC, e a compra de Spools é só pela página do jogo.** Não há compra dentro do app Android, então a Google Play Billing sai do plano.
+- **Sem MEI:** a conta do Mercado Pago é de pessoa física (CPF).
+
+Como fica:
+
+1. **Comprar Spools: no site.**
+   - O jogador entra na página da conta (o login do site já existe), escolhe o pacote e paga com Pix ou cartão no Mercado Pago (Checkout Pro).
+   - O servidor da VM cria o pedido com o access token, que fica só na VM.
+   - Quando o Mercado Pago avisa, o servidor busca o pagamento na API dele, credita os Spools uma vez só e registra.
+2. **Gastar Spools: no cliente de PC.**
+   - A Loja do jogo (Premium, arma de treino, os 6 cosméticos e a Coleção) só aparece no PC.
+   - No PC, o botão "Comprar Spools" abre a página da conta no navegador.
+3. **Android:**
+   - não mostra a Loja, nem botão ou link para comprar;
+   - os cosméticos já comprados aparecem e podem ser usados normalmente;
+   - os anúncios continuam (1 Spool por dia).
+
+   Isso respeita a regra do Google: o app não leva o jogador a comprar fora da Play Store.
+4. **Pessoa física:** o que você receber precisa ser declarado no seu Imposto de Renda; vale perguntar a um contador como fazer. O Mercado Pago de pessoa física aceita Pix e cartão com conta comum.
+
+Os itens 1 e 3 da seção 6 mudam: sem MEI e sem o programa da Play Store. Ficam os termos de uso e a política de reembolso na página.
+
 ## 1. Valor de referência
 
 **1 Spool vale cerca de R$ 0,05**, ou seja, 100 Spools por R$ 4,90.
