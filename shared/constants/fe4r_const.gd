@@ -18,7 +18,7 @@ const DISCORD_URL := "https://discord.gg/M8xWqWCbnh"
 ## Client release number (docs/WEBSITE.md, "Client builds"). Raise it by one for every APK /
 ## Windows release; the server tells older clients a new version is out. Clients that send no
 ## number are build 1 (the first public download).
-const CLIENT_BUILD := 23
+const CLIENT_BUILD := 24
 
 static func default_host() -> String:
 	return PUBLIC_HOST if player_build() else "127.0.0.1"
