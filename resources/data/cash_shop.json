@@ -21,7 +21,7 @@
     "rewards": [
       {"id": "premium_30h", "name": "30 hours of Premium Time", "kind": "premium", "hours": 30, "per_day": 1},
       {"id": "training", "name": "Woven training weapon", "kind": "training", "per_day": 2},
-      {"id": "spools", "name": "10 Spools", "kind": "spools", "amount": 10, "per_day": 2}
+      {"id": "spools", "name": "1 Spool", "kind": "spools", "amount": 1, "per_day": 1}
     ]
   },
   "training_items": {

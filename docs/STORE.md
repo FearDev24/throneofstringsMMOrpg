@@ -51,7 +51,7 @@ better loot; trading money for gold. Strings stays fully playable for free.
   |---|---|
   | 30 hours of Premium | 1 |
   | Woven training weapon | 2 |
-  | 10 Spools | 2 |
+  | 1 Spool | 1 |
 
   The server hands out a one-time token and pays only when the break really lasted (15 s
   minus 1.5 s of network slack). Finishing early is reported to anticheat. The day changes at

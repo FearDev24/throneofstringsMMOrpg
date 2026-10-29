@@ -65,15 +65,15 @@ func test_sponsor_break_must_last_and_is_limited() -> void:
 	assert_eq(tw.gs.shop.spools(p), 0, "finished too early: nothing")
 	tw.advance(13000)
 	tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
-	assert_eq(tw.gs.shop.spools(p), 10, "after the full break")
+	assert_eq(tw.gs.shop.spools(p), 1, "after the full break")
 	tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
-	assert_eq(tw.gs.shop.spools(p), 10, "a token works once")
-	for i in 2:
-		tw.send(p, {"t": Proto.C_AD_START, "reward": "spools"})
-		ad = _last(p, Proto.S_AD)
+	assert_eq(tw.gs.shop.spools(p), 1, "a token works once")
+	tw.send(p, {"t": Proto.C_AD_START, "reward": "spools"})
+	ad = _last(p, Proto.S_AD)
+	if ad != null:
 		tw.advance(16000)
 		tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
-	assert_eq(tw.gs.shop.spools(p), 20, "spools: 2 a day")
+	assert_eq(tw.gs.shop.spools(p), 1, "spools: 1 a day")
 	tw.send(p, {"t": Proto.C_AD_START, "reward": "premium_30h"})
 	ad = _last(p, Proto.S_AD)
 	tw.advance(16000)
@@ -84,7 +84,7 @@ func test_sponsor_break_must_last_and_is_limited() -> void:
 	ad = _last(p, Proto.S_AD)
 	tw.advance(16000)
 	tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
-	assert_eq(tw.gs.shop.spools(p), 30, "a new day, new rewards")
+	assert_eq(tw.gs.shop.spools(p), 2, "a new day, new rewards")
 
 func test_daily_total_cap() -> void:
 	var p := _player("Binge", "warrior")
@@ -96,5 +96,5 @@ func test_daily_total_cap() -> void:
 		if ad != null:
 			tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
 	var s = _last(p, Proto.S_CASH)
-	assert_eq(int(s["ads_left"]), 0, "5 a day")
+	assert_eq(int(s["ads_left"]), 1, "the per-reward limits (1 + 2 + 1) end before the 5 a day")
 	assert_eq(tw.gs.inventory.count_item(p, "woven_training_sword"), 2)
