@@ -28,14 +28,16 @@ func _approve(id: String, cat := "aura", beh := "continuous", approved := true, 
 	gd.cosmetics_cfg["cosmetics"] = list
 	CosmeticCatalog.reset()
 
-func test_production_lists_only_approved_cosmetics_and_none_yet() -> void:
-	# the only approved cosmetics are the battle pass wings (D-094); they come from a pass token
+func test_production_lists_only_approved_cosmetics() -> void:
+	# the approved cosmetics: the battle pass wings (D-094, from a pass token) and the six of the
+	# PC Store (D-103, bought with Spools); nothing else
 	var ids: Array = CosmeticCatalog.all().map(func(d): return str(d["id"]))
 	ids.sort()
-	assert_eq(ids, ["pass_wings_angel", "pass_wings_demon"], "only the battle pass wings are approved")
+	assert_eq(ids, ["ancestral_wolf", "crimson_avatar", "forest_spirit", "herald_wings", "pass_wings_angel",
+		"pass_wings_demon", "phantom_sentinel", "string_guardian"], "only the pass wings and the Store six are approved")
 	for e in GameData.get_instance().cosmetics_cfg.get("cosmetics", []):
 		if bool(e.get("approved", false)):
-			assert_eq(str(e.get("source", "")), "battle_pass", "%s comes from the battle pass" % e["id"])
+			assert_true(str(e.get("source", "")) in ["battle_pass", "store"], "%s comes from the battle pass or the Store" % e["id"])
 	assert_false(CosmeticCatalog.lab, "lab mode is off by default")
 	assert_false(CosmeticCatalog.exists("lab_asas_do_arauto"), "prototypes are not production items")
 	_approve("test_unapproved", "aura", "continuous", false)

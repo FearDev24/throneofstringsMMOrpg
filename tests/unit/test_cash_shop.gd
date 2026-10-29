@@ -98,3 +98,89 @@ func test_daily_total_cap() -> void:
 	var s = _last(p, Proto.S_CASH)
 	assert_eq(int(s["ads_left"]), 1, "the per-reward limits (1 + 2 + 1) end before the 5 a day")
 	assert_eq(tw.gs.inventory.count_item(p, "woven_training_sword"), 2)
+
+# ---- Store cosmetics (D-103) ----------------------------------------------------------------
+func _product(c: Dictionary, pid: String) -> Dictionary:
+	for x in c.get("products", []):
+		if str(x["id"]) == pid:
+			return x
+	return {}
+
+func test_cosmetics_are_approved_and_priced() -> void:
+	var want := {"ancestral_wolf": 300, "forest_spirit": 300, "phantom_sentinel": 350, "herald_wings": 450, "crimson_avatar": 500, "string_guardian": 600}
+	var set_ids: Array = []
+	for x in tw.gs.shop.cfg["products"]:
+		if str(x["kind"]) == "cosmetic":
+			var id := str(x["cosmetic"])
+			assert_true(want.has(id), "%s is one of the six" % id)
+			assert_eq(int(x["price"]), int(want.get(id, -1)), "%s price" % id)
+			var d := CosmeticCatalog.get_def(id)
+			assert_false(d.is_empty(), "%s is an approved cosmetic" % id)
+			var raw: Array = GameData.get_instance().cosmetics_cfg.get("cosmetics", []).filter(func(e): return str(e.get("id", "")) == id)
+			assert_eq(str(raw[0].get("source", "")) if raw else "", "store", "%s comes from the Store" % id)
+			assert_true(ResourceLoader.exists(CosmeticCatalog.ART_DIR + id + ".png"), "%s sheet" % id)
+		elif str(x["kind"]) == "cosmetic_set":
+			set_ids = x["cosmetics"]
+			assert_eq(int(x["price"]), 2200, "the collection")
+	assert_eq(set_ids.size(), 6, "the collection has the six")
+	for id in want:
+		assert_true(set_ids.has(id), "collection has %s" % id)
+
+func test_buy_cosmetic_for_the_account() -> void:
+	var p := _player("Dresser")
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_ancestral_wolf"})
+	assert_false(tw.gs.cosmetics.owns(p, "ancestral_wolf"), "no spools: not bought")
+	tw.gs.shop.add_spools(p, 400, "test")
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_ancestral_wolf"})
+	assert_true(tw.gs.cosmetics.owns(p, "ancestral_wolf"), "bought")
+	assert_eq(tw.gs.shop.spools(p), 100, "300 spent")
+	assert_false(p.cosmetics.has("ancestral_wolf"), "kept on the account, not the character")
+	var saved = tw.gs.persistence.load_account(p.account)
+	assert_true((saved.get("cosmetics", {}) as Dictionary).has("ancestral_wolf"), "saved with the account")
+	var cos = _last(p, Proto.S_COSMETICS)
+	assert_true((cos["owned"] as Array).has("ancestral_wolf"), "the Cosmetics tab hears of it")
+	assert_true(bool(_product(_last(p, Proto.S_CASH), "cosmetic_ancestral_wolf").get("owned", false)), "the Store shows it owned")
+	tw.gs.shop.add_spools(p, 300, "test")
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_ancestral_wolf"})
+	assert_eq(tw.gs.shop.spools(p), 400, "never bought twice")
+	tw.send(p, {"t": Proto.C_COSMETIC_SET, "id": "ancestral_wolf"})
+	assert_eq(p.cosmetic, "ancestral_wolf", "worn")
+	# another character of the same account owns it too
+	var q := _player("Dresser Two")
+	tw.gs.sessions[q.session_id].account = p.account
+	tw.gs.sessions[q.session_id].account_doc = tw.gs.sessions[p.session_id].account_doc
+	assert_true(tw.gs.cosmetics.owns(q, "ancestral_wolf"), "every character of the account")
+	var r := _player("Stranger")
+	assert_false(tw.gs.cosmetics.owns(r, "ancestral_wolf"), "not another account")
+
+func test_collection_charges_only_what_is_missing() -> void:
+	var p := _player("Collector")
+	tw.gs.shop.add_spools(p, 5000, "test")
+	tw.send(p, {"t": Proto.C_CASH_GET})
+	assert_eq(int(_product(_last(p, Proto.S_CASH), "cosmetic_collection")["price"]), 2200, "the whole set")
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_string_guardian"})
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_crimson_avatar"})
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_herald_wings"})
+	assert_eq(tw.gs.shop.spools(p), 5000 - 1550, "three singles")
+	# missing: 300 + 300 + 350 = 950, less than 2200
+	assert_eq(int(_product(_last(p, Proto.S_CASH), "cosmetic_collection")["price"]), 950, "the rest only")
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_collection"})
+	assert_eq(tw.gs.shop.spools(p), 5000 - 1550 - 950, "paid the rest")
+	for id in ["ancestral_wolf", "forest_spirit", "phantom_sentinel", "herald_wings", "crimson_avatar", "string_guardian"]:
+		assert_true(tw.gs.cosmetics.owns(p, id), "owns %s" % id)
+	assert_true(bool(_product(_last(p, Proto.S_CASH), "cosmetic_collection")["owned"]), "nothing left")
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_collection"})
+	assert_eq(tw.gs.shop.spools(p), 5000 - 2500, "an owned set is refused")
+	var q := _player("Bulk")
+	tw.gs.shop.add_spools(q, 2200, "test")
+	tw.send(q, {"t": Proto.C_CASH_BUY, "product": "cosmetic_collection"})
+	assert_eq(tw.gs.shop.spools(q), 0, "the set at 2200")
+	assert_true(tw.gs.cosmetics.owns(q, "string_guardian"), "all six")
+
+func test_store_cosmetic_not_owned_falls_back_at_login() -> void:
+	var p := _player("Faker")
+	p.cosmetic = "crimson_avatar"           # an edited save: worn but never bought
+	tw.gs.cosmetics.apply(p, false)
+	assert_eq(p.cosmetic, "", "not owned: none")
+	tw.send(p, {"t": Proto.C_COSMETIC_SET, "id": "crimson_avatar"})
+	assert_eq(p.cosmetic, "", "cannot wear what was not bought")

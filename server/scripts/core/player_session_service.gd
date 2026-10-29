@@ -68,11 +68,12 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	# a record whose experience is below its level (edited data) starts at the level's floor
 	p.xp = maxi(p.xp, gs.data.xp_for_level(p.level))
 	gs.outfits.apply(p, false)                   # the outfit worn (docs/OUTFITS.md)
-	gs.cosmetics.apply(p, false)                 # the cosmetic worn, checked (D-092)
 	gs.pets.on_login(p)                          # miniatures earned, the pet checked (D-094)
 	gs.dungeons.migrate(p)                       # earlier boss victories open their shortcuts (D-084)
 	p.id = gs.world.new_id()
 	p.session_id = s.id
+	# the cosmetic worn, checked (D-092); after session_id: Store cosmetics are the account's (D-103)
+	gs.cosmetics.apply(p, false)
 	p.is_admin = false
 	if s.gm_ok:        # GM powers unlocked on this connection (docs/SECURITY.md)
 		p.gm = GmSecurity.default_powers()

@@ -2,13 +2,25 @@ class_name CashShopWindow
 extends GameWindow
 ## Store, Premium Time and free rewards (docs/STORE.md). The server decides everything; this
 ## window shows the Spools, the premium time left, the products and the sponsor rewards.
+## The Store (buying with Spools, the cosmetics, the link to buy Spools on the website) is on the
+## PC client only (D-103): the phone app shows Premium and the free rewards, with no purchase and
+## no link to one (store rules), while cosmetics bought on PC work there too.
 
 const GOLD := Color(0.98, 0.8, 0.35)
+const COSMETIC_KINDS := ["cosmetic", "cosmetic_set"]
 var tab := "store"
 var skill := ""
 
+static var phone_test := false       # E2E: a PC test client shows the phone version
+
+## The Store tabs exist on the PC client only.
+static func store_here() -> bool:
+	return not (OS.has_feature("mobile") or phone_test)
+
 func _init(p_gc: Node) -> void:
-	super(p_gc, "Store", Vector2(320, 300) if UiKit.text_boost == 0 else Vector2(430, 400), "cash")
+	if not store_here():
+		tab = "premium"
+	super(p_gc, "Store" if store_here() else "Premium & rewards", Vector2(320, 300) if UiKit.text_boost == 0 else Vector2(430, 400), "cash")
 	auto_height = true                   # as tall as its content, no empty panel (UI audit 2026-10-21)
 	send({"t": Proto.C_CASH_GET})
 	refresh()
@@ -42,9 +54,13 @@ func refresh() -> void:
 	head.add_child(pr)
 	body.add_child(head)
 	var tabs: Array = []
-	for e in [["store", "Store"], ["premium", "Premium"], ["free", "Free rewards"]]:
+	var all_tabs := [["store", "Store"], ["cosmetics", "Cosmetics"], ["premium", "Premium"], ["free", "Free rewards"]]
+	if not store_here():
+		all_tabs = all_tabs.slice(2)
+	for e in all_tabs:
 		var id: String = e[0]
-		var b := UiKit.button(e[1], func(): tab = id; refresh(), 90, 18)
+		var b := UiKit.button(e[1], func(): tab = id; refresh(), 0 if store_here() else 90, 18)
+		b.name = "Tab_" + id
 		b.toggle_mode = true
 		b.set_pressed_no_signal(tab == id)
 		tabs.append(b)
@@ -52,8 +68,11 @@ func refresh() -> void:
 	var skills: Array = c.get("skills", [])
 	if skill == "" or not skill in skills:
 		skill = str(skills[0]) if not skills.is_empty() else ""
+	if not store_here() and tab in ["store", "cosmetics"]:
+		tab = "premium"
 	match tab:
 		"store": _store(c)
+		"cosmetics": _cosmetics(c)
 		"premium": _premium(c, left)
 		"free": _free(c)
 
@@ -70,10 +89,20 @@ func _skill_picker(skills: Array) -> void:
 		h.add_child(b)
 	body.add_child(h)
 
-func _card(title: String, line: String, action: Button, note: Control = null) -> void:
+func _card(title: String, line: String, action: Control, note: Control = null, thumb: Texture2D = null) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UiKit.box(Color(0.1, 0.08, 0.13, 0.9), UiKit.C_BORDER, 1, 3, 4))
 	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	if thumb:
+		var t := TextureRect.new()
+		t.texture = thumb
+		t.custom_minimum_size = Vector2(34, 34) if UiKit.text_boost == 0 else Vector2(46, 46)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(t)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(UiKit.label(title, 9, GOLD))
@@ -89,30 +118,86 @@ func _card(title: String, line: String, action: Button, note: Control = null) ->
 	h.add_child(action)
 	p.add_child(h)
 	body.add_child(p)
+	return p
+
+## The price button of a product; short of Spools, the price stays readable (not a grey
+## "broken" button) and the note says how many are missing and where to get them (UI audit
+## 2026-10-21; since D-103 Spools are bought on the website).
+func _price_button(c: Dictionary, prod: Dictionary, out_note: Array) -> Button:
+	var pid := str(prod["id"])
+	var price := int(prod.get("price", 0))
+	var b := UiKit.button(Lang.t("%d Spools" % price), func(): send({"t": Proto.C_CASH_BUY, "product": pid, "skill": skill}), 90, 20)
+	b.name = "Buy_" + pid
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var short := price - int(c.get("spools", 0))
+	if short > 0:
+		b.disabled = true
+		b.add_theme_color_override("font_disabled_color", GOLD)
+		b.tooltip_text = Lang.tf("You need %d more Spools.", short)
+		var need := UiKit.button(Lang.tf("%d more needed: Buy Spools", short), _open_site, 0, 15)
+		need.name = "StoreNeed_" + pid
+		need.add_theme_font_size_override("font_size", UiKit.tsz(7))
+		need.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		out_note.append(need)
+	return b
+
+func _open_site() -> void:
+	OS.shell_open(Fe4rConst.ACCOUNT_URL)
+
+func _buy_spools_line() -> void:
+	text("Spools are bought on the game's website, on your account page.", 7, UiKit.C_MUTED)
+	var b := UiKit.button("Buy Spools", _open_site, 120, 20)
+	b.name = "BuySpools"
+	row([b])
 
 func _store(c: Dictionary) -> void:
 	text("Comfort and time-savers only: nothing here makes you stronger than other players.", 7, UiKit.C_MUTED)
 	_skill_picker(c.get("skills", []))
 	for prod in c.get("products", []):
+		if str(prod.get("kind", "")) in COSMETIC_KINDS:
+			continue
+		var note: Array = []
+		var b := _price_button(c, prod, note)
+		_card(str(prod["name"]), str(prod.get("text", "")), b, note[0] if note else null)
+	_buy_spools_line()
+
+## Store cosmetics (D-103): bought once for the whole account; Preview opens the Outfit window's
+## Cosmetics tab on it (the live preview works for cosmetics not owned yet).
+func _cosmetics(c: Dictionary) -> void:
+	text("Looks only: cosmetics never change stats. Bought once, they are on every character of your account.", 7, UiKit.C_MUTED)
+	for prod in c.get("products", []):
+		if not str(prod.get("kind", "")) in COSMETIC_KINDS:
+			continue
 		var pid := str(prod["id"])
-		var price := int(prod.get("price", 0))
-		var b := UiKit.button(Lang.t("%d Spools" % price), func(): send({"t": Proto.C_CASH_BUY, "product": pid, "skill": skill}), 90, 20)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		var short := price - int(c.get("spools", 0))
-		var note: Control = null
-		if short > 0:
-			# not enough Spools: the price stays readable (not a grey "broken" button) and the
-			# card says how many are missing and where to get them (UI audit 2026-10-21)
-			b.disabled = true
-			b.add_theme_color_override("font_disabled_color", GOLD)
-			b.tooltip_text = Lang.tf("You need %d more Spools.", short)
-			var free := UiKit.button(Lang.tf("%d more needed: Free rewards", short), func(): tab = "free"; refresh(), 0, 15)
-			free.name = "StoreNeed_" + pid
-			free.add_theme_font_size_override("font_size", UiKit.tsz(7))
-			free.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			note = free
-		_card(str(prod["name"]), str(prod.get("text", "")), b, note)
-	text("In the beta, Spools come from free rewards. Buying them with money comes later.", 7, UiKit.C_MUTED)
+		var cid := str(prod.get("cosmetic", ""))
+		var def := CosmeticCatalog.get_def(cid if cid != "" else str((prod.get("cosmetics", [""]) as Array).back()))
+		var act := VBoxContainer.new()
+		act.add_theme_constant_override("separation", 2)
+		var note: Array = []
+		if bool(prod.get("owned", false)):
+			var own := UiKit.label("Owned", 9, UiKit.C_GOOD)
+			own.name = "Owned_" + pid
+			own.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			own.custom_minimum_size.x = 90
+			act.add_child(own)
+		else:
+			act.add_child(_price_button(c, prod, note))
+		if cid != "":
+			var pv := UiKit.button("Preview", func(): _preview(cid), 90, 16)
+			pv.name = "Preview_" + pid
+			act.add_child(pv)
+		var thumb: Texture2D = OutfitWindow.CosmeticPreview.thumbnail(def) if not def.is_empty() else null
+		_card(str(prod["name"]), str(prod.get("text", "")), act, note[0] if note else null, thumb)
+	_buy_spools_line()
+
+func _preview(cid: String) -> void:
+	var h = gc.hud
+	h.open_window("outfit")
+	var w = h.windows.get("outfit")
+	if w:
+		w.tab = "cosmetics"
+		w.csel = cid
+		w.refresh()
 
 func _premium(c: Dictionary, left: int) -> void:
 	text(Lang.t("Premium Time left: %s" % time_left(left)) if left > 0 else "You have no Premium Time.", 9, UiKit.C_GOOD if left > 0 else UiKit.C_TEXT)

@@ -1,5 +1,5 @@
 {
-  "_notes": "Store, Premium Time and sponsor rewards (docs/STORE.md). Spools are the store currency, per account. Nothing here sells power over other players: premium is comfort, products are time-savers and cosmetics. In the beta, spools come only from sponsor rewards and GMs (no real-money purchase yet).",
+  "_notes": "Store, Premium Time and sponsor rewards (docs/STORE.md). Spools are the store currency, per account. Nothing here sells power over other players: premium is comfort, products are time-savers and cosmetics. Spools: 1 a day from the sponsor break, GMs, and later the website (Mercado Pago, docs/STORE_PRICING_PROPOSAL.md). Store cosmetics belong to the account (D-103). The Store is offered on the PC client only.",
   "currency": {"id": "spools", "name": "Spools"},
   "premium": {
     "benefits": [
@@ -13,7 +13,14 @@
     {"id": "premium_7", "name": "Premium Time: 7 days", "kind": "premium", "hours": 168, "price": 70, "icon": "premium"},
     {"id": "premium_30", "name": "Premium Time: 30 days", "kind": "premium", "hours": 720, "price": 250, "icon": "premium"},
     {"id": "training_woven", "name": "Woven training weapon", "kind": "training", "price": 25, "icon": "training_wand",
-     "text": "1500 charges, trains 25% faster. Choose the skill."}
+     "text": "1500 charges, trains 25% faster. Choose the skill."},
+    {"id": "cosmetic_ancestral_wolf", "name": "Ancestral Wolf", "kind": "cosmetic", "cosmetic": "ancestral_wolf", "price": 300, "text": "A spirit wolf runs out from behind you and howls, every 10 s out of combat."},
+    {"id": "cosmetic_forest_spirit", "name": "Forest Spirit", "kind": "cosmetic", "cosmetic": "forest_spirit", "price": 300, "text": "A stag of moss and bark rises from the roots, every 10 s out of combat."},
+    {"id": "cosmetic_phantom_sentinel", "name": "Phantom Sentinel", "kind": "cosmetic", "cosmetic": "phantom_sentinel", "price": 350, "text": "A spectral knight raises his sword in salute, every 10 s out of combat."},
+    {"id": "cosmetic_herald_wings", "name": "Herald's Wings", "kind": "cosmetic", "cosmetic": "herald_wings", "price": 450, "text": "Large wings of light, always open, in combat too."},
+    {"id": "cosmetic_crimson_avatar", "name": "Crimson Avatar", "kind": "cosmetic", "cosmetic": "crimson_avatar", "price": 500, "text": "A crimson beast rises from the fire and rakes the air, every 10 s out of combat."},
+    {"id": "cosmetic_string_guardian", "name": "Guardian of the Strings", "kind": "cosmetic", "cosmetic": "string_guardian", "price": 600, "text": "A knight woven of thread plants his needle and raises a dome, every 10 s out of combat."},
+    {"id": "cosmetic_collection", "name": "Cosmetic Collection (all six)", "kind": "cosmetic_set", "cosmetics": ["ancestral_wolf", "forest_spirit", "phantom_sentinel", "herald_wings", "crimson_avatar", "string_guardian"], "price": 2200, "text": "The six Store cosmetics for 2200 Spools instead of 2500. Already have some? You pay only for the rest, never more than buying them one by one."}
   ],
   "ads": {
     "watch_seconds": 15,

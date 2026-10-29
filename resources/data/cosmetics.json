@@ -142,6 +142,406 @@
     36,
     32
    ]
+  },
+  {
+   "id": "ancestral_wolf",
+   "name": "Ancestral Wolf",
+   "category": "spirit",
+   "behavior": "periodic_out_of_combat",
+   "approved": true,
+   "source": "store",
+   "how": "Store (PC client): buy it with Spools.",
+   "w": 80,
+   "h": 56,
+   "anchor": [
+    26,
+    54
+   ],
+   "frames": 36,
+   "frame_ms": 80,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "main"
+    },
+    "e": {
+     "back": "main"
+    }
+   },
+   "phases": {
+    "prep": [
+     0,
+     2
+    ],
+    "energy": [
+     3,
+     5
+    ],
+    "enter": [
+     6,
+     11
+    ],
+    "anticipation": [
+     12,
+     18
+    ],
+    "action": [
+     19,
+     25
+    ],
+    "hold": [
+     26,
+     29
+    ],
+    "exit": [
+     30,
+     35
+    ]
+   },
+   "facing": "mirror",
+   "layer_class": "manifest_behind",
+   "head_box": [
+    18,
+    38,
+    34,
+    48
+   ]
+  },
+  {
+   "id": "forest_spirit",
+   "name": "Forest Spirit",
+   "category": "spirit",
+   "behavior": "periodic_out_of_combat",
+   "approved": true,
+   "source": "store",
+   "how": "Store (PC client): buy it with Spools.",
+   "w": 72,
+   "h": 80,
+   "anchor": [
+    36,
+    78
+   ],
+   "frames": 38,
+   "frame_ms": 80,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "main"
+    },
+    "e": {
+     "back": "main"
+    }
+   },
+   "phases": {
+    "prep": [
+     0,
+     2
+    ],
+    "energy": [
+     3,
+     5
+    ],
+    "enter": [
+     6,
+     12
+    ],
+    "anticipation": [
+     13,
+     18
+    ],
+    "action": [
+     19,
+     24
+    ],
+    "hold": [
+     25,
+     29
+    ],
+    "exit": [
+     30,
+     37
+    ]
+   },
+   "facing": "same",
+   "layer_class": "manifest_behind",
+   "head_box": [
+    28,
+    62,
+    44,
+    72
+   ]
+  },
+  {
+   "id": "phantom_sentinel",
+   "name": "Phantom Sentinel",
+   "category": "spirit",
+   "behavior": "periodic_out_of_combat",
+   "approved": true,
+   "source": "store",
+   "how": "Store (PC client): buy it with Spools.",
+   "w": 72,
+   "h": 100,
+   "anchor": [
+    36,
+    98
+   ],
+   "frames": 36,
+   "frame_ms": 80,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "main"
+    },
+    "e": {
+     "back": "main"
+    }
+   },
+   "phases": {
+    "prep": [
+     0,
+     2
+    ],
+    "energy": [
+     3,
+     6
+    ],
+    "enter": [
+     7,
+     12
+    ],
+    "anticipation": [
+     13,
+     17
+    ],
+    "action": [
+     18,
+     23
+    ],
+    "hold": [
+     24,
+     28
+    ],
+    "exit": [
+     29,
+     35
+    ]
+   },
+   "facing": "same",
+   "layer_class": "manifest_behind",
+   "head_box": [
+    28,
+    82,
+    44,
+    92
+   ]
+  },
+  {
+   "id": "herald_wings",
+   "name": "Herald's Wings",
+   "category": "wings",
+   "behavior": "continuous",
+   "approved": true,
+   "source": "store",
+   "how": "Store (PC client): buy it with Spools.",
+   "w": 56,
+   "h": 46,
+   "anchor": [
+    28,
+    38
+   ],
+   "frames": 43,
+   "frame_ms": 95,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "n_back",
+     "front": "n"
+    },
+    "e": {
+     "back": "side",
+     "front": "side_front"
+    }
+   },
+   "phases": {
+    "enter": [
+     0,
+     9
+    ],
+    "loop": [
+     10,
+     33
+    ],
+    "exit": [
+     34,
+     42
+    ]
+   },
+   "facing": "wings",
+   "layer_class": "behind_body",
+   "head_box": [
+    20,
+    22,
+    36,
+    32
+   ]
+  },
+  {
+   "id": "crimson_avatar",
+   "name": "Crimson Avatar",
+   "category": "spirit",
+   "behavior": "periodic_out_of_combat",
+   "approved": true,
+   "source": "store",
+   "how": "Store (PC client): buy it with Spools.",
+   "w": 96,
+   "h": 92,
+   "anchor": [
+    48,
+    90
+   ],
+   "frames": 36,
+   "frame_ms": 75,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "main"
+    },
+    "e": {
+     "back": "main"
+    }
+   },
+   "phases": {
+    "prep": [
+     0,
+     2
+    ],
+    "energy": [
+     3,
+     6
+    ],
+    "enter": [
+     7,
+     12
+    ],
+    "anticipation": [
+     13,
+     17
+    ],
+    "action": [
+     18,
+     22
+    ],
+    "hold": [
+     23,
+     27
+    ],
+    "exit": [
+     28,
+     35
+    ]
+   },
+   "facing": "same",
+   "layer_class": "manifest_behind",
+   "head_box": [
+    40,
+    74,
+    56,
+    84
+   ]
+  },
+  {
+   "id": "string_guardian",
+   "name": "Guardian of the Strings",
+   "category": "spirit",
+   "behavior": "periodic_out_of_combat",
+   "approved": true,
+   "source": "store",
+   "how": "Store (PC client): buy it with Spools.",
+   "w": 80,
+   "h": 100,
+   "anchor": [
+    40,
+    98
+   ],
+   "frames": 38,
+   "frame_ms": 75,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "main"
+    },
+    "e": {
+     "back": "main"
+    }
+   },
+   "phases": {
+    "prep": [
+     0,
+     2
+    ],
+    "energy": [
+     3,
+     6
+    ],
+    "enter": [
+     7,
+     13
+    ],
+    "anticipation": [
+     14,
+     18
+    ],
+    "action": [
+     19,
+     22
+    ],
+    "hold": [
+     23,
+     27
+    ],
+    "exit": [
+     28,
+     37
+    ]
+   },
+   "facing": "same",
+   "layer_class": "manifest_behind",
+   "head_box": [
+    32,
+    82,
+    48,
+    92
+   ]
   }
  ]
 }

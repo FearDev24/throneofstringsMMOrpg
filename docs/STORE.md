@@ -82,3 +82,36 @@ better loot; trading money for gold. Strings stays fully playable for free.
 5. **The currency name.** It is "Spools" / "Carretéis", a nod to the Weaver.
 6. **The beta wipe at launch.** Should Spools from the beta carry over (e.g. as a thank-you
    bonus), or be reset with everything else?
+
+## Store cosmetics (D-103, 2026-10-29)
+
+- **PC client only.** The phone app opens the same window as "Premium & rewards": Premium and the
+  free rewards, with no Store tab, no Cosmetics tab and no link to buy Spools (store rules).
+  Cosmetics bought on PC work on the phone too.
+- **The six** (prices approved by the owner, `cash_shop.json`, kind `cosmetic`):
+
+  | Cosmetic | Spools |
+  |---|---|
+  | Ancestral Wolf (Lobo Ancestral) | 300 |
+  | Forest Spirit (Espírito da Floresta) | 300 |
+  | Phantom Sentinel (Sentinela Fantasma) | 350 |
+  | Herald's Wings (Asas do Arauto, the large v1) | 450 |
+  | Crimson Avatar (Avatar Carmesim, B) | 500 |
+  | Guardian of the Strings (Guardião das Cordas, B) | 600 |
+  | Cosmetic Collection (all six, kind `cosmetic_set`) | 2200 |
+
+- The Collection costs its price or the sum of the singles still missing, whichever is less: no
+  one pays twice for a cosmetic.
+- **They belong to the account:** `cosmetics` {id: unix time} in the account document. Every
+  character of the account owns them. Character rewards (pass wings) stay in the character save.
+- **Window:**
+  - a Cosmetics tab with a thumbnail, the price (or "Owned") and **Preview**, which opens the
+    Outfit window's live preview on that cosmetic, even one not bought;
+  - **Buy Spools** opens the account page of the website (`Fe4rConst.ACCOUNT_URL`).
+- **Art:** `tools/art/store_cosmetics_art.py` copies the approved designs from
+  `design/cosmetic_fx_v2` to `assets/cosmetics/` and writes their `cosmetics.json` entries
+  (`source: store`).
+- **Tests:**
+  - `tests/unit/test_cash_shop.gd`;
+  - in the real client, `tests/e2e/store_e2e.gd`. The `phone` phase shows the phone version
+    with `CashShopWindow.phone_test`.

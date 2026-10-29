@@ -23,7 +23,10 @@ func _init(p_gs: GameServer) -> void:
 
 func owns(p: ServerPlayer, id: String) -> bool:
 	var d := CosmeticCatalog.get_def(id)
-	return not d.is_empty() and (bool(d.get("free", false)) or p.cosmetics.has(id))
+	if d.is_empty():
+		return false
+	# a Store cosmetic belongs to the account (every character of it), the rest to the character
+	return bool(d.get("free", false)) or p.cosmetics.has(id) or (gs.shop != null and gs.shop.owns_cosmetic(p, id))
 
 ## The cosmetic worn, made valid: one no longer known (not approved any more, lab off) or no
 ## longer owned falls back to none. Used at login, so an old or odd save is always safe.

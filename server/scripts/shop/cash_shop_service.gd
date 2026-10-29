@@ -59,6 +59,37 @@ func add_spools(p: ServerPlayer, n: int, why: String) -> void:
 	_save(p)
 	gs.log.info("shop", "%s (%s): spools %+d (%s), now %d" % [p.name, p.account, n, why, int(doc["spools"])])
 
+## Store cosmetics belong to the account: "cosmetics" {id: unix time bought} in the account
+## document, so every character of the account owns them (D-103).
+func account_cosmetics(p: ServerPlayer) -> Dictionary:
+	var doc := _doc(p)
+	if not (doc.get("cosmetics") is Dictionary):
+		doc["cosmetics"] = {}
+	return doc["cosmetics"]
+
+func owns_cosmetic(p: ServerPlayer, id: String) -> bool:
+	return _session(p) != null and account_cosmetics(p).has(id)
+
+## What a cosmetic product costs this account now: a single cosmetic its price; a set its price,
+## or the sum of the singles still missing when that is less (never pay twice for one).
+## 0 = nothing left to buy.
+func cosmetic_price(p: ServerPlayer, prod: Dictionary) -> int:
+	var missing := _missing(p, prod)
+	if missing.is_empty():
+		return 0
+	if str(prod.get("kind", "")) == "cosmetic":
+		return int(prod.get("price", 0))
+	var singles := 0
+	for id in missing:
+		for x in cfg.get("products", []):
+			if str(x.get("kind", "")) == "cosmetic" and str(x.get("cosmetic", "")) == id:
+				singles += int(x.get("price", 0))
+	return mini(int(prod.get("price", 0)), singles) if singles > 0 else int(prod.get("price", 0))
+
+func _missing(p: ServerPlayer, prod: Dictionary) -> Array:
+	var ids: Array = [str(prod.get("cosmetic", ""))] if str(prod.get("kind", "")) == "cosmetic" else prod.get("cosmetics", [])
+	return ids.filter(func(id): return CosmeticCatalog.exists(str(id)) and not gs.cosmetics.owns(p, str(id)))
+
 ## Entering the world: the premium flag shown by the name.
 func on_enter(p: ServerPlayer) -> void:
 	p.premium = is_premium(p)
@@ -72,10 +103,24 @@ func send(p: ServerPlayer) -> void:
 		rewards.append({"id": r["id"], "name": r["name"], "left": maxi(0, int(r.get("per_day", 1)) - used)})
 	gs.send(p, {"t": Proto.S_CASH, "spools": spools(p), "premium_until": premium_until(p), "now": gs.unix_time(),
 		"currency": cfg.get("currency", {}), "benefits": cfg.get("premium", {}).get("benefits", []),
-		"products": cfg.get("products", []), "ads": rewards,
+		"products": _products_for(p), "ads": rewards,
 		"ads_left": maxi(0, int(cfg.get("ads", {}).get("daily_total", 0)) - int(a["total"])),
 		"ad_seconds": int(cfg.get("ads", {}).get("watch_seconds", 15)),
 		"skills": _skills_for(p)})
+
+## The products as this account sees them: a cosmetic already owned says so, and a set costs
+## only what is still missing.
+func _products_for(p: ServerPlayer) -> Array:
+	var out: Array = []
+	for x in cfg.get("products", []):
+		var prod: Dictionary = (x as Dictionary).duplicate()
+		if str(prod.get("kind", "")) in ["cosmetic", "cosmetic_set"]:
+			var price := cosmetic_price(p, x)
+			prod["owned"] = price == 0
+			if price > 0:
+				prod["price"] = price
+		out.append(prod)
+	return out
 
 ## Skills this vocation can train with a woven training weapon.
 func _skills_for(p: ServerPlayer) -> Array:
@@ -102,6 +147,12 @@ func buy(p: ServerPlayer, m: Dictionary) -> void:
 		gs.notice(p, "That is not in the Store.", "error")
 		return
 	var price := int(prod.get("price", 0))
+	if str(prod.get("kind", "")) in ["cosmetic", "cosmetic_set"]:
+		price = cosmetic_price(p, prod)
+		if price <= 0:
+			gs.notice(p, "You already have this.", "error")
+			send(p)
+			return
 	if price <= 0 or spools(p) < price:
 		gs.notice(p, "Not enough Spools.", "error")
 		send(p)
@@ -122,6 +173,16 @@ func buy(p: ServerPlayer, m: Dictionary) -> void:
 			add_spools(p, -price, "bought " + item)
 			gs.notice(p, "You received a %s." % gs.data.item(item).name, "info")
 			gs.send(p, gs.inv_payload(p))
+		"cosmetic", "cosmetic_set":
+			var got := _missing(p, prod)
+			var mine := account_cosmetics(p)
+			var now := gs.unix_time()
+			for id in got:
+				mine[str(id)] = now
+			add_spools(p, -price, "bought " + pid)      # saves the account with the cosmetics
+			gs.metrics.event("cosmetic_unlock", p, {"cosmetic": pid, "how": "store", "spools": price})
+			gs.notice(p, "%s is yours, on every character of this account. Open Menu > Outfit > Cosmetics to wear it." % str(prod["name"]), "info")
+			gs.cosmetics.send(p)
 		_:
 			return
 	send(p)

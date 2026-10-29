@@ -1355,3 +1355,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
     client, and every addon quest giving a different new outfit.
   - Real client: `outfit_e2e` passed 37 checks, with all 17 outfits worn through the window's own
     arrows and Apply.
+
+## D-103 — The PC Store sells the six cosmetics; Spools bought on the website
+- **Owner, 2026-10-29:**
+  - all six released cosmetics are sold in the Store, at the approved prices
+    (docs/STORE_PRICING_PROPOSAL.md: 100 Spools = R$ 4,90; cosmetics 300 to 600 Spools; the
+    Collection 2200);
+  - the Store is on the PC client only;
+  - Spools are bought on the website through Mercado Pago (not built yet), on a personal account;
+  - the sponsor break pays 1 Spool a day.
+- **What changed:**
+  - **Art and data:** six cosmetics (`tools/art/store_cosmetics_art.py`, `source: store`) and
+    seven products (`cosmetic`, `cosmetic_set`).
+  - **Ownership:** account-level (`account_doc.cosmetics`, checked by `CosmeticService.owns`
+    through `CashShopService.owns_cosmetic`).
+  - **Login fix:** the cosmetic worn is now checked after the session is attached, so an
+    account cosmetic is not dropped at login.
+  - **Window:** a Cosmetics tab and Preview; the phone shows no store.
+- **Tests:** `test_cash_shop` (9 tests) and `store_e2e`. The e2e passed 38 checks, with two
+  phases in the real client: buying, preview, wearing and the world on PC; then a relog showing
+  the phone version.
