@@ -1310,3 +1310,22 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - real client: `tests/e2e/codex_fixes_e2e.gd`. The camera shake choice is saved, and quick
     loot over 3 orcs with an "only" filter shows "Saqueado: 39 de ouro. Deixados pelo
     filtro: 6.".
+
+## D-101 — The world plan of new hunts: caves with floors, mountains and the desert
+- **Why:** the world review of 2026-10-25 (`docs/world/2026-10-25_novas_cacadas.md`) found the
+  outer regions flat and the caves single square rooms. It proposed 8 underground and mountain
+  hunts; rounds A21 to A29 built all of them, with the visual issues the owner raised.
+- **What changed:**
+  1. **Regions polished (A21–A24):** Bramble, Frostfen, Mirefen (relayout A22) and the Sunscar
+     (rounded mesas, A23) redrawn; the city wall in limestone; cave mouths as one drawn object.
+  2. **Caves with floors (A25, A26):** Mossy Cave redrawn with a stair to Mossy Depths and
+     Crystal Hollow; under the sewer, Old Galleries and Drowned Cistern.
+  3. **Mountains (A27, A28):** Split Ridge (terraces climbed by ramps) and the Wyrm's Spine;
+     Frostfen's Rimefall Grotto and Rimefall Deep.
+  4. **A29:** Goblin Warren (two floors, a new boss-like monster, the Goblin Warchief, who
+     calls goblins below 70% HP), Sand Burrows and the Frayed Approach (a stair into the Frayed
+     Ruins), and the High Mesas.
+  5. **Quests:** 13 new hunting quests from Brannoc, the Huntmaster, Corra, Hesk and Tamsin.
+- **Tests:** the full suite (687, 0 failures); real-client E2E per round (`regions_e2e`,
+  `caves_e2e`, `deep_caves_e2e`, `sewer_floors_e2e`, `mountain_e2e`, `frost_e2e`,
+  `a29_hunts_e2e`): every entrance and stair used.
