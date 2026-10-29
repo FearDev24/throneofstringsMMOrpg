@@ -1375,3 +1375,22 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** `test_cash_shop` (9 tests) and `store_e2e`. The e2e passed 38 checks, with two
   phases in the real client: buying, preview, wearing and the world on PC; then a relog showing
   the phone version.
+
+## D-104 — Premium as in Tibia: rested experience and offline training
+- **Owner, 2026-10-29:** Premium gives:
+  1. +50% experience in the first 2 hours of stamina, as in Tibia;
+  2. 5% more offline training;
+  3. the right to leave the character training at the statue.
+- **What changed:**
+  - **Stamina:**
+    - the rested zone is now the first 2 hours (above 2400 of 2520 minutes; it was above 2340);
+    - its x1.5 is Premium-only, and free accounts get x1.0 there;
+    - the HUD stamina bar is green above 2400.
+  - **Offline training:** only Premium starts it at the statue, and it trains 5% more. The flag
+    is kept from the start, so Premium running out while the character is away does not take
+    the bonus back.
+  - **Texts:** the Store's Premium tab lists the benefits. The statue window says it is a
+    Premium benefit and fits its content. "Premium never gives more experience" became "never
+    gives more damage, defence or loot".
+- **Tests:** unit tests (progression, party and store); the integration test; and the real-client
+  `premium_e2e`, 10 checks.

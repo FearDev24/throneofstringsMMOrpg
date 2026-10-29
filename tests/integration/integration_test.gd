@@ -412,6 +412,7 @@ func run() -> void:
 	for e in A.state.entities.values():
 		if str(e.get("obj", "")) == "training_statue": statue = e
 	check("battle lock expires before offline training", await wait_until(func(): return not bool(A.me().get("battle", true)), 75.0))
+	await admin(A, "/premium 24")                # the statue is a Premium benefit (D-104)
 	await admin(A, "/offline 240")
 	A.send({"t": Proto.C_OFFLINE_TRAIN, "obj": int(statue.get("id", 0)), "skill": "sword"})
 	check("33-34 offline training started, logged out", await wait_until(func(): return A.count(Proto.S_LOGGED_OUT) > 0, 5.0))
@@ -424,6 +425,7 @@ func run() -> void:
 	# 39-46: party, shared xp, follow, party analyzer
 	await admin(A, "/level 16")
 	await admin(B, "/level 16")
+	await admin(B, "/premium 24")                # A has Premium (statue): same stamina bonus for an equal split (D-104)
 	await tp(B, "town", 18, 12)
 	await wait_s(0.5)
 	var b_ent := A.find_entity("p", "Brenna")

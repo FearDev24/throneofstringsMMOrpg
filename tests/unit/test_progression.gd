@@ -127,6 +127,7 @@ func test_offline_training_full_cycle_server_side() -> void:
 	for o in tw.gs.world.objects.values():
 		if o.type == "training_statue":
 			statue_id = o.id
+	tw.make_premium(p)                     # the statue is a Premium benefit (D-104)
 	var lvl0 := p.skill_level("sword")
 	var sh0 := p.skill_level("shielding") * 100000.0 + float(p.skills["shielding"]["tries"])
 	tw.send(p, {"t": Proto.C_OFFLINE_TRAIN, "obj": statue_id, "skill": "sword"})
@@ -150,6 +151,7 @@ func test_offline_training_too_short() -> void:
 	var statue_id := 0
 	for o in tw.gs.world.objects.values():
 		if o.type == "training_statue": statue_id = o.id
+	tw.make_premium(p)
 	tw.send(p, {"t": Proto.C_OFFLINE_TRAIN, "obj": statue_id, "skill": "magic"})
 	tw.gs.unix_offset += 5 * 60
 	var p2 := ServerPlayer.from_record(tw.gs.persistence.load_character("Napper"))
@@ -161,20 +163,26 @@ func test_offline_training_too_short() -> void:
 
 func test_offline_training_rejects_client_skill_hacks() -> void:
 	var p := tw.spawn_player("Hacker", "warrior", "town", Vector2i(21, 32))
+	tw.make_premium(p)
 	var statue_id := 0
 	for o in tw.gs.world.objects.values():
 		if o.type == "training_statue": statue_id = o.id
 	tw.send(p, {"t": Proto.C_OFFLINE_TRAIN, "obj": statue_id, "skill": "level"})
 	assert_true(tw.gs.world.players.has(p.id), "invalid skill refused")
 	var far := tw.spawn_player("Far", "warrior", "town", Vector2i(17, 12))
+	tw.make_premium(far)
 	tw.send(far, {"t": Proto.C_OFFLINE_TRAIN, "obj": statue_id, "skill": "sword"})
 	assert_true(tw.gs.world.players.has(far.id), "must stand next to the statue")
 
 func test_stamina_multipliers_and_regen() -> void:
 	var c := tw.gs.data.stamina
 	var p := tw.spawn_player("Stam", "warrior")
+	p.stamina_minutes = 2450
+	assert_eq(tw.gs.stamina.xp_multiplier(p), 1.0, "rested without Premium: no bonus (D-104)")
+	tw.make_premium(p)
+	assert_eq(tw.gs.stamina.xp_multiplier(p), 1.5, "rested with Premium: +50%")
 	p.stamina_minutes = 2400
-	assert_eq(tw.gs.stamina.xp_multiplier(p), 1.5, "rested")
+	assert_eq(tw.gs.stamina.xp_multiplier(p), 1.0, "the bonus is only the first 2 hours (above 40 h)")
 	p.stamina_minutes = 1000
 	assert_eq(tw.gs.stamina.xp_multiplier(p), 1.0, "normal")
 	p.stamina_minutes = 800
@@ -183,8 +191,33 @@ func test_stamina_multipliers_and_regen() -> void:
 	assert_eq(tw.gs.stamina.xp_multiplier(p), 0.0, "empty -> no xp")
 	assert_eq(StaminaService.regen(c, 1000.0, 9.0), 1000.0, "no regen before 10 min")
 	assert_near(StaminaService.regen(c, 1000.0, 40.0), 1010.0, 0.001, "1 per 3 min")
-	assert_near(StaminaService.regen(c, 2340.0, 70.0), 2350.0, 0.001, "1 per 6 min above 39 h")
+	assert_near(StaminaService.regen(c, 2400.0, 70.0), 2410.0, 0.001, "1 per 6 min above 40 h")
 	assert_eq(StaminaService.regen(c, 100.0, 100000.0), 2520.0, "capped")
+
+func test_offline_training_is_premium_and_trains_5_percent_more() -> void:
+	var statue_id := 0
+	for o in tw.gs.world.objects.values():
+		if o.type == "training_statue": statue_id = o.id
+	var free := tw.spawn_player("Freebie", "warrior", "town", Vector2i(21, 32))
+	tw.send(free, {"t": Proto.C_OFFLINE_TRAIN, "obj": statue_id, "skill": "sword"})
+	assert_true(tw.gs.world.players.has(free.id), "without Premium: refused, still online")
+	assert_eq(str(free.offline_training.get("skill", "")), "", "nothing started")
+	# the same 2 hours, with and without the Premium flag kept from the start
+	var tries := {}
+	for prem in [false, true]:
+		var q := tw.spawn_player("Trainer%s" % str(prem), "warrior", "town", Vector2i(21, 32))
+		q.offline_training = {"skill": "sword", "started_at": tw.gs.unix_time() - 7200, "minutes_available": 720.0,
+			"counter_updated_at": tw.gs.unix_time() - 7200, "premium": prem}
+		var lv0 := q.skill_level("sword")
+		tw.gs.offline_training.apply_on_login(q)
+		# every try gained: the levels climbed plus what is left in the current one
+		var total := float(q.skills["sword"]["tries"])
+		for l in range(lv0, q.skill_level("sword")):
+			total += tw.gs.skills.required_tries(q.voc, "sword", l)
+		tries[prem] = total
+		assert_false(q.offline_training.has("premium"), "the flag is cleared")
+	assert_gt(float(tries[false]), 0.0, "trained without the flag")
+	assert_near(float(tries[true]) / float(tries[false]), 1.05, 0.001, "Premium trains 5% more")
 
 func test_stamina_drains_while_hunting() -> void:
 	var p := tw.spawn_player("Drain", "warrior", "greenwood", Vector2i(10, 31))

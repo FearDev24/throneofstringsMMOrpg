@@ -5,6 +5,8 @@ extends RefCounted
 ##  - only counts if offline > offline_min_minutes (10)
 ##  - capped by the character's available counter and offline_max_minutes (12 h)
 ##  - the counter regenerates while not being consumed
+##  - a Premium benefit (D-104): only Premium accounts may start it, and Premium trains 5% more
+##    (the Premium status when training started is kept with it)
 
 var gs: GameServer
 
@@ -21,11 +23,15 @@ func start(p: ServerPlayer, obj_id: int, skill: String) -> void:
 		gs.notice(p, "You cannot train that skill here.", "error"); return
 	if p.is_battle_locked(gs.now_ms):
 		gs.notice(p, "You cannot do this while in battle.", "error"); return
+	var premium := gs.shop != null and gs.shop.is_premium(p)
+	if cfg.offline_premium_only and not premium:
+		gs.notice(p, "Offline training at the statue is a Premium benefit. See the Store's Premium tab.", "error"); return
 	_regen_counter(p, gs.unix_time())
 	if float(p.offline_training["minutes_available"]) < 1.0:
 		gs.notice(p, "Your offline training counter is empty.", "error"); return
 	p.offline_training["skill"] = skill
 	p.offline_training["started_at"] = gs.unix_time()
+	p.offline_training["premium"] = premium
 	gs.log.info("training", "%s started offline training (%s)" % [p.name, skill])
 	gs.player_sessions.logout(p, "offline_training")
 
@@ -69,6 +75,8 @@ func apply_on_login(p: ServerPlayer) -> Dictionary:
 	for sid in p.skills:
 		before[sid] = p.skill_level(sid)
 	var ticks := trained * cfg.offline_ticks_per_minute * p.voc.offline_efficiency
+	if bool(ot.get("premium", false)):
+		ticks *= 1.0 + cfg.offline_premium_bonus
 	if trained > 0.0:
 		if skill == "magic":
 			gs.skills.add_mana_spent(p, ticks * cfg.dummy_magic_mana_per_tick)
@@ -82,6 +90,7 @@ func apply_on_login(p: ServerPlayer) -> Dictionary:
 	ot["minutes_available"] = minf(float(cfg.offline_max_minutes), available - trained + regen)
 	ot["skill"] = ""
 	ot["started_at"] = 0
+	ot.erase("premium")
 	ot["counter_updated_at"] = now_u
 	var gained := {}
 	for sid in p.skills:

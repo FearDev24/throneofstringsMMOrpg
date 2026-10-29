@@ -69,6 +69,16 @@ func spawn_player(name: String, voc := "warrior", map_id := "town", pos := Vecto
 	p.hunt.reset(gs.now_ms)
 	return p
 
+## Premium Time for a test player's account (D-104 Premium benefits): the session gets an
+## account document with premium_until a day ahead, as a login with Premium would.
+func make_premium(p: ServerPlayer, on := true) -> void:
+	var s: GameServer.Session = gs.sessions[p.session_id]
+	s.account = p.account
+	if s.account_doc.is_empty():
+		s.account_doc = {"name": p.account, "characters": [p.name]}
+	s.account_doc["premium_until"] = gs.unix_time() + 86400 if on else 0
+	p.premium = on
+
 func spawn_monster(id: String, map_id: String, pos: Vector2i) -> ServerMonster:
 	var m := ServerMonster.new(gs.data.monsters[id])
 	m.spawn_pos = pos

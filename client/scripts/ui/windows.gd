@@ -1838,12 +1838,15 @@ class OfflineTrainingWindow extends GameWindow:
 	var obj_id := 0
 	func _init(p_gc: Node, p_obj: int) -> void:
 		obj_id = p_obj
-		super(p_gc, "Training Statue", Vector2(220, 170), "offline")
+		super(p_gc, "Training Statue", Vector2(240, 170) if UiKit.text_boost == 0 else Vector2(320, 230), "offline")
+		auto_height = true               # the Premium line (D-104) made it scroll: as tall as its content
 		refresh()
 	func refresh() -> void:
+		call_deferred("fit_to_content")
 		UiKit.clear(body)
 		var mins := int(state().me.get("offline_min", 0))
 		text("Choose a skill and log out. Progress is computed when you return (min. 10 minutes, max. 12 hours). Available: %d:%02d" % [mins / 60, mins % 60], 7)
+		text("A Premium benefit: Premium accounts train here with 5% more progress.", 7, CashShopWindow.GOLD)
 		for s in [["sword", "Sword + Shielding"], ["axe", "Axe + Shielding"], ["club", "Club + Shielding"], ["distance", "Distance + Shielding"], ["magic", "Magic Level"], ["shielding", "Shielding"]]:
 			var sid: String = s[0]
 			body.add_child(UiKit.button(s[1], func(): send({"t": Proto.C_OFFLINE_TRAIN, "obj": obj_id, "skill": sid}), 180, 15))

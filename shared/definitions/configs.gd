@@ -50,7 +50,8 @@ class CombatConfig:
 
 class StaminaConfig:
 	var max_stamina_minutes := 2520
-	var rested_threshold_minutes := 2340
+	var rested_threshold_minutes := 2400     # the first 2 hours of a full stamina (D-104)
+	var rested_premium_only := true           # the 50% bonus is a Premium benefit, as in Tibia (D-104)
 	var low_threshold_minutes := 840
 	var rested_xp_multiplier := 1.5
 	var normal_xp_multiplier := 1.0
@@ -96,6 +97,8 @@ class TrainingConfig:
 	var offline_max_minutes := 720
 	var offline_ticks_per_minute := 30.0
 	var offline_counter_regen_per_minute := 1.0
+	var offline_premium_only := true          # training at the statue is a Premium benefit (D-104)
+	var offline_premium_bonus := 0.05         # +5% offline progress for Premium (D-104)
 	var offline_allowed_skills := ["sword", "axe", "club", "distance", "magic", "shielding"]
 
 ## Server runtime settings (not balance). Loaded from resources/data/server_config.json,

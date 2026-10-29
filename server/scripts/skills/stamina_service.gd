@@ -1,7 +1,9 @@
 class_name StaminaService
 extends RefCounted
-## Hunt stamina (game rule, not a paid benefit). Drains while hunting (battle-locked),
-## regenerates offline after a minimum offline period. All numbers in StaminaConfig.
+## Hunt stamina. Drains while hunting (battle-locked), regenerates offline after a minimum
+## offline period. All numbers in StaminaConfig. The rested bonus (+50% experience in the first
+## 2 hours of a full stamina) is a Premium benefit, as in Tibia (D-104); the low and empty
+## penalties apply to everyone.
 
 var gs: GameServer
 
@@ -14,6 +16,8 @@ func xp_multiplier(p: ServerPlayer) -> float:
 	if s <= 0.0:
 		return c.zero_xp_multiplier
 	if s > c.rested_threshold_minutes:
+		if c.rested_premium_only and not (gs.shop != null and gs.shop.is_premium(p)):
+			return c.normal_xp_multiplier
 		return c.rested_xp_multiplier
 	if s < c.low_threshold_minutes:
 		return c.low_xp_multiplier

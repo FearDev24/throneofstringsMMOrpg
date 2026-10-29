@@ -129,7 +129,8 @@ func test_equal_split_with_bonus_and_individual_stamina() -> void:
 	tw.send(a, {"t": Proto.C_PARTY_SHARED, "on": true})
 	_contribute([a, b])
 	a.stamina_minutes = 1000   # normal 1.0
-	b.stamina_minutes = 2400   # rested 1.5 — must NOT raise a's share
+	b.stamina_minutes = 2450   # rested 1.5 (Premium, D-104) — must NOT raise a's share
+	tw.make_premium(b)
 	var xa := a.xp
 	var xb := b.xp
 	tw.gs.shared_xp.distribute(pt, 100.0, 100)

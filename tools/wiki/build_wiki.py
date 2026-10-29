@@ -1914,14 +1914,14 @@ class Site:
 <li>O espólio de uma criatura fica reservado por {fms(c['loot_owner_window_ms'])} para quem causou mais dano e para o grupo dele.</li></ul>"""))
         s = d.stamina
         sec.append(("stamina", f"""<p>A stamina vai até {fnum(s['max_stamina_minutes'] // 60)} horas e gasta {fnum(s['drain_per_minute_hunting'])} minuto por minuto em combate.</p>
-<ul><li>Acima de {fnum(s['rested_threshold_minutes'] // 60)} h (descansado): XP ×{fnum(s['rested_xp_multiplier'])}.</li>
+<ul><li>Acima de {fnum(s['rested_threshold_minutes'] // 60)} h (descansado, as {fnum((s['max_stamina_minutes'] - s['rested_threshold_minutes']) // 60)} primeiras horas): XP ×{fnum(s['rested_xp_multiplier'])}{' para contas Premium; sem Premium, XP normal' if s.get('rested_premium_only') else ''}.</li>
 <li>Normal: XP ×{fnum(s['normal_xp_multiplier'])}.</li>
 <li>Abaixo de {fnum(s['low_threshold_minutes'] // 60)} h: XP ×{fnum(s['low_xp_multiplier'])}. Sem stamina: XP ×{fnum(s['zero_xp_multiplier'])}.</li>
 <li>Ela volta enquanto você está offline, depois de {s['regen_start_after_offline_minutes']} minutos: 1 minuto a cada {fnum(s['regen_offline_minutes_per_point_normal'])} minutos offline (a cada {fnum(s['regen_offline_minutes_per_point_rested'])} na faixa descansada).</li></ul>"""))
         t = d.training
         trainers = [n for n, nn in d.npcs.items() if any(d.items.get(i, {}).get("type") == "training" for i in nn.get("sells", []))]
         sec.append(("treino", f"""<ul><li><strong>Bonecos de treino:</strong> compre uma arma de treino ({', '.join(self.a_item(i, False) for i, x in d.items.items() if x.get('type') == 'training')}) com {', '.join(self.a_npc(n, False) for n in trainers) or 'o treinador'}, fique ao lado de um boneco e use-a. Cada golpe gasta uma carga e dá {fnum(t['dummy_tries_per_tick'])} tentativa de habilidade; o treino de magia gasta {fnum(t['dummy_magic_mana_per_tick'])} de mana por golpe.</li>
-<li><strong>Treino offline:</strong> toque na estátua de treino, escolha uma habilidade e saia do jogo. Conta de {t['offline_min_minutes']} minutos até {fnum(t['offline_max_minutes'] // 60)} horas, com a eficiência da sua <a href="{R}vocacoes/index.html">vocação</a>.</li></ul>"""))
+<li><strong>Treino offline{' (Premium)' if t.get('offline_premium_only') else ''}:</strong> toque na estátua de treino, escolha uma habilidade e saia do jogo. Conta de {t['offline_min_minutes']} minutos até {fnum(t['offline_max_minutes'] // 60)} horas, com a eficiência da sua <a href="{R}vocacoes/index.html">vocação</a>{f' e {fnum(t.get("offline_premium_bonus", 0) * 100)}% a mais de progresso para o Premium' if t.get('offline_premium_bonus') else ''}.</li></ul>"""))
         rt = [f'<td>{esc(sk["name"])}</td><td class="num">{sk["start_level"]}</td><td class="num">{fnum(sk["base_tries"])}</td>'
               + "".join(f'<td class="num">×{fnum(float(v.get("skill_rates", {}).get(sid, 0)))}</td>' for v in d.vocations.values())
               for sid, sk in d.skills.items()]

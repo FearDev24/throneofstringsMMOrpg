@@ -67,7 +67,7 @@ class Vitals extends Control:
 		UiKit.draw_bar(self, Rect2(x0, 32, bw2 - 22, 4), xf, UiKit.C_XP)
 		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, UiKit.tsz_hud(6), UiKit.C_XP)
 		var st := int(m.get("stamina", 0))
-		var scol := UiKit.C_ST if st > 2340 else (Color(0.9, 0.85, 0.3) if st >= 840 else UiKit.C_BAD)
+		var scol := UiKit.C_ST if st > 2400 else (Color(0.9, 0.85, 0.3) if st >= 840 else UiKit.C_BAD)
 		UiKit.draw_bar(self, Rect2(x0, 37, bw2 - 22, 3), st / 2520.0, scol)
 		# status row
 		var icons: Array = []

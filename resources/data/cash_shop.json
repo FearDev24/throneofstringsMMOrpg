@@ -3,6 +3,8 @@
   "currency": {"id": "spools", "name": "Spools"},
   "premium": {
     "benefits": [
+      "+50% experience in the first 2 hours of a full stamina",
+      "Offline training at the Training Statue, with 5% more progress",
       "+40 depot slots (100 instead of 60)",
       "A gold star by your name",
       "Supports the game's development"

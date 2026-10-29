@@ -5,5 +5,7 @@
   "offline_max_minutes": 720,
   "offline_ticks_per_minute": 30.0,
   "offline_counter_regen_per_minute": 1.0,
+  "offline_premium_only": true,
+  "offline_premium_bonus": 0.05,
   "offline_allowed_skills": ["sword", "axe", "club", "distance", "magic", "shielding"]
 }

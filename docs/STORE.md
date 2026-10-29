@@ -115,3 +115,27 @@ better loot; trading money for gold. Strings stays fully playable for free.
   - `tests/unit/test_cash_shop.gd`;
   - in the real client, `tests/e2e/store_e2e.gd`. The `phone` phase shows the phone version
     with `CashShopWindow.phone_test`.
+
+## Premium benefits (D-104, 2026-10-29)
+
+The owner chose to follow Tibia's Premium here: **D-104 replaces the line above that excluded
+XP boosts**, for Premium Time only. The Store still sells no damage, defence or loot.
+
+| Benefit | Rule | Where |
+|---|---|---|
+| **+50% experience in the first 2 hours of a full stamina** | Stamina above 40 h (2400 of 2520 minutes) gives x1.5 only to Premium accounts. Free accounts get x1.0 there. The low (x0.5) and empty (x0) stamina rules apply to everyone. | `config_stamina.json`: `rested_threshold_minutes` 2400, `rested_premium_only`; `StaminaService.xp_multiplier` |
+| **Offline training at the Training Statue** | Only Premium accounts may start it. | `config_training.json`: `offline_premium_only`; `OfflineTrainingService.start` |
+| **+5% offline training progress** | It is kept with the training as `premium`, the Premium status when the training started, and counted at the next login. | `offline_premium_bonus` 0.05 |
+| +40 depot slots, a gold star by the name | unchanged | |
+
+**Tests:**
+- `test_progression`:
+  - the rested bonus with and without Premium, and its 2-hour edge;
+  - the statue refusing a free account;
+  - +5% total tries, measured.
+- `test_party`: the rested share with Premium.
+- The integration test grants `/premium 24` before training at the statue.
+- `tests/e2e/premium_e2e.gd` in the real client, three phases:
+  - **free:** the window and the refusal;
+  - **prem:** logging out to train;
+  - **back:** the training report.

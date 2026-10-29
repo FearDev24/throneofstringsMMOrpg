@@ -1,6 +1,11 @@
 {
  "_notes": "Português do Brasil (docs/LANGUAGES.md). Chave = texto em inglês como está no código ou nos dados; valor = tradução. Textos com %s/%d são moldes: o jogo encaixa os valores. %2$s escolhe o valor pela posição.",
  "strings": {
+  "+50% experience in the first 2 hours of a full stamina": "+50% de experiência nas 2 primeiras horas de stamina cheia",
+  "Offline training at the Training Statue, with 5% more progress": "Treino offline na Estátua de Treino, com 5% a mais de progresso",
+  "Premium never gives more damage, defence or loot.": "O Premium nunca dá mais dano, defesa ou loot.",
+  "A Premium benefit: Premium accounts train here with 5% more progress.": "Benefício Premium: contas Premium treinam aqui com 5% a mais de progresso.",
+  "Offline training at the statue is a Premium benefit. See the Store's Premium tab.": "O treino offline na estátua é um benefício Premium. Veja a aba Premium da Loja.",
   "Angel Wings": "Asas de Anjo",
   "Demon Wings": "Asas de Demônio",
   "Ancestral Wolf": "Lobo Ancestral",
