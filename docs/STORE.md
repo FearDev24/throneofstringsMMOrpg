@@ -45,11 +45,10 @@ better loot; trading money for gold. Strings stays fully playable for free.
   as a sword, axe, club, bow or wand, but only in the skills the vocation can use. The server
   checks `allowed_for`.
 - **Free rewards ("sponsor break"):** the player watches a 15-second break and then picks one
-  reward. The limit is 5 a day in total, plus a limit for each reward:
+  reward. The limit is 3 a day in total, plus a limit for each reward:
 
   | Reward | Per day |
   |---|---|
-  | 30 hours of Premium | 1 |
   | Woven training weapon | 2 |
   | 1 Spool | 1 |
 

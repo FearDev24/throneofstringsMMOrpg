@@ -1394,3 +1394,10 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
     gives more damage, defence or loot".
 - **Tests:** unit tests (progression, party and store); the integration test; and the real-client
   `premium_e2e`, 10 checks.
+
+## D-105 — The sponsor break gives no Premium
+- **Owner, 2026-10-29:** take Premium out of the ads. The break gave 30 hours of Premium once a
+  day, which made Premium (and its D-104 benefits) free for good, and on PC the ads earn nothing.
+- **What changed:** the `premium_30h` reward and the "Get free Premium" button are gone. The
+  break now offers the woven training weapon (2 a day) and 1 Spool (1 a day), 3 a day in total.
+  Premium comes only from the Store.

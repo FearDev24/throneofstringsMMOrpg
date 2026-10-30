@@ -205,7 +205,6 @@ func _premium(c: Dictionary, left: int) -> void:
 	for b in c.get("benefits", []):
 		text("•  " + Lang.t(str(b)), 8)
 	text("Premium never gives more damage, defence or loot.", 7, UiKit.C_MUTED)
-	row([UiKit.button("Get free Premium", func(): tab = "free"; refresh(), 140, 20)])
 
 func _free(c: Dictionary) -> void:
 	text(Lang.t("Support Strings: watch a %d-second sponsor break and choose a reward. %d left today." % [int(c.get("ad_seconds", 15)), int(c.get("ads_left", 0))]), 8)

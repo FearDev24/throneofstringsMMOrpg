@@ -74,11 +74,10 @@ func test_sponsor_break_must_last_and_is_limited() -> void:
 		tw.advance(16000)
 		tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
 	assert_eq(tw.gs.shop.spools(p), 1, "spools: 1 a day")
+	var before = _last(p, Proto.S_AD)
 	tw.send(p, {"t": Proto.C_AD_START, "reward": "premium_30h"})
-	ad = _last(p, Proto.S_AD)
-	tw.advance(16000)
-	tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
-	assert_true(tw.gs.shop.is_premium(p), "30 hours of premium")
+	assert_true(_last(p, Proto.S_AD) == before, "the sponsor break gives no Premium (owner, 2026-10-29)")
+	assert_false(tw.gs.shop.is_premium(p), "no free Premium")
 	tw.gs.unix_offset += 86400
 	tw.send(p, {"t": Proto.C_AD_START, "reward": "spools"})
 	ad = _last(p, Proto.S_AD)
@@ -89,14 +88,14 @@ func test_sponsor_break_must_last_and_is_limited() -> void:
 func test_daily_total_cap() -> void:
 	var p := _player("Binge", "warrior")
 	var got := 0
-	for r in ["premium_30h", "training", "training", "spools", "spools", "spools"]:
+	for r in ["training", "training", "training", "spools", "spools"]:
 		tw.send(p, {"t": Proto.C_AD_START, "reward": r, "skill": "sword"})
 		var ad = _last(p, Proto.S_AD)
 		tw.advance(16000)
 		if ad != null:
 			tw.send(p, {"t": Proto.C_AD_DONE, "token": ad["token"]})
 	var s = _last(p, Proto.S_CASH)
-	assert_eq(int(s["ads_left"]), 1, "the per-reward limits (1 + 2 + 1) end before the 5 a day")
+	assert_eq(int(s["ads_left"]), 0, "the per-reward limits (2 + 1) are the 3 a day")
 	assert_eq(tw.gs.inventory.count_item(p, "woven_training_sword"), 2)
 
 # ---- Store cosmetics (D-103) ----------------------------------------------------------------
