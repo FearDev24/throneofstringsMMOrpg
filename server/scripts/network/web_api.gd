@@ -17,6 +17,11 @@ extends RefCounted
 ##   POST /api/email/confirm  {"account", "token"} -> {"ok": true, "email"}   (link from the e-mail)
 ##   POST /api/password/forgot {"account"} -> {"ok": true} always (never says whether it exists)
 ##   POST /api/password/reset {"account", "token", "password"} -> {"ok": true}
+##   GET  /api/spools/packs   -> {"ok", "enabled", "packs"}   (D-106, SpoolPayments)
+##   POST /api/spools/checkout {"pack"} (auth) -> {"ok", "order", "url"}: Mercado Pago's page
+##   GET  /api/spools/order?id=ORDER (auth) -> {"ok", "order", "spools"}
+##   POST /api/payments/mp    Mercado Pago's notification (the payment is read from its API)
+##   POST /api/payments/fake/approve {"order"} (auth) -> dev servers with payments_provider=fake
 ## Errors: {"ok": false, "code", "text"} (codes as in-game, plus rate_limited, auth, locked,
 ## bad_token, already_confirmed, wait, bad_password_check).
 ## Site sign-in tokens live in memory only: a server restart signs everyone out of the site.
@@ -25,6 +30,7 @@ extends RefCounted
 const MAX_REQUEST_BYTES := 8192
 const MAX_CONNECTIONS := 32
 const TIMEOUT_MS := 5000
+const WAITING_TIMEOUT_MS := 20000   # a request waiting on Mercado Pago's API
 const REQUESTS_PER_MINUTE := 30
 const TOKEN_TTL_S := 12 * 3600
 const CONFIRM_TTL_S := 48 * 3600
@@ -47,10 +53,12 @@ var _mail_last := {}  # "kind:account" -> unix time of the last e-mail of that k
 var _forgot := {}     # ip -> Array of unix times of password reset requests (last hour)
 var mailer: Mailer
 var ranking: Ranking
+var payments: SpoolPayments
 
-func _init(p_gs: GameServer, p_mailer: Mailer = null) -> void:
+func _init(p_gs: GameServer, p_mailer: Mailer = null, p_payments: SpoolPayments = null) -> void:
 	gs = p_gs
 	mailer = p_mailer if p_mailer else Mailer.new(gs.cfg, gs.log)
+	payments = p_payments if p_payments else SpoolPayments.new(gs)
 	ranking = Ranking.new(gs)
 
 func start(port: int, bind := "127.0.0.1") -> Error:
@@ -84,7 +92,7 @@ func poll() -> void:
 	for c: Conn in _conns.duplicate():
 		c.tcp.poll()
 		var st := c.tcp.get_status()
-		if st != StreamPeerTCP.STATUS_CONNECTED or now - c.opened_ms > TIMEOUT_MS:
+		if st != StreamPeerTCP.STATUS_CONNECTED or now - c.opened_ms > (WAITING_TIMEOUT_MS if c.waiting else TIMEOUT_MS):
 			_close(c)
 			continue
 		if c.waiting:
@@ -102,7 +110,7 @@ func poll() -> void:
 			continue        # incomplete: wait for more bytes
 		var ip := client_ip(c.tcp.get_connected_host(), req.headers)
 		_conn = c
-		var res := handle(req.method, req.path, req.headers, req.body, ip)
+		var res := handle(req.method, req.path, req.headers, req.body, ip, req.query)
 		_conn = null
 		if res.has("pending"):
 			c.waiting = true            # its answer comes from _later
@@ -131,6 +139,22 @@ func _later(iterations: int, work: Callable, finish: Callable) -> Dictionary:
 	st.deferred = true
 	return {"pending": true}
 
+## Work that answers later (an outside API): `start(done)` calls done(response) when ready. Done
+## at once (tests): the response is returned; otherwise the connection gets it later.
+func _async(start: Callable) -> Dictionary:
+	var c := _conn
+	var st := {"done": false, "res": {}, "deferred": false}
+	start.call(func(out: Dictionary):
+		st.res = out
+		st.done = true
+		if st.deferred and c != null and c in _conns:
+			c.waiting = false
+			_reply(c, int(out.status), out.body))
+	if st.done:
+		return st.res
+	st.deferred = true
+	return {"pending": true}
+
 static func parse_request(buf: PackedByteArray) -> Dictionary:
 	var text := buf.get_string_from_ascii()
 	var head_end := text.find("\r\n\r\n")
@@ -139,7 +163,7 @@ static func parse_request(buf: PackedByteArray) -> Dictionary:
 	var lines := text.substr(0, head_end).split("\r\n")
 	var first := lines[0].split(" ")
 	if first.size() != 3 or not first[2].begins_with("HTTP/1."):
-		return {"method": "", "path": "", "headers": {}, "body": ""}
+		return {"method": "", "path": "", "headers": {}, "body": "", "query": {}}
 	var headers := {}
 	for i in range(1, lines.size()):
 		var k := lines[i].find(":")
@@ -148,11 +172,15 @@ static func parse_request(buf: PackedByteArray) -> Dictionary:
 	var length := int(headers.get("content-length", "0"))
 	var body_start := head_end + 4
 	if length < 0 or length > MAX_REQUEST_BYTES:
-		return {"method": "", "path": "", "headers": {}, "body": ""}
+		return {"method": "", "path": "", "headers": {}, "body": "", "query": {}}
 	if buf.size() - body_start < length:
 		return {}
 	var path: String = first[1].get_slice("?", 0)
-	return {"method": first[0].to_upper(), "path": path, "headers": headers,
+	var query := {}
+	if first[1].contains("?"):
+		for kv in first[1].get_slice("?", 1).split("&", false):
+			query[kv.get_slice("=", 0).uri_decode()] = kv.get_slice("=", 1).uri_decode() if kv.contains("=") else ""
+	return {"method": first[0].to_upper(), "path": path, "headers": headers, "query": query,
 		"body": buf.slice(body_start, body_start + length).get_string_from_utf8()}
 
 ## The real client address. Only a proxy on this machine is trusted to report it (Caddy sets
@@ -167,7 +195,7 @@ static func client_ip(peer_ip: String, headers: Dictionary) -> String:
 	return peer_ip
 
 ## Routes one request. Returns {"status": int, "body": Dictionary}; no I/O, so tests call it.
-func handle(method: String, path: String, headers: Dictionary, body: String, ip: String) -> Dictionary:
+func handle(method: String, path: String, headers: Dictionary, body: String, ip: String, query := {}) -> Dictionary:
 	if method == "":
 		return _res(400, "bad_request", "Malformed request.")
 	if method == "OPTIONS":
@@ -204,6 +232,30 @@ func handle(method: String, path: String, headers: Dictionary, body: String, ip:
 			if path == "/api/password/forgot":
 				return _forgot_password(m, ip)
 			return _reset_password(m, ip)
+		"/api/spools/packs":
+			if method != "GET":
+				return _res(405, "method", "Use GET.")
+			return {"status": 200, "body": {"ok": true, "enabled": payments.enabled(), "packs": payments.public_packs()}}
+		"/api/payments/mp":
+			if method != "POST":
+				return _res(405, "method", "Use POST.")
+			return payments.webhook(query, headers, body)
+		"/api/spools/checkout", "/api/spools/order", "/api/payments/fake/approve":
+			var want_p := "GET" if path == "/api/spools/order" else "POST"
+			if method != want_p:
+				return _res(405, "method", "Use %s." % want_p)
+			var acc_p := account_for(_bearer(headers))
+			if acc_p == "":
+				return _res(401, "auth", "Sign in again.")
+			if path == "/api/spools/order":
+				return payments.order_status(acc_p, str(query.get("id", "")).left(32))
+			var m_p = _json_body(body)
+			if not m_p is Dictionary:
+				return _res(400, "bad_request", "Send a JSON object.")
+			if path == "/api/payments/fake/approve":
+				return payments.fake_approve(acc_p, str(m_p.get("order", "")).left(32))
+			var pack := str(m_p.get("pack", "")).left(32)
+			return _async(func(done): payments.checkout(acc_p, pack, done))
 		"/api/account", "/api/account/email", "/api/account/email/resend", "/api/logout":
 			var want := "GET" if path == "/api/account" else "POST"
 			if method != want:
@@ -293,7 +345,7 @@ func _login_checked(acc: String, doc, keys: Array, ip: String) -> Dictionary:
 
 ## Dashboard data: account name, e-mail, age, and each character's vocation and level.
 func _account(acc: String) -> Dictionary:
-	var doc = gs.persistence.load_account(acc)
+	var doc = payments.account_doc(acc)          # the game's live copy when a character is online
 	if not doc is Dictionary:
 		return _res(401, "auth", "Sign in again.")
 	var now := gs.unix_time()
@@ -315,7 +367,9 @@ func _account(acc: String) -> Dictionary:
 	return {"status": 200, "body": {"ok": true, "account": acc, "email": str(doc.get("email", "")),
 		"email_verified": bool(doc.get("email_verified", false)),
 		"created_at": created, "days": maxi(0, (now - created) / 86400), "characters": chars,
-		"max_characters": gs.data.character.max_characters_per_account}}
+		"max_characters": gs.data.character.max_characters_per_account,
+		"spools": int(doc.get("spools", 0)), "premium_until": int(doc.get("premium_until", 0)),
+		"orders": SpoolPayments.public_orders(doc), "buy_enabled": payments.enabled()}}
 
 ## Changing the e-mail needs the password: a stolen site session must not be able to send the
 ## account's password resets to another inbox. The new address starts unconfirmed.
@@ -555,7 +609,7 @@ static func _res(status: int, code: String, text: String) -> Dictionary:
 
 const _REASONS := {200: "OK", 201: "Created", 204: "No Content", 400: "Bad Request",
 	401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large",
-	429: "Too Many Requests", 500: "Internal Server Error"}
+	429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable"}
 
 func _reply(c: Conn, status: int, body: Dictionary) -> void:
 	var payload := "" if status == 204 else JSON.stringify(body)

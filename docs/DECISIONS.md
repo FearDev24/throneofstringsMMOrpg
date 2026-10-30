@@ -1401,3 +1401,40 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **What changed:** the `premium_30h` reward and the "Get free Premium" button are gone. The
   break now offers the woven training weapon (2 a day) and 1 Spool (1 a day), 3 a day in total.
   Premium comes only from the Store.
+
+## D-106 — Buying Spools on the website (Mercado Pago Checkout Pro)
+- **Owner, 2026-10-29:**
+  - Spools are bought only on the game's website, through a personal Mercado Pago account, at
+    the approved pack prices (D-103, docs/STORE_PRICING_PROPOSAL.md);
+  - "pode começar a página de comprar carretéis no site".
+- **What changed:**
+  - **Server:** `SpoolPayments` with these endpoints:
+    - `/api/spools/packs`;
+    - `/api/spools/checkout`, which saves the order in the account and creates Mercado Pago's
+      preference;
+    - `/api/payments/mp`, the webhook: the payment is read back from the API, and its amount and
+      currency are checked;
+    - `/api/spools/order`, which also looks the payment up when a notification was lost.
+
+    Spools are credited once per order. Refunds and chargebacks take them back. An online
+    character is told and sees the balance at once.
+  - **Website:** a Carretéis section on Minha conta:
+    - the balance and the five packs;
+    - a "Comprar" button that goes to Mercado Pago;
+    - the return page, which checks the payment;
+    - the purchase list and the rules.
+
+    It also has a new pixel spool icon, `site/img/spool.png`. The game's "Buy Spools" button
+    opens `conta.html#carreteis`.
+  - **Credentials:** the access token lives only on the VM, in `/etc/strings/payments.env`, as
+    `STRINGS_MP_ACCESS_TOKEN`. The webhook secret is optional. Without the token, buying is off.
+  - **Dev servers:** `--payments=fake` adds a test approve button. It is refused with `--no-dev`.
+- **Tests:**
+  - `test_spool_payments`: 12 tests, with Mercado Pago's API stubbed;
+  - `test_web_api`;
+  - the page in the browser against a scratch server (fake provider): buying, the return,
+    approval, the balance and the list, on desktop and mobile.
+- **Pending (owner):**
+  - the Mercado Pago credentials on the VM;
+  - a sandbox test with Mercado Pago's test users;
+  - a review of the refund text (the 7-day rule) by an accountant or lawyer.

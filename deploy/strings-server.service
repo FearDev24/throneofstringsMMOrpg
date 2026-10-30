@@ -12,6 +12,9 @@ User=strings
 WorkingDirectory=/opt/strings
 # E-mail service key (docs/WEBSITE.md, "E-mail"): STRINGS_MAIL_API_KEY=... ; optional.
 EnvironmentFile=-/etc/strings/mail.env
+# Buying Spools on the website (docs/WEBSITE.md, "Buying Spools", D-106): STRINGS_MP_ACCESS_TOKEN=...
+# and optionally STRINGS_MP_WEBHOOK_SECRET=... ; without it buying stays off. Owner only: chmod 600.
+EnvironmentFile=-/etc/strings/payments.env
 # Players' Discord channel webhook (docs/DISCORD.md): STRINGS_ANNOUNCE_WEBHOOK=... ; optional.
 EnvironmentFile=-/etc/strings/announce.env
 ExecStart=/opt/godot/godot --headless --path /opt/strings -- --server --port=7878 --http-port=8787 --data-dir=/var/lib/strings --no-dev --daily-save=09:00 --require-latest-client --require-secure-login

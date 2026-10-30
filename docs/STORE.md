@@ -138,3 +138,8 @@ XP boosts**, for Premium Time only. The Store still sells no damage, defence or 
   - **free:** the window and the refusal;
   - **prem:** logging out to train;
   - **back:** the training report.
+
+## Buying Spools (D-106)
+
+Spools are bought on the website's account page (`conta.html#carreteis`) through Mercado Pago
+Checkout Pro. See docs/WEBSITE.md, "Buying Spools".

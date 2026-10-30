@@ -1,4 +1,5 @@
-// "Minha conta": sign in, then the dashboard (account data and characters).
+// "Minha conta": sign in, then the dashboard (account data, characters and Carretéis: buying
+// Spools through Mercado Pago, D-106).
 (function () {
   "use strict";
   var S = window.Strings;
@@ -57,6 +58,136 @@
     });
   }
 
+  // ---- Carretéis (Spools): packs, buying through Mercado Pago, the purchase list ----
+  var packs = null;
+  var STATUS = {
+    pending: ["aguardando pagamento", "warn"], paid: ["pago", "on"], rejected: ["recusado", "bad"],
+    expired: ["expirado", "off"], failed: ["não iniciado", "off"], refunded: ["devolvido", "off"], charged_back: ["contestado", "bad"]
+  };
+  function brl(v) { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  function num(v) { return Number(v).toLocaleString("pt-BR"); }
+
+  function renderSpools(a) {
+    $("#d-spools").textContent = num(a.spools || 0);
+    $("#d-spools-word").textContent = a.spools === 1 ? "Carretel" : "Carretéis";
+    $("#buy-off").hidden = !!a.buy_enabled;
+    var list = $("#orders");
+    list.textContent = "";
+    (a.orders || []).forEach(function (o) {
+      var li = el("li");
+      li.appendChild(el("span", "", o.name + " · " + num(o.spools) + " Carretéis · " + brl(o.amount)));
+      var st = STATUS[o.status] || [o.status, "off"];
+      li.appendChild(el("span", "badge " + st[1], st[0]));
+      li.appendChild(el("span", "when", date(o.paid_at || o.created)));
+      list.appendChild(li);
+    });
+    $("#orders-box").hidden = !(a.orders || []).length;
+    if (packs) return drawPacks(a.buy_enabled);
+    S.call("GET", "/spools/packs").then(function (r) {
+      packs = r.ok ? r.packs : [];
+      drawPacks(a.buy_enabled);
+    });
+  }
+
+  function drawPacks(enabled) {
+    var box = $("#packs");
+    box.textContent = "";
+    packs.forEach(function (p, i) {
+      var card = el("article", "pack" + (i === packs.length - 1 ? " best" : ""));
+      if (p.bonus) card.appendChild(el("span", "bonus", "+" + p.bonus + "%"));
+      var art = el("div", "pack-art");
+      for (var k = 0; k <= i; k++) {
+        var img = el("img", "px");
+        img.src = "img/spool.png";
+        img.alt = "";
+        art.appendChild(img);
+      }
+      card.appendChild(art);
+      card.appendChild(el("span", "n", p.name));
+      var q = el("span", "q", num(p.spools));
+      q.appendChild(el("small", "", "Carretéis"));
+      card.appendChild(q);
+      card.appendChild(el("span", "p", brl(p.price)));
+      var b = el("button", "btn primary", "Comprar");
+      b.type = "button";
+      b.disabled = !enabled;
+      b.setAttribute("aria-label", "Comprar " + p.name + ": " + num(p.spools) + " Carretéis por " + brl(p.price));
+      b.addEventListener("click", function () { buy(p); });
+      card.appendChild(b);
+      box.appendChild(card);
+    });
+  }
+
+  // Only Mercado Pago's own pages (or this page, on a test server) are followed.
+  function safeCheckout(url) {
+    if (/^conta\.html\?/.test(url)) return true;
+    try {
+      var u = new URL(url);
+      return u.protocol === "https:" && /(^|\.)mercadopago\.com(\.br)?$/.test(u.hostname);
+    } catch (e) { return false; }
+  }
+
+  function buy(p) {
+    document.querySelectorAll(".pack .btn").forEach(function (x) { x.disabled = true; });
+    msg("#buy-msg", "Abrindo o pagamento de " + p.name + " (" + brl(p.price) + ")…", true);
+    S.call("POST", "/spools/checkout", { pack: p.id }).then(function (r) {
+      if (!r.ok || !safeCheckout(r.url)) {
+        document.querySelectorAll(".pack .btn").forEach(function (x) { x.disabled = false; });
+        if (r.code === "auth") { S.signOut(); return showLogin(S.errorText(r)); }
+        return msg("#buy-msg", r.ok ? "Não foi possível abrir o pagamento. Tente de novo em instantes." : S.errorText(r), false);
+      }
+      location.href = r.url;
+    });
+  }
+
+  // Back from Mercado Pago (conta.html?compra=ORDER): ask the server until the order is settled.
+  // The server reads the payment from Mercado Pago itself; this page only shows the result.
+  var watching = "";
+  var jumped = false;
+  function watchOrder(id, test) {
+    watching = id;
+    var tries = 0;
+    var box = $("#buy-status");
+    function show(text, ok) {
+      box.textContent = text;
+      box.className = "notice " + (ok ? "ok" : "err");
+      box.hidden = false;
+    }
+    show("Conferindo seu pagamento com o Mercado Pago…", true);
+    function tick() {
+      S.call("GET", "/spools/order?id=" + encodeURIComponent(id)).then(function (r) {
+        if (watching !== id) return;
+        if (!r.ok) { watching = ""; return show(S.errorText(r), false); }
+        var o = r.order;
+        if (o.status !== "pending") history.replaceState(null, "", location.pathname + "#carreteis");
+        $("#test-pay").hidden = !(test && o.status === "pending");
+        if (o.status === "paid") {
+          watching = "";
+          load();
+          return show("Pagamento aprovado! +" + num(o.spools) + " Carretéis na sua conta. Obrigado por apoiar o Strings!", true);
+        }
+        if (o.status === "rejected" || o.status === "failed" || o.status === "expired") {
+          watching = "";
+          load();
+          return show("O pagamento de " + o.name + " não foi aprovado. Nada foi cobrado por esta compra; você pode tentar de novo.", false);
+        }
+        tries += 1;
+        if (tries > 40) {
+          watching = "";
+          load();
+          return show("Seu pagamento ainda está em análise. Quando o Mercado Pago aprovar, os Carretéis entram sozinhos na conta: pode fechar esta página.", true);
+        }
+        setTimeout(tick, tries < 10 ? 3000 : 6000);
+      });
+    }
+    tick();
+    $("#test-approve").onclick = function () {
+      S.call("POST", "/payments/fake/approve", { order: id }).then(function (r) {
+        if (!r.ok) show(S.errorText(r), false);
+      });
+    };
+  }
+
   function render(a) {
     $("#login-box").hidden = true;
     $("#dash").hidden = false;
@@ -72,6 +203,11 @@
     a.characters.forEach(function (c) { if (!best || c.level > best.level) best = c; });
     $("#d-best").textContent = best ? best.level : "–";
     $("#d-best-name").textContent = best ? best.name : "nenhum personagem";
+    renderSpools(a);
+    if (location.hash === "#carreteis" && !jumped) {     // the game's "Buy Spools" button lands here
+      jumped = true;
+      setTimeout(function () { $("#carreteis").scrollIntoView(); }, 50);
+    }
 
     var box = $("#d-chars");
     box.textContent = "";
@@ -135,6 +271,7 @@
       login.reset();
       msg("#login-msg", "", true);
       load();
+      if (q.get("compra")) watchOrder(q.get("compra"), q.get("teste") === "1");
     });
   });
 
@@ -187,5 +324,6 @@
     history.replaceState(null, "", location.pathname);   // the secret should not stay in the address bar
   } else {
     load();
+    if (q.get("compra") && S.getToken()) watchOrder(q.get("compra"), q.get("teste") === "1");
   }
 })();

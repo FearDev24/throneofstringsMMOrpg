@@ -23,5 +23,6 @@
   "require_email_confirmation": true,
   "mail_provider": "brevo",
   "mail_from": "stringsmmo@gmail.com",
-  "mail_from_name": "StringsMmo"
+  "mail_from_name": "StringsMmo",
+  "payments_provider": "mercadopago"
 }

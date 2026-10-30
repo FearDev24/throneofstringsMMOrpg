@@ -13,7 +13,7 @@ const DEFAULT_PORT := 7878
 const PUBLIC_HOST := "stringsmmo.duckdns.org"
 const SITE_URL := "https://stringsmmo.duckdns.org"
 const DOWNLOAD_URL := SITE_URL + "/#baixar"
-const ACCOUNT_URL := SITE_URL + "/conta.html"      # sign in there to buy Spools (PC Store, D-103)
+const ACCOUNT_URL := SITE_URL + "/conta.html#carreteis"      # sign in there to buy Spools (PC Store, D-103)
 ## The players' Discord server (login / lobby button and the website).
 const DISCORD_URL := "https://discord.gg/M8xWqWCbnh"
 ## Client release number (docs/WEBSITE.md, "Client builds"). Raise it by one for every APK /

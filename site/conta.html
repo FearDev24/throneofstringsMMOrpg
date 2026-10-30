@@ -63,6 +63,35 @@
     <div class="stat"><span class="k">Maior nível</span><span class="v" id="d-best">…</span><span class="s" id="d-best-name"></span></div>
   </div>
 
+  <section class="frame" id="carreteis">
+    <div class="spool-head">
+      <div>
+        <h2>Carretéis</h2>
+        <p class="muted small">A moeda da Loja do jogo no PC: Premium, arma de treino e cosméticos. Os Carretéis ficam na conta e valem para todos os seus personagens.</p>
+      </div>
+      <div class="spool-balance" title="Seu saldo"><img class="px" src="img/spool.png" width="32" height="32" alt=""><span><b id="d-spools">…</b> <span id="d-spools-word">Carretéis</span></span></div>
+    </div>
+    <p class="notice ok" id="buy-status" role="status" hidden></p>
+    <div class="confirm-box" id="test-pay" hidden>
+      <p><b>Servidor de teste:</b> nenhum pagamento de verdade acontece aqui. Use o botão para simular a aprovação do Mercado Pago.</p>
+      <button class="btn" id="test-approve" type="button">Aprovar pagamento de teste</button>
+    </div>
+    <p class="muted" id="buy-off" hidden>A compra de Carretéis está fechada no momento. Volte mais tarde.</p>
+    <div class="packs" id="packs"></div>
+    <p class="msg" id="buy-msg" role="status" aria-live="polite"></p>
+    <h3>Como funciona</h3>
+    <ul class="small rules">
+      <li>Você paga com Pix ou cartão na página do Mercado Pago. Os dados do pagamento ficam com o Mercado Pago: o Strings não vê nem guarda cartão.</li>
+      <li>Com o pagamento aprovado, os Carretéis entram na conta em instantes, mesmo com o jogo aberto. O Pix costuma levar menos de um minuto.</li>
+      <li>Para gastar, abra o jogo no PC e entre na Loja.</li>
+      <li>Carretéis ainda não gastos podem ser devolvidos em até 7 dias depois da compra: fale com a equipe no Discord.</li>
+    </ul>
+    <div id="orders-box" hidden>
+      <h3>Suas compras</h3>
+      <ul class="orders" id="orders"></ul>
+    </div>
+  </section>
+
   <section class="frame">
     <h2>Personagens</h2>
     <div class="chars" id="d-chars"></div>

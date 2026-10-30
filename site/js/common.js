@@ -21,7 +21,12 @@
     wait: "Espere um pouco antes de pedir outro e-mail.",
     bad_password_check: "Senha atual incorreta.",
     bad_request: "Não foi possível enviar. Recarregue a página e tente de novo.",
-    server: "O servidor não conseguiu salvar. Tente de novo em instantes."
+    server: "O servidor não conseguiu salvar. Tente de novo em instantes.",
+    payments_off: "A compra de Carretéis está fechada no momento. Volte mais tarde.",
+    payments_down: "O Mercado Pago não respondeu. Tente de novo em alguns minutos.",
+    bad_pack: "Esse pacote não existe mais. Recarregue a página.",
+    bad_order: "Não encontramos essa compra na sua conta.",
+    too_many_orders: "Você tem compras abertas sem pagamento. Pague uma delas ou espere elas expirarem (3 dias)."
   };
   var OFFLINE = "Não foi possível falar com o servidor. Ele pode estar offline; tente mais tarde.";
 

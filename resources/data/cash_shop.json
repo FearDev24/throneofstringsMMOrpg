@@ -24,6 +24,13 @@
     {"id": "cosmetic_string_guardian", "name": "Guardian of the Strings", "kind": "cosmetic", "cosmetic": "string_guardian", "price": 600, "text": "A knight woven of thread plants his needle and raises a dome, every 10 s out of combat."},
     {"id": "cosmetic_collection", "name": "Cosmetic Collection (all six)", "kind": "cosmetic_set", "cosmetics": ["ancestral_wolf", "forest_spirit", "phantom_sentinel", "herald_wings", "crimson_avatar", "string_guardian"], "price": 2200, "text": "The six Store cosmetics for 2200 Spools instead of 2500. Already have some? You pay only for the rest, never more than buying them one by one."}
   ],
+  "spool_packs": [
+    {"id": "punhado", "name": "Punhado", "spools": 100, "bonus": 0, "price": 4.90},
+    {"id": "carretel", "name": "Carretel", "spools": 210, "bonus": 5, "price": 9.90},
+    {"id": "novelo", "name": "Novelo", "spools": 440, "bonus": 10, "price": 19.90},
+    {"id": "fuso", "name": "Fuso", "spools": 1150, "bonus": 15, "price": 49.90},
+    {"id": "tear", "name": "Tear", "spools": 2400, "bonus": 20, "price": 99.90}
+  ],
   "ads": {
     "watch_seconds": 15,
     "daily_total": 3,

@@ -47,6 +47,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a == "--no-email-confirmation": o["require_email_confirmation"] = false   # local play only
 		elif a.begins_with("--secure-port="): o["secure_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
 		elif a == "--require-secure-login": o["require_secure_login"] = true
+		elif a.begins_with("--payments="): o["payments_provider"] = a.get_slice("=", 1)   # fake: dev servers only
 	return o
 
 func _ready() -> void:
@@ -104,7 +105,7 @@ func start() -> bool:
 		log.error("net", "cannot listen on port %d / %d (error %d)" % [cfg.port, sport, err])
 		return false
 	if cfg.http_port > 0:
-		web = WebApi.new(gs, Mailer.new(cfg, log, self))
+		web = WebApi.new(gs, Mailer.new(cfg, log, self), SpoolPayments.new(gs, self))
 		gs.email_confirm = web.send_confirmation
 		if cfg.site_url == "":
 			log.warn("mail", "site_url is empty: links in account e-mails will not work")

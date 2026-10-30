@@ -185,6 +185,10 @@ class ServerConfig:
 	var mail_provider := "log"
 	var mail_from := ""
 	var mail_from_name := "Strings"
+	## Buying Spools on the website (SpoolPayments, D-106): "off", "mercadopago" (the access token
+	## comes from the STRINGS_MP_ACCESS_TOKEN environment variable, never from this file) or
+	## "fake" (dev servers only: an approve button for tests).
+	var payments_provider := "off"
 
 static func make(cls, d) -> Object:
 	var o: Object = cls.new()
