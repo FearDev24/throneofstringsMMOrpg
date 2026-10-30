@@ -55,9 +55,16 @@ func add_premium(p: ServerPlayer, hours: int) -> void:
 
 func add_spools(p: ServerPlayer, n: int, why: String) -> void:
 	var doc := _doc(p)
-	doc["spools"] = maxi(0, int(doc.get("spools", 0)) + n)
+	var cur := int(doc.get("spools", 0))
+	# a negative balance (a refunded purchase, D-107) is a debt: gains pay it off, never erase it
+	doc["spools"] = cur + n if cur < 0 else maxi(0, cur + n)
+	var back := SpoolPayments.restore_held(doc)
 	_save(p)
 	gs.log.info("shop", "%s (%s): spools %+d (%s), now %d" % [p.name, p.account, n, why, int(doc["spools"])])
+	if back > 0:
+		gs.notice(p, "The balance is settled: your held Store cosmetics are back.", "info")
+		gs.cosmetics.apply(p)
+		gs.cosmetics.send(p)
 
 ## Store cosmetics belong to the account: "cosmetics" {id: unix time bought} in the account
 ## document, so every character of the account owns them (D-103).

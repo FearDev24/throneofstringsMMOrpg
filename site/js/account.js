@@ -61,13 +61,24 @@
   // ---- Carretéis (Spools): packs, buying through Mercado Pago, the purchase list ----
   var packs = null;
   var STATUS = {
-    pending: ["aguardando pagamento", "warn"], paid: ["pago", "on"], rejected: ["recusado", "bad"],
+    pending: ["aguardando pagamento", "warn"], holding: ["liberando", "warn"], paid: ["pago", "on"], rejected: ["recusado", "bad"],
     expired: ["expirado", "off"], failed: ["não iniciado", "off"], refunded: ["devolvido", "off"], charged_back: ["contestado", "bad"]
   };
   function brl(v) { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
   function num(v) { return Number(v).toLocaleString("pt-BR"); }
 
+  var canBuy = false;
+  var rulesVersion = 1;
   function renderSpools(a) {
+    canBuy = !!a.buy_enabled && !a.buy_locked;
+    rulesVersion = a.rules_version || 1;
+    $("#buy-locked").hidden = !a.buy_locked;
+    var rw = $("#refund-warn");
+    rw.hidden = !(a.refunds > 0 && !a.buy_locked);
+    rw.textContent = a.refunds === 1
+      ? "Esta conta tem 1 reembolso registrado. Com mais de 2, a compra de Carretéis é bloqueada e a conta pode ser bloqueada."
+      : "Esta conta tem " + a.refunds + " reembolsos registrados. Mais um bloqueia a compra de Carretéis, e a conta pode ser bloqueada.";
+    $("#buy-agree").disabled = !canBuy;
     $("#d-spools").textContent = num(a.spools || 0);
     $("#d-spools-word").textContent = a.spools === 1 ? "Carretel" : "Carretéis";
     $("#buy-off").hidden = !!a.buy_enabled;
@@ -82,14 +93,21 @@
       list.appendChild(li);
     });
     $("#orders-box").hidden = !(a.orders || []).length;
-    if (packs) return drawPacks(a.buy_enabled);
+    if (packs) return drawPacks();
     S.call("GET", "/spools/packs").then(function (r) {
       packs = r.ok ? r.packs : [];
-      drawPacks(a.buy_enabled);
+      drawPacks();
     });
   }
 
-  function drawPacks(enabled) {
+  // "Comprar" works only after the buyer ticks "Li e concordo com as regras da compra".
+  function syncButtons() {
+    var ok = canBuy && $("#buy-agree").checked;
+    document.querySelectorAll(".pack .btn").forEach(function (x) { x.disabled = !ok; });
+  }
+  $("#buy-agree").addEventListener("change", syncButtons);
+
+  function drawPacks() {
     var box = $("#packs");
     box.textContent = "";
     packs.forEach(function (p, i) {
@@ -110,12 +128,12 @@
       card.appendChild(el("span", "p", brl(p.price)));
       var b = el("button", "btn primary", "Comprar");
       b.type = "button";
-      b.disabled = !enabled;
       b.setAttribute("aria-label", "Comprar " + p.name + ": " + num(p.spools) + " Carretéis por " + brl(p.price));
       b.addEventListener("click", function () { buy(p); });
       card.appendChild(b);
       box.appendChild(card);
     });
+    syncButtons();
   }
 
   // Only Mercado Pago's own pages (or this page, on a test server) are followed.
@@ -130,9 +148,9 @@
   function buy(p) {
     document.querySelectorAll(".pack .btn").forEach(function (x) { x.disabled = true; });
     msg("#buy-msg", "Abrindo o pagamento de " + p.name + " (" + brl(p.price) + ")…", true);
-    S.call("POST", "/spools/checkout", { pack: p.id }).then(function (r) {
+    S.call("POST", "/spools/checkout", { pack: p.id, rules: rulesVersion }).then(function (r) {
       if (!r.ok || !safeCheckout(r.url)) {
-        document.querySelectorAll(".pack .btn").forEach(function (x) { x.disabled = false; });
+        syncButtons();
         if (r.code === "auth") { S.signOut(); return showLogin(S.errorText(r)); }
         return msg("#buy-msg", r.ok ? "Não foi possível abrir o pagamento. Tente de novo em instantes." : S.errorText(r), false);
       }
@@ -166,6 +184,13 @@
           load();
           return show("Pagamento aprovado! +" + num(o.spools) + " Carretéis na sua conta. Obrigado por apoiar o Strings!", true);
         }
+        if (o.status === "holding") {
+          watching = "";
+          load();
+          var at = new Date(o.release_at * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          return show("Pagamento aprovado! Por segurança, na primeira compra com cartão os " + num(o.spools) +
+            " Carretéis entram às " + at + ". Não precisa fazer nada: eles chegam sozinhos, mesmo com o jogo aberto.", true);
+        }
         if (o.status === "rejected" || o.status === "failed" || o.status === "expired") {
           watching = "";
           load();
@@ -181,11 +206,13 @@
       });
     }
     tick();
-    $("#test-approve").onclick = function () {
-      S.call("POST", "/payments/fake/approve", { order: id }).then(function (r) {
+    function approve(card) {
+      S.call("POST", "/payments/fake/approve", { order: id, card: card }).then(function (r) {
         if (!r.ok) show(S.errorText(r), false);
       });
-    };
+    }
+    $("#test-approve").onclick = function () { approve(false); };
+    $("#test-approve-card").onclick = function () { approve(true); };
   }
 
   function render(a) {

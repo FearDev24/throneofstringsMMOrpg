@@ -5,12 +5,16 @@ extends RefCounted
 ## in the STRINGS_ANNOUNCE_WEBHOOK environment variable (/etc/strings/announce.env on the VM,
 ## never in the repository). Without it they are only logged and kept in `sent` (tests,
 ## local servers). Mentions are switched off, so no post can ping @everyone.
+## Staff alerts (refunds and chargebacks of Spools purchases, D-108) go to a private staff
+## channel: STRINGS_STAFF_WEBHOOK, never the players' channel.
 
 const BOSS_COOLDOWN_MS := 30 * 60000      # the same boss is announced at most every 30 min
 const KEEP_SENT := 50
 
 var gs: GameServer
 var webhook := ""
+var staff_webhook := ""
+var staff_sent: Array = []
 var host: Node = null                    # ServerHost: HTTP requests run as its children
 var sent: Array = []
 var _boss_last := {}
@@ -22,15 +26,32 @@ func _init(p_gs: GameServer) -> void:
 			and not webhook.begins_with("http://127.0.0.1"):
 		gs.log.warn("announce", "STRINGS_ANNOUNCE_WEBHOOK is not a Discord webhook; announcements go to the log only")
 		webhook = ""
+	staff_webhook = OS.get_environment("STRINGS_STAFF_WEBHOOK").strip_edges()
+	if staff_webhook != "" and not staff_webhook.begins_with("https://discord.com/api/webhooks/"):
+		gs.log.warn("announce", "STRINGS_STAFF_WEBHOOK is not a Discord webhook; staff alerts go to the log only")
+		staff_webhook = ""
 
 func post(text: String) -> void:
 	text = text.left(1900)
 	sent.append(text)
 	if sent.size() > KEEP_SENT:
 		sent.pop_front()
-	if webhook == "" or host == null:
+	_send(webhook, text)
+
+## A private alert for the team (never the players' channel).
+func post_staff(text: String) -> void:
+	text = text.left(1900)
+	staff_sent.append(text)
+	if staff_sent.size() > KEEP_SENT:
+		staff_sent.pop_front()
+	gs.log.warn("staff", text)
+	_send(staff_webhook, text)
+
+func _send(url: String, text: String) -> void:
+	if url == "" or host == null:
 		gs.log.info("announce", "(not sent, no webhook) %s" % text)
 		return
+	var target := url
 	var http := HTTPRequest.new()
 	http.timeout = 15.0
 	host.add_child(http)
@@ -39,7 +60,7 @@ func post(text: String) -> void:
 			gs.log.error("announce", "Discord post failed (result %d, HTTP %d): %s" % [result, code, body.get_string_from_utf8().left(200)])
 		http.queue_free())
 	var body := JSON.stringify({"content": text, "username": Fe4rConst.GAME_NAME, "allowed_mentions": {"parse": []}})
-	if http.request(webhook, PackedStringArray(["Content-Type: application/json"]), HTTPClient.METHOD_POST, body) != OK:
+	if http.request(target, PackedStringArray(["Content-Type: application/json"]), HTTPClient.METHOD_POST, body) != OK:
 		gs.log.error("announce", "cannot start the Discord request")
 		http.queue_free()
 

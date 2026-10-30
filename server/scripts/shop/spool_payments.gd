@@ -21,6 +21,16 @@ const MAX_PENDING := 5             # open orders per account
 const KEEP_ORDERS := 50
 const PENDING_TTL_S := 3 * 86400   # an unpaid order is forgotten after 3 days
 const RECHECK_S := 10              # a pending order is looked up on Mercado Pago at most this often
+## Refund abuse (docs/WEBSITE.md "Refunds"): every refund or chargeback takes its Spools back and
+## is recorded in the account ("refunds"). The second one warns; the third locks buying Spools
+## ("buy_locked") and goes to the GM audit log, where the team decides about the account itself.
+const REFUND_WARN := 2
+const REFUND_LOCK := 3
+## Version of the purchase rules shown on the page; the buyer must accept them to buy.
+const RULES_VERSION := 2
+## The first card purchase of an account waits this long before its Spools arrive (a stolen card
+## is usually disputed within hours). Pix arrives at once.
+const CARD_HOLD_S := 2 * 3600
 
 var gs: GameServer
 var provider := "off"
@@ -77,23 +87,41 @@ func public_packs() -> Array:
 ## The account's live document: the game session's copy when it is online (so the game and the
 ## website never overwrite each other), otherwise the saved one.
 func account_doc(acc: String):
-	for s in gs.sessions.values():
+	return live_doc(gs, acc)
+
+static func live_doc(p_gs: GameServer, acc: String):
+	for s in p_gs.sessions.values():
 		if s.account == acc and not s.account_doc.is_empty():
 			return s.account_doc
-	return gs.persistence.load_account(acc)
+	return p_gs.persistence.load_account(acc)
 
 func _save(acc: String, doc: Dictionary) -> bool:
-	if not gs.persistence.save_account(acc, doc):
+	return save_doc(gs, acc, doc)
+
+static func save_doc(p_gs: GameServer, acc: String, doc: Dictionary) -> bool:
+	if not p_gs.persistence.save_account(acc, doc):
 		return false
-	for s in gs.sessions.values():
+	for s in p_gs.sessions.values():
 		if s.account == acc:
 			s.account_doc = doc
 	return true
 
+## GM /buyunlock: lets a locked account buy Spools again. The refund history stays.
+static func unlock(p_gs: GameServer, acc: String) -> String:
+	var doc = live_doc(p_gs, acc)
+	if not doc is Dictionary:
+		return "No account %s." % acc
+	if not doc.has("buy_locked"):
+		return "%s can already buy Spools (%d refunds on record)." % [acc, doc.get("refunds", []).size()]
+	doc.erase("buy_locked")
+	save_doc(p_gs, acc, doc)
+	return "%s can buy Spools again (%d refunds stay on record; the next one locks it again)." % [acc, doc.get("refunds", []).size()]
+
 static func public_order(id: String, o: Dictionary) -> Dictionary:
 	return {"id": id, "pack": str(o.get("pack", "")), "name": str(o.get("name", "")),
 		"spools": int(o.get("spools", 0)), "amount": float(o.get("amount", 0)),
-		"status": str(o.get("status", "")), "created": int(o.get("created", 0)), "paid_at": int(o.get("paid_at", 0))}
+		"status": str(o.get("status", "")), "created": int(o.get("created", 0)), "paid_at": int(o.get("paid_at", 0)),
+		"release_at": int(o.get("release_at", 0))}
 
 ## The latest orders of an account, newest first (what the website shows).
 static func public_orders(doc: Dictionary, n := 10) -> Array:
@@ -125,7 +153,9 @@ static func _res(status: int, code: String, text: String) -> Dictionary:
 
 ## Starts a purchase: saves a pending order and asks Mercado Pago for its checkout page.
 ## done({"status", "body"}) gets {"ok", "order", "url"}: the browser goes to that url to pay.
-func checkout(acc: String, pack_id: String, done: Callable) -> void:
+## `rules` is the version of the purchase rules the buyer agreed to on the page (RULES_VERSION):
+## it is kept with the order, as proof in a dispute.
+func checkout(acc: String, pack_id: String, done: Callable, rules := 0) -> void:
 	if not enabled():
 		done.call(_res(503, "payments_off", "Buying Spools is not available right now."))
 		return
@@ -133,9 +163,15 @@ func checkout(acc: String, pack_id: String, done: Callable) -> void:
 	if pack.is_empty():
 		done.call(_res(400, "bad_pack", "Unknown pack."))
 		return
+	if rules != RULES_VERSION:
+		done.call(_res(400, "rules", "Read and accept the purchase rules first."))
+		return
 	var doc = account_doc(acc)
 	if not doc is Dictionary:
 		done.call(_res(401, "auth", "Sign in again."))
+		return
+	if doc.has("buy_locked"):
+		done.call(_res(403, "buy_locked", "Buying Spools is locked on this account after refunds. Talk to the team."))
 		return
 	_tidy(doc)
 	var pending := 0
@@ -146,7 +182,7 @@ func checkout(acc: String, pack_id: String, done: Callable) -> void:
 		return
 	var oid := Crypto.new().generate_random_bytes(8).hex_encode()
 	doc["orders"][oid] = {"pack": str(pack["id"]), "name": str(pack["name"]), "spools": int(pack["spools"]),
-		"amount": float(pack["price"]), "status": "pending", "created": gs.unix_time()}
+		"amount": float(pack["price"]), "status": "pending", "created": gs.unix_time(), "rules": RULES_VERSION}
 	if not _save(acc, doc):
 		done.call(_res(500, "server", "Could not save."))
 		return
@@ -218,7 +254,7 @@ func apply_order(mp: Dictionary) -> String:
 	var was := str(o.get("status", ""))
 	match status:
 		"processed":
-			if was == "paid":
+			if was == "paid" or was == "holding":
 				return "already"
 			var amount := float(o["amount"])
 			if str(mp.get("currency", "")) != "BRL" or absf(float(mp.get("total_amount", 0)) - amount) > 0.005 \
@@ -226,25 +262,50 @@ func apply_order(mp: Dictionary) -> String:
 				gs.log.error("pay", "Mercado Pago order %s does not match order %s: %s %s paid %s, expected BRL %.2f" % [str(mp.get("id", "")), ref,
 					str(mp.get("currency", "")), str(mp.get("total_amount", "")), str(mp.get("total_paid_amount", "")), amount])
 				return "mismatch"
-			doc["spools"] = int(doc.get("spools", 0)) + int(o["spools"])
-			o["status"] = "paid"
 			o["mp_order"] = str(mp.get("id", ""))
-			o["paid_at"] = gs.unix_time()
-			if not _save(acc, doc):
-				gs.log.error("pay", "could not save the paid order %s" % ref)
+			o["card"] = paid_by_card(mp)
+			if o["card"] and not _had_card_purchase(doc, oid):
+				# first card purchase of this account: the Spools arrive after CARD_HOLD_S
+				o["status"] = "holding"
+				o["release_at"] = gs.unix_time() + CARD_HOLD_S
+				if not _save(acc, doc):
+					gs.log.error("pay", "could not save the held order %s" % ref)
+					return "pending"
+				gs.log.info("pay", "order %s paid by card (Mercado Pago %s): first card purchase, %d Spools held for %d min" % [ref, o["mp_order"], int(o["spools"]), CARD_HOLD_S / 60])
+				_tell(acc, "Payment approved! For safety, the Spools of a first card purchase arrive in %d hours." % (CARD_HOLD_S / 3600))
+				return "holding"
+			if not _credit(acc, doc, oid):
 				return "pending"
-			gs.log.info("pay", "order %s paid (Mercado Pago %s): +%d Spools, now %d" % [ref, o["mp_order"], int(o["spools"]), int(doc["spools"])])
-			_tell(acc, "Payment approved: +%d Spools. Thank you for supporting Strings!" % int(o["spools"]))
 			return "paid"
 		"refunded", "charged_back":
-			if was != "paid":
+			if was != "paid" and was != "holding":
 				return "rejected"
 			# the Spools go back; already spent ones leave a negative balance until it is settled
-			doc["spools"] = int(doc.get("spools", 0)) - int(o["spools"])
+			# (a held order never gave its Spools: nothing to take back, but it still counts)
+			if was == "paid":
+				doc["spools"] = int(doc.get("spools", 0)) - int(o["spools"])
 			o["status"] = status
+			var held: Array = _hold_cosmetics(doc, int(o.get("paid_at", 0))) if was == "paid" else []
+			var refunds: Array = doc.get("refunds", [])
+			refunds.append({"order": oid, "kind": status, "spools": int(o["spools"]), "amount": float(o["amount"]), "at": gs.unix_time()})
+			doc["refunds"] = refunds
+			if refunds.size() >= REFUND_LOCK and not doc.has("buy_locked"):
+				doc["buy_locked"] = {"at": gs.unix_time(), "refunds": refunds.size()}
 			_save(acc, doc)
-			gs.log.warn("pay", "order %s %s: -%d Spools, now %d" % [ref, status, int(o["spools"]), int(doc["spools"])])
-			_tell(acc, "A Spools purchase was refunded: -%d Spools." % int(o["spools"]))
+			gs.log.warn("pay", "order %s %s: -%d Spools, now %d (refunds on the account: %d)" % [ref, status, int(o["spools"]), int(doc.get("spools", 0)), refunds.size()])
+			_tell(acc, "A Spools purchase was refunded: -%d Spools." % (int(o["spools"]) if was == "paid" else 0))
+			if not held.is_empty():
+				_tell(acc, "The balance is negative: %d Store cosmetics bought after that purchase are held until it is settled." % held.size())
+				_cosmetics_changed(acc)
+			gs.announce.post_staff(":warning: **%s**: %s of %s (R$ %.2f, %d Spools). Balance now %d. Refunds on the account: %d.%s" % [acc,
+				"chargeback" if status == "charged_back" else "refund", str(o.get("name", "")), float(o["amount"]), int(o["spools"]),
+				int(doc.get("spools", 0)), refunds.size(), " **Buying locked.**" if doc.has("buy_locked") else ""])
+			if doc.has("buy_locked"):
+				gs.security.audit(acc, "", "buying Spools locked after %d refunds/chargebacks: review the account (/buyunlock %s)" % [refunds.size(), acc])
+				_tell(acc, "Buying Spools is locked on this account after %d refunds. The team will review it." % refunds.size())
+			elif refunds.size() >= REFUND_WARN:
+				gs.security.audit(acc, "", "%d refunds/chargebacks of Spools purchases" % refunds.size())
+				_tell(acc, "This account has %d refunds. One more locks buying Spools and the account may be blocked." % refunds.size())
 			return "reversed"
 		"failed", "canceled", "expired":
 			if was == "pending":
@@ -260,6 +321,110 @@ func _tell(acc: String, text: String) -> void:
 			gs.notice(s.player, text, "info")
 			if gs.shop != null:
 				gs.shop.send(s.player)
+
+## Credits an order's Spools (once) and gives back cosmetics held for a negative balance.
+func _credit(acc: String, doc: Dictionary, oid: String) -> bool:
+	var o: Dictionary = doc["orders"][oid]
+	doc["spools"] = int(doc.get("spools", 0)) + int(o["spools"])
+	o["status"] = "paid"
+	o["paid_at"] = gs.unix_time()
+	o.erase("release_at")
+	var back := restore_held(doc)
+	if not _save(acc, doc):
+		gs.log.error("pay", "could not save the paid order %s-%s" % [acc, oid])
+		return false
+	gs.log.info("pay", "order %s-%s paid (Mercado Pago %s): +%d Spools, now %d" % [acc, oid, str(o.get("mp_order", "")), int(o["spools"]), int(doc.get("spools", 0))])
+	_tell(acc, "Payment approved: +%d Spools. Thank you for supporting Strings!" % int(o["spools"]))
+	if back > 0:
+		_cosmetics_changed(acc)
+	return true
+
+## The payment of a Mercado Pago order was made by a card (credit, debit or prepaid). Pix is
+## "bank_transfer".
+static func paid_by_card(mp: Dictionary) -> bool:
+	var t = mp.get("transactions", {})
+	for pay in (t.get("payments", []) if t is Dictionary else []):
+		var pm = pay.get("payment_method", {}) if pay is Dictionary else {}
+		if pm is Dictionary and str(pm.get("type", "")).contains("card"):
+			return true
+	return false
+
+## The account already had a card purchase delivered (so later ones are not held).
+static func _had_card_purchase(doc: Dictionary, except: String) -> bool:
+	for id in doc.get("orders", {}):
+		var o: Dictionary = doc["orders"][id]
+		if str(id) != except and bool(o.get("card", false)) and str(o.get("status", "")) == "paid":
+			return true
+	return false
+
+## Held first card purchases whose time is up get their Spools. Returns how many were released.
+func release_due(acc: String) -> int:
+	var doc = account_doc(acc)
+	if not doc is Dictionary:
+		return 0
+	var n := 0
+	for id in doc.get("orders", {}).keys():
+		var o: Dictionary = doc["orders"][id]
+		if str(o.get("status", "")) == "holding" and gs.unix_time() >= int(o.get("release_at", 0)):
+			if _credit(acc, doc, str(id)):
+				n += 1
+	return n
+
+var _next_release_s := 0
+## Called often by WebApi.poll: releases held purchases of the accounts playing now (others get
+## theirs when they open the website or log in).
+func tick() -> void:
+	var now := gs.unix_time()
+	if now < _next_release_s:
+		return
+	_next_release_s = now + 30
+	var seen := {}
+	for s in gs.sessions.values():
+		if s.account != "" and not seen.has(s.account) and not s.account_doc.is_empty():
+			seen[s.account] = true
+			for o in s.account_doc.get("orders", {}).values():
+				if str(o.get("status", "")) == "holding":
+					release_due(s.account)
+					break
+
+## A refund that leaves the balance negative holds the Store cosmetics bought since that
+## purchase was paid (they come back when the balance is settled). Returns the held ids.
+static func _hold_cosmetics(doc: Dictionary, since: int) -> Array:
+	if int(doc.get("spools", 0)) >= 0:
+		return []
+	var owned: Dictionary = doc.get("cosmetics", {})
+	var held: Dictionary = doc.get("cosmetics_held", {})
+	var ids: Array = []
+	for id in owned.keys():
+		if int(owned[id]) >= since:
+			held[id] = owned[id]
+			owned.erase(id)
+			ids.append(id)
+	if not ids.is_empty():
+		doc["cosmetics"] = owned
+		doc["cosmetics_held"] = held
+	return ids
+
+## Held cosmetics come back once the balance is not negative. Returns how many came back.
+static func restore_held(doc: Dictionary) -> int:
+	var held: Dictionary = doc.get("cosmetics_held", {})
+	if held.is_empty() or int(doc.get("spools", 0)) < 0:
+		return 0
+	var owned: Dictionary = doc.get("cosmetics", {})
+	for id in held:
+		owned[id] = held[id]
+	doc["cosmetics"] = owned
+	doc.erase("cosmetics_held")
+	return held.size()
+
+## Online characters of the account: what they wear and own is checked again.
+func _cosmetics_changed(acc: String) -> void:
+	if gs.cosmetics == null:
+		return
+	for s in gs.sessions.values():
+		if s.account == acc and s.player != null:
+			gs.cosmetics.apply(s.player)
+			gs.cosmetics.send(s.player)
 
 ## Mercado Pago's order ids are letters and digits ("ORD01JQ4S4KY8HWQ6NA5PXB65B3D3").
 static func valid_mp_id(id: String) -> bool:
@@ -334,6 +499,7 @@ func order_status(acc: String, oid: String) -> Dictionary:
 	var orders: Dictionary = doc.get("orders", {})
 	if not orders.has(oid):
 		return _res(404, "bad_order", "Unknown order.")
+	release_due(acc)
 	var o: Dictionary = orders[oid]
 	var now := gs.unix_time()
 	if str(o.get("status", "")) == "pending" and str(o.get("mp_order", "")) != "" and now - int(_checked.get(oid, 0)) >= RECHECK_S:
@@ -342,7 +508,7 @@ func order_status(acc: String, oid: String) -> Dictionary:
 	return {"status": 200, "body": {"ok": true, "order": public_order(oid, o), "spools": int(doc.get("spools", 0))}}
 
 ## Dev servers only: pays a pending order as if Mercado Pago had processed it.
-func fake_approve(acc: String, oid: String) -> Dictionary:
+func fake_approve(acc: String, oid: String, card := false) -> Dictionary:
 	if provider != "fake":
 		return _res(404, "not_found", "Unknown endpoint.")
 	var doc = account_doc(acc)
@@ -351,7 +517,8 @@ func fake_approve(acc: String, oid: String) -> Dictionary:
 	var o: Dictionary = doc["orders"][oid]
 	var price := "%.2f" % float(o["amount"])
 	var r := apply_order({"id": "FAKE" + oid, "status": "processed", "status_detail": "accredited", "currency": "BRL",
-		"total_amount": price, "total_paid_amount": price, "external_reference": ref_of(acc, oid)})
+		"total_amount": price, "total_paid_amount": price, "external_reference": ref_of(acc, oid),
+		"transactions": {"payments": [{"payment_method": {"type": "credit_card" if card else "bank_transfer"}}]}})
 	return {"status": 200, "body": {"ok": true, "result": r}}
 
 # ---- HTTP ----------------------------------------------------------------------------------

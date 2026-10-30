@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=108">
 </head>
 <body>
 <header class="top"><div class="top-inner">
@@ -75,17 +75,25 @@
     <div class="confirm-box" id="test-pay" hidden>
       <p><b>Servidor de teste:</b> nenhum pagamento de verdade acontece aqui. Use o botão para simular a aprovação do Mercado Pago.</p>
       <button class="btn" id="test-approve" type="button">Aprovar pagamento de teste</button>
+      <button class="btn" id="test-approve-card" type="button">Aprovar como cartão</button>
     </div>
     <p class="muted" id="buy-off" hidden>A compra de Carretéis está fechada no momento. Volte mais tarde.</p>
-    <div class="packs" id="packs"></div>
-    <p class="msg" id="buy-msg" role="status" aria-live="polite"></p>
-    <h3>Como funciona</h3>
-    <ul class="small rules">
+    <p class="notice err" id="buy-locked" hidden>A compra de Carretéis está bloqueada nesta conta por causa de reembolsos. Fale com a equipe no Discord.</p>
+    <p class="notice warn" id="refund-warn" hidden></p>
+    <h3>Regras da compra</h3>
+    <ul class="small rules" id="buy-rules">
       <li>Você paga com Pix ou cartão na página do Mercado Pago. Os dados do pagamento ficam com o Mercado Pago: o Strings não vê nem guarda cartão.</li>
       <li>Com o pagamento aprovado, os Carretéis entram na conta em instantes, mesmo com o jogo aberto. O Pix costuma levar menos de um minuto.</li>
+      <li>Por segurança, na <b>primeira compra com cartão</b> de cada conta os Carretéis entram em até 2 horas. Pelo Pix e nas compras seguintes, entram na hora.</li>
       <li>Para gastar, abra o jogo no PC e entre na Loja.</li>
       <li>Carretéis ainda não gastos podem ser devolvidos em até 7 dias depois da compra: fale com a equipe no Discord.</li>
+      <li class="rule-strong"><b>Todo reembolso ou contestação (chargeback) desconta da conta os Carretéis daquela compra</b>, mesmo que já tenham sido gastos. Nesse caso o saldo fica negativo até ser acertado, a Loja não vende nada enquanto ele estiver negativo, e os cosméticos da Loja comprados depois daquela compra ficam retidos até o saldo voltar a zero.</li>
+      <li class="rule-strong"><b>Reembolsos e contestações ficam registrados na conta. Com mais de 2, a compra de Carretéis é bloqueada e a conta pode ser bloqueada</b> depois de uma análise da equipe.</li>
+      <li>Contestar no cartão uma compra que você fez é tratado como reembolso. Se tiver algum problema com a compra, fale antes com a equipe no Discord: resolvemos mais rápido.</li>
     </ul>
+    <label class="agree"><input type="checkbox" id="buy-agree"> <span>Li e concordo com as regras da compra e os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>.</span></label>
+    <div class="packs" id="packs"></div>
+    <p class="msg" id="buy-msg" role="status" aria-live="polite"></p>
     <div id="orders-box" hidden>
       <h3>Suas compras</h3>
       <ul class="orders" id="orders"></ul>
@@ -126,10 +134,10 @@
 
 <footer>
   <img class="px" src="img/logo.png" alt="Strings" width="110" height="30">
-  <p>MMORPG 2D em pixel art para Android e PC · Beta aberto</p>
+  <p>MMORPG 2D em pixel art para Android e PC · Beta aberto · <a href="termos.html">Termos de Uso</a></p>
 </footer>
 <script src="config.js"></script>
-<script src="js/common.js"></script>
-<script src="js/account.js"></script>
+<script src="js/common.js?v=108"></script>
+<script src="js/account.js?v=108"></script>
 </body>
 </html>

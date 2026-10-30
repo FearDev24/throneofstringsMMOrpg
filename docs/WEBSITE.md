@@ -184,6 +184,52 @@ is being retired): Pix or card on Mercado Pago's own page, so the site never see
 `server_config.json` has `"payments_provider": "mercadopago"`. Local servers have no token, so
 buying stays off there.
 
+**Refunds and chargebacks (D-107):**
+- **The page states the rules, and the buyer accepts them.** The rules box says that every refund
+  or chargeback takes that purchase's Spools back, even ones already spent (the balance goes
+  negative). It also says that with more than 2 of them, buying is locked and the account may be
+  blocked.
+  - "Comprar" stays off until "Li e concordo com as regras da compra" is ticked.
+  - The server refuses a checkout without the current `rules` version
+    (`SpoolPayments.RULES_VERSION`) and keeps that version in the order, as proof in a dispute.
+  - Raise `RULES_VERSION`, and the `rules` sent by the page, whenever the rules text changes.
+- **Every refund or chargeback is recorded** in the account (`refunds`: order, kind, Spools,
+  amount, time):
+
+  | Refunds on record | What happens |
+  |---|---|
+  | 2nd | a warning in game and on the page, and an entry in the GM audit log |
+  | 3rd | buying Spools is locked (`buy_locked`); the checkout answers `buy_locked`; the GM audit log asks for a review |
+
+  Blocking the account itself stays a team decision (the usual `/ban`).
+- **GM `/buyunlock <account>`** lets the account buy again. The history stays, so the next refund
+  locks it again.
+- The page shows the refunds on record and the lock (`/api/account`: `refunds`, `buy_locked`,
+  `rules_version`).
+- **More protections (D-108):**
+  - **Cosmetics held on a debt.** A refund that leaves the balance negative moves the Store
+    cosmetics bought since that purchase was paid into `cosmetics_held`. Online characters lose
+    them at once (`CosmeticService.apply`).
+    - They come back when the balance is 0 or more (`SpoolPayments.restore_held`, from any gain
+      of Spools).
+    - A gain pays the debt off and never erases it. `CashShopService.add_spools` no longer clamps
+      a negative balance to 0.
+  - **First card purchase held for 2 hours.** The first card purchase of an account (any card
+    type in `transactions.payments[].payment_method.type`) is `holding` with a `release_at`.
+    - It is released while the player is online (`SpoolPayments.tick`, every 30 s, from
+      WebApi.poll), or when the site asks (`/api/account`, `/api/spools/order`).
+    - Pix and later card purchases arrive at once.
+    - A refund of a held order gives nothing back but still counts.
+  - **Staff alert.** Every refund or chargeback goes to `AnnounceService.post_staff`: the server
+    log and the private Discord channel in `STRINGS_STAFF_WEBHOOK` (in
+    `/etc/strings/announce.env`, never the players' channel).
+  - **Terms of Use** (`site/termos.html`, version 2): account, conduct, beta, Spools, purchases,
+    the 7-day withdrawal, refunds, privacy and contact. They are linked from every footer and
+    from "Li e concordo", and `RULES_VERSION` is 2. **To be reviewed by a lawyer or
+    accountant.**
+- `conta.html` loads its CSS and JS with a version (`?v=...`). Raise it whenever they change, so
+  a browser never mixes a new page with old scripts.
+
 **Testing locally:** start a dev server with `--payments=fake --http-port=8797`. Without
 `--no-dev` the page shows "Aprovar pagamento de teste" after "Comprar", and nothing is charged.
 `fake` is refused on a server started with `--no-dev`, as the public one is. Unit tests:

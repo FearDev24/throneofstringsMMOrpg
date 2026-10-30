@@ -34,7 +34,7 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h>"
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h> | /buyunlock <account>"
 		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
 		"god", "allspells", "nocd", "ghost":
 			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
@@ -143,6 +143,11 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			gs.shop.add_spools(who3, int(a[0]), "GM " + p.name)
 			gs.shop.send(who3)
 			return "%s now has %d spools." % [who3.name, gs.shop.spools(who3)]
+		"buyunlock":
+			# lets an account locked after refunds buy Spools again (docs/WEBSITE.md "Refunds")
+			if a.is_empty():
+				return "Usage: /buyunlock <account>"
+			return SpoolPayments.unlock(gs, a[0].to_lower().left(32))
 		"premium":
 			var who4 := p if a.size() < 2 else gs.world.find_player_by_name(" ".join(a.slice(1)))
 			if who4 == null or a.is_empty() or not a[0].is_valid_int():

@@ -18,7 +18,7 @@ extends RefCounted
 ##   POST /api/password/forgot {"account"} -> {"ok": true} always (never says whether it exists)
 ##   POST /api/password/reset {"account", "token", "password"} -> {"ok": true}
 ##   GET  /api/spools/packs   -> {"ok", "enabled", "packs"}   (D-106, SpoolPayments)
-##   POST /api/spools/checkout {"pack"} (auth) -> {"ok", "order", "url"}: Mercado Pago's page
+##   POST /api/spools/checkout {"pack", "rules"} (auth) -> {"ok", "order", "url"}: Mercado Pago's page
 ##   GET  /api/spools/order?id=ORDER (auth) -> {"ok", "order", "spools"}
 ##   POST /api/payments/mp    Mercado Pago's notification (the payment is read from its API)
 ##   POST /api/payments/fake/approve {"order"} (auth) -> dev servers with payments_provider=fake
@@ -88,6 +88,7 @@ func poll() -> void:
 		c.tcp = tcp
 		c.opened_ms = Time.get_ticks_msec()
 		_conns.append(c)
+	payments.tick()
 	var now := Time.get_ticks_msec()
 	for c: Conn in _conns.duplicate():
 		c.tcp.poll()
@@ -253,9 +254,11 @@ func handle(method: String, path: String, headers: Dictionary, body: String, ip:
 			if not m_p is Dictionary:
 				return _res(400, "bad_request", "Send a JSON object.")
 			if path == "/api/payments/fake/approve":
-				return payments.fake_approve(acc_p, str(m_p.get("order", "")).left(32))
+				return payments.fake_approve(acc_p, str(m_p.get("order", "")).left(32), bool(m_p.get("card", false)))
 			var pack := str(m_p.get("pack", "")).left(32)
-			return _async(func(done): payments.checkout(acc_p, pack, done))
+			var r_v = m_p.get("rules", 0)
+			var rules := int(r_v) if (r_v is float or r_v is int) else 0
+			return _async(func(done): payments.checkout(acc_p, pack, done, rules))
 		"/api/account", "/api/account/email", "/api/account/email/resend", "/api/logout":
 			var want := "GET" if path == "/api/account" else "POST"
 			if method != want:
@@ -345,6 +348,7 @@ func _login_checked(acc: String, doc, keys: Array, ip: String) -> Dictionary:
 
 ## Dashboard data: account name, e-mail, age, and each character's vocation and level.
 func _account(acc: String) -> Dictionary:
+	payments.release_due(acc)                    # held first card purchases whose time is up
 	var doc = payments.account_doc(acc)          # the game's live copy when a character is online
 	if not doc is Dictionary:
 		return _res(401, "auth", "Sign in again.")
@@ -369,7 +373,8 @@ func _account(acc: String) -> Dictionary:
 		"created_at": created, "days": maxi(0, (now - created) / 86400), "characters": chars,
 		"max_characters": gs.data.character.max_characters_per_account,
 		"spools": int(doc.get("spools", 0)), "premium_until": int(doc.get("premium_until", 0)),
-		"orders": SpoolPayments.public_orders(doc), "buy_enabled": payments.enabled()}}
+		"orders": SpoolPayments.public_orders(doc), "buy_enabled": payments.enabled(),
+		"refunds": doc.get("refunds", []).size(), "buy_locked": doc.has("buy_locked"), "rules_version": SpoolPayments.RULES_VERSION}}
 
 ## Changing the e-mail needs the password: a stolen site session must not be able to send the
 ## account's password resets to another inbox. The new address starts unconfirmed.

@@ -1439,3 +1439,55 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - the Mercado Pago credentials on the VM;
   - a sandbox test with Mercado Pago's test users;
   - a review of the refund text (the 7-day rule) by an accountant or lawyer.
+
+## D-107 — Refund rules on the website and protection against refund abuse
+- **Owner, 2026-10-30:** "deixe claro para os jogadores que sempre que tiver reembolso será
+  deduzido o valor de Carretéis da conta e que se for feito mais de 2x pode ocorrer bloqueio da
+  conta"; "me ajude com soluções de proteção anti abuso de reembolso".
+- **What changed:**
+  - **Rules shown and accepted:** the purchase rules on `conta.html` state both points. "Comprar"
+    needs "Li e concordo". The server requires the rules version and keeps it in the order.
+  - **Refunds recorded:** each refund or chargeback is kept in the account and takes its Spools
+    back, as before.
+    - The 2nd one warns the player, in game and on the page, and writes to the GM audit log.
+    - The 3rd one locks buying Spools and asks for a review in the audit log. Blocking the account
+      is the team's decision.
+    - GM `/buyunlock <account>` lets the account buy again; the history stays.
+  - **Cache-busting:** `conta.html` loads its CSS and JS with a version.
+- **Tests:**
+  - `test_spool_payments`: 15 tests, with the rules required and the warn, lock and unlock
+    cycle;
+  - the page in the browser: "Comprar" is off until the box is ticked
+    (`docs/decisoes/regras_reembolso_site.jpg`).
+- **Proposed, waiting for the owner:**
+  - remove the Store cosmetics bought with refunded Spools while the balance is negative;
+  - hold Spools from a first card purchase for a few hours;
+  - a limit per account per day;
+  - alert the team on Discord about chargebacks;
+  - a terms page.
+
+## D-108 — More protection against refund abuse; Terms of Use
+- **Owner, 2026-10-30:** chose proposals 1, 2, 4 and 5 of D-107.
+- **What changed:**
+  1. **Cosmetics held on a debt:**
+     - a refund that leaves the balance negative holds the Store cosmetics bought since that
+       purchase, and they are taken off at once;
+     - they come back when the balance is settled;
+     - gains pay a debt off and never erase it. This also fixes `add_spools`, which clamped a
+       negative balance to 0.
+  2. **First card purchase held for 2 hours:**
+     - it is released while playing (every 30 s) or when the site asks;
+     - Pix and later card purchases arrive at once;
+     - a held order that is refunded gives nothing back and still counts.
+  4. **Staff alert:** every refund or chargeback is posted to `STRINGS_STAFF_WEBHOOK`, the private
+     Discord channel of the team, and logged.
+  5. **Terms of Use:** `site/termos.html`, linked from every footer and from "Li e concordo".
+     `RULES_VERSION` is 2, and the page shows the new rules.
+- **Tests:**
+  - `test_spool_payments`: 18 tests, adding the card hold, a held order refunded, cosmetics held
+    and restored, the debt paid off and the staff alert;
+  - the page in the browser.
+- **Pending (owner):**
+  - create the staff Discord webhook and put it on the VM;
+  - have the Terms reviewed;
+  - decide what happens to bought Spools at the launch reset (the Terms promise a notice).

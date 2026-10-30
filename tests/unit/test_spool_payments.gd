@@ -41,7 +41,7 @@ func _auth() -> Dictionary:
 	return {"authorization": "Bearer " + token}
 
 func _buy(pack: String) -> Dictionary:
-	return web.handle("POST", "/api/spools/checkout", _auth(), JSON.stringify({"pack": pack}), "1.2.3.4")
+	return web.handle("POST", "/api/spools/checkout", _auth(), JSON.stringify({"pack": pack, "rules": SpoolPayments.RULES_VERSION}), "1.2.3.4")
 
 func _doc() -> Dictionary:
 	return web.payments.account_doc("buyer")
@@ -51,11 +51,12 @@ func _mp(oid: String) -> String:
 	return str(_doc()["orders"][oid]["mp_order"])
 
 ## Mercado Pago's side changes: status, amount paid, currency.
-func _mp_set(oid: String, status: String, paid := "", currency := "BRL") -> String:
+func _mp_set(oid: String, status: String, paid := "", currency := "BRL", card := false) -> String:
 	var id := _mp(oid)
 	var m: Dictionary = mp_orders[id]
 	m["status"] = status
 	m["currency"] = currency
+	m["transactions"] = {"payments": [{"payment_method": {"id": "master" if card else "pix", "type": "credit_card" if card else "bank_transfer"}}]}
 	m["total_paid_amount"] = paid if paid != "" else (str(m["total_amount"]) if status == "processed" else "0.00")
 	return id
 
@@ -250,3 +251,130 @@ func test_query_string_is_parsed() -> void:
 	assert_eq(req.path, "/api/payments/mp")
 	assert_eq(req.query["data.id"], "ORD01JQ")
 	assert_eq(req.query["type"], "order")
+
+func test_the_purchase_rules_must_be_accepted() -> void:
+	_mercadopago()
+	var r := web.handle("POST", "/api/spools/checkout", _auth(), JSON.stringify({"pack": "punhado"}), "1.2.3.4")
+	assert_eq(r.body.code, "rules", "no tick on \"Li e concordo\": no order")
+	r = web.handle("POST", "/api/spools/checkout", _auth(), JSON.stringify({"pack": "punhado", "rules": SpoolPayments.RULES_VERSION - 1}), "1.2.3.4")
+	assert_eq(r.body.code, "rules", "an older version of the rules")
+	assert_true(calls.is_empty(), "nothing sent to Mercado Pago")
+	var oid := str(_buy("punhado").body.order)
+	assert_eq(int(_doc()["orders"][oid]["rules"]), SpoolPayments.RULES_VERSION, "the accepted rules stay with the order")
+
+## Refunds and chargebacks: each one is recorded; the second warns, the third locks buying.
+func _refunded(pack: String, kind := "refunded") -> void:
+	var oid := str(_buy(pack).body.order)
+	var id := _mp_set(oid, "processed")
+	_notify(id)
+	_mp_set(oid, kind)
+	_notify(id)
+
+func test_refund_abuse_locks_buying() -> void:
+	_mercadopago()
+	var p := tw.spawn_player("Refunder", "mage")
+	var s: GameServer.Session = tw.gs.sessions[p.session_id]
+	s.account = "buyer"
+	s.account_doc = tw.gs.persistence.load_account("buyer")
+	_refunded("punhado")
+	var a := web.handle("GET", "/api/account", _auth(), "", "1.2.3.4")
+	assert_eq(a.body.refunds, 1)
+	assert_false(a.body.buy_locked)
+	_refunded("punhado", "charged_back")
+	assert_true(tw.msgs(p, Proto.S_NOTICE).any(func(n): return str(n.text).contains("One more locks buying")), "the second warns")
+	assert_eq(_buy("punhado").status, 200, "still allowed after two")
+	_refunded("carretel")
+	assert_true(_doc().has("buy_locked"), "the third locks buying")
+	assert_true(tw.msgs(p, Proto.S_NOTICE).any(func(n): return str(n.text).contains("locked")))
+	var r := _buy("punhado")
+	assert_eq(r.status, 403)
+	assert_eq(r.body.code, "buy_locked")
+	a = web.handle("GET", "/api/account", _auth(), "", "1.2.3.4")
+	assert_eq(a.body.refunds, 3)
+	assert_true(a.body.buy_locked)
+	assert_eq(int(_doc()["spools"]), 0, "every refunded purchase was taken back")
+	# the team reviews and lets the account buy again; the history stays
+	assert_true(SpoolPayments.unlock(tw.gs, "buyer").contains("can buy Spools again"))
+	assert_eq(_buy("punhado").status, 200)
+	_refunded("punhado")
+	assert_true(_doc().has("buy_locked"), "the next refund locks it again")
+	assert_eq(_doc()["refunds"].size(), 4)
+
+## The account online in game, as "buyer".
+func _online(name: String) -> ServerPlayer:
+	var p := tw.spawn_player(name, "mage")
+	var s: GameServer.Session = tw.gs.sessions[p.session_id]
+	s.account = "buyer"
+	s.account_doc = tw.gs.persistence.load_account("buyer")
+	return p
+
+func test_first_card_purchase_waits_two_hours() -> void:
+	_mercadopago()
+	var p := _online("Carder")
+	var a := str(_buy("carretel").body.order)
+	_notify(_mp_set(a, "processed", "", "BRL", true))
+	assert_eq(_doc()["orders"][a].status, "holding", "the first card purchase is held")
+	assert_eq(int(_doc().get("spools", 0)), 0, "no Spools yet")
+	assert_true(tw.msgs(p, Proto.S_NOTICE).any(func(n): return str(n.text).contains("arrive in 2 hours")))
+	var r := web.handle("GET", "/api/spools/order", _auth(), "", "1.2.3.4", {"id": a})
+	assert_eq(r.body.order.status, "holding")
+	assert_true(int(r.body.order.release_at) > tw.gs.unix_time(), "the page shows when they arrive")
+	_notify(_mp_id_of(a))
+	assert_eq(int(_doc().get("spools", 0)), 0, "a repeated notification does not credit it early")
+	tw.gs.unix_offset += SpoolPayments.CARD_HOLD_S + 1
+	token = web.handle("POST", "/api/login", {}, JSON.stringify({"account": "buyer", "password": "secret123"}), "1.2.3.4").body.token
+	web.payments._next_release_s = 0
+	web.payments.tick()
+	assert_eq(int(_doc()["spools"]), 210, "released while playing")
+	assert_eq(_doc()["orders"][a].status, "paid")
+	assert_eq(tw.gs.shop.spools(p), 210)
+	var b := str(_buy("punhado").body.order)
+	_notify(_mp_set(b, "processed", "", "BRL", true))
+	assert_eq(int(_doc()["spools"]), 310, "the next card purchase arrives at once")
+	var c := str(_buy("punhado").body.order)
+	_notify(_mp_set(c, "processed"))
+	assert_eq(int(_doc()["spools"]), 410, "Pix always arrives at once")
+
+func _mp_id_of(oid: String) -> String:
+	return _mp(oid)
+
+func test_a_held_purchase_refunded_gives_nothing_but_counts() -> void:
+	_mercadopago()
+	var a := str(_buy("tear").body.order)
+	var id := _mp_set(a, "processed", "", "BRL", true)
+	_notify(id)
+	_mp_set(a, "charged_back", "", "BRL", true)
+	_notify(id)
+	assert_eq(_doc()["orders"][a].status, "charged_back")
+	assert_eq(int(_doc().get("spools", 0)), 0, "nothing given, nothing taken")
+	assert_eq(_doc()["refunds"].size(), 1, "but it counts")
+	tw.gs.unix_offset += SpoolPayments.CARD_HOLD_S + 1
+	assert_eq(web.payments.release_due("buyer"), 0, "never released")
+	assert_true(tw.gs.announce.staff_sent.any(func(t): return str(t).contains("chargeback")), "the team is told")
+
+func test_cosmetics_bought_with_refunded_spools_are_held() -> void:
+	_mercadopago()
+	var p := _online("Wolfy")
+	tw.gs.shop.add_spools(p, 50, "test")
+	var a := str(_buy("novelo").body.order)
+	var id := _mp_set(a, "processed")
+	_notify(id)
+	assert_eq(tw.gs.shop.spools(p), 490)
+	tw.send(p, {"t": Proto.C_CASH_BUY, "product": "cosmetic_ancestral_wolf"})
+	assert_true(tw.gs.shop.owns_cosmetic(p, "ancestral_wolf"))
+	tw.send(p, {"t": Proto.C_COSMETIC_SET, "id": "ancestral_wolf"})
+	assert_eq(p.cosmetic, "ancestral_wolf")
+	assert_eq(tw.gs.shop.spools(p), 190)
+	_mp_set(a, "refunded")
+	_notify(id)
+	assert_eq(tw.gs.shop.spools(p), -250, "440 taken back")
+	assert_false(tw.gs.shop.owns_cosmetic(p, "ancestral_wolf"), "held while the balance is negative")
+	assert_eq(p.cosmetic, "", "and taken off")
+	assert_true(tw.msgs(p, Proto.S_NOTICE).any(func(n): return str(n.text).contains("held until it is settled")))
+	assert_true(tw.gs.announce.staff_sent.any(func(t): return str(t).contains("refund") and str(t).contains("buyer")), "the team is told")
+	tw.gs.shop.add_spools(p, 1, "sponsor")
+	assert_eq(tw.gs.shop.spools(p), -249, "a gain pays the debt off, it never erases it")
+	assert_false(tw.gs.shop.owns_cosmetic(p, "ancestral_wolf"))
+	tw.gs.shop.add_spools(p, 249, "GM")
+	assert_eq(tw.gs.shop.spools(p), 0)
+	assert_true(tw.gs.shop.owns_cosmetic(p, "ancestral_wolf"), "back once the balance is settled")
