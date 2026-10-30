@@ -1,9 +1,10 @@
 class_name SpoolPayments
 extends RefCounted
 ## Buying Spools on the website (D-106, docs/WEBSITE.md "Buying Spools"): Mercado Pago Checkout
-## Pro. The server is the only source of truth: an order is paid only after the server reads the
-## payment from Mercado Pago's own API (never because a browser or a notification says so), once
-## per order, for the exact price of its pack in BRL.
+## Pro through the Orders API (POST /v1/orders, the buyer goes to its checkout_url). The server is
+## the only source of truth: an order is paid only after the server reads it from Mercado Pago's
+## own API (never because a browser or a notification says so), once per order, for the exact
+## price of its pack in BRL.
 ##
 ##   "off"          no buying (the default, and when the access token is missing)
 ##   "mercadopago"  the access token comes from STRINGS_MP_ACCESS_TOKEN, only on the VM; the
@@ -11,8 +12,9 @@ extends RefCounted
 ##   "fake"         dev servers only (dev_mode): the site shows an "approve" button, for tests
 ##
 ## Orders live in the account document: "orders" {id: {pack, name, spools, amount, status,
-## created, payment_id, paid_at}}. Mercado Pago gets external_reference "<account>/<order id>".
-## Statuses: pending, paid, rejected, expired, failed, refunded, charged_back.
+## created, mp_order, paid_at}}. Mercado Pago gets external_reference "<account>-<order id>"
+## (account names have no "-"). Statuses: pending, paid, rejected, failed, expired, refunded,
+## charged_back.
 
 const API := "https://api.mercadopago.com"
 const MAX_PENDING := 5             # open orders per account
@@ -153,22 +155,23 @@ func checkout(acc: String, pack_id: String, done: Callable) -> void:
 		done.call({"status": 200, "body": {"ok": true, "order": oid, "url": "conta.html?compra=%s&teste=1#carreteis" % oid}})
 		return
 	var back := "%s/conta.html?compra=%s" % [gs.cfg.site_url.rstrip("/"), oid]
-	var pref := {
-		"items": [{"id": str(pack["id"]), "title": "Strings: %s (%d Carretéis)" % [pack["name"], int(pack["spools"])],
-			"quantity": 1, "unit_price": float(pack["price"]), "currency_id": "BRL"}],
-		"external_reference": "%s/%s" % [acc, oid],
-		"back_urls": {"success": back, "pending": back, "failure": back},
-		"auto_return": "approved",
-		"notification_url": gs.cfg.site_url.rstrip("/") + "/api/payments/mp",
-		"statement_descriptor": "STRINGS",
+	var price := "%.2f" % float(pack["price"])
+	var body := {
+		"type": "online",
+		"processing_mode": "manual",
+		"total_amount": price,
+		"external_reference": ref_of(acc, oid),
+		"description": "Strings: %s (%d Carretéis)" % [pack["name"], int(pack["spools"])],
+		"items": [{"title": "Strings: %s (%d Carretéis)" % [pack["name"], int(pack["spools"])],
+			"unit_price": price, "quantity": 1}],
+		"config": {"online": {"success_url": back, "pending_url": back, "failure_url": back, "auto_return": "approved"}},
 	}
-	http.call(HTTPClient.METHOD_POST, API + "/checkout/preferences", _headers(oid), JSON.stringify(pref), func(code: int, data):
+	http.call(HTTPClient.METHOD_POST, API + "/v1/orders", _headers(oid), JSON.stringify(body), func(code: int, data):
 		var d = account_doc(acc)
 		var o: Dictionary = d.get("orders", {}).get(oid, {}) if d is Dictionary else {}
-		var url := ""
-		if data is Dictionary:
-			url = str(data.get("sandbox_init_point" if token.begins_with("TEST-") else "init_point", ""))
-		if code < 200 or code >= 300 or not url.begins_with("https://"):
+		var url := str(data.get("checkout_url", "")) if data is Dictionary else ""
+		var mp_id := str(data.get("id", "")) if data is Dictionary else ""
+		if code < 200 or code >= 300 or not url.begins_with("https://") or mp_id == "":
 			gs.log.error("pay", "Mercado Pago did not create the checkout of order %s (HTTP %d): %s" % [oid, code, JSON.stringify(data).left(300)])
 			if not o.is_empty():
 				o["status"] = "failed"
@@ -176,9 +179,13 @@ func checkout(acc: String, pack_id: String, done: Callable) -> void:
 			done.call(_res(502, "payments_down", "The payment service did not answer. Try again in a few minutes."))
 			return
 		if not o.is_empty():
-			o["preference"] = str(data.get("id", ""))
+			o["mp_order"] = mp_id
 			_save(acc, d)
 		done.call({"status": 200, "body": {"ok": true, "order": oid, "url": url}}))
+
+## Mercado Pago's external_reference of an order. Account names are [a-z0-9_]: no "-".
+static func ref_of(acc: String, oid: String) -> String:
+	return "%s-%s" % [acc, oid]
 
 func _headers(idempotency := "") -> PackedStringArray:
 	var h := PackedStringArray(["Authorization: Bearer " + token, "Content-Type: application/json", "Accept: application/json"])
@@ -187,39 +194,46 @@ func _headers(idempotency := "") -> PackedStringArray:
 	return h
 
 # ---- payments ------------------------------------------------------------------------------
-## Applies a payment read from Mercado Pago's API (or the fake provider) to its order. Returns
-## what happened: "paid", "already", "reversed", "rejected", "pending", "mismatch" or "unknown".
-func apply_payment(pay: Dictionary) -> String:
-	var ref := str(pay.get("external_reference", ""))
-	var parts := ref.split("/")
-	if parts.size() != 2:
-		gs.log.warn("pay", "payment %s has no order reference" % str(pay.get("id", "")))
+## Applies an order read from Mercado Pago's Orders API (or the fake provider) to our order.
+## Returns what happened: "paid", "already", "reversed", "rejected", "pending", "mismatch" or
+## "unknown". Mercado Pago's statuses: created / action_required (waiting), processed
+## (accredited, partially_refunded), refunded, charged_back, failed, canceled, expired.
+func apply_order(mp: Dictionary) -> String:
+	var ref := str(mp.get("external_reference", ""))
+	var cut := ref.rfind("-")
+	if cut < 1:
+		gs.log.warn("pay", "Mercado Pago order %s has no order reference" % str(mp.get("id", "")))
 		return "unknown"
-	var acc := parts[0]
-	var oid := parts[1]
+	var acc := ref.substr(0, cut)
+	var oid := ref.substr(cut + 1)
 	var doc = account_doc(acc)
 	if not doc is Dictionary or not doc.get("orders", {}).has(oid):
-		gs.log.warn("pay", "payment %s for an unknown order %s" % [str(pay.get("id", "")), ref])
+		gs.log.warn("pay", "Mercado Pago order %s for an unknown order %s" % [str(mp.get("id", "")), ref])
 		return "unknown"
 	var o: Dictionary = doc["orders"][oid]
-	var status := str(pay.get("status", ""))
+	if str(o.get("mp_order", "")) != "" and str(o["mp_order"]) != str(mp.get("id", "")):
+		gs.log.error("pay", "Mercado Pago order %s does not belong to order %s" % [str(mp.get("id", "")), ref])
+		return "mismatch"
+	var status := str(mp.get("status", ""))
 	var was := str(o.get("status", ""))
 	match status:
-		"approved":
+		"processed":
 			if was == "paid":
 				return "already"
-			if str(pay.get("currency_id", "")) != "BRL" or absf(float(pay.get("transaction_amount", 0)) - float(o["amount"])) > 0.005:
-				gs.log.error("pay", "payment %s does not match order %s: %s %s, expected BRL %.2f" % [str(pay.get("id", "")), ref,
-					str(pay.get("currency_id", "")), str(pay.get("transaction_amount", "")), float(o["amount"])])
+			var amount := float(o["amount"])
+			if str(mp.get("currency", "")) != "BRL" or absf(float(mp.get("total_amount", 0)) - amount) > 0.005 \
+					or float(mp.get("total_paid_amount", 0)) + 0.005 < amount:
+				gs.log.error("pay", "Mercado Pago order %s does not match order %s: %s %s paid %s, expected BRL %.2f" % [str(mp.get("id", "")), ref,
+					str(mp.get("currency", "")), str(mp.get("total_amount", "")), str(mp.get("total_paid_amount", "")), amount])
 				return "mismatch"
 			doc["spools"] = int(doc.get("spools", 0)) + int(o["spools"])
 			o["status"] = "paid"
-			o["payment_id"] = str(pay.get("id", ""))
+			o["mp_order"] = str(mp.get("id", ""))
 			o["paid_at"] = gs.unix_time()
 			if not _save(acc, doc):
 				gs.log.error("pay", "could not save the paid order %s" % ref)
 				return "pending"
-			gs.log.info("pay", "order %s paid (payment %s): +%d Spools, now %d" % [ref, o["payment_id"], int(o["spools"]), int(doc["spools"])])
+			gs.log.info("pay", "order %s paid (Mercado Pago %s): +%d Spools, now %d" % [ref, o["mp_order"], int(o["spools"]), int(doc["spools"])])
 			_tell(acc, "Payment approved: +%d Spools. Thank you for supporting Strings!" % int(o["spools"]))
 			return "paid"
 		"refunded", "charged_back":
@@ -232,9 +246,9 @@ func apply_payment(pay: Dictionary) -> String:
 			gs.log.warn("pay", "order %s %s: -%d Spools, now %d" % [ref, status, int(o["spools"]), int(doc["spools"])])
 			_tell(acc, "A Spools purchase was refunded: -%d Spools." % int(o["spools"]))
 			return "reversed"
-		"rejected", "cancelled":
+		"failed", "canceled", "expired":
 			if was == "pending":
-				o["status"] = "rejected"
+				o["status"] = "expired" if status == "expired" else "rejected"
 				_save(acc, doc)
 			return "rejected"
 	return "pending"
@@ -247,18 +261,28 @@ func _tell(acc: String, text: String) -> void:
 			if gs.shop != null:
 				gs.shop.send(s.player)
 
-## Reads one payment from Mercado Pago and applies it.
-func fetch_payment(payment_id: String) -> void:
-	if provider != "mercadopago" or not payment_id.is_valid_int():
-		return
-	http.call(HTTPClient.METHOD_GET, API + "/v1/payments/" + payment_id, _headers(), "", func(code: int, data):
-		if code == 200 and data is Dictionary:
-			apply_payment(data)
-		else:
-			gs.log.warn("pay", "could not read payment %s (HTTP %d)" % [payment_id, code]))
+## Mercado Pago's order ids are letters and digits ("ORD01JQ4S4KY8HWQ6NA5PXB65B3D3").
+static func valid_mp_id(id: String) -> bool:
+	if id.length() < 4 or id.length() > 64:
+		return false
+	for c in id:
+		if not ((c >= "A" and c <= "Z") or (c >= "a" and c <= "z") or (c >= "0" and c <= "9")):
+			return false
+	return true
 
-## Mercado Pago's notification (webhook). It only says which payment changed: the payment is
-## then read from the API. The signature is checked when STRINGS_MP_WEBHOOK_SECRET is set.
+## Reads one order from Mercado Pago and applies it.
+func fetch_order(mp_id: String) -> void:
+	if provider != "mercadopago" or not valid_mp_id(mp_id):
+		return
+	http.call(HTTPClient.METHOD_GET, API + "/v1/orders/" + mp_id, _headers(), "", func(code: int, data):
+		if code == 200 and data is Dictionary:
+			apply_order(data)
+		else:
+			gs.log.warn("pay", "could not read Mercado Pago order %s (HTTP %d)" % [mp_id, code]))
+
+## Mercado Pago's notification (webhook, the "Order (Mercado Pago)" event set in its panel). It
+## only says which order changed: the order is then read from the API. The signature is checked
+## when STRINGS_MP_WEBHOOK_SECRET is set.
 func webhook(query: Dictionary, headers: Dictionary, body: String) -> Dictionary:
 	if provider != "mercadopago":
 		return _res(404, "not_found", "Unknown endpoint.")
@@ -266,13 +290,14 @@ func webhook(query: Dictionary, headers: Dictionary, body: String) -> Dictionary
 	var b = m.data if m.parse(body) == OK else {}
 	if not b is Dictionary:
 		b = {}
-	var kind := str(query.get("type", query.get("topic", b.get("type", ""))))
-	var id := str(query.get("data.id", query.get("id", b.get("data", {}).get("id", "") if b.get("data") is Dictionary else "")))
+	var bd = b.get("data", {})
+	var kind := str(query.get("type", b.get("type", "")))
+	var id := str(query.get("data.id", bd.get("id", "") if bd is Dictionary else ""))
 	if webhook_secret != "" and not signature_ok(webhook_secret, str(headers.get("x-signature", "")), str(headers.get("x-request-id", "")), id):
-		gs.log.warn("pay", "notification with a bad signature (payment %s)" % id)
+		gs.log.warn("pay", "notification with a bad signature (order %s)" % id)
 		return _res(401, "bad_signature", "Bad signature.")
-	if kind == "payment" and id.is_valid_int():
-		fetch_payment(id)
+	if kind == "order":
+		fetch_order(id)
 	return {"status": 200, "body": {"ok": true}}
 
 ## Mercado Pago's x-signature: "ts=<unix>,v1=<hex HMAC-SHA256>" over
@@ -300,8 +325,8 @@ static func signature_ok(secret: String, header: String, request_id: String, dat
 	h.update(manifest.to_utf8_buffer())
 	return h.finish().hex_encode() == v1
 
-## The order as the website shows it after paying. A pending order is also looked up on
-## Mercado Pago (at most every RECHECK_S), in case its notification was lost.
+## The order as the website shows it after paying. A pending order is also read from Mercado
+## Pago (at most every RECHECK_S), in case its notification was lost.
 func order_status(acc: String, oid: String) -> Dictionary:
 	var doc = account_doc(acc)
 	if not doc is Dictionary:
@@ -311,17 +336,12 @@ func order_status(acc: String, oid: String) -> Dictionary:
 		return _res(404, "bad_order", "Unknown order.")
 	var o: Dictionary = orders[oid]
 	var now := gs.unix_time()
-	if provider == "mercadopago" and str(o.get("status", "")) == "pending" and now - int(_checked.get(oid, 0)) >= RECHECK_S:
+	if str(o.get("status", "")) == "pending" and str(o.get("mp_order", "")) != "" and now - int(_checked.get(oid, 0)) >= RECHECK_S:
 		_checked[oid] = now
-		var ref := ("%s/%s" % [acc, oid]).uri_encode()
-		http.call(HTTPClient.METHOD_GET, API + "/v1/payments/search?sort=date_created&criteria=desc&external_reference=" + ref, _headers(), "", func(code: int, data):
-			if code == 200 and data is Dictionary:
-				for pay in data.get("results", []):
-					if pay is Dictionary and str(pay.get("external_reference", "")) == "%s/%s" % [acc, oid]:
-						apply_payment(pay))
+		fetch_order(str(o["mp_order"]))
 	return {"status": 200, "body": {"ok": true, "order": public_order(oid, o), "spools": int(doc.get("spools", 0))}}
 
-## Dev servers only: pays a pending order as if Mercado Pago had approved it.
+## Dev servers only: pays a pending order as if Mercado Pago had processed it.
 func fake_approve(acc: String, oid: String) -> Dictionary:
 	if provider != "fake":
 		return _res(404, "not_found", "Unknown endpoint.")
@@ -329,8 +349,9 @@ func fake_approve(acc: String, oid: String) -> Dictionary:
 	if not doc is Dictionary or not doc.get("orders", {}).has(oid):
 		return _res(404, "bad_order", "Unknown order.")
 	var o: Dictionary = doc["orders"][oid]
-	var r := apply_payment({"id": "fake-" + oid, "status": "approved", "currency_id": "BRL",
-		"transaction_amount": float(o["amount"]), "external_reference": "%s/%s" % [acc, oid]})
+	var price := "%.2f" % float(o["amount"])
+	var r := apply_order({"id": "FAKE" + oid, "status": "processed", "status_detail": "accredited", "currency": "BRL",
+		"total_amount": price, "total_paid_amount": price, "external_reference": ref_of(acc, oid)})
 	return {"status": 200, "body": {"ok": true, "result": r}}
 
 # ---- HTTP ----------------------------------------------------------------------------------

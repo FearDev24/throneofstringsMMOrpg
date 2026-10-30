@@ -1,41 +1,41 @@
 extends TestCase
-## Buying Spools on the website (D-106, SpoolPayments): orders, Mercado Pago's checkout and
-## notifications (with its API stubbed), amounts checked, credited once, refunds, the fake
-## provider of dev servers, and what the website shows.
+## Buying Spools on the website (D-106, SpoolPayments): orders, Mercado Pago's Checkout Pro
+## through the Orders API and its notifications (with its API stubbed), amounts checked, credited
+## once, refunds, the fake provider of dev servers, and what the website shows.
 
 var tw: TestWorld
 var web: WebApi
 var calls: Array = []           # {method, url, headers, body} sent to the stubbed Mercado Pago
-var payments_api := {}          # payment id -> the payment Mercado Pago's API returns
+var mp_orders := {}             # Mercado Pago order id -> the order its API returns
+var created := 0
 var token := ""
 
 func before_each() -> void:
 	tw = TestWorld.make()
 	web = WebApi.new(tw.gs)
 	calls.clear()
-	payments_api.clear()
+	mp_orders.clear()
+	created = 0
 	web.handle("POST", "/api/register", {}, JSON.stringify({"account": "buyer", "password": "secret123", "email": "b@example.com"}), "1.2.3.4")
 	token = web.handle("POST", "/api/login", {}, JSON.stringify({"account": "buyer", "password": "secret123"}), "1.2.3.4").body.token
 
-## Mercado Pago with its API answered here, at once.
+## Mercado Pago with its Orders API answered here, at once.
 func _mercadopago() -> void:
 	tw.gs.cfg.site_url = "https://jogo.example"
 	web.payments.provider = "mercadopago"
 	web.payments.token = "APP_USR-test"
 	web.payments.http = func(method: int, url: String, headers: PackedStringArray, body: String, done: Callable):
 		calls.append({"method": method, "url": url, "headers": headers, "body": body})
-		if url.ends_with("/checkout/preferences"):
-			done.call(201, {"id": "pref-1", "init_point": "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref-1",
-				"sandbox_init_point": "https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref-1"})
-		elif url.contains("/v1/payments/search"):
-			var found: Array = []
-			for p in payments_api.values():
-				if url.contains(str(p["external_reference"]).uri_encode()):
-					found.append(p)
-			done.call(200, {"results": found})
-		elif url.contains("/v1/payments/"):
-			var id := url.get_slice("/v1/payments/", 1)
-			done.call(200 if payments_api.has(id) else 404, payments_api.get(id, {}))
+		if method == HTTPClient.METHOD_POST and url.ends_with("/v1/orders"):
+			created += 1
+			var b = JSON.parse_string(body)
+			var id := "ORDTST%04d" % created
+			mp_orders[id] = {"id": id, "status": "created", "status_detail": "created", "currency": "BRL",
+				"total_amount": b.total_amount, "total_paid_amount": "0.00", "external_reference": b.external_reference}
+			done.call(201, {"id": id, "status": "created", "checkout_url": "https://www.mercadopago.com.br/checkout/v1/redirect?order_id=" + id})
+		elif method == HTTPClient.METHOD_GET and url.contains("/v1/orders/"):
+			var id := url.get_slice("/v1/orders/", 1)
+			done.call(200 if mp_orders.has(id) else 404, mp_orders.get(id, {}))
 
 func _auth() -> Dictionary:
 	return {"authorization": "Bearer " + token}
@@ -46,13 +46,22 @@ func _buy(pack: String) -> Dictionary:
 func _doc() -> Dictionary:
 	return web.payments.account_doc("buyer")
 
-func _notify(payment_id: String) -> Dictionary:
-	return web.handle("POST", "/api/payments/mp", {}, JSON.stringify({"type": "payment", "data": {"id": payment_id}}),
-		"9.9.9.9", {"type": "payment", "data.id": payment_id})
+## The Mercado Pago order behind one of ours.
+func _mp(oid: String) -> String:
+	return str(_doc()["orders"][oid]["mp_order"])
 
-func _pay(id: String, order: String, status := "approved", amount := 9.9, currency := "BRL") -> void:
-	payments_api[id] = {"id": int(id), "status": status, "transaction_amount": amount, "currency_id": currency,
-		"external_reference": "buyer/" + order}
+## Mercado Pago's side changes: status, amount paid, currency.
+func _mp_set(oid: String, status: String, paid := "", currency := "BRL") -> String:
+	var id := _mp(oid)
+	var m: Dictionary = mp_orders[id]
+	m["status"] = status
+	m["currency"] = currency
+	m["total_paid_amount"] = paid if paid != "" else (str(m["total_amount"]) if status == "processed" else "0.00")
+	return id
+
+func _notify(mp_id: String) -> Dictionary:
+	return web.handle("POST", "/api/payments/mp", {}, JSON.stringify({"action": "order.processed", "type": "order", "data": {"id": mp_id}}),
+		"9.9.9.9", {"type": "order", "data.id": mp_id})
 
 func test_packs_are_public_and_priced_on_the_server() -> void:
 	var r := web.handle("GET", "/api/spools/packs", {}, "", "1.2.3.4")
@@ -84,83 +93,98 @@ func test_checkout_creates_an_order_and_mercado_pagos_page() -> void:
 	assert_eq(o.status, "pending")
 	assert_eq(o.spools, 210)
 	assert_eq(o.amount, 9.9)
-	var pref = JSON.parse_string(calls[0].body)
-	assert_eq(pref.items[0].unit_price, 9.9, "the price comes from the server")
-	assert_eq(pref.items[0].currency_id, "BRL")
-	assert_eq(pref.external_reference, "buyer/" + oid)
-	assert_eq(pref.notification_url, "https://jogo.example/api/payments/mp")
-	assert_true(str(pref.back_urls.success).contains("compra=" + oid))
+	assert_eq(o.mp_order, "ORDTST0001", "Mercado Pago's order id is kept")
+	assert_true(calls[0].url.ends_with("/v1/orders"), "the Orders API")
+	var body = JSON.parse_string(calls[0].body)
+	assert_eq(body.type, "online")
+	assert_eq(body.processing_mode, "manual")
+	assert_eq(body.total_amount, "9.90", "the price comes from the server")
+	assert_eq(body.items[0].unit_price, "9.90")
+	assert_eq(body.external_reference, "buyer-" + oid)
+	assert_eq(body.config.online.auto_return, "approved")
+	assert_true(str(body.config.online.success_url).begins_with("https://jogo.example/conta.html?compra=" + oid))
 	assert_true(Array(calls[0].headers).has("Authorization: Bearer APP_USR-test"), "the token goes only to Mercado Pago")
+	assert_true(Array(calls[0].headers).has("X-Idempotency-Key: " + oid), "no duplicate orders on a retry")
 	assert_eq(_buy("nope").body.code, "bad_pack")
-	web.payments.token = "TEST-123"
-	assert_true(str(_buy("punhado").body.url).begins_with("https://sandbox."), "test credentials use the sandbox page")
 
-func test_an_approved_payment_credits_once() -> void:
+func test_a_processed_order_credits_once() -> void:
 	_mercadopago()
 	var oid := str(_buy("carretel").body.order)
-	_pay("1001", oid)
-	assert_eq(_notify("1001").status, 200)
-	assert_eq(int(_doc().get("spools", 0)), 210, "credited after reading the payment from the API")
+	var id := _mp_set(oid, "processed")
+	assert_eq(_notify(id).status, 200)
+	assert_eq(int(_doc().get("spools", 0)), 210, "credited after reading the order from the API")
 	assert_eq(_doc()["orders"][oid].status, "paid")
-	assert_eq(_doc()["orders"][oid].payment_id, "1001")
-	_notify("1001")
-	_notify("1001")
+	_notify(id)
+	_notify(id)
 	assert_eq(int(_doc().get("spools", 0)), 210, "never twice")
-	assert_eq(_notify("999999").status, 200, "an unknown payment is ignored")
+	assert_eq(_notify("ORDNOPE1").status, 200, "an unknown order is ignored")
+	assert_eq(_notify("../v1/x").status, 200, "a bad id is not even looked up")
 	assert_eq(int(_doc().get("spools", 0)), 210)
 
 func test_the_notification_body_is_never_trusted() -> void:
 	_mercadopago()
 	var oid := str(_buy("tear").body.order)
-	# a forged notification with an "approved" body: the API has no such payment
-	web.handle("POST", "/api/payments/mp", {}, JSON.stringify({"type": "payment", "data": {"id": "5"}, "status": "approved",
-		"external_reference": "buyer/" + oid, "transaction_amount": 99.9}), "6.6.6.6", {"type": "payment", "data.id": "5"})
+	var id := _mp(oid)
+	# a forged notification that claims the order was processed: the API still says "created"
+	web.handle("POST", "/api/payments/mp", {}, JSON.stringify({"type": "order", "data": {"id": id, "status": "processed",
+		"external_reference": "buyer-" + oid, "total_paid_amount": "99.90"}}), "6.6.6.6", {"type": "order", "data.id": id})
 	assert_eq(int(_doc().get("spools", 0)), 0)
-	# a real payment of a smaller amount for this order
-	_pay("2002", oid, "approved", 4.9)
-	_notify("2002")
-	assert_eq(int(_doc().get("spools", 0)), 0, "the amount must match the pack")
-	_pay("2003", oid, "approved", 99.9, "USD")
-	_notify("2003")
+	_mp_set(oid, "processed", "4.90")
+	_notify(id)
+	assert_eq(int(_doc().get("spools", 0)), 0, "the amount paid must cover the pack")
+	_mp_set(oid, "processed", "", "USD")
+	_notify(id)
 	assert_eq(int(_doc().get("spools", 0)), 0, "and the currency")
-	_pay("2004", oid, "pending", 99.9)
-	_notify("2004")
+	_mp_set(oid, "action_required")
+	_notify(id)
 	assert_eq(_doc()["orders"][oid].status, "pending", "Pix not paid yet")
-	_pay("2004", oid, "approved", 99.9)
-	_notify("2004")
+	_mp_set(oid, "processed")
+	_notify(id)
 	assert_eq(int(_doc().get("spools", 0)), 2400)
 
-func test_rejected_and_refunded_payments() -> void:
+func test_another_order_cannot_pay_this_one() -> void:
+	_mercadopago()
+	var cheap := str(_buy("punhado").body.order)
+	var dear := str(_buy("tear").body.order)
+	var cheap_id := _mp_set(cheap, "processed")
+	mp_orders[cheap_id]["external_reference"] = "buyer-" + dear     # a paid R$ 4,90 pointing at the R$ 99,90 order
+	_notify(cheap_id)
+	assert_eq(int(_doc().get("spools", 0)), 0)
+	assert_eq(_doc()["orders"][dear].status, "pending")
+
+func test_failed_and_refunded_orders() -> void:
 	_mercadopago()
 	var a := str(_buy("punhado").body.order)
-	_pay("3001", a, "rejected", 4.9)
-	_notify("3001")
+	_notify(_mp_set(a, "failed"))
 	assert_eq(_doc()["orders"][a].status, "rejected")
+	var e := str(_buy("punhado").body.order)
+	_notify(_mp_set(e, "expired"))
+	assert_eq(_doc()["orders"][e].status, "expired")
 	var b := str(_buy("carretel").body.order)
-	_pay("3002", b)
-	_notify("3002")
+	var id := _mp_set(b, "processed")
+	_notify(id)
 	assert_eq(int(_doc()["spools"]), 210)
 	var d := _doc()
 	d["spools"] = 10                       # 200 already spent in the Store
 	tw.gs.persistence.save_account("buyer", d)
-	_pay("3002", b, "refunded")
-	_notify("3002")
+	_mp_set(b, "refunded")
+	_notify(id)
 	assert_eq(int(_doc()["spools"]), -200, "taken back; a negative balance until it is settled")
 	assert_eq(_doc()["orders"][b].status, "refunded")
-	_notify("3002")
+	_notify(id)
 	assert_eq(int(_doc()["spools"]), -200, "once")
 
 func test_signature_is_checked_when_a_secret_is_set() -> void:
 	_mercadopago()
 	web.payments.webhook_secret = "s3cret"
 	var oid := str(_buy("carretel").body.order)
-	_pay("4001", oid)
+	var id := _mp_set(oid, "processed")
 	var h := HMACContext.new()
 	h.start(HashingContext.HASH_SHA256, "s3cret".to_utf8_buffer())
-	h.update("id:4001;request-id:req-1;ts:1700000000;".to_utf8_buffer())
+	h.update(("id:%s;request-id:req-1;ts:1700000000;" % id.to_lower()).to_utf8_buffer())
 	var good := {"x-signature": "ts=1700000000,v1=" + h.finish().hex_encode(), "x-request-id": "req-1"}
 	var bad := {"x-signature": "ts=1700000000,v1=00ff", "x-request-id": "req-1"}
-	var q := {"type": "payment", "data.id": "4001"}
+	var q := {"type": "order", "data.id": id}
 	assert_eq(web.handle("POST", "/api/payments/mp", bad, "{}", "9.9.9.9", q).status, 401)
 	assert_eq(int(_doc().get("spools", 0)), 0)
 	assert_eq(web.handle("POST", "/api/payments/mp", {}, "{}", "9.9.9.9", q).status, 401, "no signature")
@@ -170,10 +194,10 @@ func test_signature_is_checked_when_a_secret_is_set() -> void:
 func test_a_lost_notification_is_found_when_the_site_asks() -> void:
 	_mercadopago()
 	var oid := str(_buy("novelo").body.order)
-	_pay("5001", oid, "approved", 19.9)
+	_mp_set(oid, "processed")
 	var r := web.handle("GET", "/api/spools/order", _auth(), "", "1.2.3.4", {"id": oid})
 	assert_eq(r.status, 200)
-	assert_eq(int(_doc().get("spools", 0)), 440, "looked up on Mercado Pago by its reference")
+	assert_eq(int(_doc().get("spools", 0)), 440, "read from Mercado Pago by its order id")
 	r = web.handle("GET", "/api/spools/order", _auth(), "", "1.2.3.4", {"id": oid})
 	assert_eq(r.body.order.status, "paid")
 	assert_eq(r.body.spools, 440)
@@ -195,8 +219,7 @@ func test_an_online_character_gets_the_spools_at_once() -> void:
 	s.account = "buyer"
 	s.account_doc = tw.gs.persistence.load_account("buyer")
 	var oid := str(_buy("carretel").body.order)
-	_pay("6001", oid)
-	_notify("6001")
+	_notify(_mp_set(oid, "processed"))
 	assert_eq(tw.gs.shop.spools(p), 210, "the game's copy of the account has them")
 	assert_true(tw.msgs(p, Proto.S_NOTICE).any(func(n): return str(n.text).contains("+210 Spools")), "and the player is told")
 	assert_eq(int(tw.gs.persistence.load_account("buyer").get("spools", 0)), 210, "saved")
@@ -223,7 +246,7 @@ func test_fake_provider_is_for_dev_servers_only() -> void:
 		"no fake approvals with the real provider")
 
 func test_query_string_is_parsed() -> void:
-	var req := WebApi.parse_request("POST /api/payments/mp?data.id=123&type=payment HTTP/1.1\r\nContent-Length: 0\r\n\r\n".to_ascii_buffer())
+	var req := WebApi.parse_request("POST /api/payments/mp?data.id=ORD01JQ&type=order HTTP/1.1\r\nContent-Length: 0\r\n\r\n".to_ascii_buffer())
 	assert_eq(req.path, "/api/payments/mp")
-	assert_eq(req.query["data.id"], "123")
-	assert_eq(req.query["type"], "payment")
+	assert_eq(req.query["data.id"], "ORD01JQ")
+	assert_eq(req.query["type"], "order")

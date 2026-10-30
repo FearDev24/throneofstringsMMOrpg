@@ -1411,9 +1411,10 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - **Server:** `SpoolPayments` with these endpoints:
     - `/api/spools/packs`;
     - `/api/spools/checkout`, which saves the order in the account and creates Mercado Pago's
-      preference;
-    - `/api/payments/mp`, the webhook: the payment is read back from the API, and its amount and
-      currency are checked;
+      order (Orders API, `POST /v1/orders`; the owner chose it on 2026-10-30, since the
+      Preferences API is being retired);
+    - `/api/payments/mp`, the webhook (`type=order`): the order is read back from the API, and
+      its amount, amount paid and currency are checked;
     - `/api/spools/order`, which also looks the payment up when a notification was lost.
 
     Spools are credited once per order. Refunds and chargebacks take them back. An online

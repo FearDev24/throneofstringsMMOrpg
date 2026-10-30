@@ -103,8 +103,8 @@ seconds), `rate_limited` and `bad_request`.
 
 Spools (Carretéis in Portuguese) are bought on **Minha conta** (`conta.html#carreteis`) and spent
 in the PC client's Store. The game's "Buy Spools" button opens that page. Payment goes through
-**Mercado Pago Checkout Pro**: Pix or card on Mercado Pago's own page, so the site never sees
-card data. Code: `server/scripts/shop/spool_payments.gd` (SpoolPayments), the routes in
+**Mercado Pago Checkout Pro through the Orders API** (`POST /v1/orders`; the older Preferences API
+is being retired): Pix or card on Mercado Pago's own page, so the site never sees card data. Code: `server/scripts/shop/spool_payments.gd` (SpoolPayments), the routes in
 `WebApi`, and `site/js/account.js`.
 
 **Packs** (`cash_shop.json`, `spool_packs`; prices approved in docs/STORE_PRICING_PROPOSAL.md):
@@ -120,28 +120,35 @@ card data. Code: `server/scripts/shop/spool_payments.gd` (SpoolPayments), the ro
 **Flow:**
 1. The signed-in player picks a pack.
 2. The server saves a pending order in the account document (`orders`) and creates a Mercado Pago
-   "preference":
-   - the price comes from the server;
-   - `external_reference` is `<account>/<order>`;
-   - the back links return to `conta.html?compra=<order>`;
-   - `notification_url` is `<site_url>/api/payments/mp`.
-3. The browser goes to Mercado Pago's page and pays.
-4. Mercado Pago calls `/api/payments/mp`. The server reads that payment from Mercado Pago's API
-   with its access token, then applies it:
+   order (`type: online`, `processing_mode: manual`):
+   - the price comes from the server (`total_amount` and the item, as "9.90");
+   - `external_reference` is `<account>-<order>`;
+   - `config.online` sends the buyer back to `conta.html?compra=<order>` (`auto_return:
+     approved`);
+   - `X-Idempotency-Key` is our order id.
 
-   | Payment | Order |
+   The answer's `id` (`ORD...`) is kept in the order as `mp_order`.
+3. The browser goes to the answer's `checkout_url` and pays.
+4. Mercado Pago calls `/api/payments/mp` with `type=order` and `data.id`. The webhook is set up
+   in Mercado Pago's panel; the Orders API has no `notification_url`. The server reads that
+   order (`GET /v1/orders/{id}`) with its access token, then applies it:
+
+   | Mercado Pago order | Ours |
    |---|---|
-   | `approved`, BRL, amount equal to the pack's price | paid: the Spools are credited **once**, and an online character is told and sees its new balance |
+   | `processed`, BRL, `total_amount` equal to the pack's price and `total_paid_amount` covering it | paid: the Spools are credited **once**, and an online character is told and sees its new balance |
    | `refunded` / `charged_back` of a paid order | the Spools are taken back; already spent ones leave a negative balance until it is settled |
-   | `rejected` / `cancelled` | rejected |
+   | `failed` / `canceled` / `expired` | rejected / expired |
+   | `created` / `action_required` | still pending (a Pix not paid yet) |
 
+   A Mercado Pago order must be the one saved in our order (`mp_order`): another order pointing
+   at the same reference is refused.
 5. Back on `conta.html?compra=...`, the page asks `/api/spools/order` until the order settles. A
-   pending order is also looked up on Mercado Pago, at most every 10 s, in case a notification
-   was lost.
+   pending order is also read from Mercado Pago, at most every 10 s, in case a notification was
+   lost.
 
 **Rules:**
 - **The server is the only source of truth.** A notification's body is never trusted: only the
-  payment read back from the API counts. Its amount and currency must match the order.
+  order read back from the API counts. Its amount and currency must match ours.
 - **At most 5 open orders per account.** Unpaid orders expire after 3 days. Each account keeps
   its newest 50.
 - **The access token never leaves the VM.** It is the `STRINGS_MP_ACCESS_TOKEN` environment
@@ -149,13 +156,13 @@ card data. Code: `server/scripts/shop/spool_payments.gd` (SpoolPayments), the ro
   - Optionally, `STRINGS_MP_WEBHOOK_SECRET` (the "assinatura secreta" of Mercado Pago's webhooks)
     makes the server check each notification's `x-signature` (HMAC-SHA256) too.
   - Without the token, buying is off and the site says so.
-- **Sandbox:** a token starting with `TEST-` uses Mercado Pago's sandbox page. Test with Mercado
-  Pago's test users and test cards before using the production credentials.
+- **Test first:** use the application's test credentials, a test buyer and Mercado Pago's test
+  cards (cardholder name APRO approves), then switch to the production credentials.
 
 **Set-up on the VM (the owner does this; nobody else handles the credentials):**
 
-1. In Mercado Pago, **Suas integrações**, create an application for **Checkout Pro**. Copy the
-   access token: the test one first, the production one later.
+1. In Mercado Pago, **Suas integrações**, create an application for **Checkout Pro** with
+   **API de Orders**. Copy the access token: the test one first, the production one later.
 2. On the VM:
 
    ```bash
@@ -165,9 +172,14 @@ card data. Code: `server/scripts/shop/spool_payments.gd` (SpoolPayments), the ro
 
    Add the line `STRINGS_MP_ACCESS_TOKEN=...`. Optionally add `STRINGS_MP_WEBHOOK_SECRET=...`.
 3. `sudo strings-update`. It installs `deploy/strings-server.service`, which reads that file.
-4. In the application's **Webhooks**, set the URL `https://stringsmmo.duckdns.org/api/payments/mp`
-   with the **Pagamentos** event, and copy the secret signature into `STRINGS_MP_WEBHOOK_SECRET`.
-   The `notification_url` sent with each order already works without this.
+4. **Required:** in the application's **Webhooks**, for the test environment and later for
+   production:
+   - set the URL `https://stringsmmo.duckdns.org/api/payments/mp`;
+   - choose the **Order (Mercado Pago)** event;
+   - copy the secret signature into `STRINGS_MP_WEBHOOK_SECRET`.
+
+   Without the webhook, an order is still found when the buyer comes back to the page, but not
+   if they close it first.
 
 `server_config.json` has `"payments_provider": "mercadopago"`. Local servers have no token, so
 buying stays off there.
