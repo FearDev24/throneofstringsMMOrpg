@@ -165,7 +165,12 @@ func test_hotkey_slots_convert_old_spell_bars() -> void:
 	assert_eq(GameHud._norm_slot({"t": "item", "id": "mana_potion"}), {"t": "item", "id": "mana_potion"})
 	# PC defaults keep the old fixed buttons on their old keys
 	assert_eq(GameHud.PC_SLOTS, GameHud.DEFAULT_KEYS.size(), "one default key per slot")
-	assert_eq(GameHud.SPELL_SLOTS + GameHud.PC_DEFAULT_ACTIONS.size(), GameHud.PC_SLOTS)
+	assert_eq(GameHud.SPELL_SLOTS + GameHud.PC_DEFAULT_ACTIONS.size(), GameHud.PC_ROW, "the first row: spells, then the actions")
+	assert_eq(GameHud.PC_SLOTS, GameHud.PC_ROW * 2, "layout C: two rows")
+	var seen := {}
+	for k in GameHud.DEFAULT_KEYS:
+		assert_false(seen.has(k), "default key %s used once" % OS.get_keycode_string(k))
+		seen[k] = true
 	for a in GameHud.PC_DEFAULT_ACTIONS:
 		assert_true(GameHud.ACTIONS.has(a), "default action %s exists" % a)
 	for k in GameHud.DEFAULT_KEYS:

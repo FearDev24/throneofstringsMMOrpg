@@ -1514,3 +1514,35 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - another e-mail refused;
   - paid once.
 - **Note:** the in-game Store line needs a new client build.
+
+## D-110 — L8: interface layout C (Hybrid with two columns)
+- **Owner, 2026-10-29:** direction C Hybrid, with a window column on each side and the game scene
+  centred between them (board `docs/decisoes/interface_A_B_C.png`); "faça o ajuste de
+  interface da opção C" (2026-10-30).
+- **What changed (PC client):**
+  - **Two columns.** The columns are alike, `GameHud.col_w`: 17% of the width, 216 to 330
+    virtual px. The map's whole-number zoom leaves room for both (`GameHud.pc_reserve`), and the
+    map sits centred between them. `MAP_VIEW_MIN` is 27 x 15 tiles, so 2x still fits on
+    1366x768.
+  - **Right column:**
+    1. the minimap across the top;
+    2. the vitals, with the group cooldowns beside them, and the target;
+    3. an icon menu (the names are tooltips; it adapts its columns, so nothing is cut);
+    4. the battle list;
+    5. the column's tabs.
+  - **Tabs.** The docked windows are tabs of their column, and one shows at a time.
+    - Opening a window shows its tab; its menu button brings a hidden tab to the front.
+    - Closing a tab shows the next one.
+    - Dragging a window, or "<>", moves it to the other column.
+  - **Default columns.** The left column holds the equipment, the analyzer, the quests, the
+    tracker, the party and the character; the right one the backpack, the spells, the bestiary
+    and the bosstiary. So the equipment and the backpack are in view together.
+    - The layout-C choices are saved apart (`ui_prefs [ui] dock_sides_c`).
+  - **Action bar: two rows of 12** (`PC_SLOTS` 24), with the chat beside it and the preset and
+    the map zoom next to it. The second row starts empty, with the keys 7, 8, 9, 0, F4 to F10
+    and V; a default key that is already in use stays free.
+- **Tests:**
+  - unit: the interface tests and `test_spells` (two rows, distinct default keys);
+  - real client: `tests/e2e/layout_c_e2e.gd`, 20 checks at 1366x768 and 20 at 1920x1080
+    (`docs/decisoes/layout_c_1366.png`, `layout_c_1920.png`).
+- **Also fixed:** the menu buttons were cut at the right edge in pt-BR.

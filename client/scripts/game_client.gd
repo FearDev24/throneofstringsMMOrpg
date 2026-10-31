@@ -57,7 +57,7 @@ var _applied_ws := Vector2i.ZERO
 var map_zoom_pref := 0.0
 var map_zoom_max := 1.0           # largest whole zoom the screen allows
 var map_zoom_full := 1.0          # largest whole zoom that shows the full-width view (automatic)
-const MAP_VIEW_MIN := Vector2i(480, 240)   # smallest map view a bigger zoom may leave (30 x 15 tiles)
+const MAP_VIEW_MIN := Vector2i(432, 240)   # smallest map view a bigger zoom may leave (27 x 15 tiles; L8 C keeps two columns)
 var map_zoom := 1.0               # the same zoom in UI (virtual) pixels, used for layout   # window size the PC scale was computed for
 const WORLD_VIEW := Vector2i(640, 360)
 ## PC: the map's view grows down to fill the screen above a compact hotbar + chat (D-070), at
@@ -524,16 +524,17 @@ func _apply_scale() -> void:
 	map_zoom = 1.0
 	if pc_layout:
 		var full := 1
-		while WORLD_VIEW.x * (full + 1) / f + 310 <= v.x and WORLD_VIEW.y * (full + 1) / f + 150 <= v.y:
+		var cols_w := GameHud.pc_reserve(v.x)        # L8 C: a window column on each side of the map
+		while WORLD_VIEW.x * (full + 1) / f + cols_w <= v.x and WORLD_VIEW.y * (full + 1) / f + 150 <= v.y:
 			full += 1
 		var top := full
-		while (v.x - 310) * f / (top + 1) >= MAP_VIEW_MIN.x and (v.y - 22 - PC_BOTTOM_MIN) * f / (top + 1) >= MAP_VIEW_MIN.y:
+		while (v.x - cols_w) * f / (top + 1) >= MAP_VIEW_MIN.x and (v.y - 22 - PC_BOTTOM_MIN) * f / (top + 1) >= MAP_VIEW_MIN.y:
 			top += 1
 		map_zoom_full = full
 		map_zoom_max = top
 		var real := full if map_zoom_pref <= 0 else clampi(roundi(map_zoom_pref), 1, top)
 		map_zoom = float(real) / f
-		var cols := mini(WORLD_VIEW.x, floori((v.x - 310) / map_zoom))
+		var cols := mini(WORLD_VIEW.x, floori((v.x - cols_w) / map_zoom))
 		var rows := floori((v.y - 22 - PC_BOTTOM_MIN) / map_zoom)
 		var min_rows := WORLD_VIEW.y if real <= full else MAP_VIEW_MIN.y
 		world_view_px = Vector2i(cols - cols % 2, clampi(rows, min_rows, PC_VIEW_MAX_H))

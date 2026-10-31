@@ -47,7 +47,9 @@ var slot_keys: Array = []          # keycode per slot (0 = no key)
 var capture_slot := -1             # the Hotkey window is waiting for a key for this slot
 var edit_bar := false              # Menu > Hotkeys: the next slot tap opens its settings
 var aim_rune := ""                 # a rune waiting for a tile click (docs/RUNES.md)
-const PC_SLOTS := 12
+## PC action bar (L8, layout C): two rows of PC_ROW slots. The second row starts empty.
+const PC_ROW := 12
+const PC_SLOTS := 24
 const ACTIONS := {
 	"attack": ["Attack next monster", "icon_attack", Color(1, 0.35, 0.3)],
 	"stop": ["Stop (clear target)", "icon_stop", Color(0.8, 0.3, 0.3)],
@@ -58,7 +60,8 @@ const ACTIONS := {
 	"mode": ["Chase / stand", "icon_chase", Color(0.95, 0.72, 0.3)],
 }
 const PC_DEFAULT_ACTIONS := ["potion_hp", "potion_mp", "loot", "use", "mode", "attack"]
-const DEFAULT_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_F1, KEY_F2, KEY_F, KEY_R, KEY_X, KEY_SPACE]
+const DEFAULT_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_F1, KEY_F2, KEY_F, KEY_R, KEY_X, KEY_SPACE,
+	KEY_7, KEY_8, KEY_9, KEY_0, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_V]
 ## Keys that can't be bound (movement, chat, closing windows)
 const RESERVED_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_Z, KEY_C, KEY_UP, KEY_DOWN,
 	KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_TAB, KEY_KP_1, KEY_KP_2, KEY_KP_3,
@@ -85,8 +88,15 @@ var dock: VBoxContainer
 var side_bg_left: Panel
 var dock_left_scroll: ScrollContainer
 var dock_left: VBoxContainer
-const DOCK_LEFT := ["analyzer", "quests", "tracker", "party", "character"]
-const COL_MIN := 300.0
+## L8, layout C (owner, 2026-10-29): a window column on each side of the map, the map centred
+## between them. Docked windows are tabs of their column (one shown at a time); the right
+## column also keeps the minimap, the vitals, an icon menu and the battle list in view.
+const DOCK_LEFT := ["inventory", "analyzer", "quests", "tracker", "party", "character"]
+const COL_MIN := 200.0
+const DOCK_SIDES_KEY := "dock_sides_c"     # the layout-C column of each window (older layouts' choices are not reused)
+var tabs_right: HFlowContainer
+var tabs_left: HFlowContainer
+var _active_tab := {}                      # "right" / "left" -> window id shown in that column
 var top_bars: HudWidgets.TopBars
 var menu_grid: GridContainer
 var zoom_box: HBoxContainer
@@ -256,18 +266,20 @@ func setup(p_gc: Node) -> void:
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
 				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Pass", "pass"], ["Pets", "pets"], ["Awards", "achievements"], ["Guild", "guild"], ["Friends", "friends"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
 			var id: String = e[1]
-			var b := UiKit.button(e[0], func():
+			# layout C: an icon bar (the name is the tooltip), so the narrow column keeps room
+			var b := UiKit.button("", func():
 				if id == "!battle":
 					battle_list.visible = not battle_list.visible
 				elif id == "!keys":
 					begin_edit_bar()
 				else:
-					toggle_window(id), 0, 19)
-			b.add_theme_font_size_override("font_size", UiKit.tsz(7))
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					toggle_window(id), 24, 24)
+			b.tooltip_text = e[0]
 			b.icon = menu_icon(id)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.add_theme_constant_override("h_separation", 3)
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_constant_override("icon_max_width", 16)
+			b.name = "Menu_" + id.trim_prefix("!")
 			b.set_meta("window", id)          # tutorial hints find it (HintAnchors)
 			menu_grid.add_child(b)
 			if id == "admin":
@@ -298,6 +310,8 @@ func setup(p_gc: Node) -> void:
 		dock_left.add_theme_constant_override("separation", 3)
 		dock_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dock_left_scroll.add_child(dock_left)
+		tabs_right = _tab_strip()
+		tabs_left = _tab_strip()
 		# hotbar: square buttons with their keyboard key written on them
 		# hotbar: 12 square slots with their key written on them; the fixed round action
 		# buttons of the mobile layout are replaced by configurable slots
@@ -402,7 +416,7 @@ func _geom() -> Dictionary:
 	var vw = gc.get("world_view_px") if gc else null       # test stand-ins may not have it
 	var ms := (Vector2(vw if vw is Vector2i else Vector2i(640, 360)) * k).floor()
 	var free := vs.x - ms.x - 16
-	var left := floorf(free / 2) if free >= COL_MIN * 2 else 0.0
+	var left := floorf(free / 2) if free >= COL_MIN * 2 else 0.0      # layout C: both columns share the room
 	var mx := floorf(3 + (left + 5 if left > 0 else 1.0))
 	var rx := mx + ms.x + 5
 	return {"map": Rect2(Vector2(mx, top_h() + 1), ms), "left": left, "rx": rx, "rw": vs.x - rx - 3}
@@ -421,6 +435,14 @@ func set_top_bars(on: bool) -> void:
 	if top_bars:
 		top_bars.visible = on
 	_layout()
+
+## Width of each window column in layout C for a screen `w` virtual pixels wide, and the room
+## both columns (and their margins) take beside the map. GameClient picks the map zoom with it.
+static func col_w(w: float) -> float:
+	return clampf(floorf(w * 0.17), 216.0, 330.0)
+
+static func pc_reserve(w: float) -> int:
+	return int(col_w(w) * 2 + 18)
 
 ## The map's frame in the PC layout (virtual pixels); the full screen on mobile.
 func world_rect() -> Rect2:
@@ -470,7 +492,7 @@ func _dock_side() -> Dictionary:
 	if _sides.is_empty():
 		var uc := ConfigFile.new()
 		if uc.load(gc.UI_PREFS) == OK:
-			_sides = uc.get_value("ui", "dock_sides", {})
+			_sides = uc.get_value("ui", DOCK_SIDES_KEY, {})
 		if _sides.is_empty():
 			_sides = {"_": true}
 	return _sides
@@ -528,9 +550,11 @@ func dock_drop(w: GameWindow, p: Vector2) -> void:
 		_dock_side()[w.window_id] = "left" if d == dock_left else "right"
 		var uc := ConfigFile.new()
 		uc.load(gc.UI_PREFS)
-		uc.set_value("ui", "dock_sides", _sides)
+		uc.set_value("ui", DOCK_SIDES_KEY, _sides)
 		uc.save(gc.UI_PREFS)
-	_layout()
+	show_tab(w)
+	if from != d:
+		_retab(from)
 
 ## Title-bar "<>" of a docked window: move it to the other column and remember it.
 func swap_column(w: GameWindow) -> void:
@@ -540,13 +564,84 @@ func swap_column(w: GameWindow) -> void:
 	_dock_side()[w.window_id] = "left" if to_left else "right"
 	var uc := ConfigFile.new()
 	uc.load(gc.UI_PREFS)
-	uc.set_value("ui", "dock_sides", _sides)
+	uc.set_value("ui", DOCK_SIDES_KEY, _sides)
 	uc.save(gc.UI_PREFS)
-	w.get_parent().remove_child(w)
+	var from := w.get_parent()
+	from.remove_child(w)
 	var d := dock_left if to_left else dock
 	d.add_child(w)
-	d.move_child(w, 1 if d == dock else 0)
-	_layout()
+	show_tab(w)
+	_retab(from)
+
+# ---- layout C: the column tabs ----------------------------------------------------------------
+func _tab_strip() -> HFlowContainer:
+	var t := HFlowContainer.new()
+	t.add_theme_constant_override("h_separation", 2)
+	t.add_theme_constant_override("v_separation", 2)
+	t.visible = false
+	return t
+
+func _strip_for(d: VBoxContainer) -> HFlowContainer:
+	return tabs_left if d == dock_left else tabs_right
+
+## The windows of a column that are tabs (the battle list stays in view above them).
+func _tabs_of(d: VBoxContainer) -> Array:
+	return d.get_children().filter(func(c): return c is GameWindow and c != battle_list and not c.is_queued_for_deletion())
+
+## Shows `w` in its column and hides the column's other tabs.
+func show_tab(w: GameWindow) -> void:
+	var d := w.get_parent() as VBoxContainer
+	if d == null or not (d in [dock, dock_left]):
+		return
+	_active_tab["left" if d == dock_left else "right"] = w.window_id
+	if w.is_collapsed():
+		w.set_collapsed(false)
+	_retab(d)
+	(d.get_parent() as ScrollContainer).scroll_vertical = 0
+
+## Rebuilds a column's tab strip and shows only its active tab.
+func _retab(d: Node) -> void:
+	if not (d is VBoxContainer) or not (d in [dock, dock_left]):
+		return
+	var strip := _strip_for(d)
+	var side := "left" if d == dock_left else "right"
+	var tabs := _tabs_of(d)
+	var active := str(_active_tab.get(side, ""))
+	if not tabs.any(func(c): return c.window_id == active):
+		active = tabs[0].window_id if not tabs.is_empty() else ""
+		_active_tab[side] = active
+	if strip.get_parent() != d:
+		if strip.get_parent():
+			strip.get_parent().remove_child(strip)
+		d.add_child(strip)
+	d.move_child(strip, battle_list.get_index() + 1 if d == dock and battle_list.get_parent() == dock else 0)
+	for c in strip.get_children():
+		strip.remove_child(c)
+		c.queue_free()
+	for w in tabs:
+		w.visible = w.window_id == active
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_pressed = w.visible
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = _tab_name(w)
+		b.icon = menu_icon(w.window_id)
+		b.add_theme_constant_override("icon_max_width", 12)
+		b.add_theme_font_size_override("font_size", UiKit.tsz(7))
+		b.custom_minimum_size = Vector2(0, 18)
+		b.name = "Tab_" + w.window_id
+		b.tooltip_text = w.title_label.text if w.title_label else ""
+		var ww: GameWindow = w
+		b.pressed.connect(func(): show_tab(ww))
+		strip.add_child(b)
+	strip.visible = not tabs.is_empty()
+	call_deferred("_layout")
+
+## The short name on a column tab (the menu's names; the window title otherwise).
+const TAB_NAMES := {"inventory": "Equip", "backpack": "Bag", "character": "Char", "spellbook": "Spells", "quests": "Quests",
+	"analyzer": "Hunt", "party": "Party", "bestiary": "Beasts", "bosstiary": "Bosses", "tracker": "Tracker"}
+func _tab_name(w: GameWindow) -> String:
+	return str(TAB_NAMES.get(w.window_id, w.title_label.text if w.title_label else w.window_id))
 
 ## Width of a window docked in a PC side column (virtual pixels).
 func _dock_width(d: VBoxContainer = null) -> float:
@@ -577,10 +672,15 @@ func _layout_pc() -> void:
 	top_bars.visible = show_top_bars
 	var t := top_h()
 	# windows move between columns when the left one appears / disappears
+	var moved := false
 	for w in dock.get_children() + dock_left.get_children():
-		if w is GameWindow and w.get_parent() != _dock_for(w.window_id):
+		if w is GameWindow and w != battle_list and w.get_parent() != _dock_for(w.window_id):
 			w.get_parent().remove_child(w)
 			_dock_for(w.window_id).add_child(w)
+			moved = true
+	if moved:
+		_retab(dock)
+		_retab(dock_left)
 	side_bg_left.visible = left > 0
 	dock_left_scroll.visible = left > 0
 	if left > 0:
@@ -593,19 +693,23 @@ func _layout_pc() -> void:
 	side_bg.position = Vector2(sx - 3, t); side_bg.size = Vector2(sw + 6, H - t - 1)
 	var by := wr.end.y + 4
 	bottom_bg.position = Vector2(wr.position.x - 3, by - 1); bottom_bg.size = Vector2(wr.size.x + 6, H - by)
-	# right column
-	vitals.position = Vector2(sx + 1, t + 4)
+	# right column (layout C): the minimap across the top, the vitals with the group cooldowns
+	# beside them, the target, the icon menu, then the battle list and the column's tabs
 	minimap.set_base_zoom(2.0)
-	minimap.custom_minimum_size = Vector2(maxf(60.0, sw - 160), 100)
+	minimap.custom_minimum_size = Vector2(sw - 2, clampf(roundf((sw - 2) * 0.58), 100.0, 170.0))
 	minimap.size = minimap.custom_minimum_size
-	minimap.position = Vector2(sx + sw - minimap.size.x - 1, t + 4)
-	var gy := minimap.position.y + minimap.size.y + 5
+	minimap.position = Vector2(sx + 1, t + 4)
+	vitals.position = Vector2(sx + 1, minimap.position.y + minimap.size.y + 4)
+	cd_strip.visible = sw - vitals.size.x - 6 >= cd_strip.size.x
+	cd_strip.position = Vector2(sx + sw - cd_strip.size.x - 2, vitals.position.y + 2)
+	target_frame.position = Vector2(sx + 1, vitals.position.y + maxf(vitals.size.y, 56.0) + 2)
+	var gy := target_frame.position.y + target_frame.size.y + 4
 	menu_grid.position = Vector2(sx + 1, gy)
-	menu_grid.size = Vector2(sw - 2, 32)
+	var gap := float(menu_grid.get_theme_constant("h_separation"))
+	menu_grid.columns = clampi(int(floor((sw - 2 + gap) / (24.0 + gap))), 4, 14)
+	menu_grid.size = Vector2(sw - 2, 24)
 	menu_grid.custom_minimum_size.x = sw - 2
-	# the target sits under the vitals, beside the minimap
-	target_frame.position = Vector2(sx + 1, vitals.position.y + maxf(vitals.size.y, 56.0) + 3)
-	var dy := gy + maxf(32.0, menu_grid.get_combined_minimum_size().y) + 4.0
+	var dy := gy + maxf(24.0, menu_grid.get_combined_minimum_size().y) + 4.0
 	_fit_dock(dock, sw - 14)
 	dock_scroll.position = Vector2(sx + 1, dy)
 	dock_scroll.size = Vector2(sw - 2, maxf(40.0, H - dy - 4))
@@ -621,28 +725,38 @@ func _layout_pc() -> void:
 	world_drop.size = wr.size
 	name_overlay.position = wr.position
 	name_overlay.size = wr.size
-	# under the map: the hotbar row (keys written on the buttons), then the chat, which
-	# takes whatever height is left
+	# under the map (layout C): the two-row action bar on the left (keys written on the slots,
+	# the preset beside it, the map zoom under it) and the chat on its right; on a narrow map the
+	# chat goes under the bar
 	var slot := 41.0
 	var row := spell_btns
-	# One centered action strip. Utility controls belong to the chat header below it.
-	var start_x := wr.position.x + floorf((wr.size.x - (row.size() * slot - 3)) * 0.5)
+	var bar_w := PC_ROW * slot - 3
+	var bx := wr.position.x + 6
+	var row_h := (row[0] as Control).size.y + 3
 	for i in row.size():
-		row[i].position = Vector2(start_x + i * slot, by + 5)
-	# group cooldowns to the left of the bar, the preset to its right (lot L4)
-	cd_strip.visible = start_x - wr.position.x >= cd_strip.size.x + 12
-	cd_strip.position = Vector2(start_x - cd_strip.size.x - 8, by + 5)
+		row[i].position = Vector2(bx + (i % PC_ROW) * slot, by + 5 + floori(float(i) / PC_ROW) * row_h)
 	preset_label.visible = true
 	preset_label.text = "%d/%d" % [bar_preset(), PRESETS]
-	preset_label.position = Vector2(start_x + row.size() * slot + 2, by + 18)
+	preset_label.position = Vector2(bx + bar_w + 4, by + 18)
 	zoom_box.reset_size()
-	var cy: float = by + (row[0] as Control).size.y + 13
-	zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 9, cy + 1)
-	chat.log_label.custom_minimum_size = Vector2(wr.size.x - 18, clampf(H - cy - 65, 24.0, 92.0))
-	chat.input.custom_minimum_size.x = 120
-	chat.custom_minimum_size.x = wr.size.x - 18
-	chat.reset_size()
-	chat.position = Vector2(wr.position.x + 9, cy)
+	var bar_end := by + 5 + 2 * row_h
+	var chat_x := bx + bar_w + 30
+	var chat_w := wr.end.x - 9 - chat_x
+	if chat_w >= 260:
+		zoom_box.position = Vector2(bx, bar_end + 1)
+		chat.log_label.custom_minimum_size = Vector2(chat_w, clampf(H - by - 66, 24.0, 120.0))
+		chat.input.custom_minimum_size.x = 120
+		chat.custom_minimum_size.x = chat_w
+		chat.reset_size()
+		chat.position = Vector2(chat_x, by + 3)
+	else:
+		var cy: float = bar_end + 4
+		zoom_box.position = Vector2(wr.end.x - zoom_box.size.x - 9, cy + 1)
+		chat.log_label.custom_minimum_size = Vector2(wr.size.x - 18, clampf(H - cy - 65, 24.0, 92.0))
+		chat.input.custom_minimum_size.x = 120
+		chat.custom_minimum_size.x = wr.size.x - 18
+		chat.reset_size()
+		chat.position = Vector2(wr.position.x + 9, cy)
 	for w in windows.values():
 		if not (w.get_parent() in [dock, dock_left]):
 			_center(w)
@@ -793,10 +907,8 @@ func open_window(id: String, arg = null) -> void:
 		w.custom_minimum_size.x = _dock_width(d)
 		w.refresh()
 		d.add_child(w)
-		d.move_child(w, 1 if d == dock else 0)   # newest on top (right: under the battle list)
-		dock_scroll.scroll_vertical = 0
-		dock_left_scroll.scroll_vertical = 0
 		w.set_docked()
+		show_tab(w)                             # layout C: the new window is its column's tab
 		return
 	window_layer.add_child(w)
 	_center(w)
@@ -893,7 +1005,9 @@ func menu_icon(id: String) -> Texture2D:
 	return tex
 
 func toggle_window(id: String) -> void:
-	if windows.has(id) and (windows[id] as GameWindow).is_collapsed():
+	if windows.has(id) and pc and not (windows[id] as Control).visible and (windows[id] as Control).get_parent() in [dock, dock_left]:
+		show_tab(windows[id])                    # docked behind another tab: bring it to the front
+	elif windows.has(id) and (windows[id] as GameWindow).is_collapsed():
 		(windows[id] as GameWindow).set_collapsed(false)      # folded in the column: open it up
 		_layout()
 	elif windows.has(id):
@@ -914,6 +1028,10 @@ func close_window(w: GameWindow) -> void:
 		state.market_item = {}
 	if w.window_id == "forge":
 		state.forge.erase("result")
+	var from := w.get_parent()
+	if pc and from in [dock, dock_left]:
+		from.remove_child(w)                    # out of the column now: its next tab shows at once
+		_retab(from)
 	w.queue_free()
 
 func close_all_windows() -> void:
@@ -1384,7 +1502,10 @@ func _load_keys() -> void:
 	var k = uc.get_value("ui", "hotkeys", [])
 	slot_keys = []
 	for i in PC_SLOTS:
-		slot_keys.append(int(k[i]) if k is Array and i < k.size() else int(DEFAULT_KEYS[i]))
+		slot_keys.append(int(k[i]) if k is Array and i < k.size() else 0)
+	for i in PC_SLOTS:                      # new slots (the second row) get their default key if it is free
+		if not (k is Array and i < k.size()) and not slot_keys.has(int(DEFAULT_KEYS[i])):
+			slot_keys[i] = int(DEFAULT_KEYS[i])
 
 func set_slot_key(i: int, key: int) -> void:
 	for j in slot_keys.size():
