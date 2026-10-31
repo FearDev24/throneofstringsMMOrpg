@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/site.css?v=108">
+<link rel="stylesheet" href="css/site.css?v=109">
 </head>
 <body>
 <header class="top"><div class="top-inner">
@@ -71,6 +71,11 @@
       </div>
       <div class="spool-balance" title="Seu saldo"><img class="px" src="img/spool.png" width="32" height="32" alt=""><span><b id="d-spools">…</b> <span id="d-spools-word">Carretéis</span></span></div>
     </div>
+    <div class="launch-bonus">
+      <span class="lb-tag">Bônus de lançamento</span>
+      <p><b>Comprou no beta, ganha +50% no lançamento.</b> Quando o Strings for lançado oficialmente, cada conta recebe de presente mais 50% de todos os Carretéis que comprou durante o beta. Exemplo: quem comprou 440 Carretéis recebe mais 220.</p>
+      <p class="small" id="lb-mine" hidden></p>
+    </div>
     <p class="notice ok" id="buy-status" role="status" hidden></p>
     <div class="confirm-box" id="test-pay" hidden>
       <p><b>Servidor de teste:</b> nenhum pagamento de verdade acontece aqui. Use o botão para simular a aprovação do Mercado Pago.</p>
@@ -86,6 +91,7 @@
       <li>Com o pagamento aprovado, os Carretéis entram na conta em instantes, mesmo com o jogo aberto. O Pix costuma levar menos de um minuto.</li>
       <li>Por segurança, na <b>primeira compra com cartão</b> de cada conta os Carretéis entram em até 2 horas. Pelo Pix e nas compras seguintes, entram na hora.</li>
       <li>Para gastar, abra o jogo no PC e entre na Loja.</li>
+      <li><b>Bônus de lançamento:</b> todas as compras do beta ficam registradas. No lançamento oficial, a conta recebe +50% dos Carretéis comprados no beta, uma vez só. Compras reembolsadas ou contestadas não contam.</li>
       <li>Carretéis ainda não gastos podem ser devolvidos em até 7 dias depois da compra: fale com a equipe no Discord.</li>
       <li class="rule-strong"><b>Todo reembolso ou contestação (chargeback) desconta da conta os Carretéis daquela compra</b>, mesmo que já tenham sido gastos. Nesse caso o saldo fica negativo até ser acertado, a Loja não vende nada enquanto ele estiver negativo, e os cosméticos da Loja comprados depois daquela compra ficam retidos até o saldo voltar a zero.</li>
       <li class="rule-strong"><b>Reembolsos e contestações ficam registrados na conta. Com mais de 2, a compra de Carretéis é bloqueada e a conta pode ser bloqueada</b> depois de uma análise da equipe.</li>
@@ -137,7 +143,7 @@
   <p>MMORPG 2D em pixel art para Android e PC · Beta aberto · <a href="termos.html">Termos de Uso</a></p>
 </footer>
 <script src="config.js"></script>
-<script src="js/common.js?v=108"></script>
-<script src="js/account.js?v=108"></script>
+<script src="js/common.js?v=109"></script>
+<script src="js/account.js?v=109"></script>
 </body>
 </html>

@@ -230,6 +230,29 @@ buying stays off there.
 - `conta.html` loads its CSS and JS with a version (`?v=...`). Raise it whenever they change, so
   a browser never mixes a new page with old scripts.
 
+**Beta purchases and the launch bonus (D-109):**
+- **Every purchase is recorded apart from the accounts,** in the `purchases` collection
+  (`/var/lib/strings/purchases/<account>.json`):
+  - the account name and its confirmed e-mail;
+  - each paid order, with its Spools, amount, status, time and whether it was a test.
+
+  `SpoolPayments.sync_ledger` runs on every order change. Entries are never removed; a refund
+  only changes their status.
+- **The launch bonus is +50%** (`LAUNCH_BONUS`) of the Spools bought with real money and kept.
+  Refunded, charged-back and test purchases (`ORDTST`, or the fake provider) do not count.
+- **The bonus is shown clearly:**
+  - on Minha conta: a gold "Bônus de lançamento" box, "+N no lançamento" on every pack, and the
+    account's own total ("você já comprou X: seu bônus será de +Y");
+  - in the rules (version 3) and in the Terms (section 3, version 3);
+  - in the game's Store, next to "Buy Spools".
+- **At the official launch,** after the reset, run the GM command `/launchbonus grant`:
+  - each ledger pays its bonus once (`bonus_given_at`), to the account with that name **and the
+    same confirmed e-mail**;
+  - accounts not made again yet, or taken by someone else, are listed;
+  - run it again later for them.
+  - `/purchases` (or `/launchbonus` with no argument) shows the totals first.
+- **The launch reset must keep `purchases/`,** along with `security/`.
+
 **Testing locally:** start a dev server with `--payments=fake --http-port=8797`. Without
 `--no-dev` the page shows "Aprovar pagamento de teste" after "Comprar", and nothing is charged.
 `fake` is refused on a server started with `--no-dev`, as the public one is. Unit tests:

@@ -236,7 +236,8 @@ func handle(method: String, path: String, headers: Dictionary, body: String, ip:
 		"/api/spools/packs":
 			if method != "GET":
 				return _res(405, "method", "Use GET.")
-			return {"status": 200, "body": {"ok": true, "enabled": payments.enabled(), "packs": payments.public_packs()}}
+			return {"status": 200, "body": {"ok": true, "enabled": payments.enabled(), "packs": payments.public_packs(),
+				"launch_bonus": SpoolPayments.LAUNCH_BONUS}}
 		"/api/payments/mp":
 			if method != "POST":
 				return _res(405, "method", "Use POST.")
@@ -374,7 +375,15 @@ func _account(acc: String) -> Dictionary:
 		"max_characters": gs.data.character.max_characters_per_account,
 		"spools": int(doc.get("spools", 0)), "premium_until": int(doc.get("premium_until", 0)),
 		"orders": SpoolPayments.public_orders(doc), "buy_enabled": payments.enabled(),
-		"refunds": doc.get("refunds", []).size(), "buy_locked": doc.has("buy_locked"), "rules_version": SpoolPayments.RULES_VERSION}}
+		"refunds": doc.get("refunds", []).size(), "buy_locked": doc.has("buy_locked"), "rules_version": SpoolPayments.RULES_VERSION,
+		"launch_bonus": _launch_bonus(acc, doc)}}
+
+## The beta purchases of an account and the launch bonus they give (D-109).
+func _launch_bonus(acc: String, doc: Dictionary) -> Dictionary:
+	if not doc.get("orders", {}).is_empty():
+		payments.sync_ledger(acc, doc)
+	var t := payments.launch_bonus(acc)
+	return {"bought": t.bought, "bonus": t.bonus, "given": t.given_at > 0, "rate": SpoolPayments.LAUNCH_BONUS}
 
 ## Changing the e-mail needs the password: a stolen site session must not be able to send the
 ## account's password resets to another inbox. The new address starts unconfirmed.

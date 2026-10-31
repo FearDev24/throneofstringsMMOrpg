@@ -107,6 +107,7 @@ func start() -> bool:
 	if cfg.http_port > 0:
 		web = WebApi.new(gs, Mailer.new(cfg, log, self), SpoolPayments.new(gs, self))
 		gs.email_confirm = web.send_confirmation
+		gs.web_payments = web.payments
 		if cfg.site_url == "":
 			log.warn("mail", "site_url is empty: links in account e-mails will not work")
 		var werr := web.start(cfg.http_port, cfg.http_bind)

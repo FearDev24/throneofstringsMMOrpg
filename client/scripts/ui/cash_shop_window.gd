@@ -146,6 +146,7 @@ func _open_site() -> void:
 
 func _buy_spools_line() -> void:
 	text("Spools are bought on the game's website, on your account page.", 7, UiKit.C_MUTED)
+	text("Beta bonus: at launch, every account gets +50% of the Spools it bought during the beta.", 7, UiKit.C_ACCENT)
 	var b := UiKit.button("Buy Spools", _open_site, 120, 20)
 	b.name = "BuySpools"
 	row([b])

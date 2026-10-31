@@ -27,7 +27,12 @@ const RECHECK_S := 10              # a pending order is looked up on Mercado Pag
 const REFUND_WARN := 2
 const REFUND_LOCK := 3
 ## Version of the purchase rules shown on the page; the buyer must accept them to buy.
-const RULES_VERSION := 2
+const RULES_VERSION := 3
+## Launch bonus (D-109): at the official launch, every account gets this share of the Spools it
+## bought during the beta (real payments, refunds excluded), once.
+const LAUNCH_BONUS := 0.5
+## The purchase ledger lives apart from the accounts, so it survives the launch reset.
+const LEDGER := "purchases"
 ## The first card purchase of an account waits this long before its Spools arrive (a stolen card
 ## is usually disputed within hours). Pix arrives at once.
 const CARD_HOLD_S := 2 * 3600
@@ -96,7 +101,10 @@ static func live_doc(p_gs: GameServer, acc: String):
 	return p_gs.persistence.load_account(acc)
 
 func _save(acc: String, doc: Dictionary) -> bool:
-	return save_doc(gs, acc, doc)
+	if not save_doc(gs, acc, doc):
+		return false
+	sync_ledger(acc, doc)
+	return true
 
 static func save_doc(p_gs: GameServer, acc: String, doc: Dictionary) -> bool:
 	if not p_gs.persistence.save_account(acc, doc):
@@ -425,6 +433,115 @@ func _cosmetics_changed(acc: String) -> void:
 		if s.account == acc and s.player != null:
 			gs.cosmetics.apply(s.player)
 			gs.cosmetics.send(s.player)
+
+# ---- beta purchase ledger and launch bonus (D-109) -----------------------------------------
+## The ledger of an account ({account, email, orders: {id: {spools, amount, status, at, test}},
+## bonus_given_at}), in its own collection: the launch reset of accounts never touches it.
+func ledger(acc: String) -> Dictionary:
+	var d = gs.persistence.backend.load_doc(LEDGER, PersistenceService.key(acc))
+	return d if d is Dictionary else {"account": acc, "orders": {}}
+
+## Copies the account's orders that ever got paid into its ledger. Entries are never removed (an
+## account keeps only its newest orders), only their status follows (a refund).
+func sync_ledger(acc: String, doc: Dictionary) -> void:
+	var led := ledger(acc)
+	var changed := false
+	for id in doc.get("orders", {}):
+		var o: Dictionary = doc["orders"][id]
+		var st := str(o.get("status", ""))
+		if not (st in ["paid", "holding", "refunded", "charged_back"]) and not led["orders"].has(id):
+			continue
+		var mp := str(o.get("mp_order", ""))
+		var e := {"spools": int(o.get("spools", 0)), "amount": float(o.get("amount", 0)), "status": st,
+			"at": int(o.get("paid_at", o.get("created", 0))), "pack": str(o.get("pack", "")),
+			"test": mp.begins_with("ORDTST") or mp.begins_with("FAKE") or provider == "fake"}
+		if led["orders"].get(id, {}) != e:
+			led["orders"][id] = e
+			changed = true
+	var email := str(doc.get("email", "")) if bool(doc.get("email_verified", false)) else ""
+	if email != "" and str(led.get("email", "")) != email:
+		led["email"] = email
+		changed = true
+	if changed:
+		led["account"] = acc
+		led["updated_at"] = gs.unix_time()
+		gs.persistence.backend.save_doc(LEDGER, PersistenceService.key(acc), led)
+
+## Spools bought with real money and kept (refunded and test purchases do not count), and the
+## launch bonus they give.
+static func ledger_totals(led: Dictionary) -> Dictionary:
+	var bought := 0
+	var paid := 0.0
+	for e in led.get("orders", {}).values():
+		if str(e.get("status", "")) == "paid" and not bool(e.get("test", false)):
+			bought += int(e.get("spools", 0))
+			paid += float(e.get("amount", 0))
+	return {"bought": bought, "paid": paid, "bonus": int(floor(bought * LAUNCH_BONUS)),
+		"given_at": int(led.get("bonus_given_at", 0))}
+
+func launch_bonus(acc: String) -> Dictionary:
+	return ledger_totals(ledger(acc))
+
+## GM /purchases: brings every account's ledger up to date and sums them up.
+func purchases_summary() -> String:
+	for k in gs.persistence.backend.keys("accounts"):
+		var d = gs.persistence.load_account(str(k))
+		if d is Dictionary and not d.get("orders", {}).is_empty():
+			sync_ledger(str(k), d)
+	var buyers := 0
+	var bought := 0
+	var paid := 0.0
+	var bonus := 0
+	var given := 0
+	for k in gs.persistence.backend.keys(LEDGER):
+		var t := ledger_totals(ledger(str(k)))
+		if t.bought <= 0:
+			continue
+		buyers += 1
+		bought += t.bought
+		paid += t.paid
+		bonus += t.bonus
+		given += 1 if t.given_at > 0 else 0
+	return "Beta purchases: %d accounts, %d Spools bought (R$ %.2f). Launch bonus (+%d%%): %d Spools, %d accounts already paid." % [
+		buyers, bought, paid, int(LAUNCH_BONUS * 100), bonus, given]
+
+## GM /launchbonus grant, at the official launch: every ledger with a bonus not given yet credits
+## it to the account with that name (made again after a reset if needed), once.
+func grant_launch_bonus() -> String:
+	var n := 0
+	var total := 0
+	var missing: Array = []
+	for k in gs.persistence.backend.keys(LEDGER):
+		var led := ledger(str(k))
+		var t := ledger_totals(led)
+		if t.bonus <= 0 or t.given_at > 0:
+			continue
+		var acc := str(led.get("account", k))
+		var doc = account_doc(acc)
+		if not doc is Dictionary:
+			missing.append(acc)
+			continue
+		# after a reset the name may belong to someone else: the confirmed e-mail must match
+		var em := str(led.get("email", ""))
+		if em != "" and (str(doc.get("email", "")) != em or not bool(doc.get("email_verified", false))):
+			missing.append(acc + " (another e-mail)")
+			continue
+		doc["spools"] = int(doc.get("spools", 0)) + int(t.bonus)
+		restore_held(doc)
+		if not save_doc(gs, acc, doc):
+			missing.append(acc)
+			continue
+		led["bonus_given_at"] = gs.unix_time()
+		led["bonus_given"] = int(t.bonus)
+		gs.persistence.backend.save_doc(LEDGER, PersistenceService.key(acc), led)
+		gs.log.info("pay", "launch bonus: %s +%d Spools (bought %d in the beta)" % [acc, int(t.bonus), int(t.bought)])
+		_tell(acc, "Launch bonus: +%d Spools, 50%% of the %d you bought during the beta. Thank you!" % [int(t.bonus), int(t.bought)])
+		n += 1
+		total += int(t.bonus)
+	var out := "Launch bonus given to %d accounts (%d Spools)." % [n, total]
+	if not missing.is_empty():
+		out += " Accounts not found (made again later? run it again): %s" % ", ".join(missing)
+	return out
 
 ## Mercado Pago's order ids are letters and digits ("ORD01JQ4S4KY8HWQ6NA5PXB65B3D3").
 static func valid_mp_id(id: String) -> bool:

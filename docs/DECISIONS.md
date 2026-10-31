@@ -1491,3 +1491,26 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - create the staff Discord webhook and put it on the VM;
   - have the Terms reviewed;
   - decide what happens to bought Spools at the launch reset (the Terms promise a notice).
+
+## D-109 — Beta purchases recorded; +50% of them as a launch bonus
+- **Owner, 2026-10-30:** record every account that bought Spools; at the launch, add +50% of the
+  Spools the players bought, and make it very clear in the Store.
+- **What changed:**
+  - **The ledger:** a `purchases` collection, apart from the accounts, that survives the launch
+    reset. It keeps the account, its confirmed e-mail and every paid order (real or test,
+    refunded or not).
+  - **The bonus:** +50% of the Spools bought with real money and kept.
+    - GM `/purchases` shows the totals.
+    - GM `/launchbonus grant`, at the launch, pays each account once, only to the same name with
+      the same confirmed e-mail.
+  - **Shown clearly:**
+    - a gold banner on Minha conta and "+N no lançamento" on each pack;
+    - the account's own total and bonus;
+    - the rules and the Terms (version 3);
+    - a line in the game's Store (pt-BR: "Bônus do beta").
+- **Tests:** `test_spool_payments`, 21 tests:
+  - the ledger, with refunds and test payments excluded;
+  - surviving the account's deletion;
+  - another e-mail refused;
+  - paid once.
+- **Note:** the in-game Store line needs a new client build.

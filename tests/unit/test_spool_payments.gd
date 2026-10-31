@@ -29,7 +29,7 @@ func _mercadopago() -> void:
 		if method == HTTPClient.METHOD_POST and url.ends_with("/v1/orders"):
 			created += 1
 			var b = JSON.parse_string(body)
-			var id := "ORDTST%04d" % created
+			var id := "ORDX%04d" % created
 			mp_orders[id] = {"id": id, "status": "created", "status_detail": "created", "currency": "BRL",
 				"total_amount": b.total_amount, "total_paid_amount": "0.00", "external_reference": b.external_reference}
 			done.call(201, {"id": id, "status": "created", "checkout_url": "https://www.mercadopago.com.br/checkout/v1/redirect?order_id=" + id})
@@ -94,7 +94,7 @@ func test_checkout_creates_an_order_and_mercado_pagos_page() -> void:
 	assert_eq(o.status, "pending")
 	assert_eq(o.spools, 210)
 	assert_eq(o.amount, 9.9)
-	assert_eq(o.mp_order, "ORDTST0001", "Mercado Pago's order id is kept")
+	assert_eq(o.mp_order, "ORDX0001", "Mercado Pago's order id is kept")
 	assert_true(calls[0].url.ends_with("/v1/orders"), "the Orders API")
 	var body = JSON.parse_string(calls[0].body)
 	assert_eq(body.type, "online")
@@ -378,3 +378,72 @@ func test_cosmetics_bought_with_refunded_spools_are_held() -> void:
 	tw.gs.shop.add_spools(p, 249, "GM")
 	assert_eq(tw.gs.shop.spools(p), 0)
 	assert_true(tw.gs.shop.owns_cosmetic(p, "ancestral_wolf"), "back once the balance is settled")
+
+# ---- beta purchase ledger and launch bonus (D-109) -----------------------------------------
+func _verify_email() -> void:
+	var d := _doc()
+	d["email_verified"] = true
+	tw.gs.persistence.save_account("buyer", d)
+
+func test_beta_purchases_are_recorded_for_the_launch_bonus() -> void:
+	_mercadopago()
+	_verify_email()
+	var a := str(_buy("novelo").body.order)
+	_notify(_mp_set(a, "processed"))
+	var b := str(_buy("carretel").body.order)
+	var bid := _mp_set(b, "processed")
+	_notify(bid)
+	var c := str(_buy("tear").body.order)            # never paid
+	var t := web.payments.launch_bonus("buyer")
+	assert_eq(t.bought, 650, "440 + 210")
+	assert_eq(t.bonus, 325, "+50%")
+	_mp_set(b, "refunded")
+	_notify(bid)
+	t = web.payments.launch_bonus("buyer")
+	assert_eq(t.bought, 440, "a refunded purchase does not count")
+	assert_eq(t.bonus, 220)
+	assert_false(web.payments.ledger("buyer")["orders"].has(c), "an unpaid order is not a purchase")
+	assert_eq(web.payments.ledger("buyer").get("email", ""), "b@example.com", "the confirmed e-mail is kept")
+	var acc := web.handle("GET", "/api/account", _auth(), "", "1.2.3.4")
+	assert_eq(acc.body.launch_bonus.bought, 440, "the page shows it")
+	assert_eq(acc.body.launch_bonus.bonus, 220)
+	assert_true(web.handle("GET", "/api/spools/packs", {}, "", "1.2.3.4").body.has("launch_bonus"))
+
+func test_test_payments_never_count() -> void:
+	_mercadopago()
+	var a := str(_buy("tear").body.order)
+	var id := _mp_set(a, "processed")
+	mp_orders[id]["id"] = id             # the stub keeps its id; mark the order as a sandbox one
+	_doc()["orders"][a]["mp_order"] = "ORDTST" + id
+	web.payments.sync_ledger("buyer", _doc())
+	assert_eq(web.payments.launch_bonus("buyer").bought, 0, "sandbox (ORDTST) purchases give no bonus")
+
+func test_the_ledger_survives_a_reset_and_pays_once() -> void:
+	_mercadopago()
+	_verify_email()
+	var a := str(_buy("fuso").body.order)
+	_notify(_mp_set(a, "processed"))
+	assert_eq(int(_doc()["spools"]), 1150)
+	# the launch reset: the account is gone
+	var store: Dictionary = tw.gs.persistence.backend.store
+	store["accounts"].erase("buyer")
+	assert_false(tw.gs.persistence.account_exists("buyer"))
+	assert_eq(web.payments.launch_bonus("buyer").bought, 1150, "the ledger is kept apart")
+	var r := web.payments.grant_launch_bonus()
+	assert_true(r.contains("buyer"), "not found yet: " + r)
+	# someone else takes the name, with another e-mail
+	web.handle("POST", "/api/register", {}, JSON.stringify({"account": "buyer", "password": "secret123", "email": "other@example.com"}), "5.5.5.5")
+	r = web.payments.grant_launch_bonus()
+	assert_true(r.contains("another e-mail"), r)
+	assert_eq(int(_doc().get("spools", 0)), 0, "the bonus never goes to a stranger")
+	# the owner gets the name back with the same confirmed e-mail
+	var d := _doc()
+	d["email"] = "b@example.com"
+	d["email_verified"] = true
+	tw.gs.persistence.save_account("buyer", d)
+	r = web.payments.grant_launch_bonus()
+	assert_true(r.contains("given to 1 accounts (575 Spools)"), r)
+	assert_eq(int(_doc()["spools"]), 575, "50% of 1150")
+	web.payments.grant_launch_bonus()
+	assert_eq(int(_doc()["spools"]), 575, "once")
+	assert_true(web.payments.purchases_summary().contains("1 accounts already paid"))

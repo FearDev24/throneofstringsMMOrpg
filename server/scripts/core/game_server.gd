@@ -103,6 +103,7 @@ var quit_cb := Callable()
 ## server when the website API runs). Without it, in-game sign-up on a server that needs a
 ## confirmed e-mail sends players to the website (D-096).
 var email_confirm := Callable()          # func(account: String) -> bool
+var web_payments: SpoolPayments = null    # buying Spools on the website (set with the WebApi)
 
 var _routes := {}
 var _last_tick_ms := 0

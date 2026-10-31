@@ -1,6 +1,7 @@
 {
  "_notes": "Português do Brasil (docs/LANGUAGES.md). Chave = texto em inglês como está no código ou nos dados; valor = tradução. Textos com %s/%d são moldes: o jogo encaixa os valores. %2$s escolhe o valor pela posição.",
  "strings": {
+  "Beta bonus: at launch, every account gets +50% of the Spools it bought during the beta.": "Bônus do beta: no lançamento, cada conta recebe +50% dos Carretéis que comprou durante o beta.",
   "+50% experience in the first 2 hours of a full stamina": "+50% de experiência nas 2 primeiras horas de stamina cheia",
   "Offline training at the Training Statue, with 5% more progress": "Treino offline na Estátua de Treino, com 5% a mais de progresso",
   "Premium never gives more damage, defence or loot.": "O Premium nunca dá mais dano, defesa ou loot.",

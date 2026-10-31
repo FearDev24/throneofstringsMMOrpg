@@ -80,6 +80,12 @@
       : "Esta conta tem " + a.refunds + " reembolsos registrados. Mais um bloqueia a compra de Carretéis, e a conta pode ser bloqueada.";
     $("#buy-agree").disabled = !canBuy;
     $("#d-spools").textContent = num(a.spools || 0);
+    var lb = a.launch_bonus || {};
+    var mine = $("#lb-mine");
+    mine.hidden = !(lb.bought > 0);
+    mine.textContent = lb.given
+      ? "Seu bônus de lançamento já foi entregue: +" + num(lb.bonus) + " Carretéis."
+      : "Você já comprou " + num(lb.bought) + " Carretéis no beta: seu bônus no lançamento será de +" + num(lb.bonus) + " Carretéis.";
     $("#d-spools-word").textContent = a.spools === 1 ? "Carretel" : "Carretéis";
     $("#buy-off").hidden = !!a.buy_enabled;
     var list = $("#orders");
@@ -126,6 +132,7 @@
       q.appendChild(el("small", "", "Carretéis"));
       card.appendChild(q);
       card.appendChild(el("span", "p", brl(p.price)));
+      card.appendChild(el("span", "lb", "+" + num(Math.floor(p.spools * 0.5)) + " no lançamento"));
       var b = el("button", "btn primary", "Comprar");
       b.type = "button";
       b.setAttribute("aria-label", "Comprar " + p.name + ": " + num(p.spools) + " Carretéis por " + brl(p.price));

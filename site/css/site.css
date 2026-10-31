@@ -310,6 +310,14 @@ footer p { margin: 6px 0 0; }
 .agree { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 14px; background: var(--slot); border: 1px solid var(--gold-dk);
   border-radius: var(--radius); font-weight: 600; cursor: pointer; }
 .agree input { width: 18px; height: 18px; accent-color: var(--gold); margin: 0; flex: none; }
+.launch-bonus { position: relative; margin: 0 0 18px; padding: 16px 18px 12px; border: 1px solid var(--gold); border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(251,227,106,.12), rgba(201,144,47,.05)); box-shadow: 0 0 24px rgba(251,227,106,.08); }
+.launch-bonus p { margin: 0 0 6px; }
+.launch-bonus b { color: var(--gold-lit); }
+.launch-bonus #lb-mine { color: var(--good); font-weight: 600; }
+.lb-tag { position: absolute; top: -11px; left: 14px; font: 600 .78rem var(--font-pixel); color: #1b1209; padding: 1px 10px;
+  border-radius: 999px; background: linear-gradient(#ffe08a, #e0a43f); box-shadow: 0 2px 0 #000; }
+.pack .lb { font: 600 .78rem var(--font-pixel); color: var(--good); margin: -6px 0 8px; }
 .legal h2 { margin-top: 1.6em; }
 .legal h2:first-of-type { margin-top: 0; }
 .legal p, .legal li { color: #ddd7e6; }
