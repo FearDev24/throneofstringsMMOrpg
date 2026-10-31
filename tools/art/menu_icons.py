@@ -332,6 +332,42 @@ ICONS = {
         "....bbbbbbbb....",
         "................",
         "................"]),
+    # the Spools currency (D-103/D-106): a wooden spool wound with gold thread, the same as the website's
+    "icon_spool": ({"h": "db_tan", "W": "db_brown", "w": "db_umber", "Y": "gold_hi", "y": "gold", "l": "gold_lo"}, [
+        "................",
+        "................",
+        "...hhhhhhhhhh...",
+        "...WWWWWWWWWw...",
+        "....wwwwwwww....",
+        "....YYYYYYYl....",
+        "....Yyyyyyyl....",
+        "....YYYYYYYl....",
+        "....Yyyyyyyl....",
+        "....YYYYYYYl....",
+        "....Yyyyyyyl....",
+        "....wwwwwwww....",
+        "...hhhhhhhhhh...",
+        "...WWWWWWWWWw...",
+        "................",
+        "................"]),
+    # the mission tracker (layout C tab): a clipboard with two ticked lines and an open one
+    "menu_tracker": ({"b": "db_brown", "B": "db_umber", "s": "db_steel", "S": "db_ice", "P": "db_peach", "W": "db_white", "g": "db_green", "t": "db_tan"}, [
+        "................",
+        "......ssss......",
+        "...bbbsSSsbbb...",
+        "...bWWWWWWWWB...",
+        "...bWgWWWWWPB...",
+        "...bggWttttPB...",
+        "...bWWWWWWWPB...",
+        "...bWgWWWWWPB...",
+        "...bggWttttPB...",
+        "...bWWWWWWWPB...",
+        "...bWttWWWWPB...",
+        "...bWttWttWPB...",
+        "...bWWWWWWWPB...",
+        "...bBBBBBBBBB...",
+        "................",
+        "................"]),
 }
 
 if __name__ == "__main__":

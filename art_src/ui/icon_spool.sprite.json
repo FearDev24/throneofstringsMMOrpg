@@ -1,0 +1,36 @@
+{
+  "id": "icon_spool",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "h": "db_tan",
+    "W": "db_brown",
+    "w": "db_umber",
+    "Y": "gold_hi",
+    "y": "gold",
+    "l": "gold_lo"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "...WWWWWWWWWw...",
+      "....wwwwwwww....",
+      "....YYYYYYYl....",
+      "....Yyyyyyyl....",
+      "....YYYYYYYl....",
+      "....Yyyyyyyl....",
+      "....YYYYYYYl....",
+      "....Yyyyyyyl....",
+      "....wwwwwwww....",
+      "...hhhhhhhhhh...",
+      "...WWWWWWWWWw...",
+      "................",
+      "................"
+    ]
+  ]
+}

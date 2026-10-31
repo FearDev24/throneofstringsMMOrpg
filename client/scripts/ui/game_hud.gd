@@ -626,7 +626,7 @@ func _retab(d: Node) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.text = _tab_name(w)
 		b.icon = menu_icon(w.window_id)
-		b.add_theme_constant_override("icon_max_width", 12)
+		b.add_theme_constant_override("icon_max_width", 16)     # 16 px art at 1x: never a blurry 12 px
 		b.add_theme_font_size_override("font_size", UiKit.tsz(7))
 		b.custom_minimum_size = Vector2(0, 18)
 		b.name = "Tab_" + w.window_id
@@ -706,7 +706,11 @@ func _layout_pc() -> void:
 	var gy := target_frame.position.y + target_frame.size.y + 4
 	menu_grid.position = Vector2(sx + 1, gy)
 	var gap := float(menu_grid.get_theme_constant("h_separation"))
-	menu_grid.columns = clampi(int(floor((sw - 2 + gap) / (24.0 + gap))), 4, 14)
+	# as many icons per row as fit, spread evenly over the rows (no icon alone on the last row)
+	var fit := clampi(int(floor((sw - 2 + gap) / (24.0 + gap))), 4, 14)
+	var shown := menu_grid.get_children().filter(func(b): return b.visible).size()
+	var rows := maxi(1, ceili(float(shown) / fit))
+	menu_grid.columns = clampi(ceili(float(shown) / rows), 1, fit)
 	menu_grid.size = Vector2(sw - 2, 24)
 	menu_grid.custom_minimum_size.x = sw - 2
 	var dy := gy + maxf(24.0, menu_grid.get_combined_minimum_size().y) + 4.0
@@ -990,7 +994,8 @@ const MENU_ICONS := {"character": "ui/menu_sheet", "inventory": "items/iron_helm
 	"quests": "items/sealed_orders", "analyzer": "ui/menu_hunt", "party": "ui/menu_party", "!battle": "ui/menu_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
 	"bosstiary": "ui/menu_bosses", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "pets": "ui/menu_pets", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
-	"ticket": "ui/menu_ideas", "cash": "ui/menu_shop", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield"}
+	"ticket": "ui/menu_ideas", "cash": "ui/menu_shop", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield",
+	"tracker": "ui/menu_tracker"}
 
 func menu_icon(id: String) -> Texture2D:
 	var path := str(MENU_ICONS.get(id, ""))

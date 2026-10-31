@@ -1,0 +1,38 @@
+{
+  "id": "menu_tracker",
+  "category": "ui",
+  "size": 16,
+  "outline": "auto",
+  "notes": "HUD menu button icon (tools/art/menu_icons.py).",
+  "palette": {
+    ".": "transparent",
+    "b": "db_brown",
+    "B": "db_umber",
+    "s": "db_steel",
+    "S": "db_ice",
+    "P": "db_peach",
+    "W": "db_white",
+    "g": "db_green",
+    "t": "db_tan"
+  },
+  "frames": [
+    [
+      "................",
+      "......ssss......",
+      "...bbbsSSsbbb...",
+      "...bWWWWWWWWB...",
+      "...bWgWWWWWPB...",
+      "...bggWttttPB...",
+      "...bWWWWWWWPB...",
+      "...bWgWWWWWPB...",
+      "...bggWttttPB...",
+      "...bWWWWWWWPB...",
+      "...bWttWWWWPB...",
+      "...bWttWttWPB...",
+      "...bWWWWWWWPB...",
+      "...bBBBBBBBBB...",
+      "................",
+      "................"
+    ]
+  ]
+}

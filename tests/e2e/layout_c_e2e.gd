@@ -21,7 +21,7 @@ func run() -> void:
 	check("the map is centred", absf(wr.position.x - (vs.x - wr.end.x)) <= 12.0, "%s / %s" % [wr.position.x, vs.x - wr.end.x])
 	check("the columns are alike", absf(float(g["left"]) - float(g["rw"])) <= 14.0)
 	# windows as tabs
-	for id in ["inventory", "backpack", "analyzer", "spellbook", "quests"]:
+	for id in ["inventory", "backpack", "analyzer", "spellbook", "tracker", "quests"]:
 		h.open_window(id)
 		await frames(6)
 	await frames(10)
@@ -31,7 +31,7 @@ func run() -> void:
 	check("equipment docked left", inv.get_parent() == h.dock_left)
 	check("backpack docked right", bag.get_parent() == h.dock)
 	check("the newest left tab shows (quests)", h.windows["quests"].visible and not inv.visible and not ana.visible)
-	check("left tabs strip", h.tabs_left.visible and h.tabs_left.get_child_count() == 3, str(h.tabs_left.get_child_count()))
+	check("left tabs strip", h.tabs_left.visible and h.tabs_left.get_child_count() == 4, str(h.tabs_left.get_child_count()))
 	check("right tabs strip", h.tabs_right.visible and h.tabs_right.get_child_count() == 2, str(h.tabs_right.get_child_count()))
 	check("the battle list stays in view", h.battle_list.visible and h.battle_list.get_parent() == h.dock)
 	await shot("01_abas")
@@ -53,7 +53,7 @@ func run() -> void:
 	check("menu button shows a hidden tab", h.windows.has("analyzer") and ana.visible and not inv.visible)
 	h.close_window(ana)
 	await frames(6)
-	check("closing a tab shows the next one", (inv.visible or h.windows["quests"].visible) and h.tabs_left.get_child_count() == 2)
+	check("closing a tab shows the next one", (inv.visible or h.windows["quests"].visible) and h.tabs_left.get_child_count() == 3)
 	# the icon menu and the two-row bar fit
 	var all_in := true
 	for b in h.menu_grid.get_children():

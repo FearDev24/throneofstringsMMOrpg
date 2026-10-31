@@ -152,3 +152,12 @@ Art review: `docs/art_review/2026-10-22_art_review.md` (an art-director agent ov
 |---|---|---|---|
 | 62 | Login backdrop at a whole-number scale | done | The 960x540 key art was stretched 1.42x (1- and 2-pixel columns mixed). Now drawn at the smallest whole scale that covers the screen (2x on 1366x768 and 1080p), centred and cropped (`PixelCover` in `game_client.gd`). The art itself (it shows a boss that is still closed) is left for a later pass |
 | 63 | Creatures and NPCs read on their floor (rule 1) | done | `tools/art/contrast_check.py` measures it (and `test_art_contrast` holds it): 8 cases were under 15 L. Recoloured one value step: mire toad with an ochre back, fen spitter and bog lurker a step lighter, gloomwing with steel-grey wings and lighter shadows, orc shaman in a purple robe (corpses to match); Warden Elsa in a dark indigo cloak, Huntmaster Corra with a pale wolf pelt, Hilda with a pale shirt. Now every pair is 17 L or more. Before / after: `docs/art_review/img/10_contraste_monstros.png`; checked in the real client (swamp, town, fortress) |
+
+## Art round A2 (2026-10-31): icons for the layout-C tabs and the Spools
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 64 | A Spools icon in the game | done | `icon_spool` (tools/art/menu_icons.py, sprite_forge): a wooden spool wound with gold thread. It sits beside the Store balance, on every price button and on "Buy Spools". `site/img/spool.png` is the same art, so the site and the game match. Capture: `docs/decisoes/loja_icone_carretel.png`; store e2e 38/0 |
+| 65 | The mission tracker tab gets its icon | done | `menu_tracker`, a clipboard with ticked lines (it was the only tab with none); "Tracker" is translated ("Rastreador") |
+| 66 | Tab icons at 1x | done | They were drawn at 12 px from 16 px art (a non-integer scale, so blurry). Now 16 px |
+| 67 | No icon alone on the menu's last row | done | The icon menu spreads its icons evenly over the rows (17 visible: 6/6/5 instead of 8/8/1). Capture: `docs/decisoes/layout_c_abas_icones.png`; layout e2e 20/0 |

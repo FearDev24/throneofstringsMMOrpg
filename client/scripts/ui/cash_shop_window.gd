@@ -45,6 +45,8 @@ func refresh() -> void:
 		return
 	var left := int(c.get("premium_until", 0)) - int(c.get("now", 0))
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 4)
+	head.add_child(spool_icon())
 	var sp := UiKit.label(Lang.t("Spools: %d" % int(c.get("spools", 0))), 10, GOLD)
 	sp.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -129,6 +131,7 @@ func _price_button(c: Dictionary, prod: Dictionary, out_note: Array) -> Button:
 	var b := UiKit.button(Lang.t("%d Spools" % price), func(): send({"t": Proto.C_CASH_BUY, "product": pid, "skill": skill}), 90, 20)
 	b.name = "Buy_" + pid
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.icon = SPOOL_TEX
 	var short := price - int(c.get("spools", 0))
 	if short > 0:
 		b.disabled = true
@@ -141,6 +144,18 @@ func _price_button(c: Dictionary, prod: Dictionary, out_note: Array) -> Button:
 		out_note.append(need)
 	return b
 
+## The Spools currency icon (assets/ui/icon_spool, tools/art/menu_icons.py), at 1x like every
+## 16 px icon of the interface.
+const SPOOL_TEX := preload("res://assets/ui/icon_spool.png")
+static func spool_icon() -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = SPOOL_TEX
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	t.custom_minimum_size = Vector2(16, 16)
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return t
+
 func _open_site() -> void:
 	OS.shell_open(Fe4rConst.ACCOUNT_URL)
 
@@ -149,6 +164,7 @@ func _buy_spools_line() -> void:
 	text("Beta bonus: at launch, every account gets +50% of the Spools it bought during the beta.", 7, UiKit.C_ACCENT)
 	var b := UiKit.button("Buy Spools", _open_site, 120, 20)
 	b.name = "BuySpools"
+	b.icon = SPOOL_TEX
 	row([b])
 
 func _store(c: Dictionary) -> void:
