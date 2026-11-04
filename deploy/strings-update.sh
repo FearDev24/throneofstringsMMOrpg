@@ -59,8 +59,13 @@ install -m 755 "$DIR/deploy/strings-watchdog.sh" /usr/local/sbin/strings-watchdo
 install -m 755 "$DIR/deploy/strings-restore.sh" /usr/local/sbin/strings-restore
 install -m 644 "$DIR/deploy/strings-watchdog.service" /etc/systemd/system/strings-watchdog.service
 install -m 644 "$DIR/deploy/strings-watchdog.timer" /etc/systemd/system/strings-watchdog.timer
+# off-VM backup copies once a day (docs/BACKUPS.md "Off-VM copies")
+install -m 755 "$DIR/deploy/strings-offsite.sh" /usr/local/sbin/strings-offsite
+install -m 644 "$DIR/deploy/strings-offsite.service" /etc/systemd/system/strings-offsite.service
+install -m 644 "$DIR/deploy/strings-offsite.timer" /etc/systemd/system/strings-offsite.timer
 systemctl daemon-reload
 systemctl enable --now strings-watchdog.timer >/dev/null 2>&1 || true
+systemctl enable --now strings-offsite.timer >/dev/null 2>&1 || true
 systemctl restart strings-server
 systemctl reload caddy || true
 echo "Updated to $(git -C "$DIR" log -1 --format='%h %s')"

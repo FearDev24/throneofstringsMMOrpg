@@ -21,11 +21,11 @@ WEBHOOK="${STRINGS_ALERT_WEBHOOK:-}"
 EMAIL="${STRINGS_ALERT_EMAIL:-}"
 SENDER=$(python3 -c 'import json; c=json.load(open("/opt/strings/resources/data/server_config.json")); print(c.get("mail_from",""))' 2>/dev/null || echo "")
 
-send() {   # $1 = key (rate limit), $2 = message
-  local key="$1" msg="$2" now last
+send() {   # $1 = key (rate limit), $2 = message, $3 = seconds between two alerts (3600)
+  local key="$1" msg="$2" every="${3:-3600}" now last
   now=$(date +%s)
   last=$(cat "$STATE/$key" 2>/dev/null || echo 0)
-  [ $((now - last)) -lt 3600 ] && return 0
+  [ $((now - last)) -lt "$every" ] && return 0
   echo "$now" > "$STATE/$key"
   echo "$(date -u '+%F %T') UTC  $msg" >> "$LOG"
   local body
@@ -74,4 +74,18 @@ fi
 # 3. disk space
 USED=$(df --output=pcent / | tail -1 | tr -dc '0-9')
 [ "${USED:-0}" -ge 90 ] && send disk "Disco quase cheio: ${USED}% usado."
+
+# 4. the off-VM copy, once a day (docs/BACKUPS.md "Off-VM copies"): at most one alert a day
+OFF=/var/lib/strings_offsite/last.json
+if [ ! -f /etc/strings/backup.key ]; then
+  send offsite_setup "O backup externo ainda não foi configurado: rode sudo strings-offsite --init-key (docs/BACKUPS.md)." 86400
+elif [ -f "$OFF" ]; then
+  read -r OSTATE OUP OAT OMSG < <(python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); print(d.get("state", ""), "yes" if d.get("uploaded") else "no", int(d.get("at", 0)), d.get("message", "").replace("
+", " "))' "$OFF" 2>/dev/null || echo "error no 0 status unreadable")
+  if [ "$(( $(date +%s) - ${OAT:-0} ))" -gt 93600 ]; then
+    send offsite_old "O backup externo não roda há mais de 26 horas (strings-offsite.timer)." 86400
+  elif [ "$OSTATE" != ok ] || { [ "$OUP" != yes ] && [ -f /etc/strings/offsite.env ]; }; then
+    send offsite "Backup externo com problema: $OMSG" 86400
+  fi
+fi
 exit 0

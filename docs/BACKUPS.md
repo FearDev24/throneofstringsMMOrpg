@@ -11,6 +11,41 @@ security). A copy that could not be written completely is removed and logged as
 `BACKUP FAILED` or `HOURLY BACKUP FAILED`. `--no-backup` turns off both kinds (tests,
 scratch servers).
 
+## Off-VM copies (D-115)
+
+The backups above all live on the VM. Once a day two more copies leave it:
+
+| Copy | How | Where | Kept |
+|---|---|---|---|
+| Bucket | `strings-offsite.timer` (07:10 UTC) runs `strings-offsite`: the newest hourly backup, packed, **encrypted** (AES-256, key in `/etc/strings/backup.key`), checked to open again, then uploaded | Oracle Object Storage bucket (S3-compatible API, settings in `/etc/strings/offsite.env`) | a lifecycle rule on the bucket (30 days) |
+| VM folder | the same archive | `/var/lib/strings_offsite/` (`last.json` = the last run) | 14 |
+| Owner's PC | `tools\pull_offsite_backup.ps1`, a scheduled task (`tools\register_offsite_pull.ps1`) at 09:00 and at logon; checks the SHA-256 | `%USERPROFILE%\Documents\StringsBackups` | 30 |
+
+- **The key exists in two places only:** `/etc/strings/backup.key` (root) and the owner's
+  password manager. `sudo strings-offsite --init-key` creates it once and shows it once. Nobody
+  else ever sees it, and it never goes in the repository, a chat or a ticket.
+- **The bucket credentials** (a customer secret key) are written by the owner in
+  `/etc/strings/offsite.env` (root, 600). The script hands the secret to curl on stdin, never on
+  a command line.
+- **Alerts:** the watchdog (docs/MONITORING.md) sends at most one alert a day when the copy is not
+  set up, failed, was not uploaded, or did not run for 26 hours.
+- **Restoring from a copy:**
+  1. Put the archive on a machine with the key.
+  2. Run `sudo strings-offsite --decrypt <archive> /tmp/restore [key file]`.
+  3. Run `sudo strings-restore /tmp/restore/<backup>`.
+- **Set-up (owner, once):**
+  1. In the Oracle console, create the bucket (private) in the VM's region and note its
+     namespace.
+  2. Add a lifecycle rule that deletes objects after 30 days. Optionally, add a retention rule so
+     nothing can be deleted for 14 days.
+  3. Generate a customer secret key: Profile > Customer secret keys.
+  4. On the VM, run `sudo strings-offsite --init-key`, then save the key.
+  5. Write `/etc/strings/offsite.env`.
+  6. Run `sudo strings-offsite --test`, then `sudo strings-offsite`.
+  7. On the PC, run `.\tools\register_offsite_pull.ps1`.
+- **Tests:** `bash tools/test_offsite.sh` runs 14 checks in a scratch folder with a stand-in S3
+  API (key, encryption, wrong key, the signed upload, a failed upload, keeping 14).
+
 ## Restoring
 
 ```bash

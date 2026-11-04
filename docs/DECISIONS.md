@@ -1615,3 +1615,17 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   weapons (rare) are the one exception, as training gear, not combat gear (`test_items`).
 - **Seen, not changed:** at 1366x768 the group cooldown strip has no room beside the vitals
   (69 px for 74) and stays hidden, as before.
+
+## D-115 — Off-VM backup copies (bucket + the owner's PC)
+- **Owner, 2026-11-04:** launch review blocker B1. The copy goes to an Oracle Object Storage
+  bucket and to the owner's PC ("Oracle + meu PC").
+- **What changed:**
+  - `deploy/strings-offsite.sh`, with its service and daily timer, installed by `strings-update`;
+  - an off-VM check in the watchdog;
+  - `tools/pull_offsite_backup.ps1` and `tools/register_offsite_pull.ps1`.
+- **Security:**
+  - The archives are encrypted with a key that only the VM and the owner's password manager hold.
+  - The bucket secret stays in `/etc/strings/offsite.env`, written by the owner.
+  - Neither ever passes through the repository or this assistant.
+- **Details:** docs/BACKUPS.md "Off-VM copies".
+- **Tests:** `tools/test_offsite.sh` (14/14); the PC script against the VM, which has no copy yet.
