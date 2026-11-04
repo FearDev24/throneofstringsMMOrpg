@@ -792,7 +792,7 @@ func _layout() -> void:
 	battle_list.position = Vector2(W - 116, 62)
 	joystick.position = Vector2(6, H - joystick.custom_minimum_size.y - 6)
 	btn_turn.position = Vector2(joystick.position.x + joystick.custom_minimum_size.x - 20, joystick.position.y - 20)
-	var chat_w := clampf(W - joystick.custom_minimum_size.x - 12 - 170, 160, 260)
+	var chat_w := clampf(W - joystick.custom_minimum_size.x - 12 - 200, 160, 260)   # ends before the potions
 	chat.log_label.custom_minimum_size.x = chat_w
 	chat.input.custom_minimum_size.x = chat_w - 70
 	chat.reset_size()
@@ -805,8 +805,8 @@ func _layout() -> void:
 		Vector2(W - 112, H - 120), Vector2(W - 146, H - 96)]
 	for i in SPELL_SLOTS:
 		spell_btns[i].position = sp[i]
-	btn_hp.position = Vector2(W - 150, H - 30)
-	btn_mp.position = Vector2(W - 120, H - 20)
+	btn_hp.position = Vector2(W - 180, H - 30)       # the two potions side by side, whole on the screen
+	btn_mp.position = Vector2(W - 150, H - 30)
 	btn_loot.position = Vector2(W - 150, H - 62)
 	btn_use.position = Vector2(W - 28, H - 138)
 	debug_label.position = Vector2(W / 2 - 60, 60)

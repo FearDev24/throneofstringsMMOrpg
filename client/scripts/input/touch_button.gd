@@ -120,13 +120,17 @@ func _draw() -> void:
 			ty = size.x * 0.5 + fs * 0.35                          # "+" of an empty slot: in its square
 		var col := Color(1, 1, 1, 0.95 * a) if not disabled else Color(0.6, 0.6, 0.6)
 		var shown := Lang.t(text)                 # drawn by hand: translated here (docs/LANGUAGES.md)
+		var tw := f.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz_hud(fs)).x
+		# centred on the button, but a label wider than a button at the screen's edge ("REPOUSO"
+		# on the phone's USE button) moves inwards instead of being cut
+		var tx := (size.x - tw) * 0.5
+		tx = maxf(minf(tx, get_viewport_rect().size.x - global_position.x - tw - 2.0), 2.0 - global_position.x)
 		if icon != null:
 			# a key under an icon sits on its own small dark plate, apart from the frame's rivets
-			var tw := f.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz_hud(fs)).x
-			var plate := Rect2(Vector2((size.x - tw) * 0.5 - 2.0, ty - UiKit.tsz_hud(fs) + 1.0), Vector2(tw + 4.0, UiKit.tsz_hud(fs) - 1.0))
+			var plate := Rect2(Vector2(tx - 2.0, ty - UiKit.tsz_hud(fs) + 1.0), Vector2(tw + 4.0, UiKit.tsz_hud(fs) - 1.0))
 			draw_rect(plate, Color(0.03, 0.02, 0.05, 0.75 * a))
-		draw_string_outline(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz_hud(fs), 2, Color(0, 0, 0, 0.85 * a))
-		draw_string(f, Vector2(0, ty), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiKit.tsz_hud(fs), col)
+		draw_string_outline(f, Vector2(tx, ty), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz_hud(fs), 2, Color(0, 0, 0, 0.85 * a))
+		draw_string(f, Vector2(tx, ty), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.tsz_hud(fs), col)
 	if cooldown_frac > 0.0:
 		# a clock sweep: the dark part shrinks clockwise from 12 o'clock, with a lit edge
 		var a0 := -PI / 2 + TAU * (1.0 - cooldown_frac)

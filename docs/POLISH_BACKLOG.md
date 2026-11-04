@@ -161,3 +161,12 @@ Art review: `docs/art_review/2026-10-22_art_review.md` (an art-director agent ov
 | 65 | The mission tracker tab gets its icon | done | `menu_tracker`, a clipboard with ticked lines (it was the only tab with none); "Tracker" is translated ("Rastreador") |
 | 66 | Tab icons at 1x | done | They were drawn at 12 px from 16 px art (a non-integer scale, so blurry). Now 16 px |
 | 67 | No icon alone on the menu's last row | done | The icon menu spreads its icons evenly over the rows (17 visible: 6/6/5 instead of 8/8/1). Capture: `docs/decisoes/layout_c_abas_icones.png`; layout e2e 20/0 |
+
+## Phone check after layout C (2026-11-04)
+
+The real client with the phone HUD at 1600x720 and 1280x720 (`tests/e2e/mobile_e2e.gd`; 39/0 at each size): none of the PC parts (columns, tabs, icon menu, 24 slots) appears, every control is on the screen and at least 44 px to touch, and 9 main windows open whole and close.
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 68 | The mana potion was cut at the bottom of the phone screen | done | It sat 6 px below the edge since the first HUD. The two potions are now side by side at the bottom of the action cluster, and the chat ends before them (it never covers them, even at 1280x720). Before / after: `docs/decisoes/celular_acoes_antes_depois.png` |
+| 69 | "REPOUSO" was cut at the right edge | done | A touch button's label wider than the button (the USE button by a statue) moves inwards instead of leaving the screen (`TouchButton`) |
