@@ -59,6 +59,8 @@ func _init(p_gs: GameServer, p_mailer: Mailer = null, p_payments: SpoolPayments 
 	gs = p_gs
 	mailer = p_mailer if p_mailer else Mailer.new(gs.cfg, gs.log)
 	payments = p_payments if p_payments else SpoolPayments.new(gs)
+	if payments.mailer == null:
+		payments.mailer = mailer
 	ranking = Ranking.new(gs)
 
 func start(port: int, bind := "127.0.0.1") -> Error:

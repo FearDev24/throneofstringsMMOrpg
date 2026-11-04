@@ -253,6 +253,16 @@ buying stays off there.
   - `/purchases` (or `/launchbonus` with no argument) shows the totals first.
 - **The launch reset must keep `purchases/`,** along with `security/`.
 
+**Receipts by e-mail (D-111):**
+- An approved purchase e-mails a receipt (`MailText.receipt_*`) to the account's **confirmed**
+  e-mail, once per order (`receipt_at`): pack, Spools, amount, Pix or card, Brasília date and
+  time, our order id, Mercado Pago's order id, and the version of the rules accepted with when.
+  A first card purchase gets it on approval, with the 2-hour note; its release sends none.
+- A refund or chargeback e-mails what was taken back, the balance and the refund count (with the
+  warning at 2 and the lock at 3).
+- Proof for the buyer, and for the team in a dispute. An unconfirmed e-mail gets nothing.
+  Preview: `docs/decisoes/comprovante_email.jpg`.
+
 **Testing locally:** start a dev server with `--payments=fake --http-port=8797`. Without
 `--no-dev` the page shows "Aprovar pagamento de teste" after "Comprar", and nothing is charged.
 `fake` is refused on a server started with `--no-dev`, as the public one is. Unit tests:

@@ -1546,3 +1546,14 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - real client: `tests/e2e/layout_c_e2e.gd`, 20 checks at 1366x768 and 20 at 1920x1080
     (`docs/decisoes/layout_c_1366.png`, `layout_c_1920.png`).
 - **Also fixed:** the menu buttons were cut at the right edge in pt-BR.
+
+## D-111 — Purchase receipts by e-mail
+- **Owner, 2026-11-04:** suggestion 1, "comprovante por e-mail".
+- **What changed (server):** every approved Spools purchase e-mails a receipt to the account's
+  confirmed e-mail (pack, Spools, amount, Pix or card, date in Brasília time, order ids, rules
+  version accepted and when), once per order; a refund or chargeback e-mails what was taken back
+  and the refund count. The account e-mails now declare UTF-8. The site's purchase rules mention
+  the receipt (informative; the rules version stays 3).
+- **Tests:** `test_spool_payments` (receipt once, never to an unconfirmed e-mail, card hold, no
+  second receipt on release, refund e-mail, Brasília time); preview
+  `docs/decisoes/comprovante_email.jpg`. Details: docs/WEBSITE.md "Receipts by e-mail".

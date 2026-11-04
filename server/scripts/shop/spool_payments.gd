@@ -46,6 +46,9 @@ var host: Node = null
 ## with done(code: int, data). HTTPRequest by default; tests replace it.
 var http: Callable
 var _checked := {}                 # order id -> unix time of the last lookup on Mercado Pago
+## Receipts: an approved purchase and a refund are e-mailed to the account's confirmed e-mail
+## (proof for the buyer, and for the team in a dispute). WebApi hands over its Mailer.
+var mailer: Mailer = null
 
 func _init(p_gs: GameServer, p_host: Node = null) -> void:
 	gs = p_gs
@@ -276,9 +279,11 @@ func apply_order(mp: Dictionary) -> String:
 				# first card purchase of this account: the Spools arrive after CARD_HOLD_S
 				o["status"] = "holding"
 				o["release_at"] = gs.unix_time() + CARD_HOLD_S
+				o["receipt_at"] = gs.unix_time()
 				if not _save(acc, doc):
 					gs.log.error("pay", "could not save the held order %s" % ref)
 					return "pending"
+				_mail_receipt(acc, doc, oid)
 				gs.log.info("pay", "order %s paid by card (Mercado Pago %s): first card purchase, %d Spools held for %d min" % [ref, o["mp_order"], int(o["spools"]), CARD_HOLD_S / 60])
 				_tell(acc, "Payment approved! For safety, the Spools of a first card purchase arrive in %d hours." % (CARD_HOLD_S / 3600))
 				return "holding"
@@ -301,6 +306,7 @@ func apply_order(mp: Dictionary) -> String:
 				doc["buy_locked"] = {"at": gs.unix_time(), "refunds": refunds.size()}
 			_save(acc, doc)
 			gs.log.warn("pay", "order %s %s: -%d Spools, now %d (refunds on the account: %d)" % [ref, status, int(o["spools"]), int(doc.get("spools", 0)), refunds.size()])
+			_mail_refund(acc, doc, oid, int(o["spools"]) if was == "paid" else 0)
 			_tell(acc, "A Spools purchase was refunded: -%d Spools." % (int(o["spools"]) if was == "paid" else 0))
 			if not held.is_empty():
 				_tell(acc, "The balance is negative: %d Store cosmetics bought after that purchase are held until it is settled." % held.size())
@@ -337,15 +343,58 @@ func _credit(acc: String, doc: Dictionary, oid: String) -> bool:
 	o["status"] = "paid"
 	o["paid_at"] = gs.unix_time()
 	o.erase("release_at")
+	var receipt := not o.has("receipt_at")      # a held purchase got its receipt when approved
+	if receipt:
+		o["receipt_at"] = gs.unix_time()
 	var back := restore_held(doc)
 	if not _save(acc, doc):
 		gs.log.error("pay", "could not save the paid order %s-%s" % [acc, oid])
 		return false
+	if receipt:
+		_mail_receipt(acc, doc, oid)
 	gs.log.info("pay", "order %s-%s paid (Mercado Pago %s): +%d Spools, now %d" % [acc, oid, str(o.get("mp_order", "")), int(o["spools"]), int(doc.get("spools", 0))])
 	_tell(acc, "Payment approved: +%d Spools. Thank you for supporting Strings!" % int(o["spools"]))
 	if back > 0:
 		_cosmetics_changed(acc)
 	return true
+
+## The purchase receipt, once per order, to the account's e-mail if it is confirmed.
+func _mail_receipt(acc: String, doc: Dictionary, oid: String) -> void:
+	var to := _mail_to(doc)
+	if to == "":
+		return
+	var r := _receipt_fields(acc, doc["orders"][oid], oid)
+	mailer.send(to, "Comprovante de compra: %s Carretéis · %s" % [r["spools"], gs.cfg.mail_from_name],
+		MailText.receipt_text(r), MailText.receipt_html(r))
+	gs.log.info("pay", "receipt of order %s-%s e-mailed" % [acc, oid])
+
+## The refund notice: what was taken back and the account's refund count.
+func _mail_refund(acc: String, doc: Dictionary, oid: String, taken: int) -> void:
+	var to := _mail_to(doc)
+	if to == "":
+		return
+	var r := _receipt_fields(acc, doc["orders"][oid], oid)
+	r["taken"] = str(taken)
+	r["balance"] = str(int(doc.get("spools", 0)))
+	r["refunds"] = str(doc.get("refunds", []).size())
+	r["locked"] = doc.has("buy_locked")
+	mailer.send(to, "Reembolso registrado: pedido %s · %s" % [oid, gs.cfg.mail_from_name],
+		MailText.refund_text(r), MailText.refund_html(r))
+
+func _mail_to(doc: Dictionary) -> String:
+	if mailer == null or not bool(doc.get("email_verified", false)):
+		return ""
+	return str(doc.get("email", ""))
+
+func _receipt_fields(acc: String, o: Dictionary, oid: String) -> Dictionary:
+	var site := gs.cfg.site_url.rstrip("/")
+	return {"account": acc, "order": oid, "mp_order": str(o.get("mp_order", "")), "pack": str(o.get("name", "")),
+		"spools": str(int(o.get("spools", 0))), "amount": ("R$ %.2f" % float(o.get("amount", 0))).replace(".", ","),
+		"method": "Cartão" if bool(o.get("card", false)) else "Pix",
+		"date": MailText.brasilia(int(o.get("receipt_at", gs.unix_time()))),
+		"rules": str(int(o.get("rules", 0))), "agreed": MailText.brasilia(int(o.get("created", 0))),
+		"hold_h": str(CARD_HOLD_S / 3600) if str(o.get("status", "")) == "holding" else "",
+		"link": site + "/conta.html#carreteis", "terms": site + "/termos.html"}
 
 ## The payment of a Mercado Pago order was made by a card (credit, debit or prepaid). Pix is
 ## "bank_transfer".

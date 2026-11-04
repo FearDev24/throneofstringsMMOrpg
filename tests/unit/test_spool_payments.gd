@@ -447,3 +447,44 @@ func test_the_ledger_survives_a_reset_and_pays_once() -> void:
 	web.payments.grant_launch_bonus()
 	assert_eq(int(_doc()["spools"]), 575, "once")
 	assert_true(web.payments.purchases_summary().contains("1 accounts already paid"))
+
+## D-111: an approved purchase and a refund are e-mailed (only to a confirmed e-mail), once.
+func _mails(subject: String) -> Array:
+	return web.mailer.sent.filter(func(m): return str(m.subject).contains(subject))
+
+func test_a_receipt_is_emailed_once_to_a_confirmed_email() -> void:
+	_mercadopago()
+	var a := str(_buy("punhado").body.order)
+	_notify(_mp_set(a, "processed"))
+	assert_eq(_mails("Comprovante").size(), 0, "never to an e-mail that is not confirmed")
+	_verify_email()
+	var b := str(_buy("carretel").body.order)
+	var id := _mp_set(b, "processed")
+	_notify(id)
+	_notify(id)
+	var got := _mails("Comprovante")
+	assert_eq(got.size(), 1, "once per order")
+	var m: Dictionary = got[0]
+	assert_eq(m.to, "b@example.com")
+	for want in ["Carretel", "210", "R$ 9,90", "Pix", b, id, "versão %d" % SpoolPayments.RULES_VERSION, "https://jogo.example/termos.html", "(Brasília)"]:
+		assert_true(str(m.text).contains(want) and str(m.html).contains(want), "receipt shows " + want)
+	# a first card purchase: the receipt on approval says when they arrive, none on release
+	var c := str(_buy("punhado").body.order)
+	_notify(_mp_set(c, "processed", "", "BRL", true))
+	assert_eq(_doc()["orders"][c].status, "holding")
+	got = _mails("Comprovante")
+	assert_eq(got.size(), 2)
+	assert_true(str(got[1].text).contains("Cartão") and str(got[1].text).contains("chegam em 2 horas"))
+	tw.gs.unix_offset += SpoolPayments.CARD_HOLD_S + 1
+	web.payments.release_due("buyer")
+	assert_eq(_doc()["orders"][c].status, "paid")
+	assert_eq(_mails("Comprovante").size(), 2, "no second receipt when the Spools are released")
+	# a refund is e-mailed too
+	_mp_set(b, "refunded")
+	_notify(id)
+	var rf := _mails("Reembolso")
+	assert_eq(rf.size(), 1)
+	assert_true(str(rf[0].text).contains("Carretéis descontados: 210") and str(rf[0].text).contains("Reembolsos nesta conta: 1"), str(rf[0].text))
+
+func test_brasilia_time() -> void:
+	assert_eq(MailText.brasilia(1793790000), "04/11/2026 08:00")
