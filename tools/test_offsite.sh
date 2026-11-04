@@ -51,6 +51,10 @@ class H(http.server.BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(n)
         name = self.path.strip("/").replace("/", "__")
+        if os.path.exists(os.path.join(root, name)):   # like the bucket's retention rule
+            self.send_response(403); self.end_headers()
+            self.wfile.write(b"<Error><Code>RetentionRuleViolation</Code><Message>The operation was blocked by a retention rule.</Message></Error>")
+            return
         open(os.path.join(root, name), "wb").write(body)
         open(os.path.join(root, name + ".auth"), "w").write(self.headers.get("Authorization", ""))
         self.send_response(200); self.end_headers()
@@ -73,8 +77,14 @@ G="$T/s3/strings-backups__strings-2026-11-04T11-00-00.tar.gz.enc"
 check "uploaded to the bucket" "[ -s '$G' ] && grep -q '\"uploaded\": true' '$T/r/out/last.json'"
 check "the same bytes" "cmp -s '$F' '$G'"
 check "signed with AWS SigV4 for the region, the key id only" "grep -q 'AWS4-HMAC-SHA256 Credential=testkeyid/[0-9]*/sa-saopaulo-1/s3/aws4_request' '$G.auth' && ! grep -q testsecretvalue '$G.auth'"
-bash "$S" --test >/dev/null 2>&1
-check "--test uploads a test object" "[ -s '$T/s3/strings-backups__strings-offsite-test.txt' ]"
+out=$(bash "$S" 2>&1)
+check "a second run in the same hour does not upload again" "echo \"\$out\" | grep -q 'already uploaded' && grep -q '\"uploaded\": true' '$T/r/out/last.json'"
+bash "$S" --test >/dev/null 2>&1; sleep 1; bash "$S" --test >/dev/null 2>&1
+check "--test uploads a new test object each time" "[ \$(ls '$T/s3'/strings-backups__strings-offsite-test-*.txt | wc -l) -eq 2 ]"
+rm -f "$T/r/out/last.json"
+out=$(bash "$S" 2>&1)
+check "a refused upload shows Oracle's reason" "echo \"\$out\" | grep -q RetentionRuleViolation && grep -q '\"state\": \"error\"' '$T/r/out/last.json'"
+rm -f "$T/r/out/last.json"
 kill $SPID 2>/dev/null; wait $SPID 2>/dev/null
 sed -i "s/$PORT/1/" "$T/r/offsite.env"
 bash "$S" >/dev/null 2>&1

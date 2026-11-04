@@ -62,8 +62,12 @@ upload() {   # $1 = local file, $2 = object name; the secret never goes on a com
     [ -n "${STRINGS_OFFSITE_ENDPOINT:-}" ] && [ -n "${STRINGS_OFFSITE_BUCKET:-}" ] && [ -n "${STRINGS_OFFSITE_KEY_ID:-}" ] \
       && [ -n "${STRINGS_OFFSITE_SECRET:-}" ] && [ -n "${STRINGS_OFFSITE_REGION:-}" ] || exit 3
     printf 'user = "%s:%s"\n' "$STRINGS_OFFSITE_KEY_ID" "$STRINGS_OFFSITE_SECRET" \
-      | curl -fsS --max-time 300 --retry 3 -K - --aws-sigv4 "aws:amz:${STRINGS_OFFSITE_REGION}:s3" \
-          -T "$1" "${STRINGS_OFFSITE_ENDPOINT%/}/${STRINGS_OFFSITE_BUCKET}/$2" >/dev/null )
+      | curl -sS --fail-with-body --max-time 300 --retry 3 -K - --aws-sigv4 "aws:amz:${STRINGS_OFFSITE_REGION}:s3" \
+          -T "$1" "${STRINGS_OFFSITE_ENDPOINT%/}/${STRINGS_OFFSITE_BUCKET}/$2" > "$1.resp" 2>&1
+    rc=$?
+    # Oracle's reason (e.g. RetentionRuleViolation: the bucket's retention rule refuses to overwrite)
+    [ $rc = 0 ] || grep -oE '<(Code|Message)>[^<]*' "$1.resp" | sed 's/<[A-Za-z]*>/  /' >&2
+    rm -f "$1.resp"; exit $rc )
 }
 
 case "${1:-}" in
@@ -84,8 +88,9 @@ case "${1:-}" in
     exit 0 ;;
   --test)
     [ -f "$ENV" ] || { echo "No $ENV yet (see docs/BACKUPS.md)."; exit 1; }
-    T=$(mktemp); echo "strings offsite test $(date -u +%FT%TZ)" > "$T"
-    if upload "$T" "strings-offsite-test.txt"; then echo "Upload OK: strings-offsite-test.txt is in the bucket."; rc=0
+    # a new name each time: the bucket's retention rule refuses to overwrite an object
+    T=$(mktemp); TN="strings-offsite-test-$(date -u +%Y%m%dT%H%M%SZ).txt"; echo "strings offsite test $(date -u +%FT%TZ)" > "$T"
+    if upload "$T" "$TN"; then echo "Upload OK: $TN is in the bucket."; rc=0
     else echo "Upload FAILED: check the values in $ENV (endpoint, region, bucket, key)."; rc=1; fi
     rm -f "$T"; exit $rc ;;
   --decrypt)
@@ -122,6 +127,12 @@ ls -1t "$OUT"/strings-*.tar.gz.enc 2>/dev/null | tail -n +$((KEEP + 1)) | xargs 
 if [ ! -f "$ENV" ]; then
   status ok "made here; no $ENV yet, so not uploaded" "$NAME" "$SHA" "$BYTES" no
   echo "Made $NAME ($BYTES bytes). Not uploaded: no $ENV yet."; exit 0
+fi
+if [ -f "$STATUS" ] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("file")==sys.argv[2] and d.get("uploaded") else 1)' "$STATUS" "$NAME"; then
+  # the same hourly backup was already uploaded (a second run in the same hour): the bucket's
+  # retention rule would refuse to overwrite it, and it is already there
+  status ok "already uploaded" "$NAME" "$SHA" "$BYTES" yes
+  echo "$NAME was already uploaded."; exit 0
 fi
 if upload "$OUT/$NAME" "$NAME"; then
   status ok "uploaded" "$NAME" "$SHA" "$BYTES" yes
