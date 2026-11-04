@@ -43,8 +43,14 @@ The backups above all live on the VM. Once a day two more copies leave it:
   5. Write `/etc/strings/offsite.env`.
   6. Run `sudo strings-offsite --test`, then `sudo strings-offsite`.
   7. On the PC, run `.\tools\register_offsite_pull.ps1`.
-- **Tests:** `bash tools/test_offsite.sh` runs 14 checks in a scratch folder with a stand-in S3
-  API (key, encryption, wrong key, the signed upload, a failed upload, keeping 14).
+- **Done 2026-11-04:** bucket `strings-backups` (namespace `gr0grcyi7sfm`, sa-saopaulo-1),
+  lifecycle delete after 30 days, retention 14 days. The retention rule refuses to overwrite an
+  object, so `--test` writes a new test object each time, a second run in the same hour does not
+  upload again, and a refused upload prints Oracle's reason (e.g. `RetentionRuleViolation`). A
+  new customer secret key took about 15 minutes to be accepted everywhere.
+- **Tests:** `bash tools/test_offsite.sh` runs 16 checks in a scratch folder with a stand-in S3
+  API (key, encryption, wrong key, the signed upload, a failed upload, the retention rule,
+  keeping 14).
 
 ## Restoring
 
