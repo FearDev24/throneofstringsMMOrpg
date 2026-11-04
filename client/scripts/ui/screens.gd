@@ -260,6 +260,15 @@ class CharacterScreen extends PanelContainer:
 	var hero_info: Label
 	var play_btn: Button
 	var selected := ""
+	# deleting a character (D-112): its own panel in place of "Create character"
+	var create_box: VBoxContainer
+	var del_btn: Button
+	var del_box: VBoxContainer
+	var del_text: Label
+	var del_name: LineEdit
+	var del_pw: LineEdit
+	var del_go: Button
+	var del_target := ""
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		Screens.card_style(self)
@@ -284,12 +293,22 @@ class CharacterScreen extends PanelContainer:
 		left.add_child(UiKit.label("Your characters", 10, UiKit.C_ACCENT))
 		list_box = VBoxContainer.new()
 		left.add_child(list_box)
-		left.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
+		var lrow := HBoxContainer.new()
+		left.add_child(lrow)
+		lrow.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
+		del_btn = UiKit.button("Delete", func(): show_delete(selected), 80, 16)
+		del_btn.name = "DeleteChar"
+		del_btn.add_theme_color_override("font_color", UiKit.C_BAD)
+		lrow.add_child(del_btn)
 		if gc.get("newer_build"):
 			left.add_child(Screens.update_notice(false))
 		var right := VBoxContainer.new()
 		right.custom_minimum_size.x = 280
 		h.add_child(right)
+		create_box = VBoxContainer.new()
+		right.add_child(create_box)
+		_build_delete(right)
+		right = create_box
 		right.add_child(UiKit.label("Create character", 10, UiKit.C_ACCENT))
 		var cd := GameData.get_instance().character
 		name_edit = LineEdit.new()
@@ -325,10 +344,72 @@ class CharacterScreen extends PanelContainer:
 		status = UiKit.label("", 8, UiKit.C_BAD)
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status.custom_minimum_size.x = 270
-		right.add_child(status)
+		create_box.get_parent().add_child(status)     # under either panel
 		_pick("warrior")
 		_check_name()
 		refresh()
+	## The delete panel: what is lost and what stays, then the name and the password.
+	func _build_delete(parent: Control) -> void:
+		del_box = VBoxContainer.new()
+		del_box.name = "DeleteBox"
+		del_box.visible = false
+		parent.add_child(del_box)
+		del_box.add_child(UiKit.label("Delete character", 10, UiKit.C_BAD))
+		del_text = UiKit.label("", 8)
+		del_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		del_text.custom_minimum_size.x = 270
+		del_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		del_box.add_child(del_text)
+		del_name = LineEdit.new()
+		del_name.name = "DeleteName"
+		del_name.custom_minimum_size = Vector2(200, 16)
+		del_name.text_changed.connect(func(_t): _check_delete())
+		del_box.add_child(del_name)
+		del_pw = LineEdit.new()
+		del_pw.name = "DeletePassword"
+		del_pw.secret = true
+		del_pw.placeholder_text = "Account password"
+		del_pw.custom_minimum_size = Vector2(200, 16)
+		del_pw.text_changed.connect(func(_t): _check_delete())
+		del_pw.text_submitted.connect(func(_t): if not del_go.disabled: _delete())
+		del_box.add_child(del_pw)
+		var row := HBoxContainer.new()
+		del_box.add_child(row)
+		del_go = UiKit.button("Delete forever", _delete, 110, 18)
+		del_go.name = "DeleteConfirm"
+		del_go.add_theme_color_override("font_color", UiKit.C_BAD)
+		row.add_child(del_go)
+		row.add_child(UiKit.button("Cancel", hide_delete, 80, 18))
+
+	func show_delete(n: String) -> void:
+		if n == "":
+			return
+		del_target = n
+		del_text.text = Lang.t("%s, its items, gold, bank and progress will be deleted. Spools, Premium and Store cosmetics stay on the account. If it was a mistake, the team can bring it back within 30 days; after that it is gone for good.") % n \
+			+ "\n" + Lang.t("To confirm, type the name and your account password.")
+		del_name.text = ""
+		del_name.placeholder_text = n
+		del_pw.text = ""
+		create_box.visible = false
+		del_box.visible = true
+		set_status("")
+		_check_delete()
+		del_name.grab_focus()
+
+	func hide_delete() -> void:
+		del_target = ""
+		del_pw.text = ""
+		del_box.visible = false
+		create_box.visible = true
+
+	func _check_delete() -> void:
+		del_go.disabled = del_name.text.strip_edges().to_lower() != del_target.to_lower() or del_pw.text == ""
+
+	func _delete() -> void:
+		gc.send({"t": Proto.C_DELETE_CHAR, "name": del_target, "password": del_pw.text})
+		del_pw.text = ""                      # never kept after it is sent
+		_check_delete()
+
 	func _pick(v: String) -> void:
 		voc = v
 		for k in voc_btns:
@@ -401,9 +482,13 @@ class CharacterScreen extends PanelContainer:
 		stage.visible = selected != ""
 		hero_info.visible = selected != ""
 		play_btn.visible = selected != ""
+		del_btn.visible = selected != ""
+		if del_box.visible and not del_target in names:
+			hide_delete()                     # it was deleted
 		play_btn.text = Lang.t("Play as %s" % selected) if selected != "" else ""
-	func set_status(t: String) -> void:
+	func set_status(t: String, ok := false) -> void:
 		status.text = t
+		status.add_theme_color_override("font_color", UiKit.C_GOOD if ok else UiKit.C_BAD)
 
 ## Character screen: the chosen hero on a stone pedestal with the gold thread, in a shaft of
 ## light with motes rising, as last dressed (outfit and dye colours), breathing and now and

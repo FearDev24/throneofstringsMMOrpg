@@ -24,6 +24,23 @@
   - Password resets by e-mail go only to a confirmed address and are **never** offered to GM
     or staff accounts. A refused attempt is written to the audit log.
 
+## Deleting a character (D-112)
+- **From the character list:** "Excluir" under the list opens a panel in place of "Criar
+  personagem". It says what is lost (the character, its items, gold, bank and progress) and what
+  stays on the account (Spools, Premium, Store cosmetics). The player types the character's name
+  and the **account password**. The password field is emptied as soon as it is sent.
+- **The server decides** (`server/scripts/auth/character_deletion.gd`, message
+  `C_DELETE_CHAR`). The password is checked like a login, with the same lockouts and failure
+  count, and only the account's own characters can be deleted.
+- **Refused while** the character is in the game, leads a guild, has market offers, or has market
+  deliveries waiting. The player settles those first, so nothing is lost on the way.
+- **Cleaned up:** the guild membership and any guild invites to the character. Friend lists show
+  a deleted friend as gone, and a bank transfer to it fails as for a name that never existed.
+- **Archived for 30 days** (`deleted_characters/<name>`): the name stays held, and the team can
+  bring the character back with the GM command `/restorechar <name>` (if the name is still free
+  and the account has a free slot). After 30 days the name can be taken again. GM accounts write
+  every deletion to the audit log.
+
 ## Layer 2: the GM account (Adm Leo)
 A GM account's password alone gives **no** power. Powers are unlocked in game with **two
 things only the owner has**:

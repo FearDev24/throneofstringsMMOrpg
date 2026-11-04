@@ -15,6 +15,7 @@ const C_HELLO := "hello"
 const C_REGISTER := "register"
 const C_LOGIN := "login"
 const C_CREATE_CHAR := "create_character"
+const C_DELETE_CHAR := "delete_character"   # {name, password} from the character list (D-112)
 const C_ENTER := "enter_world"
 const C_LOGOUT := "logout"
 const C_PING := "ping"

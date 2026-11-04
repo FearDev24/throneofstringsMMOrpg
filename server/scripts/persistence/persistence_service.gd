@@ -39,6 +39,12 @@ func save_character(name: String, doc: Dictionary) -> bool:
 	if not ok and log: log.error("persist", "failed to save character %s" % name)
 	return ok
 
+## Removes the character's record (CharacterDeletion archives it first).
+func delete_character(name: String) -> bool:
+	var ok := backend.delete_doc("characters", key(name))
+	if not ok and log: log.error("persist", "failed to delete character %s" % name)
+	return ok
+
 func character_exists(name: String) -> bool:
 	return backend.exists("characters", key(name))
 
@@ -52,6 +58,7 @@ class Backend extends RefCounted:
 	func save_doc(_col: String, _k: String, _doc: Dictionary) -> bool: return false
 	func exists(_col: String, _k: String) -> bool: return false
 	func keys(_col: String) -> Array: return []
+	func delete_doc(_col: String, _k: String) -> bool: return false
 
 class MemoryBackend extends Backend:
 	var store := {}
@@ -66,6 +73,8 @@ class MemoryBackend extends Backend:
 		return store.get(col, {}).has(k)
 	func keys(col: String) -> Array:
 		return store.get(col, {}).keys()
+	func delete_doc(col: String, k: String) -> bool:
+		return store.get(col, {}).erase(k)
 
 ## One JSON document per record, written atomically (tmp + rename, previous kept as .bak).
 class JsonFileBackend extends Backend:
@@ -84,6 +93,14 @@ class JsonFileBackend extends Backend:
 			if f.ends_with(".json"):                 # not the .tmp / .bak copies
 				out.append(f.trim_suffix(".json"))
 		return out
+	## The record and its .bak / .tmp copies.
+	func delete_doc(col: String, k: String) -> bool:
+		if not exists(col, k):
+			return false
+		for suffix in [".bak", ".tmp"]:
+			if FileAccess.file_exists(_path(col, k) + suffix):
+				DirAccess.remove_absolute(_path(col, k) + suffix)
+		return DirAccess.remove_absolute(_path(col, k)) == OK
 	func load_doc(col: String, k: String):
 		if not exists(col, k):
 			return null

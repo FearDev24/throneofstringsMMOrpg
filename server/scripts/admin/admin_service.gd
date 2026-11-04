@@ -34,7 +34,7 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h> | /buyunlock <account> | /purchases | /launchbonus [grant]"
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h> | /buyunlock <account> | /restorechar <name> | /purchases | /launchbonus [grant]"
 		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
 		"god", "allspells", "nocd", "ghost":
 			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
@@ -153,6 +153,11 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			if a.size() > 0 and a[0] == "grant":
 				return gs.web_payments.grant_launch_bonus()
 			return gs.web_payments.purchases_summary() + " Type /launchbonus grant at the official launch."
+		"restorechar":
+			# a character deleted by its player in the last 30 days (D-112)
+			if a.is_empty():
+				return "Usage: /restorechar <name>"
+			return gs.deletion.restore(" ".join(a).capitalize())
 		"buyunlock":
 			# lets an account locked after refunds buy Spools again (docs/WEBSITE.md "Refunds")
 			if a.is_empty():

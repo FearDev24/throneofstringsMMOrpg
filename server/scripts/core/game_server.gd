@@ -44,6 +44,7 @@ var sessions := {}                      # session id -> Session
 var world: WorldService
 var interest: InterestService
 var auth: AuthService
+var deletion: CharacterDeletion
 var security: GmSecurity
 var player_sessions: PlayerSessionService
 var resume: ResumeService
@@ -123,6 +124,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	world = WorldService.new(self)
 	interest = InterestService.new(self)
 	auth = AuthService.new(self)
+	deletion = CharacterDeletion.new(self)
 	security = GmSecurity.new(self)
 	security.reload()
 	player_sessions = PlayerSessionService.new(self)
@@ -302,6 +304,7 @@ func _register_routes() -> void:
 	_route(Proto.C_GM_PAIR, ST_LOGGED, security.handle_pair)
 	_route(Proto.C_GM_OWNER, ST_LOGGED, security.handle_owner)
 	_route(Proto.C_CREATE_CHAR, ST_AUTHED, auth.handle_create_character)
+	_route(Proto.C_DELETE_CHAR, ST_AUTHED, func(s, m): deletion.handle(s, m))
 	_route(Proto.C_ENTER, ST_AUTHED, player_sessions.handle_enter)
 	_route(Proto.C_LOGOUT, ST_GAME, func(s, _m): player_sessions.request_logout(s.player))
 	_route(Proto.C_MOVE, ST_GAME, func(s, m): world.set_move_dir(s.player, Proto.get_int(m, "d")))

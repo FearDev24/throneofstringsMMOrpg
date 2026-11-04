@@ -30,6 +30,7 @@ var is_admin := false
 var gm_capable := false              # a GM account: powers still need the device + phone unlock
 var gm_revealed := false             # the GM button shows only after the owner's secret chat command
 var characters: Array = []
+var deleted_character := ""          # the last S_CHAR_LIST came after deleting this one (D-112)
 var vocations: Array = []
 var arrival := false              # this character never entered the world before (Chapter I)
 var in_game := false
@@ -105,6 +106,7 @@ func apply(msg: Dictionary) -> void:
 			login_ok.emit(msg)
 		Proto.S_CHAR_LIST:
 			characters = msg.get("characters", [])
+			deleted_character = str(msg.get("deleted", ""))
 			characters_changed.emit()
 		Proto.S_ENTER_OK:
 			in_game = true

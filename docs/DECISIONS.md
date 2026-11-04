@@ -1557,3 +1557,16 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** `test_spool_payments` (receipt once, never to an unconfirmed e-mail, card hold, no
   second receipt on release, refund e-mail, Brasília time); preview
   `docs/decisoes/comprovante_email.jpg`. Details: docs/WEBSITE.md "Receipts by e-mail".
+
+## D-112 — Players delete characters they no longer want
+- **Owner, 2026-11-04:** "implemente a opção de deletar personagens que usuários não querem mais
+  usar".
+- **What changed:** "Excluir" on the character list, confirmed with the character's name and the
+  account password. It is refused while the character is in the game, leads a guild, or has market
+  offers or deliveries. The guild membership and invites are removed. The character is archived
+  for 30 days (name held; GM `/restorechar <name>`), then the name is free again. Spools, Premium
+  and Store cosmetics stay on the account. Details: docs/SECURITY.md "Deleting a character".
+- **Tests:**
+  - unit: `test_character_deletion` (6 tests);
+  - real client: `tests/e2e/delete_char_e2e.gd`, 13/0 (wrong password refused, then deleted);
+  - captures: `docs/decisoes/excluir_personagem_painel.png`, `excluir_personagem_feito.png`.

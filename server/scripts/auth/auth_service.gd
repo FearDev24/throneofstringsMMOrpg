@@ -312,7 +312,7 @@ func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
 	var chars: Array = s.account_doc.get("characters", [])
 	if chars.size() >= cdef.max_characters_per_account:
 		_err(s, "too_many", "Character limit reached."); return
-	if gs.persistence.character_exists(name) or gs.security.reserved_character(name):
+	if gs.persistence.character_exists(name) or gs.security.reserved_character(name) or gs.deletion.name_held(name):
 		_err(s, "name_taken", "That name is taken."); return
 	if gs.moderation.name_blocked(name):
 		_err(s, "bad_name", "That name is not allowed. Please choose another."); return
