@@ -44,6 +44,10 @@ better loot; trading money for gold. Strings stays fully playable for free.
   The woven training weapon has 1500 charges and trains 25% faster than a plain one. It comes
   as a sword, axe, club, bow or wand, but only in the skills the vocation can use. The server
   checks `allowed_for`.
+  - **Also for gold (D-114, like Tibia's exercise weapons):** Master Oren sells the same woven
+    weapons for **60,000 gold** (`items.json` price; never sold back), a gold sink for players who
+    make a lot of gold (3 to 6 hours of hunting at levels 40 to 58, docs/ECONOMY.md). The plain
+    ones stay at 250 gold. The daily chest gives one each week (docs/DAILY.md).
 - **Free rewards ("sponsor break"):** the player watches a 15-second break and then picks one
   reward. The limit is 3 a day in total, plus a limit for each reward:
 

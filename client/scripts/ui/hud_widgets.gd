@@ -31,44 +31,66 @@ class Vitals extends Control:
 			return false
 		var t := GameData.get_instance().tile_for_symbol(md.char_at(state.my_tile()))
 		return t != null and (t.pz or GameData.get_instance().extra_pz(md.id, state.my_tile()))
+	## PC layout C: the panel takes the column's width and grows with it (launch review
+	## 2026-11-04: on 1920x1080 the bars were 9 px tall with 8 px numbers). 154 = the design size.
+	func fit(w: float) -> void:
+		w = maxf(154.0, floorf(w))
+		var h := roundf(58.0 * _scale_for(w))
+		if size != Vector2(w, h):
+			custom_minimum_size = Vector2(w, h)
+			size = custom_minimum_size
+			queue_redraw()
+	static func _scale_for(w: float) -> float:
+		var k := clampf(w / 154.0, 1.0, 1.9)
+		var pk := 2 if k >= 1.45 else 1           # the portrait grows only at a whole scale
+		return (32.0 * pk + 10.0) / 42.0 if pk == 2 else 1.0 + (k - 1.0) * 0.5
 	func _draw() -> void:
 		var m := state.me
 		if m.is_empty():
 			return
 		var f := ThemeDB.fallback_font
-		UiKit.draw_frame(self, Rect2(0, 0, size.x, 42))
+		var s := _scale_for(size.x)               # 1 at the design size
+		var pk := 2 if s >= 1.45 else 1
+		var fh := roundf(42.0 * s)
+		var fs := roundi(UiKit.tsz_hud(7) * s)     # name and bar values
+		UiKit.draw_frame(self, Rect2(0, 0, size.x, fh))
 		# portrait
-		var pr := Rect2(4, 4, 34, 34)
+		var pr := Rect2(4, 4, 32 * pk + 2, 32 * pk + 2)
+		pr.position.y = roundf((fh - pr.size.y) / 2.0)
 		draw_rect(pr, Color(0.12, 0.1, 0.14))
 		draw_rect(pr, Color(0, 0, 0, 0.9), false, 1.0)
 		var vd: Defs.VocationDefinition = GameData.get_instance().vocations.get(str(m.get("voc", "")))
 		if vd:
 			var tex := AssetRegistry.texture("characters", str(m.get("spr", vd.sprite)))     # the outfit worn
-			draw_texture_rect_region(tex, Rect2(pr.position + Vector2(1, 1), Vector2(32, 32)), UiKit.first_frame(tex))
+			draw_texture_rect_region(tex, Rect2(pr.position + Vector2(1, 1), Vector2(32, 32) * pk), UiKit.first_frame(tex))
 		# level badge
 		var lv := str(int(m.get("level", 1)))
-		var bw := maxf(14.0, 5.0 * lv.length() + 6.0)
-		var br := Rect2(pr.end.x - bw + 3, pr.end.y - 8, bw, 10)
+		var lfs := roundi(UiKit.tsz_hud(7) * s)
+		var bw := maxf(14.0, 5.0 * lv.length() + 6.0) * s
+		var bh := roundf(10.0 * s)
+		var br := Rect2(pr.end.x - bw + 3, pr.end.y - bh + 2, bw, bh)
 		draw_rect(br, Color(0.12, 0.08, 0.04))
 		draw_rect(br, UiKit.C_FRAME_GOLD, false, 1.0)
-		draw_string_outline(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz_hud(7), 2, Color(0, 0, 0))
-		draw_string(f, Vector2(br.position.x, br.end.y - 2), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, UiKit.tsz_hud(7), UiKit.C_ACCENT)
-		# name + bars
-		var x0 := 44.0
+		draw_string_outline(f, Vector2(br.position.x, br.end.y - 2 * s), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, lfs, 2, Color(0, 0, 0))
+		draw_string(f, Vector2(br.position.x, br.end.y - 2 * s), lv, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, lfs, UiKit.C_ACCENT)
+		# name + bars (the design rows at y 10 / 12 / 22 / 32 / 37 of a 42 px frame, scaled)
+		var x0 := pr.end.x + 6
 		var bw2 := size.x - x0 - 5
-		draw_string_outline(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz_hud(7), 2, Color(0, 0, 0, 0.9))
-		draw_string(f, Vector2(x0, 10), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, UiKit.tsz_hud(7), UiKit.C_TEXT)
+		draw_string_outline(f, Vector2(x0, roundf(10 * s)), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, fs, 2, Color(0, 0, 0, 0.9))
+		draw_string(f, Vector2(x0, roundf(10 * s)), str(m.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, bw2, fs, UiKit.C_TEXT)
 		var hp := float(m.get("hp", 0)); var mhp := maxf(1, float(m.get("max_hp", 1)))
 		var mp := float(m.get("mana", 0)); var mmp := maxf(1, float(m.get("max_mana", 1)))
-		UiKit.draw_bar(self, Rect2(x0, 12, bw2, 9), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], 7, trail.hp)
-		UiKit.draw_bar(self, Rect2(x0, 22, bw2, 9), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp], 7, trail.mp)
+		var bh2 := roundf(9 * s)
+		UiKit.draw_bar(self, Rect2(x0, roundf(12 * s), bw2, bh2), hp / mhp, UiKit.C_HP, "%d / %d" % [hp, mhp], roundi(7 * s), trail.hp)
+		UiKit.draw_bar(self, Rect2(x0, roundf(22 * s), bw2, bh2), mp / mmp, UiKit.C_MP, "%d / %d" % [mp, mmp], roundi(7 * s), trail.mp)
 		var xc := float(m.get("xp_cur", 0)); var xn := float(m.get("xp_next", 1))
 		var xf := clampf((float(m.get("xp", 0)) - xc) / maxf(1, xn - xc), 0.0, 1.0)
-		UiKit.draw_bar(self, Rect2(x0, 32, bw2 - 22, 4), xf, UiKit.C_XP)
-		draw_string(f, Vector2(size.x - 26, 37), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, 21, UiKit.tsz_hud(6), UiKit.C_XP)
+		var pw := roundf(22 * s)
+		UiKit.draw_bar(self, Rect2(x0, roundf(32 * s), bw2 - pw, roundf(4 * s)), xf, UiKit.C_XP)
+		draw_string(f, Vector2(size.x - pw - 4, roundf(37 * s)), "%d%%" % int(xf * 100), HORIZONTAL_ALIGNMENT_RIGHT, pw - 1, roundi(UiKit.tsz_hud(6) * s), UiKit.C_XP)
 		var st := int(m.get("stamina", 0))
 		var scol := UiKit.C_ST if st > 2400 else (Color(0.9, 0.85, 0.3) if st >= 840 else UiKit.C_BAD)
-		UiKit.draw_bar(self, Rect2(x0, 37, bw2 - 22, 3), st / 2520.0, scol)
+		UiKit.draw_bar(self, Rect2(x0, roundf(37 * s), bw2 - pw, roundf(3 * s)), st / 2520.0, scol)
 		# status row
 		var icons: Array = []
 		if bool(m.get("battle", false)): icons.append(["ui", "status_battle", ""])
@@ -77,15 +99,16 @@ class Vitals extends Control:
 		for stat in buffs:
 			icons.append(["skills", BUFF_ICON.get(stat, "quick_step"), str(ceili(int(buffs[stat]) / 1000.0))])
 		var x := 2.0
+		var isz := roundf(13 * s)
 		for ic in icons:
-			var r := Rect2(x, 44, 13, 13)
+			var r := Rect2(x, fh + 2, isz, isz)
 			draw_rect(r, Color(0.05, 0.04, 0.07, 0.8))
 			draw_texture_rect(AssetRegistry.texture(ic[0], ic[1]), r.grow(-1), false)
 			draw_rect(r, UiKit.C_FRAME_GOLD_DK, false, 1.0)
 			if ic[2] != "":
 				draw_string_outline(f, Vector2(r.position.x, r.end.y), ic[2], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UiKit.tsz(6), 2, Color(0, 0, 0))
 				draw_string(f, Vector2(r.position.x, r.end.y), ic[2], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UiKit.tsz(6), Color(1, 1, 0.85))
-			x += 15
+			x += isz + 2
 
 ## Top-center: current target portrait, name and HP.
 class TargetFrame extends Control:

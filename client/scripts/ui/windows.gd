@@ -1566,6 +1566,7 @@ class NpcWindow extends GameWindow:
 					var buy_btns: Array = [
 						UiKit.button("x1", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 1}), 26, 16),
 						UiKit.button("x10", func(): send({"t": Proto.C_SHOP_BUY, "npc": _npc_id(), "item": iid, "count": 10}), 30, 16)]
+					buy_btns[0].name = "Buy1_" + iid
 					if idef and idef.stackable:
 						# any amount from 1 to 100 (lot L5; the server already caps at 100)
 						var qty := SpinBox.new()

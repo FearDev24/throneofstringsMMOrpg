@@ -138,6 +138,21 @@ func _skills_for(p: ServerPlayer) -> Array:
 			out.append(skill)
 	return out
 
+## The training weapon for the skill this character has highest (the daily chest, D-114):
+## the woven one, or the plain one sold for gold ("" for a vocation with none).
+func best_training_item(p: ServerPlayer, woven := true) -> String:
+	var best := ""
+	var lv := -1
+	for skill in _skills_for(p):
+		var l := int(p.skills.get(skill, {}).get("level", 0))
+		if l > lv:
+			best = skill
+			lv = l
+	if best == "":
+		return ""
+	var id := str(cfg["training_items"][best])
+	return id if woven else id.trim_prefix("woven_")
+
 func _training_item(p: ServerPlayer, skill: String) -> String:
 	if not skill in _skills_for(p):
 		return ""

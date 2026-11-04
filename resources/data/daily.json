@@ -1,12 +1,12 @@
 {
-  "_notes": "Daily reward (docs/DAILY.md, D-064). One chest per day; logging in on the next day keeps the streak and moves to the next day of the week; missing a day starts again at day 1. Day 7 is the big one, then the week starts over. Days follow the server's calendar (UTC). Kinds: gold (coins, or the bank when the backpack is full), threads (soul threads, up to the cap), item (backpack, or the depot when full).",
+  "_notes": "Daily reward (docs/DAILY.md, D-064). One chest per day; logging in on the next day keeps the streak and moves to the next day of the week; missing a day starts again at day 1. Day 7 is the big one, then the week starts over. Days follow the server's calendar (UTC). Kinds: gold (coins, or the bank when the backpack is full), threads (soul threads, up to the cap), item (backpack, or the depot when full), training (D-114: the training weapon of the skill the character has highest, plain or woven).",
   "days": [
     {"day": 1, "rewards": [{"kind": "gold", "amount": 500}]},
     {"day": 2, "rewards": [{"kind": "threads", "amount": 20}]},
-    {"day": 3, "rewards": [{"kind": "item", "id": "thread_knot", "count": 3}]},
+    {"day": 3, "rewards": [{"kind": "item", "id": "thread_knot", "count": 3}, {"kind": "training", "woven": false}]},
     {"day": 4, "rewards": [{"kind": "gold", "amount": 1500}]},
     {"day": 5, "rewards": [{"kind": "threads", "amount": 40}]},
     {"day": 6, "rewards": [{"kind": "item", "id": "thread_knot", "count": 6}]},
-    {"day": 7, "rewards": [{"kind": "item", "id": "loom_heart", "count": 1}, {"kind": "gold", "amount": 3000}]}
+    {"day": 7, "rewards": [{"kind": "item", "id": "loom_heart", "count": 1}, {"kind": "gold", "amount": 3000}, {"kind": "training", "woven": true}]}
   ]
 }

@@ -699,6 +699,7 @@ func _layout_pc() -> void:
 	minimap.custom_minimum_size = Vector2(sw - 2, clampf(roundf((sw - 2) * 0.58), 100.0, 170.0))
 	minimap.size = minimap.custom_minimum_size
 	minimap.position = Vector2(sx + 1, t + 4)
+	vitals.fit(sw - 2 - cd_strip.size.x - 6)          # as wide as the column allows, beside the cooldowns
 	vitals.position = Vector2(sx + 1, minimap.position.y + minimap.size.y + 4)
 	cd_strip.visible = sw - vitals.size.x - 6 >= cd_strip.size.x
 	cd_strip.position = Vector2(sx + sw - cd_strip.size.x - 2, vitals.position.y + 2)
@@ -1316,6 +1317,8 @@ func _full_bar(voc: Defs.VocationDefinition) -> Array:
 			for a2 in PC_DEFAULT_ACTIONS: out.append({"t": "action", "id": a2})
 	while out.size() < PC_SLOTS:
 		out.append({"t": "", "id": ""})
+	if saved.size() < PC_SLOTS and voc:
+		_suggest_second_row(out, voc)
 	for i in out.size():
 		var e: Dictionary = out[i]
 		var bad: bool = (e["t"] == "spell" and (voc == null or not (voc.spells.has(e["id"]) or state.my_spells().has(e["id"])))) \
@@ -1359,6 +1362,8 @@ func _draw_slots(show := true) -> void:
 				b.text = "+"
 		if pc:
 			b.text = short_key(slot_key_name(i)) if slot_keys[i] != 0 else ("+" if b.empty else "")
+			# an empty second-row slot reads as room to fill, not as a missing thing
+			b.modulate.a = 0.45 if b.empty and i >= PC_ROW else 1.0
 		b.tooltip_text = _slot_tooltip(i)
 		b.queue_redraw()
 
@@ -1405,6 +1410,30 @@ func set_slot(i: int, v: Dictionary) -> void:
 				full[j] = full[i]
 	full[i] = v
 	_save_bar(full)
+
+## PC (launch review 2026-11-04): a bar never saved with two rows gets its second row filled
+## with the spells of the level that are not on the first one (conjures last), newest first.
+## Changing any slot saves all 24, and from then on the row is the player's.
+func _suggest_second_row(out: Array, voc: Defs.VocationDefinition) -> void:
+	var gd := GameData.get_instance()
+	var level := int(state.me.get("level", 1))
+	var used := {}
+	for e in out:
+		if e["t"] == "spell":
+			used[e["id"]] = true
+	var plain: Array = []
+	var conj: Array = []
+	for sid in voc.spells:
+		var sd: Defs.SpellDefinition = gd.spells[sid]
+		if sd.level_req <= level and not used.has(sid):
+			(conj if sd.type == "conjure" else plain).push_front(sid)
+	var i := PC_ROW
+	for sid in plain + conj:
+		while i < PC_SLOTS and out[i]["t"] != "":
+			i += 1
+		if i >= PC_SLOTS:
+			break
+		out[i] = {"t": "spell", "id": sid}
 
 ## Best kit for a level: newest attacks, newest heals, newest support.
 static func default_bar(voc: Defs.VocationDefinition, level: int) -> Array:

@@ -1583,3 +1583,35 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - unit: `test_character_rename` (5 tests);
   - real client: `tests/e2e/rename_char_e2e.gd`, 16/0 (Spools by GM, a taken name refused,
     renamed, plays under the new name).
+
+## D-114 — Launch review quick wins: readable vitals, the second bar row, training weapons for gold
+- **Owner, 2026-11-04:** items 3, 4 and 5 of the launch review (`docs/launch/2026-11-04_launch_review.md`).
+  For 5: "a arma de treino deve ser um prêmio de login diário e deve ser vendida na loja de NPC,
+  porém com mais cargas e valor maior em gold, igual ao Tibia".
+- **What changed:**
+  1. **HP / mana on big PC screens.** The vitals panel takes the column's width beside the
+     cooldowns (`Vitals.fit`). Everything in it grows with the width: the portrait at a whole
+     scale, bars, numbers, level, XP, stamina and buff icons. At 1920x1080 it is 244x102 (was
+     154x58); at 1366 it keeps its design size. Before / after:
+     `docs/decisoes/vitais_1920_antes_depois.png`.
+  2. **The second row of the action bar.** A bar never saved with two rows fills its second row
+     with the level's spells that are not on the first one (conjures last). Changing a slot saves
+     all 24. Empty second-row slots are dimmed. Before / after:
+     `docs/decisoes/barra_segunda_linha_antes_depois.png`.
+  3. **Training weapons:**
+     - Master Oren sells the woven ones (1500 charges, 25% faster) for 60,000 gold;
+     - the daily chest gives a plain one on day 3 and a woven one on day 7, of the character's
+       highest skill;
+     - the Store keeps selling them for 25 Spools.
+     - Details: docs/STORE.md and docs/DAILY.md.
+     - Captures: `docs/decisoes/bau_diario_treino.png`, `oren_arma_tecida.png`.
+- **Tests:**
+  - unit: `test_daily` (training weapons in the chest, Oren's prices);
+  - real client:
+    - `layout_c_e2e.gd` at 1366 and 1920 (vitals width, filled and dimmed second row);
+    - `training_rewards_e2e.gd`, 7/0 (the chest shows the weapons, one woven sword bought for
+      60,000 gold).
+- **Rule kept, one exception:** NPC shops sell only common and uncommon items; the woven training
+  weapons (rare) are the one exception, as training gear, not combat gear (`test_items`).
+- **Seen, not changed:** at 1366x768 the group cooldown strip has no room beside the vitals
+  (69 px for 74) and stays hidden, as before.

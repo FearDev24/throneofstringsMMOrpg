@@ -66,3 +66,32 @@ func test_daily_is_saved_and_told_at_login() -> void:
 	var m = tw.last(p, Proto.S_DAILY)
 	assert_false(bool(m["can_claim"]))
 	assert_eq(m["days"].size(), 7)
+
+## D-114: day 3 gives the plain training weapon and day 7 the woven one, of the skill the
+## character has highest; the chest shows that weapon before it is opened.
+func test_training_weapons_in_the_chest() -> void:
+	var p := _player("Treino")
+	p.skills["axe"] = {"level": 30, "tries": 0.0}
+	p.skills["sword"] = {"level": 12, "tries": 0.0}
+	tw.gs.daily.send(p)
+	var shown: Array = tw.msgs(p, Proto.S_DAILY).back()["days"]
+	assert_eq(str(shown[2]["rewards"][1]["id"]), "training_axe", "day 3 shows this character's weapon")
+	assert_eq(str(shown[6]["rewards"][2]["id"]), "woven_training_axe")
+	assert_false(tw.gs.daily.days[2]["rewards"][1].has("id"), "the shared table is not changed")
+	for d in 3:
+		_claim(p)
+		_next_day()
+	assert_eq(tw.gs.inventory.count_item(p, "training_axe"), 1, "day 3: the plain axe")
+	for d in 4:
+		_claim(p)
+		_next_day()
+	assert_eq(tw.gs.inventory.count_item(p, "woven_training_axe"), 1, "day 7: the woven axe")
+	var m := tw.spawn_player("Maga", "mage", "town", Vector2i(-1, -1), 20)
+	assert_eq(tw.gs.shop.best_training_item(m, true), "woven_training_wand", "a mage trains magic")
+
+func test_master_oren_sells_the_woven_weapons_for_much_gold() -> void:
+	var sells: Array = tw.gs.data.npcs["trainer"].sells
+	for w in ["sword", "axe", "club", "bow", "wand"]:
+		assert_true(("woven_training_" + w) in sells, w)
+		assert_eq(tw.gs.data.item("woven_training_" + w).price, 60000, "a gold sink")
+		assert_eq(tw.gs.data.item("woven_training_" + w).value, 0, "never sold back")

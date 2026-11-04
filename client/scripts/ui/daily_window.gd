@@ -83,7 +83,7 @@ func _card(n: int, rewards: Array, opened: bool, today: bool) -> Control:
 			"threads":
 				pic = _framed(AssetRegistry.texture("ui", "soul_threads"))
 				cap = "%d soul threads" % int(r["amount"])
-			"item":
+			"item", "training":
 				var c := int(r.get("count", 1))
 				pic = ItemSlot.new({"id": str(r["id"]), "count": 1}, "daily")
 				cap = ("%dx " % c if c > 1 else "") + GameWindow.item_name(str(r["id"]))

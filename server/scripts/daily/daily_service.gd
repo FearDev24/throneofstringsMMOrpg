@@ -56,6 +56,12 @@ func claim(p: ServerPlayer) -> void:
 				if left > 0:
 					gs.inventory.add_to_list(p.storage, 1 << 30, id, left)
 				got.append("%d %s" % [int(r.get("count", 1)), gs.data.item(id).name])
+			"training":
+				var tid := gs.shop.best_training_item(p, bool(r.get("woven", false)))
+				if tid != "":
+					if gs.inventory.add_item(p, tid, 1) > 0:
+						gs.inventory.add_to_list(p.storage, 1 << 30, tid, 1)
+					got.append(gs.data.item(tid).name)
 	p.daily = {"last_day": today(), "streak": int(st["streak"])}
 	p.stats["daily_best"] = maxi(int(p.stats.get("daily_best", 0)), int(st["streak"]))
 	p.dirty_inv = true
@@ -70,5 +76,11 @@ func claim(p: ServerPlayer) -> void:
 func send(p: ServerPlayer) -> void:
 	var st := status(p)
 	st["t"] = Proto.S_DAILY
-	st["days"] = days
+	# a training reward shows the weapon this character would get
+	var shown := days.duplicate(true)
+	for d in shown:
+		for r in d.get("rewards", []):
+			if str(r.get("kind", "")) == "training":
+				r["id"] = gs.shop.best_training_item(p, bool(r.get("woven", false)))
+	st["days"] = shown
 	gs.send(p, st)

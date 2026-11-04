@@ -74,6 +74,37 @@ func run() -> void:
 	var cr: Rect2 = h.chat.get_global_rect()
 	check("the chat fits", cr.end.x <= wr.end.x + 1 and cr.end.y <= vs.y + 1, str(cr))
 	await shot("03_layout_c")
+	# launch review 2026-11-04: the HP / mana panel grows with the column
+	var vr: Rect2 = h.vitals.get_global_rect()
+	var col_end: float = float(g["rx"]) + float(g["rw"])
+	say("vitals %s, column ends at %s" % [vr, col_end])
+	check("vitals inside the column", vr.end.x <= col_end + 1)
+	if vs.x >= 1800:
+		check("vitals grow on a big screen", vr.size.x >= 220 and vr.size.y >= 90, str(vr.size))
+	else:
+		check("vitals keep the design size on 1366", vr.size.x <= 160, str(vr.size))
+	check("cooldowns beside them, never over them", not h.cd_strip.visible or h.cd_strip.get_global_rect().position.x >= vr.end.x)
+	# a bar never saved with two rows: the second row gets the level's other spells
+	var cf := ConfigFile.new()
+	cf.load(GameHud.SPELLBAR_CFG)
+	for sec in ["hotbar", "bars"]:
+		if cf.has_section_key(sec, h._bar_key()):
+			cf.erase_section_key(sec, h._bar_key())
+	cf.save(GameHud.SPELLBAR_CFG)
+	h._refresh_spells(true)
+	await frames(6)
+	var row2 := 0
+	for i in range(GameHud.PC_ROW, GameHud.PC_SLOTS):
+		if h.slots[i]["t"] == "spell":
+			row2 += 1
+	check("second row filled with spells", row2 >= 3, str(row2))
+	var dim := true
+	for i in range(GameHud.PC_ROW, GameHud.PC_SLOTS):
+		var b: Control = h.spell_btns[i]
+		if h.slots[i]["t"] == "" and b.modulate.a > 0.5:
+			dim = false
+	check("empty second-row slots are dimmed", dim)
+	await shot("04_vitais_e_barra")
 
 func _click(c: Control) -> void:
 	var at: Vector2 = c.get_viewport().get_screen_transform() * (c.get_global_transform_with_canvas() * (c.size / 2.0))

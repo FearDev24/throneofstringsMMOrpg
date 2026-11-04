@@ -154,7 +154,10 @@ func test_shops_sell_only_common_and_uncommon() -> void:
 	var sold := _sold()
 	for iid in sold:
 		var d := _data().item(iid)
-		assert_true(d.rarity == "common" or d.rarity == "uncommon", "%s (%s) sold by %s" % [iid, d.rarity, sold[iid]])
+		# D-114: the woven training weapons (rare) are sold for much gold, like Tibia's exercise
+		# weapons; they are not combat gear
+		var ok := d.rarity == "common" or d.rarity == "uncommon" or d.type == "training"
+		assert_true(ok, "%s (%s) sold by %s" % [iid, d.rarity, sold[iid]])
 		assert_gt(d.price, d.value, "%s: buying costs more than selling pays" % iid)
 	var dropped := _dropped()
 	for d in _data().items.values():
