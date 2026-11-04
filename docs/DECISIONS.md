@@ -1570,3 +1570,16 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - unit: `test_character_deletion` (6 tests);
   - real client: `tests/e2e/delete_char_e2e.gd`, 13/0 (wrong password refused, then deleted);
   - captures: `docs/decisoes/excluir_personagem_painel.png`, `excluir_personagem_feito.png`.
+
+## D-113 — Character name change for Spools
+- **Owner, 2026-11-04:** suggestion 1, "trocar o nome do personagem" (250 Spools, 30-day wait,
+  old name held 30 days, PC only).
+- **What changed:** "Trocar nome" on the character list. Details: docs/STORE.md "Name change".
+  - The creation rules and the rename share one check, `AuthService.new_name`.
+  - The login and the logout tell the client the account's Spools and the price.
+- **Also fixed:** going back to the character list with the mission tracker open raised a client
+  error (the tracker refreshed after the HUD was gone).
+- **Tests:**
+  - unit: `test_character_rename` (5 tests);
+  - real client: `tests/e2e/rename_char_e2e.gd`, 16/0 (Spools by GM, a taken name refused,
+    renamed, plays under the new name).

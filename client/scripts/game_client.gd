@@ -951,7 +951,11 @@ func _on_characters_changed() -> void:
 		screen.refresh()
 		screen.set_status("")
 		if state.deleted_character != "":
-			screen.set_status(Lang.t("%s was deleted.") % state.deleted_character, true)
+			screen.set_status(Lang.tf("%s was deleted.", state.deleted_character), true)
+		elif not state.renamed_character.is_empty():
+			screen.selected = str(state.renamed_character["to"])
+			screen.refresh()
+			screen.set_status(Lang.tf("%s is now called %s.", [state.renamed_character["from"], state.renamed_character["to"]]), true)
 	if _want_character != "" and not state.in_game:
 		for c in state.characters:
 			if str(c["name"]).to_lower() == _want_character.to_lower():

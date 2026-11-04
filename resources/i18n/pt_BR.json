@@ -1,6 +1,16 @@
 {
  "_notes": "Português do Brasil (docs/LANGUAGES.md). Chave = texto em inglês como está no código ou nos dados; valor = tradução. Textos com %s/%d são moldes: o jogo encaixa os valores. %2$s escolhe o valor pela posição.",
  "strings": {
+  "Change name": "Trocar nome",
+  "New name": "Novo nome",
+  "A new name for %s costs %d Spools (you have %d). The old name stays held for you for 30 days, and a character can change its name once every 30 days. Its items, level, guild and friends stay with it.": "Um nome novo para %s custa %d Carretéis (você tem %d). O nome antigo fica reservado para você por 30 dias, e cada personagem pode trocar de nome uma vez a cada 30 dias. Itens, nível, guilda e amigos continuam com ele.",
+  "Buy Spools on the website (Minha conta).": "Compre Carretéis no site (Minha conta).",
+  "Change name (%d)": "Trocar nome (%d)",
+  "That is already its name.": "Esse já é o nome dele.",
+  "%s is now called %s.": "%s agora se chama %s.",
+  "%s was renamed recently: try again in %d days.": "%s trocou de nome há pouco: tente de novo em %d dias.",
+  "A name change costs %d Spools; you have %d.": "A troca de nome custa %d Carretéis; você tem %d.",
+  "Could not rename the character.": "Não foi possível trocar o nome do personagem.",
   "Delete": "Excluir",
   "Delete character": "Excluir personagem",
   "Account password": "Senha da conta",

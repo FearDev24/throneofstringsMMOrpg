@@ -143,3 +143,20 @@ XP boosts**, for Premium Time only. The Store still sells no damage, defence or 
 
 Spools are bought on the website's account page (`conta.html#carreteis`) through Mercado Pago
 Checkout Pro. See docs/WEBSITE.md, "Buying Spools".
+
+## Name change (D-113)
+- **Where:** "Trocar nome" on the character list (PC client only, like the Store). It costs
+  **250 Spools** from the account, set in `cash_shop.json` "rename" {price, cooldown_days}.
+  A negative balance never pays.
+- **Rules (server, `server/scripts/auth/character_rename.gd`):**
+  - the new name follows the creation rules (length, letters, reserved staff names, blocked
+    words, names taken or held);
+  - one change every 30 days per character;
+  - refused while the character is in the game (or can still resume its session), or has market
+    offers or deliveries waiting.
+- **What follows the character:** its record and account, its guild membership (rank kept) and
+  the invites it sent or got, its market history, every account's friends and ignore lists (a
+  rename never escapes an ignore), and a GM grant.
+- **The old name** is held for 30 days, and only the same account can take it back. Every old
+  name is kept in the record (`old_names`) and in `renamed_names/<name>`, for the team.
+- Captures: `docs/decisoes/trocar_nome_painel.png`, `trocar_nome_feito.png`.

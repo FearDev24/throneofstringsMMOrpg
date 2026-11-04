@@ -1,6 +1,7 @@
 {
   "_notes": "Store, Premium Time and sponsor rewards (docs/STORE.md). Spools are the store currency, per account. Nothing here sells power over other players: premium is comfort, products are time-savers and cosmetics. Spools: 1 a day from the sponsor break, GMs, and later the website (Mercado Pago, docs/STORE_PRICING_PROPOSAL.md). Store cosmetics belong to the account (D-103). The Store is offered on the PC client only.",
   "currency": {"id": "spools", "name": "Spools"},
+  "rename": {"price": 250, "cooldown_days": 30, "_notes": "Name change on the character list (D-113, PC only)."},
   "premium": {
     "benefits": [
       "+50% experience in the first 2 hours of a full stamina",

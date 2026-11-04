@@ -179,7 +179,8 @@ func logout(p: ServerPlayer, reason: String) -> void:
 	var s: GameServer.Session = gs.sessions.get(sid)
 	if s:
 		s.player = null
-		gs.send_session(sid, {"t": Proto.S_LOGGED_OUT, "reason": reason, "characters": gs.auth.character_list(s.account_doc)})
+		gs.send_session(sid, {"t": Proto.S_LOGGED_OUT, "reason": reason, "characters": gs.auth.character_list(s.account_doc),
+			"spools": int(s.account_doc.get("spools", 0))})      # the name change on the list (D-113)
 
 func _leave_world(p: ServerPlayer, reason: String) -> void:
 	if reason in ["connection lost", "linger expired"]:

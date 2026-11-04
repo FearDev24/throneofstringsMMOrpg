@@ -269,6 +269,14 @@ class CharacterScreen extends PanelContainer:
 	var del_pw: LineEdit
 	var del_go: Button
 	var del_target := ""
+	# a name change for Spools (D-113, PC only like the Store)
+	var ren_btn: Button
+	var ren_box: VBoxContainer
+	var ren_text: Label
+	var ren_name: LineEdit
+	var ren_hint: Label
+	var ren_go: Button
+	var ren_target := ""
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		Screens.card_style(self)
@@ -293,9 +301,12 @@ class CharacterScreen extends PanelContainer:
 		left.add_child(UiKit.label("Your characters", 10, UiKit.C_ACCENT))
 		list_box = VBoxContainer.new()
 		left.add_child(list_box)
+		left.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
 		var lrow := HBoxContainer.new()
 		left.add_child(lrow)
-		lrow.add_child(UiKit.button("Logout", func(): gc.back_to_login(), 80, 16))
+		ren_btn = UiKit.button("Change name", func(): show_rename(selected), 80, 16)
+		ren_btn.name = "RenameChar"
+		lrow.add_child(ren_btn)
 		del_btn = UiKit.button("Delete", func(): show_delete(selected), 80, 16)
 		del_btn.name = "DeleteChar"
 		del_btn.add_theme_color_override("font_color", UiKit.C_BAD)
@@ -308,6 +319,7 @@ class CharacterScreen extends PanelContainer:
 		create_box = VBoxContainer.new()
 		right.add_child(create_box)
 		_build_delete(right)
+		_build_rename(right)
 		right = create_box
 		right.add_child(UiKit.label("Create character", 10, UiKit.C_ACCENT))
 		var cd := GameData.get_instance().character
@@ -385,13 +397,12 @@ class CharacterScreen extends PanelContainer:
 		if n == "":
 			return
 		del_target = n
-		del_text.text = Lang.t("%s, its items, gold, bank and progress will be deleted. Spools, Premium and Store cosmetics stay on the account. If it was a mistake, the team can bring it back within 30 days; after that it is gone for good.") % n \
+		del_text.text = Lang.tf("%s, its items, gold, bank and progress will be deleted. Spools, Premium and Store cosmetics stay on the account. If it was a mistake, the team can bring it back within 30 days; after that it is gone for good.", n) \
 			+ "\n" + Lang.t("To confirm, type the name and your account password.")
 		del_name.text = ""
 		del_name.placeholder_text = n
 		del_pw.text = ""
-		create_box.visible = false
-		del_box.visible = true
+		_show_panel(del_box)
 		set_status("")
 		_check_delete()
 		del_name.grab_focus()
@@ -399,8 +410,77 @@ class CharacterScreen extends PanelContainer:
 	func hide_delete() -> void:
 		del_target = ""
 		del_pw.text = ""
-		del_box.visible = false
-		create_box.visible = true
+		_show_panel(create_box)
+
+	## One panel on the right at a time: Create, Delete or Change name.
+	func _show_panel(box: Control) -> void:
+		for b in [create_box, del_box, ren_box]:
+			b.visible = b == box
+
+	func _build_rename(parent: Control) -> void:
+		ren_box = VBoxContainer.new()
+		ren_box.name = "RenameBox"
+		ren_box.visible = false
+		parent.add_child(ren_box)
+		ren_box.add_child(UiKit.label("Change name", 10, UiKit.C_ACCENT))
+		ren_text = UiKit.label("", 8)
+		ren_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ren_text.custom_minimum_size.x = 270
+		ren_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		ren_box.add_child(ren_text)
+		ren_name = LineEdit.new()
+		ren_name.name = "RenameName"
+		ren_name.placeholder_text = "New name"
+		ren_name.max_length = GameData.get_instance().character.name_max
+		ren_name.custom_minimum_size = Vector2(200, 16)
+		ren_name.text_changed.connect(func(_t): _check_rename())
+		ren_name.text_submitted.connect(func(_t): if not ren_go.disabled: _rename())
+		ren_box.add_child(ren_name)
+		ren_hint = UiKit.label("", 7, UiKit.C_MUTED)
+		ren_hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		ren_box.add_child(ren_hint)
+		var row := HBoxContainer.new()
+		ren_box.add_child(row)
+		ren_go = UiKit.button("", _rename, 140, 18)
+		ren_go.name = "RenameConfirm"
+		ren_go.icon = CashShopWindow.SPOOL_TEX
+		row.add_child(ren_go)
+		row.add_child(UiKit.button("Cancel", hide_rename, 80, 18))
+
+	func show_rename(n: String) -> void:
+		if n == "":
+			return
+		ren_target = n
+		var price: int = gc.state.rename_price
+		var have: int = gc.state.account_spools
+		ren_text.text = Lang.tf("A new name for %s costs %d Spools (you have %d). The old name stays held for you for 30 days, and a character can change its name once every 30 days. Its items, level, guild and friends stay with it.", [n, price, have]) \
+			+ ("" if have >= price else "\n" + Lang.t("Buy Spools on the website (Minha conta)."))
+		ren_go.text = Lang.tf("Change name (%d)", price)
+		ren_name.text = ""
+		_show_panel(ren_box)
+		set_status("")
+		_check_rename()
+		ren_name.grab_focus()
+
+	func hide_rename() -> void:
+		ren_target = ""
+		_show_panel(create_box)
+
+	func _check_rename() -> void:
+		var why := name_problem(ren_name.text)
+		var same := final_name(ren_name.text).to_lower() == ren_target.to_lower()
+		if why == "" and same:
+			why = "That is already its name."
+		if why == "":
+			ren_hint.text = Lang.tf("You will be known as %s.", final_name(ren_name.text))
+		else:
+			ren_hint.text = Lang.t(why)
+		var empty := ren_name.text.strip_edges().is_empty()
+		ren_hint.add_theme_color_override("font_color", UiKit.C_GOOD if why == "" else (UiKit.C_MUTED if empty else UiKit.C_BAD))
+		ren_go.disabled = why != "" or gc.state.account_spools < gc.state.rename_price
+
+	func _rename() -> void:
+		gc.send({"t": Proto.C_RENAME_CHAR, "name": ren_target, "new_name": ren_name.text.strip_edges()})
 
 	func _check_delete() -> void:
 		del_go.disabled = del_name.text.strip_edges().to_lower() != del_target.to_lower() or del_pw.text == ""
@@ -483,8 +563,11 @@ class CharacterScreen extends PanelContainer:
 		hero_info.visible = selected != ""
 		play_btn.visible = selected != ""
 		del_btn.visible = selected != ""
+		ren_btn.visible = selected != "" and CashShopWindow.store_here()
 		if del_box.visible and not del_target in names:
 			hide_delete()                     # it was deleted
+		if ren_box.visible and not ren_target in names:
+			hide_rename()                     # it was renamed
 		play_btn.text = Lang.t("Play as %s" % selected) if selected != "" else ""
 	func set_status(t: String, ok := false) -> void:
 		status.text = t

@@ -1239,6 +1239,8 @@ class QuestTrackerWindow extends GameWindow:
 		if w in ["quests", "hunt", "tracking"]: refresh()
 		if w == "inv": send({"t": Proto.C_QUEST_LOG})
 	func refresh() -> void:
+		if gc.hud == null:
+			return                       # back on the character list: the HUD is gone
 		var old_scroll := scroll.scroll_vertical
 		UiKit.clear(body)
 		var entries: Array = gc.hud.mission_tracking.visible_entries(state())

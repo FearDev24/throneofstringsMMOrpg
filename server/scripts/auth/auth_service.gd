@@ -276,7 +276,8 @@ func _after_password(s: GameServer.Session, acc: String, doc, ok: bool, keys: Ar
 		gs.security.audit(acc, s.address, "login (GM account, powers %s)" % ("on: test server" if s.gm_ok else "locked until unlock"))
 	gs.log.info("auth", "login account=%s session=%d" % [acc, s.id])
 	gs.send_session(s.id, {"t": Proto.S_LOGIN_OK, "account": acc, "characters": character_list(doc),
-		"vocations": _vocation_list(), "admin": s.gm_ok, "gm": gs.security.is_gm_account(acc)})
+		"vocations": _vocation_list(), "admin": s.gm_ok, "gm": gs.security.is_gm_account(acc),
+		"spools": int(doc.get("spools", 0)), "rename_price": gs.renames.price()})
 
 ## GM powers come only from GmSecurity (device + phone unlock, or a test server).
 func is_admin_account(acc: String) -> bool:
@@ -298,24 +299,36 @@ func _vocation_list() -> Array:
 		out.append({"id": v.id, "name": v.name, "description": v.description})
 	return out
 
-func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
+## A new character name as it will be saved, or why it cannot be used:
+## {"name"} or {"code", "text"} ("format" when the name itself is malformed). `acc` may take back a name it held (a rename, D-113).
+func new_name(raw: String, acc := "") -> Dictionary:
 	var cdef := gs.data.character
-	var name := Proto.get_str(m, "name", 32).strip_edges()
-	var voc_id := Proto.get_str(m, "vocation", 16)
+	var name := raw.strip_edges()
 	while name.contains("  "):
 		name = name.replace("  ", " ")
 	if name.length() < cdef.name_min or name.length() > cdef.name_max or _name_re.search(name) == null:
-		_err(s, "bad_name", "Name: %d-%d letters (spaces allowed)." % [cdef.name_min, cdef.name_max]); return
+		return {"code": "bad_name", "format": true, "text": "Name: %d-%d letters (spaces allowed)." % [cdef.name_min, cdef.name_max]}
 	name = name.capitalize()
+	if gs.persistence.character_exists(name) or gs.security.reserved_character(name) or gs.deletion.name_held(name) 			or gs.renames.name_held(name, acc):
+		return {"code": "name_taken", "text": "That name is taken."}
+	if gs.moderation.name_blocked(name):
+		return {"code": "bad_name", "text": "That name is not allowed. Please choose another."}
+	return {"name": name}
+
+func handle_create_character(s: GameServer.Session, m: Dictionary) -> void:
+	var cdef := gs.data.character
+	var voc_id := Proto.get_str(m, "vocation", 16)
+	var nn := new_name(Proto.get_str(m, "name", 32))
+	if nn.get("format", false):                  # a malformed name is answered first
+		_err(s, "bad_name", nn["text"]); return
 	if not gs.data.vocations.has(voc_id):
 		_err(s, "bad_vocation", "Unknown vocation."); return
 	var chars: Array = s.account_doc.get("characters", [])
 	if chars.size() >= cdef.max_characters_per_account:
 		_err(s, "too_many", "Character limit reached."); return
-	if gs.persistence.character_exists(name) or gs.security.reserved_character(name) or gs.deletion.name_held(name):
-		_err(s, "name_taken", "That name is taken."); return
-	if gs.moderation.name_blocked(name):
-		_err(s, "bad_name", "That name is not allowed. Please choose another."); return
+	if nn.has("code"):
+		_err(s, nn["code"], nn["text"]); return
+	var name: String = nn["name"]
 	var rec := new_character_record(name, s.account, voc_id)
 	if not gs.persistence.save_character(name, rec):
 		_err(s, "server", "Could not create character."); return

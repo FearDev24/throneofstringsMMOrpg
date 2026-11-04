@@ -30,6 +30,9 @@ var is_admin := false
 var gm_capable := false              # a GM account: powers still need the device + phone unlock
 var gm_revealed := false             # the GM button shows only after the owner's secret chat command
 var characters: Array = []
+var account_spools := 0               # the account's Spools on the character list (D-113)
+var rename_price := 0
+var renamed_character := {}           # {from, to} after a name change
 var deleted_character := ""          # the last S_CHAR_LIST came after deleting this one (D-112)
 var vocations: Array = []
 var arrival := false              # this character never entered the world before (Chapter I)
@@ -102,11 +105,16 @@ func apply(msg: Dictionary) -> void:
 			vocations = msg.get("vocations", [])
 			is_admin = bool(msg.get("admin", false))
 			gm_capable = bool(msg.get("gm", false)) or is_admin
+			account_spools = int(msg.get("spools", 0))
+			rename_price = int(msg.get("rename_price", 0))
 			gm_revealed = false
 			login_ok.emit(msg)
 		Proto.S_CHAR_LIST:
 			characters = msg.get("characters", [])
 			deleted_character = str(msg.get("deleted", ""))
+			renamed_character = msg.get("renamed", {})
+			if msg.has("spools"):
+				account_spools = int(msg["spools"])
 			characters_changed.emit()
 		Proto.S_ENTER_OK:
 			in_game = true
@@ -272,6 +280,7 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_LOGGED_OUT:
 			in_game = false
 			characters = msg.get("characters", characters)
+			account_spools = int(msg.get("spools", account_spools))
 			_reset_world()
 			logged_out.emit(msg)
 		Proto.S_DEATH:
