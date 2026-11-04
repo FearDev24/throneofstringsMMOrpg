@@ -2117,6 +2117,8 @@ class Site:
                 return f'{fnum(r["amount"])} de ouro'
             if k == "threads":
                 return f'{r["amount"]} fios de alma'
+            if k == "training":     # D-114: the weapon of the character's highest skill
+                return "uma arma de treino tecida (1500 cargas)" if r.get("woven") else "uma arma de treino (300 cargas)"
             return f'{r.get("count", 1)} {self.a_item(r["id"], icon=False)}'
         drows = [f'<td class="num">{e["day"]}</td><td>{", ".join(rw(r) for r in e.get("rewards", []))}</td>' for e in dd]
         daily = f"""<h1>Baú diário</h1>
