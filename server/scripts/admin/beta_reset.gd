@@ -266,6 +266,8 @@ func run(apply: bool) -> Dictionary:
 		var doc = backend.load_doc("accounts", str(s["account"]))
 		if doc is Dictionary and int(doc.get("spools", 0)) > 0 and int(doc.get("spools", 0)) > int(s["paid"]):
 			return _fail(rep, "Spools above what was bought on %s" % s["account"])
+	if gs.battle_pass != null:
+		gs.battle_pass.refresh()             # the beta season is closed: the next one starts
 	gs.log.info("reset", "beta reset applied: %d rewards to the Mail, %d Spools removed, %s" % [ents.size(), rep["spools_removed"], wiped])
 	return rep
 

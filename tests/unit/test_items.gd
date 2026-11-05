@@ -133,7 +133,7 @@ func test_every_item_has_a_source() -> void:
 				src[str(o.get("item", ""))] = true
 			elif str(o.get("type", "")) == "brew":
 				src[str(o.get("gives", {}).get("id", ""))] = true
-	for rw in _data().pass_cfg.get("rewards", []):               # battle pass rewards (D-094)
+	for rw in _data().pass_cfg.get("rewards", []) + _data().pass_next_cfg.get("rewards", []):   # battle pass rewards (D-094, D-118)
 		for c in rw.get("choices", []):
 			src[str(c.get("item", ""))] = true
 	for d in _data().items.values():

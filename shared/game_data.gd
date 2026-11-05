@@ -29,6 +29,7 @@ var outfits_cfg := {}                # resources/data/outfits.json: looks, addon
 var cosmetics_cfg := {}              # resources/data/cosmetics.json: cosmetic effects (CosmeticCatalog, D-092)
 var pets_cfg := {}                   # resources/data/pets.json: pets and bestiary miniatures (PetCatalog, D-094)
 var pass_cfg := {}                   # resources/data/battle_pass.json: the battle pass season (BattlePassService, D-094)
+var pass_next_cfg := {}              # resources/data/battle_pass_next.json: the season after the beta (D-118)
 var npcs := {}
 var maps := {}                      # id -> Defs.MapDefinition
 var character: Defs.CharacterDefinition
@@ -94,6 +95,8 @@ func load_all() -> void:
 	pets_cfg = pc if pc is Dictionary else {}
 	var bpc = DefUtil.load_json(DATA_DIR + "battle_pass.json")
 	pass_cfg = bpc if bpc is Dictionary else {}
+	var bpn = DefUtil.load_json(DATA_DIR + "battle_pass_next.json")
+	pass_next_cfg = bpn if bpn is Dictionary else {}
 	npcs = _index("npcs.json", "npcs", Defs.NpcDefinition)
 	character = Configs.make(Defs.CharacterDefinition, DefUtil.load_json(DATA_DIR + "config_character.json"))
 	combat = Configs.make(Configs.CombatConfig, DefUtil.load_json(DATA_DIR + "config_combat.json"))

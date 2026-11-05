@@ -128,6 +128,7 @@ const C_PET_SET := "pet_set"             # {id} the pet that follows the charact
 const S_PETS := "pets"                   # {owned: [id], equipped: id}
 const C_PASS_GET := "pass_get"           # {} -> S_PASS
 const C_PASS_CLAIM := "pass_claim"       # {reward, choice} claim a battle pass reward (D-094)
+const C_PASS_BUY := "pass_buy"           # {} the premium track of the running season, for this character (D-118)
 const C_MAIL_GET := "mail_get"           # {} the account's Mail (D-116)
 const C_MAIL_CLAIM := "mail_claim"       # {id, choice} claim a Mail reward, once (D-116)
 const S_MAIL_BOX := "mail_box"           # {messages: [{id, title, body, character, choices, fixed, claimed_at, claimed_by, choice}]}

@@ -49,6 +49,16 @@
   "front_pixels_moved_off_the_head": 1896,
   "front_pixels_moved_off_the_torso": 2029
  },
+ "asas_demoniacas": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 2011,
+  "front_pixels_moved_off_the_torso": 490
+ },
+ "asas_de_cinza": {
+  "class": "behind_body",
+  "front_pixels_moved_off_the_head": 2011,
+  "front_pixels_moved_off_the_torso": 485
+ },
  "asas_do_abismo": {
   "class": "behind_body",
   "front_pixels_moved_off_the_head": 2313,

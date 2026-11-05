@@ -10,15 +10,43 @@ extends RefCounted
 ## demon wings). It is given as a token item: sold on the market and traded until used
 ## (PetService.use_token, CosmeticService.use_token), then bound to the character.
 ##
-## Save field "bpass" = {season, boss: {boss id: victories}, claimed: {reward id: choice}}.
+## Save field "bpass" = {season, boss: {boss id: victories}, claimed: {reward id: choice},
+## base: {kills, quests, level, bosses} (D-118), premium: bool (D-118)}.
 ## A new season id starts the track over.
+##
+## Seasons (D-118): the beta season (battle_pass.json) until the launch reset closes it, then the
+## next one (battle_pass_next.json) starts by itself and lasts its `days`. Its missions count from
+## a baseline taken when the character first opens it ("kills", "quests", "levels", "bosses"), so
+## every level progresses. Rewards marked "premium" need the premium track, bought per character
+## for premium.price Spools; a "bind" choice unlocks its cosmetic on the character (no token).
+
+const SEASONS_COL := "pass_seasons"   # {season: {started_at}}
 
 var gs: GameServer
-var cfg := {}
+var cfg: Dictionary:                  # the season running now
+	get: return _active
+var _active := {}
+var _beta_closed := false
 
 func _init(p_gs: GameServer) -> void:
 	gs = p_gs
-	cfg = gs.data.pass_cfg
+	refresh()
+
+## Which season runs: the beta one until the launch reset closed it, then the next one (its start
+## is recorded the first time it runs). Called at start and by BetaReset.
+func refresh() -> void:
+	var beta: Dictionary = gs.data.pass_cfg
+	_beta_closed = str(beta.get("season", "")) != "" and gs.persistence.backend.exists(BetaReset.COL, PersistenceService.key(str(beta["season"])))
+	var nxt: Dictionary = gs.data.pass_next_cfg
+	_active = nxt if _beta_closed and not nxt.is_empty() else beta
+	if _active == nxt and not nxt.is_empty() and started_at() == 0:
+		gs.persistence.backend.save_doc(SEASONS_COL, PersistenceService.key(season()), {"season": season(), "started_at": gs.unix_time()})
+		gs.log.info("pass", "season %s started" % season())
+
+## When the running season started (unix time), for seasons that last `days`; 0 = not recorded.
+func started_at() -> int:
+	var d = gs.persistence.backend.load_doc(SEASONS_COL, PersistenceService.key(season()))
+	return int(d.get("started_at", 0)) if d is Dictionary else 0
 
 func season() -> String:
 	return str(cfg.get("season", ""))
@@ -28,6 +56,9 @@ func min_share() -> float:
 
 ## The season's last day (UTC, inclusive) as unix time of its end; 0 = no end.
 func ends_at() -> int:
+	if int(cfg.get("days", 0)) > 0:
+		var st := started_at()
+		return st + int(cfg["days"]) * 86400 if st > 0 else 0
 	var d := str(cfg.get("ends", ""))
 	if d == "":
 		return 0
@@ -39,13 +70,34 @@ func is_open() -> bool:
 ## The launch reset (BetaReset, D-116) moved this season's rewards to the Mail: nothing counts or
 ## can be claimed here any more, so a character made after the reset cannot earn them again.
 func retired() -> bool:
-	return season() != "" and gs.persistence.backend.exists(BetaReset.COL, PersistenceService.key(season()))
+	return _active == gs.data.pass_cfg and _beta_closed
 
 ## The character's pass, started over when the season changed.
 func state(p: ServerPlayer) -> Dictionary:
 	if str(p.bpass.get("season", "")) != season():
-		p.bpass = {"season": season(), "boss": {}, "claimed": {}}
+		p.bpass = {"season": season(), "boss": {}, "claimed": {}, "base": counts(p), "premium": false}
 	return p.bpass
+
+## What the season-long missions count, right now (D-118).
+func counts(p: ServerPlayer) -> Dictionary:
+	var kills := 0
+	for k in p.bestiary.values():
+		kills += int(k)
+	var quests := 0
+	for e in p.quests.values():
+		if e is Dictionary and str(e.get("state", "")) == "done":
+			quests += 1
+	var bosses := 0
+	for e in p.bosstiary.values():
+		if e is Dictionary:
+			bosses += int(e.get("kills", 0))
+	return {"kills": kills, "quests": quests, "levels": p.level, "bosses": bosses}
+
+func premium_price() -> int:
+	return int(cfg.get("premium", {}).get("price", 0)) if cfg.get("premium") is Dictionary else 0
+
+func has_premium(p: ServerPlayer) -> bool:
+	return bool(state(p).get("premium", false))
 
 ## "per_account" (battle_pass.json): each reward is claimed once per ACCOUNT, by one of its
 ## characters (the beta pass, owner 2026-11-05); a paid pass can leave it off (once per
@@ -79,6 +131,11 @@ func progress(p: ServerPlayer, m: Dictionary) -> Array:
 			return [1 if p.flags.has(str(m.get("flag", ""))) else 0, 1]
 		"boss":
 			return [mini(int(state(p)["boss"].get(str(m.get("boss", "")), 0)), int(m.get("count", 1))), int(m.get("count", 1))]
+		"kills", "quests", "levels", "bosses":
+			var k := str(m["kind"])
+			var base = state(p).get("base", {})
+			var n := int(counts(p)[k]) - (int(base.get(k, 0)) if base is Dictionary else 0)
+			return [clampi(n, 0, int(m.get("count", 1))), int(m.get("count", 1))]
 	return [0, 1]
 
 func done(p: ServerPlayer, id: String) -> bool:
@@ -134,9 +191,11 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 		gs.anticheat(p, "pass reward unknown: %s" % rid)
 		return
 	var item := ""
+	var pick := {}
 	for c in rw.get("choices", []):
 		if str(c.get("id", "")) == choice:
 			item = str(c.get("item", ""))
+			pick = c
 	if item == "" or gs.data.item(item) == null:
 		gs.anticheat(p, "pass choice unknown: %s/%s" % [rid, choice])
 		return
@@ -149,6 +208,10 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 		gs.notice(p, "You already claimed that reward.", "error")
 		send(p)
 		return
+	if bool(rw.get("premium", false)) and not has_premium(p):
+		gs.notice(p, "This reward is on the premium track: unlock it first.", "error")
+		send(p)
+		return
 	var other := account_claim(p, rid)
 	if other != "" and other.to_lower() != p.name.to_lower():
 		gs.notice(p, "This reward is once per account: another character of yours already claimed it.", "error")
@@ -159,10 +222,15 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 			gs.notice(p, "Finish the missions of this reward first.", "error")
 			send(p)
 			return
-	var left := gs.inventory.add_item(p, item, 1)
-	if left > 0:
-		gs.inventory.add_to_list(p.storage, 1 << 30, item, left)
-		gs.notice(p, "Your backpack is full: the reward went to your depot.", "info")
+	var idef := gs.data.item(item)
+	var bind := bool(pick.get("bind", false)) and idef.type == "cosmetic_token" and CosmeticCatalog.exists(idef.cosmetic)
+	if bind:                                    # unlocked on the character, bound: no token to trade
+		gs.cosmetics.unlock(p, idef.cosmetic, false)
+	else:
+		var left := gs.inventory.add_item(p, item, maxi(1, int(pick.get("count", 1))))
+		if left > 0:
+			gs.inventory.add_to_list(p.storage, 1 << 30, item, left)
+			gs.notice(p, "Your backpack is full: the reward went to your depot.", "info")
 	bp["claimed"][rid] = choice
 	if per_account():
 		var s: GameServer.Session = gs.sessions.get(p.session_id)
@@ -177,9 +245,38 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 			gs.persistence.save_account(s.account, s.account_doc)
 	p.dirty_inv = true
 	p.dirty_self = true
-	gs.notice(p, "Battle pass reward: %s. Use it from your backpack, or sell or trade it." % gs.data.item(item).name, "good")
+	if bind:
+		gs.notice(p, "Battle pass reward: %s, yours now. Open Menu > Outfit > Cosmetics to wear it." % str(CosmeticCatalog.get_def(idef.cosmetic).get("name", "")), "good")
+	elif idef.type in ["pet_token", "cosmetic_token"]:
+		gs.notice(p, "Battle pass reward: %s. Use it from your backpack, or sell or trade it." % idef.name, "good")
+	else:
+		gs.notice(p, "Battle pass reward: %s." % idef.name, "good")
 	gs.metrics.event("pass_claim", p, {"reward": rid, "choice": choice})
 	gs.player_sessions.save_player(p)
+	send(p)
+
+## C_PASS_BUY: the premium track of the running season, for this character, with Spools.
+func buy_premium(p: ServerPlayer) -> void:
+	var price := premium_price()
+	if price <= 0 or retired() or not is_open():
+		gs.notice(p, "This season has no premium track to buy.", "error")
+		send(p)
+		return
+	if has_premium(p):
+		gs.notice(p, "You already have the premium track.", "error")
+		send(p)
+		return
+	if gs.shop.spools(p) < price:
+		gs.notice(p, "Not enough Spools.", "error")
+		send(p)
+		return
+	gs.shop.add_spools(p, -price, "pass premium " + season())
+	state(p)["premium"] = true
+	p.dirty_self = true
+	gs.player_sessions.save_player(p)
+	gs.notice(p, "Premium track unlocked for this character. Its rewards are claimed when their missions are done.", "good")
+	gs.metrics.event("pass_premium", p, {"season": season(), "price": price})
+	gs.shop.send(p)
 	send(p)
 
 ## S_PASS: the season, each mission's progress and each reward's state.
@@ -196,7 +293,9 @@ func send(p: ServerPlayer) -> void:
 		for need in r.get("needs", []):
 			ready = ready and done(p, str(need))
 		rewards.append({"id": str(r["id"]), "name": str(r.get("name", "")), "needs": r.get("needs", []), "choices": r.get("choices", []),
-			"ready": ready, "claimed": str(bp["claimed"].get(str(r["id"]), "")), "account_claimed": account_claim(p, str(r["id"]))})
+			"ready": ready, "claimed": str(bp["claimed"].get(str(r["id"]), "")), "account_claimed": account_claim(p, str(r["id"])),
+			"premium": bool(r.get("premium", false))})
 	gs.send(p, {"t": Proto.S_PASS, "season": season(), "name": str(cfg.get("name", "")), "ends": str(cfg.get("ends", "")),
-		"open": is_open(), "retired": retired(), "per_account": per_account(), "now": gs.unix_time(), "ends_at": ends_at(), "min_share": min_share(),
+		"open": is_open(), "retired": retired(), "per_account": per_account(),
+		"premium_price": premium_price(), "has_premium": has_premium(p), "now": gs.unix_time(), "ends_at": ends_at(), "min_share": min_share(),
 		"missions": missions, "rewards": rewards})

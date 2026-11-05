@@ -1,0 +1,37 @@
+{
+  "id": "wings_token_ashen",
+  "category": "items",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ashen Wings Token: the wings open, on a medallion (tools/art/pass_wings_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_darkolive",
+    "B": "db_orange",
+    "C": "outline",
+    "D": "db_white",
+    "E": "db_crimson",
+    "F": "db_charcoal",
+    "G": "db_black"
+  },
+  "frames": [
+    [
+      ".......AA.......",
+      "....AABBBBAA....",
+      "...ABBBCCBBBA...",
+      "..ABDCCCCCCBBA..",
+      ".ABBCCCCCCCCBBA.",
+      ".ABCCCCCCCCCCBA.",
+      ".BBECCCCCCCCCEB.",
+      "ABCCFGCCCCCGFCBA",
+      "ABCGEFGCCCGFEGBA",
+      ".BBCCEFCCCFECBB.",
+      ".ABCCCCGCGCCCBA.",
+      ".ABBCCCGCGCCBBA.",
+      "..ABBCCCCCCBBA..",
+      "...ABBBCCBBBA...",
+      "....AABBBBAA....",
+      ".......AA......."
+    ]
+  ]
+}

@@ -28,6 +28,8 @@ WINGS = [
      "how": "Battle pass, beta season: defeat the Orc Chief and the Mire Matriarch 15 times each."},
     {"kind": "demon", "src": "asas_demoniacas", "name": "Demon Wings", "rim": "#c8a040", "face": "#2a1018",
      "how": "Battle pass, beta season: defeat the Orc Chief and the Mire Matriarch 15 times each."},
+    {"kind": "ashen", "src": "asas_de_cinza", "name": "Ashen Wings", "rim": "#d87020", "face": "#201818",
+     "how": "Battle pass, season 1 (premium track): its last reward."},
 ]
 VIEWS = ["", "_n_back", "_n", "_side", "_side_front"]
 KEEP = ["w", "h", "anchor", "frames", "frame_ms", "layers", "views", "phases", "facing", "layer_class", "head_box"]
@@ -38,6 +40,7 @@ def main():
     os.makedirs(ASSETS, exist_ok=True)
     doc = json.load(open(COSMETICS, encoding="utf-8"))
     entries = [c for c in doc.get("cosmetics", []) if not str(c.get("id", "")).startswith("pass_wings_")]
+    passes = []                                       # listed first, as before
     for wdef in WINGS:
         cid = "pass_wings_" + wdef["kind"]
         for v in VIEWS:
@@ -46,7 +49,7 @@ def main():
         e = {"id": cid, "name": wdef["name"], "category": "wings", "behavior": "continuous", "approved": True,
              "source": "battle_pass", "how": wdef["how"]}
         e.update({k: m[k] for k in KEEP if k in m})
-        entries.append(e)
+        passes.append(e)
         # the token: an open frame of the wings (front view), cropped to the wings, on a medallion
         sheet = Image.open(os.path.join(ASSETS, cid + ".png")).convert("RGBA")
         f = 20
@@ -64,7 +67,7 @@ def main():
             json.dump(PA.grid_json(icon, tid, note), fh, indent=2)
             fh.write("\n")
         print("wings", cid)
-    doc["cosmetics"] = entries
+    doc["cosmetics"] = passes + entries
     with open(COSMETICS, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1, ensure_ascii=False)
         fh.write("\n")

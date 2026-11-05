@@ -34,7 +34,7 @@ func test_production_lists_only_approved_cosmetics() -> void:
 	var ids: Array = CosmeticCatalog.all().map(func(d): return str(d["id"]))
 	ids.sort()
 	assert_eq(ids, ["ancestral_wolf", "crimson_avatar", "forest_spirit", "herald_wings", "pass_wings_angel",
-		"pass_wings_demon", "phantom_sentinel", "string_guardian"], "only the pass wings and the Store six are approved")
+		"pass_wings_ashen", "pass_wings_demon", "phantom_sentinel", "string_guardian"], "only the pass wings (beta and season 1, D-118) and the Store six are approved")
 	for e in GameData.get_instance().cosmetics_cfg.get("cosmetics", []):
 		if bool(e.get("approved", false)):
 			assert_true(str(e.get("source", "")) in ["battle_pass", "store"], "%s comes from the battle pass or the Store" % e["id"])

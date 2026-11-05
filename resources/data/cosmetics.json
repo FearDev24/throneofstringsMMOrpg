@@ -144,6 +144,61 @@
    ]
   },
   {
+   "id": "pass_wings_ashen",
+   "name": "Ashen Wings",
+   "category": "wings",
+   "behavior": "continuous",
+   "approved": true,
+   "source": "battle_pass",
+   "how": "Battle pass, season 1 (premium track): its last reward.",
+   "w": 56,
+   "h": 46,
+   "anchor": [
+    28,
+    38
+   ],
+   "frames": 43,
+   "frame_ms": 95,
+   "layers": [
+    "main"
+   ],
+   "views": {
+    "s": {
+     "back": "main"
+    },
+    "n": {
+     "back": "n_back",
+     "front": "n"
+    },
+    "e": {
+     "back": "side",
+     "front": "side_front"
+    }
+   },
+   "phases": {
+    "enter": [
+     0,
+     9
+    ],
+    "loop": [
+     10,
+     33
+    ],
+    "exit": [
+     34,
+     42
+    ]
+   },
+   "facing": "wings",
+   "layer_class": "behind_body",
+   "head_box": [
+    20,
+    22,
+    36,
+    32
+   ]
+  },
+  {
    "id": "ancestral_wolf",
    "name": "Ancestral Wolf",
    "category": "spirit",

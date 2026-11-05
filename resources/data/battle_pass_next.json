@@ -1,0 +1,39 @@
+{
+  "_notes": "Battle pass, the season after the beta (D-118). It starts by itself when the beta season is closed by the launch reset (BetaReset) and lasts `days`. Per character (per_account false). Missions count from the moment the character first opens this season (a baseline of its kills, quests, level and boss victories), so every level can progress. Rewards with \"premium\": true need the premium track, bought once per character for premium.price Spools (PC Store rules). A choice with \"bind\": true unlocks its cosmetic on the character (no tradeable token).",
+  "season": "s1",
+  "name": "Season 1: Ashes",
+  "days": 60,
+  "min_share": 0.05,
+  "per_account": false,
+  "premium": {"price": 500},
+  "missions": [
+    {"id": "kills_100", "kind": "kills", "count": 100, "name": "Defeat 100 creatures"},
+    {"id": "quests_5", "kind": "quests", "count": 5, "name": "Complete 5 quests"},
+    {"id": "levels_5", "kind": "levels", "count": 5, "name": "Gain 5 levels"},
+    {"id": "kills_1000", "kind": "kills", "count": 1000, "name": "Defeat 1000 creatures"},
+    {"id": "bosses_3", "kind": "bosses", "count": 3, "name": "Defeat 3 bosses"}
+  ],
+  "rewards": [
+    {"id": "potions", "name": "Potions for the road", "needs": ["kills_100"], "choices": [
+      {"id": "health", "item": "strong_health_potion", "count": 10},
+      {"id": "mana", "item": "strong_mana_potion", "count": 10}
+    ]},
+    {"id": "training", "name": "A training weapon", "needs": ["quests_5", "levels_5"], "choices": [
+      {"id": "sword", "item": "training_sword"},
+      {"id": "axe", "item": "training_axe"},
+      {"id": "club", "item": "training_club"},
+      {"id": "bow", "item": "training_bow"},
+      {"id": "wand", "item": "training_wand"}
+    ]},
+    {"id": "woven", "name": "A woven training weapon", "needs": ["kills_1000"], "choices": [
+      {"id": "sword", "item": "woven_training_sword"},
+      {"id": "axe", "item": "woven_training_axe"},
+      {"id": "club", "item": "woven_training_club"},
+      {"id": "bow", "item": "woven_training_bow"},
+      {"id": "wand", "item": "woven_training_wand"}
+    ]},
+    {"id": "ashen_wings", "name": "Ashen Wings", "premium": true, "needs": ["kills_1000", "quests_5", "levels_5", "bosses_3"], "choices": [
+      {"id": "ashen", "item": "wings_token_ashen", "bind": true}
+    ]}
+  ]
+}

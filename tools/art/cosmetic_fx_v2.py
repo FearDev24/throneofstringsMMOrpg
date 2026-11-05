@@ -1557,6 +1557,89 @@ def asas_demoniacas():
              note="Asas de membrana para o passe de batalha: o mesmo esqueleto e a mesma projeção das asas de anjo (p2), com úmero e antebraço, três dedos longos abrindo do pulso, a membrana em festões entre as pontas e descendo até a lombar, e uma garra clara no pulso.")
 
 
+# Season 1 (D-118): the Ashen Wings, the premium track's last reward. The demon wings' skeleton
+# and timing, cooled lava instead of flesh: charcoal membrane that glows orange toward the edges,
+# soot-black bones, a molten claw, and embers rising off the wings while they are open.
+CZ_MATS = dict(DW_MATS)
+CZ_MATS["dmem"] = {"ramp": ["night", "charcoal", "orange", "yellow"], "line": "black", "a": (255, 255, 255, 255)}
+CZ_MATS["dbone"] = {"ramp": ["black", "charcoal", "stone", "slate"], "line": "black", "a": (255, 255, 255, 255)}
+CZ_MATS["dclaw"] = {"ramp": ["crimson", "orange", "yellow", "white"], "line": "night", "a": (255, 255, 255, 255)}
+CZ_MATS["dmemf"] = {"ramp": ["black", "night", "crimson", "orange"], "line": "black", "a": (255, 255, 255, 255)}
+CZ_MATS["dbonef"] = {"ramp": ["black", "night", "charcoal", "stone"], "line": "black", "a": (255, 255, 255, 255)}
+
+
+def lava_rim(fr, k):
+    """Cooled lava: the membrane's lower, scalloped edge glows crimson (lava dripping), and a few
+    scattered membrane pixels are live embers (orange, a yellow core now and then), shifting."""
+    char, black = DB["charcoal"], DB["black"]
+    hot = []
+    for (x, y), (col, a) in list(fr.px.items()):
+        if col != char:
+            continue
+        below = fr.px.get((x, y + 1))
+        edge = below is not None and below[0] == black and fr.px.get((x, y + 2)) is None   # the scalloped lower edge
+        if edge:
+            hot.append((x, y, "crimson"))
+        elif (x * 7 + y * 13 + k * 3) % 23 == 0:
+            hot.append((x, y, "yellow" if (x + y + k) % 3 == 0 else "orange"))
+    for x, y, c in hot:
+        fr.put(x, y, c)
+
+
+def asas_de_cinza():
+    """Ashen Wings (season 1 premium pass): production copy by pass_wings_art.py."""
+    D = SW_DESIGNS["p2"]
+    fid = "asas_de_cinza"
+    views = ("main", "n_back", "n", "side", "side_front")
+    sheets = {v: [] for v in views}
+    seq = dw_seq()
+    tilt = 30
+    for k, (P, lift, rip, drag, motes, gone) in enumerate(seq):
+        open_ = 10 <= k <= 33                                     # the loop: wings spread
+        for view in views:
+            fr = Frame(AR_W, AR_H)
+            if motes:
+                cx, cy = ar_xy(7.5, 8) if view in ("main", "n_back", "n") else ar_xy(4, 8)
+                converge(fr, cx, cy, (k + 1) / 2, 14, 12, "orange", 900 + k)
+            if open_ and view in ("main", "n_back", "side"):        # embers drift up behind the body
+                cx, cy = ar_xy(7.5, 6) if view != "side" else ar_xy(4, 6)
+                embers_up(fr, cx, cy, k, 5, 18 if view != "side" else 10, 22, cols=("orange", "yellow"), seed=3100 + len(view))
+            pp = Puppet(AR_W, AR_H, CZ_MATS)
+            if view == "main":
+                for sd, (bx, by) in zip((-1, 1), D["root_s"]):
+                    rx, ry = ar_xy(bx - 0.5, by - lift)
+                    dw_wing(pp, "s", rx, ry, sd, P, DW_L, g0=100 + sd * 50, ripple=rip, drag=drag, tilt=tilt)
+            elif view in ("n_back", "n"):
+                for sd, (bx, by) in zip((-1, 1), D["root_n"]):
+                    rx, ry = ar_xy(bx - 0.5, by - lift)
+                    dw_wing(pp, "n", rx, ry, sd, P, DW_L, g0=100 + sd * 50, parts="feathers" if view == "n_back" else "arm",
+                            ripple=rip, drag=drag, tilt=tilt)
+            elif view == "side":
+                bx, by = D["side_root"]
+                rx, ry = ar_xy(bx - 0.5, by - lift)
+                dw_wing(pp, "far", rx + 0.5, ry - 1.2, -1, P, DW_L, far=True, g0=10, ripple=rip + 0.5, drag=drag, size_k=0.94, tilt=tilt)
+                dw_wing(pp, "near", rx, ry + 0.6, -1, P, DW_L, g0=60, parts="feathers", ripple=rip, drag=drag, tilt=tilt)
+            else:
+                bx, by = D["side_root"]
+                rx, ry = ar_xy(bx - 0.5, by - lift)
+                dw_wing(pp, "near", rx, ry + 0.6, -1, P, DW_L, g0=60, parts="arm", ripple=rip, drag=drag, tilt=tilt)
+            pp.render(fr, outline="black", glow=None)
+            lava_rim(fr, k)
+            if gone is not None and gone > 0:
+                dissolve(fr, gone, 5200 + k * 7 + len(view), drift=(0, -10), palette_fade="orange")
+            sheets[view].append(fr)
+    save_sheet(fid, sheets["main"])
+    for v in views[1:]:
+        save_sheet(fid + "_" + v, sheets[v])
+    sr = D["side_root"]
+    attach = {"s": D["root_s"], "n": D["root_n"], "e_near": (int(sr[0]), int(sr[1] + 0.6)), "e_far": (int(sr[0]), int(sr[1] - 1.2))}
+    register(fid, name="Asas de Cinza", outfit="herald", kind="wings",
+             w=AR_W, h=AR_H, anchor=[AR_AX, AR_AY], frames=len(seq), frame_ms=95, layers=["main"],
+             views=WING_VIEWS, attach=attach, joint=D["joint"], root_style="a", silhouette="demon",
+             phases={"enter": [0, 9], "loop": [10, 33], "exit": [34, 42]}, facing="wings", refined_from="asas_demoniacas",
+             note="Asas da temporada 1 (passe premium): o esqueleto das asas demoníacas em lava resfriada, membrana carvão que brilha laranja nas bordas, ossos de fuligem, garra derretida e brasas subindo com as asas abertas.")
+
+
 def bat_wing3(pp, rx, ry, side, th, el, spread, ripple, size=1.0, sq=1.0, mem="membrane", bone="bone", g0=0, root_blob=False, parts="all"):
     """A torn shadow wing joined at the shoulder blade: humerus, forearm, three long fingers
     and a thumb claw; the membrane runs from the fingers back to the body ALONG THE BACK (from
@@ -2223,6 +2306,7 @@ def build():
     guardiao_das_cordas_b()
     asas_do_arauto()
     asas_demoniacas()
+    asas_de_cinza()
     asas_do_abismo()
     lobo_ancestral()
     espirito_da_floresta()

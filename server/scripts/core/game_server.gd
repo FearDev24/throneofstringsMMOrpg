@@ -329,6 +329,7 @@ func _register_routes() -> void:
 	_route(Proto.C_PET_SET, ST_GAME, func(s, m): pets.set_pet(s.player, m))
 	_route(Proto.C_PASS_GET, ST_GAME, func(s, _m): battle_pass.send(s.player))
 	_route(Proto.C_PASS_CLAIM, ST_GAME, func(s, m): battle_pass.claim(s.player, m))
+	_route(Proto.C_PASS_BUY, ST_GAME, func(s, _m): battle_pass.buy_premium(s.player))
 	_route(Proto.C_LFG, ST_GAME, func(s, m): lfg.handle(s.player, m))
 	_route(Proto.C_MAIL_GET, ST_GAME, func(s, _m): mail.send(s.player))
 	_route(Proto.C_MAIL_CLAIM, ST_GAME, func(s, m): mail.claim(s.player, m))

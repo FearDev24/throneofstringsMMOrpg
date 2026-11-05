@@ -110,8 +110,7 @@ func test_apply_moves_rewards_to_the_mail_and_wipes() -> void:
 	var snap = be.load_doc(BetaReset.COL, "beta1")
 	assert_eq(snap.rewards.size(), 3)
 	assert_eq(int(snap.spools.ana.before), 800)
-	assert_true(tw.gs.battle_pass.retired())
-	assert_false(tw.gs.battle_pass.is_open())
+	assert_eq(tw.gs.battle_pass.season(), "s1", "the beta season closed, the next one started")
 
 func test_refunded_and_test_purchases_do_not_count() -> void:
 	_account("duda", 900)
@@ -230,7 +229,8 @@ func test_after_the_reset_the_beta_pass_cannot_be_claimed_again() -> void:
 	tw.send(p, {"t": Proto.C_PASS_CLAIM, "reward": "pet", "choice": "beta_ember_pup"})
 	for st in p.inventory:
 		assert_false(str(st.id).begins_with("pet_token"), "no beta token after the reset")
-	assert_true(bool(tw.last(p, Proto.S_PASS).retired))
+	tw.send(p, {"t": Proto.C_PASS_GET})
+	assert_eq(str(tw.last(p, Proto.S_PASS).season), "s1", "the next season runs (D-118)")
 
 # ---- once per account (owner, 2026-11-05) ---------------------------------------------------
 

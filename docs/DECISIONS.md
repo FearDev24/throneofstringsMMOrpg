@@ -1670,3 +1670,22 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
     pt-BR names (Guerreiro, Arqueiro, Mago, Clérigo).
 - **Tests:** `test_lfg` (6 tests, 23 checks); two real clients at once `tests/e2e/lfg_e2e.gd`
   (Ilsa posts, Oren asks, Ilsa accepts: 6/0 and 5/0).
+
+## D-118 — Season 1 of the battle pass, with a premium track
+- **Owner, 2026-11-05:** a paid pass, once per character, 500 Spools, with exclusive cosmetics.
+- **What changed:**
+  - **Seasons:** the beta season (`battle_pass.json`) runs until the launch reset closes it; then
+    `battle_pass_next.json` (season `s1`, "Season 1: Ashes") starts by itself, its start is
+    recorded (`pass_seasons`) and it lasts 60 days.
+  - **Missions for every level:** creatures defeated, quests completed, levels gained and boss
+    victories, counted from a baseline taken when the character first opens the season.
+  - **Free track:** strong potions (x10), a training weapon, a woven training weapon.
+  - **Premium track:** bought per character for 500 Spools (`C_PASS_BUY`, PC client, the Store's
+    rules); its reward, the **Ashen Wings** (new art: the demon wings' skeleton in cooled lava,
+    a glowing scalloped edge and rising embers, `tools/art/cosmetic_fx_v2.py` + `pass_wings_art.py`),
+    is unlocked bound on the character, with no tradeable token.
+  - The pass state saves the baseline and the premium flag (a relog no longer loses them; found
+    by the real-client test).
+- **Tests:** `test_pass_season1` (6 tests); `test_beta_reset` updated (the next season starts);
+  the real client `tests/e2e/pass_premium_e2e.gd` (10/0): unlock premium, claim the potions and
+  the wings, wear them.

@@ -276,6 +276,13 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 			for k in bp["claimed"]:
 				cl[str(k)] = str(bp["claimed"][k])
 		p.bpass = {"season": str(bp.get("season", "")), "boss": wins, "claimed": cl}
+		if bp.get("base") is Dictionary:             # season-long missions count from here (D-118)
+			var base := {}
+			for k in bp["base"]:
+				base[str(k)] = int(bp["base"][k])
+			p.bpass["base"] = base
+		if bp.has("premium"):                        # the premium track, bought (D-118)
+			p.bpass["premium"] = bool(bp["premium"])
 	for k in ["daily", "stats", "achievements", "outfits", "cosmetics", "pets"]:      # plain {string: int} maps (absent in older saves)
 		var src = r.get(k, {})
 		var dst := {}

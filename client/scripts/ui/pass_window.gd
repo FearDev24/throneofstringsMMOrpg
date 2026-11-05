@@ -24,7 +24,7 @@ func refresh() -> void:
 	if d.is_empty():
 		text("Loading...", 8, UiKit.C_MUTED)
 		return
-	text(str(d.get("name", "")), 9, C_GOLD)
+	text(Lang.t(str(d.get("name", ""))), 9, C_GOLD)
 	if bool(d.get("retired", false)):          # the launch reset (D-116) moved the rewards to the Mail
 		text("The beta season is over: its rewards went to the Mail of the accounts that earned them.", 7, UiKit.C_MUTED)
 		return
@@ -32,15 +32,40 @@ func refresh() -> void:
 	if not bool(d.get("open", true)):
 		text("The season is over: missions no longer count. Rewards already earned can still be claimed.", 7, UiKit.C_MUTED)
 	elif int(d.get("ends_at", 0)) > 0:
-		text("Free for everyone. Ends %s (%d days left)." % [_date(str(d.get("ends", ""))), ceili(left / 86400.0)], 7, UiKit.C_MUTED)
+		var ends := str(d.get("ends", ""))
+		var day := _date(ends) if ends != "" else _date(Time.get_date_string_from_unix_time(int(d["ends_at"])))
+		text(Lang.tf("Free for everyone. Ends %s (%d days left).", [day, ceili(left / 86400.0)]), 7, UiKit.C_MUTED)
+	_premium_row(d)
 	text("Missions", 8, UiKit.C_ACCENT)
 	for m in d.get("missions", []):
 		body.add_child(_mission_row(m))
-	text("A boss victory counts when you did at least %d%% of the damage, or healed at least %d%% of the boss's health." % [
-		roundi(float(d.get("min_share", 0.05)) * 100), roundi(float(d.get("min_share", 0.05)) * 100)], 6, UiKit.C_MUTED)
+	if d.get("missions", []).any(func(m): return str(m.get("kind", "")) == "boss"):
+		text("A boss victory counts when you did at least %d%% of the damage, or healed at least %d%% of the boss's health." % [
+			roundi(float(d.get("min_share", 0.05)) * 100), roundi(float(d.get("min_share", 0.05)) * 100)], 6, UiKit.C_MUTED)
 	text("Rewards", 8, UiKit.C_ACCENT)
 	for r in d.get("rewards", []):
 		body.add_child(_reward_box(r, d.get("missions", [])))
+
+## The premium track (D-118): bought per character with Spools, on the PC client (Store rules).
+func _premium_row(d: Dictionary) -> void:
+	var price := int(d.get("premium_price", 0))
+	if price <= 0:
+		return
+	if bool(d.get("has_premium", false)):
+		text("★ Premium track unlocked on this character.", 7, C_GOLD)
+	elif not bool(d.get("open", true)):
+		return
+	elif CashShopWindow.store_here():
+		var b := UiKit.button(Lang.tf("★ Unlock the premium track: %d Spools", [price]), func(): send({"t": Proto.C_PASS_BUY}), 180, 18)
+		b.name = "PassBuyPremium"
+		b.icon = CashShopWindow.SPOOL_TEX
+		b.expand_icon = false
+		TicketWindow.highlight(b)
+		body.add_child(b)
+		var have := int(state().cash.get("spools", state().account_spools)) if not state().cash.is_empty() else int(state().account_spools)
+		text(Lang.tf("For this character. You have %d Spools.", [have]), 6, UiKit.C_MUTED)
+	else:
+		text("The premium track is unlocked on the PC client.", 7, UiKit.C_MUTED)
 
 static func _date(iso: String) -> String:
 	var p := iso.split("-")
@@ -73,10 +98,19 @@ func _choice_info(item_id: String) -> Array:
 		return [AssetRegistry.texture("items", idef.icon), Lang.t(str(CosmeticCatalog.get_def(idef.cosmetic).get("name", idef.cosmetic)))]
 	return [AssetRegistry.texture("items", idef.icon), idef.name]
 
+## A choice's name with its count ("Strong Health Potion ×10", D-118).
+func _cname(c: Dictionary) -> String:
+	var n := str(_choice_info(str(c.get("item", "")))[1])
+	return n + (" ×%d" % int(c["count"]) if int(c.get("count", 1)) > 1 else "")
+
 func _reward_box(r: Dictionary, missions: Array) -> Control:
 	var rid := str(r.get("id", ""))
 	var claimed := str(r.get("claimed", ""))
 	var ready := bool(r.get("ready", false))
+	var premium := bool(r.get("premium", false))
+	var locked := premium and not bool(state().battle_pass.get("has_premium", false))   # D-118
+	if locked:
+		ready = false
 	var by_other := str(r.get("account_claimed", ""))   # once per account (D-116): another character took it
 	if claimed == "" and by_other != "":
 		ready = false
@@ -86,7 +120,7 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
 	panel.add_child(v)
-	v.add_child(UiKit.label(str(r.get("name", "")), 8, col if (ready or claimed != "") else UiKit.C_TEXT))
+	v.add_child(UiKit.label(("★ " + Lang.t("Premium") + ": " if premium else "") + Lang.t(str(r.get("name", ""))), 8, col if (ready or claimed != "") else (C_GOLD if premium else UiKit.C_TEXT)))
 	var needs: PackedStringArray = []
 	for n in r.get("needs", []):
 		for m in missions:
@@ -107,7 +141,7 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 		b.icon = info[0]
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.tooltip_text = str(info[1])
+		b.tooltip_text = _cname(c)
 		var chosen := (claimed == cid) or (claimed == "" and str(_pick.get(rid, "")) == cid)
 		b.add_theme_stylebox_override("normal", UiKit.box(Color(0.1, 0.08, 0.12, 0.9), C_GOLD if chosen else UiKit.C_BORDER, 2 if chosen else 1, 3, 2))
 		if claimed != "" and claimed != cid:
@@ -123,7 +157,7 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 		var got := ""
 		for c in r.get("choices", []):
 			if str(c.get("id", "")) == claimed:
-				got = str(_choice_info(str(c.get("item", "")))[1])
+				got = _cname(c)
 		v.add_child(UiKit.label(Lang.tf("✓ Claimed: %s", got), 7, UiKit.C_GOOD))
 	elif ready:
 		var pick := str(_pick.get(rid, ""))
@@ -131,12 +165,15 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 		if pick != "":
 			for c in r.get("choices", []):
 				if str(c.get("id", "")) == pick:
-					label = Lang.tf("Claim: %s", str(_choice_info(str(c.get("item", "")))[1]))
+					label = Lang.tf("Claim: %s", _cname(c))
 		var cb := UiKit.button(label, func(): send({"t": Proto.C_PASS_CLAIM, "reward": rid, "choice": str(_pick.get(rid, ""))}), 120, 18)
 		cb.name = "PassClaim_" + rid
 		cb.disabled = pick == ""
 		v.add_child(cb)
-		v.add_child(UiKit.label("The choice is final. The reward comes as a token you can use, sell or trade.", 6, UiKit.C_MUTED))
+		var bound: bool = r.get("choices", []).any(func(c): return bool(c.get("bind", false)))
+		v.add_child(UiKit.label("Unlocked on this character, bound." if bound else "The choice is final.", 6, UiKit.C_MUTED))
+	elif locked:
+		v.add_child(UiKit.label("Premium track only: unlock it above.", 7, UiKit.C_MUTED))
 	elif by_other != "":
 		v.add_child(UiKit.label(Lang.tf("Once per account: already claimed by %s.", [by_other]), 7, UiKit.C_MUTED))
 	else:

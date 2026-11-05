@@ -807,6 +807,186 @@
    32
   ]
  },
+ "asas_demoniacas": {
+  "name": "Asas Demoníacas",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "n": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "e_near": [
+    3,
+    9
+   ],
+   "e_far": [
+    3,
+    7
+   ]
+  },
+  "joint": [
+   2.2,
+   2.4,
+   0.0
+  ],
+  "root_style": "a",
+  "silhouette": "demon",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_do_arauto_p2",
+  "note": "Asas de membrana para o passe de batalha: o mesmo esqueleto e a mesma projeção das asas de anjo (p2), com úmero e antebraço, três dedos longos abrindo do pulso, a membrana em festões entre as pontas e descendo até a lombar, e uma garra clara no pulso.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
+ "asas_de_cinza": {
+  "name": "Asas de Cinza",
+  "outfit": "herald",
+  "kind": "wings",
+  "w": 56,
+  "h": 46,
+  "anchor": [
+   28,
+   38
+  ],
+  "frames": 43,
+  "frame_ms": 95,
+  "layers": [
+   "main"
+  ],
+  "views": {
+   "s": {
+    "back": "main"
+   },
+   "n": {
+    "back": "n_back",
+    "front": "n"
+   },
+   "e": {
+    "back": "side",
+    "front": "side_front"
+   }
+  },
+  "attach": {
+   "s": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "n": [
+    [
+     4,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "e_near": [
+    3,
+    9
+   ],
+   "e_far": [
+    3,
+    7
+   ]
+  },
+  "joint": [
+   2.2,
+   2.4,
+   0.0
+  ],
+  "root_style": "a",
+  "silhouette": "demon",
+  "phases": {
+   "enter": [
+    0,
+    9
+   ],
+   "loop": [
+    10,
+    33
+   ],
+   "exit": [
+    34,
+    42
+   ]
+  },
+  "facing": "wings",
+  "refined_from": "asas_demoniacas",
+  "note": "Asas da temporada 1 (passe premium): o esqueleto das asas demoníacas em lava resfriada, membrana carvão que brilha laranja nas bordas, ossos de fuligem, garra derretida e brasas subindo com as asas abertas.",
+  "layer_class": "behind_body",
+  "head_box": [
+   20,
+   22,
+   36,
+   32
+  ]
+ },
  "asas_do_abismo": {
   "name": "Asas do Abismo",
   "outfit": "patchwork_knight",
@@ -1228,96 +1408,6 @@
    18,
    25,
    28
-  ]
- },
- "asas_demoniacas": {
-  "name": "Asas Demoníacas",
-  "outfit": "herald",
-  "kind": "wings",
-  "w": 56,
-  "h": 46,
-  "anchor": [
-   28,
-   38
-  ],
-  "frames": 43,
-  "frame_ms": 95,
-  "layers": [
-   "main"
-  ],
-  "views": {
-   "s": {
-    "back": "main"
-   },
-   "n": {
-    "back": "n_back",
-    "front": "n"
-   },
-   "e": {
-    "back": "side",
-    "front": "side_front"
-   }
-  },
-  "attach": {
-   "s": [
-    [
-     4,
-     9
-    ],
-    [
-     11,
-     9
-    ]
-   ],
-   "n": [
-    [
-     4,
-     9
-    ],
-    [
-     11,
-     9
-    ]
-   ],
-   "e_near": [
-    3,
-    9
-   ],
-   "e_far": [
-    3,
-    7
-   ]
-  },
-  "joint": [
-   2.2,
-   2.4,
-   0.0
-  ],
-  "root_style": "a",
-  "silhouette": "demon",
-  "phases": {
-   "enter": [
-    0,
-    9
-   ],
-   "loop": [
-    10,
-    33
-   ],
-   "exit": [
-    34,
-    42
-   ]
-  },
-  "facing": "wings",
-  "refined_from": "asas_do_arauto_p2",
-  "note": "Asas de membrana para o passe de batalha: o mesmo esqueleto e a mesma projeção das asas de anjo (p2), com úmero e antebraço, três dedos longos abrindo do pulso, a membrana em festões entre as pontas e descendo até a lombar, e uma garra clara no pulso.",
-  "layer_class": "behind_body",
-  "head_box": [
-   20,
-   22,
-   36,
-   32
   ]
  }
 }
