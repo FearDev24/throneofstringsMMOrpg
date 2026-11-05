@@ -60,6 +60,7 @@ var outfits := {}                    # outfits owned and the look worn (S_OUTFIT
 var cosmetics := {}                  # cosmetic effects owned and the one worn (S_COSMETICS, D-092)
 var pets := {}                       # pets owned and the one following (S_PETS, D-094)
 var battle_pass := {}
+var lfg := {}                        # the group board (S_LFG, D-117)
 var mail := {}                       # the account's Mail (S_MAIL_BOX, D-116)
 var quest_next := {}                 # "what now?": quests to take, a hunting task, the next quest level (S_QUESTS)                # the season and this character's progress (S_PASS, D-094)
 var guild := {}                      # guild state (S_GUILD)
@@ -209,6 +210,17 @@ func apply(msg: Dictionary) -> void:
 		Proto.S_PASS:
 			battle_pass = msg
 			changed.emit("pass")
+		Proto.S_LFG:
+			lfg = msg
+			changed.emit("lfg")
+		Proto.S_LFG_ASK:
+			# someone asks to join: shown at once on the board (the server sends the full list on the next refresh)
+			if not lfg.is_empty():
+				var a: Array = lfg.get("asks", [])
+				if not a.any(func(x): return str(x.get("name", "")) == str(msg.get("name", ""))):
+					a.append({"name": str(msg.get("name", "")), "level": int(msg.get("level", 0)), "voc": str(msg.get("voc", ""))})
+					lfg["asks"] = a
+			changed.emit("lfg")
 		Proto.S_MAIL_BOX:
 			mail = msg
 			changed.emit("mail")

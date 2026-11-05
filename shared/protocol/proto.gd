@@ -67,6 +67,7 @@ const C_PARTY_KICK := "party_kick"       # {id}
 const C_PARTY_PASS := "party_pass"       # {id}
 const C_PARTY_DISBAND := "party_disband"
 const C_PARTY_SHARED := "party_shared"   # {on: bool}
+const C_LFG := "lfg"                     # {op: get|post|remove|ask|answer, goal, note, name, yes} group finder (D-117)
 const C_FOLLOW := "follow"               # {id} (0 = stop)
 const C_FRIENDLY_TARGET := "friendly_target" # {id}
 const C_CHAT := "chat"                   # {ch, text}
@@ -171,6 +172,8 @@ const S_STORAGE := "storage"
 const S_TRAINING := "training"
 const S_PARTY := "party"
 const S_PARTY_LIST := "party_list"
+const S_LFG := "lfg_board"               # {listings, goals, mine, asks} the group board (D-117)
+const S_LFG_ASK := "lfg_ask"             # {name, level, voc} someone asks to join your group (D-117)
 const S_PARTY_INVITE := "party_invite"
 const S_ANALYZER := "analyzer"
 const S_OFFLINE_REPORT := "offline_report"

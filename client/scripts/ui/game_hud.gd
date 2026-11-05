@@ -887,6 +887,7 @@ func open_window(id: String, arg = null) -> void:
 		"daily": w = DailyWindow.new(gc)
 		"pass": w = PassWindow.new(gc)
 		"mail": w = MailWindow.new(gc)
+		"lfg": w = LfgWindow.new(gc)
 		"pets": w = PetsWindow.new(gc)
 		"ticket": w = TicketWindow.new(gc)
 		"cash": w = CashShopWindow.new(gc)

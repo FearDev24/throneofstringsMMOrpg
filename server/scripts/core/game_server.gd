@@ -87,6 +87,7 @@ var client_errors: ClientErrorService
 var hash_jobs := HashJobs.new()          # password hashing off the game loop
 var battle_pass: BattlePassService
 var mail: AccountMail
+var lfg: LfgService
 var charms: CharmService
 var chat: ChatService
 var admin: AdminService
@@ -169,6 +170,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	client_errors = ClientErrorService.new(self)
 	battle_pass = BattlePassService.new(self)
 	mail = AccountMail.new(self)
+	lfg = LfgService.new(self)
 	charms = CharmService.new(self)
 	chat = ChatService.new(self)
 	admin = AdminService.new(self)
@@ -327,6 +329,7 @@ func _register_routes() -> void:
 	_route(Proto.C_PET_SET, ST_GAME, func(s, m): pets.set_pet(s.player, m))
 	_route(Proto.C_PASS_GET, ST_GAME, func(s, _m): battle_pass.send(s.player))
 	_route(Proto.C_PASS_CLAIM, ST_GAME, func(s, m): battle_pass.claim(s.player, m))
+	_route(Proto.C_LFG, ST_GAME, func(s, m): lfg.handle(s.player, m))
 	_route(Proto.C_MAIL_GET, ST_GAME, func(s, _m): mail.send(s.player))
 	_route(Proto.C_MAIL_CLAIM, ST_GAME, func(s, m): mail.claim(s.player, m))
 	_route(Proto.C_WEEKLY_GET, ST_GAME, func(s, _m): weekly.send(s.player))
@@ -477,6 +480,7 @@ func tick(p_now_ms: int) -> void:
 	spawns.tick()
 	loot.tick()
 	party.tick()
+	lfg.tick()
 	tutorial.tick()
 	player_sessions.tick()
 	restart.tick()

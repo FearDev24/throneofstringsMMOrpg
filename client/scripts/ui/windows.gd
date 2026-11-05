@@ -1771,6 +1771,10 @@ class PartyWindow extends GameWindow:
 				UiKit.button("Accept", func(): send({"t": Proto.C_PARTY_ACCEPT, "id": iid}); s.pending_invites.erase(iid); refresh(), 44, 14),
 				UiKit.button("Decline", func(): send({"t": Proto.C_PARTY_DECLINE, "id": iid}); s.pending_invites.erase(iid); refresh(), 44, 14)])
 		var my_name := str(s.me.get("name", ""))
+		var finder := UiKit.button("Find a group", func(): gc.hud.open_window("lfg"), 90, 15)   # the group board (D-117)
+		finder.name = "PartyFindGroup"
+		TicketWindow.highlight(finder)
+		body.add_child(finder)
 		if s.party == null:
 			text("You are not in a party. Invite a nearby player:", 8, UiKit.C_MUTED)
 		else:

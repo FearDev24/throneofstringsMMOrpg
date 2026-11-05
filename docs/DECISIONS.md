@@ -1654,3 +1654,19 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** `test_beta_reset` (10 tests, 72 checks); `tools/test_reset.sh` (11); the real client
   `tests/e2e/mail_e2e.gd` (17/0) on a test data copy reset by the real server.
 - **Plan and runbook:** docs/launch/RESET_PLAN.md.
+
+## D-117 — Find a group (the group board)
+- **Owner, 2026-11-05:** suggestion 4 of the launch round ("LFG"): players alone should find
+  others for bosses, hunts and quests.
+- **What changed:**
+  - **`LfgService`** (`server/scripts/party/lfg_service.gd`, `C_LFG`, `S_LFG`, `S_LFG_ASK`): a
+    player alone, or leading a party with room, posts a goal (anything, hunting, quests,
+    dungeons, or one boss) and a note of up to 60 characters (cleaned like chat; muted players
+    cannot post). Others ask to join; the poster accepts and the server does the invite and the
+    accept at once. Requests last 60 s; listings go when the player leaves, the party is full,
+    after 30 minutes, or when removed. Posting and asking have short cooldowns. Memory only.
+  - **Client:** `LfgWindow`, opened from Party > Find a group (gold button), refreshed every
+    8 s; requests show with Accept and Decline; pt-BR texts. The four vocations now have
+    pt-BR names (Guerreiro, Arqueiro, Mago, Clérigo).
+- **Tests:** `test_lfg` (6 tests, 23 checks); two real clients at once `tests/e2e/lfg_e2e.gd`
+  (Ilsa posts, Oren asks, Ilsa accepts: 6/0 and 5/0).
