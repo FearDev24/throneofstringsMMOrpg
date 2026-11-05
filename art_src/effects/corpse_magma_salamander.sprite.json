@@ -1,0 +1,37 @@
+{
+  "id": "corpse_magma_salamander",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead magma salamander on its side, its belly gone dark, a last ember in a spill of ash.",
+  "palette": {
+    ".": "transparent",
+    "t": "db_slate",
+    "T": "db_charcoal",
+    "U": "db_night",
+    "o": "db_orange",
+    "c": "db_crimson",
+    "a": "db_stone",
+    "A": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....tcoctTT.....",
+      "..TTTTTTUUUTT...",
+      ".UTTUUUUUU.U....",
+      "..aAaAoAaAa.....",
+      "................"
+    ]
+  ]
+}

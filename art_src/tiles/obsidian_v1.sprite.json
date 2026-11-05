@@ -1,0 +1,35 @@
+{
+  "id": "obsidian_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Obsidian variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "M": "db_plum",
+    "D": "db_night",
+    "T": "db_black",
+    "C": "db_charcoal",
+    "u": "db_black",
+    "W": "db_mauve"
+  },
+  "frames": [
+    [
+      "MMCMMMDDDuMMMDDD",
+      "MCMMMDDDDCMMDDDT",
+      "MCCMDDDDTCMDDDTT",
+      "CCCCDDDTTCDDDTTT",
+      "CMDCDDTTTTDDTTTC",
+      "MDDDuTTTTTCTTTuC",
+      "CDDDTCCTTTCTCuCu",
+      "CuCTTCCCCCuuCuTT",
+      "DDDCCCCuMCCMMCCT",
+      "DDTTCuMMDuuMMMCT",
+      "DTTTuMMDDDCMMDDC",
+      "CTTCMMDDDDCMDDDT",
+      "uCTuMDDDDTCDDDTT",
+      "MCCMDDDDTTCDDTTT",
+      "MMCDDDDTTTuDTTTT",
+      "MMuDDDTTTTuTTTTT"
+    ]
+  ]
+}

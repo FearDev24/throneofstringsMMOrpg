@@ -1,0 +1,36 @@
+{
+  "id": "corpse_obsidian_sentinel",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A shattered obsidian sentinel: shards of black glass, its lava seams cooling to dark.",
+  "palette": {
+    ".": "transparent",
+    "i": "db_mauve",
+    "s": "db_plum",
+    "S": "db_night",
+    "a": "db_black",
+    "p": "db_orange",
+    "w": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "...is.....si....",
+      "..isSs.isSSs....",
+      ".isSaSssSapSa...",
+      ".SSaaSpSSaaSS...",
+      "................"
+    ]
+  ]
+}

@@ -1689,3 +1689,42 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** `test_pass_season1` (6 tests); `test_beta_reset` updated (the next season starts);
   the real client `tests/e2e/pass_premium_e2e.gd` (10/0): unlock premium, claim the potions and
   the wings, wear them.
+
+## D-119 — The Ashfall Peaks, part 1: the volcano (levels 35-45)
+- **Owner, 2026-11-05:** suggestion 3 of the launch round: content for levels 35-60, a volcanic
+  region. Built in three parts: this one (the mountain), the magma caverns (45-55), the boss lair
+  and its lord (55-60).
+- **What changed:**
+  - **The map** `ashfall_peaks` (96x64, `tools/art/mountain_layout.py`): ash at the foot, a lava
+    crust on the slopes with molten pools, an obsidian plateau with four camps round a loop for
+    parties, and a crater of hot rock and lava with a sign of what waits below. Reached from a new
+    exit on the High Mesas' north edge (Sunscar -> High Mesas -> Ashfall Peaks).
+  - **Art** (`tools/art/volcano_art.py`, lit top-left): ash, ash shadow, lava crust, obsidian,
+    hot rock, a cinder path, basalt cliffs (top, face, ledge) and lava, which has a high border
+    priority so a one-tile pool spills its glow on the crust instead of being covered.
+  - **Monsters** (`tools/art/volcano_monsters.py`, with corpses): Ash Hound (650 HP, packs, fast),
+    Cinder Imp (600 HP, ranged, keeps its distance), Basalt Golem (1400 HP, armoured, slow).
+    Loot: new materials Cinder Dust and Basalt Core (bought by the alchemist), potions, and the
+    ember gear of levels 45-65 at the usual rarity caps.
+  - **Quests** from Tamsin: The Ashfall Peaks (level 35) and Cinders in the Wind (level 38).
+- **Tests:** the data, item, monster, quest and translation tests; the real client
+  `tests/e2e/volcano_e2e.gd` (15/0: the way up from the Mesas, every terrace with its monsters,
+  lava in view, an ash hound fought and killed).
+
+## D-120 — The Ashfall Peaks, part 2: the Magma Caverns (levels 45-55)
+- **What changed:**
+  - **The way down:** a basalt cave mouth in the crater (decor `basalt_mouth`, its arch glowing
+    like a forge) opens onto two floors built by `tools/art/cave_layout.py`:
+    - `magma_caverns` (64x44): a loop of small halls for one or two, lava welling up in the
+      middle hall (levels 45-50);
+    - `magma_depths` (80x56): six halls in a ring round a lake of fire, for a party that keeps
+      moving (levels 50-55), ending at a sealed forge gate (the way to part 3).
+  - **Art:** magma cave wall, wall face and floor (the cave tiles recoloured: basalt, warm dark
+    cracks), the basalt mouth; monsters Magma Salamander (1100 HP, fire breath round it) and
+    Obsidian Sentinel (2000 HP, armoured, glass shards from afar), with corpses; a new material,
+    the Magma Gland.
+  - **Quests** from Tamsin: Into the Mountain (level 45) and Glass Guardians (level 50).
+  - `test_quests` raises its helper to each side quest's level (the volcano's go up to 50).
+- **Tests:** data, items, monsters, quests, translations; the real client
+  `tests/e2e/magma_e2e.gd` (16/0: down through the crater mouth, every hall and its monsters,
+  the stair to the depths, the lake of fire, the sealed gate, a salamander fought and killed).

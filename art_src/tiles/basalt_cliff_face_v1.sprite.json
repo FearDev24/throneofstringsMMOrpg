@@ -1,0 +1,43 @@
+{
+  "id": "basalt_cliff_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Basalt cliff front variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "Y": "db_stone",
+    "n": "db_white",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_charcoal",
+    "D": "db_charcoal",
+    "M": "db_slate",
+    "C": "db_night",
+    "K": "db_night",
+    "o": "db_slate",
+    "g": "db_stone",
+    "m": "db_crimson",
+    "r": "db_charcoal",
+    "u": "db_black"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "ggggggooggggoogg",
+      "rrrrrrogrrrrggrr",
+      "DDTDMDgrMDDTrrDD",
+      "DDTDCDrDMCCTDMDD",
+      "DDTDMDTDMDDTDMDD",
+      "DDTDMDTDMDDTDMDD",
+      "DDCDDCCCCDDTCDCC",
+      "DDTDDDTDCDDTDDDD",
+      "DDTDDDTDDDDTDDDD",
+      "TTTDDTTDDTTCDDTT",
+      "TCTCDCTCDTTTCDCT",
+      "TTuCDTTCDTTuCDTT",
+      "CCuCDTuCDCCuCCCC",
+      "TTuCDTuCDTTuCDTT",
+      "rrCrrrrCCrCrrrrr"
+    ]
+  ]
+}

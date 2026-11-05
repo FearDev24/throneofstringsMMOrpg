@@ -1,0 +1,39 @@
+{
+  "id": "corpse_cinder_imp",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead cinder imp, wings spread flat, crumbling into a heap of ash with one last ember.",
+  "palette": {
+    ".": "transparent",
+    "o": "db_orange",
+    "c": "db_crimson",
+    "p": "db_plum",
+    "t": "db_tan",
+    "w": "db_charcoal",
+    "W": "db_night",
+    "a": "db_stone",
+    "A": "db_slate",
+    "e": "db_yellow"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".ww.......ww....",
+      "wWww.tcct.wWw...",
+      ".wWwocccpwWw....",
+      "...ppccpp.......",
+      "..aAaAeAaAa.....",
+      "................"
+    ]
+  ]
+}

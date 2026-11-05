@@ -1,0 +1,39 @@
+{
+  "id": "corpse_ash_hound",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Dead ash hound on its side, legs out, the embers on its back gone dull, a spill of ash under it.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_slate",
+    "f": "db_charcoal",
+    "F": "db_night",
+    "D": "db_black",
+    "c": "db_crimson",
+    "k": "outline",
+    "a": "db_stone",
+    "A": "db_slate",
+    "e": "db_orange"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "........F.F.....",
+      "...hhhhhfffhh...",
+      ".hfefffefffcck..",
+      "..FFFFFFFFFFc...",
+      ".DD.D.aAAD..DD..",
+      "...aAaAAaAAa....",
+      "................"
+    ]
+  ]
+}

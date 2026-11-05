@@ -1,0 +1,36 @@
+{
+  "id": "hot_rock",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Hot rock (D-119): the crater floor, bright cracks all over. (tools/art/volcano_art.py)",
+  "palette": {
+    "M": "db_slate",
+    "D": "db_charcoal",
+    "T": "db_charcoal",
+    "C": "db_night",
+    "u": "db_crimson",
+    "m": "db_orange",
+    "g": "db_yellow"
+  },
+  "frames": [
+    [
+      "MMMMuMMMMDDDTCMM",
+      "MMMMuMMMDDDTTCMD",
+      "MMMMMMMDDDTTTuDD",
+      "MMMMMuDDDTTTCDDD",
+      "MMMMMuDDTTTTuDDD",
+      "MMMMMmgTTTTuCDDT",
+      "MMMMCMMCCCCuCuTT",
+      "CMMuCMMMMuuCCuCu",
+      "CCCuuMMMDDuCCCCC",
+      "CCCuuCMDDDCCCuuu",
+      "CCCCCCDDDTCCCuuC",
+      "uCCCCCgDCCCCuuCC",
+      "CCugCuDCCCuCuCCu",
+      "gmCgDDDTCuCuuCuu",
+      "ugCDDDTTTCMDuCuC",
+      "CCCDDTTTCMDDDDTC"
+    ]
+  ]
+}

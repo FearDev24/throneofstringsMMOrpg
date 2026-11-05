@@ -1,0 +1,36 @@
+{
+  "id": "crust_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Lava crust variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "M": "db_slate",
+    "D": "db_charcoal",
+    "T": "db_charcoal",
+    "C": "db_night",
+    "u": "db_black",
+    "m": "db_crimson",
+    "g": "db_orange"
+  },
+  "frames": [
+    [
+      "MMMMMMMuMMMMMMDD",
+      "MMMMMMCuCMMMMDDD",
+      "MMMMMMuMCuMMDDDD",
+      "MMMMMCCMMuCDDDDT",
+      "MMMMCuCMMMMuDDTT",
+      "MMCCMuuMMMMDCTTT",
+      "MCMMMMuMMMDDDCCT",
+      "CMMMMDuMMDDDTTCC",
+      "MMMMDDDCDDDTTTTu",
+      "uMMDDDTuDDTTTTTC",
+      "CMDDDTTCCuCTTTCM",
+      "MuDDTTTCMDDCuCMM",
+      "MMCTTTuCDDDTTmMM",
+      "MMMCCCuCDDTTTMMD",
+      "MMMMmMDDCCCCCMDD",
+      "MMMMMDDDuCDDTCDD"
+    ]
+  ]
+}

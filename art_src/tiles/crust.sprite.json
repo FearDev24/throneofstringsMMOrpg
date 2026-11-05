@@ -1,0 +1,36 @@
+{
+  "id": "crust",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Lava crust (D-119): the slopes, dark plates split by glowing cracks. (tools/art/volcano_art.py)",
+  "palette": {
+    "M": "db_slate",
+    "D": "db_charcoal",
+    "T": "db_charcoal",
+    "C": "db_night",
+    "u": "db_black",
+    "m": "db_crimson",
+    "g": "db_orange"
+  },
+  "frames": [
+    [
+      "MMMMMuummMMDDDDC",
+      "MMMMDCCCCMDDDDTu",
+      "MMMDDuuuMDDDDTTC",
+      "MMDDDCuCDDDDTTTC",
+      "MDDCCDDCCDDTTTTu",
+      "CuuuuDTuCumCCTTu",
+      "CCCCuTCDDDCCCCCC",
+      "MCuCCCuDDTTCuCuM",
+      "MMMuuCuDTTTTTuMM",
+      "MMMMCCDTTTTTCMMM",
+      "MMMMMuTTTTTCCMMD",
+      "MMMMMMCTTCCMuuDD",
+      "MMMMMMuCmMMMMuCD",
+      "MMMMMMMCMMMMMDDu",
+      "uuCuCCCMMMMMDDDC",
+      "MMMCuuCMMMMDDDCD"
+    ]
+  ]
+}

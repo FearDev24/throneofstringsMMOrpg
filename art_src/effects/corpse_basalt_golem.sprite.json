@@ -1,0 +1,39 @@
+{
+  "id": "corpse_basalt_golem",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A broken basalt golem: rubble of dark stone, the lava inside cooling to a last crimson glow.",
+  "palette": {
+    ".": "transparent",
+    "w": "db_stone",
+    "i": "db_slate",
+    "s": "db_charcoal",
+    "S": "db_night",
+    "n": "db_black",
+    "c": "db_orange",
+    "C": "db_crimson",
+    "a": "db_stone",
+    "A": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....wwis..wi....",
+      "..wwiisSs.iisS..",
+      ".iisSssCssssSn..",
+      ".sSnSsCcCsSnn...",
+      "..nnAaAaAaAnn...",
+      "................"
+    ]
+  ]
+}

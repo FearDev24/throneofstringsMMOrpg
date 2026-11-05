@@ -1,0 +1,36 @@
+{
+  "id": "ash_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ash variant with a warm cinder. (tools/art/volcano_art.py)",
+  "palette": {
+    "o": "db_slate",
+    "q": "db_stone",
+    "W": "db_stone",
+    "r": "db_charcoal",
+    "C": "db_night",
+    "m": "db_crimson",
+    "g": "db_orange"
+  },
+  "frames": [
+    [
+      "qoooooqooooWoWoo",
+      "ooooooooooorCrro",
+      "oooooooooooooooo",
+      "ooooooqoooqooooo",
+      "oooqoooooooooooq",
+      "ooooomgooWoooqoo",
+      "oooooCooorrooooo",
+      "oooooooooooooooo",
+      "ooooooooqooooooo",
+      "ooooWoqqoooooooo",
+      "oooorroooooooooo",
+      "ooooqooooooooooo",
+      "ooooWqooooqooooo",
+      "oooorCoooooooooo",
+      "oooooooqooooqooo",
+      "qooqoooooooooooq"
+    ]
+  ]
+}

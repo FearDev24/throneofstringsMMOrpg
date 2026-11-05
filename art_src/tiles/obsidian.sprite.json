@@ -1,0 +1,35 @@
+{
+  "id": "obsidian",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Obsidian (D-119): the plateau, black glass with a violet sheen. (tools/art/volcano_art.py)",
+  "palette": {
+    "M": "db_plum",
+    "D": "db_night",
+    "T": "db_black",
+    "C": "db_charcoal",
+    "u": "db_black",
+    "W": "db_mauve"
+  },
+  "frames": [
+    [
+      "MMuuMMMMMMMMMDDD",
+      "MCuCMMMMMMMMDDDD",
+      "CCCuCMMMMMMDDDDT",
+      "CCCMCMMMMMDDDDTT",
+      "CMMMCMMMMDDDDTTu",
+      "MMMMCMMMDDDDTTCC",
+      "MMMWMCMDDDDTTCDD",
+      "MMMMMuuDDDTuCDDD",
+      "MMMMCCCuuTCCDDDD",
+      "MMMMCMMMMuCCuDDT",
+      "CCCuMMMMMDuCCCuC",
+      "MCuCMMMMDDCMDDDD",
+      "CCCuMMMDDDDDDDDT",
+      "CuCCMMDDDDTCDDCu",
+      "MMMCCCDDDCCCuCDD",
+      "MMMuCCCCuCCCDDDD"
+    ]
+  ]
+}

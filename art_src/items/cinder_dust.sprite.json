@@ -1,0 +1,37 @@
+{
+  "id": "cinder_dust",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Cinder Dust (D-119): a heap of grey ash lit top-left, embers still glowing in it, sparks rising.",
+  "palette": {
+    ".": "transparent",
+    "k": "db_black",
+    "C": "db_charcoal",
+    "s": "db_slate",
+    "S": "db_stone",
+    "o": "db_orange",
+    "y": "db_yellow",
+    "c": "db_crimson"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........y......",
+      "......o.........",
+      "..........o.....",
+      ".......sSs......",
+      ".....sSSsCs.....",
+      "....sSsCscCs....",
+      "...sSsoCsCCCs...",
+      "..sSsCsCcCyCCs..",
+      "..CsCCCcCCCCCC..",
+      "...CCCCCCCCCC...",
+      "................",
+      "................"
+    ]
+  ]
+}

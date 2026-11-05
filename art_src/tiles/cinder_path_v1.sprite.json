@@ -1,0 +1,34 @@
+{
+  "id": "cinder_path_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cinder path variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "o": "db_umber",
+    "r": "db_brown",
+    "C": "db_charcoal",
+    "m": "db_crimson",
+    "q": "db_tan"
+  },
+  "frames": [
+    [
+      "orrrrroooooooooo",
+      "oroorooorooooooo",
+      "oooqooooorrorror",
+      "oooCorrroCmooorr",
+      "ooooororooorqroo",
+      "roroooorooorCoor",
+      "oorCqoooooororro",
+      "ororCrooorrooror",
+      "ooorroqroorooooo",
+      "ooorCoCoooooorrr",
+      "oooooooooroCorro",
+      "rooooorroooorroo",
+      "oorooroooororoor",
+      "orooroooororroCr",
+      "roooroooooooCmro",
+      "oooooorooooooooo"
+    ]
+  ]
+}

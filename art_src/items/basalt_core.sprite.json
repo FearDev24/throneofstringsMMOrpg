@@ -1,0 +1,38 @@
+{
+  "id": "basalt_core",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Basalt Core (D-119): a split lump of basalt, lit top-left, its heart still molten (orange to a white-hot core).",
+  "palette": {
+    ".": "transparent",
+    "k": "db_black",
+    "C": "db_charcoal",
+    "s": "db_slate",
+    "S": "db_stone",
+    "o": "db_orange",
+    "y": "db_yellow",
+    "c": "db_crimson",
+    "W": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      ".....sSSss......",
+      "....sSssCCs.....",
+      "...sSsCCcCCs....",
+      "...SsCcoocCCs...",
+      "..sSCcoyyocCC...",
+      "..sSCcoyWocCC...",
+      "..sSCCcoocCCC...",
+      "...sCCCccCCC....",
+      "...CsCCCCCCC....",
+      "....CCCCCCC.....",
+      ".....CCCCC......",
+      "................",
+      "................"
+    ]
+  ]
+}

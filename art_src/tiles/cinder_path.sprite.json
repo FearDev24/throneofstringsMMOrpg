@@ -1,0 +1,34 @@
+{
+  "id": "cinder_path",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Cinder path (D-119): the volcano's trail, packed cinders. (tools/art/volcano_art.py)",
+  "palette": {
+    "o": "db_umber",
+    "r": "db_brown",
+    "C": "db_charcoal",
+    "m": "db_crimson",
+    "q": "db_tan"
+  },
+  "frames": [
+    [
+      "oooorrooCmrorCro",
+      "ooroooooooorroor",
+      "oroorooooroooorr",
+      "ooooroooroCooroo",
+      "oorororoorrrroor",
+      "oooroororrororoo",
+      "oroqorororooroor",
+      "rCoCrrrooCororoo",
+      "oqmoooooororrooo",
+      "rCooooororroooor",
+      "oroooorroooroorr",
+      "oooooorooooooooo",
+      "oorooororrroooro",
+      "ooorooqooroororo",
+      "roroooCorooooooo",
+      "ooooorrrroooooor"
+    ]
+  ]
+}

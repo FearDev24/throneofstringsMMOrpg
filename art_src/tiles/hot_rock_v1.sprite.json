@@ -1,0 +1,36 @@
+{
+  "id": "hot_rock_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Hot rock variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "M": "db_slate",
+    "D": "db_charcoal",
+    "T": "db_charcoal",
+    "C": "db_night",
+    "u": "db_crimson",
+    "m": "db_orange",
+    "g": "db_yellow"
+  },
+  "frames": [
+    [
+      "CgMMCCMMMMMMDDDD",
+      "uMMMMCMMMMMDDDDT",
+      "CMMMMCCMMMDDDDTT",
+      "CMMMMDCMMDDDDTTT",
+      "MMMMDDuMDDDDTTTC",
+      "MMMDDDDCDDDTTTTC",
+      "MMDDDDTCDDTTTTTu",
+      "MDDDDTCuCTTTTCCu",
+      "DDDDCCCDDCCCCMDC",
+      "CDCggDDDTmMMMDDC",
+      "CCuDDDDTTCMMDDDC",
+      "MMCDDDTTTCMDDDCC",
+      "MMCCDTTTCMDDDTmD",
+      "MCCCTTTTCDDDTuCD",
+      "CuuCCTTTCCuCgDCC",
+      "MuCCuCTCuCuMDDDD"
+    ]
+  ]
+}

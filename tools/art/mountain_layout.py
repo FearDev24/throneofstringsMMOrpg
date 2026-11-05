@@ -172,6 +172,13 @@ def build(MID, P):
     TP = P["tp"]
     g[TP[1]][TP[0]] = ">"
     g[TP[1] - 1][TP[0]] = PATH
+    for d in P.get("decor", []):                        # D-120: a cave mouth: rock under its footprint, the portal at its foot
+        for yy in range(d["y"], d["y"] + d["h"]):
+            for xx in range(d["x"], d["x"] + d["w"]):
+                g[yy][xx] = "r"
+    for (ex, ey) in P.get("exits", []):                 # D-119: more portals (a top edge one opens below)
+        g[ey][ex] = ">"
+        g[ey + 1][ex] = PATH
 
     # ---- checks ----------------------------------------------------------------------------------
     seen = {ARRIVE}
@@ -186,6 +193,8 @@ def build(MID, P):
     for s in SPAWNS:
         assert tuple(s[2]) in seen, ("spawn unreachable", s[0], s[2])
     assert TP in seen, "exit unreachable"
+    for e in P.get("exits", []):
+        assert tuple(e) in seen, ("exit unreachable", e)
     # the terraces are only climbed by the trail: closing the ramps (trail cells on a cliff), no
     # ground above the foothills may be reached from the way in
     ramps = {(x, y) for (x, y) in trail if 2 <= x < W - 2 and 2 <= y < H - 2 and lvl[y][x] > 0
@@ -206,6 +215,8 @@ def build(MID, P):
          "spawns": [{"id": s[0], "monster": s[1], "center": list(s[2]), "radius": s[3], "count": s[4],
                      "respawn_seconds": s[5]} for s in SPAWNS],
          "rows": ["".join(r) for r in g]}
+    if P.get("decor"):
+        d["decor"] = P["decor"]
     json.dump(d, open("resources/maps/%s.json" % MID, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent="\t")
     print("%s: %dx%d, %d walkable, %d spawns, %d ramps" % (MID, W, H, len(seen), len(SPAWNS), len(ramps)))
 
@@ -262,7 +273,24 @@ def mesa_dress(k, r, x, y):
     return None
 
 
+def ash_ground(k, x, y, r):
+    return "ÀÁÂÇ"[k]                                    # ash, lava crust, obsidian, the crater's hot rock
+
+
+def ash_dress(k, r, x, y):
+    if k == 0 and r < 0.035:
+        return "X" if r < 0.02 else "p"                 # charred trees and cinders on the ash
+    if k == 1 and r < 0.04:
+        return "Æ" if r < 0.018 else "p"                # small lava pools breaking the crust
+    if k == 2 and r < 0.025:
+        return "p"
+    if k == 3 and r < 0.11:
+        return "Æ" if r < 0.08 else "p"                 # the crater: lava welling up
+    return None
+
+
 SR_CAMPS = [(22, 21), (31, 29), (48, 31), (65, 29), (74, 21), (48, 10)]   # the outpost ring on the plateau
+AP_CAMPS = [(30, 25), (40, 32), (56, 32), (66, 25)]                        # the obsidian plateau's four camps
 PLANS = {
     "split_ridge": {
         "name": "Split Ridge", "w": 96, "h": 64,
@@ -334,7 +362,9 @@ PLANS = {
                    [(50, 45), (54, 34), (58, 24), (62, 19), (63, 15)]],              # round the east, up the north-east mesa
         "objects": [{"type": "sign", "pos": [42, 50], "sprite": "signpost", "name": "Caravan Marker", "title": "Caravan Marker",
                      "text": "A cairn the caravans used to steer by: \"Five mesas, each with a stair cut in its side. The tops are small and the beasts few: one hunter at a time. The big one in the middle has a second tier, and the scorchbacks there are old and slow to die.\""}],
-        "teleports": [{"pos": [40, 53], "to_map": "sunscar_wastes", "to_pos": [53, 4]}],
+        "exits": [(40, 1)],                              # D-119: north, up to the Ashfall Peaks
+        "teleports": [{"pos": [40, 53], "to_map": "sunscar_wastes", "to_pos": [53, 4]},
+                      {"pos": [40, 1], "to_map": "ashfall_peaks", "to_pos": [48, 59]}],
         "spawns": [
             # a mesa each, few, quick to come back, for one hunter (T3 low)
             ("hm_nw_coils", "sandcoil", (15, 14), 3, 3, 45), ("hm_ne_scorch", "scorchback", (63, 13), 3, 2, 50),
@@ -342,6 +372,41 @@ PLANS = {
             ("hm_mid_coils", "sandcoil", (33, 30), 3, 3, 45), ("hm_top_scorch", "scorchback", (42, 25), 2, 3, 60),
             # on the sand between: a few coils
             ("hm_sand_coils", "sandcoil", (50, 50), 4, 2, 45)],
+    },
+    # D-119: the volcano north of the High Mesas, for levels 35-45 (its caverns and its lord: later)
+    "ashfall_peaks": {
+        "name": "Ashfall Peaks", "w": 96, "h": 64,
+        "L1": (48, 30, 42, 23), "L2": (48, 24, 30, 13),
+        "summits": [(48, 14, 11, 5)],                   # the crater
+        "ground": ash_ground, "dress": ash_dress, "dressable": "ÀÁÂÇ",
+        "shadow": ("Å", "ÀÈ"), "cliff": "Ã", "ledge": "Ä", "frame": ("r", "r"), "open": "À", "path": "È",
+        "arrive": (48, 59), "tp": (48, 61), "camps": [],
+        "trails": [[(48, 60), (44, 55), (36, 53), (26, 50), (20, 46)],               # west across the ash
+                   [(48, 55), (58, 53), (70, 50), (76, 46)],                         # east across the ash
+                   [(36, 53), (34, 46), (28, 41), (24, 36)],                         # up the west slope
+                   [(58, 53), (62, 46), (68, 41), (72, 36)],                         # up the east slope
+                   [(24, 36), (22, 30), (30, 25), (40, 32), (56, 32), (66, 25), (74, 30), (72, 36)],   # round the plateau's camps
+                   [(40, 32), (44, 25), (46, 19), (48, 15), (48, 13)]],              # up into the crater, to the way down
+        "objects": [{"type": "sign", "pos": [50, 58], "sprite": "signpost", "name": "Scorched Cairn", "title": "Scorched Cairn",
+                     "text": "Stones blackened by heat, a warning cut deep: \"Hounds on the ash, alone they can be fought. Imps on the crust throw fire from afar; close in fast. On the black glass above, camps of both: go as a party. The crater belongs to the golems.\""},
+                    {"type": "sign", "pos": [52, 14], "sprite": "signpost", "name": "Crater's Edge", "title": "Crater's Edge",
+                     "text": "The ground is too hot to stand on for long. In the crater's wall a passage glows, going down into the mountain, where the heat beats like a heart. The caverns below are for the strong: salamanders of magma, and deeper, things of black glass."}],
+        "exits": [(48, 12)],                             # D-120: the basalt mouth, down to the Magma Caverns
+        "decor": [{"sprite": "basalt_mouth", "x": 46, "y": 10, "w": 5, "h": 3}],
+        "teleports": [{"pos": [48, 61], "to_map": "high_mesas", "to_pos": [40, 2]},
+                      {"pos": [48, 12], "to_map": "magma_caverns", "to_pos": [32, 5]}],
+        "spawns": [
+            # the ash: hounds, small packs, quick to come back, for one hunter (levels 35-40)
+            ("ap_ash_w_hounds", "ash_hound", (22, 47), 4, 3, 50), ("ap_ash_e_hounds", "ash_hound", (74, 47), 4, 3, 50),
+            ("ap_ash_s_hounds", "ash_hound", (38, 56), 3, 2, 50),
+            # the crust: imps keeping their distance, for one or two (levels 38-42)
+            ("ap_crust_w_imps", "cinder_imp", (26, 39), 4, 3, 55), ("ap_crust_e_imps", "cinder_imp", (70, 39), 4, 3, 55),
+            ("ap_crust_s_hounds", "ash_hound", (48, 45), 4, 3, 55),
+            # the obsidian plateau: four camps round the loop, for a party (levels 40-45)
+            ("ap_camp_w", "cinder_imp", AP_CAMPS[0], 3, 3, 70), ("ap_camp_sw", "ash_hound", AP_CAMPS[1], 3, 4, 70),
+            ("ap_camp_se", "cinder_imp", AP_CAMPS[2], 3, 3, 70), ("ap_camp_e", "ash_hound", AP_CAMPS[3], 3, 4, 70),
+            # the crater: golems, for a strong group (level 45)
+            ("ap_crater_golems", "basalt_golem", (46, 15), 3, 2, 90), ("ap_crater_imps", "cinder_imp", (52, 16), 2, 2, 90)],
     },
 }
 

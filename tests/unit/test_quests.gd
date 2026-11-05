@@ -303,6 +303,8 @@ func test_every_side_quest_can_be_completed() -> void:
 	for q in gd.quests.values():
 		if q.kind == "main" or not q.requires.is_empty():
 			continue
+		if p.level < q.level_req:                       # the volcano's quests go up to level 50 (D-120)
+			tw.gs.experience.set_level(p, q.level_req)
 		_accept(p, q.id)
 		_play(p, q.id)
 		_turn_in(p, q.id)

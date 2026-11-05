@@ -1,0 +1,36 @@
+{
+  "id": "ash",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ash (D-119): the volcano's foot, pale ash with dark flecks in lit hollows. (tools/art/volcano_art.py)",
+  "palette": {
+    "o": "db_slate",
+    "q": "db_stone",
+    "W": "db_stone",
+    "r": "db_charcoal",
+    "C": "db_night",
+    "m": "db_crimson",
+    "g": "db_orange"
+  },
+  "frames": [
+    [
+      "oWWooqooooooqqoo",
+      "orrrooooooWooooq",
+      "oqorrooooqrroooo",
+      "oooooooooooooooo",
+      "ooqoooqooqoooooo",
+      "ooooooooqqoooooo",
+      "oooooooooooooooo",
+      "qooooooooooooooo",
+      "oooooooooqooqooo",
+      "ooooooWooqoooooo",
+      "oqoooorCoooooooo",
+      "oooooooooooooooo",
+      "ooooooooooqooooo",
+      "oooqoooooqooqooo",
+      "ooqooooooooooooo",
+      "ooooooqooooooooq"
+    ]
+  ]
+}

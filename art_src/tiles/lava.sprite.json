@@ -1,0 +1,35 @@
+{
+  "id": "lava",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Lava (D-119): a molten pool, not walkable. (tools/art/volcano_art.py)",
+  "palette": {
+    "c": "db_crimson",
+    "o": "db_orange",
+    "y": "db_yellow",
+    "Y": "db_white",
+    "K": "db_black",
+    "C": "db_charcoal"
+  },
+  "frames": [
+    [
+      "yyoocKKKccccKKKK",
+      "yyyocKKKcccccccc",
+      "YYyoccKccoooooco",
+      "YYyoccccooyyyooo",
+      "YYyoccccoyYYyyoy",
+      "yyooccccoyYYyyoo",
+      "yooccKccoyYYyooo",
+      "ooccKKKcoyyyoocc",
+      "cccKKKKcoyyyoccK",
+      "cccKKKKcooooccKK",
+      "KCcKKKKcoooocKKK",
+      "cKcccKCcoooocKKK",
+      "coKCccKooyoocKKK",
+      "ooyKooooyyyocKKK",
+      "yYYyooooyyyoccKc",
+      "YYYYyoooyyyooccc"
+    ]
+  ]
+}

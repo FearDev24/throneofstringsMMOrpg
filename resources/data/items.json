@@ -116,6 +116,9 @@
     {"id": "mire_pearl", "name": "Mire Pearl", "rarity": "epic", "fx": "arcane", "type": "loot", "value": 700},
     {"id": "coil_venom", "name": "Coil Venom", "rarity": "uncommon", "fx": "venom", "type": "loot", "stackable": true, "value": 26},
     {"id": "ember_scale", "name": "Ember Scale", "rarity": "rare", "fx": "embers", "type": "loot", "stackable": true, "value": 120},
+    {"id": "cinder_dust", "name": "Cinder Dust", "rarity": "uncommon", "fx": "embers", "type": "loot", "stackable": true, "value": 140},
+    {"id": "basalt_core", "name": "Basalt Core", "rarity": "rare", "fx": "embers", "type": "loot", "stackable": true, "value": 320},
+    {"id": "magma_gland", "name": "Magma Gland", "rarity": "rare", "fx": "embers", "type": "loot", "stackable": true, "value": 280},
 
     {"id": "dunestrider_scimitar", "name": "Dunestrider Scimitar", "rarity": "uncommon", "type": "weapon", "price": 4300, "value": 600, "level_req": 20, "description": "A curved desert blade, light enough to swing all day under the Sunscar sun.", "weapon": {"category": "sword", "attack": 21, "defense": 10, "range_tiles": 1}},
     {"id": "rimeglass_blade", "name": "Rimeglass Blade", "rarity": "rare", "fx": "frost", "type": "weapon", "price": 0, "value": 1750, "level_req": 40, "description": "Forged from ice that never melts. The edge stays cold enough to bite.", "weapon": {"category": "sword", "attack": 29, "defense": 14, "range_tiles": 1}},

@@ -1,0 +1,36 @@
+{
+  "id": "ash_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ash variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "o": "db_slate",
+    "q": "db_stone",
+    "W": "db_stone",
+    "r": "db_charcoal",
+    "C": "db_night",
+    "m": "db_crimson",
+    "g": "db_orange"
+  },
+  "frames": [
+    [
+      "oooqoqoooooooqoo",
+      "qoooooqooooooqoo",
+      "oqoooooqooWoooqo",
+      "qooooooqoorCoooo",
+      "qoooooooqqoooooq",
+      "oooooooooooooWoo",
+      "ooooooooWoooorro",
+      "oooooooorCoooooo",
+      "oooooqoooooqoooq",
+      "oooooooooWoooooo",
+      "ooooooooqrrooooo",
+      "qoooqqooooWoqooo",
+      "oooooooooorroooo",
+      "oooooooooooooqoo",
+      "ooooooqooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

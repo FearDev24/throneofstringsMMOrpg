@@ -1,0 +1,37 @@
+{
+  "id": "magma_gland",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Magma Gland (D-120): a salamander's fire sac, plum skin lit top-left, molten orange inside to a white-hot core.",
+  "palette": {
+    ".": "transparent",
+    "k": "db_black",
+    "C": "db_charcoal",
+    "c": "db_crimson",
+    "o": "db_orange",
+    "y": "db_yellow",
+    "W": "db_white",
+    "p": "db_plum"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "......pppp......",
+      ".....pccccp.....",
+      "....pcooocp.....",
+      "...pcoyyoocp....",
+      "...pcoyWyocp....",
+      "...pcooyoocp....",
+      "...pccooocpp....",
+      "....pcccccp.....",
+      ".....pcccp......",
+      "......ppp.......",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

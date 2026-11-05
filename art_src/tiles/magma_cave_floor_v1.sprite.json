@@ -1,0 +1,34 @@
+{
+  "id": "magma_cave_floor_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Magma cave floor (D-120): cave_floor_v1 recoloured by tools/art/volcano_art.py.",
+  "palette": {
+    ".": "transparent",
+    "b": "db_charcoal",
+    "d": "db_night",
+    "h": "db_slate",
+    "l": "db_crimson"
+  },
+  "frames": [
+    [
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbhbbbbbbbbb",
+      "bbbbbbhhbhhbbbbb",
+      "bbbbbbhbbhhbbbbb",
+      "bbbbbblbbbhbbbbb",
+      "bbbbhhhdbbbbbbbb",
+      "bbhhhhhbbbbbbbbb",
+      "bbbhhhbbbbbbbbbb",
+      "bbbbbblbbbbbbbbb",
+      "bbbhhhdbbbbbdbbb",
+      "bbhhhhbbddblhdbb",
+      "bbbhhhbbddbhdbbb",
+      "bbbbbbbbdbbbbbbb",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  ]
+}

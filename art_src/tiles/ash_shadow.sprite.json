@@ -1,0 +1,43 @@
+{
+  "id": "ash_shadow",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ash in a cliff's shadow. (tools/art/volcano_art.py)",
+  "palette": {
+    "Y": "db_stone",
+    "n": "db_white",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_charcoal",
+    "D": "db_charcoal",
+    "M": "db_slate",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "o": "db_stone",
+    "g": "db_orange",
+    "m": "db_crimson",
+    "r": "db_slate",
+    "u": "db_black"
+  },
+  "frames": [
+    [
+      "rCrrrrrCCrCCrrCC",
+      "CCrCCCCCCCrrrrCC",
+      "CCCrCCrCCCCrCCrC",
+      "rrrrrroCCrorrrrr",
+      "rrrorrrrorrrrrro",
+      "rrrrrrrCrrrrrorr",
+      "orrrrrorrrorCrrr",
+      "orrrrooororororo",
+      "rorrrrrooorooooo",
+      "rrrrrroororroror",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo",
+      "oooooooooooooooo"
+    ]
+  ]
+}

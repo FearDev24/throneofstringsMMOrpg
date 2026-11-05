@@ -1,0 +1,43 @@
+{
+  "id": "basalt_ledge_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Basalt ledge variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "Y": "db_stone",
+    "n": "db_white",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_charcoal",
+    "D": "db_charcoal",
+    "M": "db_slate",
+    "C": "db_night",
+    "K": "db_night",
+    "o": "db_stone",
+    "g": "db_orange",
+    "m": "db_crimson",
+    "r": "db_slate",
+    "u": "db_black"
+  },
+  "frames": [
+    [
+      "ooMMMDDDDgoooooo",
+      "oMMDDDDDDMMDoooo",
+      "oMDDDDDMMDDDDDgo",
+      "MDDDDDTMDDDDDToo",
+      "rDDDDTMDDDDTTTCo",
+      "rDDDTTTDDDTTTCrr",
+      "orDTTTCDDTTTCCro",
+      "oorMMDrrrTCCrroo",
+      "gMMDDDDDorrrgogo",
+      "oMDDDDDTooooooog",
+      "MDDDDTTTCogooooo",
+      "rDDDTTTCrrMDDooo",
+      "rDDTTTCCrMDDDToo",
+      "orrTCCrrMDDDTTCo",
+      "ooorrrorrDDTTCrr",
+      "ogoooooorrTTCrro"
+    ]
+  ]
+}

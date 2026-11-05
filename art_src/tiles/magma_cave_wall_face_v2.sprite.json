@@ -1,0 +1,37 @@
+{
+  "id": "magma_cave_wall_face_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Magma cave (D-120): cave_wall_face_v2 recoloured by tools/art/volcano_art.py.",
+  "palette": {
+    ".": "transparent",
+    "h": "db_stone",
+    "m": "db_slate",
+    "d": "db_umber",
+    "k": "db_charcoal",
+    "n": "db_black",
+    "g": "db_olive",
+    "G": "db_teal"
+  },
+  "frames": [
+    [
+      "hhhhhhhhhhhhhhhh",
+      "hmmmmhhhhhmmhhhm",
+      "dkddkddkkkkkdddk",
+      "mmkhddmmmdddkhmd",
+      "mmmmmmmmmmmhkhmh",
+      "mmmkhmmmmmmmkhmm",
+      "dddmkhdddmmmkhdm",
+      "hmmdkhmgGdddkggd",
+      "mmmhmkGgGgGGkgGm",
+      "mmmmmkmgggmgkgGm",
+      "dddmmmkmdmmmkmdd",
+      "mhddddkhmdddkmdd",
+      "mmdmmmkmdmhmkmmh",
+      "mmddddkmdmmmkmdd",
+      "kkkkkkkkkkkkkkkk",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

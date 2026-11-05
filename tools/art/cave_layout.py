@@ -256,6 +256,45 @@ PLANS = {
                    ("fa_se_coils", "sandcoil", (50, 42), 5, 6, 75), ("fa_sw_hounds", "spindle_hound", (22, 42), 5, 4, 80),
                    ("fa_w_stalkers", "loomstalker", (10, 26), 5, 3, 80), ("fa_nw_revenants", "frayed_revenant", (22, 9), 5, 3, 80)],
     },
+    # ---- D-120: the magma caverns under the Ashfall Peaks' crater ----------------------------------
+    "magma_caverns": {
+        "name": "Magma Caverns", "w": 64, "h": 44, "seed": 43, "spawn_point": (32, 6), "moss": "Ç",
+        "moss_smooth": True, "wall": "É", "floor": "Ê", "ambient": [0.78, 0.6, 0.52],
+        "chambers": {"A": (32, 6, 4, 3), "W": (14, 15, 6, 4.5), "E": (50, 15, 6, 4.5), "C": (32, 22, 7, 5),
+                     "SW": (14, 33, 6, 4.5), "SE": (50, 33, 6, 4.5), "D": (32, 39, 3.5, 2.5), "P": (58, 5, 3, 2)},
+        "tunnels": [("A", "W"), ("A", "E"), ("W", "C"), ("E", "C"), ("W", "SW"), ("E", "SE"), ("SW", "D"),
+                    ("SE", "D"), ("C", "D"), ("E", "P")],
+        "pool": (32, 22, 3.5, 2.5, "Æ"),                   # lava welling up in the middle hall
+        "teleports": [{"pos": [32, 3], "to_map": "ashfall_peaks", "to_pos": [48, 13]}],
+        "keep_open": [(32, 4), (32, 5)],
+        "fixed": {},
+        "objects": [stair((32, 40), True, "magma_depths", (40, 6)),
+                    {"type": "sign", "pos": [34, 38], "sprite": "signpost", "name": "Charred Marker", "title": "Charred Marker",
+                     "text": "A marker burned black, the words cut deep enough to last: \"Below: the depths. Halls all the way round a lake of fire, and things of black glass that do not tire. Go down as a party.\""}],
+        # one hunter, or two: small groups round a loop (levels 45-50)
+        "spawns": [("mc_w_salamanders", "magma_salamander", (14, 15), 4, 3, 55), ("mc_e_imps", "cinder_imp", (50, 15), 4, 4, 50),
+                   ("mc_c_salamanders", "magma_salamander", (27, 24), 4, 3, 60), ("mc_sw_golems", "basalt_golem", (14, 33), 4, 2, 60),
+                   ("mc_se_salamanders", "magma_salamander", (50, 33), 4, 3, 55), ("mc_p_hounds", "ash_hound", (58, 5), 2, 2, 45)],
+    },
+    "magma_depths": {
+        "name": "Magma Depths", "w": 80, "h": 56, "seed": 47, "spawn_point": (40, 7), "moss": "Ç",
+        "moss_smooth": True, "wall": "É", "floor": "Ê", "ambient": [0.72, 0.52, 0.46],
+        "chambers": {"A": (40, 6, 4, 3), "NW": (18, 12, 7, 5), "NE": (62, 12, 7, 5), "E": (68, 30, 6, 6),
+                     "SE": (60, 47, 7, 4.5), "SW": (20, 47, 7, 4.5), "W": (12, 30, 6, 6), "X": (40, 28, 0.5, 0.5),
+                     "GATE": (76, 30, 2, 2)},
+        "tunnels": [("A", "NW"), ("A", "NE"), ("NW", "W"), ("W", "SW"), ("SW", "SE"), ("SE", "E"), ("E", "NE"),
+                    ("NW", "X"), ("SE", "X"), ("E", "GATE")],
+        "rim": (40, 28, 20, 13),
+        "pool": (40, 28, 14, 8, "Æ"),                     # a lake of fire in the middle of the ring
+        "teleports": [], "keep_open": [], "fixed": {},
+        "objects": [stair((40, 4), False, "magma_caverns", (32, 38)),
+                    {"type": "sign", "pos": [75, 31], "sprite": "signpost", "name": "Sealed Forge Gate", "title": "Sealed Forge Gate",
+                     "text": "A gate of black iron set into the rock, too hot to touch, too heavy to move. Behind it something beats like a great heart, and with every beat the iron glows. Whatever is shut in there is the reason the mountain woke. Nothing gets through here. Not yet."}],
+        # a ring of six halls round the lake of fire, for a party that keeps moving (levels 50-55)
+        "spawns": [("md_nw_sentinels", "obsidian_sentinel", (18, 12), 5, 3, 80), ("md_ne_salamanders", "magma_salamander", (62, 12), 5, 4, 75),
+                   ("md_e_sentinels", "obsidian_sentinel", (68, 30), 5, 3, 80), ("md_se_golems", "basalt_golem", (60, 47), 5, 3, 75),
+                   ("md_sw_salamanders", "magma_salamander", (20, 47), 5, 4, 75), ("md_w_sentinels", "obsidian_sentinel", (12, 30), 5, 3, 80)],
+    },
 }
 
 

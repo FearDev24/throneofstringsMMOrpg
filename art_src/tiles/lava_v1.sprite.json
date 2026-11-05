@@ -1,0 +1,35 @@
+{
+  "id": "lava_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Lava variant. (tools/art/volcano_art.py)",
+  "palette": {
+    "c": "db_crimson",
+    "o": "db_orange",
+    "y": "db_yellow",
+    "Y": "db_white",
+    "K": "db_black",
+    "C": "db_charcoal"
+  },
+  "frames": [
+    [
+      "KKKcoyyyoccccccc",
+      "KKKcooyoccKKKccc",
+      "KKKcoooocKKKKKcc",
+      "KKccoooocKCKKKcc",
+      "cccooyoocKKKKccc",
+      "ccooyyyocKKKKcoo",
+      "oooyyyyoccKKcooy",
+      "oooyyyyoccccooyY",
+      "yooyyyyoccccoyYY",
+      "oooooyoocccKCyYY",
+      "occcooocccccKyYY",
+      "ccKccccccKccoyyy",
+      "KKKKccKCcKKcooyy",
+      "KKKKKccKcKKccooo",
+      "KKKKKccccccccooo",
+      "KKKKccoocccccooo"
+    ]
+  ]
+}
