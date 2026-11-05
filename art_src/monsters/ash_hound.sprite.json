@@ -6,8 +6,8 @@
   "notes": "Ash Hound (volcano, hard): the wolf's build in soot-black fur lit slate from the top-left, an ember mane, glowing cracks along the back that flare yellow at idle, a crimson muzzle, a flame for a tongue. Attack: lunge.",
   "palette": {
     ".": "transparent",
-    "h": "db_slate",
-    "f": "db_charcoal",
+    "h": "db_stone",
+    "f": "db_slate",
     "F": "db_night",
     "D": "db_black",
     "c": "db_crimson",

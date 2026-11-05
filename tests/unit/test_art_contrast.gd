@@ -17,6 +17,12 @@ const PAIRS := [
 	["monsters", "goblin_warchief", "cave_moss"], ["monsters", "goblin_warchief", "cave_floor"],     # the Goblin Warren (A29)
 	["monsters", "sandcoil", "sand_cave_floor"], ["monsters", "scorchback", "sand_cave_floor"],       # the Sand Burrows (A29)
 	["monsters", "sandcoil", "mesa_scree"], ["monsters", "scorchback", "mesa_scree"],                 # the High Mesas (A29)
+	# the Ashfall Peaks and the Magma Caverns (D-119/D-120): every floor each creature walks on
+	["monsters", "ash_hound", "ash"], 	["monsters", "ash_hound", "crust"], 	["monsters", "ash_hound", "obsidian"],
+	["monsters", "ash_hound", "cinder_path"], 	["monsters", "cinder_imp", "crust"], 	["monsters", "cinder_imp", "obsidian"],
+	["monsters", "cinder_imp", "hot_rock"], 	["monsters", "cinder_imp", "magma_cave_floor"], 	["monsters", "basalt_golem", "hot_rock"],
+	["monsters", "basalt_golem", "obsidian"], 	["monsters", "basalt_golem", "magma_cave_floor"], 	["monsters", "magma_salamander", "magma_cave_floor"],
+	["monsters", "magma_salamander", "hot_rock"], 	["monsters", "obsidian_sentinel", "magma_cave_floor"], 	["monsters", "obsidian_sentinel", "hot_rock"],
 	["npcs", "huntmaster", "town_stone"], ["npcs", "blacksmith", "town_stone"], ["npcs", "warden", "town_stone"],
 	["npcs", "merchant", "town_stone"], ["npcs", "banker", "town_stone"], ["npcs", "captain", "town_stone"],
 ]

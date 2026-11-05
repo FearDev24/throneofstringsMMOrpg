@@ -36,7 +36,7 @@ hsh = CA.hsh
 PAL_BASALT = dict(CA.PAL, o="db_stone", g="db_orange", m="db_crimson", r="db_slate",
                   M="db_slate", D="db_charcoal", T="db_charcoal", C="db_night", u="db_black", Y="db_stone", n="db_white")
 PAL_BASALT_FACE = dict(PAL_BASALT, o="db_slate", g="db_stone", r="db_charcoal", m="db_crimson")   # an ash lip, not snow
-PAL_SHADOW = dict(PAL_BASALT, o="db_stone", r="db_slate", C="db_charcoal")
+PAL_SHADOW = dict(PAL_BASALT, o="db_slate", r="db_stone", C="db_charcoal")   # review: the ash's own grey, darker toward the cliff
 
 
 def ash(seed):
@@ -53,7 +53,7 @@ def ash(seed):
     return g
 
 
-PAL_ASH = {"o": "db_slate", "q": "db_stone", "W": "db_stone", "r": "db_charcoal", "C": "db_night", "m": "db_crimson", "g": "db_orange"}
+PAL_ASH = {"o": "db_slate", "q": "db_steel", "W": "db_steel", "r": "db_stone", "C": "db_charcoal", "m": "db_crimson", "g": "db_orange"}   # pale ash: the hounds stand off it
 
 
 def crust(seed, cracks=6, bright=False):
@@ -105,7 +105,7 @@ def cinder_path(seed):
     return g
 
 
-PAL_CINDER_PATH = {"o": "db_umber", "r": "db_brown", "C": "db_charcoal", "m": "db_crimson", "q": "db_tan"}
+PAL_CINDER_PATH = {"o": "db_umber", "r": "db_charcoal", "C": "db_night", "m": "db_crimson", "q": "db_brown"}   # dark: monsters stand off it
 
 
 def lava(seed):
@@ -158,6 +158,8 @@ w("cinder_path", cinder_path(2), "Cinder path (D-119): the volcano's trail, pack
 w("cinder_path_v1", cinder_path(7), "Cinder path variant.", PAL_CINDER_PATH)
 w("lava", lava(1), "Lava (D-119): a molten pool, not walkable.", PAL_LAVA)
 w("lava_v1", lava(4), "Lava variant.", PAL_LAVA)
+w("lava_v2", lava(7), "Lava variant (review: a lake showed the tile repeating).", PAL_LAVA)
+w("lava_v3", lava(11), "Lava variant.", PAL_LAVA)
 
 if __name__ == "__main__":
     print("volcano tiles written:", " ".join(written))
@@ -170,7 +172,8 @@ if __name__ == "__main__":
 import glob                                              # noqa: E402
 
 MAGMA_WALL = {"db_stone": "db_slate", "db_charcoal": "db_charcoal", "db_night": "db_black", "db_slate": "db_stone",
-              "db_plum": "db_umber", "db_mauve": "db_slate"}                 # warm dark cracks (crimson read as brick)
+              "db_plum": "db_umber", "db_mauve": "db_slate",                 # warm dark cracks (crimson read as brick)
+              "db_olive": "db_crimson", "db_teal": "db_orange"}              # review: the moss of one face variant glows instead
 MAGMA_FLOOR = {"db_stone": "db_charcoal", "db_charcoal": "db_night", "db_slate": "db_slate", "db_mauve": "db_crimson"}
 MAGMA_MOUTH = {"db_steel": "db_stone", "db_mauve": "db_slate", "db_slate": "db_charcoal", "db_stone": "db_charcoal",
                "db_charcoal": "db_night", "db_night": "db_black", "db_ice": "db_orange", "db_olive": "db_crimson",
@@ -194,3 +197,41 @@ for f in sorted(glob.glob("art_src/tiles/cave_floor*.sprite.json"))[:4]:
 recolour("art_src/objects/cave_mouth.sprite.json", "art_src/objects/basalt_mouth.sprite.json", MAGMA_MOUTH,
          "Basalt cave mouth (D-120): the crater's way down, the arch glowing like a forge")
 print("magma cave tiles written")
+
+
+# ---- review (D-121): the lava moves ------------------------------------------------------------
+def lava_anim():
+    """Overlay for the lava tile (floor_anim, 24 frames at the client's 9 fps, phase per cell): a
+    blister swells (crimson rim, orange, a yellow then white-hot core), bursts into a ring and
+    two sparks, and fades; two of them at different times, so a pool never pulses all at once."""
+    frames = []
+    events = [(4, 5, 0), (10, 10, 12)]
+    for f in range(24):
+        g = [["."] * N for _ in range(N)]
+        for (cx, cy, t0) in events:
+            t = (f - t0) % 24
+            if t < 3:                                                   # a bright point appears
+                g[cy][cx] = "y"
+            elif t < 7:                                                 # the blister swells
+                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                    g[cy + dy][cx + dx] = "W" if (dx, dy) == (0, 0) else "y"
+                for dx, dy in ((-1, 0), (2, 0), (0, -1), (1, -1), (0, 2), (1, 2)):
+                    g[cy + dy][cx + dx] = "o" if t < 5 else "c"
+            elif t < 9:                                                 # it bursts: a ring, two sparks
+                for dx, dy in ((-1, -1), (2, -1), (-1, 2), (2, 2), (-2, 0), (3, 1)):
+                    g[cy + dy][cx + dx] = "o"
+                g[cy - 2][cx], g[cy - 3 + (t - 7)][cx + 1] = "y", "W"
+            elif t < 11:                                                # the ring cools and fades
+                for dx, dy in ((-1, -1), (2, -1), (-1, 2), (2, 2)):
+                    g[cy + dy][cx + dx] = "c"
+        frames.append(["".join(r) for r in g])
+    return frames
+
+
+d = {"id": "lava_anim", "category": "effects", "size": 16, "outline": "none",
+     "notes": "Blisters swelling and bursting over the lava (floor_anim, 24 frames, phase per cell). (tools/art/volcano_art.py)",
+     "palette": {".": "transparent", "c": "db_crimson", "o": "db_orange", "y": "db_yellow", "W": "db_white"},
+     "frames": lava_anim()}
+with open("art_src/effects/lava_anim.sprite.json", "w", encoding="utf-8", newline="\n") as fh:
+    json.dump(d, fh, indent=2)
+print("lava_anim written")

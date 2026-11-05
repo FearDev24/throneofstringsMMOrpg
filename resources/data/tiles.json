@@ -46,7 +46,7 @@
     {"id": "basalt_cliff", "symbol": "Ã", "walkable": false, "pz": false, "blocks_projectile": true, "color": "34383c", "autoface": true, "height_px": 8},
     {"id": "basalt_ledge", "symbol": "Ä", "walkable": false, "pz": false, "blocks_projectile": false, "color": "45494c"},
     {"id": "ash_shadow", "symbol": "Å", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4a5052"},
-    {"id": "lava", "symbol": "Æ", "walkable": false, "pz": false, "blocks_projectile": false, "color": "d8662a", "border": 40},
+    {"id": "lava", "symbol": "Æ", "walkable": false, "pz": false, "blocks_projectile": false, "color": "d8662a", "border": 40, "floor_anim": "lava_anim"},
     {"id": "hot_rock", "symbol": "Ç", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4a3a34", "border": 24},
     {"id": "cinder_path", "symbol": "È", "walkable": true, "pz": false, "blocks_projectile": false, "color": "5a4232", "border": 23},
     {"id": "magma_cave_wall", "symbol": "É", "walkable": false, "pz": false, "blocks_projectile": true, "color": "2a2a2e", "autoface": true, "height_px": 6},

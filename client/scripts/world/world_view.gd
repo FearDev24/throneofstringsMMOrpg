@@ -602,6 +602,7 @@ func load_map(map_id: String) -> void:
 	_setup_glints()
 	if dark:
 		_place_torches()
+		_place_lava_lights()
 	var data := GameData.get_instance()
 	for y in map_def.height:
 		var row: String = map_def.rows[y]
@@ -934,6 +935,27 @@ func _place_torches() -> void:
 			l.position = Vector2(x * TS + TS / 2, y * TS + 1)
 			add_child(l)
 			_torches.append([sp, l, float(_cell_hash(x, y) % 100) / 16.0])
+
+## Lava lights up dark places (D-121: the Magma Caverns): a warm light over some of its cells,
+## one per few tiles so a lake of fire glows without stacking dozens of lights; they breathe
+## slowly with the decor lights and switch off away from the player.
+const LAVA_TILES := ["lava"]
+func _place_lava_lights() -> void:
+	var data := GameData.get_instance()
+	var taken := {}
+	for y in range(1, map_def.height - 1):
+		var row: String = map_def.rows[y]
+		for x in range(1, map_def.width - 1):
+			if not data.tile_for_symbol(row[x]).id in LAVA_TILES:
+				continue
+			var k := Vector2i(x / 3, y / 3)                  # at most one light per 3x3 block
+			if taken.has(k):
+				continue
+			taken[k] = true
+			var l := _make_light(Color(1.0, 0.5, 0.2), 0.55, 2.6)
+			l.position = Vector2(x * TS + TS / 2, y * TS + TS / 2)
+			add_child(l)
+			_decor_lights.append([l, float(_cell_hash(x, y) % 100) / 16.0, 0.55, false])
 
 ## Water sparkle: tiny glints that blink on the water tiles near the camera (lakes, sewer
 ## and swamp water) and on the fountain basin. Nothing moves; they only fade in and out.

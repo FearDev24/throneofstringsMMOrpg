@@ -1728,3 +1728,28 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** data, items, monsters, quests, translations; the real client
   `tests/e2e/magma_e2e.gd` (16/0: down through the crater mouth, every hall and its monsters,
   the stair to the depths, the lake of fire, the sealed gate, a salamander fought and killed).
+
+## D-121 — The volcano's review before it goes live
+- **Owner, 2026-11-05:** a full inspection of the new maps: effects, animation, tiles, walls
+  against floors, creatures that must not melt into the ground.
+- **Found and fixed:**
+  - **Contrast** (the 15 L rule, `tools/art/contrast_check.py`): the ash hound melted into the
+    crust (12.6) and the trail (5.7), the obsidian sentinel into the hot rock (7.5), and the trail
+    sat right in the middle of every monster's brightness. The hound's coat is now slate lit
+    stone, the sentinel's glass catches a white sheen, the ash is paler, the cinder path darker.
+    All 17 creature/floor pairs pass (worst 15.5) and 15 of them are now in `test_art_contrast`.
+  - **The cliff shadow** at the foot of the basalt cliffs was lighter than the ash round it (the
+    old ash's grey): it now darkens toward the cliff.
+  - **The cave wall face** variant with moss showed green and teal in the magma caves: its moss is
+    now glowing seams.
+  - **The lake of fire** showed its tile repeating: two more lava variants.
+- **Added:**
+  - the lava moves: blisters swell and burst on it (`effects/lava_anim`, a floor_anim like the
+    water's, its phase per cell);
+  - embers rise from the lava (AmbientFx, their own budget beside the torches');
+  - in the caves the lava lights the halls (a warm light per 3x3 block of lava, breathing with
+    the other decor lights);
+  - a charred signpost beside the High Mesas' north exit, naming the Ashfall Peaks (level 35+).
+- **Tests:** `test_art_contrast` (51 checks); the real-client review
+  `tests/e2e/volcano_review_e2e.gd` (20/0): 18 close views of every join, the lava animated
+  (about 20,000 pixels change between two shots of the lake), the lake's lights in place.

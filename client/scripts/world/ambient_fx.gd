@@ -58,12 +58,14 @@ var spore_spots: Array = []             # [Vector2 (world px), Color]
 var drip_spots: Array = []              # [Vector2 wall foot (world px), floor y]
 var spores: Array = []                  # [pos, age, life, color]
 var drips: Array = []                   # [pos, age, floor_y]
+var lava_spots: Array = []              # Vector2 (world px): lava cells that throw embers (D-121)
 var _acc_spore := 0.0
 var _acc_drip := 0.0
 var _t := 0.0
 var _step := -1
 var _acc_puff := 0.0
 var _acc_ember := 0.0
+var _acc_lava := 0.0
 var _acc_leaf := 0.0
 var _acc_fly := 0.0
 
@@ -85,6 +87,7 @@ func scan() -> void:
 	flies.clear()
 	spore_spots.clear()
 	drip_spots.clear()
+	lava_spots.clear()
 	spores.clear()
 	drips.clear()
 	var md := world.map_def
@@ -119,6 +122,8 @@ func scan() -> void:
 					spore_spots.append([Vector2(x * TS + TS / 2, y * TS + 2), C_SPORE])
 				elif raw.id == "blight_ground" and h % 9 == 0:
 					spore_spots.append([Vector2(x * TS + TS / 2, y * TS + 10), C_MOTE])
+				elif raw.id == "lava" and h % 2 == 0:
+					lava_spots.append(Vector2(x * TS + 2 + (h >> 4) % 12, y * TS + 4 + (h >> 8) % 8))
 				elif raw.id in DRIP_WALLS and h % 6 == 0 and y + 1 < md.height:
 					var below := data.tile_for_symbol(str(md.rows[y + 1])[x])
 					if below.walkable:
@@ -193,6 +198,14 @@ func _spawn(delta: float, ct: Vector2i) -> void:
 				embers.append([fl.position + Vector2(randi_range(-2, 2), -4), 0.0, randf_range(0.5, 0.9)])
 			if bool(dl[3]) and fl.enabled and air and puffs.size() < MAX_PUFFS and randf() < 0.12:
 				puffs.append([fl.position + Vector2(randi_range(-1, 1), -9), 0.0, randf_range(1.2, 1.8)])   # a thin smoke
+	# D-121: lava throws embers now and then (their own budget, so the torches keep theirs)
+	_acc_lava += delta
+	if _acc_lava > 0.2 and not lava_spots.is_empty() and embers.size() < MAX_EMBERS + 10:
+		_acc_lava = 0.0
+		for i in 2:
+			var ls: Vector2 = lava_spots[randi() % lava_spots.size()]
+			if _near(ls, ct) and randf() < 0.25:
+				embers.append([ls, 0.0, randf_range(0.6, 1.1)])
 	_acc_spore += delta
 	if _acc_spore > 0.4:
 		_acc_spore = 0.0

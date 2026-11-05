@@ -6,10 +6,10 @@
   "notes": "Cinder path variant. (tools/art/volcano_art.py)",
   "palette": {
     "o": "db_umber",
-    "r": "db_brown",
-    "C": "db_charcoal",
+    "r": "db_charcoal",
+    "C": "db_night",
     "m": "db_crimson",
-    "q": "db_tan"
+    "q": "db_brown"
   },
   "frames": [
     [

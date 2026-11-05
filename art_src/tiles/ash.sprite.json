@@ -6,10 +6,10 @@
   "notes": "Ash (D-119): the volcano's foot, pale ash with dark flecks in lit hollows. (tools/art/volcano_art.py)",
   "palette": {
     "o": "db_slate",
-    "q": "db_stone",
-    "W": "db_stone",
-    "r": "db_charcoal",
-    "C": "db_night",
+    "q": "db_steel",
+    "W": "db_steel",
+    "r": "db_stone",
+    "C": "db_charcoal",
     "m": "db_crimson",
     "g": "db_orange"
   },

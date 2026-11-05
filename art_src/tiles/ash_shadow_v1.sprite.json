@@ -14,10 +14,10 @@
     "M": "db_slate",
     "C": "db_charcoal",
     "K": "db_night",
-    "o": "db_stone",
+    "o": "db_slate",
     "g": "db_orange",
     "m": "db_crimson",
-    "r": "db_slate",
+    "r": "db_stone",
     "u": "db_black"
   },
   "frames": [

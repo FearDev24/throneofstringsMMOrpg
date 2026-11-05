@@ -361,7 +361,9 @@ PLANS = {
                    [(28, 46), (28, 34), (24, 24), (18, 20), (16, 16)],               # round the west, up the north-west mesa
                    [(50, 45), (54, 34), (58, 24), (62, 19), (63, 15)]],              # round the east, up the north-east mesa
         "objects": [{"type": "sign", "pos": [42, 50], "sprite": "signpost", "name": "Caravan Marker", "title": "Caravan Marker",
-                     "text": "A cairn the caravans used to steer by: \"Five mesas, each with a stair cut in its side. The tops are small and the beasts few: one hunter at a time. The big one in the middle has a second tier, and the scorchbacks there are old and slow to die.\""}],
+                     "text": "A cairn the caravans used to steer by: \"Five mesas, each with a stair cut in its side. The tops are small and the beasts few: one hunter at a time. The big one in the middle has a second tier, and the scorchbacks there are old and slow to die.\""},
+                    {"type": "sign", "pos": [42, 3], "sprite": "signpost", "name": "Scorched Signpost", "title": "Scorched Signpost",
+                     "text": "A signpost, its arm charred black, pointing north through the rock: \"Ashfall Peaks. Level 35 and up.\" Someone has scratched under it: \"Hounds of ash. Do not go alone at night.\""}],
         "exits": [(40, 1)],                              # D-119: north, up to the Ashfall Peaks
         "teleports": [{"pos": [40, 53], "to_map": "sunscar_wastes", "to_pos": [53, 4]},
                       {"pos": [40, 1], "to_map": "ashfall_peaks", "to_pos": [48, 59]}],

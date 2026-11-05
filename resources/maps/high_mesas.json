@@ -20,6 +20,17 @@
       "name": "Caravan Marker",
       "title": "Caravan Marker",
       "text": "A cairn the caravans used to steer by: \"Five mesas, each with a stair cut in its side. The tops are small and the beasts few: one hunter at a time. The big one in the middle has a second tier, and the scorchbacks there are old and slow to die.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        42,
+        3
+      ],
+      "sprite": "signpost",
+      "name": "Scorched Signpost",
+      "title": "Scorched Signpost",
+      "text": "A signpost, its arm charred black, pointing north through the rock: \"Ashfall Peaks. Level 35 and up.\" Someone has scratched under it: \"Hounds of ash. Do not go alone at night.\""
     }
   ],
   "teleports": [

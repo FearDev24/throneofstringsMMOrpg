@@ -1,0 +1,35 @@
+{
+  "id": "lava_v2",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Lava variant (review: a lake showed the tile repeating). (tools/art/volcano_art.py)",
+  "palette": {
+    "c": "db_crimson",
+    "o": "db_orange",
+    "y": "db_yellow",
+    "Y": "db_white",
+    "K": "db_black",
+    "C": "db_charcoal"
+  },
+  "frames": [
+    [
+      "YYyoccccoyYKCyoo",
+      "yyyoccccoyYYKyoo",
+      "ooocccccoyYYYyoo",
+      "oocccKccoyYYyocc",
+      "ccccKKKcoyyyoccK",
+      "ccccKKKcooyoocKK",
+      "KKCcKKKcoooocKKK",
+      "KCKcccccoooocKKK",
+      "cKooccccoooocKKK",
+      "ooyooooooooocKKK",
+      "yYYyyooooyyoccKK",
+      "YYYYyooooyyooccc",
+      "YYYYyooooooooccc",
+      "YYYYooccoooooccc",
+      "YYYyoccccooooccc",
+      "yyyocKKKcccocccc"
+    ]
+  ]
+}

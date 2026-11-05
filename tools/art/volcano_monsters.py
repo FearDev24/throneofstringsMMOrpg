@@ -50,7 +50,7 @@ def dots(frames, pts, k_on=(0, 1, 2, 4, 5, 6), alt=None):
 # ---- ash hound: the wolf, recoloured, with embers ---------------------------------------------
 wolf = load("wolf")
 hound = dots(wolf["frames"], [(5, 7, "e"), (7, 8, "e"), (9, 9, "e"), (4, 9, "E"), (6, 10, "e")], alt="E")
-save("ash_hound", {".": "transparent", "h": "db_slate", "f": "db_charcoal", "F": "db_night", "D": "db_black",
+save("ash_hound", {".": "transparent", "h": "db_stone", "f": "db_slate", "F": "db_night", "D": "db_black",
                    "c": "db_crimson", "y": "db_yellow", "k": "outline", "r": "db_orange", "W": "db_orange",
                    "e": "db_orange", "E": "db_yellow"}, hound,
      "Ash Hound (volcano, hard): the wolf's build in soot-black fur lit slate from the top-left, an ember mane, "
@@ -177,7 +177,7 @@ save("magma_salamander", {".": "transparent", "o": "db_orange", "t": "db_stone",
      "charcoal and night, a belly glowing orange, crimson spine plates with molten tips, spots of magma along its flank "
      "that flare at idle. Attack: the head snaps forward with a gout of fire.")
 sentinel = load("threadbound_sentinel")
-save("obsidian_sentinel", {".": "transparent", "i": "db_mauve", "s": "db_plum", "S": "db_night", "a": "db_black",
+save("obsidian_sentinel", {".": "transparent", "i": "db_white", "s": "db_mauve", "S": "db_plum", "a": "db_night",
                            "K": "db_black", "p": "db_orange", "q": "db_crimson", "e": "db_yellow", "W": "db_charcoal",
                            "E": "db_night", "w": "db_white"}, [grid(f) for f in sentinel["frames"]],
      "Obsidian Sentinel (magma depths, hard, armoured): a guardian of stacked obsidian slabs, black glass with a mauve and "

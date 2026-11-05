@@ -1,6 +1,8 @@
 {
  "_notes": "Português do Brasil (docs/LANGUAGES.md). Chave = texto em inglês como está no código ou nos dados; valor = tradução. Textos com %s/%d são moldes: o jogo encaixa os valores. %2$s escolhe o valor pela posição.",
  "strings": {
+  "Scorched Signpost": "Placa Chamuscada",
+  "A signpost, its arm charred black, pointing north through the rock: \"Ashfall Peaks. Level 35 and up.\" Someone has scratched under it: \"Hounds of ash. Do not go alone at night.\"": "Uma placa com o braço queimado de preto, apontando para o norte através da rocha: \"Ashfall Peaks. Nível 35 em diante.\" Alguém riscou embaixo: \"Cães de cinza. Não vá sozinho à noite.\"",
   "A heavy lizard of cooled lava that swims through the magma pools. Its breath fills the hall with fire; ice cracks its hide.": "Um lagarto pesado de lava resfriada que nada nas poças de magma. Seu sopro enche o salão de fogo; o gelo racha sua pele.",
   "A guardian of black glass bound by seams of lava, set to watch the deep halls. It does not tire; lightning shatters it.": "Um guardião de vidro negro unido por veios de lava, posto para vigiar os salões profundos. Não se cansa; o raio o estilhaça.",
   "Magma Breath": "Sopro de Magma",
