@@ -4,6 +4,7 @@
   "name": "Beta Season",
   "ends": "2026-12-21",
   "min_share": 0.05,
+  "per_account": true,
   "missions": [
     {"id": "orc_fortress", "kind": "flag", "flag": "orc_fortress.shortcut", "name": "Complete the Orc Fortress"},
     {"id": "matriarch_sanctum", "kind": "flag", "flag": "matriarch_sanctum.shortcut", "name": "Complete the Matriarch's Sanctum"},

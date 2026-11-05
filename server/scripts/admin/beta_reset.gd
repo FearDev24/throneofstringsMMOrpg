@@ -42,8 +42,34 @@ func season() -> String:
 
 # ---- 1. what was earned -------------------------------------------------------------------
 
-## Every reward earned in the beta season, from the characters and the deleted ones still kept.
+## Every reward earned in the beta season, ONE per account and reward (the beta pass is once per
+## account, owner 2026-11-05): the character the account recorded as having claimed it, else
+## one that claimed it (the highest level), else one with its missions done (the highest level).
 func entitlements() -> Array:
+	var best := {}
+	for e in earned():
+		var k := "%s|%s" % [PersistenceService.key(str(e["account"])), e["reward"]]
+		if not best.has(k) or _rank(e) > _rank(best[k]) or (_rank(e) == _rank(best[k]) and str(e["character"]) < str(best[k]["character"])):
+			best[k] = e
+	var out: Array = []
+	for k in best:
+		var e: Dictionary = best[k]
+		e["id"] = "%s:%s:%s" % [season(), PersistenceService.key(str(e["account"])), e["reward"]]
+		out.append(e)
+	out.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+	return out
+
+## Which of an account's characters keeps a reward: recorded by the account, then claimed, then
+## the level (ties: the name, so a second run picks the same one).
+func _rank(e: Dictionary) -> int:
+	var recorded := 0
+	var doc = backend.load_doc("accounts", PersistenceService.key(str(e["account"])))
+	if doc is Dictionary and doc.get("pass_claims") is Dictionary and doc["pass_claims"].get(season()) is Dictionary:
+		recorded = 1 if str(doc["pass_claims"][season()].get(e["reward"], "")).to_lower() == str(e["character"]).to_lower() else 0
+	return recorded * 100000000 + (1000000 if str(e["fixed"]) != "" else 0) + mini(int(e.get("level", 0)), 999999)
+
+## Every character's earned rewards (several per account possible: entitlements() keeps one).
+func earned() -> Array:
 	var out: Array = []
 	for k in backend.keys("characters"):
 		var rec = backend.load_doc("characters", str(k))
@@ -105,7 +131,7 @@ func _from_record(rec: Dictionary, source: String, out: Array) -> void:
 		var choices := _choices(r)
 		if chosen != "" and not choices.any(func(c): return str(c["id"]) == chosen):
 			chosen = ""                      # an old choice no longer offered: the player picks again
-		out.append({"id": "%s:%s:%s" % [season(), PersistenceService.key(name), rid], "account": str(rec.get("account", "")),
+		out.append({"account": str(rec.get("account", "")), "level": int(rec.get("level", 0)),
 			"character": name, "reward": rid, "name": str(r.get("name", rid)), "fixed": chosen,
 			"choices": choices, "source": source})
 
@@ -146,7 +172,7 @@ func spools_plan() -> Array:
 func run(apply: bool) -> Dictionary:
 	var ents := entitlements()
 	var spools := spools_plan()
-	var rep := {"ok": true, "mode": "apply" if apply else "dry", "season": season(),
+	var rep := {"ok": true, "mode": "apply" if apply else "dry", "season": season(), "earned_by_characters": earned().size(),
 		"accounts": backend.keys("accounts").size(), "characters": backend.keys("characters").size(),
 		"deleted_kept": backend.keys(CharacterDeletion.COL).size(), "rewards": ents.size(), "by_reward": {},
 		"accounts_with_rewards": 0, "no_account": [], "spools_before": 0, "spools_after": 0, "spools_removed": 0}

@@ -183,14 +183,14 @@ func test_claim_once_for_every_character_of_the_account() -> void:
 	tw.gs.mail.on_login(p)
 	var box = tw.last(p, Proto.S_MAIL_BOX)
 	assert_eq(box.messages.size(), 2, "the Mail opens itself at login when something waits")
-	_claim(p, "beta1:ana_bela:pet")
+	_claim(p, "beta1:ana:pet")
 	assert_true(p.pets.has("beta_frost_wisp"), "the pet chosen in the beta")
-	_claim(p, "beta1:ana_bela:wings")
+	_claim(p, "beta1:ana:wings")
 	assert_false(p.cosmetics.has("pass_wings_angel"), "the wings need a choice")
-	_claim(p, "beta1:ana_bela:wings", "angel")
+	_claim(p, "beta1:ana:wings", "angel")
 	assert_true(p.cosmetics.has("pass_wings_angel"))
 	# once only: a second claim (another choice, a reconnection) gives nothing more
-	_claim(p, "beta1:ana_bela:wings", "demon")
+	_claim(p, "beta1:ana:wings", "demon")
 	assert_false(p.cosmetics.has("pass_wings_demon"))
 	assert_eq(str(_messages("ana").filter(func(m): return str(m.id).ends_with(":wings"))[0].choice), "angel")
 	# nothing to trade: no token in the bag
@@ -208,7 +208,7 @@ func test_a_namesake_account_gets_nothing() -> void:
 	var p := _player("Ana Falsa", "ana", CREATED + 5)     # "ana" deleted and made again by someone else
 	tw.gs.mail.send(p)
 	assert_eq(tw.last(p, Proto.S_MAIL_BOX).messages.size(), 0)
-	_claim(p, "beta1:ana_bela:pet")
+	_claim(p, "beta1:ana:pet")
 	assert_false(p.pets.has("beta_frost_wisp"))
 	assert_eq(int(_messages("ana")[0].claimed_at), 0, "still waiting for the real owner")
 
@@ -217,7 +217,7 @@ func test_another_accounts_message_cannot_be_claimed() -> void:
 	BetaReset.new(tw.gs).run(true)
 	_account("bia", 0)
 	var p := _player("Bia Nova", "bia")
-	_claim(p, "beta1:ana_bela:pet")
+	_claim(p, "beta1:ana:pet")
 	assert_false(p.pets.has("beta_frost_wisp"))
 	assert_eq(int(_messages("ana")[0].claimed_at), 0)
 
@@ -231,3 +231,47 @@ func test_after_the_reset_the_beta_pass_cannot_be_claimed_again() -> void:
 	for st in p.inventory:
 		assert_false(str(st.id).begins_with("pet_token"), "no beta token after the reset")
 	assert_true(bool(tw.last(p, Proto.S_PASS).retired))
+
+# ---- once per account (owner, 2026-11-05) ---------------------------------------------------
+
+func test_one_reward_of_each_kind_per_account() -> void:
+	_account("gil", 0)
+	_char("Gil Alto", "gil", DUNGEONS, BOSSES)                              # level 1, ready, not claimed
+	var hi := _char("Gil Forte", "gil", DUNGEONS, {}, {"pet": "beta_dusk_moth"})
+	hi["level"] = 80
+	be.save_doc("characters", "gil_forte", hi)
+	_char("Gil Baixo", "gil", DUNGEONS, {}, {"pet": "beta_moss_toad"})     # claimed too (the exploit)
+	var rep := BetaReset.new(tw.gs).run(true)
+	assert_true(rep.ok, str(rep.get("error", "")))
+	assert_eq(int(rep.earned_by_characters), 4, "3 pets and 1 wings earned by characters")
+	var m := _messages("gil")
+	assert_eq(m.size(), 2, "one pet and one pair of wings for the account")
+	var pet: Dictionary = m.filter(func(x): return str(x.id) == "beta1:gil:pet")[0]
+	assert_eq(str(pet.fixed), "beta_dusk_moth", "a claimed one, the highest level")
+	assert_eq(str(pet.character), "Gil Forte")
+
+func test_the_character_the_account_recorded_keeps_it() -> void:
+	_account("hana", 0, {"pass_claims": {"beta1": {"pet": "Hana Um"}}})
+	_char("Hana Um", "hana", DUNGEONS, {}, {"pet": "beta_ember_pup"})
+	var hi := _char("Hana Dois", "hana", DUNGEONS, {}, {"pet": "beta_frost_wisp"})
+	hi["level"] = 99
+	be.save_doc("characters", "hana_dois", hi)
+	BetaReset.new(tw.gs).run(true)
+	assert_eq(str(_messages("hana")[0].fixed), "beta_ember_pup")
+
+func test_the_beta_pass_is_claimed_once_per_account() -> void:
+	_account("ivo", 0)
+	var a := _player("Ivo Um", "ivo")
+	var b := _player("Ivo Dois", "ivo")
+	tw.gs.sessions[b.session_id].account_doc = tw.gs.sessions[a.session_id].account_doc   # one account, one document
+	for p in [a, b]:
+		for f in DUNGEONS:
+			p.flags[f] = 1
+		p.inventory.clear()
+	tw.send(a, {"t": Proto.C_PASS_CLAIM, "reward": "pet", "choice": "beta_ember_pup"})
+	assert_eq(a.inventory.size(), 1, "the first character claims")
+	tw.send(b, {"t": Proto.C_PASS_CLAIM, "reward": "pet", "choice": "beta_frost_wisp"})
+	assert_eq(b.inventory.size(), 0, "another character of the account cannot")
+	var r = tw.last(b, Proto.S_PASS).rewards.filter(func(x): return str(x.id) == "pet")[0]
+	assert_eq(str(r.account_claimed), "Ivo Um")
+	assert_eq(str(be.load_doc("accounts", "ivo").pass_claims.beta1.pet), "Ivo Um", "recorded in the account")

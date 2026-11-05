@@ -47,14 +47,14 @@ sleep 1
 out=$(echo "RESET" | bash "$S" --apply 2>&1)
 check "the reset ran" "echo \"\$out\" | grep -q 'Done. Next'"
 check "characters wiped" "[ -z \"\$(ls '$D/characters'/*.json 2>/dev/null)\" ]"
-check "the pet and the wings in ana's Mail" "grep -q 'beta1:ana_bela:pet' '$D/account_mail/ana.json' && grep -q 'beta1:ana_bela:wings' '$D/account_mail/ana.json'"
+check "the pet and the wings in ana's Mail" "grep -q 'beta1:ana:pet' '$D/account_mail/ana.json' && grep -q 'beta1:ana:wings' '$D/account_mail/ana.json'"
 check "paid Spools stay, free ones go" "\"\$PY\" -c \"import json;a=json.load(open(r'$PD/accounts/ana.json'));b=json.load(open(r'$PD/accounts/bia.json'));exit(0 if a['spools']==500 and b['spools']==0 and 'characters' not in a else 1)\""
 check "metrics and client errors cleared" "[ -z \"\$(ls '$D/metrics' 2>/dev/null)\" ] && [ ! -s '$D/client_errors.jsonl' ]"
 check "security and purchases unchanged" "echo \"\$out\" | grep -q 'unchanged' && [ -f '$D/security/owner.json' ] && [ -f '$D/purchases/ana.json' ]"
 A=$(ls -t "$T/archive"/beta-*.tar.gz | head -1)
 check "the archive holds the beta as it was" "tar -xzf '$A' -O data/characters/ana_bela.json | grep -q beta_dusk_moth"
 out=$(echo "RESET" | bash "$S" --apply 2>&1)
-check "a second run writes no copies" "echo \"\$out\" | grep -q 'Done. Next' && [ \$(grep -o 'beta1:ana_bela:' '$D/account_mail/ana.json' | wc -l) -eq 2 ]"
+check "a second run writes no copies" "echo \"\$out\" | grep -q 'Done. Next' && [ \$(grep -o 'beta1:ana:' '$D/account_mail/ana.json' | wc -l) -eq 2 ]"
 
 rm -rf "$T"
 echo "$([ $FAILS = 0 ] && echo 'all passed' || echo "$FAILS failed")"

@@ -77,30 +77,30 @@ func run() -> void:
 	check("no pet before claiming", not _owns_pet("beta_spark_hound"))
 	# the pet chosen in the beta: claim as it is
 	var w = _mail_window()
-	var pet_box: Control = w.find_child("Mail_beta1_bram_pet", true, false)
+	var pet_box: Control = w.find_child("Mail_beta1_dev_pet", true, false)
 	check("the pet's message", pet_box != null)
 	if pet_box:
 		await _click(pet_box.find_child("MailClaim", true, false))
 	check("pet claimed", await wait(func(): return _owns_pet("beta_spark_hound"), 8, "pet"))
 	# the wings: choose, then claim
 	w = _mail_window()
-	var wings_box: Control = w.find_child("Mail_beta1_bram_wings", true, false)
+	var wings_box: Control = w.find_child("Mail_beta1_dev_wings", true, false)
 	check("the wings' message", wings_box != null)
 	if wings_box:
 		await _click(wings_box.find_child("MailPick_angel", true, false))
 		await frames(6)
 		w = _mail_window()
-		wings_box = w.find_child("Mail_beta1_bram_wings", true, false)
+		wings_box = w.find_child("Mail_beta1_dev_wings", true, false)
 		shot("03_asas_escolhidas")
 		await frames(10)                     # the window rebuilt itself after the pick
-		await _click(_mail_window().find_child("Mail_beta1_bram_wings", true, false).find_child("MailClaim", true, false))
+		await _click(_mail_window().find_child("Mail_beta1_dev_wings", true, false).find_child("MailClaim", true, false))
 	check("wings claimed", await wait(func(): return _owns_cosmetic("pass_wings_angel"), 8, "wings"))
 	await frames(10)
 	shot("04_resgatado")
 	check("both claimed", _messages().all(func(m): return int(m.get("claimed_at", 0)) > 0))
 	check("nothing to trade: no token in the bag", not gc.state.inv.get("items", []).any(func(st): return str(st.get("id", "")).contains("token")))
 	# a second claim (a reconnection, a forged message) gives nothing more
-	gc.send({"t": Proto.C_MAIL_CLAIM, "id": "beta1:bram:wings", "choice": "demon"})
+	gc.send({"t": Proto.C_MAIL_CLAIM, "id": "beta1:dev:wings", "choice": "demon"})
 	await sleep(1.5)
 	check("a second claim gives nothing", not _owns_cosmetic("pass_wings_demon"))
 	# the beta pass is closed

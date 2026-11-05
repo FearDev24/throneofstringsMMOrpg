@@ -77,6 +77,9 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 	var rid := str(r.get("id", ""))
 	var claimed := str(r.get("claimed", ""))
 	var ready := bool(r.get("ready", false))
+	var by_other := str(r.get("account_claimed", ""))   # once per account (D-116): another character took it
+	if claimed == "" and by_other != "":
+		ready = false
 	var panel := PanelContainer.new()
 	var col := UiKit.C_GOOD if claimed != "" else (C_GOLD if ready else UiKit.C_BORDER)
 	panel.add_theme_stylebox_override("panel", UiKit.box(Color(0.1, 0.08, 0.12, 0.9), col, 2 if ready and claimed == "" else 1, 3, 3))
@@ -134,6 +137,8 @@ func _reward_box(r: Dictionary, missions: Array) -> Control:
 		cb.disabled = pick == ""
 		v.add_child(cb)
 		v.add_child(UiKit.label("The choice is final. The reward comes as a token you can use, sell or trade.", 6, UiKit.C_MUTED))
+	elif by_other != "":
+		v.add_child(UiKit.label(Lang.tf("Once per account: already claimed by %s.", [by_other]), 7, UiKit.C_MUTED))
 	else:
 		v.add_child(UiKit.label("Finish its missions to choose.", 6, UiKit.C_MUTED))
 	return panel

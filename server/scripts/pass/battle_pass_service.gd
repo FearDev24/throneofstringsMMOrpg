@@ -47,6 +47,25 @@ func state(p: ServerPlayer) -> Dictionary:
 		p.bpass = {"season": season(), "boss": {}, "claimed": {}}
 	return p.bpass
 
+## "per_account" (battle_pass.json): each reward is claimed once per ACCOUNT, by one of its
+## characters (the beta pass, owner 2026-11-05); a paid pass can leave it off (once per
+## character). The account document keeps who claimed: "pass_claims" {season: {reward: name}}.
+func per_account() -> bool:
+	return bool(cfg.get("per_account", false))
+
+func _account_doc(p: ServerPlayer) -> Dictionary:
+	var s: GameServer.Session = gs.sessions.get(p.session_id)
+	return s.account_doc if s else {}
+
+## The character of this account that already claimed `rid` this season ("" = none).
+func account_claim(p: ServerPlayer, rid: String) -> String:
+	if not per_account():
+		return ""
+	var pc = _account_doc(p).get("pass_claims", {})
+	if not pc is Dictionary or not pc.get(season()) is Dictionary:
+		return ""
+	return str(pc[season()].get(rid, ""))
+
 func mission(id: String) -> Dictionary:
 	for m in cfg.get("missions", []):
 		if str(m.get("id", "")) == id:
@@ -130,6 +149,11 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 		gs.notice(p, "You already claimed that reward.", "error")
 		send(p)
 		return
+	var other := account_claim(p, rid)
+	if other != "" and other.to_lower() != p.name.to_lower():
+		gs.notice(p, "This reward is once per account: another character of yours already claimed it.", "error")
+		send(p)
+		return
 	for need in rw.get("needs", []):
 		if not done(p, str(need)):
 			gs.notice(p, "Finish the missions of this reward first.", "error")
@@ -140,6 +164,17 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 		gs.inventory.add_to_list(p.storage, 1 << 30, item, left)
 		gs.notice(p, "Your backpack is full: the reward went to your depot.", "info")
 	bp["claimed"][rid] = choice
+	if per_account():
+		var s: GameServer.Session = gs.sessions.get(p.session_id)
+		if s:
+			var pc = s.account_doc.get("pass_claims", {})
+			if not pc is Dictionary:
+				pc = {}
+			if not pc.get(season()) is Dictionary:
+				pc[season()] = {}
+			pc[season()][rid] = p.name
+			s.account_doc["pass_claims"] = pc
+			gs.persistence.save_account(s.account, s.account_doc)
 	p.dirty_inv = true
 	p.dirty_self = true
 	gs.notice(p, "Battle pass reward: %s. Use it from your backpack, or sell or trade it." % gs.data.item(item).name, "good")
@@ -161,7 +196,7 @@ func send(p: ServerPlayer) -> void:
 		for need in r.get("needs", []):
 			ready = ready and done(p, str(need))
 		rewards.append({"id": str(r["id"]), "name": str(r.get("name", "")), "needs": r.get("needs", []), "choices": r.get("choices", []),
-			"ready": ready, "claimed": str(bp["claimed"].get(str(r["id"]), ""))})
+			"ready": ready, "claimed": str(bp["claimed"].get(str(r["id"]), "")), "account_claimed": account_claim(p, str(r["id"]))})
 	gs.send(p, {"t": Proto.S_PASS, "season": season(), "name": str(cfg.get("name", "")), "ends": str(cfg.get("ends", "")),
-		"open": is_open(), "retired": retired(), "now": gs.unix_time(), "ends_at": ends_at(), "min_share": min_share(),
+		"open": is_open(), "retired": retired(), "per_account": per_account(), "now": gs.unix_time(), "ends_at": ends_at(), "min_share": min_share(),
 		"missions": missions, "rewards": rewards})

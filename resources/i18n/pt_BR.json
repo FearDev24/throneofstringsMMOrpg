@@ -1,6 +1,8 @@
 {
  "_notes": "Português do Brasil (docs/LANGUAGES.md). Chave = texto em inglês como está no código ou nos dados; valor = tradução. Textos com %s/%d são moldes: o jogo encaixa os valores. %2$s escolhe o valor pela posição.",
  "strings": {
+  "This reward is once per account: another character of yours already claimed it.": "Esta recompensa é uma por conta: outro personagem seu já a resgatou.",
+  "Once per account: already claimed by %s.": "Uma por conta: já resgatada por %s.",
   "Mail": "Correio",
   "You have rewards waiting in the Mail (Menu > Mail).": "Você tem recompensas esperando no Correio (Menu > Correio).",
   "Pick one of the rewards first.": "Escolha uma das recompensas primeiro.",
