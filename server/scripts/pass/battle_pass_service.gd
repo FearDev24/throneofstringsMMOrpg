@@ -34,7 +34,12 @@ func ends_at() -> int:
 	return int(Time.get_unix_time_from_datetime_string(d + "T23:59:59"))
 
 func is_open() -> bool:
-	return season() != "" and (ends_at() == 0 or gs.unix_time() <= ends_at())
+	return season() != "" and not retired() and (ends_at() == 0 or gs.unix_time() <= ends_at())
+
+## The launch reset (BetaReset, D-116) moved this season's rewards to the Mail: nothing counts or
+## can be claimed here any more, so a character made after the reset cannot earn them again.
+func retired() -> bool:
+	return season() != "" and gs.persistence.backend.exists(BetaReset.COL, PersistenceService.key(season()))
 
 ## The character's pass, started over when the season changed.
 func state(p: ServerPlayer) -> Dictionary:
@@ -116,6 +121,10 @@ func claim(p: ServerPlayer, msg: Dictionary) -> void:
 	if item == "" or gs.data.item(item) == null:
 		gs.anticheat(p, "pass choice unknown: %s/%s" % [rid, choice])
 		return
+	if retired():
+		gs.notice(p, "The beta season is over: its rewards went to the Mail of the accounts that earned them.", "error")
+		send(p)
+		return
 	var bp := state(p)
 	if bp["claimed"].has(rid):
 		gs.notice(p, "You already claimed that reward.", "error")
@@ -154,5 +163,5 @@ func send(p: ServerPlayer) -> void:
 		rewards.append({"id": str(r["id"]), "name": str(r.get("name", "")), "needs": r.get("needs", []), "choices": r.get("choices", []),
 			"ready": ready, "claimed": str(bp["claimed"].get(str(r["id"]), ""))})
 	gs.send(p, {"t": Proto.S_PASS, "season": season(), "name": str(cfg.get("name", "")), "ends": str(cfg.get("ends", "")),
-		"open": is_open(), "now": gs.unix_time(), "ends_at": ends_at(), "min_share": min_share(),
+		"open": is_open(), "retired": retired(), "now": gs.unix_time(), "ends_at": ends_at(), "min_share": min_share(),
 		"missions": missions, "rewards": rewards})

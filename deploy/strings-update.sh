@@ -61,6 +61,7 @@ install -m 644 "$DIR/deploy/strings-watchdog.service" /etc/systemd/system/string
 install -m 644 "$DIR/deploy/strings-watchdog.timer" /etc/systemd/system/strings-watchdog.timer
 # off-VM backup copies once a day (docs/BACKUPS.md "Off-VM copies")
 install -m 755 "$DIR/deploy/strings-offsite.sh" /usr/local/sbin/strings-offsite
+install -m 755 "$DIR/deploy/strings-reset.sh" /usr/local/sbin/strings-reset   # the launch reset (D-116), run by hand
 install -m 644 "$DIR/deploy/strings-offsite.service" /etc/systemd/system/strings-offsite.service
 install -m 644 "$DIR/deploy/strings-offsite.timer" /etc/systemd/system/strings-offsite.timer
 systemctl daemon-reload

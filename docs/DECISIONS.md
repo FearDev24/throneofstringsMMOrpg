@@ -1629,3 +1629,28 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   - Neither ever passes through the repository or this assistant.
 - **Details:** docs/BACKUPS.md "Off-VM copies".
 - **Tests:** `tools/test_offsite.sh` (14/14); the PC script against the VM, which has no copy yet.
+
+## D-116 — The launch reset and the account's Mail
+- **Owner, 2026-11-05:** paid Spools stay and free ones go; the beta battle pass cosmetics stay
+  with the accounts that earned them, claimed from an in-game Mail; only beta accounts; no
+  duplication; everything recorded and checked before the reset; delivered once even through a
+  failure or a reconnection.
+- **What changed:**
+  - **`BetaReset`** (`server/scripts/admin/beta_reset.gd`, `--beta-reset=dry|apply`, run by
+    `sudo strings-reset` with the server stopped, after an archive of the whole data folder):
+    records every beta pass reward a character earned (claimed, or missions done; deleted
+    characters still kept count) in `beta_reset/beta1`, writes them to the Mail, reads every
+    message back, and only then caps Spools at what was bought and kept and wipes characters,
+    market, guilds, tickets, deleted characters and held names. A failure stops it before the
+    wipe; a second run writes the same message ids.
+  - **`AccountMail`** (`account_mail` collection, `C_MAIL_GET`, `C_MAIL_CLAIM`, `S_MAIL_BOX`):
+    messages per account, tied to the account's creation time. A claim is one write (the
+    choice in the message); every character of the account then owns the pet or cosmetic
+    (applied at login), bound. No item, so nothing to trade or duplicate.
+  - **The beta pass closes** at the reset (`BattlePassService.retired`): nothing counts or can be
+    claimed, so new characters cannot earn the beta rewards again.
+  - **Client:** `MailWindow` (menu entry with a mailbox icon, shown when the account has a
+    message), a notice at login, the pass window says the season moved to the Mail.
+- **Tests:** `test_beta_reset` (10 tests, 72 checks); `tools/test_reset.sh` (11); the real client
+  `tests/e2e/mail_e2e.gd` (17/0) on a test data copy reset by the real server.
+- **Plan and runbook:** docs/launch/RESET_PLAN.md.

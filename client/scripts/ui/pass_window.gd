@@ -25,6 +25,9 @@ func refresh() -> void:
 		text("Loading...", 8, UiKit.C_MUTED)
 		return
 	text(str(d.get("name", "")), 9, C_GOLD)
+	if bool(d.get("retired", false)):          # the launch reset (D-116) moved the rewards to the Mail
+		text("The beta season is over: its rewards went to the Mail of the accounts that earned them.", 7, UiKit.C_MUTED)
+		return
 	var left := int(d.get("ends_at", 0)) - int(d.get("now", 0))
 	if not bool(d.get("open", true)):
 		text("The season is over: missions no longer count. Rewards already earned can still be claimed.", 7, UiKit.C_MUTED)

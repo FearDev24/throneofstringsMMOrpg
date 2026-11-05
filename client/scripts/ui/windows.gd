@@ -8,7 +8,7 @@ class MenuWindow extends GameWindow:
 	const ICON_IDS := {"Ideas & Tickets": "ticket", "Store & Premium": "cash", "Inventory": "inventory",
 		"Character & Skills": "character", "Spellbook": "spellbook", "Quests": "quests", "Hunt Analyzer": "analyzer",
 		"Party": "party", "Hotkeys (set up the bar)": "!keys", "Bestiary": "bestiary", "Bosstiary": "bosstiary",
-		"Daily chest": "daily", "Battle Pass": "pass", "Pets": "pets", "Achievements": "achievements", "Guild": "guild", "Friends": "friends", "Help & Codex": "codex", "GM Panel": "admin",
+		"Daily chest": "daily", "Battle Pass": "pass", "Mail": "mail", "Pets": "pets", "Achievements": "achievements", "Guild": "guild", "Friends": "friends", "Help & Codex": "codex", "GM Panel": "admin",
 		"Outfit": "@items/cloth_robe", "Chat log": "@ui/icon_list", "Quest tracker": "@items/etched_rubbing",
 		"Hunters' Lodge": "@items/huntmasters_fang",
 		"Loot list": "@items/leather_backpack", "What's new": "@items/etched_rubbing"}
@@ -68,6 +68,7 @@ class MenuWindow extends GameWindow:
 				["Bosstiary", func(): h.toggle_window("bosstiary"); close()],
 				["Daily chest", func(): h.toggle_window("daily"); close()],
 				["Battle Pass", func(): h.toggle_window("pass"); close()],
+				["Mail", func(): h.toggle_window("mail"); close()],
 				["Pets", func(): h.toggle_window("pets"); close()],
 				["Achievements", func(): h.toggle_window("achievements"); close()],
 				["Guild", func(): h.toggle_window("guild"); close()],

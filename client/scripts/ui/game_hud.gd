@@ -264,7 +264,7 @@ func setup(p_gc: Node) -> void:
 		add_child(menu_grid)
 		for e in [["Equip", "inventory"], ["Bag", "backpack"], ["Char", "character"], ["Spells", "spellbook"], ["Quests", "quests"],
 				["Hunt", "analyzer"], ["Party", "party"], ["Battle", "!battle"], ["Beasts", "bestiary"], ["Keys", "!keys"], ["Menu", "menu"],
-				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Pass", "pass"], ["Pets", "pets"], ["Awards", "achievements"], ["Guild", "guild"], ["Friends", "friends"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
+				["Help", "codex"], ["Bosses", "bosstiary"], ["Daily", "daily"], ["Pass", "pass"], ["Mail", "mail"], ["Pets", "pets"], ["Awards", "achievements"], ["Guild", "guild"], ["Friends", "friends"], ["Ideas", "ticket"], ["Store", "cash"], ["GM", "admin"]]:
 			var id: String = e[1]
 			# layout C: an icon bar (the name is the tooltip), so the narrow column keeps room
 			var b := UiKit.button("", func():
@@ -886,6 +886,7 @@ func open_window(id: String, arg = null) -> void:
 		"hunt": w = HuntWindow.new(gc, int(arg) if arg != null else 0)
 		"daily": w = DailyWindow.new(gc)
 		"pass": w = PassWindow.new(gc)
+		"mail": w = MailWindow.new(gc)
 		"pets": w = PetsWindow.new(gc)
 		"ticket": w = TicketWindow.new(gc)
 		"cash": w = CashShopWindow.new(gc)
@@ -927,10 +928,10 @@ func open_window(id: String, arg = null) -> void:
 ##   0  = after the tutorial (done or skipped), or from level 3 for characters without one;
 ##   N  = from level N (the guild at 10; bosses, the pass and pets with the Orc Fortress, 20).
 const MENU_UNLOCK := {"character": 0, "analyzer": 0, "!battle": 0, "!keys": 0, "daily": 0,
-	"friends": 0, "achievements": 0, "guild": 10, "bosstiary": 20, "pass": 20, "pets": 20}
+	"friends": 0, "achievements": 0, "guild": 10, "bosstiary": 20, "pass": 20, "pets": 20, "mail": 0}
 ## Names for the notice (the PC grid's labels; the phone has no grid to read them from).
 const MENU_NAMES := {"character": "Char", "analyzer": "Hunt", "!battle": "Battle", "!keys": "Keys", "daily": "Daily",
-	"friends": "Friends", "achievements": "Awards", "guild": "Guild", "bosstiary": "Bosses", "pass": "Pass", "pets": "Pets"}
+	"friends": "Friends", "achievements": "Awards", "guild": "Guild", "bosstiary": "Bosses", "pass": "Pass", "pets": "Pets", "mail": "Mail"}
 ## The character's level and tutorial arrive just after the HUD is built: until this time the
 ## menu settles in silence, so a veteran logging in is not told about buttons it always had.
 var _menu_quiet_until := 0
@@ -940,6 +941,8 @@ var _store_lit := false                  # Ideas and Store wear the gold frame f
 func menu_unlocked(id: String) -> bool:
 	if not MENU_UNLOCK.has(id):
 		return true
+	if id == "mail":                          # the Mail (D-116) shows once the account has a message
+		return not state.mail.get("messages", []).is_empty()
 	var lvl := int(state.me.get("level", 1))
 	var need := int(MENU_UNLOCK[id])
 	if need > 0:
@@ -994,7 +997,7 @@ func refresh_menu(glow := true) -> void:
 const MENU_ICONS := {"character": "ui/menu_sheet", "inventory": "items/iron_helmet", "backpack": "ui/menu_bag", "spellbook": "ui/menu_spells",
 	"quests": "items/sealed_orders", "analyzer": "ui/menu_hunt", "party": "ui/menu_party", "!battle": "ui/menu_battle",
 	"bestiary": "ui/menu_beasts", "!keys": "ui/menu_keys", "menu": "ui/icon_menu", "codex": "ui/menu_help",
-	"bosstiary": "ui/menu_bosses", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "pets": "ui/menu_pets", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
+	"bosstiary": "ui/menu_bosses", "daily": "ui/menu_daily", "pass": "ui/menu_pass", "mail": "ui/menu_mail", "pets": "ui/menu_pets", "achievements": "ui/menu_awards", "guild": "ui/menu_guild",
 	"ticket": "ui/menu_ideas", "cash": "ui/menu_shop", "friends": "ui/menu_friends", "admin": "items/rimeguard_shield",
 	"tracker": "ui/menu_tracker"}
 
@@ -1200,7 +1203,7 @@ func _on_offline_report(r: Dictionary) -> void:
 	_show_message("Welcome back", lines)
 
 func _on_state_changed(what: String) -> void:
-	if what in ["self", "tutorial"]:
+	if what in ["self", "tutorial", "mail"]:
 		refresh_menu()
 	match what:
 		"self":

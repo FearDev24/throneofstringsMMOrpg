@@ -368,6 +368,25 @@ ICONS = {
         "...bBBBBBBBBB...",
         "................",
         "................"]),
+    # the Mail (D-116): a metal mailbox on a wooden post, its red flag up (something is waiting),
+    # lit from the top-left; unlike the Quests letter
+    "menu_mail": ({"i": "db_indigo", "I": "db_ice", "s": "db_steel", "S": "db_blue", "u": "db_charcoal", "R": "db_crimson", "r": "red_lo", "w": "db_umber", "W": "db_brown"}, [
+        "................",
+        "...........RR...",
+        "...........RRr..",
+        "...iiiiiii.Rr...",
+        "..iIIIIIIsi.u...",
+        ".iIIsssssssiu...",
+        ".iIsSSSSSSsiu...",
+        ".iIsSuuuuSsiu...",
+        ".iIsSSSSSSsi....",
+        ".iIssssssssi....",
+        ".iiiiiiiiiii....",
+        ".....wWw........",
+        ".....wWw........",
+        ".....wWw........",
+        "....uwWwu.......",
+        "................"]),
 }
 
 if __name__ == "__main__":

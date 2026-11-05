@@ -12,6 +12,8 @@ extends Node
 ##   --no-email-confirmation (local play: accounts log in without a confirmed e-mail)
 ##   --daily-save=HH:MM (UTC; the daily announced restart, public server)
 ##   --secure-port=N (encrypted login over DTLS, D-096; default the game port + 1, 0 = off)
+##   --beta-reset=dry|apply (the launch reset, D-116: runs over the data dir and quits; use
+##     `sudo strings-reset` on the VM: it needs the server stopped and archives everything first)
 ##   --require-secure-login (sign-up and login only over DTLS; the plain port tells older
 ##     clients to download the new version)
 
@@ -47,6 +49,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		elif a == "--no-email-confirmation": o["require_email_confirmation"] = false   # local play only
 		elif a.begins_with("--secure-port="): o["secure_port"] = clampi(int(a.get_slice("=", 1)), 0, 65535)
 		elif a == "--require-secure-login": o["require_secure_login"] = true
+		elif a.begins_with("--beta-reset="): o["beta_reset"] = a.get_slice("=", 1)
 		elif a.begins_with("--payments="): o["payments_provider"] = a.get_slice("=", 1)   # fake: dev servers only
 	return o
 
@@ -83,6 +86,19 @@ func start() -> bool:
 	# announced restart reached zero: everyone is saved and gone; stop like a clean shutdown,
 	# after the current tick (it is called from inside gs.tick)
 	gs.quit_cb = func(): _quit_after_restart.call_deferred()
+	if options.has("beta_reset"):
+		# the launch reset (D-116): no network, no saving on the way out (the wiped guilds and
+		# market are still in this GameServer's memory)
+		var mode := str(options["beta_reset"])
+		if not mode in ["dry", "apply"]:
+			log.error("reset", "--beta-reset=dry or --beta-reset=apply")
+			return false
+		var rep := BetaReset.new(gs).run(mode == "apply")
+		print("BETA_RESET_REPORT " + JSON.stringify(rep))
+		gs = null
+		log.close()
+		get_tree().quit(0 if bool(rep.get("ok", false)) else 2)
+		return true
 	var moved := gs.player_sessions.migrate_saved_levels()
 	if moved > 0:
 		log.info("persist", "%d saved characters moved to the %s experience table" % [moved, data.combat.xp_curve])

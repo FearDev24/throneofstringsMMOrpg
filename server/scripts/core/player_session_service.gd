@@ -103,6 +103,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 	var report := {}
 	if not training_report.is_empty(): report["training"] = training_report
 	if stamina_report > 0.0: report["stamina_gained"] = int(stamina_report)
+	gs.mail.apply(p)                         # rewards claimed from the Mail by the account (D-116)
 	gs.cosmetics.send(p)                     # before the world: the client knows the catalogue (lab or not)
 	gs.pets.send(p)
 	_send_enter(p, report)
@@ -118,6 +119,7 @@ func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
 			gs.inventory.money_to_depot(p, lg)
 		gs.log.info("auth", "%s: %d gold turned into coins" % [p.name, lg])
 	gs.market.on_login(p)                    # market deliveries kept while offline
+	gs.mail.on_login(p)                      # rewards waiting in the Mail (D-116)
 	gs.hunting.refresh_title(p)
 	gs.guilds.on_login(p)
 	if bool(gs.daily.status(p)["can_claim"]):     # today's chest waits: the client shows it
