@@ -1,0 +1,72 @@
+{
+  "id": "glow_crystal",
+  "category": "objects",
+  "size": 16,
+  "outline": "none",
+  "notes": "Glowing crystals growing from a cave wall front (sweep 2026-11-06): the light of a natural ice or crystal cave instead of a torch; the tips glint in turn. (tools/art/cave_rock_art.py)",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "w": "db_ice",
+    "c": "db_cyan",
+    "s": "db_sky",
+    "i": "db_indigo",
+    "k": "db_night"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......W.........",
+      "......wc....w...",
+      "..w...wcs..wc...",
+      "..wc..wcs..wcs..",
+      ".wcs.wccs.wccs..",
+      ".wcsiwccsiwcss..",
+      ".iccsiccsiccsi..",
+      "..iiiiiiiiiii...",
+      "...kkkkkkkkk....",
+      "................",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......w.........",
+      "......wc....W...",
+      "..w...wcs..wc...",
+      "..wc..wcs..wcs..",
+      ".wcs.wccs.wccs..",
+      ".wcsiwccsiwcss..",
+      ".iccsiccsiccsi..",
+      "..iiiiiiiiiii...",
+      "...kkkkkkkkk....",
+      "................",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......w.........",
+      "......wc....w...",
+      "..W...wcs..wc...",
+      "..wc..wcs..wcs..",
+      ".wcs.wccs.wccs..",
+      ".wcsiwccsiwcss..",
+      ".iccsiccsiccsi..",
+      "..iiiiiiiiiii...",
+      "...kkkkkkkkk....",
+      "................",
+      "................"
+    ]
+  ]
+}

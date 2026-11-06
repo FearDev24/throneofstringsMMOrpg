@@ -378,30 +378,46 @@ def cave_top(seed):
 
 
 def cave_face(seed):
-    """Cave wall front: lit rocky lip on top, strata of rough rock, darker to the base."""
+    """Cave wall front, natural rock (world sweep 2026-11-06, item 2: the old front had straight
+    strata every 4 rows and read as brick courses, so every cave looked like masonry). Now a
+    jagged lit lip, then a few boulders of different sizes (jittered points, wrapped across the
+    tile's width) split by dark irregular cracks, each lit top-left and shaded bottom-right,
+    pitted, darker towards the base."""
     g = grid("m")
-    for x in range(N):
-        g[0][x] = "h"
-        g[1][x] = "h" if h01(x, 1, seed) < 0.55 else "m"
-        g[2][x] = "k" if h01(x, 2, seed) < 0.5 else "d"
-    for y in range(3, 14):
+    pts = []
+    for r, yc in enumerate((4.0, 9.5)):
+        n = 1 + int(h01(r, 5, seed) * 2)                               # 1 or 2 boulders a row
+        off = h01(r, 6, seed) * N
+        for i in range(n):
+            px = (off + i * N / n + (h01(r, i, seed + 3) - 0.5) * 4.0) % N
+            py = yc + (h01(i, r, seed + 4) - 0.5) * 3.0
+            pts.append((px, py, 1.4 + h01(i, r, seed + 5) * 0.8))   # last: how wide it is
+    for y in range(2, 14):
         for x in range(N):
-            band = (y + int(h01(x // 3, 0, seed) * 3)) % 4
-            r = h01(x, y, seed)
-            g[y][x] = "d" if band == 3 else ("h" if band == 0 and r < 0.35 else "m")
-            if y >= 10 and g[y][x] == "m" and r < 0.45:
+            ds = []
+            for i, (px, py, w) in enumerate(pts):
+                dx = (x + 0.5 - px + N / 2) % N - N / 2
+                dy = y + 0.5 - py
+                ds.append((math.hypot(dx / (1.4 * w), dy), i, dx, dy, w))
+            ds.sort()
+            d1, i1, dx, dy, w = ds[0]
+            if ds[1][0] - d1 < 0.45 + 0.3 * h01(x // 2, y, seed + 7):
+                g[y][x] = "k"                                           # the crack between boulders
+                continue
+            v = (-dx * 0.3 - dy) / (2.2 * w) + (h01(x // 2, y, seed + 8) - 0.5) * 0.2
+            g[y][x] = "h" if v > 0.5 else ("d" if v < -0.85 else "m")
+            if g[y][x] == "m" and h01(x, y, seed + 9) < 0.03:
+                g[y][x] = "d"                                           # pits
+            if y >= 11 and g[y][x] == "m" and h01(x, y, seed + 10) < 0.12 + 0.12 * (y - 11):
                 g[y][x] = "d"                                           # base in shadow
-    for i in range(2):                                                  # vertical fissures
-        cx = 2 + int(h01(i, 7, seed) * 12)
-        for y in range(3, 14):
-            if h01(cx, y, seed + i) < 0.85:
-                g[y][cx] = "k"
-                if cx + 1 < N and g[y][cx + 1] in "md":
-                    g[y][cx + 1] = "h" if y < 9 else "m"                  # lit edge right of the fissure
-            step = h01(y, i, seed)
-            cx = min(N - 1, max(0, cx + (1 if step < 0.2 else (-1 if step > 0.85 else 0))))
+    for x in range(N):                                                  # jagged lit lip
+        dip = h01(x // 2, 0, seed + 11) < 0.3
+        g[0][x] = "m" if dip else "h"
+        g[1][x] = "h" if (not dip and h01(x, 1, seed) < 0.6) else "m"
+        if g[2][x] == "h":
+            g[2][x] = "m"
     for x in range(N):
-        g[14][x] = "k"
+        g[14][x] = "k" if h01(x, 14, seed) < 0.8 else "d"
         g[15][x] = "n"
     return g
 

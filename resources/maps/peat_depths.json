@@ -193,12 +193,16 @@
     "catch_up": 0.8
   },
   "torch": {
-    "sprite": "swamp_lantern",
+    "sprite": "glow_fungus",
     "color": [
-      0.62,
+      0.55,
       1,
-      0.52
-    ]
+      0.6
+    ],
+    "energy": 0.55,
+    "radius": 2.8,
+    "fps": 2,
+    "embers": false
   },
   "rows": [
     "99999999999999999999999999999999999999999999999999999999",

@@ -190,7 +190,7 @@ func _spawn(delta: float, ct: Vector2i) -> void:
 		_acc_ember = 0.0
 		for tr in world._torches:
 			var l: PointLight2D = tr[1]
-			if l.enabled and embers.size() < MAX_EMBERS and randf() < 0.35:
+			if world.torch_embers and l.enabled and embers.size() < MAX_EMBERS and randf() < 0.35:
 				embers.append([l.position + Vector2(randi_range(-1, 1), -3), 0.0, randf_range(0.5, 0.9)])
 		for dl in world._decor_lights:                   # braziers and campfires too (Art Pass 3.1)
 			var fl: PointLight2D = dl[0]

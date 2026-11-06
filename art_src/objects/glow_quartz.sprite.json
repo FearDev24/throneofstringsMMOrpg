@@ -1,0 +1,72 @@
+{
+  "id": "glow_quartz",
+  "category": "objects",
+  "size": 16,
+  "outline": "none",
+  "notes": "Amethyst in a sandstone cave wall (sweep 2026-11-06): glow_crystal's drawing in violet (amber read as flames on the plum rock). (tools/art/cave_rock_art.py)",
+  "palette": {
+    ".": "transparent",
+    "W": "db_white",
+    "w": "db_pink",
+    "c": "db_purple",
+    "s": "db_rose",
+    "i": "db_plum",
+    "k": "db_night"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......W.........",
+      "......wc....w...",
+      "..w...wcs..wc...",
+      "..wc..wcs..wcs..",
+      ".wcs.wccs.wccs..",
+      ".wcsiwccsiwcss..",
+      ".iccsiccsiccsi..",
+      "..iiiiiiiiiii...",
+      "...kkkkkkkkk....",
+      "................",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......w.........",
+      "......wc....W...",
+      "..w...wcs..wc...",
+      "..wc..wcs..wcs..",
+      ".wcs.wccs.wccs..",
+      ".wcsiwccsiwcss..",
+      ".iccsiccsiccsi..",
+      "..iiiiiiiiiii...",
+      "...kkkkkkkkk....",
+      "................",
+      "................"
+    ],
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......w.........",
+      "......wc....w...",
+      "..W...wcs..wc...",
+      "..wc..wcs..wcs..",
+      ".wcs.wccs.wccs..",
+      ".wcsiwccsiwcss..",
+      ".iccsiccsiccsi..",
+      "..iiiiiiiiiii...",
+      "...kkkkkkkkk....",
+      "................",
+      "................"
+    ]
+  ]
+}

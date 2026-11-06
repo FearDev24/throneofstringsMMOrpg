@@ -1809,3 +1809,18 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   puddle became ground); the Split Ridge generator no longer scatters lone bare cells.
 - **Tests:** contrast, mountain edges, data, map editor, monsters, quests, parse; the world
   screenshot pass again (105/0), before and after compared.
+
+## D-124 — Natural caves read as natural (world sweep item 2)
+- **Owner, 2026-11-06:** do every item of the sweep. Item 2: the natural caves' wall fronts
+  were brick courses and every cave had the same row of wall torches.
+- **Rock front:** `ground_art.cave_face` now draws natural rock (a jagged lit lip, boulders of
+  different sizes split by irregular cracks, lit top-left, the base in shadow); the ice, sand and
+  magma fronts derive from it (`tools/art/cave_rock_art.py`). Built walls keep their brick.
+- **The cave's own light** instead of torches: the map's `torch` block now picks the sprite,
+  colour, energy, radius, pace (`fps`), spacing, the walls it hangs on (`walls`) and whether it
+  throws embers (only fire does). Glowing crystals in Crystal Hollow and the Rimefall, amethyst
+  in the Sand Burrows and the Frayed Approach (amber read as flames), glowing shelf fungi in the
+  Mossy caves and the Peat grottos, a lava vein in the Magma caves. The goblins, the sewers and
+  the dungeons keep the torch: someone lives there or built them.
+- **Tests:** `cave_light_e2e` 39/0 (each cave lit by its own light, embers only from fire,
+  screenshots), map editor round-trip, suite 758/0.

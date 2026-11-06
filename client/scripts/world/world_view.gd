@@ -33,6 +33,12 @@ static var _light_tex := {}         # radius in px -> light texture (art pixels,
 const LIGHT_STEPS := 8.0
 var player_light: PointLight2D
 var _torches: Array = []            # [Sprite2D torch, PointLight2D, phase]
+## the map's wall light (sweep 2026-11-06, item 2): fire for built places, the cave's own glow
+## (crystals, fungi, a lava vein) for natural ones. torch: {sprite, color, energy, radius, fps,
+## spacing, embers}; only a fire throws embers
+var _torch_energy := 0.7
+var _torch_fps := 8.0
+var torch_embers := true
 ## Fire and lamp decor that lights its surroundings in dark areas (Art Pass 3.1, D-090: braziers,
 ## campfires, the shamans' cauldron, the wardens' lamps). Same banded light as the torches, the
 ## colour of what burns; only the ones near the player are switched on.
@@ -906,12 +912,18 @@ func _place_torches() -> void:
 	var data := GameData.get_instance()
 	var tex := AssetRegistry.texture("objects", str(map_def.torch.get("sprite", "wall_torch")))   # a region's own lamp (D-089)
 	var tc: Array = map_def.torch.get("color", [1.0, 0.66, 0.34])
+	_torch_energy = float(map_def.torch.get("energy", 0.7))
+	_torch_fps = float(map_def.torch.get("fps", 8.0))
+	torch_embers = bool(map_def.torch.get("embers", true))
+	var radius := float(map_def.torch.get("radius", 3.4))
+	var spacing := int(map_def.torch.get("spacing", TORCH_SPACING))
+	var walls: Array = map_def.torch.get("walls", [])      # only these walls carry it (a cave beside ruins)
 	for y in range(1, map_def.height - 1):
 		var last := -99
 		var row: String = map_def.rows[y]
 		for x in range(1, map_def.width - 1):
 			var t := data.tile_for_symbol(row[x])
-			if not t.autoface:
+			if not t.autoface or (not walls.is_empty() and not walls.has(t.id)):
 				continue
 			var below := data.tile_for_symbol(str(map_def.rows[y + 1])[x])
 			var above := data.tile_for_symbol(str(map_def.rows[y - 1])[x])
@@ -920,7 +932,7 @@ func _place_torches() -> void:
 			# a flat stretch of wall front (not a corner) with floor in front of it
 			if not below.walkable or above.walkable or not left.autoface or not right.autoface:
 				continue
-			if x - last < TORCH_SPACING or _cell_hash(x, y) % 3 == 0:
+			if x - last < spacing or _cell_hash(x, y) % 3 == 0:
 				continue
 			last = x
 			var sp := Sprite2D.new()
@@ -932,7 +944,7 @@ func _place_torches() -> void:
 			sp.position = Vector2(x * TS, (y + 1) * TS)
 			sp.offset = Vector2(0, -TS - 5)
 			entity_layer.add_child(sp)
-			var l := _make_light(Color(float(tc[0]), float(tc[1]), float(tc[2])), 0.7, 3.4)
+			var l := _make_light(Color(float(tc[0]), float(tc[1]), float(tc[2])), _torch_energy, radius)
 			l.position = Vector2(x * TS + TS / 2, y * TS + 1)
 			add_child(l)
 			_torches.append([sp, l, float(_cell_hash(x, y) % 100) / 16.0])
@@ -1301,8 +1313,8 @@ func _update_lights(delta: float) -> void:
 		if near:
 			# 3.1.1: a slow, small breath (was +-17 % with a 2.7 Hz flutter: the banded light
 			# jumped bands and the dark rooms pulsed); the flame sprite keeps the motion
-			l.energy = 0.7 + 0.03 * sin(_light_t * 2.6 + ph) + 0.012 * sin(_light_t * 6.1 + ph * 2.0)
-			(tr[0] as Sprite2D).frame = int(_light_t * 8.0 + ph) % 3
+			l.energy = _torch_energy + 0.03 * sin(_light_t * 2.6 + ph) + 0.012 * sin(_light_t * 6.1 + ph * 2.0)
+			(tr[0] as Sprite2D).frame = int(_light_t * _torch_fps + ph) % 3
 	for dl in _decor_lights:
 		var dlight: PointLight2D = dl[0]
 		var near2: bool = absf(dlight.position.x / TS - me.x) < 22 and absf(dlight.position.y / TS - me.y) < 14
