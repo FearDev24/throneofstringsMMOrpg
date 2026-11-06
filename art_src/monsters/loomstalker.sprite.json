@@ -6,14 +6,14 @@
   "notes": "Loomstalker (Frayed Ruins, hard): a great spider, a dark abdomen lit from the top-left (stone to charcoal and night), a pink and purple spiral woven on its back, rose eyes, white fangs, long stone and mauve legs arching over the body with steel-lit knees, a thread trailing from its spinneret. Attack: rears and bites.",
   "palette": {
     ".": "transparent",
-    "a": "db_stone",
+    "a": "db_slate",
     "K": "db_charcoal",
     "N": "db_night",
     "p": "db_pink",
     "q": "db_purple",
     "r": "db_rose",
     "w": "db_white",
-    "h": "db_mauve",
+    "h": "db_pink",
     "s": "db_steel"
   },
   "frames": [

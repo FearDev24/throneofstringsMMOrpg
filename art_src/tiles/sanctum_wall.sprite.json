@@ -6,9 +6,9 @@
   "notes": "Sanctum basalt from above: solid black rock with night lips, darker than the floor (3.1.1). (tools/art/swamp_art.py)",
   "palette": {
     ".": "transparent",
-    "h": "db_night",
-    "m": "db_black",
-    "d": "db_black",
+    "h": "db_charcoal",
+    "m": "db_night",
+    "d": "db_night",
     "k": "db_black"
   },
   "frames": [

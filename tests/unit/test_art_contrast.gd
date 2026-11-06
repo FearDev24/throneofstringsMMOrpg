@@ -73,6 +73,42 @@ func test_creatures_and_npcs_read_on_their_floor() -> void:
 		var d := _sprite_l("res://assets/%s/%s.png" % [p[0], p[1]]) - _floor_l(str(p[2]))
 		assert_true(absf(d) >= MIN, "%s on %s: %+.1f L (rule 1 wants %d)" % [p[1], p[2], d, int(MIN)])
 
+## World sweep 2026-11-06 (docs/art_review/2026-11-06_varredura.md, item 1): not only the listed
+## pairs but every spawn of every map: its monster against each floor that makes up at least a
+## fifth of the walkable cells inside its spawn radius (tools/art/visual_sweep.py, the same rule).
+func test_every_spawn_reads_on_the_floor_it_stands_on() -> void:
+	var data := GameData.get_instance()
+	var floors := {}
+	var bad: Array = []
+	var seen := {}
+	for id in data.maps:
+		var m: Defs.MapDefinition = data.maps[id]
+		for sp in m.spawns:
+			var md = data.monsters.get(sp.monster)
+			if md == null:
+				continue
+			var cnt := {}
+			var total := 0
+			for y in range(maxi(0, sp.center.y - sp.radius), mini(m.height, sp.center.y + sp.radius + 1)):
+				for x in range(maxi(0, sp.center.x - sp.radius), mini(m.width, sp.center.x + sp.radius + 1)):
+					var t := WorldView._look(data.tile_for_symbol(str(m.rows[y])[x]))
+					if not data.tile_for_symbol(str(m.rows[y])[x]).walkable:
+						continue
+					cnt[t.id] = int(cnt.get(t.id, 0)) + 1
+					total += 1
+			for tid in cnt:
+				var key := "%s|%s" % [md.sprite, tid]
+				if seen.has(key) or float(cnt[tid]) / maxf(1.0, total) < 0.2:
+					continue
+				seen[key] = true
+				var tile: Defs.TileDefinition = data.tiles_by_id[tid]
+				if not floors.has(tid):
+					floors[tid] = _floor_l(tile.art if tile.art != "" else tid)
+				var d := _sprite_l("res://assets/monsters/%s.png" % md.sprite) - float(floors[tid])
+				if absf(d) < MIN:
+					bad.append("%s on %s (%s): %+.1f" % [md.sprite, tid, id, d])
+	assert_eq(bad, [], "every monster stands off the floor of its spawn (rule 1)")
+
 ## Art review 2026-10-22 (A2 review): a feature variant (the yard's worn paving) is a rare patch,
 ## not a stamp in 1 cell of 8; the other variants still share the rest evenly.
 func test_rare_variant_shows_in_few_cells() -> void:

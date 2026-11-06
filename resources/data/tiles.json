@@ -55,6 +55,7 @@
     {"id": "snow_cliff_drop", "symbol": "Ì", "walkable": false, "pz": false, "blocks_projectile": true, "color": "6e6a64"},
     {"id": "mesa_cliff_drop", "symbol": "Í", "walkable": false, "pz": false, "blocks_projectile": true, "color": "a0582a"},
     {"id": "basalt_cliff_drop", "symbol": "Î", "walkable": false, "pz": false, "blocks_projectile": true, "color": "34383c"},
+    {"id": "ridge_path", "symbol": "Ï", "walkable": true, "pz": false, "blocks_projectile": false, "color": "5a4030", "border": 25},
     {"id": "sand_chasm_face", "symbol": "´", "walkable": false, "pz": false, "blocks_projectile": false, "color": "663931"},
     {"id": "sand_chasm_near", "symbol": "¸", "walkable": false, "pz": false, "blocks_projectile": false, "color": "2a1a20"},
     {"id": "dungeon_floor", "symbol": "d", "walkable": true, "pz": false, "blocks_projectile": false, "color": "4a4a55", "border": 10},

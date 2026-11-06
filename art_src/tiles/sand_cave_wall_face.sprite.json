@@ -6,10 +6,10 @@
   "notes": "Sand cave (A29): cave_wall_face recoloured by tools/art/ice_cave_art.py.",
   "palette": {
     ".": "transparent",
-    "h": "db_brown",
-    "m": "db_umber",
+    "h": "db_charcoal",
+    "m": "db_plum",
     "d": "db_plum",
-    "k": "db_plum",
+    "k": "db_night",
     "n": "db_night"
   },
   "frames": [

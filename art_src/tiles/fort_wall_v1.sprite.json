@@ -6,8 +6,8 @@
   "notes": "Orc fortress wall seen from above: irregular dark capstones, darker than every floor (Art Pass 3.1). Variant 1. (tools/art/fort_ground_art.py)",
   "palette": {
     ".": "transparent",
-    "b": "db_night",
-    "h": "db_plum",
+    "b": "db_charcoal",
+    "h": "db_stone",
     "p": "db_night",
     "n": "db_black"
   },

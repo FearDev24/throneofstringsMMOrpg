@@ -6,9 +6,9 @@
   "notes": "Hollow Wraith (dungeon, hard, casts death from range): a tall hooded cloak with nothing inside, mauve-lit folds sinking to plum and night, a black void face with two cyan eyes, a bony hand holding a pink soul lantern, a tattered hem brushing the ground. Attack: the lantern is raised.",
   "palette": {
     ".": "transparent",
-    "p": "db_purple",
-    "P": "db_plum",
-    "N": "db_night",
+    "p": "db_plum",
+    "P": "db_night",
+    "N": "db_black",
     "V": "db_black",
     "h": "db_mauve",
     "e": "db_cyan",

@@ -20,8 +20,10 @@ COLD = {"db_stone": "db_navy", "db_charcoal": "db_indigo", "db_night": "db_night
         "db_plum": "db_indigo", "db_mauve": "db_steel"}
 FLOOR = {"db_stone": "db_slate", "db_charcoal": "db_indigo", "db_slate": "db_mauve", "db_mauve": "db_steel"}
 # A29 (contrast rule 1): the floor kept dark, so the pale sandcoils and the dark scorchbacks both stand out
-SAND = {"db_stone": "db_umber", "db_charcoal": "db_plum", "db_night": "db_night", "db_slate": "db_brown",
-        "db_mauve": "db_bronze"}
+# sweep 2026-11-06: the walls were the floor's red and the burrows read as one red stain; now cold
+# plum and night rock over the warm sand floor (darker too: about 35 L against the floor's 71)
+SAND = {"db_stone": "db_plum", "db_charcoal": "db_night", "db_night": "db_night", "db_slate": "db_charcoal",
+        "db_mauve": "db_umber"}
 SAND_FLOOR = {"db_stone": "db_umber", "db_charcoal": "db_plum", "db_slate": "db_brown", "db_mauve": "db_bronze"}
 
 

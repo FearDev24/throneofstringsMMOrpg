@@ -1788,3 +1788,24 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
     takes the level of the highest open ground beside it (`mountain_layout.py settle_rock`).
   - **Kept checked:** `tools/art/check_mountain_edges.py` and `tests/unit/test_mountain_edges.gd`:
     every terrace edge of every map with heights is a drop or a ramp (0 errors on the four).
+
+## D-123 — The world sweep, quick fixes (items 1, 6, 7, 8, 9, 10)
+- **Owner, 2026-11-06:** do every item of the sweep (docs/art_review/2026-11-06_varredura.md),
+  the quick ones first.
+- **1. Contrast on the real floor:** `tools/art/contrast_fixes.py`. The Split Ridge's meadow is a
+  darker dry heath and the mountain has its own darker trail (`ridge_path`), so the orcs keep
+  their look elsewhere; Fenwarden a brighter moss coat; Rootbound pale dead bark (it walks on five
+  floors); Loomstalker pale silk-grey; Scorchback a darker hide; Hollow Wraith a shroud of shadow
+  (its floors run from 86 to 125 L). `test_art_contrast` now also checks every spawn of every map
+  against the floors inside its radius: 0 failures.
+- **6. Red caves:** the sand caves' walls are cold plum and night rock (36 L) over the warm sand
+  floor (71 L) (`ice_cave_art.py`).
+- **7. Black holes:** the fortress and sanctum wall tops (24 and 4 L) read as holes in the dark;
+  readable stone now (37 and 28 L), still darker than their floors (`fort_ground_art.py`, `swamp_art.py`).
+- **8. Purple masses:** in the Ashen Dungeon and the Sewers brick stays only as a one-cell lining,
+  deeper in rock (`tools/art/wall_fill.py`; 1,857 cells, all walls before and after).
+- **9. Hot rock** in the magma caves only round the lava (`cave_layout.py moss_near`).
+- **10. Eaten cells:** `tools/art/fix_lone_cells.py` (22 cells, same walkability; one lone toxic
+  puddle became ground); the Split Ridge generator no longer scatters lone bare cells.
+- **Tests:** contrast, mountain edges, data, map editor, monsters, quests, parse; the world
+  screenshot pass again (105/0), before and after compared.

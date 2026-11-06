@@ -259,7 +259,7 @@ PLANS = {
     # ---- D-120: the magma caverns under the Ashfall Peaks' crater ----------------------------------
     "magma_caverns": {
         "name": "Magma Caverns", "w": 64, "h": 44, "seed": 43, "spawn_point": (32, 6), "moss": "Ç",
-        "moss_smooth": True, "wall": "É", "floor": "Ê", "ambient": [0.78, 0.6, 0.52],
+        "moss_smooth": True, "moss_near": ("Æ", 3.2), "wall": "É", "floor": "Ê", "ambient": [0.78, 0.6, 0.52],
         "chambers": {"A": (32, 6, 4, 3), "W": (14, 15, 6, 4.5), "E": (50, 15, 6, 4.5), "C": (32, 22, 7, 5),
                      "SW": (14, 33, 6, 4.5), "SE": (50, 33, 6, 4.5), "D": (32, 39, 3.5, 2.5), "P": (58, 5, 3, 2)},
         "tunnels": [("A", "W"), ("A", "E"), ("W", "C"), ("E", "C"), ("W", "SW"), ("E", "SE"), ("SW", "D"),
@@ -278,7 +278,7 @@ PLANS = {
     },
     "magma_depths": {
         "name": "Magma Depths", "w": 80, "h": 56, "seed": 47, "spawn_point": (40, 7), "moss": "Ç",
-        "moss_smooth": True, "wall": "É", "floor": "Ê", "ambient": [0.72, 0.52, 0.46],
+        "moss_smooth": True, "moss_near": ("Æ", 3.2), "wall": "É", "floor": "Ê", "ambient": [0.72, 0.52, 0.46],
         "chambers": {"A": (40, 6, 4, 3), "NW": (18, 12, 7, 5), "NE": (62, 12, 7, 5), "E": (68, 30, 6, 6),
                      "SE": (60, 47, 7, 4.5), "SW": (20, 47, 7, 4.5), "W": (12, 30, 6, 6), "X": (40, 28, 0.5, 0.5),
                      "GATE": (76, 30, 2, 2)},
@@ -443,6 +443,19 @@ def build(mid, plan):
                 out.append((x, y, plan["moss"] if n * 2 > f else FLOOR))
         for x, y, c in out:
             g[y][x] = c
+    # sweep 2026-11-06: ground cover only round a source (the magma caves' hot rock round the lava):
+    # elsewhere its noise patches read as stepped rectangles across the whole floor
+    if plan.get("moss_near"):
+        src, rad = plan["moss_near"]
+        hot = [(x, y) for y in range(H) for x in range(W) if g[y][x] == src]
+        for y in range(H):
+            for x in range(W):
+                if g[y][x] == plan["moss"] and not any((x - hx) ** 2 + (y - hy) ** 2 <= rad * rad for hx, hy in hot):
+                    g[y][x] = FLOOR
+        for y in range(H):                                  # and the floor right next to it is always hot
+            for x in range(W):
+                if g[y][x] == FLOOR and any((x - hx) ** 2 + (y - hy) ** 2 <= 2 for hx, hy in hot):
+                    g[y][x] = plan["moss"]
     # props hugging the walls, never where they could pinch a tunnel
     protect = set()
     for o in plan["objects"]:

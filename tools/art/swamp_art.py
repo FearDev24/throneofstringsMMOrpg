@@ -311,7 +311,7 @@ PEATFACE_PAL = {"h": "db_umber", "m": "db_plum", "d": "db_night", "k": "db_black
 RUINTOP_PAL = {"b": "db_charcoal", "h": "db_stone", "p": "db_night", "n": "db_night", "g": "db_darkolive", "k": "db_black"}
 RUINFACE_PAL = {"l": "db_mauve", "h": "db_stone", "b": "db_charcoal", "p": "db_night", "n": "db_night",
                 "g": "db_olive", "k": "db_night", "G": "db_moss", "r": "db_darkolive", "R": "db_olive"}
-SANCTOP_PAL = {"h": "db_night", "m": "db_black", "d": "db_black", "k": "db_black", "v": "db_teal", "c": "db_cyan"}
+SANCTOP_PAL = {"h": "db_charcoal", "m": "db_night", "d": "db_night", "k": "db_black", "v": "db_teal", "c": "db_cyan"}   # sweep 2026-11-06: night basalt with lit lips (pure black read as a hole)
 SANCFACE_PAL = {"h": "db_stone", "m": "db_charcoal", "d": "db_night", "k": "db_black", "n": "db_black",
                 "g": "db_darkolive", "G": "db_teal", "v": "db_teal", "c": "db_cyan", "r": "db_darkolive", "R": "db_olive"}
 

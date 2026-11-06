@@ -8,13 +8,13 @@
     ".": "transparent",
     "o": "db_orange",
     "t": "db_tan",
-    "T": "db_brown",
+    "T": "db_umber",
     "U": "db_umber",
     "y": "db_yellow",
-    "Y": "db_tan",
+    "Y": "db_bronze",
     "c": "db_crimson",
     "K": "db_charcoal",
-    "B": "db_bronze"
+    "B": "db_brown"
   },
   "frames": [
     [

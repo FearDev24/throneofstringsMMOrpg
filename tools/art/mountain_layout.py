@@ -318,7 +318,7 @@ def ridge_ground(k, x, y, r):
     if k == 1:                                          # the slopes: scree (mixed with grass it showed squares)
         return SCREE
     if k == 2:                                          # the plateau: a dry upland meadow
-        return ALPINE if r < 0.96 else ":"
+        return ALPINE                                   # sweep 2026-11-06: no lone bare cells (the borders ate them)
     return "n"                                          # the summits: snow all over
 
 
@@ -387,7 +387,8 @@ PLANS = {
         "name": "Split Ridge", "w": 96, "h": 64,
         "L1": (48, 25, 41, 21), "L2": (48, 20, 31, 13),
         "summits": [(33, 13, 8, 5), (63, 14, 8, 5)],    # the ridge splits into two peaks
-        "ground": ridge_ground, "dress": ridge_dress, "shadow": (SHADOW, ".,:" + SCREE + ALPINE), "frame": ("T", "N"), "open": ",",
+        "ground": ridge_ground, "dress": ridge_dress, "shadow": (SHADOW, ".,:Ï" + SCREE + ALPINE), "frame": ("T", "N"), "open": ",",
+        "path": "Ï",                                    # sweep 2026-11-06: its own darker trail (the orcs stood on the dirt's tone)
         "arrive": (12, 59), "tp": (12, 61), "camps": SR_CAMPS, "props": "3134251",
         "trails": [[(12, 60), (17, 54), (26, 51), (36, 47), (44, 46)],               # the foot, east along the hill
                    [(44, 46), (40, 41), (34, 38), (30, 34)],                         # first switchback up to the plateau

@@ -6,9 +6,9 @@
   "notes": "Fenwarden Orla: an oilskin hood and cloak in olive with a teal trim, grey braid framing a weathered face, a leather belt, waders, and a warden's pole with a green lantern held upright on the right. (tools/art/swamp_objects_art.py)",
   "palette": {
     ".": "transparent",
-    "D": "db_darkolive",
+    "D": "db_olive",
     "E": "skin_lo",
-    "G": "db_olive",
+    "G": "db_moss",
     "L": "db_lime",
     "T": "db_teal",
     "W": "db_brown",

@@ -1,0 +1,33 @@
+{
+  "id": "ridge_path",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Ridge path (sweep 2026-11-06): the dirt trail in darker earth, so the orcs on it stand out. (tools/art/contrast_fixes.py)",
+  "palette": {
+    ".": "transparent",
+    "b": "db_umber",
+    "t": "db_brown",
+    "u": "db_charcoal"
+  },
+  "frames": [
+    [
+      "bbubbbbbbbbbbbbb",
+      "bbbbbbbbbtbbbbbb",
+      "bbbbbbbbbtubbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbtbbbbbbbbbbbbb",
+      "bbtubbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbubbbbbbb",
+      "btbbbbbbbbubbbbb",
+      "btubbbbbubbbbbbb",
+      "bbbbubbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbub"
+    ]
+  ]
+}

@@ -326,7 +326,7 @@ def wall_top(seed):
 
 
 # one step darker and colder than every floor, the ritual stone included (art review 2026-10-22, item 13)
-WALLTOP_PAL = {"b": "db_night", "h": "db_plum", "p": "db_night", "n": "db_black"}
+WALLTOP_PAL = {"b": "db_charcoal", "h": "db_stone", "p": "db_night", "n": "db_black"}   # sweep 2026-11-06: still darker than the floor, but stone you can read in the dark (black read as a hole)
 
 
 def build():
