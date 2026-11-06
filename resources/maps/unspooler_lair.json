@@ -28,22 +28,31 @@
     "DDDDDDDDDDDDDDDDDDDDDDDDDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDD",
     "DDxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxdxxdxxxxxxxxxDD",
+    "DDxxx)xxxxxxxxxxxxxx)x5xDD",
+    "DDxpxxxxxxxdxxdxxxxxxxxxDD",
     "DDxxxxcxxxxxxxxxxxxcxxxxDD",
     "DDxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxx&xxxxxx&xxxxxxxDD",
+    "DDxxxxxxx&xxxxxx&xxxxx&xDD",
     "DDxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDxxxxxxxxxxxxxxxxxxxxx'DD",
     "DDx>xxxxxxxxxxxxxxxxxxxxDD",
     "DDxxxxxxxxxxxxxxxxxxxxxxDD",
-    "DDxxxxxxx&xxxxxx&xxxxxxxDD",
+    "DDxxxxxxx&xxxxxx&xxxxx&xDD",
     "DDxxxxxxxxxxxxxxxxxxxxxxDD",
     "DDxxxxcxxxxxxxxxxxxcxxxxDD",
-    "DDxxxxxxxxxdxxdxxxxxxxxxDD",
-    "DDxxxxxxxxxxxxxxxxxxxxxxDD",
+    "DDx5xxxxxxxdxxdxxxxxxxxxDD",
+    "DDxxx)xxxxxxxxxxxxxx)xpxDD",
     "DDxxxxxxxxxxxxxxxxxxxxxxDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ],
+  "decor": [
+    {
+      "sprite": "thread_tear",
+      "x": 23,
+      "y": 9,
+      "w": 1,
+      "h": 1
+    }
   ]
 }

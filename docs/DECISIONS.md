@@ -1824,3 +1824,17 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   the dungeons keep the torch: someone lives there or built them.
 - **Tests:** `cave_light_e2e` 39/0 (each cave lit by its own light, embers only from fire,
   screenshots), map editor round-trip, suite 758/0.
+
+## D-125 — Boss arenas dressed (world sweep item 4)
+- **Owner, 2026-11-06:** do every item of the sweep. Item 4: the arenas were huge bare floors.
+- `tools/art/arena_dress.py` dresses the Orc Lair (a war circle of ritual stone round the chief,
+  a raised dais with the war altar behind him, broken pillars and bone piles by the walls), the
+  Unspooler's Lair (broken pillars, rubble and bones by the walls, the tear it pulls the threads
+  from behind it between woven stones) and the Wyrm's Lair (a frozen pool under the wyrm, rocks
+  by the pines, its nest of bones behind it). The Matriarch's lair was already dressed.
+- **Rules it checks:** nothing blocks inside the fight circle (6 tiles round the boss), on the
+  entry, or on the boss's row or column (the Orc Chief's charge runs straight to the wall; the
+  first try put the altar in its way and `test_orc_chief_mechanics` caught it); every walkable
+  cell stays reachable from the entry. Floor marks that read as boxes (a ring of bare flagstones,
+  scree drifts) were dropped after the screenshots.
+- **Tests:** `arena_dress_e2e` 12/0 with screenshots, boss, orc and matriarch tests green.
