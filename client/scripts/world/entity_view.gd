@@ -657,6 +657,13 @@ static func stack_labels(rects: Array, step: float) -> Array:
 		out.append(lift)
 	return out
 
+## True when label box `r` would touch any of `placed` (same air as stack_labels).
+static func label_hits(r: Rect2, placed: Array) -> bool:
+	for p in placed:
+		if r.grow_individual(3, -0.5, 3, -0.5).intersects(p):
+			return true
+	return false
+
 ## Box of the name (and guild) label in this view's parent space, before any lift.
 func name_rect(font: Font, fs: int) -> Rect2:
 	var n := str(data.get("n", ""))

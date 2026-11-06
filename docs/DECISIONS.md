@@ -1858,3 +1858,16 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   too: every step tile is now the trail's own ground with two broken, low-contrast step edges.
 - **Tests:** `region_edges_e2e` 7/0, `ramp_steps_e2e` 12/0 (with screenshots), map editor,
   data, contrast, mountain edges; suite 758/0 before the step redraw.
+
+## D-127 — Murky dungeons lighter, monster packs without name towers (world sweep items 11 and 12)
+- **Item 11:** the Sunken Galleries and the Drowned Crypts were so dark the floor, the water and
+  the monsters blurred together. Their ambient is raised (0.60 → 0.72 and 0.52 → 0.66, still
+  murky green) and the swamp lanterns hang every 5 tiles instead of 6, brighter and further
+  (`tools/art/murky_light.py`).
+- **Item 12:** on the PC HUD every monster's name was drawn and a pack stacked them into an
+  unreadable tower. Names are now placed in order: yours, your target and the monster under the
+  mouse, then players, NPCs and bosses (these keep stacking), then plain monsters; a plain
+  monster's name that would touch one already shown is left out instead of being lifted. The
+  mobile HUD already showed no monster names.
+- **Tests:** `nameplates_e2e` 13/0 in the real client (three packs, the target shown when its
+  name was hidden, the two dungeons' light), with screenshots.

@@ -395,6 +395,7 @@ class TopBars extends Control:
 ## a dark outline (the map itself is zoomed, which would blur small text).
 class NameOverlay extends Control:
 	var gc: Node
+	var last_drawn: Array = []          # [entity id, label box after the lift] of the last frame (tests)
 	func _init(p_gc: Node) -> void:
 		gc = p_gc
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -419,14 +420,43 @@ class NameOverlay extends Control:
 			if p.x < -80 or p.x > size.x + 80 or p.y < -10 or p.y > size.y + 20:
 				continue
 			shown.append([v, p])
-		shown.sort_custom(func(a, b): return a[0].is_self or (not b[0].is_self and a[1].y > b[1].y))
+		# sweep item 12: a pack of monsters stacked its names into a tower. Order: yours, your
+		# target and the one under the mouse, then players / NPCs / bosses, then plain monsters;
+		# a plain monster whose name would touch one already shown is left out (not stacked)
+		var tid: int = int(gc.state.target_id)
+		var mouse := get_local_mouse_position()
+		var hover_id := -1
+		var best := 18.0 * maxf(1.0, z)
+		for e in shown:
+			var dd: float = (e[1] + Vector2(0, 10.0 * z)).distance_to(mouse)
+			if e[0].kind == "m" and dd < best:
+				best = dd
+				hover_id = e[0].id
+		var rank := func(v) -> int:
+			if v.is_self: return 0
+			if v.id == tid or v.id == hover_id: return 1
+			if v.show_name: return 2
+			return 3
+		shown.sort_custom(func(a, b):
+			var ra: int = rank.call(a[0])
+			var rb: int = rank.call(b[0])
+			return ra < rb if ra != rb else a[1].y > b[1].y)
 		var rects: Array = []
+		var keep: Array = []
 		for e in shown:
 			var n := str(e[0].data.get("n", ""))
 			var tw: float = f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + (float(fsz) if bool(e[0].data.get("prm", false)) else 0.0)
 			var th: float = fsz + 1.0 + (fsz - 1.0 if str(e[0].data.get("gld", "")) != "" else 0.0)
-			rects.append(Rect2(e[1].x - tw / 2.0, e[1].y - th, tw, th))
+			var r := Rect2(e[1].x - tw / 2.0, e[1].y - th, tw, th)
+			if rank.call(e[0]) == 3 and EntityView.label_hits(r, rects):
+				continue
+			rects.append(r)
+			keep.append(e)
+		shown = keep
 		var lifts := EntityView.stack_labels(rects, fsz + 1.0)
+		last_drawn = []
+		for i in shown.size():
+			last_drawn.append([shown[i][0].id, Rect2(rects[i].position - Vector2(0, lifts[i]), rects[i].size)])
 		for i in shown.size():
 			var v = shown[i][0]
 			var p: Vector2 = shown[i][1] - Vector2(0, lifts[i])
