@@ -1,0 +1,36 @@
+{
+  "id": "cinder_steps",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Steps worn into the cinder_path where the trail climbs a cliff: the trail's ground with broken step edges (sweep 2026-11-06). (tools/art/ramp_steps.py)",
+  "palette": {
+    "o": "db_umber",
+    "r": "db_charcoal",
+    "C": "db_night",
+    "m": "db_crimson",
+    "q": "db_brown",
+    "L": "db_brown",
+    "S": "db_night"
+  },
+  "frames": [
+    [
+      "oooorrooCmrorCro",
+      "ooroooooooorroor",
+      "oroorooooroooorr",
+      "ooooroooroCooroo",
+      "oorororoLLLLLLLL",
+      "ooorooroSrSrSSSo",
+      "oroqorororooroor",
+      "rCoCrrrooCororoo",
+      "oqmoooooororrooo",
+      "rCooooororroooor",
+      "oroooorroooroorr",
+      "LLooLLroLLLLoooo",
+      "SSrooSrorSSSooro",
+      "ooorooqooroororo",
+      "roroooCorooooooo",
+      "ooooorrrroooooor"
+    ]
+  ]
+}

@@ -103,7 +103,7 @@ for side in "new":
     write("mesa_rim_%s_v1" % side, rim(9, side), "Mesa rim variant.")
 write("mesa_path", path(2), "Mesa trail (A29): warm sandstone grit. (tools/art/desert_art.py)")
 write("mesa_path_v1", path(7), "Mesa trail variant.")
-write("mesa_steps", steps(), "Steps cut in the sandstone where a mesa trail climbs a cliff (A29).")
+# mesa_steps is drawn by tools/art/ramp_steps.py now (sweep 2026-11-06: the stripes read as a wall)
 write("sand_chasm_face", chasm_face(4), "The Frayed Approach's fall (A29): sandstone lip, face into the dark.")
 write("sand_chasm_face_v1", chasm_face(11), "Sand chasm face variant.")
 write("sand_chasm_near", chasm_near(5), "The edge of the sand chasm's dark (A29).")

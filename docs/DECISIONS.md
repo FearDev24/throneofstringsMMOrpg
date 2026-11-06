@@ -1838,3 +1838,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   cell stays reachable from the entry. Floor marks that read as boxes (a ring of bare flagstones,
   scree drifts) were dropped after the screenshots.
 - **Tests:** `arena_dress_e2e` 12/0 with screenshots, boss, orc and matriarch tests green.
+
+## D-126 — Sunscar buttes, Frostfen edges, mountain ramps (world sweep items 3 and 5)
+- **Item 3, Sunscar Wastes:** the free-standing outcrops were boxes of grey rock. Each one is now
+  one drawn sandstone butte (`tools/art/sunscar_outcrops.py`, `sand_butte_0..6`): rounded blocks
+  lit top-left, a south face, sand on the crown, loose stones at the foot, the footprint an
+  ellipse blocked by the new invisible `rock_prop` tile (the ground drawn under it). A first try
+  with the Mesas' cliff tiles still read as stepped boxes and was dropped. The border wall's
+  one-tile teeth now jut in and out in runs of a few tiles. Nothing walkable is cut off.
+- **Item 5, Frostfen Reach:** the snow, grass, road and mud borders follow 2D noise
+  (`tools/art/frostfen_edges.py`): snow lingers on the grass, puddles in the low grass, and the
+  road wanders a tile up and down as one connected strip. All walkable, no collision change. The
+  snow/grass edge keeps some square corners: that is the tiles' transition art, not the map.
+- **Mountain ramps (owner's screenshot, the Ashfall crater trail):** where a trail climbs through
+  a cliff it ran flat between fronts cut off at different heights and looked like a gap in a wall.
+  `tools/art/ramp_steps.py` turns those cells into steps on the Ashfall Peaks, the Split Ridge and
+  the Wyrm Spine (`cinder_steps`, `ridge_steps`, `frost_steps`). The owner then saw that the
+  stair stripes read as walls ("esses tiles estão parecendo paredes"), the Mesas' `mesa_steps`
+  too: every step tile is now the trail's own ground with two broken, low-contrast step edges.
+- **Tests:** `region_edges_e2e` 7/0, `ramp_steps_e2e` 12/0 (with screenshots), map editor,
+  data, contrast, mountain edges; suite 758/0 before the step redraw.

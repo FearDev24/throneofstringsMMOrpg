@@ -1,0 +1,34 @@
+{
+  "id": "frost_steps",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Steps worn into the dirt where the trail climbs a cliff: the trail's ground with broken step edges (sweep 2026-11-06). (tools/art/ramp_steps.py)",
+  "palette": {
+    "b": "db_bronze",
+    "t": "db_tan",
+    "u": "db_darkolive",
+    "L": "db_peach",
+    "S": "db_umber"
+  },
+  "frames": [
+    [
+      "bbubbbbbbbbbbbbb",
+      "bbbbbbbbbtbbbbbb",
+      "bbbbbbbbbtubbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbLLbbLLbbbbbbLL",
+      "bbSubbbSbbbbbbbS",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbubbbbbbb",
+      "btbbbbbbbbLLLLLL",
+      "btubbbbbubSSSbbS",
+      "bbbbubbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbub"
+    ]
+  ]
+}

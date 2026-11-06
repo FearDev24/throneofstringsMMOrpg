@@ -3,32 +3,33 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Steps cut in the sandstone where a mesa trail climbs a cliff (A29).",
+  "notes": "Steps worn into the mesa_path where the trail climbs a cliff: the trail's ground with broken step edges (sweep 2026-11-06). (tools/art/ramp_steps.py)",
   "palette": {
     "o": "db_tan",
-    "g": "db_peach",
+    "r": "db_bronze",
     "D": "db_brown",
     "T": "db_umber",
-    "C": "db_plum"
+    "L": "db_peach",
+    "S": "db_brown"
   },
   "frames": [
     [
-      "CggggggggggggggC",
-      "CooooooooooooooC",
-      "CDDDDDDDDDDDDDDC",
-      "CTTTTTTTTTTTTTTC",
-      "CggggggggggggggC",
-      "CooooooooooooooC",
-      "CDDDDDDDDDDDDDDC",
-      "CTTTTTTTTTTTTTTC",
-      "CggggggggggggggC",
-      "CooooooooooooooC",
-      "CDDDDDDDDDDDDDDC",
-      "CTTTTTTTTTTTTTTC",
-      "CggggggggggggggC",
-      "CooooooooooooooC",
-      "CDDDDDDDDDDDDDDC",
-      "CTTTTTTTTTTTTTTC"
+      "oDDDroDTDDoDoroD",
+      "DDoDDDoDDDDroDDr",
+      "DrDDoroDDrDDDDrr",
+      "DDDDrDDDrDrrDoDD",
+      "ooLLoDLLDoLLroDr",
+      "DoSSDDoSrrDrDooD",
+      "DorDDoDoooDroDoo",
+      "oDooooTDDDDrrrDo",
+      "DooDoDDrrrrrrDDD",
+      "rDDoDDDoDrrroDDo",
+      "DrDoDDooDrooDDoo",
+      "DDLLLLLLLLDDDDLL",
+      "TDSDSSSSSSrrrDSS",
+      "DDorDDDDDoDDoDoD",
+      "oDoDoTrDoDDrDDDr",
+      "DDDDDrorooDrDoDo"
     ]
   ]
 }
