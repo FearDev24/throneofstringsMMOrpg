@@ -24,9 +24,9 @@ const KINDS := ["npcs", "objects", "teleports", "spawns", "decor", "roofs"]
 ## Canonical key order (tools/build_maps.gd): a key added by the editor lands at its place,
 ## keys already in the file keep theirs.
 const KEY_ORDER := ["id", "name", "area_type", "width", "height", "spawn_point", "ambient",
-	"npcs", "objects", "teleports", "spawns", "monster_block", "chase", "torch", "rows", "decor", "roofs"]
+	"npcs", "objects", "teleports", "spawns", "monster_block", "chase", "torch", "rows", "heights", "decor", "roofs"]
 ## Optional keys: written only when used, or when the file already had them.
-const OPTIONAL := ["ambient", "decor", "roofs", "monster_block", "chase", "torch"]
+const OPTIONAL := ["ambient", "decor", "roofs", "monster_block", "chase", "torch", "heights"]
 
 var data := {}                  # every map field in file order; "rows" is a placeholder (see grid)
 var grid: Array = []            # grid[y][x] = one-character tile symbol

@@ -3,7 +3,7 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Basalt cliff front (D-119): a lip of ash over fluted basalt columns. (tools/art/volcano_art.py)",
+  "notes": "Lower half of a two-tile cliff front (D-122): the columns, darker toward the foot. (tools/art/depth_art.py)",
   "palette": {
     "Y": "db_stone",
     "n": "db_white",
@@ -22,21 +22,21 @@
   },
   "frames": [
     [
-      "oooooooooooooooo",
-      "gogggogooggoggog",
-      "rgrrrgrggrrgrrgr",
       "MrDTDrTrrMDrDTrM",
       "MDDTDMTDMMDDDTDM",
       "CDDTDMTDMMDDDTDM",
       "MDDTDMTDMMDDDTDM",
       "DCCCCDTDCDCDCTCD",
       "CDDTDDTDDDDDDTDD",
-      "DDDTDDCDDCCDDCDD",
-      "DDTTDDTDDDTDTTDD",
-      "DTTTCDTCDDTTTTCD",
-      "DTTuCCuCDDTTTuCC",
-      "CTCuCCuCCCCCCuCD",
-      "DTTuCDuCCDTTTuCD",
+      "CCCDCCuCCuuCCuCC",
+      "CCDDCCDCCCDCDDCC",
+      "CDDDuCDuCCDDDDuC",
+      "CDDuuuuuCCDDDuuu",
+      "uDuuuuuuuuuuuuuC",
+      "uCCuuuuuuuCCCuuu",
+      "uCCuuuuuuuCCCuuu",
+      "uCuuuuuuuuuuuuuu",
+      "uCCuuuuuuuCCCuuu",
       "CCCCrrrrCrrrrCrC"
     ]
   ]

@@ -310,6 +310,7 @@ class MapDefinition:
 	var monster_block := []        # [[x0, y0, x1, y1]] areas monsters never enter (D-084)
 	var chase := {}                # pursuit profile for every monster of this map (D-084)
 	var torch := {}                # client-only: the region's wall light {sprite, color: [r, g, b]} (D-089)
+	var heights := []              # client-only: one digit per cell, the terrace it stands on (mountains, D-122)
 	static func from_dict(d: Dictionary) -> MapDefinition:
 		var o := MapDefinition.new(); DefUtil.fill(o, d)
 		o.spawns = []

@@ -56,12 +56,10 @@ def within(x, y, shapes, seed):
     return any(inside(x, y, *s, seed + 10 * i) for i, s in enumerate(shapes))
 
 
-def build(MID, P):
+def levels(P):
+    """Height: nested terraces (0 the foot ... 3 a summit), one number per cell."""
     W, H = P["w"], P["h"]
     L1, L2, SUMMITS = P["L1"], P["L2"], P["summits"]
-    PATH = P.get("path", ":")
-    RIMS = P.get("rims")                                # A29: a rim tile per side the drop faces, not a ledge
-    # ---- 1. height: nested terraces -----------------------------------------------------------------
     lvl = [[0] * W for _ in range(H)]
     for y in range(H):
         for x in range(W):
@@ -73,6 +71,97 @@ def build(MID, P):
                     if any(inside(x, y, *s, 3 + i) for i, s in enumerate(SUMMITS)):
                         k = 3
             lvl[y][x] = k
+    return lvl
+
+
+def is_drop_rock(c):
+    """Cliffs, their fronts, ledges, the mesas' rims, plain rock: what a drop is made of."""
+    t = TILES.get(c, {})
+    i = t.get("id", "")
+    return bool(t.get("autoface")) or i.endswith("_drop") or i.endswith("ledge") or i.startswith("mesa_rim")
+
+
+def settle_rock(lvl, rows):
+    """D-122 review: rock belongs to the terrace it holds up, so a rock cell takes the level of
+    the highest open ground next to it (the ellipses' wobble left some cliff and ledge cells one
+    level below the ground on top of them, and their shadow and rim came out the wrong way)."""
+    H, W = len(lvl), len(lvl[0])
+    out = [r[:] for r in lvl]
+    changed = True
+    while changed:
+        changed = False
+        for y in range(H):
+            for x in range(W):
+                if not is_drop_rock(rows[y][x]):
+                    continue
+                best = out[y][x]
+                for dx, dy in N4:
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < W and 0 <= ny < H and walkable(rows[ny][nx]) and not is_drop_rock(rows[ny][nx]):
+                        best = max(best, out[ny][nx])
+                if best != out[y][x]:
+                    out[y][x] = best
+                    changed = True
+    return out
+
+
+def heights_rows(lvl, rows=None):
+    """D-122: the map's "heights" rows (the client draws the terraces' depth from them)."""
+    if rows is not None:
+        lvl = settle_rock(lvl, rows)
+    return ["".join(str(k) for k in row) for row in lvl]
+
+
+DROPS = {"£": "Ë", "°": "Ì", "¼": "Í", "Ã": "Î"}         # D-122: each cliff family's upper face tile
+
+
+def add_drops(g):
+    """D-122: a cliff front two tiles tall. The cliff-top cell right above a front (a cliff cell
+    with lower open ground below it) shows the face's upper half; both stay walls, so nothing
+    walkable changes. Returns how many cells changed."""
+    H, W = len(g), len(g[0])
+    n = 0
+    for y in range(1, H - 1):
+        for x in range(W):
+            c = g[y][x]
+            if c in DROPS and walkable(g[y + 1][x]) and g[y - 1][x] == c:
+                g[y - 1][x] = DROPS[c]
+                n += 1
+    return n
+
+
+def inject_drops(MID):
+    """D-122: the two-tile cliff fronts, into a map already built."""
+    path = "resources/maps/%s.json" % MID
+    d = json.load(open(path, encoding="utf-8"))
+    g = [list(r) for r in d["rows"]]
+    before = [r[:] for r in g]
+    n = add_drops(g)
+    for y in range(len(g)):
+        for x in range(len(g[0])):
+            assert walkable(g[y][x]) == walkable(before[y][x]), (MID, "walkability changed", x, y)
+    d["rows"] = ["".join(r) for r in g]
+    json.dump(d, open(path, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent="\t")
+    print("%s: %d cliff tops became upper faces" % (MID, n))
+
+
+def inject_heights(MID, P):
+    """D-122: only the heights, into a map already built (its rows untouched)."""
+    path = "resources/maps/%s.json" % MID
+    d = json.load(open(path, encoding="utf-8"))
+    lvl = levels(P)
+    assert len(lvl) == d["height"] and len(lvl[0]) == d["width"], MID
+    d["heights"] = heights_rows(lvl, d["rows"])
+    json.dump(d, open(path, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent="\t")
+    print("%s: heights written (%d levels)" % (MID, max(max(r) for r in lvl) + 1))
+
+
+def build(MID, P):
+    W, H = P["w"], P["h"]
+    PATH = P.get("path", ":")
+    RIMS = P.get("rims")                                # A29: a rim tile per side the drop faces, not a ledge
+    # ---- 1. height: nested terraces -----------------------------------------------------------------
+    lvl = levels(P)
 
     # ---- 2. ground by height ------------------------------------------------------------------------
     g = [["."] * W for _ in range(H)]
@@ -172,6 +261,7 @@ def build(MID, P):
     TP = P["tp"]
     g[TP[1]][TP[0]] = ">"
     g[TP[1] - 1][TP[0]] = PATH
+    add_drops(g)                                        # D-122: cliff fronts two tiles tall
     for d in P.get("decor", []):                        # D-120: a cave mouth: rock under its footprint, the portal at its foot
         for yy in range(d["y"], d["y"] + d["h"]):
             for xx in range(d["x"], d["x"] + d["w"]):
@@ -215,6 +305,7 @@ def build(MID, P):
          "spawns": [{"id": s[0], "monster": s[1], "center": list(s[2]), "radius": s[3], "count": s[4],
                      "respawn_seconds": s[5]} for s in SPAWNS],
          "rows": ["".join(r) for r in g]}
+    d["heights"] = heights_rows(lvl, d["rows"])         # D-122: the client shades the terraces from these
     if P.get("decor"):
         d["decor"] = P["decor"]
     json.dump(d, open("resources/maps/%s.json" % MID, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent="\t")
@@ -413,5 +504,13 @@ PLANS = {
 }
 
 if __name__ == "__main__":
-    for mid in (sys.argv[1:] or list(PLANS)):
-        build(mid, PLANS[mid])
+    args = sys.argv[1:]
+    if args and args[0] == "--drops":                   # D-122: python tools/art/mountain_layout.py --drops split_ridge ...
+        for mid in (args[1:] or list(PLANS)):
+            inject_drops(mid)
+    elif args and args[0] == "--heights":                 # D-122: python tools/art/mountain_layout.py --heights split_ridge ...
+        for mid in (args[1:] or list(PLANS)):
+            inject_heights(mid, PLANS[mid])
+    else:
+        for mid in (args or list(PLANS)):
+            build(mid, PLANS[mid])

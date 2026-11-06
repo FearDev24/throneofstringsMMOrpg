@@ -1,0 +1,61 @@
+{
+  "id": "mesa_cliff_drop",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Upper half of a two-tile cliff front (D-122): the terrace's lip and the rock columns. (tools/art/depth_art.py)",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_brown",
+    "D": "db_brown",
+    "M": "db_orange",
+    "C": "db_umber",
+    "K": "db_night",
+    "o": "db_tan",
+    "g": "db_peach",
+    "m": "db_bronze",
+    "r": "db_bronze",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "ogogogoggogogogg",
+      "grgrgrgrrgrgrgrr",
+      "rDrMrDrDMrDrDrDD",
+      "DDTMDDTDMDDTDMCD",
+      "DDTMDDTDMDDTDMDD",
+      "DDTMDDTDMDDTCMDD",
+      "DDTDDDTDDDDTDDDD",
+      "CCCDDCCCCCCCDDDC",
+      "DDCDDDTDDDDTDDDD",
+      "DTTDDTTDCDTTDDTT",
+      "TTTDCTTCDTTTCDTT",
+      "TTTDTTCCDTTTCDTT",
+      "TTuDTTuCDTTuCDTT",
+      "TTuDCCCCDTTuCCCC",
+      "TTuDCCCCDTTuCCCC"
+    ]
+  ],
+  "original_face": [
+    "oooooooooooooooo",
+    "ogogogoggogogogg",
+    "grgrgrgrrgrgrgrr",
+    "rDrMrDrDMrDrDrDD",
+    "DDTMDDTDMDDTDMCD",
+    "DDTMDDTDMDDTDMDD",
+    "DDTMDDTDMDDTCMDD",
+    "DDTDDDTDDDDTDDDD",
+    "CCCDDCCCCCCCDDDC",
+    "DDCDDDTDDDDTDDDD",
+    "DTTDDTTDCDTTDDTT",
+    "TTTDCTTCDTTTCDTT",
+    "TTTDTTCCDTTTCDTT",
+    "TTuDTTuCDTTuCDTT",
+    "TTuDCCCCDTTuCCCC",
+    "rrCrCCrrCrrrrCrr"
+  ]
+}

@@ -3,7 +3,7 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Cliff front variant with moss.",
+  "notes": "Lower half of a two-tile cliff front (D-122): the columns, darker toward the foot. (tools/art/depth_art.py)",
   "palette": {
     "Y": "db_moss",
     "n": "db_tan",
@@ -22,21 +22,21 @@
   },
   "frames": [
     [
-      "oooooooooooooooo",
-      "gggggooogggggggo",
-      "rrrrrgggrrrrrrrg",
       "DTDMDrrrTMDDDTDr",
       "DTDMDDDDTMDDDCCD",
       "DTCMDDDCTMCDDTDD",
       "CCDMDCCCTMDCmCCC",
       "DTDDDDDDTDDDrTmD",
       "CTDDDDDDTDDCCTrD",
-      "DTDDDDDDTDDDDTDC",
-      "TTCDTDDDTDCmTTDD",
-      "TTCDTTmTTDTrTTCT",
-      "TuCDTCrTuDCCCumC",
-      "TuCDTTTTuDTTTurT",
-      "TuCDTTTTuDTTTuCT",
+      "TrTTTTTTrTTTTrTC",
+      "rrCTrTTTrTCMrrTT",
+      "rrCTrrMrrTrurrCr",
+      "rCCTrCurCTCCCCMC",
+      "rCCTrrrrCTrrrCur",
+      "uCCruuuuCruuuCCu",
+      "uCCruCCuCrCCCCDC",
+      "uCCruuuuCruuuCCu",
+      "uCCruuuuCruuuCCu",
       "rCCCCCrrCrrrCrrr"
     ]
   ]

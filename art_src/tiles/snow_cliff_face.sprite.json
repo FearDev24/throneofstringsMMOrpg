@@ -3,7 +3,7 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Snowy cliff front (A28): a lip of snow over the fluted rock.",
+  "notes": "Lower half of a two-tile cliff front (D-122): the columns, darker toward the foot. (tools/art/depth_art.py)",
   "palette": {
     "Y": "db_moss",
     "n": "db_tan",
@@ -22,21 +22,21 @@
   },
   "frames": [
     [
-      "oooooooooooooooo",
-      "gggogggogoggggog",
-      "rrrgrrrorgrrrrgr",
       "CDCrDDCgDrDTDCrD",
       "DDTMDDDrDDDTDTDD",
       "DDCMDDDTDDDTDTDD",
       "DCTMDDDTDDDTDTDD",
       "DDTDDDDTDDDTDTDD",
       "DDTDDDDTDDDTDTDD",
-      "DDCCCDCCDDDTCCDC",
-      "TTTDTTTTCDCTCTDT",
-      "TTTDTTTTCTTTTTCT",
-      "TTuDTTTTCTTuTCCT",
-      "TTuCTTTuCTTuTuCT",
-      "TTuDTTTuCTTuTCCC",
+      "TTCCCTCCTTTuCCTC",
+      "uuuTuuuuCTCuCuTu",
+      "uuuTuuuuCuuuuuCu",
+      "uuCTuuuuCuuCuCCu",
+      "uuCCuuuCCuuCuCCu",
+      "CCCuCCCCCCCCCCCC",
+      "CCCuCCCCCCCCCCCC",
+      "CCCCCCCCCCCCCCCC",
+      "CCCuCCCCCCCCCCCC",
       "CrCrrCrCrrrCrrCr"
     ]
   ]

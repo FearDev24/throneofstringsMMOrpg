@@ -1,0 +1,61 @@
+{
+  "id": "snow_cliff_drop_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Upper half of a two-tile cliff front (D-122): the terrace's lip and the rock columns. (tools/art/depth_art.py)",
+  "palette": {
+    "Y": "db_moss",
+    "n": "db_tan",
+    "W": "db_white",
+    "S": "db_steel",
+    "T": "db_stone",
+    "D": "db_slate",
+    "M": "db_mauve",
+    "C": "db_charcoal",
+    "K": "db_night",
+    "o": "db_white",
+    "g": "db_ice",
+    "m": "db_steel",
+    "r": "db_steel",
+    "u": "db_umber"
+  },
+  "frames": [
+    [
+      "oooooooooooooooo",
+      "goooggggogggggoo",
+      "rgogrrrrgrrrrrgg",
+      "MrgrDCTDrMCDDTrr",
+      "MDrMDDTDMMDDDTDM",
+      "MDDMDDTDCMDDDTDM",
+      "MDDMDDTDMMDDCTCM",
+      "DDDDDDTDDDDDDCDD",
+      "CDDDDDTCCCDDCTCC",
+      "CDDDDDTDDDDDDTDD",
+      "DDDDCTTDDDTTTCCD",
+      "DTTDTTTCDDTTTTCD",
+      "DTTDTTuCDDTTTuCD",
+      "DTTDCTuCDDTTTuCD",
+      "CTCCCCuCCDCCCuCC",
+      "CTCCCCuCCDCCCuCC"
+    ]
+  ],
+  "original_face": [
+    "oooooooooooooooo",
+    "goooggggogggggoo",
+    "rgogrrrrgrrrrrgg",
+    "MrgrDCTDrMCDDTrr",
+    "MDrMDDTDMMDDDTDM",
+    "MDDMDDTDCMDDDTDM",
+    "MDDMDDTDMMDDCTCM",
+    "DDDDDDTDDDDDDCDD",
+    "CDDDDDTCCCDDCTCC",
+    "CDDDDDTDDDDDDTDD",
+    "DDDDCTTDDDTTTCCD",
+    "DTTDTTTCDDTTTTCD",
+    "DTTDTTuCDDTTTuCD",
+    "DTTDCTuCDDTTTuCD",
+    "CTCCCCuCCDCCCuCC",
+    "CCrCCrrCCrCrrrCr"
+  ]
+}

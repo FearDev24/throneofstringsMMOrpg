@@ -3,7 +3,7 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Cliff front (A27): grass lip over the edge, fluted rock darkening down.",
+  "notes": "Lower half of a two-tile cliff front (D-122): the columns, darker toward the foot. (tools/art/depth_art.py)",
   "palette": {
     "Y": "db_moss",
     "n": "db_tan",
@@ -22,21 +22,21 @@
   },
   "frames": [
     [
-      "oooooooooooooooo",
-      "ggggggggooggggoo",
-      "rrrrrrrrggrrrrgg",
       "DDTDMDTDrrDDDTrr",
       "CDTCMCTCMMDDDCCD",
       "DDTDMDTDMMDDDTDD",
       "DDTDMDTCMMDDDTDD",
       "DDTDDDTDCDDDCTDD",
       "DDCDDDTDDDDDDTDD",
-      "DDTDDCTDDDDDDTDD",
-      "CTCDCCTDCCTTCCDD",
-      "TTTCDTTCDDTTTTCC",
-      "TCuCDTuCDDTTTuCT",
-      "TTuCDCuCDDTTTuCT",
-      "CTuCDTuCCDTTTuCT",
+      "TTrTTCrTTTTTTrTT",
+      "CrCTCCrTCCrrCCTT",
+      "rrrCTrrCTTrrrrCC",
+      "rCCCTrCCTTrrrCCr",
+      "rrCCTCCCTTrrrCCr",
+      "CuCCruCCCruuuCCu",
+      "uCCCruCCrruuuCCu",
+      "uuCCrCCCrruuuCCu",
+      "CuCCruCCCruuuCCu",
       "rrrrrCCCCCrCrCrC"
     ]
   ]

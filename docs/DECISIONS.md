@@ -1753,3 +1753,38 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** `test_art_contrast` (51 checks); the real-client review
   `tests/e2e/volcano_review_e2e.gd` (20/0): 18 close views of every join, the lava animated
   (about 20,000 pixels change between two shots of the lake), the lake's lights in place.
+
+## D-122 — Mountains read as mountains (depth on every terrace)
+- **Owner, 2026-11-06:** on the Ashfall Peaks "you cannot see that the character is on top of a
+  mountain"; fix it, then check the game's other mountains.
+- **Why it was flat:** a terrace's cliff front was one tile tall and read as a low wall; the
+  cell above it showed the same rock facets as the ground on top; the higher and the lower ground
+  had the same weight.
+- **What changed (all four mountains: Split Ridge, Wyrm's Spine, High Mesas, Ashfall Peaks):**
+  - **Two-tile cliff fronts** (`tools/art/depth_art.py`, `mountain_layout.py add_drops`): the
+    cliff-top cell above every front shows the face's upper half (the terrace's lip catching the
+    light, the rock columns), the front its lower half (darker toward the foot). New tiles
+    `cliff_drop`, `snow_cliff_drop`, `mesa_cliff_drop`, `basalt_cliff_drop`; nothing walkable
+    changed (checked cell by cell). Run `depth_art.py` after `cliff_art.py` / `volcano_art.py`.
+  - **Heights in the map** (`heights`: one digit per cell, the terrace it stands on; written by
+    `mountain_layout.py`, injected into the built maps with `--heights` without touching their rows).
+  - **The client draws the depth** (`WorldView._build_height_shade`, one overlay per map, over the
+    floor and under the creatures): lower terraces lie darker (12% per level below the top); a
+    terrace's edge facing north or west is lit; its edge facing east is dark; the ground east and
+    south of a higher terrace lies in its shadow, fading away from it (light from the top-left).
+- **Tests:** the map, editor, parse and contrast tests; the real client
+  `tests/e2e/mountain_depth_e2e.gd` (28/0: the owner's spot and 13 views across the four
+  mountains, the overlay present on each, also after travelling inside the same map).
+- **Review, same day (owner: "these edges are wrong, check every mountain"):**
+  - **Ramps:** where a trail runs on from one terrace to another without rock between, the
+    overlay drew a lit rim, a dark edge and a shadow, straight lines along the trail. Now edges
+    and shadows are drawn only where one side is drop rock (cliff, front, ledge, rim; a tree or a
+    boulder on a border is not), and across a ramp the darkness fades from one level to the other
+    in 2 px steps. All 42 ramps of the four mountains were looked at in the real client
+    (`tests/e2e/mountain_ramps_e2e.gd`, 42/0).
+  - **Rock on the wrong level:** the terraces' ellipses left 5 cliff and ledge cells one level
+    below the ground they hold up (the Ashfall crater's cave mouth, the Split Ridge's and the
+    Wyrm's Spine's north ledges), so their shadow and rim came out the wrong way round. Rock now
+    takes the level of the highest open ground beside it (`mountain_layout.py settle_rock`).
+  - **Kept checked:** `tools/art/check_mountain_edges.py` and `tests/unit/test_mountain_edges.gd`:
+    every terrace edge of every map with heights is a drop or a ramp (0 errors on the four).

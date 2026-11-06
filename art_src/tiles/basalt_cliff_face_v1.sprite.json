@@ -3,7 +3,7 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Basalt cliff front variant. (tools/art/volcano_art.py)",
+  "notes": "Lower half of a two-tile cliff front (D-122): the columns, darker toward the foot. (tools/art/depth_art.py)",
   "palette": {
     "Y": "db_stone",
     "n": "db_white",
@@ -22,21 +22,21 @@
   },
   "frames": [
     [
-      "oooooooooooooooo",
-      "ggggggooggggoogg",
-      "rrrrrrogrrrrggrr",
       "DDTDMDgrMDDTrrDD",
       "DDTDCDrDMCCTDMDD",
       "DDTDMDTDMDDTDMDD",
       "DDTDMDTDMDDTDMDD",
       "DDCDDCCCCDDTCDCC",
       "DDTDDDTDCDDTDDDD",
-      "DDTDDDTDDDDTDDDD",
-      "TTTDDTTDDTTCDDTT",
-      "TCTCDCTCDTTTCDCT",
-      "TTuCDTTCDTTuCDTT",
-      "CCuCDTuCDCCuCCCC",
-      "TTuCDTuCDTTuCDTT",
+      "CCDCCCDCCCCDCCCC",
+      "DDDCCDDCCDDuCCDD",
+      "DuDuCuDuCDDDuCuD",
+      "DDuuCDDuCDDuuCDD",
+      "uuuuCDuuCuuuuuuu",
+      "CCuuuCuuuCCuuuCC",
+      "CCuuuCCuuCCuuuCC",
+      "uuuuuCuuuuuuuuuu",
+      "CCuuuCuuuCCuuuCC",
       "rrCrrrrCCrCrrrrr"
     ]
   ]

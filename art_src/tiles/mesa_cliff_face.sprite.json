@@ -3,7 +3,7 @@
   "category": "tiles",
   "size": 16,
   "outline": "none",
-  "notes": "Mesa front (A29): a lip of sand over fluted red sandstone.",
+  "notes": "Lower half of a two-tile cliff front (D-122): the columns, darker toward the foot. (tools/art/depth_art.py)",
   "palette": {
     "Y": "db_moss",
     "n": "db_tan",
@@ -22,21 +22,21 @@
   },
   "frames": [
     [
-      "oooooooooooooooo",
-      "ogogogoggogogogg",
-      "grgrgrgrrgrgrgrr",
       "rDrMrDrDMrDrDrDD",
       "DDTMDDTDMDDTDMCD",
       "DDTMDDTDMDDTDMDD",
       "DDTMDDTDMDDTCMDD",
       "DDTDDDTDDDDTDDDD",
       "CCCDDCCCCCCCDDDC",
-      "DDCDDDTDDDDTDDDD",
-      "DTTDDTTDCDTTDDTT",
-      "TTTDCTTCDTTTCDTT",
-      "TTTDTTCCDTTTCDTT",
-      "TTuDTTuCDTTuCDTT",
-      "TTuDCCCCDTTuCCCC",
+      "uuCuuuDuuuuDuuuu",
+      "uDDuuDDuCuDDuuDD",
+      "DDDuCDDCuDDDCuDD",
+      "DDDuDDCCuDDDCuDD",
+      "DDCuDDCCuDDCCuDD",
+      "uuCCCCCCCuuCCCCC",
+      "uuuCuuCCCuuuCCuu",
+      "uuCCuuCCCuuCCCuu",
+      "uuCCCCCCCuuCCCCC",
       "rrCrCCrrCrrrrCrr"
     ]
   ]

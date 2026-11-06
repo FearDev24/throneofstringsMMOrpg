@@ -600,6 +600,7 @@ func load_map(map_id: String) -> void:
 	var dark: bool = map_def.area_type in DARK_AREAS
 	player_light.enabled = dark
 	_setup_glints()
+	_build_height_shade()
 	if dark:
 		_place_torches()
 		_place_lava_lights()
@@ -935,6 +936,120 @@ func _place_torches() -> void:
 			l.position = Vector2(x * TS + TS / 2, y * TS + 1)
 			add_child(l)
 			_torches.append([sp, l, float(_cell_hash(x, y) % 100) / 16.0])
+
+## Height (D-122): on a mountain map (map_def.heights, written by tools/art/mountain_layout.py)
+## a terrace must read as higher than the ground below it. Light comes from the top-left, so
+## over the floor, under the creatures, one overlay drawn once per map:
+##   - the lower a terrace, the darker it lies (the summit is untouched);
+##   - where rock makes the drop (a cliff, a ledge, a face: one side of the edge is a wall),
+##     the terrace's edge facing north or west is lit, its edge facing east is dark, and the
+##     ground east and south of it lies in its shadow, fading away from it;
+##   - where the ground runs on from one terrace to the other (a trail's ramp: both sides
+##     walkable) there is no edge at all: the darkness fades from one level to the other across
+##     the two cells (review 2026-11-06: straight light and dark lines ran along the ramps).
+const HEIGHT_DARK := 0.12                      # per terrace below the highest
+## The rock a drop is made of: cliffs, their fronts and ledges, the mesas' rims (a tree or a
+## boulder standing on a terrace's border is no drop: review 2026-11-06).
+static func _is_drop_rock(t: Defs.TileDefinition) -> bool:
+	return t.autoface or t.id.ends_with("_drop") or t.id.ends_with("ledge") or t.id.begins_with("mesa_rim")
+func _build_height_shade() -> void:
+	var old := floor_fx.get_node_or_null("HeightShade")   # the map loaded again: the old one goes now
+	if old:
+		floor_fx.remove_child(old)
+		old.queue_free()
+	var hs: Array = map_def.heights
+	if hs.size() != map_def.height:
+		return
+	var w := map_def.width
+	var h := map_def.height
+	var data := GameData.get_instance()
+	var lv := []
+	var walk := []
+	var rock := []
+	var top := 0
+	for y in h:
+		var row: Array = []
+		var wr: Array = []
+		var rr: Array = []
+		var s := str(hs[y])
+		var tr: String = map_def.rows[y]
+		for x in w:
+			var k := int(s[x]) if x < s.length() and s[x] >= "0" and s[x] <= "9" else 0
+			row.append(k)
+			var td := data.tile_for_symbol(tr[x])
+			wr.append(td.walkable)
+			rr.append(_is_drop_rock(td))
+			top = maxi(top, k)
+		lv.append(row)
+		walk.append(wr)
+		rock.append(rr)
+	if top == 0:
+		return
+	var img := Image.create_empty(w * TS, h * TS, false, Image.FORMAT_RGBA8)
+	var at := func(x: int, y: int) -> int:
+		return int(lv[clampi(y, 0, h - 1)][clampi(x, 0, w - 1)])
+	var open := func(x: int, y: int) -> bool:
+		return bool(walk[clampi(y, 0, h - 1)][clampi(x, 0, w - 1)])
+	var hard := func(x: int, y: int) -> bool:
+		return bool(rock[clampi(y, 0, h - 1)][clampi(x, 0, w - 1)])
+	var dark := func(x: int, y: int) -> float:
+		return (top - int(at.call(x, y))) * HEIGHT_DARK
+	const SUB := 2                                   # a ramp's fade, in 2 px steps
+	for y in h:
+		for x in w:
+			var k: int = lv[y][x]
+			var px := x * TS
+			var py := y * TS
+			var a: float = dark.call(x, y)
+			var me: bool = walk[y][x]
+			var me_rock: bool = rock[y][x]
+			# 1. the darkness of the level, faded where no rock stands between the two levels
+			var ramp := {}
+			if not me_rock:
+				for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+					if not hard.call(x + d.x, y + d.y) and at.call(x + d.x, y + d.y) != k:
+						ramp[d] = (a + float(dark.call(x + d.x, y + d.y))) * 0.5
+			if ramp.is_empty():
+				if a > 0.0:
+					img.fill_rect(Rect2i(px, py, TS, TS), Color(0, 0, 0, a))
+			else:
+				var n := TS / SUB
+				for sy in n:
+					for sx in n:
+						var u := (sx + 0.5) / n
+						var v := (sy + 0.5) / n
+						var val := a
+						if ramp.has(Vector2i(-1, 0)) and u < 0.5: val += (float(ramp[Vector2i(-1, 0)]) - a) * (1.0 - u * 2.0)
+						if ramp.has(Vector2i(1, 0)) and u > 0.5: val += (float(ramp[Vector2i(1, 0)]) - a) * (u * 2.0 - 1.0)
+						if ramp.has(Vector2i(0, -1)) and v < 0.5: val += (float(ramp[Vector2i(0, -1)]) - a) * (1.0 - v * 2.0)
+						if ramp.has(Vector2i(0, 1)) and v > 0.5: val += (float(ramp[Vector2i(0, 1)]) - a) * (v * 2.0 - 1.0)
+						if val > 0.0:
+							img.fill_rect(Rect2i(px + sx * SUB, py + sy * SUB, SUB, SUB), Color(0, 0, 0, val))
+			# 2. edges and shadows only where rock makes the drop (one side is cliff or ledge)
+			var wv: int = at.call(x - 1, y)
+			var w_rock: bool = me_rock or hard.call(x - 1, y)
+			var n_rock: bool = me_rock or hard.call(x, y - 1)
+			var e_rock: bool = me_rock or hard.call(x + 1, y)
+			if wv > k and w_rock:                          # the ground east of a higher terrace
+				for i in 9:
+					img.fill_rect(Rect2i(px + i, py, 1, TS), Color(0, 0, 0, a + 0.42 * (1.0 - i / 9.0)))
+			if at.call(x, y - 1) > k and n_rock:           # the ground south of a higher terrace
+				for i in 9:
+					img.fill_rect(Rect2i(px, py + i, TS, 1), Color(0, 0, 0, a + 0.40 * (1.0 - i / 9.0)))
+			if at.call(x, y - 1) < k and n_rock:           # the rim: lit facing north
+				img.fill_rect(Rect2i(px, py, TS, 1), Color(1, 0.95, 0.85, 0.40))
+				img.fill_rect(Rect2i(px, py + 1, TS, 1), Color(1, 0.95, 0.85, 0.16))
+			if wv < k and w_rock:                          # lit facing west
+				img.fill_rect(Rect2i(px, py, 1, TS), Color(1, 0.95, 0.85, 0.34))
+			if at.call(x + 1, y) < k and e_rock:           # dark facing east
+				img.fill_rect(Rect2i(px + TS - 2, py, 2, TS), Color(0, 0, 0, 0.30))
+	var sp := Sprite2D.new()
+	sp.texture = ImageTexture.create_from_image(img)
+	sp.centered = false
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.z_index = -1                  # over the tiles and their borders, under the floor effects
+	sp.name = "HeightShade"
+	floor_fx.add_child(sp)
 
 ## Lava lights up dark places (D-121: the Magma Caverns): a warm light over some of its cells,
 ## one per few tiles so a lake of fire glows without stacking dozens of lights; they breathe
