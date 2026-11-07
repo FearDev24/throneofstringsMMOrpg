@@ -424,6 +424,7 @@ func _player_died(p: ServerPlayer, killer: Creature) -> void:
 	var died_on := p.map_id                       # the metric names where it happened, not the temple
 	var home: Defs.MapDefinition = gs.data.maps[gs.data.character.home_map]
 	gs.world.change_map(p, home.id, home.spawn_point)
+	gs.fx(home.id, "respawn", p.id, p.id)             # a column of light where it wakes (pixelfx pack)
 	gs.send(p, {"t": Proto.S_DEATH, "xp_lost": loss, "killer": killer.name if killer else ""})
 	gs.metrics.event("death", p, {"by": killer.name if killer else "", "map": died_on})
 	gs.player_sessions.save_player(p)

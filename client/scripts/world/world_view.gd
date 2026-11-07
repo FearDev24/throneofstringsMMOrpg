@@ -1490,6 +1490,38 @@ const DAMAGE_COLORS := {"physical": Color("ffffff"), "fire": Color("df7126"), "i
 var _dying := {}                    # entity id -> msec of its death fx (fade out on removal)
 var _hit_avg := 0.0                 # running average of damage numbers (for the "heavy hit" pop)
 
+## The rare drop glint's colour per rarity (the item tooltip's rarity colours).
+const RARITY_GLINT := {"rare": Color(0.45, 0.65, 1.0), "epic": Color(0.8, 0.45, 1.0), "legendary": Color(1.0, 0.8, 0.3)}
+
+## The weight of a blow (the pixelfx pack, 2026-11-07, after patch-gg/pixelfx's "acting"): every
+## hit rocks the target back a pixel; a heavy blow of yours freezes it and you for a few frames
+## on a white-hot flash and nudges the camera; a big blow on you rocks you back. The hit-stop
+## follows Menu > Interface > Camera shake (off: no freeze either).
+func _hit_weight(src: EntityView, dst: EntityView, amount: int, heavy: bool) -> void:
+	var mine := src != null and src.is_self and dst.kind == "m"
+	var away := Vector2.ZERO
+	if src and src != dst:
+		away = dst.position - src.position
+	if heavy and mine:
+		dst.modulate = Color(2.4, 2.4, 2.4)                 # white-hot on contact
+		var tw := create_tween()
+		tw.tween_property(dst, "modulate", Color(1.6, 0.6, 0.6), 0.05)
+		tw.tween_property(dst, "modulate", Color.WHITE, 0.16)
+		if shake_pct > 0:
+			dst.hitstop(0.07)
+			src.hitstop(0.07)
+			shake(1.0, 0.1)
+		dst.recoil(away, 2.0, 0.07 if shake_pct > 0 else 0.0)
+		return
+	dst.modulate = Color(1.6, 0.6, 0.6)
+	create_tween().tween_property(dst, "modulate", Color.WHITE, 0.18)
+	var big := false
+	if dst.is_self and state != null:
+		big = amount * 100 >= 15 * maxi(1, int(state.me.get("max_hp", 100)))   # 15% of your health or more
+	dst.recoil(away, 2.0 if big else 1.0)
+	if big:
+		shake(1.5, 0.15)
+
 ## A hit well above the recent average (or big in absolute terms) pops.
 var _float_side := 1.0
 
@@ -1531,8 +1563,7 @@ func show_fx(msg: Dictionary) -> void:
 						_anim(dst.visual_center(), "fx_" + ("physical" if phys else el), 0.3)
 					if not phys:
 						_fx_light(dst.visual_center(), ecol, 2.0, 0.9, 0.3)
-				dst.modulate = Color(1.6, 0.6, 0.6)
-				create_tween().tween_property(dst, "modulate", Color.WHITE, 0.18)
+				_hit_weight(src, dst, amount, heavy)
 		"mana_hit":
 			if dst:
 				_float(dst.visual_center(), str(int(msg.get("amount", 0))), Color(0.45, 0.6, 1))
@@ -1667,12 +1698,18 @@ func show_fx(msg: Dictionary) -> void:
 						_ring(dst.visual_center(), 2, tc.lightened(0.3))
 		"achievement":
 			if dst:
-				_float(dst.visual_center() + Vector2(0, -16), "ACHIEVEMENT!", Color(1.0, 0.82, 0.35), 1.6)
-				_ring(dst.visual_center(), 1, Color(1.0, 0.82, 0.35))
-				_ring(dst.visual_center(), 2, Color(1.0, 0.95, 0.7))
+				# a gold star stamps in just over the head, the word above it (pixelfx pack; rings if the sheet is missing)
+				var star := _anim(dst.position + Vector2(0, -28), "fx_achievement", 1.0)
+				_float(dst.visual_center() + Vector2(0, -34 if star else -16), "ACHIEVEMENT!", Color(1.0, 0.82, 0.35), 1.6)
+				if not star:
+					_ring(dst.visual_center(), 1, Color(1.0, 0.82, 0.35))
+					_ring(dst.visual_center(), 2, Color(1.0, 0.95, 0.7))
+				_fx_light(dst.visual_center(), Color(1, 0.85, 0.4), 3.0, 1.0, 1.0)
 		"daily":
 			if dst:
-				_float(dst.visual_center() + Vector2(0, -14), "DAILY CHEST!", Color(1.0, 0.82, 0.35), 1.2)
+				var chest := _anim(dst.position + Vector2(0, -26), "fx_chest", 1.2)      # the chest opens over the head (pixelfx pack)
+				_float(dst.visual_center() + Vector2(0, -34 if chest else -14), "DAILY CHEST!", Color(1.0, 0.82, 0.35), 1.2)
+				_fx_light(dst.visual_center(), Color(1, 0.8, 0.35), 2.5, 0.9, 1.1)
 		"outfit":
 			if dst:
 				_float(dst.visual_center() + Vector2(0, -14), "NEW OUTFIT!", Color(0.85, 0.6, 1.0), 1.4)
@@ -1701,9 +1738,27 @@ func show_fx(msg: Dictionary) -> void:
 			if dst: _float(dst.visual_center() + Vector2(0, -8), "%s %d" % [str(msg.get("skill", "")).capitalize(), int(msg.get("amount", 0))], Color(0.8, 0.9, 1), 1.4)
 		"death":
 			if dst:
-				_ring(dst.visual_center(), 1, Color(0.8, 0.2, 0.2))
-				_anim(dst.visual_center(), "fx_death", 0.5)
+				if dst.kind == "m":
+					# a creature falls: a white pop and a ring of dust along the ground (pixelfx pack)
+					if not _anim(dst.position + Vector2(0, -14), "fx_poof", 0.55):
+						_anim(dst.visual_center(), "fx_death", 0.5)
+				else:
+					_ring(dst.visual_center(), 1, Color(0.8, 0.2, 0.2))
+					_anim(dst.visual_center(), "fx_death", 0.5)
 				_dying[dst.id] = Time.get_ticks_msec()     # its view fades out when removed
+		"respawn":
+			# a column of light where a fallen player wakes (pixelfx pack)
+			if dst:
+				_anim(dst.position + Vector2(0, -16), "fx_respawn", 0.9)
+				_fx_light(dst.visual_center(), Color(1, 0.9, 0.55), 3.0, 1.0, 0.9)
+		"rare_drop":
+			# a rare+ item in your corpse: a glint in the rarity's colour (pixelfx pack)
+			var at := EntityView.tile_to_px(Vector2i(int(msg.get("x", 0)), int(msg.get("y", 0)))) + Vector2(0, -10)
+			var rc: Color = RARITY_GLINT.get(str(msg.get("rarity", "")), Color.WHITE)
+			_anim(at, "fx_rare_drop", 0.8, 0.0, 1.0, rc)
+			if str(msg.get("rarity", "")) == "legendary":
+				_anim(at, "fx_rare_drop", 0.8, 0.5, 1.0, rc)
+			_fx_light(at, rc, 2.0, 0.9, 0.9)
 		"train":
 			if src: _float(src.visual_center(), "•", Color(0.9, 0.9, 0.6), 0.4)
 		"lever":

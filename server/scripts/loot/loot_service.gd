@@ -72,7 +72,25 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 		if m.def.is_boss:
 			gs.log.info("loot", "boss corpse %s owner=%s: %s" % [m.def.name, top.name, text])
 	gs.world.add_corpse(c)
+	_announce_rare(c)
 	return c
+
+const RARE_RANK := {"rare": 1, "epic": 2, "legendary": 3}
+
+## A rare, epic or legendary item in a corpse makes it glint for its owners only (the pixelfx
+## pack, 2026-11-07): the best rarity tints the glint. Nobody else learns what is in it.
+func _announce_rare(c: WorldEntities.Corpse) -> void:
+	var best := ""
+	for it in c.items:
+		var d := gs.data.item(str(it.get("id", "")))
+		if d and RARE_RANK.get(d.rarity, 0) > RARE_RANK.get(best, 0):
+			best = d.rarity
+	if best == "":
+		return
+	for pid in c.owners:
+		var p := gs.world.get_player(int(pid))
+		if p and p.map_id == c.map_id:
+			gs.send(p, {"t": Proto.S_FX, "type": "rare_drop", "src": 0, "dst": 0, "x": c.pos.x, "y": c.pos.y, "rarity": best})
 
 func describe(gold: int, items: Array) -> String:
 	var parts: PackedStringArray = []

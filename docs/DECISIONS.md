@@ -1907,3 +1907,21 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   tests; the real client `tests/e2e/forge_e2e.gd` 31/0 (the gate shut then open, every hall, the
   song with a wrong order, the rite, the seal, the lever, the hall, the molten slag, a phase).
 - **Guide:** docs/guides/03_forja_afundada.md with eight annotated screenshots.
+
+## D-129 — Feedback pack after patch-gg/pixelfx (hit weight, falls and respawns, rewards)
+- **Owner, 2026-11-07:** analyse the PixelFX repository for what it can improve in the game, then
+  "faça o pacote 1 + 4 + 5". Its effects are not imported (24x38 px scale, free colours, CPU
+  rendering in the Godot port); its method is: phases with a white hero frame, lines and sparks,
+  the freeze on contact. Credit and the analysis: docs/art_review/2026-11-07_pixelfx.md (MIT).
+- **1, hit weight (client):** every hit rocks the target back a pixel; a heavy blow of yours
+  flashes it white-hot, freezes it and you for 70 ms (your own movement never stops) and nudges
+  the camera a pixel; a blow of 15% of your health or more rocks you back 2 px. The hit-stop
+  follows Menu > Interface > Camera shake (off: none).
+- **4, falls and respawns:** a creature falls in a white pop and a ring of dust (`fx_poof`); a
+  fallen player wakes in the temple in a column of light (`fx_respawn`, a server fx everyone near sees).
+- **5, rewards:** a corpse holding a rare, epic or legendary item glints for its owners only, in
+  its best rarity's colour (`fx_rare_drop`; nobody else is told); the daily chest opens and throws
+  coins (`fx_chest`); an achievement stamps a gold star (`fx_achievement`) under its word.
+- **Art:** `tools/art/pixelfx_pack.py` (32x32 sheets, DawnBringer-32, seeded).
+- **Tests:** `test_pixelfx_pack` 3/0; the real client `tests/e2e/pixelfx_e2e.gd` 9/0 (a real fight
+  for the recoil, the hit-stop, the dust and the glint), board docs/art_review/2026-11-07_pixelfx_pack.png.

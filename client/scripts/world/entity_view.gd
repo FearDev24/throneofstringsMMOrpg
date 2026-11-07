@@ -371,6 +371,11 @@ func visual_center() -> Vector2:
 	return position + Vector2(0, -_sprite_h / 2 - _lift)
 
 func _process(delta: float) -> void:
+	# hit-stop (pixelfx pack): a creature caught by a heavy blow holds still for a few frames;
+	# your own character keeps moving (only its pose holds), so the controls never lag
+	var frozen := Time.get_ticks_msec() < _freeze_until_ms
+	if frozen and not is_self:
+		return
 	if _t < 1.0:
 		var before := position
 		_t = minf(1.0, _t + delta / _dur)
@@ -413,7 +418,7 @@ func _process(delta: float) -> void:
 			f = 1 if _pull_ms < 110.0 else (2 if _pull_ms < 900.0 else (1 if _pull_ms < 1010.0 else 0))
 			if _pull_ms >= 1010.0:
 				_pull_ms = -1.0
-		if f < frames and sprite.frame != f:
+		if f < frames and sprite.frame != f and not frozen:
 			sprite.frame = f
 		if walking:
 			bob = walk_bob_px * (idx % 2)
@@ -686,6 +691,24 @@ func _draw_marker(top: float) -> void:
 	draw_string_outline(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, 3, Color("1d1d1c"))
 	draw_string(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, col)
 
+
+## Hit-stop and recoil (the pixelfx pack, 2026-11-07, after patch-gg/pixelfx's "acting"): what
+## sells a blow is the freeze on contact and the target rocking back.
+var _freeze_until_ms := 0
+func hitstop(sec: float) -> void:
+	_freeze_until_ms = maxi(_freeze_until_ms, Time.get_ticks_msec() + int(sec * 1000.0))
+
+func recoil(away: Vector2, px := 1.0, delay := 0.0) -> void:
+	if sprite == null or away.length() < 0.1:
+		return
+	if _lunge_tw and _lunge_tw.is_valid():
+		_lunge_tw.kill()
+	var d := (away.normalized() * px).round()
+	_lunge_tw = create_tween()
+	if delay > 0.0:
+		_lunge_tw.tween_interval(delay)
+	_lunge_tw.tween_property(sprite, "position", d, 0.04)
+	_lunge_tw.tween_property(sprite, "position", Vector2.ZERO, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## Attack feedback: a quick 2-px lunge toward the target and back (no new art needed).
 var _lunge_tw: Tween = null
