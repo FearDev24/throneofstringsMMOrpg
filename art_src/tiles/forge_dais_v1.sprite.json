@@ -1,0 +1,35 @@
+{
+  "id": "forge_dais_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Forge dais (D-128): raised basalt flagstones, a step paler than the floor. (recoloured from fort_stone_v1 by tools/art/forge_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_stone",
+    "s": "db_charcoal",
+    "h": "db_slate",
+    "d": "db_charcoal",
+    "j": "db_charcoal"
+  },
+  "frames": [
+    [
+      "hhhhmhjhhhmjhhmh",
+      "mmmmmdjmssdjhmmm",
+      "mmmmmdjmssdjhmmm",
+      "mmmmmdjhssdjhmmm",
+      "ddddddjmdddjmddd",
+      "jjjjjjjjjjjjjjjj",
+      "hhhhhhjhmhhhhhhm",
+      "mmmmmdjmmmmmmmmm",
+      "mmmmmdjhmmmmmmmm",
+      "ddddddjhdddddddd",
+      "jjjjjjjjjjjjjjjj",
+      "hhmhhmhjhhmhjhhh",
+      "mmmmmmdjhssdjhmm",
+      "mmmmmmdjhssdjmmm",
+      "dddddddjhdddjhdd",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

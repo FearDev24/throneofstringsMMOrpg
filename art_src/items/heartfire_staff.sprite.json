@@ -1,0 +1,40 @@
+{
+  "id": "heartfire_staff",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'staff_legend' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_white",
+    "G": "db_yellow",
+    "H": "db_orange",
+    "K": "db_crimson",
+    "W": "db_slate",
+    "E": "db_charcoal",
+    "F": "db_black",
+    "Y": "db_yellow",
+    "Z": "db_bronze",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      "...........SG...",
+      "..........GGSH..",
+      ".........AGGHHA.",
+      "..........GHHK..",
+      ".........A.HK.A.",
+      "..........AZA...",
+      ".........ZYZ....",
+      "........WEZ.....",
+      ".......WEF......",
+      "......ZYF.......",
+      ".....WEF........",
+      "....WEF.........",
+      "...ZYF..........",
+      "..GH............",
+      "................"
+    ]
+  ]
+}

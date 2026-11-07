@@ -7,12 +7,15 @@ extends RefCounted
 ## reinforcements leaving. The Mire Matriarch (D-089): splash and ring marks in venom green and
 ## root brown, and the contaminated ground ("pool" / "pool_end"): dark green bubbling tiles that
 ## stay until the server says they dried up (or their time runs out, or the map changes).
+## A boss whose mechanics carry "look": "slag" (the Forgelord, D-128) marks its splashes and leaves
+## its pools in molten orange instead of venom green.
 
 const RED := Color(0.93, 0.18, 0.15)
 const ORANGE := Color(1.0, 0.55, 0.12)
 const PURPLE := Color(0.62, 0.3, 0.75)
 const VENOM := Color(0.45, 0.85, 0.2)
 const ROOT := Color(0.75, 0.48, 0.22)
+const MOLTEN := Color(1.0, 0.42, 0.08)
 const KIND_COL := {"front3": RED, "cross": ORANGE, "diagonal": ORANGE, "charge": RED, "summon": PURPLE,
 	"splash": VENOM, "ring": ROOT}
 
@@ -49,14 +52,20 @@ static func play(wv: WorldView, t: String, msg: Dictionary, src: EntityView) -> 
 		"pool":
 			var pl := _pools(wv)
 			var until := Time.get_ticks_msec() + int(msg.get("ms", 12000))
+			var slag := str(msg.get("look", "")) == "slag"
 			for c in _tiles(msg):
 				pl.cells[c] = until
-				wv._anim(EntityView.tile_to_px(c) + Vector2(0, -6), "fx_earth", 0.45, randf() * 0.15, 0.8, Color(0.6, 1.0, 0.45))
+				if slag:
+					pl.slag[c] = true
+				else:
+					pl.slag.erase(c)
+				wv._anim(EntityView.tile_to_px(c) + Vector2(0, -6), "fx_earth", 0.45, randf() * 0.15, 0.8, Color(1.0, 0.6, 0.3) if slag else Color(0.6, 1.0, 0.45))
 			pl.queue_redraw()
 		"pool_end":
 			var pl2 := _pools(wv)
 			for c in _tiles(msg):
 				pl2.cells.erase(c)
+				pl2.slag.erase(c)
 			pl2.queue_redraw()
 
 ## The map's contaminated ground: the pools under the creatures (the map reload clears them)
@@ -89,6 +98,8 @@ static func _mark(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
 	n.cells = _tiles(msg)
 	n.life = maxf(0.2, int(msg.get("ms", 1300)) / 1000.0)
 	n.color = KIND_COL.get(kind, RED)
+	if str(msg.get("look", "")) == "slag" and kind == "splash":
+		n.color = MOLTEN
 	wv.floor_fx.add_child(n)
 	# the same tiles' corners once more above the creatures: a tile under the boss's big sprite
 	# or a name tag still shows it is marked (D-088)
@@ -152,9 +163,10 @@ static func _hit(wv: WorldView, msg: Dictionary, src: EntityView) -> void:
 				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_summon", 0.6, 0.0, 1.2)
 			wv._fx_light(_center(cells), PURPLE, 4.0, 0.9, 0.6)
 		"splash":
+			var molten := str(msg.get("look", "")) == "slag"
 			for t in cells:
-				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_earth", 0.5, randf() * 0.1, 1.0, Color(0.7, 1.0, 0.5))
-			wv._fx_light(_center(cells), VENOM, 4.0, 1.0, 0.5)
+				wv._anim(EntityView.tile_to_px(t) + Vector2(0, -8), "fx_earth", 0.5, randf() * 0.1, 1.0, Color(1.0, 0.6, 0.3) if molten else Color(0.7, 1.0, 0.5))
+			wv._fx_light(_center(cells), MOLTEN if molten else VENOM, 4.0, 1.0, 0.5)
 			wv.shake(1.5, 0.2)
 		"ring":
 			for t in cells:
@@ -225,6 +237,7 @@ class Marks extends Node2D:
 ## whose time ran out disappears by itself (the server's "pool_end" usually comes first).
 class Pools extends Node2D:
 	var cells := {}                          # Vector2i -> Time.get_ticks_msec() when it dries up
+	var slag := {}                           # Vector2i -> true: molten slag, not venom (D-128)
 	var src: Pools = null                    # the copy above the creatures reads the floor's cells
 	var corners_only := false
 	func _ready() -> void:
@@ -235,37 +248,40 @@ class Pools extends Node2D:
 				queue_free()                     # the map was reloaded: the floor pools are gone
 				return
 			cells = src.cells
+			slag = src.slag
 		if cells.is_empty():
 			return
 		var now := Time.get_ticks_msec()
 		for c in cells.keys():
 			if now >= int(cells[c]):
 				cells.erase(c)
+				slag.erase(c)
 		queue_redraw()
 	func _draw() -> void:
 		var now := Time.get_ticks_msec()
 		for c in cells:
 			var o := Vector2(c.x * 16, c.y * 16)
 			var left := clampf((int(cells[c]) - now) / 2000.0, 0.0, 1.0)     # fades in its last two seconds
+			var hot := slag.has(c)
 			if corners_only:
-				# venom-green corner brackets with a dark edge, like the telegraph rims (D-088)
+				# venom-green (or molten) corner brackets with a dark edge, like the telegraph rims (D-088)
 				for k3 in 4:
 					var cx := 1.0 if k3 % 2 == 0 else 15.0
 					var cy := 1.0 if k3 < 2 else 15.0
 					var sx := 1.0 if k3 % 2 == 0 else -1.0
 					var sy := 1.0 if k3 < 2 else -1.0
 					for pass_ in 2:
-						var col := Color(0.08, 0.12, 0.04, 0.7 * left) if pass_ == 0 else Color(0.62, 0.98, 0.3, 0.9 * left)
+						var col := (Color(0.12, 0.04, 0.02, 0.7 * left) if hot else Color(0.08, 0.12, 0.04, 0.7 * left)) if pass_ == 0 else (Color(1.0, 0.6, 0.15, 0.9 * left) if hot else Color(0.62, 0.98, 0.3, 0.9 * left))
 						var d := Vector2(sx, sy) * (0.0 if pass_ == 1 else 1.0)
 						draw_line(o + Vector2(cx, cy) + d, o + Vector2(cx + 4 * sx, cy) + d, col, 1.0)
 						draw_line(o + Vector2(cx, cy) + d, o + Vector2(cx, cy + 4 * sy) + d, col, 1.0)
 				continue
-			draw_rect(Rect2(o, Vector2(16, 16)), Color(0.2, 0.42, 0.08, 0.68 * left + 0.12))
+			draw_rect(Rect2(o, Vector2(16, 16)), Color(0.45, 0.12, 0.03, 0.7 * left + 0.12) if hot else Color(0.2, 0.42, 0.08, 0.68 * left + 0.12))
 			for k2 in range(-12, 16, 8):              # a slick of venom streaks, never mistaken for a red mark
-				draw_line(o + Vector2(maxf(0.0, k2), maxf(0.0, -k2)), o + Vector2(minf(16.0, 16 + k2), minf(16.0, 16 - k2)), Color(0.55, 0.9, 0.25, 0.3 * left), 1.0)
-			draw_rect(Rect2(o + Vector2(0.5, 0.5), Vector2(15, 15)), Color(0.55, 0.92, 0.22, 0.9 * left), false, 1.0)
+				draw_line(o + Vector2(maxf(0.0, k2), maxf(0.0, -k2)), o + Vector2(minf(16.0, 16 + k2), minf(16.0, 16 - k2)), Color(1.0, 0.55, 0.15, 0.35 * left) if hot else Color(0.55, 0.9, 0.25, 0.3 * left), 1.0)
+			draw_rect(Rect2(o + Vector2(0.5, 0.5), Vector2(15, 15)), Color(1.0, 0.62, 0.18, 0.9 * left) if hot else Color(0.55, 0.92, 0.22, 0.9 * left), false, 1.0)
 			var h := int(c.x * 7 + c.y * 13)
 			for k in 2:
 				var ph := fposmod(now / 900.0 + (h + k * 5) * 0.37, 1.0)
 				var bp := o + Vector2(4 + (h + k * 7) % 9, 12 - 8 * ph)
-				draw_circle(bp, 1.0 + ph, Color(0.6, 0.95, 0.35, (1.0 - ph) * 0.8 * left))
+				draw_circle(bp, 1.0 + ph, Color(1.0, 0.85, 0.3, (1.0 - ph) * 0.8 * left) if hot else Color(0.6, 0.95, 0.35, (1.0 - ph) * 0.8 * left))

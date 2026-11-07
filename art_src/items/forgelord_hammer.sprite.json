@@ -1,0 +1,40 @@
+{
+  "id": "forgelord_hammer",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'hammer_sun_fine' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_steel",
+    "B": "db_slate",
+    "C": "db_charcoal",
+    "Y": "db_orange",
+    "Z": "db_crimson",
+    "W": "db_brown",
+    "E": "db_umber",
+    "F": "db_plum",
+    "G": "db_yellow",
+    "S": "db_white"
+  },
+  "frames": [
+    [
+      "................",
+      ".......ASB......",
+      "......AABBB.....",
+      ".....AABBBBC....",
+      "....ZYZGZZZZ....",
+      "....CBGSGBCW....",
+      ".....CCGC.WE....",
+      ".........WEF....",
+      "........ZYF.....",
+      ".......WEF......",
+      "......WEF.......",
+      ".....ZYF........",
+      "....ZZF.........",
+      "....ZY..........",
+      "................",
+      "................"
+    ]
+  ]
+}

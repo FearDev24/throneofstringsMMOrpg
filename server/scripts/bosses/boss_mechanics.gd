@@ -236,7 +236,7 @@ func _start(mon: ServerMonster, map: MapInstance, sid: String, target: ServerPla
 			mon.facing_left = dv.x < 0
 		gs.world.mark_dirty(mon)
 	gs.fx(mon.map_id, "tg", mon.id, 0, 0, {"id": cast["id"], "kind": kind, "tiles": _flat(tiles), "ms": int(sk.get("windup_ms", 1300)),
-		"name": str(sk.get("name", "")), "x": mon.pos.x, "y": mon.pos.y})
+		"name": str(sk.get("name", "")), "x": mon.pos.x, "y": mon.pos.y, "look": str(cfg_of(mon).get("look", ""))})
 
 ## Fairness: everyone standing in the marks has at least one free tile next to them outside
 ## the marks (not a wall, not a creature, not contaminated ground), so one step always saves them.
@@ -356,7 +356,8 @@ func _leave_pools(mon: ServerMonster, map: MapInstance, tiles: Array, pc: Dictio
 		gs.fx(mon.map_id, "pool_end", mon.id, 0, 0, {"tiles": _flat(gone)})
 	if not mon.mech.has("pool_next"):
 		mon.mech["pool_next"] = gs.now_ms + int(cfg.get("pool_tick_ms", 1500))
-	gs.fx(mon.map_id, "pool", mon.id, 0, 0, {"tiles": _flat(made), "ms": int(pc.get("ms", 12000)), "name": str(pc.get("name", ""))})
+	gs.fx(mon.map_id, "pool", mon.id, 0, 0, {"tiles": _flat(made), "ms": int(pc.get("ms", 12000)), "name": str(pc.get("name", "")),
+		"look": str(cfg.get("look", ""))})
 
 ## Called on every monster turn of a boss with mechanics (also between its skills): the pools
 ## hurt whoever stands on them, at a steady beat, and dry up when their time is over.

@@ -141,3 +141,23 @@ Players who know the way never need to ask.
 - **Objects:** `gather {item, count, cooldown_s}`, `brew {needs, gives}`, `valve {group, key,
   target, last, flag}`, `gauge {group, target, flag, levels}`; see the table above.
 - **Guide:** docs/guides (pt-BR), spoiler-free and with the solutions.
+
+## The Sunken Forge (the Ashfall Peaks, part 3, D-128)
+- **Access:** Ranger Tamsin: *The Forgemark* (level 55, after *Glass Guardians*: 4 Basalt Cores +
+  3 Magma Glands). Then the **Forge Gate** in the east of the Magma Depths opens for good.
+  *The Sunken Forge* (cross the Foundry, 10 forge thralls, 8 ember wraiths) and *The Heart Seal*
+  follow; *The Heart of the Mountain* is the Forgelord.
+- **Sectors** (`tools/maps/sunken_forge_map.py`, the Orc Fortress's ring): A entrance hall (no
+  monsters; side door -> shortcut room -> Forge Portal to the lever room), B Foundry (two furnace
+  blocks, a solo loop round each, lava under grates between them), C west and east bellows
+  galleries (team hunt), upper gallery (top of the main loop), D Quench Hall (the altar), E Heart
+  Hall (behind the Heart Gate: needs the rite), F lever room (behind the Heart Seal: rite + song).
+- **Puzzles:** the Bellows Song: Foundry, west gallery, east gallery, Quench Hall bellows, in that
+  order, from the two halves of the smiths' ledger (entrance, Quench Hall). The Quenching Rite:
+  3 Slag Ingots (forge thralls 25 %) + 3 Ember Essences (ember wraiths 25 %) + 2 Basalt Cores.
+- **Creatures:** Forge Thrall (armoured, Hammerquake), Ember Wraith (keeps 3 tiles away, Ember
+  Lance), with obsidian sentinels and magma salamanders.
+- **The Forgelord** (`forgelord_lair`): Hammerfall (front), Slag Hurl (splash marks round the two
+  farthest players, molten slag left on the floor: `"look": "slag"` draws it orange), Firebreak
+  (cross), Heart Pulse (ring, slows), the forge's help at 65 % and 30 %.
+- **Guide:** docs/guides/03_forja_afundada.md (pt-BR).

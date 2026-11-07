@@ -1,0 +1,34 @@
+{
+  "id": "forge_floor_v3",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Forge floor (D-128): worn basalt flagstones, dark charcoal, lit edges, night joints. (recoloured from fort_stone_v3 by tools/art/forge_art.py)",
+  "palette": {
+    ".": "transparent",
+    "m": "db_charcoal",
+    "h": "db_stone",
+    "d": "db_night",
+    "j": "db_night"
+  },
+  "frames": [
+    [
+      "hhhhhhjmhhhhhhhh",
+      "mmmmmdjhmmmmmmmm",
+      "mmmmmdjhmmmmmmmm",
+      "mmmmmdjhmmmmmmmm",
+      "ddddddjhdddddddd",
+      "jjjjjjjjjjjjjjjj",
+      "mhhhhjhhhmhjhhhh",
+      "mmmmdjhmmmdjhmmm",
+      "mmmmdjhmmmdjhmmm",
+      "dddddjhddddjhddd",
+      "jjjjjjjjjjjjjjjj",
+      "hhmhjhhmhhhhhhmh",
+      "mmmdjmmmmmmmmmmm",
+      "mmmdjmmmmmmmmmmm",
+      "ddddjhdddddddddd",
+      "jjjjjjjjjjjjjjjj"
+    ]
+  ]
+}

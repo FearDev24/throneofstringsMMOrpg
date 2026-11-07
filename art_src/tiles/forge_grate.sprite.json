@@ -1,0 +1,35 @@
+{
+  "id": "forge_grate",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Forge grate (D-128): an iron grate over the fire, walkable; bars lit top-left, the fire glowing between them. (tools/art/forge_art.py)",
+  "palette": {
+    "s": "db_steel",
+    "S": "db_slate",
+    "K": "db_black",
+    "o": "db_orange",
+    "c": "db_crimson",
+    "y": "db_yellow"
+  },
+  "frames": [
+    [
+      "SsssSsssSsssSsss",
+      "sooKsooKsooKsooK",
+      "sooKsooKsooKsooK",
+      "sKKKsKKKsKKKsKKK",
+      "SsssSsssSsssSsss",
+      "SooKSyoKSooKSyoK",
+      "SooKSooKSooKSooK",
+      "SKKKSKKKSKKKSKKK",
+      "SsssSsssSsssSsss",
+      "sccKsooKsooKsyoK",
+      "sccKsooKsooKsooK",
+      "sKKKsKKKsKKKsKKK",
+      "SsssSsssSsssSsss",
+      "SooKSyoKSooKSooK",
+      "SooKSooKSooKSooK",
+      "SKKKSKKKSKKKSKKK"
+    ]
+  ]
+}

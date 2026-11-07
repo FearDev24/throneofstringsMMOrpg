@@ -1,0 +1,36 @@
+{
+  "id": "corpse_ember_wraith",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "An empty smouldering cloak on a spill of ash, its lantern guttering out. (tools/art/forge_art.py)",
+  "palette": {
+    ".": "transparent",
+    "p": "db_crimson",
+    "P": "db_plum",
+    "N": "db_black",
+    "o": "db_orange",
+    "b": "db_stone",
+    "a": "db_slate"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "....pp..........",
+      "..ppPPpp..b.....",
+      ".pPPNNPPpbo.....",
+      "..aPaPaPaa......",
+      "................"
+    ]
+  ]
+}

@@ -1,0 +1,828 @@
+{
+  "id": "sunken_forge",
+  "name": "Sunken Forge",
+  "area_type": "dungeon",
+  "width": 80,
+  "height": 56,
+  "spawn_point": [
+    40,
+    51
+  ],
+  "ambient": [
+    0.62,
+    0.5,
+    0.46
+  ],
+  "npcs": [],
+  "objects": [
+    {
+      "type": "sign",
+      "pos": [
+        36,
+        46
+      ],
+      "sprite": "forge_plaque",
+      "name": "Smith's Warning",
+      "title": "Smith's Warning",
+      "text": "Words punched into the iron: \"This is the Forge of the Mountain. The Foundry below, two bellows galleries to the sides, a gallery on top. Our thralls keep the fires; they do not tire.\"\n\n\"The Quench Hall lies in the middle. Beyond the upper gallery is the Heart Gate, and behind it our lord's hall.\""
+    },
+    {
+      "type": "sign",
+      "pos": [
+        44,
+        46
+      ],
+      "sprite": "forge_ledger",
+      "name": "The Smiths' Ledger (torn)",
+      "title": "The Smiths' Ledger (torn)",
+      "text": "An iron-bound ledger, its last pages torn out. The first half of a page reads: \"To wake the great forge, sing the Bellows Song. First the FOUNDRY's bellows wakes the fire. Then the WEST gallery breathes...\"\n\nThe rest is torn away. Someone scratched in the margin: \"the other half is kept in the Quench Hall, by the altar\"."
+    },
+    {
+      "type": "gate",
+      "pos": [
+        48,
+        49
+      ],
+      "sprite": "forge_side_door",
+      "name": "Side Door",
+      "a": [
+        47,
+        49
+      ],
+      "b": [
+        49,
+        49
+      ],
+      "requires_any": [
+        "flag:sunken_forge.shortcut"
+      ],
+      "denied": "A heavy iron door, barred from the other side. Only those who beat the Forgelord know how it opens."
+    },
+    {
+      "type": "portal",
+      "pos": [
+        55,
+        49
+      ],
+      "sprite": "forge_portal",
+      "name": "Forge Portal",
+      "to_map": "sunken_forge",
+      "to_pos": [
+        65,
+        7
+      ],
+      "requires_any": [
+        "flag:sunken_forge.shortcut"
+      ],
+      "denied": "The ring of iron stays cold for you."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        30,
+        32
+      ],
+      "sprite": "forge_bellows",
+      "name": "Foundry Bellows",
+      "key": "bellows_foundry",
+      "puzzle": "sunken_forge.bellows",
+      "step": 1,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "The Foundry's bellows heaves, and the grates glow brighter.",
+      "done_text": "The four bellows breathe together. The forge roars, and far above a seal on the Heart Seal glows.",
+      "solved_text": "The bellows already sang for you.",
+      "wrong_text": "The bellows wheeze and fall still. The Bellows Song must start again from the first verse."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        7,
+        40
+      ],
+      "sprite": "forge_plaque",
+      "name": "Foundry Rota",
+      "title": "Foundry Rota",
+      "text": "Shifts of thralls listed by number. Under them, in a hurried hand: \"The galleries each have their bellows, on their far walls: the west one by the west wall, the east one by the east wall.\""
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        5,
+        16
+      ],
+      "sprite": "forge_bellows",
+      "name": "West Bellows",
+      "key": "bellows_west",
+      "puzzle": "sunken_forge.bellows",
+      "step": 2,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "The west gallery's bellows breathes out a gust of sparks.",
+      "done_text": "The four bellows breathe together. The forge roars, and far above a seal on the Heart Seal glows.",
+      "solved_text": "The bellows already sang for you.",
+      "wrong_text": "The bellows wheeze and fall still. The Bellows Song must start again from the first verse."
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        75,
+        16
+      ],
+      "sprite": "forge_bellows",
+      "name": "East Bellows",
+      "key": "bellows_east",
+      "puzzle": "sunken_forge.bellows",
+      "step": 3,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "The east gallery's bellows answers with a roar.",
+      "done_text": "The four bellows breathe together. The forge roars, and far above a seal on the Heart Seal glows.",
+      "solved_text": "The bellows already sang for you.",
+      "wrong_text": "The bellows wheeze and fall still. The Bellows Song must start again from the first verse."
+    },
+    {
+      "type": "altar",
+      "pos": [
+        40,
+        18
+      ],
+      "sprite": "quench_altar",
+      "name": "Quench Altar",
+      "key": "quench_altar",
+      "flag": "sunken_forge.quench",
+      "share": 8,
+      "needs": [
+        {
+          "id": "slag_ingot",
+          "count": 3
+        },
+        {
+          "id": "ember_essence",
+          "count": 3
+        },
+        {
+          "id": "basalt_core",
+          "count": 2
+        }
+      ],
+      "done_text": "The basin hisses as the rite is done: slag, ember and stone sink into it and the iron sings. Far above, the Heart Gate unbars itself.",
+      "lit_text": "The quench altar already steams for you."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        37,
+        18
+      ],
+      "sprite": "forge_ledger",
+      "name": "The Quenching Rite",
+      "title": "The Quenching Rite",
+      "text": "A smith's note pinned to the lectern: \"The Heart Gate opens to those who quench what the forge makes. Three ingots of slag from the thralls, three essences from the wraiths that were our brothers, two cores of the basalt the sentinels are made of. All at once, or the basin spits them back.\""
+    },
+    {
+      "type": "mechanism",
+      "pos": [
+        34,
+        27
+      ],
+      "sprite": "forge_bellows",
+      "name": "Quench Bellows",
+      "key": "bellows_quench",
+      "puzzle": "sunken_forge.bellows",
+      "step": 4,
+      "steps": 4,
+      "share": 8,
+      "ok_text": "The Quench Hall's bellows breathes, and the altar's basin steams.",
+      "done_text": "The four bellows breathe together. The forge roars, and far above a seal on the Heart Seal glows.",
+      "solved_text": "The bellows already sang for you.",
+      "wrong_text": "The bellows wheeze and fall still. The Bellows Song must start again from the first verse."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        46,
+        27
+      ],
+      "sprite": "forge_ledger",
+      "name": "The Smiths' Ledger (second half)",
+      "title": "The Smiths' Ledger (second half)",
+      "text": "The torn half of the page: \"...Then the EAST gallery answers. Last the QUENCH bellows breathes, and the Heart Seal hears the song.\"\n\nUnder it: \"Foundry, west, east, quench. Wake them in that order, or the bellows fall still.\""
+    },
+    {
+      "type": "gate",
+      "pos": [
+        40,
+        9
+      ],
+      "sprite": "forge_iron_gate",
+      "name": "Heart Gate",
+      "a": [
+        40,
+        10
+      ],
+      "b": [
+        40,
+        8
+      ],
+      "requires": [
+        "flag:sunken_forge.quench"
+      ],
+      "denied": "An iron gate with an empty quench bowl in its lock. Words punched above it: \"Quench first.\""
+    },
+    {
+      "type": "seal",
+      "pos": [
+        56,
+        5
+      ],
+      "sprite": "heart_seal",
+      "name": "Heart Seal",
+      "a": [
+        55,
+        5
+      ],
+      "b": [
+        57,
+        5
+      ],
+      "flag": "sunken_forge.heart",
+      "requires": [
+        "flag:sunken_forge.quench",
+        "flag:sunken_forge.bellows"
+      ],
+      "labels": {
+        "flag:sunken_forge.quench": "the Quenching Rite",
+        "flag:sunken_forge.bellows": "the Bellows Song"
+      },
+      "denied": "Two sockets are punched in the Heart Seal.",
+      "done_text": "Rite and song meet in the seal. It glows white, splits down the middle and the door swings open. Behind it, something beats."
+    },
+    {
+      "type": "sign",
+      "pos": [
+        52,
+        7
+      ],
+      "sprite": "forge_plaque",
+      "name": "The Smiths' Oath",
+      "title": "The Smiths' Oath",
+      "text": "\"No one passes the Heart Seal without the Quenching Rite and the Bellows Song. So swore the smiths, and so they are bound.\""
+    },
+    {
+      "type": "boss_lever",
+      "pos": [
+        74,
+        5
+      ]
+    },
+    {
+      "type": "portal",
+      "pos": [
+        59,
+        7
+      ],
+      "sprite": "forge_portal",
+      "name": "Way Out",
+      "to_map": "sunken_forge",
+      "to_pos": [
+        40,
+        51
+      ],
+      "denied": "",
+      "no_battle": false
+    },
+    {
+      "type": "sign",
+      "pos": [
+        66,
+        3
+      ],
+      "sprite": "forge_plaque",
+      "name": "The Lord's Anvil",
+      "title": "The Lord's Anvil",
+      "text": "A great anvil hammered flat into the wall, a heart punched into it. Pull the lever with your group standing on the plates; the Forgelord takes one group at a time."
+    }
+  ],
+  "teleports": [
+    {
+      "pos": [
+        40,
+        54
+      ],
+      "to_map": "magma_depths",
+      "to_pos": [
+        77,
+        30
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "sunken_forge_fd_w",
+      "monster": "forge_thrall",
+      "center": [
+        9,
+        36
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_fd_w_n",
+      "monster": "ember_wraith",
+      "center": [
+        19,
+        32
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_fd_w_s",
+      "monster": "forge_thrall",
+      "center": [
+        19,
+        41
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_fd_e",
+      "monster": "forge_thrall",
+      "center": [
+        71,
+        36
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_fd_e_n",
+      "monster": "ember_wraith",
+      "center": [
+        61,
+        32
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_fd_e_s",
+      "monster": "forge_thrall",
+      "center": [
+        61,
+        41
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_fd_mid",
+      "monster": "obsidian_sentinel",
+      "center": [
+        40,
+        40
+      ],
+      "radius": 1,
+      "count": 2,
+      "respawn_seconds": 100
+    },
+    {
+      "id": "sunken_forge_fd_mid_n",
+      "monster": "ember_wraith",
+      "center": [
+        40,
+        33
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 90
+    },
+    {
+      "id": "sunken_forge_gw_n",
+      "monster": "forge_thrall",
+      "center": [
+        10,
+        17
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 130
+    },
+    {
+      "id": "sunken_forge_gw_wr",
+      "monster": "ember_wraith",
+      "center": [
+        22,
+        17
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 130
+    },
+    {
+      "id": "sunken_forge_gw_sal",
+      "monster": "magma_salamander",
+      "center": [
+        16,
+        26
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 140
+    },
+    {
+      "id": "sunken_forge_gw_s",
+      "monster": "forge_thrall",
+      "center": [
+        24,
+        26
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 130
+    },
+    {
+      "id": "sunken_forge_ge_n",
+      "monster": "forge_thrall",
+      "center": [
+        70,
+        17
+      ],
+      "radius": 3,
+      "count": 3,
+      "respawn_seconds": 130
+    },
+    {
+      "id": "sunken_forge_ge_wr",
+      "monster": "ember_wraith",
+      "center": [
+        58,
+        17
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 130
+    },
+    {
+      "id": "sunken_forge_ge_sal",
+      "monster": "magma_salamander",
+      "center": [
+        64,
+        26
+      ],
+      "radius": 3,
+      "count": 2,
+      "respawn_seconds": 140
+    },
+    {
+      "id": "sunken_forge_ge_s",
+      "monster": "forge_thrall",
+      "center": [
+        56,
+        26
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 130
+    },
+    {
+      "id": "sunken_forge_up_w",
+      "monster": "forge_thrall",
+      "center": [
+        22,
+        11
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sunken_forge_up_e",
+      "monster": "forge_thrall",
+      "center": [
+        58,
+        11
+      ],
+      "radius": 3,
+      "count": 1,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sunken_forge_qh_wr",
+      "monster": "ember_wraith",
+      "center": [
+        36,
+        26
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 150
+    },
+    {
+      "id": "sunken_forge_qh_thr",
+      "monster": "forge_thrall",
+      "center": [
+        44,
+        26
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawn_seconds": 150
+    },
+    {
+      "id": "sunken_forge_hh_w",
+      "monster": "forge_thrall",
+      "center": [
+        30,
+        5
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sunken_forge_hh_e",
+      "monster": "forge_thrall",
+      "center": [
+        50,
+        5
+      ],
+      "radius": 2,
+      "count": 2,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sunken_forge_hh_wr",
+      "monster": "ember_wraith",
+      "center": [
+        40,
+        7
+      ],
+      "radius": 1,
+      "count": 2,
+      "respawn_seconds": 120
+    },
+    {
+      "id": "sunken_forge_hh_sen",
+      "monster": "obsidian_sentinel",
+      "center": [
+        43,
+        7
+      ],
+      "radius": 1,
+      "count": 1,
+      "respawn_seconds": 130
+    }
+  ],
+  "monster_block": [
+    [
+      33,
+      45,
+      47,
+      54
+    ],
+    [
+      48,
+      46,
+      55,
+      52
+    ]
+  ],
+  "chase": {
+    "lose_distance": 14,
+    "give_up_ms": 7000,
+    "max_chase": 45,
+    "catch_up": 0.8
+  },
+  "torch": {
+    "sprite": "wall_torch",
+    "color": [
+      1,
+      0.62,
+      0.3
+    ]
+  },
+  "decor": [
+    {
+      "sprite": "forge_anvil",
+      "x": 6,
+      "y": 33,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 74,
+      "y": 33,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 26,
+      "y": 40,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 54,
+      "y": 40,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 5,
+      "y": 27,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 75,
+      "y": 27,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 27,
+      "y": 16,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 53,
+      "y": 16,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 46,
+      "y": 51,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_anvil",
+      "x": 28,
+      "y": 3,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 16,
+      "y": 39,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 22,
+      "y": 39,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 58,
+      "y": 39,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 64,
+      "y": 39,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 6,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 20,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 26,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 54,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 60,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 74,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 30,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "sprite": "forge_furnace",
+      "x": 50,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    }
+  ],
+  "rows": [
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕØØØØØØØÕÕÕÕÕÕÕÕÕÕÕÔÔÔ4ØØØØØØØØØØØØØØØØ4ÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕ'ÕÕÕÕÕÕÕÕØØØØØØØÕÕÕÕÕÕÕÕÕÕÕÔÔÔØØØØØØØØØØØØØØØØØØÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕØØØØØØØÕÕÕÕÕÕÕÕÕÕÕÔÔÔØØØØØØØØØØØØØØØØØØÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÔÔÕÕÕÕÕÕÕÕÕÕÕÔÔÕÕÕÕÕÕÕÕÕÕØØØØØØØØØØØØØØØØØØÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÔÔÕÕÕÕÕÕÕÕÕÕÕÔÔÕÕÕÕÕÕÕÔÔÔØØØØØØØØØØØØØØØØØØÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔØØØØØØØØØØØØØØØØØØÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ4ØØØØØØØØØØØØØØØØ4ÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ'ÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕ'ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕ4ÕÕÕØØØØØÕÕÕ4ÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕØØØØØÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔÔÕÕÕÕÕØØØØØÕÕÕÕÕÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔÔÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÕÔÔÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÕ'ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ'ÕÔÔÔ",
+    "ÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÖÖÖÖÖÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÖÖÖÖÖÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÖÖÖÖÖÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕ'ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ4ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ4ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ'ÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÖÖÖÖÆÆÆÆÖÖÖÖÖÖÖÖÖÖÖÆÆÆÆÖÖÖÖÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÖÖÖÖÆÆÆÆÖÖÖÖÖÖÖÖÖÖÖÆÆÆÆÖÖÖÖÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ'ÕÕ4ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕ4ÕÕ'ÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕ4ÕÕÕÕÕÕÕÕÕÕÕ4ÕÔØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕÕÕÔØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÕÕÕÕÕÕÕÕÕÕ'ÕÔØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕ4ÕÕÕÕÕÕÕÕÕÕÕ4ÕÔØØØØØØØÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÕÕÕÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ",
+    "ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ"
+  ]
+}

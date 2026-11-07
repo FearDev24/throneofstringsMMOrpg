@@ -1871,3 +1871,39 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   mobile HUD already showed no monster names.
 - **Tests:** `nameplates_e2e` 13/0 in the real client (three packs, the target shown when its
   name was hidden, the two dungeons' light), with screenshots.
+
+## D-128 — The Ashfall Peaks, part 3: the Sunken Forge and the Forgelord (levels 55-60)
+- **Owner, 2026-11-07:** "faça a parte 3 do vulcão": the boss lair behind the Magma Depths'
+  sealed forge gate, boss levels 55-60, with its wiki guide.
+- **Access:** Ranger Tamsin: *The Forgemark* (level 55, after *Glass Guardians*: 4 Basalt Cores +
+  3 Magma Glands) opens the **Forge Gate** in the east of the Magma Depths for good (a portal that,
+  like the other dungeon gates, does not open in the heat of a fight). Then *The Sunken Forge*
+  (the middle of the Foundry, 10 thralls, 8 wraiths), *The Heart Seal* (the three flags) and *The
+  Heart of the Mountain* (the Forgelord). Tamsin's topics *bellows* and *quench* are progressive hints.
+- **The dungeon** `sunken_forge` (80x56, `tools/maps/sunken_forge_map.py`): the Orc Fortress's
+  ring: a safe entrance with a side door and a shortcut room, the Foundry (two furnace blocks with
+  a solo loop each, lava under iron grates between them), two bellows galleries (team hunts), an
+  upper gallery closing the main loop both ways, the Quench Hall, the Heart Hall behind the Heart
+  Gate and the lever room behind the Heart Seal. Everything reachable, no prop on a passage or spawn.
+- **Puzzles:** the Bellows Song (four bellows in the order of the smiths' torn ledger: Foundry,
+  west, east, Quench; a wrong one starts it over) and the Quenching Rite (3 Slag Ingots + 3 Ember
+  Essences + 2 Basalt Cores, all at once). Per character, shared with present party members.
+- **Creatures:** Forge Thrall (2300 HP, armoured, Hammerquake; drops Slag Ingots) and Ember Wraith
+  (1500 HP, keeps its distance, Ember Lance; drops Ember Essences), with corpses; their XP stays
+  under a tenth of the weakest boss's (test_xp_update01).
+- **The Forgelord** (`forgelord_lair`, 9800 HP, 18500 XP): Hammerfall (front), Slag Hurl (splash
+  marks round the two farthest players; the molten slag stays and burns), Firebreak (cross),
+  Heart Pulse (ring, slows); the forge's help at 65 % and 30 % (thralls, salamanders, wraiths).
+  A boss's mechanics may carry `"look": "slag"`: its splash marks and pools are drawn molten
+  orange instead of venom green (BossFx, sent by BossMechanics). Loot: the Forge Heartstone,
+  ingots, the volcano's gear, and three uniques (Forgelord's Hammer, Heartfire Staff, Forgeheart
+  Amulet). The victory opens the side door and the Forge Portal.
+- **Art** (`tools/art/forge_art.py`): forge wall, floor, grate and dais (the dais redrawn as flat
+  paler flagstones: the fortress dais's carved marks read as a grid of boxes), the gate, Heart
+  Gate, Heart Seal, Quench Altar, side door, portal, plaques, ledger, anvil (recoloured from the
+  fortress family), bellows and furnaces (new), the three creatures, their corpses and six icons.
+- **pt-BR:** every new text, the boss's phase and skill names.
+- **Tests:** `test_sunken_forge` (15), the data, item, monster, quest, contrast, buyer and map
+  tests; the real client `tests/e2e/forge_e2e.gd` 31/0 (the gate shut then open, every hall, the
+  song with a wrong order, the rite, the seal, the lever, the hall, the molten slag, a phase).
+- **Guide:** docs/guides/03_forja_afundada.md with eight annotated screenshots.

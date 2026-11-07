@@ -85,7 +85,7 @@ INTENDED_LEVEL = {
     "mirelight_wisp": 32, "venomtongue_toad": 35, "brood_keeper": 36, "drowned_sentry": 40, "drowned_chanter": 43,
     "blightroot_colossus": 52,
 }
-BOSS_LEVEL = {"orc_chief": 25, "mire_matriarch": 32, "hoarfrost_wyrm": 42, "unspooler": 75}
+BOSS_LEVEL = {"orc_chief": 25, "mire_matriarch": 32, "hoarfrost_wyrm": 42, "forgelord": 58, "unspooler": 75}
 
 
 # ---- skills at a level, from the game's own training rules (D-076) ----------------------

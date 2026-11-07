@@ -1,0 +1,36 @@
+{
+  "id": "forge_wall_face_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Forge wall front (D-128): basalt brick courses lit top-left, a hot seam at the foot. (recoloured from fort_wall_face_v1 by tools/art/forge_art.py)",
+  "palette": {
+    ".": "transparent",
+    "l": "db_slate",
+    "h": "db_stone",
+    "b": "db_charcoal",
+    "p": "db_crimson",
+    "n": "db_black",
+    "k": "db_black"
+  },
+  "frames": [
+    [
+      "llllllllllllllll",
+      "hhhhhhhhhhhhhhhh",
+      "nnnnnnnnnnnnnnnn",
+      "hhhbbnhhhhhkhnhh",
+      "bbbbpnbbbbbbknbp",
+      "nnnnnnnnnnnnknnn",
+      "hbbnhhhhhbbnhkhh",
+      "bbpnbbbbbbpnbbkh",
+      "nnnnnnnnnnnnnnkn",
+      "hhhhhbbnhhhhhbkn",
+      "bbbbbppnbpbpbbkn",
+      "nnnnnnnnnnnnnnkn",
+      "bnhhhhhbbnhhhhkh",
+      "pnbbbbbbpnbbbbbb",
+      "pppppppppppppppp",
+      "nnnnnnnnnnnnnnnn"
+    ]
+  ]
+}

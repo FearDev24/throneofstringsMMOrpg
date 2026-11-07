@@ -1,0 +1,35 @@
+{
+  "id": "slag_ingot",
+  "category": "items",
+  "size": 16,
+  "outline": "auto",
+  "notes": "Item icon from the 'ingot' template (tools/art/item_art.py).",
+  "palette": {
+    ".": "transparent",
+    "A": "db_stone",
+    "B": "db_slate",
+    "C": "db_charcoal",
+    "K": "db_black",
+    "G": "db_orange"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......AAAAAA....",
+      ".....ABBBBBBC...",
+      "....ABBBBBBCC...",
+      "...ABBGBBBCCK...",
+      "...BBBBBBCCK....",
+      "...CCCCCCCK.....",
+      "...KKKKKKK......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  ]
+}

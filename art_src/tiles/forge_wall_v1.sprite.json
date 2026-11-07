@@ -1,0 +1,34 @@
+{
+  "id": "forge_wall_v1",
+  "category": "tiles",
+  "size": 16,
+  "outline": "none",
+  "notes": "Forge wall top (D-128): basalt brick, warm mortar. (recoloured from fort_wall_v1 by tools/art/forge_art.py)",
+  "palette": {
+    ".": "transparent",
+    "b": "db_charcoal",
+    "h": "db_slate",
+    "p": "db_umber",
+    "n": "db_black"
+  },
+  "frames": [
+    [
+      "nbnhbbbbbnbbbbpn",
+      "bbbnbbbbpnbbbpnh",
+      "bbbnbbbbpnbbpnhb",
+      "bbbpnbbpnnnnnhbb",
+      "bbbpnnnnhbhnnbbb",
+      "bbbbnnhhbbbbnbbb",
+      "nnnnnhhhbbbbbnnn",
+      "nnnnnnnhbbbbpnnn",
+      "bbbbnnnnnbnnnnbb",
+      "bbbbnnnnnnnnnhbb",
+      "bbbbnnnbbbbpnhbb",
+      "bbbpnnbbbbbpnbbb",
+      "bbbnnhnnbbpnnnbb",
+      "pbnnbbbbnnnhbbnn",
+      "nnnbbbbbbnhbbbbn",
+      "nnnbbbbbbnbbbbbn"
+    ]
+  ]
+}

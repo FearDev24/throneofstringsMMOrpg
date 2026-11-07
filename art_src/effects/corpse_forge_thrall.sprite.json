@@ -1,0 +1,37 @@
+{
+  "id": "corpse_forge_thrall",
+  "category": "effects",
+  "size": 16,
+  "outline": "auto",
+  "notes": "A fallen forge thrall: its iron shell split, the furnace in its chest gone to a last crimson glow, its hammer beside it. (tools/art/forge_art.py)",
+  "palette": {
+    ".": "transparent",
+    "s": "db_steel",
+    "S": "db_slate",
+    "n": "db_charcoal",
+    "N": "db_night",
+    "o": "db_crimson",
+    "W": "db_brown",
+    "H": "db_stone"
+  },
+  "frames": [
+    [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "...sSn..........",
+      "..SSSnnn.WWWWHH.",
+      ".sSnoonnN....HH.",
+      ".nNNNNnNN.......",
+      "..NN.SnnN.......",
+      "................"
+    ]
+  ]
+}

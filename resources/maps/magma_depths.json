@@ -32,15 +32,34 @@
       "denied": ""
     },
     {
+      "type": "portal",
+      "pos": [
+        78,
+        30
+      ],
+      "sprite": "forge_gate",
+      "name": "Forge Gate",
+      "key": "forge_gate",
+      "to_map": "sunken_forge",
+      "to_pos": [
+        40,
+        51
+      ],
+      "requires": [
+        "quest:forge_mark"
+      ],
+      "denied": "A gate of black iron set into the rock, too hot to touch. A smith's mark is punched into its lock. Ranger Tamsin wants to know about this gate."
+    },
+    {
       "type": "sign",
       "pos": [
         75,
         31
       ],
       "sprite": "signpost",
-      "name": "Sealed Forge Gate",
-      "title": "Sealed Forge Gate",
-      "text": "A gate of black iron set into the rock, too hot to touch, too heavy to move. Behind it something beats like a great heart, and with every beat the iron glows. Whatever is shut in there is the reason the mountain woke. Nothing gets through here. Not yet."
+      "name": "The Forge Gate",
+      "title": "The Forge Gate",
+      "text": "A gate of black iron set into the rock. Behind it something beats like a great heart, and with every beat the iron glows. A smith's mark is punched into the lock: the same mark as on the sentinels' cores."
     }
   ],
   "teleports": [],
@@ -143,7 +162,7 @@
     "ÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÉÉÉrÊÊÊÇÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÊÊÊÊÊÊÉÉÊÊÊÊÊÊÊÊÊÊÉÊÉÉÉÉÉ",
     "ÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÉÊÊÊÊÊÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÊÊÊÊÊÊÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÉÉ",
     "ÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÊÊÊÊÊÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÉÉ",
-    "ÉÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÇÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÊÊÊÊÊÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÉÉ",
+    "ÉÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÇÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÊÊÊÊÊÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÉ",
     "ÉÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÇÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÇÊÊÊÊÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÊÊÊÉÉ",
     "ÉÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÉÉÊÊÊÊÊÊÊÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÇÊÊÊÊÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÊÉÉÊÊÉÉ",
     "ÉÉÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÉÉÉÊÊÊÊÊÊÊÇÇÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÊÊÊÊÉÉÉÉÉÉÊÊÊÊÊÊÊÊÊÊÉÉÉÉÉÉÉ",
