@@ -81,6 +81,7 @@ func mark_battle(p: ServerPlayer) -> void:
 func tick() -> void:
 	var now := gs.now_ms
 	for p in gs.world.players.values():
+		_conditions(p, now)
 		if not p.is_alive():
 			continue
 		if now >= p.next_regen_at:
@@ -97,6 +98,19 @@ func tick() -> void:
 			p.battle_lock_until = 0
 			p.dirty_self = true
 			gs.world.mark_dirty(p)
+
+## What others see on a character's body (D-131): 1 poisoned, 2 slowed (a boss's charge, the
+## roots of the swamp); the state is sent again only when it changes.
+func _conditions(p: ServerPlayer, now: int) -> void:
+	var c := 0
+	if p.is_alive():
+		if not p.poison.is_empty():
+			c |= 1
+		if p.buff_amount("slow", now) < 0.0:
+			c |= 2
+	if c != p.cond:
+		p.cond = c
+		gs.world.mark_dirty(p)
 
 func _tick_hots(p: ServerPlayer) -> void:
 	var now := gs.now_ms

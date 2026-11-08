@@ -1945,3 +1945,21 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   Forgelord's lever waits 10 hours instead of 20.
 - **Tests:** `test_events` (7: the dates, the maps, the boss, the arrival notice, the GM switch,
   the achievements, the hunts and the marker); the real client `forge_extras_e2e` 4/0.
+
+## D-131 — XP of the forge band, and conditions shown on the body
+- **Owner, 2026-11-08:** "faça" (suggestions 2 and 1 before the Forge Awakens event).
+- **XP 45-60:** `tools/xp_sim.py` puts the volcano at about twice its target XP/h already; the one
+  outlier was the Forge Thrall (level 58, armoured), held below the level-50 sentinel's XP per
+  second by a world-wide cap (a boss worth ten times the strongest creature anywhere: the Orc
+  Chief capped everything at 639). The rule is now per region: a boss is worth ten times the
+  strongest creature of its own dungeon (`test_xp_update01`). Forge Thrall 635 -> 800, Ember
+  Wraith 590 -> 640: the forge yields about 10-15% more XP/h than the Magma Depths at 56-60
+  (model), fair for a gated, deeper hunt.
+- **Conditions on the body:** the server sends `cnd` in a player's state (1 poisoned, 2 slowed:
+  a boss's charge, the swamp's roots), only when it changes (CombatService `_conditions`). The
+  client plays a loop on the body while it lasts: green bubbles rising (`fx_cond_poison`), roots
+  coiling round the feet with a dark rim so they read on dirt (`fx_cond_slow`), so the group sees
+  who needs a cure, not only a word that fades. Bound creatures keep their blue tint.
+- **Tests:** `test_pixelfx_pack` (4: the state comes and clears), XP, monster, item, combat,
+  swamp and Matriarch tests; the real client `conditions_e2e` 4/0 (real toads, spitters and a
+  shambler), screenshot docs/art_review/2026-11-08_conditions.png.

@@ -272,3 +272,61 @@ save("fx_achievement", {"W": "db_white", "Y": "db_white", "y": "db_yellow", "o":
      "An achievement: a gold star stamps in on a white frame, rays spin out behind it, sparks settle; 10 frames.")
 
 print(" ".join(written))
+
+
+# ---- conditions on the body (D-131): loops drawn round a 16 px character ----------------------
+def cond_poison():
+    """Poisoned: green bubbles rise round the body and pop, a drip falls; 8 frames, looping."""
+    bubbles = [(10, 0, 1.0), (20, 3, 1.4), (14, 5, 1.1), (23, 1, 0.9)]     # x, phase, size
+    frames = []
+    for f in range(8):
+        g = canvas()
+        for (bx, ph, sz) in bubbles:
+            t = (f + ph) % 8
+            y = 27 - t * 2.6
+            x = bx + math.sin((f + ph) * 0.9) * 0.8
+            if t < 6:
+                r = sz + t * 0.12
+                ring(g, x, y, r, r, "g")
+                put(g, x - 0.5, y - r * 0.6, "l")              # the bubble's lit edge
+            elif t == 6:
+                for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                    put(g, x + dx * 1.5, y + dy * 1.5, "l")    # it pops
+        dy = (f * 2) % 8
+        put(g, 17, 18 + dy, "o")
+        frames.append(g)
+    return frames
+
+
+save("fx_cond_poison", {"l": "db_lime", "g": "db_green", "o": "db_olive"}, cond_poison(),
+     "Poisoned (a condition on the body): green bubbles rise round the character and pop, a drip falls; 8 frames, a loop.")
+
+
+def cond_slow():
+    """Slowed: roots coil round the feet and tighten, a leaf on them; 8 frames, looping."""
+    frames = []
+    for f in range(8):
+        g = canvas()
+        squeeze = [0, 0.3, 0.6, 0.8, 0.8, 0.6, 0.3, 0][f]
+        rx = 7 - squeeze * 1.5
+        for k in range(26):
+            a = 2 * math.pi * k / 26 + f * 0.25
+            x = 16 + math.cos(a) * rx
+            y = 29 + math.sin(a) * rx * 0.35
+            put(g, x, y, "b" if math.sin(a) > 0 else "u")      # the near side lit, the far side dark
+        for k in range(3):                                    # tendrils climbing the legs
+            a = k * 2.1 + f * 0.25
+            x0 = 16 + math.cos(a) * rx
+            for i in range(3 + (f + k) % 2):
+                put(g, x0 + math.sin(i + k) * 0.6, 28 - i, "u" if i % 2 else "b")
+        put(g, 16 + math.cos(f * 0.25) * rx, 28, "l")          # a leaf riding the coil
+        for y in range(N - 1, 0, -1):                          # a dark rim under the coil: it reads on dirt too
+            for x in range(N):
+                if g[y][x] == "." and g[y - 1][x] in "bul":
+                    g[y][x] = "k"
+        frames.append(g)
+    return frames
+
+
+save("fx_cond_slow", {"b": "db_tan", "u": "db_brown", "l": "db_lime", "k": "db_night"}, cond_slow(),
+     "Slowed or rooted (a condition on the body): roots coil round the feet and tighten, a leaf on them; 8 frames, a loop.")

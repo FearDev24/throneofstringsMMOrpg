@@ -44,3 +44,18 @@ func test_a_fallen_player_wakes_in_a_column_of_light() -> void:
 	var fx := tw.msgs(p, Proto.S_FX).filter(func(m): return str(m["type"]) == "respawn")
 	assert_eq(fx.size(), 1, "the respawn light is shown")
 	assert_eq(int(fx[0]["dst"]), p.id)
+
+# ---- conditions on the body (D-131) -----------------------------------------------------------
+func test_poison_and_slow_are_sent_while_they_last() -> void:
+	var p := tw.spawn_player("Sick", "warrior", "greenwood", Vector2i(20, 20), 30)
+	tw.gs.combat.tick()
+	assert_eq(int(p.net_state()["cnd"]), 0, "nothing on a healthy character")
+	p.poison = {"ticks": [5, 5, 5], "interval": 2000, "next_at": tw.now() + 2000, "src": 0}
+	tw.gs.combat.tick()
+	assert_eq(int(p.net_state()["cnd"]), 1, "poisoned")
+	p.buffs["slow"] = {"amount": -0.3, "until": tw.now() + 2500}
+	tw.gs.combat.tick()
+	assert_eq(int(p.net_state()["cnd"]), 3, "poisoned and slowed")
+	p.poison = {}
+	tw.advance(3000)
+	assert_eq(int(p.net_state()["cnd"]), 0, "both wear off and the state clears")

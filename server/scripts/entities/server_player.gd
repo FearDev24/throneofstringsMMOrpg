@@ -105,6 +105,7 @@ var manual_until := 0
 var look_dir := Vector2i(1, 0)      # straight direction the character faces (waves/beams)
 var hots: Array = []                # heal-over-time effects [{per_tick_min, per_tick_max, next_at, until, interval}]
 var poison := {}                    # a running poison (D-089): {ticks: [..], interval, next_at, src}; never stacks
+var cond := 0                        # conditions shown on the body (D-131): 1 poisoned, 2 slowed
 var walk_goal := Vector2i(-1, -1)
 var walk_range := 0
 var walk_fail_since := 0
@@ -162,6 +163,7 @@ func net_state() -> Dictionary:
 	s["cfx"] = cosmetic                  # cosmetic effect equipped, always sent: unequipping must clear it (D-092)
 	s["pet"] = pet                       # pet following the character, always sent (D-094)
 	s["bt"] = battle_lock_until > 0      # in combat (the battle lock): spirit manifestations pause
+	s["cnd"] = cond                      # poisoned / slowed, drawn on the body (D-131); always sent: it must clear
 	return s
 
 ## Private state sent only to the owning client.

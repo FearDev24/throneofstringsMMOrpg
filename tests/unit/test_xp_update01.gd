@@ -127,16 +127,22 @@ func test_early_deaths_cost_what_they_used_to() -> void:
 # ---- rewards ---------------------------------------------------------------------------
 func test_monster_experience_is_sane() -> void:
 	var d := tw.gs.data
-	var strongest := 0
 	for m in d.monsters.values():
 		assert_gt(m.xp, 0, "%s gives experience" % m.id)
 		if not m.is_boss:
-			strongest = maxi(strongest, m.xp)
 			# reward follows the effort: never more than 1 XP per HP for common creatures here
 			assert_true(m.xp <= m.hp, "%s: XP within its health" % m.id)
-	for bid in ["orc_chief", "mire_matriarch", "hoarfrost_wyrm", "unspooler"]:
+	# a boss is worth far more than any creature of its own region: the creatures of its
+	# dungeon (the lever map). Per region, not one cap for the world (D-131): a cap from the Orc
+	# Chief held the level-58 forge thralls below the level-50 sentinels.
+	for bid in ["orc_chief", "mire_matriarch", "hoarfrost_wyrm", "forgelord", "unspooler"]:
 		var b: Defs.MonsterDefinition = d.monsters[bid]
-		assert_gt(b.xp, strongest * 10, "%s: a boss is worth far more than any creature" % bid)
+		var strongest := 0
+		var lever_map := str(tw.gs.bosses.by_id[bid]["lever_map"])
+		for sd in d.maps[lever_map].spawns:
+			strongest = maxi(strongest, d.monsters[sd.monster].xp)
+		assert_gt(strongest, 0, "%s: its region has creatures" % bid)
+		assert_gt(b.xp, strongest * 10, "%s: a boss is worth far more than any creature of its region" % bid)
 		assert_lt(b.xp, d.xp_to_next(100), "%s: but less than one level at 100" % bid)
 	assert_lt(d.monsters["orc_chief"].xp, d.monsters["mire_matriarch"].xp)
 	assert_lt(d.monsters["mire_matriarch"].xp, d.monsters["hoarfrost_wyrm"].xp)

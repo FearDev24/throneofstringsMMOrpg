@@ -303,6 +303,8 @@ func play_pose(which: String) -> bool:
 	return true
 
 func update_state(e: Dictionary) -> void:
+	if e.has("cnd"):
+		_set_conditions(int(e["cnd"]))
 	if sprite:
 		sprite.self_modulate = Color(0.62, 0.78, 1.25) if bool(e.get("sl", false)) else Color.WHITE   # bound (Binding Rune)
 		if bool(e.get("fury", false)) and not bool(e.get("sl", false)):
@@ -374,6 +376,8 @@ func _process(delta: float) -> void:
 	# hit-stop (pixelfx pack): a creature caught by a heavy blow holds still for a few frames;
 	# your own character keeps moving (only its pose holds), so the controls never lag
 	var frozen := Time.get_ticks_msec() < _freeze_until_ms
+	for n in _cond_nodes.values():                     # condition loops, 8 frames a second
+		n.frame = int(Time.get_ticks_msec() / 125) % n.hframes
 	if frozen and not is_self:
 		return
 	if _t < 1.0:
@@ -691,6 +695,31 @@ func _draw_marker(top: float) -> void:
 	draw_string_outline(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, 3, Color("1d1d1c"))
 	draw_string(f, Vector2(-8, y + 8), marker, HORIZONTAL_ALIGNMENT_CENTER, 16, 11, col)
 
+
+## Conditions on the body (D-131): while a character is poisoned or slowed, a loop plays round
+## it (green bubbles rising, roots coiling round the feet), so the whole group sees it, not
+## only a word that fades. The server sends `cnd` (1 poisoned, 2 slowed) when it changes.
+const COND_FX := {1: "fx_cond_poison", 2: "fx_cond_slow"}
+var _cond_nodes := {}                # bit -> Sprite2D
+func _set_conditions(bits: int) -> void:
+	for bit in COND_FX:
+		var on := (bits & int(bit)) != 0
+		var n: Sprite2D = _cond_nodes.get(bit)
+		if on and n == null and AssetRegistry.has_final("effects", COND_FX[bit]):
+			n = Sprite2D.new()
+			n.texture = AssetRegistry.texture("effects", COND_FX[bit])
+			n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			n.hframes = maxi(1, n.texture.get_width() / n.texture.get_height())
+			n.position = Vector2(0, -14)
+			n.z_index = 1
+			add_child(n)
+			_cond_nodes[bit] = n
+		elif not on and n != null:
+			n.queue_free()
+			_cond_nodes.erase(bit)
+
+func conditions() -> Array:
+	return _cond_nodes.keys()
 
 ## Hit-stop and recoil (the pixelfx pack, 2026-11-07, after patch-gg/pixelfx's "acting"): what
 ## sells a blow is the freeze on contact and the target rocking back.
