@@ -159,6 +159,7 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	gs.tutorial.send_state(p)
 	gs.dungeons.send_state(p)
 	gs.system_msg(p, gs.cfg.motd)
+	gs.events.on_enter(p)             # a world event running (D-130)
 	if gs.restart.active():
 		gs.restart.send(p)            # a restart is counting down: show it to who just arrived
 	gs.tickets.tell_resolved(p)       # tickets resolved while the player was away

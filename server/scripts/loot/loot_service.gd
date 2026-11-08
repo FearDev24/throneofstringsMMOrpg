@@ -49,6 +49,7 @@ func create_corpse(m: ServerMonster) -> WorldEntities.Corpse:
 	var mult := float(bonus["item_mult"])
 	if m.def.is_boss:
 		mult *= gs.bosses.loot_mult(top, m.def.id)   # Bosstiary stage of the corpse's owner
+	mult *= gs.events.loot_mult(m.map_id)            # a world event on this map (D-130)
 	var r := roll(m.def.loot_table, mult, top)
 	# gold drops as coins (items, D-060) at the top of the corpse, in the fewest coins: a boss's
 	# 650 gold is 6 Platinum Marks and 50 Gold Marks, not 7 slots of Gold Marks (D-068)

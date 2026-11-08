@@ -34,7 +34,7 @@ func _i(a: PackedStringArray, i: int, default := 0) -> int:
 func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 	match cmd:
 		"help":
-			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h> | /buyunlock <account> | /restorechar <name> | /purchases | /launchbonus [grant]"
+			return HELP + " | GM: /god /allspells /nocd /ghost [on|off] | /speed <x> | /goto <x y|player> | /a <n> | /t | /c <player> | /kill [r] | /clean | /bc <text> | /kick <player> | /ban <player> <hours|perm> [reason] | /unban <player> | /mute <player> <minutes|perm> [reason] | /unmute <player> | /save | /pos | /full | /restart <min>|cancel | /suspects | /discord <text> | /spools <n> | /premium <h> | /buyunlock <account> | /restorechar <name> | /purchases | /launchbonus [grant] | /event [id on|off|auto]"
 		# ---- GM powers (classic GM/God account behaviour, for testing) ------------------
 		"god", "allspells", "nocd", "ghost":
 			var flag: String = {"god": "god", "allspells": "all", "nocd": "nocd", "ghost": "ghost"}[cmd]
@@ -271,6 +271,8 @@ func _run(p: ServerPlayer, cmd: String, a: PackedStringArray) -> String:
 			gs.battle_pass.state(p)["boss"][a[0]] = clampi(_i(a, 1, 1), 0, 1000)
 			gs.battle_pass.send(p)
 			return "Pass: %s %d." % [a[0], int(gs.battle_pass.state(p)["boss"][a[0]])]
+		"event":
+			return gs.events.command(Array(a))         # timed world events (D-130)
 		"dailyreset":
 			# test servers: today's chest can be opened again, keeping the streak
 			p.daily["last_day"] = gs.daily.today() - 1

@@ -1,0 +1,9 @@
+{
+  "_notes": "Timed world events (EventService, D-130). start/end in UTC (YYYY-MM-DDTHH:MM:SS). Between them the creatures of `maps` give xp_mult experience and loot_mult items, and the bosses in boss_cooldown_mult wait that share of the lever cooldown. `text` is told to whoever enters the world while it runs. GM /event lists them; /event <id> on|off|auto on test servers.",
+  "events": [
+    {"id": "forge_awakens", "name": "The Forge Awakens", "start": "2026-11-13T21:00:00", "end": "2026-11-16T03:00:00",
+     "maps": ["ashfall_peaks", "magma_caverns", "magma_depths", "sunken_forge"], "xp_mult": 1.5, "loot_mult": 1.25,
+     "boss_cooldown_mult": {"forgelord": 0.5},
+     "text": "The Forge Awakens: until Sunday night, +50% experience and +25% loot on the Ashfall Peaks, in the Magma Caverns and Depths and in the Sunken Forge, and the Forgelord's lever waits only 10 hours."}
+  ]
+}

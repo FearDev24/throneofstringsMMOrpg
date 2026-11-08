@@ -1,0 +1,90 @@
+extends TestCase
+## Timed world events (D-130) and the forge's achievements: an event raises XP and loot only on
+## its maps and only between its dates, shortens only the bosses it names, tells who enters; the
+## Sunken Forge's steps and the Forgelord unlock their achievements; the Forgelord counts for
+## the Lair Lords hunts; the hunters' marker stands by the crater.
+
+var tw: TestWorld
+
+func before_each() -> void:
+	tw = TestWorld.make()
+
+func _forge_event() -> Dictionary:
+	for e in tw.gs.events.list:
+		if str(e["id"]) == "forge_awakens":
+			return e
+	return {}
+
+func test_the_forge_event_runs_only_between_its_dates() -> void:
+	var e := _forge_event()
+	assert_false(e.is_empty(), "the Forge Awakens is scheduled")
+	var start := int(Time.get_unix_time_from_datetime_string(str(e["start"])))
+	var end := int(Time.get_unix_time_from_datetime_string(str(e["end"])))
+	assert_gt(end - start, 2 * 86400, "a whole weekend")
+	tw.gs.unix_offset = start - int(Time.get_unix_time_from_system()) - 60
+	assert_false(tw.gs.events.is_active(e), "not before it starts")
+	tw.gs.unix_offset = start - int(Time.get_unix_time_from_system()) + 60
+	assert_true(tw.gs.events.is_active(e), "on while it runs")
+	assert_eq(tw.gs.events.xp_mult("sunken_forge"), 1.5)
+	assert_eq(tw.gs.events.loot_mult("magma_depths"), 1.25)
+	assert_eq(tw.gs.events.xp_mult("town"), 1.0, "only on its maps")
+	assert_eq(tw.gs.events.boss_cooldown_mult("forgelord"), 0.5)
+	assert_eq(tw.gs.events.boss_cooldown_mult("orc_chief"), 1.0, "only the bosses it names")
+	tw.gs.unix_offset = end - int(Time.get_unix_time_from_system()) + 60
+	assert_false(tw.gs.events.is_active(e), "off after it ends")
+
+func test_an_event_raises_the_experience_on_its_maps() -> void:
+	var p := tw.spawn_player("Hunter", "warrior", "magma_depths", Vector2i(40, 7), 55)
+	var m := tw.spawn_monster("magma_salamander", "magma_depths", Vector2i(41, 7))
+	m.damage_by_player[p.id] = 100
+	var before := p.xp
+	tw.gs.experience.distribute_monster_xp(m)
+	var plain := p.xp - before
+	tw.gs.events.forced["forge_awakens"] = true
+	before = p.xp
+	tw.gs.experience.distribute_monster_xp(m)
+	var during := p.xp - before
+	assert_true(abs(during - int(round(plain * 1.5))) <= 2, "+50%% during the event (%d -> %d)" % [plain, during])
+
+func test_the_forgelord_waits_half_as_long_during_the_event() -> void:
+	tw.gs.events.forced["forge_awakens"] = true
+	var b: Dictionary = tw.gs.bosses.by_id["forgelord"]
+	var p := tw.spawn_player("Puller", "warrior", "sunken_forge", GridUtil.arr_to_v2i(b["slots"][0]), 58)
+	var lever: WorldEntities.WorldObject = null
+	for o in tw.gs.world.get_map("sunken_forge").objects.values():
+		if o.type == "boss_lever":
+			lever = o
+	tw.send(p, {"t": Proto.C_BOSS_LEVER, "obj": lever.id})
+	tw.advance(1500)
+	var left := tw.gs.bosses.cooldown_left(p, "forgelord")
+	assert_true(left > 9 * 3600 and left <= 10 * 3600, "10 hours instead of 20 (%d s)" % left)
+
+func test_who_enters_is_told_and_gms_can_switch_it() -> void:
+	assert_true(tw.gs.events.command(["forge_awakens", "on"]).contains("on"))
+	var p := tw.spawn_player("Arrival", "warrior", "town", Vector2i(36, 32), 55)
+	tw.clear_msgs()
+	tw.gs.events.on_enter(p)
+	var said := tw.msgs(p, Proto.S_NOTICE).map(func(n): return str(n["text"]))
+	assert_true(said.any(func(t): return t.contains("Forge Awakens")), "told on arrival: %s" % [said])
+	tw.gs.events.command(["forge_awakens", "auto"])
+	assert_false(tw.gs.events.forced.has("forge_awakens"), "back to its dates")
+
+func test_the_forge_achievements_unlock() -> void:
+	var p := tw.spawn_player("Smith", "warrior", "town", Vector2i(36, 32), 58)
+	tw.gs.dungeons.grant(p, "sunken_forge.bellows")
+	tw.gs.dungeons.grant(p, "sunken_forge.quench")
+	p.bosstiary["forgelord"] = {"seen": true, "kills": 1}
+	tw.gs.achievements.check(p)
+	for id in ["bellows_singer", "quencher", "mountain_heart"]:
+		assert_true(p.achievements.has(id), "%s unlocked" % id)
+	assert_false(p.achievements.has("forgebreaker"), "ten victories for that one")
+
+func test_the_forgelord_counts_for_the_lair_lords_and_the_marker_stands() -> void:
+	for t in tw.gs.hunting.cfg["tasks"]:
+		if str(t["id"]) in ["lairlords", "elite_lairs"]:
+			assert_true((t["monsters"] as Array).has("forgelord"), "%s includes the Forgelord" % t["id"])
+	var found := false
+	for o in tw.gs.world.get_map("ashfall_peaks").objects.values():
+		if str(o.props.get("key", "")) == "forge_marker":
+			found = str(o.props.get("text", "")).contains("Tamsin")
+	assert_true(found, "the hunters' marker by the crater points at Tamsin")

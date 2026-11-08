@@ -66,6 +66,7 @@ func set_level(p: ServerPlayer, level: int) -> void:
 ## experience are treated as a single unit and their share goes through SharedExperienceService.
 func distribute_monster_xp(m: ServerMonster) -> void:
 	var base := gs.forge.fury_xp(m, m.def.xp)
+	base = int(round(base * gs.events.xp_mult(m.map_id)))      # a world event on this map (D-130)
 	if base <= 0:
 		return
 	var total := 0

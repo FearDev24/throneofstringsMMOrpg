@@ -96,7 +96,7 @@ func _enter(room: String, pend: Dictionary) -> void:
 	var boss_name: String = gs.data.monsters[str(b["id"])].name
 	_clear_room(room)
 	var entry := GridUtil.arr_to_v2i(b["entry"])
-	var until := gs.unix_time() + cooldown_s()
+	var until := gs.unix_time() + int(cooldown_s() * gs.events.boss_cooldown_mult(str(b["id"])))   # shorter during an event (D-130)
 	for g in group:
 		g.boss_cooldowns[str(b["id"])] = until
 		seen(g, str(b["id"]))

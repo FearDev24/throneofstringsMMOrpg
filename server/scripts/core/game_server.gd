@@ -76,6 +76,7 @@ var forge: ForgeService
 var market: MarketService
 var hunting: HuntService
 var daily: DailyService
+var events: EventService
 var achievements: AchievementService
 var guilds: GuildService
 var weekly: WeeklyService
@@ -160,6 +161,7 @@ func _init(p_data: GameData, p_cfg: Configs.ServerConfig, p_persistence: Persist
 	market = MarketService.new(self)
 	hunting = HuntService.new(self)
 	daily = DailyService.new(self)
+	events = EventService.new(self)
 	achievements = AchievementService.new(self)
 	guilds = GuildService.new(self)
 	weekly = WeeklyService.new(self)

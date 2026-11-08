@@ -1925,3 +1925,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Art:** `tools/art/pixelfx_pack.py` (32x32 sheets, DawnBringer-32, seeded).
 - **Tests:** `test_pixelfx_pack` 3/0; the real client `tests/e2e/pixelfx_e2e.gd` 9/0 (a real fight
   for the recoil, the hit-stop, the dust and the glint), board docs/art_review/2026-11-07_pixelfx_pack.png.
+
+## D-130 — The forge in the game's systems, a hunters' marker and timed world events
+- **Owner, 2026-11-07:** "faça sua sugestão": the marker, the achievements and the weekend event
+  before the deploy, so they go out together.
+- **Hunters' marker** beside the crater mouth on the Ashfall Peaks: below are the caverns and the
+  depths, at the bottom an iron gate with a smith's mark, Ranger Tamsin knows how it opens, level
+  55 and up, go in a group (`tools/maps/sunken_forge_map.py` `crater_marker`).
+- **Achievements:** a `flag` kind (a dungeon flag of the character); Bellows Singer, Quencher,
+  Heart of the Mountain (the Forgelord once), Forgebreaker (ten times), Thrallbreaker (500
+  thralls). The Forgelord joins the Lair Lords and Elite Lair Lords hunts. "Defeat all three lair
+  bosses" stays true: three bosses are open (the Orc Chief, the Matriarch, the Forgelord).
+- **Timed world events** (`resources/data/events.json`, `EventService`): between `start` and `end`
+  (UTC) an event multiplies the experience and the loot of the creatures on its maps and shortens
+  the lever wait of the bosses it names; whoever enters the world is told. A GM lists them with
+  /event and switches one by hand with /event <id> on|off|auto (not saved). The first: **The
+  Forge Awakens**, Friday 13 November 18:00 to Sunday 15 November 23:59 (Brasília): +50% XP and
+  +25% loot on the Ashfall Peaks, the Magma Caverns and Depths and the Sunken Forge, and the
+  Forgelord's lever waits 10 hours instead of 20.
+- **Tests:** `test_events` (7: the dates, the maps, the boss, the arrival notice, the GM switch,
+  the achievements, the hunts and the marker); the real client `forge_extras_e2e` 4/0.

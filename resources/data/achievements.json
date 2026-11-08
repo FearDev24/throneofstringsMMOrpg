@@ -1,5 +1,5 @@
 {
-  "_notes": "Achievements (docs/ACHIEVEMENTS.md, D-065). Each has a kind and a goal, checked by the server from what the character already records. Kinds: kills_total (all creatures), kills (one creature: monster), level, bosses (different bosses killed), boss_kills (one boss: monster), hunter_rank, max_tier (highest tier made at the anvil), market_sold (trades sold on the market), furious_kills, daily_best (longest daily streak), quests_done, charms (charms unlocked), bank (bank balance).",
+  "_notes": "Achievements (docs/ACHIEVEMENTS.md, D-065). Each has a kind and a goal, checked by the server from what the character already records. Kinds: kills_total (all creatures), kills (one creature: monster), level, bosses (different bosses killed), boss_kills (one boss: monster), hunter_rank, max_tier (highest tier made at the anvil), market_sold (trades sold on the market), furious_kills, daily_best (longest daily streak), quests_done, charms (charms unlocked), bank (bank balance), flag (a dungeon flag of the character: D-130).",
   "achievements": [
     {"id": "first_blood",    "name": "First Blood",       "kind": "kills_total", "goal": 1,     "points": 5,  "text": "Kill your first creature."},
     {"id": "hunter_1000",    "name": "Seasoned Hunter",   "kind": "kills_total", "goal": 1000,  "points": 10, "text": "Kill 1,000 creatures."},
@@ -13,6 +13,11 @@
     {"id": "lever_puller",   "name": "Lever Puller",      "kind": "bosses", "goal": 1, "points": 10, "text": "Defeat a boss in its lair."},
     {"id": "lair_breaker",   "name": "Lair Breaker",      "kind": "bosses", "goal": 3, "points": 25, "text": "Defeat all three lair bosses."},
     {"id": "chief_hunter",   "name": "Chief Hunter",      "kind": "boss_kills", "monster": "orc_chief", "goal": 10, "points": 15, "text": "Defeat the Orc Chief 10 times."},
+    {"id": "bellows_singer", "name": "Bellows Singer",    "kind": "flag", "flag": "sunken_forge.bellows", "goal": 1, "points": 10, "text": "Sound the Bellows Song in the Sunken Forge."},
+    {"id": "quencher",       "name": "Quencher",          "kind": "flag", "flag": "sunken_forge.quench", "goal": 1, "points": 10, "text": "Perform the Quenching Rite in the Sunken Forge."},
+    {"id": "mountain_heart", "name": "Heart of the Mountain", "kind": "boss_kills", "monster": "forgelord", "goal": 1, "points": 20, "text": "Defeat the Forgelord."},
+    {"id": "forgebreaker",   "name": "Forgebreaker",      "kind": "boss_kills", "monster": "forgelord", "goal": 10, "points": 15, "text": "Defeat the Forgelord 10 times."},
+    {"id": "thrallbreaker",  "name": "Thrallbreaker",     "kind": "kills", "monster": "forge_thrall", "goal": 500, "points": 10, "text": "Kill 500 forge thralls."},
     {"id": "lodge_trapper",  "name": "Lodge Member",      "kind": "hunter_rank", "goal": 1, "points": 5,  "text": "Become a Trapper of the Hunters' Lodge."},
     {"id": "lodge_master",   "name": "Master of the Hunt","kind": "hunter_rank", "goal": 5, "points": 30, "text": "Reach the highest hunter rank."},
     {"id": "weaver_1",       "name": "Weaver's Apprentice","kind": "max_tier", "goal": 1,  "points": 5,  "text": "Give an item its first tier at the Weaver's Anvil."},

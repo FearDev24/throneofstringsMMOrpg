@@ -28,6 +28,7 @@ var forge_cfg := {}                  # resources/data/forge.json: item tiers, We
 var outfits_cfg := {}                # resources/data/outfits.json: looks, addons, colours (docs/OUTFITS.md)
 var cosmetics_cfg := {}              # resources/data/cosmetics.json: cosmetic effects (CosmeticCatalog, D-092)
 var pets_cfg := {}                   # resources/data/pets.json: pets and bestiary miniatures (PetCatalog, D-094)
+var events_cfg := {}                 # resources/data/events.json: timed world events (EventService, D-130)
 var pass_cfg := {}                   # resources/data/battle_pass.json: the battle pass season (BattlePassService, D-094)
 var pass_next_cfg := {}              # resources/data/battle_pass_next.json: the season after the beta (D-118)
 var npcs := {}
@@ -85,6 +86,8 @@ func load_all() -> void:
 	charm_rules = CharmDefs.load_into(charms, DATA_DIR + "charms.json")
 	var bc = DefUtil.load_json(DATA_DIR + "bosses.json")
 	bosses_cfg = bc if bc is Dictionary else {}
+	var ec = DefUtil.load_json(DATA_DIR + "events.json")
+	events_cfg = ec if ec is Dictionary else {}
 	var fc = DefUtil.load_json(DATA_DIR + "forge.json")
 	forge_cfg = fc if fc is Dictionary else {}
 	var oc = DefUtil.load_json(DATA_DIR + "outfits.json")

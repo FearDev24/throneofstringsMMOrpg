@@ -50,6 +50,8 @@ func value(p: ServerPlayer, a: Dictionary) -> int:
 			return p.charms_unlocked.size()
 		"bank":
 			return p.bank
+		"flag":
+			return 1 if p.flags.has(str(a.get("flag", ""))) else 0       # a dungeon step done (D-130)
 	return 0
 
 func points(p: ServerPlayer) -> int:

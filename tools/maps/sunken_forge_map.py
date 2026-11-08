@@ -309,8 +309,26 @@ def gate():
         f.write("\n")
 
 
+def crater_marker():
+    """A hunters' marker beside the crater mouth on the Ashfall Peaks (D-130): a player of level
+    55 learns there that the forge exists and who knows the way, before walking past its gate."""
+    path = os.path.join(MAPS, "ashfall_peaks.json")
+    d = json.load(open(path, encoding="utf-8"))
+    d["objects"] = [o for o in d["objects"] if o.get("key") != "forge_marker"]
+    m = sign(45, 13, "signpost", "Hunters' Marker",
+             "Scratched into a charred post by hunters: \"Below: the Magma Caverns, then the Magma Depths. At the bottom of the "
+             "depths, an iron gate with a smith's mark, and something beating behind it. Ranger Tamsin knows how it opens. "
+             "Level 55 and up, and go in a group.\"")
+    m["key"] = "forge_marker"
+    d["objects"].append(m)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
 if __name__ == "__main__":
     build()
     lair()
     gate()
+    crater_marker()
     print("sunken_forge.json, forgelord_lair.json and the Magma Depths' Forge Gate written")
