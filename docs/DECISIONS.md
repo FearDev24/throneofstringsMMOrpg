@@ -2041,3 +2041,10 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   (sprites.json). The knight: side [1, 2] at 8 px a frame, back/front [0, 1, 2, 3] at 4 px a
   frame, no blink there: one cycle per tile in every direction. Seen in the real client:
   side 1, 2, 1, 2...; back/front 1, 2, 3, 0... (`knight_e2e`).
+- **New models on the knight (owner, same day: "crie novas artes usando essa como âncora"):**
+  `tools/art/knight_family.py` keeps the knight's body, arms, legs, walk and bob in every frame and
+  view, and gives each model its own head and materials drawn to the knight's rules: Patrol Ranger
+  (a green hood over a face, leather and moss), Thread Mage (a pointed hat with a gold band, a white
+  beard, violet), Veiled Cleric (a white veil with folds and a gold circlet, pale steel and gold).
+  Test outfits `kranger`, `kmage`, `kcleric` (GM /outfit), unlocked on Adm Leo (backup beside it);
+  `knight_family_e2e` 16/0 (each worn, each view on its own sheet), boards in `sprite test/`.

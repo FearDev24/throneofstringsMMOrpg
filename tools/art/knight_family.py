@@ -1,0 +1,273 @@
+"""New models anchored on the owner's knight (2026-11-09, `sprite test/`): the knight's own body,
+arms, legs and walk (every frame, every view, the same bob) carry new heads and new materials,
+drawn to its rules: a black outline, 16x16, the head down to row 8 (side, back) or row 9 (front),
+a dark base tone with a lit trim, warm accents.
+
+  ranger   Patrulheira: a green hood over a visible face, leather and moss cloth
+  mage     Mago: a tall pointed hat with a gold band, a white beard, a violet coat
+  cleric   Clériga: a white veil with a gold circlet, pale steel and gold
+
+  python tools/art/knight_family.py            # writes sprite test/familia_preview.png
+  python tools/art/knight_family.py --sheets   # also writes the game sheets (art_src/characters)
+"""
+import json
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+SRC = "sprite test"
+KEY = {(0, 0, 0): "K", (11, 11, 10): "k", (24, 23, 23): "d", (84, 78, 78): "A", (122, 34, 25): "r", (193, 193, 193): "s",
+       (208, 168, 47): "G", (218, 88, 66): "R", (236, 235, 148): "c", (244, 243, 110): "Y", (248, 152, 80): "O"}
+
+
+def load(name, n):
+    im = Image.open(os.path.join(SRC, name)).convert("RGBA")
+    out = []
+    for f in range(n):
+        g = []
+        for y in range(16):
+            r = ""
+            for x in range(16):
+                p = im.getpixel((f * 16 + x, y))
+                r += "." if p[3] == 0 else KEY[p[:3]]
+            g.append(r)
+        out.append(g)
+    return out
+
+
+KNIGHT = {"side_idle": load("idle de lado1.png", 2), "side": load("cavaleiro  dir walk.png", 2),
+          "west": load("cavaleiro  esq walk.png", 2), "north": load("cavaleiro walk north.png", 4),
+          "south": load("cavaleiro_southwalk.png", 4)}
+SPLIT = {"side_idle": 9, "side": 9, "west": 9, "north": 9, "south": 10}      # first body row (no bob)
+VIEW_OF = {"side_idle": "side", "side": "side", "west": "west", "north": "north", "south": "south"}
+
+# ---- the heads (rows 0 .. SPLIT-1 of a frame without bob); letters: K outline, H/h main and lit,
+# S/s skin and shade, e eye, B beard, W/w veil, T trim (gold), t trim shade, P hat, p hat lit
+HEADS = {
+    "ranger": {
+        "side": [
+            "......KKKKK.....",
+            "....KKHHHHHK....",
+            "...KHHhhHHHHK...",
+            "...KHhHHHKKKK...",
+            "..KHHhHHKSSSK...",
+            "..KHHHHKSSeSK...",
+            "..KHHHHKSSSsK...",
+            "...KHHHHKSSK....",
+            "...KHHHHHKKK....",
+        ],
+        "north": [
+            ".....KKKKKK.....",
+            "....KHHHHHHK....",
+            "...KHhhHHHHHK...",
+            "...KHhHHHHHHK...",
+            "...KHHHHHHHHK...",
+            "...KHHHHHHHHK...",
+            "...KHHHHHHHHK...",
+            "...KKHHHHHHKK...",
+            "...KHHHHHHHHK...",
+        ],
+        "south": [
+            ".....KKKKKK.....",
+            "....KHHHHHHK....",
+            "...KHhhHHHHHK...",
+            "...KHKKKKKKHK...",
+            "...KKSSSSSSKK...",
+            "...KSSeSSeSSK...",
+            "...KSSSSSSSSK...",
+            "...KHsSSSSsHK...",
+            "...KHHKSSKHHK...",
+            "...KKHHHHHHKK...",
+        ],
+    },
+    "mage": {
+        "side": [
+            ".........KK.....",
+            "......KKKPK.....",
+            ".....KPPPPK.....",
+            "...KKPpPPPPKK...",
+            "..KTTTTTTTTTTK..",
+            "...KKKKKSSSKK...",
+            "....KSSKSSeSK...",
+            "....KBBSSBBBK...",
+            ".....KBBBBBK....",
+        ],
+        "north": [
+            ".......KK.......",
+            "......KPPK......",
+            ".....KPpPPK.....",
+            "....KPpPPPPK....",
+            "...KPPPPPPPPK...",
+            "..KTTTTTTTTTTK..",
+            "...KKPPPPPPKK...",
+            "....KPPPPPPK....",
+            "...KKPPPPPPKK...",
+        ],
+        "south": [
+            ".......KK.......",
+            "......KPPK......",
+            ".....KPpPPK.....",
+            "....KPpPPPPK....",
+            "..KTTTTTTTTTTK..",
+            "...KKSSSSSSKK...",
+            "...KSSeSSeSSK...",
+            "...KSBBSSBBSK...",
+            "...KBBBBBBBBK...",
+            "....KKBBBBKK....",
+        ],
+    },
+    "cleric": {
+        "side": [
+            ".....KKKKKK.....",
+            "....KWWTTTWK....",
+            "...KWwWWWWWWK...",
+            "...KWwWvKKKKK...",
+            "..KWWwvKSSSSK...",
+            "..KWWvWKSSeSK...",
+            "..KWvWWKSSSsK...",
+            "...KvWWWKSSK....",
+            "...KWvWWvKKK....",
+        ],
+        "north": [
+            ".....KKKKKK.....",
+            "....KTTTTTTK....",
+            "...KwWtTTtWvK...",
+            "...KwWWWWWWvK...",
+            "...KWwWvWWwvK...",
+            "...KWwWvWWwvK...",
+            "...KWwWvWWWvK...",
+            "...KKWWvWWvKK...",
+            "...KWWWvWWWvK...",
+        ],
+        "south": [
+            ".....KKKKKK.....",
+            "....KWTTTTWK....",
+            "...KWwWTTWWWK...",
+            "...KWKKKKKKWK...",
+            "...KKSSSSSSKK...",
+            "...KSSeSSeSSK...",
+            "...KSSSSSSSSK...",
+            "...KWsSSSSsWK...",
+            "...KWWKSSKWWK...",
+            "...KKWWWWWWKK...",
+        ],
+    },
+}
+# body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
+PALETTES = {
+    "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
+               "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
+    "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
+             "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
+    "cleric": {"A": "#9badb7", "G": "#fbf236", "O": "#8a6f30", "s": "#ffffff",
+               "W": "#cbdbfc", "w": "#ffffff", "v": "#9badb7", "T": "#fbf236", "t": "#8a6f30", "S": "#eec39a", "e": "#222034"},
+}
+BASE = {"K": "#000000", "k": "#0b0b0a", "d": "#181717"}
+
+
+def bob_of(frame):
+    for y, r in enumerate(frame):
+        if r.strip("."):
+            return y
+    return 0
+
+
+def mirror(rows):
+    return [r[::-1] for r in rows]
+
+
+def compose(model, view_key, frame):
+    head_view = VIEW_OF[view_key]
+    heads = HEADS[model]
+    head = heads["side"] if head_view == "side" else mirror(heads["side"]) if head_view == "west" else heads[head_view]
+    b = bob_of(frame)
+    split = SPLIT[view_key] + b
+    g = [list(r) for r in frame]
+    for y in range(min(split, 16)):
+        g[y] = ["."] * 16                                   # the knight's helmet goes
+    for i, r in enumerate(head):
+        y = i + b
+        if 0 <= y < 16:
+            for x, c in enumerate(r):
+                if c != ".":
+                    g[y][x] = c
+    return ["".join(r) for r in g]
+
+
+def render(rows, pal):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    full = dict(BASE, **pal)
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c == ".":
+                continue
+            hx = full.get(c)
+            if hx is None:
+                hx = {"R": "#da5842", "r": "#7a2219", "c": "#ecebb4", "Y": "#f4f36e"}.get(c, "#ff00ff")
+            im.putpixel((x, y), tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+    return im
+
+
+ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 0), ("west", 1), ("north", 0), ("north", 1), ("north", 2),
+         ("north", 3), ("south", 0), ("south", 1), ("south", 2), ("south", 3)]
+
+
+def preview():
+    sc, pad = 5, 6
+    names = [("Cavaleiro (âncora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric")]
+    W = len(ORDER) * (16 * sc + pad) + 150
+    H = len(names) * (16 * sc + pad) + pad
+    out = Image.new("RGBA", (W, H), (58, 63, 74, 255))
+    d = ImageDraw.Draw(out)
+    knight_pal = {"A": "#544e4e", "G": "#d0a82f", "O": "#f89850", "s": "#c1c1c1"}
+    for i, (label, model) in enumerate(names):
+        y = pad + i * (16 * sc + pad)
+        d.text((6, y + 34), label, fill=(255, 235, 160, 255))
+        for j, (vk, f) in enumerate(ORDER):
+            fr = KNIGHT[vk][f]
+            rows = fr if model is None else compose(model, vk, fr)
+            im = render(rows, knight_pal if model is None else PALETTES[model])
+            out.alpha_composite(im.resize((16 * sc, 16 * sc), Image.NEAREST), (150 + j * (16 * sc + pad), y))
+    out.save(os.path.join(SRC, "familia_preview.png"))
+    print("sprite test/familia_preview.png")
+
+
+if __name__ == "__main__":
+    preview()
+
+
+# ---- the game sheets (--sheets): the knight's layout and walk (tools/art/knight_outfit.py) ---------
+LAYOUT = {
+    "": [("side_idle", 0), ("side", 0), ("side", 1), ("side_idle", 1), ("side", 0), ("side_idle", 0), ("side_idle", 1), ("side_idle", 0)],
+    "_w": [("west", 0), ("west", 0), ("west", 1), ("west", 0), ("west", 1), ("west", 0), ("west", 0), ("west", 0)],
+    "_n": [("north", 0), ("north", 1), ("north", 2), ("north", 3), ("north", 1), ("north", 0), ("north", 2), ("north", 0)],
+    "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
+}
+NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric"}
+
+
+def sheets():
+    written = []
+    for model in ("ranger", "mage", "cleric"):
+        full = dict(BASE, **PALETTES[model])
+        for suf, frames in LAYOUT.items():
+            rows = [compose(model, vk, KNIGHT[vk][f]) for (vk, f) in frames]
+            used = sorted({c for fr in rows for r in fr for c in r} - {"."})
+            missing = [c for c in used if c not in full]
+            assert not missing, (model, suf, missing)
+            sid = "outfit_k%s%s" % (model, suf)
+            d = {"id": sid, "category": "characters", "size": 16, "outline": "none",
+                 "notes": "%s: a new model on the owner's knight (body, walk and outline), its own head and materials. "
+                          "(tools/art/knight_family.py)" % NAMES[model],
+                 "palette": dict({".": "transparent"}, **{c: full[c] for c in used}), "frames": rows}
+            path = "art_src/characters/%s.sprite.json" % sid
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(d, fh, indent=2)
+                fh.write("\n")
+            written.append(path)
+    print(" ".join(written))
+
+
+if "--sheets" in sys.argv:
+    sheets()
