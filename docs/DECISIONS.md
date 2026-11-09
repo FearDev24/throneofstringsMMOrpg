@@ -2063,3 +2063,11 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Grove Druid (owner's reference image, same day):** `kdruid`: a green hood with antler branches
   and leaves and the face in its shadow, a cream fur mantle with a wooden medallion, a cream tabard,
   brown trousers and boots, a ragged green cape. Unlocked on Adm Leo; `knight_family_e2e` 36/0.
+- **Subtler side steps (owner, same day: "melhorar os pés ... somente os passos das laterais"):**
+  the drawn side walk moved the front foot 3-4 px at once and dropped the body a pixel.
+  `tools/art/knight_side_steps.py` keeps the head and torso still (the idle frame) and redraws only
+  the legs in four beats (a short stride, feet together, the passing step, feet together), mirrored
+  under the owner's own left-facing body; the side walks [1, 0, 2, 0] at 4 px a frame, like the
+  back and front, which are unchanged. Applied to the knight and the six models; the owner's
+  drawings in `sprite test/` are untouched. Board `sprite test/passos_laterais.png`;
+  `knight_e2e` (side 1, 0, 2, 0...) and `knight_family_e2e` 36/0.

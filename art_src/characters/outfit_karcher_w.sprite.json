@@ -17,8 +17,7 @@
     "S": "#eec39a",
     "T": "#d9a066",
     "c": "#6abe30",
-    "e": "#222034",
-    "s": "#eec39a"
+    "e": "#222034"
   },
   "frames": [
     [
@@ -52,13 +51,12 @@
       "....KKKCCCK.....",
       "....KKKCTK......",
       "....KAAKKK......",
-      ".....KKOOK......",
-      "....KKKBBK......",
-      "...KLLKKKK......",
-      "....KKKKK......."
+      "....KAKOOK......",
+      "....KLKKBBK.....",
+      "...KLLKKLLK.....",
+      "...KKKK.KKK....."
     ],
     [
-      "................",
       "............RR..",
       "......KKKKKRR...",
       "....KKCCCCCK....",
@@ -68,12 +66,13 @@
       "....KSeSSKNNNK..",
       "....KSSSSKNNNK..",
       ".....KSSKKNNK...",
-      ".....KKKKKKK....",
-      ".....KTCKCKK....",
-      ".....KOOKsAKK...",
-      ".....KKKAAsAAK..",
-      "....KLLLKKKLLK..",
-      ".....KKK...KKK.."
+      "....KKKCCCK.....",
+      "....KKKCTK......",
+      "....KAAKKK......",
+      ".....KKOOK......",
+      "....KKKBBK......",
+      "....KLKKLLK.....",
+      "....KKKKKK......"
     ],
     [
       "............RR..",
@@ -94,7 +93,6 @@
       "....KKKKK......."
     ],
     [
-      "................",
       "............RR..",
       "......KKKKKRR...",
       "....KKCCCCCK....",
@@ -104,12 +102,13 @@
       "....KSeSSKNNNK..",
       "....KSSSSKNNNK..",
       ".....KSSKKNNK...",
-      ".....KKKKKKK....",
-      ".....KTCKCKK....",
-      ".....KOOKsAKK...",
-      ".....KKKAAsAAK..",
-      "....KLLLKKKLLK..",
-      ".....KKK...KKK.."
+      "....KKKCCCK.....",
+      "....KKKCTK......",
+      "....KAAKKK......",
+      "....KAKOOK......",
+      "....KLKKBBK.....",
+      "...KLLKKLLK.....",
+      "...KKKK.KKK....."
     ],
     [
       "............RR..",

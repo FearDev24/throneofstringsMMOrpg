@@ -48,13 +48,12 @@
       "....KKKGGAK.....",
       "....KKKAAK......",
       "....KAAKKK......",
-      ".....KKOOK......",
-      "....KKKOOK......",
-      "...KAAKKKK......",
-      "....KKKKK......."
+      "....KAKOOK......",
+      "....KAKKOOK.....",
+      "...KAAKKAAK.....",
+      "...KKKK.KKK....."
     ],
     [
-      "................",
       ".....KKKKK......",
       "....KHHHHHKK....",
       "...KHHHHhhHHK...",
@@ -64,12 +63,13 @@
       "...KsSSSKHHHHK..",
       "....KSSKHHHHK...",
       "....KKKHHHHHK...",
-      ".....KKKKKKK....",
-      ".....KOOKAKK....",
-      ".....KOOKsAKK...",
-      ".....KKKAAsAAK..",
-      "....KAAAKKKAAK..",
-      ".....KKK...KKK.."
+      "....KKKGGAK.....",
+      "....KKKAAK......",
+      "....KAAKKK......",
+      ".....KKOOK......",
+      "....KKKOOK......",
+      "....KAKKAAK.....",
+      "....KKKKKK......"
     ],
     [
       ".....KKKKK......",
@@ -90,7 +90,6 @@
       "....KKKKK......."
     ],
     [
-      "................",
       ".....KKKKK......",
       "....KHHHHHKK....",
       "...KHHHHhhHHK...",
@@ -100,12 +99,13 @@
       "...KsSSSKHHHHK..",
       "....KSSKHHHHK...",
       "....KKKHHHHHK...",
-      ".....KKKKKKK....",
-      ".....KOOKAKK....",
-      ".....KOOKsAKK...",
-      ".....KKKAAsAAK..",
-      "....KAAAKKKAAK..",
-      ".....KKK...KKK.."
+      "....KKKGGAK.....",
+      "....KKKAAK......",
+      "....KAAKKK......",
+      "....KAKOOK......",
+      "....KAKKOOK.....",
+      "...KAAKKAAK.....",
+      "...KKKK.KKK....."
     ],
     [
       ".....KKKKK......",

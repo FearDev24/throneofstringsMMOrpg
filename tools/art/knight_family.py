@@ -36,8 +36,15 @@ def load(name, n):
     return out
 
 
-KNIGHT = {"side_idle": load("idle de lado1.png", 2), "side": load("cavaleiro  dir walk.png", 2),
-          "west": load("cavaleiro  esq walk.png", 2), "north": load("cavaleiro walk north.png", 4),
+def from_image(im):
+    return ["".join("." if im.getpixel((x, y))[3] == 0 else KEY[im.getpixel((x, y))[:3]] for x in range(16)) for y in range(16)]
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from knight_side_steps import side_frames  # noqa: E402
+_SF = side_frames()                                   # the subtler side steps (only the legs move)
+KNIGHT = {"side_idle": load("idle de lado1.png", 2), "side": [from_image(im) for im in _SF["east"][1:]],
+          "west": [from_image(im) for im in _SF["west"]], "north": load("cavaleiro walk north.png", 4),
           "south": load("cavaleiro_southwalk.png", 4)}
 SPLIT = {"side_idle": 9, "side": 9, "west": 9, "north": 9, "south": 10}      # first body row (no bob)
 VIEW_OF = {"side_idle": "side", "side": "side", "west": "west", "north": "north", "south": "south"}
@@ -549,7 +556,7 @@ def render(rows, pal):
     return im
 
 
-ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 0), ("west", 1), ("north", 0), ("north", 1), ("north", 2),
+ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 1), ("west", 2), ("north", 0), ("north", 1), ("north", 2),
          ("north", 3), ("south", 0), ("south", 1), ("south", 2), ("south", 3)]
 
 
@@ -580,7 +587,7 @@ if __name__ == "__main__":
 # ---- the game sheets (--sheets): the knight's layout and walk (tools/art/knight_outfit.py) ---------
 LAYOUT = {
     "": [("side_idle", 0), ("side", 0), ("side", 1), ("side_idle", 1), ("side", 0), ("side_idle", 0), ("side_idle", 1), ("side_idle", 0)],
-    "_w": [("west", 0), ("west", 0), ("west", 1), ("west", 0), ("west", 1), ("west", 0), ("west", 0), ("west", 0)],
+    "_w": [("west", 0), ("west", 1), ("west", 2), ("west", 0), ("west", 1), ("west", 0), ("west", 0), ("west", 0)],
     "_n": [("north", 0), ("north", 1), ("north", 2), ("north", 3), ("north", 1), ("north", 0), ("north", 2), ("north", 0)],
     "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
 }

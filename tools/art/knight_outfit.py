@@ -9,9 +9,9 @@ outfit sheets, colours kept exactly as drawn. Each view is one 8-frame sheet
   outfit_knight_s    the front ("cavaleiro_southwalk", 4 steps)
 
 The drawings have no attack or cast frames yet: those reuse the walk and idle frames. The walk
-(sprites.json "outfit_knight"): on the side the two steps alone, half a tile each (stride 8 px);
-on the back and front the four steps in order, a quarter tile each (stride 4 px): both make one
-whole cycle per tile, and the idle frame never cuts into the walk.
+(sprites.json "outfit_knight"): on the side four beats [1, 0, 2, 0] (stride, feet together,
+passing, feet together; tools/art/knight_side_steps.py: only the legs move), on the back and
+front the four drawn steps in order, a quarter tile each (stride 4 px): one cycle per tile.
 
   python tools/art/knight_outfit.py
   godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/characters/outfit_knight*.sprite.json
@@ -31,15 +31,21 @@ def frames(name, n):
 
 
 idle = frames("idle de lado1.png", 2)
-east = frames("cavaleiro  dir walk.png", 2)
-west = frames("cavaleiro  esq walk.png", 2)
+# the side steps: the subtler four-beat walk (tools/art/knight_side_steps.py), the owner's
+# drawings in sprite test/ left as they are
+import sys  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from knight_side_steps import side_frames  # noqa: E402
+_sf = side_frames()
+east = _sf["east"][1:]                     # stride, passing
+west = _sf["west"]                         # together, stride, passing
 north = frames("cavaleiro walk north.png", 4)
 south = frames("cavaleiro_southwalk.png", 4)
 
 SHEETS = {
     # side, facing right: idle, the two steps, the second idle as the blink, then the poses
     "outfit_knight": [idle[0], east[0], east[1], idle[1], east[0], idle[0], idle[1], idle[0]],
-    "outfit_knight_w": [west[0], west[0], west[1], west[0], west[1], west[0], west[0], west[0]],
+    "outfit_knight_w": [west[0], west[1], west[2], west[0], west[1], west[0], west[0], west[0]],
     # back and front: the owner's four steps in order (sprites.json walks them 0, 1, 2, 3 there:
     # dir_walk_frames), so no step is skipped or repeated
     "outfit_knight_n": [north[0], north[1], north[2], north[3], north[1], north[0], north[2], north[0]],

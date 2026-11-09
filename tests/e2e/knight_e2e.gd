@@ -37,7 +37,8 @@ func run() -> void:
 		say("%s: %s flip=%s" % [leg[0], tex, v.sprite.flip_h if v else "-"])
 		say("%s walk frames: %s" % [leg[0], seen])
 		if str(leg[0]) in ["east", "west"]:
-			check("%s: only the two steps while walking (no idle between)" % leg[0], not seen.is_empty() and seen.all(func(f): return f in [1, 2]), str(seen))
+			# four beats, only the legs moving (tools/art/knight_side_steps.py): stride, feet together, passing
+			check("%s: the subtle four-beat side walk" % leg[0], seen.has(1) and seen.has(2) and seen.all(func(f): return f in [0, 1, 2]), str(seen))
 		else:
 			check("%s: the four steps in order" % leg[0], seen.has(0) and seen.has(1) and seen.has(2) and seen.has(3), str(seen))
 		match str(leg[0]):
