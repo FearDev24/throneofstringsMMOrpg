@@ -130,3 +130,40 @@ func test_every_scheduled_event_is_well_formed_and_none_overlap() -> void:
 			assert_true(en <= int(sp.x) or s >= int(sp.y), "%s does not overlap another event" % id)
 		spans.append(Vector2i(s, en))
 	assert_gt(spans.size(), 3, "a month of weekends is scheduled")
+
+# ---- reminders (D-133) -------------------------------------------------------------------------
+func test_reminders_come_a_day_and_an_hour_before_and_at_the_start() -> void:
+	var e := _forge_event()
+	var start := int(Time.get_unix_time_from_datetime_string(str(e["start"])))
+	var sys := int(Time.get_unix_time_from_system())
+	var p := tw.spawn_player("Listener", "warrior", "town", Vector2i(36, 32), 55)
+	tw.gs.unix_offset = start - 24 * 3600 - 30 - sys
+	tw.gs.events._last_check = -1
+	tw.gs.events.tick()                                   # the first check only sets the clock
+	tw.clear_msgs()
+	tw.gs.unix_offset += 90
+	tw.gs.events.tick()
+	var said := tw.msgs(p, Proto.S_NOTICE).map(func(n): return str(n["text"]))
+	assert_true(said.any(func(t): return t.begins_with("Tomorrow: The Forge Awakens")), "a day before: %s" % [said])
+	tw.clear_msgs()
+	tw.gs.unix_offset += 120
+	tw.gs.events.tick()
+	assert_true(tw.msgs(p, Proto.S_NOTICE).is_empty(), "nothing twice")
+	tw.gs.unix_offset = start - 3600 + 30 - sys
+	tw.gs.events.tick()
+	said = tw.msgs(p, Proto.S_NOTICE).map(func(n): return str(n["text"]))
+	assert_true(said.any(func(t): return t == "In one hour: The Forge Awakens."), "an hour before: %s" % [said])
+	tw.clear_msgs()
+	tw.gs.unix_offset = start + 30 - sys
+	tw.gs.events.tick()
+	said = tw.msgs(p, Proto.S_NOTICE).map(func(n): return str(n["text"]))
+	assert_true(said.any(func(t): return t.begins_with("The Forge Awakens has begun!")), "at the start: %s" % [said])
+	tw.clear_msgs()
+	tw.gs.events.on_enter(p)
+	var lines := tw.msgs(p, Proto.S_MSG).map(func(n): return str(n.get("text", "")))
+	assert_true(lines.any(func(t): return t.contains("left.")), "arrivals see the time left: %s" % [lines])
+	Lang.setup()
+	Lang.set_language("pt_BR")
+	assert_eq(Lang.t("In one hour: The Forge Awakens."), "Em uma hora: A Forja Desperta.", "in Portuguese too")
+	assert_eq(Lang.t("The Forge Awakens: 30h left."), "A Forja Desperta: faltam 30h.")
+	Lang.set_language("en")

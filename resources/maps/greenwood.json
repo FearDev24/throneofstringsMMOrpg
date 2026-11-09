@@ -51,8 +51,9 @@
         18
       ],
       "radius": 4,
-      "count": 4,
-      "respawn_seconds": 30
+      "count": 6,
+      "respawn_seconds": 25,
+      "block_radius": 1
     },
     {
       "id": "gw_rats_b",
@@ -62,8 +63,9 @@
         46
       ],
       "radius": 4,
-      "count": 4,
-      "respawn_seconds": 30
+      "count": 6,
+      "respawn_seconds": 25,
+      "block_radius": 1
     },
     {
       "id": "gw_rats_c",
@@ -73,8 +75,9 @@
         24
       ],
       "radius": 3,
-      "count": 3,
-      "respawn_seconds": 30
+      "count": 5,
+      "respawn_seconds": 25,
+      "block_radius": 1
     },
     {
       "id": "gw_wolves_a",
@@ -128,8 +131,9 @@
         40
       ],
       "radius": 4,
-      "count": 4,
-      "respawn_seconds": 45
+      "count": 6,
+      "respawn_seconds": 35,
+      "block_radius": 1
     },
     {
       "id": "gw_thornlings_b",
@@ -139,8 +143,9 @@
         8
       ],
       "radius": 4,
-      "count": 3,
-      "respawn_seconds": 45
+      "count": 5,
+      "respawn_seconds": 35,
+      "block_radius": 1
     }
   ],
   "rows": [

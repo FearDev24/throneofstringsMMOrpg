@@ -1983,3 +1983,40 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   shadows gliding in water. Few at a time, near the camera only; none move a character.
 - **Tests:** `test_events` (9, with the hunt line and the calendar); the real client
   `critters_e2e` 9/0 (the wipe, butterflies, a bird, fish, bats, none underground).
+
+## D-133 — Event reminders, weather, the newcomer's first hour, a beginner's guide
+- **Owner, 2026-11-09:** "faça 1,2,3,4,5" (the deploy, reminders, weather, a first-hour review
+  with fixes, a "start here" guide).
+- **Event reminders** (EventService.tick, once a minute): everyone online is told a day before an
+  event, an hour before and when it begins; a restart never repeats a reminder already passed.
+  Who enters during an event sees the time left; in the two days before, when it starts.
+- **Weather** (AmbientFx, open land only): ash over the Ashfall Peaks (dark flakes, an ember now
+  and then), snow on Frostfen Reach, the Wyrm Spine and the Split Ridge (some 2-px flakes), a
+  fine slanted rain over the Mirefen Verge, the Rootwood and the Blighted Ruins.
+- **First-hour review** (docs/launch/2026-11-09_primeira_hora.md, by the launch advisor in the
+  real client). Fixed:
+  - The Awakening is handed in with the Herald's third answer (a talk-only story quest whose
+    turn-in NPC is the one answering; the answer stays above the closing words); the tutorial
+    card says so.
+  - Crown of Ash (the Orc Chief) asks for level 20 and says "with a group" (it was level 8).
+  - An NPC's name tag goes through the catalog, so the Herald's tag reads like its window.
+  - The daily chest, held back during the tutorial, opens when the tutorial ends or is skipped;
+    on day 1 it says "Open today's chest to start your streak".
+  - The offline-training dummies by the arrival point at the free straw dummies in the yard.
+  - Greenwood: rats 11 -> 17, thornlings 7 -> 11, respawn 25/35 s, block radius 1 (newcomers
+    stand among them).
+  - The HUD's black fade on a map change is gone: the world's pixel wipe (D-132) is the one
+    transition.
+  Not done (owner's call): the Tracks That End / The First Threads overlap (making one require the
+  other breaks the main chain's rules), moving the straw-dummy yard to the square, the thorn
+  bundle for every damager, the Quests window on short screens.
+- **Guide:** docs/guides/00_comece_aqui.md (vocations, the first hour, where to hunt to 25,
+  surviving, every day, playing together).
+- **Tests:** `test_events` (10, reminders), `test_onboarding` (+2: the hand-in and its rewards),
+  `test_quests` (talk-only story quests may hand in on their own); the real client
+  `weather_e2e` 10/0, `first_hour_e2e` 5/0.
+- **Also (owner "faça", same day):** a click walks a player as far as 60 tiles (path up to 120;
+  the yard is 45 tiles from the arrival and the old 30 ignored the click); the forge's daily task
+  *Cold Iron* (Tamsin, level 55, after The Sunken Forge: 5 Slag Ingots, 60,000 XP, 2,500 gold, every
+  20 h). The two Tamsin quests of the first hour stay as they are: one talk and the same
+  thornlings count for both, so they go together, not two ways.

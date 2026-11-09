@@ -298,3 +298,38 @@ func test_straw_dummies_stand_still_and_never_start_a_fight() -> void:
 	tw.advance(6000)
 	assert_eq(d.pos, home, "does not chase an attacker")
 	assert_true(d.def.stationary and not d.def.aggressive)
+
+# ---- first-hour review (D-133) ---------------------------------------------------------------
+func test_the_awakening_is_handed_in_with_the_last_answer() -> void:
+	var tw2 := TestWorld.make()
+	var p := tw2.spawn_player("Waker", "warrior", "town", Vector2i(36, 32), 1)
+	p.quests["awakening"] = {"state": "active", "progress": {}}
+	var herald: WorldEntities.ServerNpc = null
+	for c in tw2.gs.world.entities.values():
+		if c is WorldEntities.ServerNpc and c.def.id == "herald":
+			herald = c
+	tw2.gs.world.change_map(p, herald.map_id, herald.pos + Vector2i(0, 1))
+	for topic in ["where am i?", "who brought me here?"]:
+		tw2.send(p, {"t": Proto.C_NPC_TALK, "npc": herald.id, "topic": topic})
+	assert_eq(tw2.gs.quests.state_of(p, "awakening"), "active", "two of three questions: still going")
+	tw2.send(p, {"t": Proto.C_NPC_TALK, "npc": herald.id, "topic": "can i go home?"})
+	assert_eq(tw2.gs.quests.state_of(p, "awakening"), "done", "the third answer hands it in")
+	var said := str(tw2.last(p, Proto.S_NPC)["text"])
+	var q: Defs.QuestDefinition = tw2.gs.data.quests["awakening"]
+	assert_true(said.ends_with(q.complete_text), "the closing words follow the answer")
+
+func test_the_awakening_still_pays_its_rewards() -> void:
+	var tw2 := TestWorld.make()
+	var p := tw2.spawn_player("Payee", "warrior", "town", Vector2i(36, 32), 1)
+	p.quests["awakening"] = {"state": "active", "progress": {}}
+	var herald: WorldEntities.ServerNpc = null
+	for c in tw2.gs.world.entities.values():
+		if c is WorldEntities.ServerNpc and c.def.id == "herald":
+			herald = c
+	tw2.gs.world.change_map(p, herald.map_id, herald.pos + Vector2i(0, 1))
+	var xp := p.xp
+	for topic in ["where am i?", "who brought me here?", "can i go home?"]:
+		tw2.send(p, {"t": Proto.C_NPC_TALK, "npc": herald.id, "topic": topic})
+	var q: Defs.QuestDefinition = tw2.gs.data.quests["awakening"]
+	assert_eq(p.xp - xp, int(q.rewards["xp"]), "the XP reward")
+	assert_gt(tw2.gs.inventory.count_item(p, "health_potion"), 0, "the potions")

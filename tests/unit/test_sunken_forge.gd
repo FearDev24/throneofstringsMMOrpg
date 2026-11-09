@@ -324,3 +324,28 @@ func test_slag_hurl_leaves_molten_ground_that_burns_and_cools() -> void:
 	assert_lt(far.hp, far.max_hp, "standing in it burns")
 	tw.advance(14000, 200)
 	assert_true(tw.gs.boss_mech.pool_tiles(b).is_empty(), "it cools")
+
+# ---- the forge's daily task (D-133) ------------------------------------------------------------
+func test_cold_iron_is_a_daily_after_the_sunken_forge() -> void:
+	var tam := _npc("ranger")
+	var p := tw.spawn_player("Daily", "warrior", tam.map_id, tam.pos + Vector2i(0, 1), 58)
+	tw.gs.world.get_map(tam.map_id).move_creature(p, tam.pos + Vector2i(0, 1))
+	tw.send(p, {"t": Proto.C_QUEST_ACCEPT, "npc": tam.id, "quest": "daily_forge_slag"})
+	assert_eq(tw.gs.quests.state_of(p, "daily_forge_slag"), "none", "not before The Sunken Forge")
+	p.quests["the_sunken_forge"] = {"state": "done", "progress": {}}
+	tw.send(p, {"t": Proto.C_QUEST_ACCEPT, "npc": tam.id, "quest": "daily_forge_slag"})
+	tw.gs.inventory.add_item(p, "slag_ingot", 5)
+	tw.send(p, {"t": Proto.C_QUEST_TURN_IN, "npc": tam.id, "quest": "daily_forge_slag"})
+	assert_eq(tw.gs.quests.state_of(p, "daily_forge_slag"), "done")
+	assert_eq(tw.gs.inventory.count_item(p, "slag_ingot"), 0, "the ingots were handed over")
+	tw.send(p, {"t": Proto.C_QUEST_ACCEPT, "npc": tam.id, "quest": "daily_forge_slag"})
+	assert_ne(tw.gs.quests.state_of(p, "daily_forge_slag"), "active", "once a day")
+
+func test_a_click_reaches_the_training_yard_from_the_arrival() -> void:
+	var p := tw.spawn_player("Walker", "warrior", "town", Vector2i(16, 24), 1)
+	tw.gs.world.set_walk_to(p, Vector2i(57, 32), 1)
+	for i in 300:
+		tw.advance(100)
+		if GridUtil.dist(p.pos, Vector2i(57, 32)) <= 1:
+			break
+	assert_true(GridUtil.dist(p.pos, Vector2i(57, 32)) <= 1, "walked the 45 tiles to the yard: %s" % p.pos)

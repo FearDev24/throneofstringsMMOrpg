@@ -154,7 +154,7 @@ func test_dailies_are_repeatable_with_a_cooldown() -> void:
 		if q.kind == "daily":
 			n += 1
 			assert_true(q.repeatable and q.repeat_hours > 0.0, "%s repeats on a timer" % q.id)
-	assert_eq(n, 2, "two daily tasks")
+	assert_eq(n, 3, "three daily tasks: rats, curios, and the forge's Cold Iron (D-133)")
 
 # ---- the scripted player -----------------------------------------------------------
 
@@ -197,6 +197,11 @@ func _accept(p: ServerPlayer, qid: String) -> void:
 func _turn_in(p: ServerPlayer, qid: String) -> void:
 	var q: Defs.QuestDefinition = gd.quests[qid]
 	var n := _go_to_npc(p, q.ender())
+	if tw.gs.quests.state_of(p, qid) == "done":
+		# a talk-only story quest is handed in with its last answer (D-133)
+		assert_eq(q.kind, "story", "%s was handed in on its own: only talk-only story quests are" % qid)
+		assert_true(q.objectives.all(func(o): return str(o["type"]) == "talk"), "%s: only conversations" % qid)
+		return
 	var xp := p.xp
 	var gold := p.gold
 	tw.send(p, {"t": Proto.C_QUEST_TURN_IN, "npc": n.id, "quest": qid})
@@ -250,7 +255,9 @@ func _play(p: ServerPlayer, qid: String) -> void:
 				# a topic objective (a question the player asks) is answered by that topic's own line
 				var said := _talk(p, str(o["npc"]), str(o.get("topic", "")))
 				var line := str(o["text"]) if o.has("text") else str(gd.npcs[str(o["npc"])].topics[str(o["topic"])])
-				assert_eq(str(said.get("text", "")), line, "%s: %s tells the story" % [qid, o["npc"]])
+				# a talk-only story quest is handed in with its last answer (D-133): the answer comes
+				# first, the closing words after it
+				assert_true(str(said.get("text", "")).begins_with(line), "%s: %s tells the story: %s" % [qid, o["npc"], said.get("text", "")])
 			"reach":
 				var mdef: Defs.MapDefinition = gd.maps[str(o["map"])]
 				if o.has("pos"):
@@ -286,6 +293,8 @@ func _play(p: ServerPlayer, qid: String) -> void:
 					tw.advance(100)
 					tw.send(p, {"t": Proto.C_QUICK_LOOT})
 					tries += 1
+		if tw.gs.quests.state_of(p, qid) == "done":
+			continue                 # handed in with its last answer (a talk-only story quest, D-133)
 		assert_eq(tw.gs.quests.progress(p, q, i), tw.gs.quests.needed(o), "%s objective %d done" % [qid, i])
 
 func test_scripted_player_completes_the_main_chain() -> void:

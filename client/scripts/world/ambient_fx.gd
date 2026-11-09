@@ -7,6 +7,8 @@ extends Node2D
 ##                            near trees, fireflies near reeds/mushrooms (and at night).
 ##   critters (D-132, after pixelfx's critters): butterflies over the grass, birds crossing the
 ##   sky of open land, bats fluttering in caves (air); fish shadows gliding in the water (floor).
+##   weather (D-133): ash drifting over the volcano (an ember now and then), snow on the northern
+##   mountains, a fine rain over the open swamp; open land only, around the camera.
 ## Particles live in small fixed-size pools; nothing is spawned off screen.
 ## Nothing here moves a character or an object (no floating/bob: user rule).
 
@@ -43,6 +45,15 @@ const C_EMBER_LO := Color("df7126")
 const C_FLY := Color("99e550")
 const C_FLY_HI := Color("fbf236")
 const LEAF_COLS := [Color("6abe30"), Color("8f974a"), Color("df7126"), Color("d9a066")]
+# weather per region (D-133): the maps under an open sky that have one
+const WEATHER := {"ashfall_peaks": "ash", "frostfen_reach": "snow", "wyrm_spine": "snow", "split_ridge": "snow",
+	"mirefen_verge": "rain", "rootwood_hollow": "rain", "blighted_ruins": "rain"}
+const MAX_WEATHER := {"ash": 40, "snow": 46, "rain": 60}
+const C_ASH := Color("323c39")          # dark flakes: the ash ground is pale
+const C_ASH_LO := Color("595652")
+const C_SNOW := Color("ffffff")
+const C_SNOW_LO := Color("cbdbfc")
+const C_RAIN := Color(0.72, 0.8, 1.0, 0.75)
 # critters (D-132)
 const MAX_BUTTERFLIES := 4
 const MAX_BIRDS := 2
@@ -86,6 +97,8 @@ var pools: Array = []                   # Vector2: water cells with a fish (floo
 var butterflies: Array = []             # [home, age, life, colour]
 var birds: Array = []                   # [start, velocity, age, life]
 var bats: Array = []                    # [home, age, life]
+var weather: Array = []                # [pos, age, life, speed, phase]: the region's weather (D-133)
+var weather_kind := ""
 var _acc_critter := 0.0
 var _acc_bird := 0.0
 
@@ -116,7 +129,9 @@ func scan() -> void:
 	butterflies.clear()
 	birds.clear()
 	bats.clear()
+	weather.clear()
 	var md := world.map_def
+	weather_kind = str(WEATHER.get(md.id, "")) if md != null and air else ""
 	if md == null:
 		return
 	var data := GameData.get_instance()
@@ -209,6 +224,7 @@ func _process(delta: float) -> void:
 	var ct := _cam_tile()
 	_spawn(delta, ct)
 	_spawn_critters(delta, ct)
+	_weather(delta)
 	_age(delta)
 	queue_redraw()
 
@@ -275,6 +291,27 @@ func _spawn(delta: float, ct: Vector2i) -> void:
 			if _near(sp, ct):
 				var home := sp + Vector2(randi_range(-6, 6), randi_range(-10, -2))
 				flies.append([home, home, 0.0, randf_range(2.5, 4.0)])
+
+## The region's weather (D-133): flakes, ash or drops enter at the top of the view and leave at
+## its bottom; a fixed budget, so a crowded screen costs the same as an empty one.
+func _weather(delta: float) -> void:
+	if weather_kind == "":
+		return
+	var c: Vector2 = world.camera.position
+	var half := Vector2(VIEW.x * TS, VIEW.y * TS)
+	var cap: int = MAX_WEATHER[weather_kind]
+	var spawn_n := 3 if weather_kind == "rain" else 1
+	for i in spawn_n:
+		if weather.size() < cap:
+			var top := c + Vector2(randf_range(-half.x, half.x), -half.y + randf_range(-8, 30))
+			var speed := randf_range(150, 190) if weather_kind == "rain" else (randf_range(14, 24) if weather_kind == "snow" else randf_range(9, 16))
+			weather.append([top, 0.0, half.y * 2.0 / speed, speed, randf() * TAU])
+	var keep: Array = []
+	for w in weather:
+		w[1] += delta
+		if w[1] < w[2]:
+			keep.append(w)
+	weather = keep
 
 ## Critters (D-132): butterflies over open grass by day, birds now and then across open land,
 ## bats about the walls of caves. Few at a time, only near the camera.
@@ -447,6 +484,25 @@ func _draw_air() -> void:
 			var sa2 := 1.0 - (dt - 0.7) / 0.4
 			draw_rect(Rect2(Vector2(top.x - 1, d[2]), Vector2(1, 1)), Color(C_DRIP_HI, sa2))
 			draw_rect(Rect2(Vector2(top.x + 1, d[2]), Vector2(1, 1)), Color(C_DRIP_HI, sa2))
+	for w in weather:
+		var age: float = w[1]
+		var sp: float = w[3]
+		var fade := minf(1.0, minf(age * 3.0, (float(w[2]) - age) * 3.0))
+		match weather_kind:
+			"snow":
+				# a flake falls slowly, swaying a pixel or two
+				var q: Vector2 = ((w[0] as Vector2) + Vector2(roundf(sin(age * 1.7 + w[4]) * 2.0) + age * 4.0, age * sp)).floor()
+				var big := int(w[4] * 10.0) % 4 == 0                  # one flake in four is a 2-px one, nearer
+				draw_rect(Rect2(q, Vector2(2, 2) if big else Vector2.ONE), Color(C_SNOW if int(w[4] * 10.0) % 3 else C_SNOW_LO, 0.9 * fade))
+			"ash":
+				# ash drifts down and across; one flake in twelve is still an ember
+				var q2: Vector2 = ((w[0] as Vector2) + Vector2(age * 7.0 + roundf(sin(age + w[4]) * 1.5), age * sp)).floor()
+				var ember := int(w[4] * 100.0) % 12 == 0
+				draw_rect(Rect2(q2, Vector2(2, 1) if int(w[4] * 10.0) % 3 == 0 else Vector2.ONE), Color(C_EMBER_LO if ember else (C_ASH if int(w[4] * 10.0) % 2 else C_ASH_LO), 0.85 * fade))
+			"rain":
+				# a drop is a short slanted streak, fast
+				var q3: Vector2 = ((w[0] as Vector2) + Vector2(age * sp * 0.25, age * sp)).floor()
+				draw_rect(Rect2(q3, Vector2(1, 4)), Color(C_RAIN, C_RAIN.a * fade))
 	for b in butterflies:
 		# a butterfly flutters about its patch of grass, wings open and closed in turn
 		var bu: float = b[1]

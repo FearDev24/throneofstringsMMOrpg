@@ -1840,6 +1840,8 @@ class TrainingWindow extends GameWindow:
 				UiKit.button("Train", func(): send({"t": Proto.C_TRAIN_START, "obj": obj_id, "inv": i}), 44, 14)])
 		if not any:
 			text("You need a training item. Master Oren (trainer) sells them.", 8, UiKit.C_MUTED)
+			# a newcomer clicks these first (they stand by the arrival): point at the free ones
+			text("To practise for free, hit the straw dummies in the training yard, east of the square.", 8, UiKit.C_ACCENT)
 
 # ------------------------------------------------------------------------------ offline training
 class OfflineTrainingWindow extends GameWindow:

@@ -1203,9 +1203,18 @@ func _on_offline_report(r: Dictionary) -> void:
 		return
 	_show_message("Welcome back", lines)
 
+var _was_tutorial := false
+
 func _on_state_changed(what: String) -> void:
 	if what in ["self", "tutorial", "mail"]:
 		refresh_menu()
+	if what == "tutorial":
+		# the tutorial just ended (finished or skipped): today's chest, held back during it, opens
+		# now (first-hour review 2026-11-09: a newcomer never saw the 500-gold day 1)
+		var running := _tutorial_running()
+		if _was_tutorial and not running and bool(state.daily.get("can_claim", false)) and not windows.has("daily"):
+			open_window("daily")
+		_was_tutorial = running
 	match what:
 		"self":
 			_refresh_spells()
@@ -1268,8 +1277,7 @@ func _on_state_changed(what: String) -> void:
 				open_window("daily")
 		"map":
 			if windows.has("npc"): close_window(windows["npc"])
-			fade.color.a = 1.0
-			create_tween().tween_property(fade, "color:a", 0.0, 0.4)
+			pass                          # the map opens behind the world's own pixel wipe (D-133)
 		"trade":
 			# lot L6: the trade window follows the server (opens on an invite, closes when it ends)
 			if not state.trade.is_empty() and not windows.has("trade"):

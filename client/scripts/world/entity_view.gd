@@ -546,8 +546,8 @@ func _draw() -> void:
 	if show_name and not names_in_ui:
 		var f := ThemeDB.fallback_font
 		top -= name_lift
-		draw_string_outline(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
-		draw_string(f, Vector2(-40, top - 5), str(data.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
+		draw_string_outline(f, Vector2(-40, top - 5), shown_name(), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, 2, Color(0, 0, 0, 0.85))
+		draw_string(f, Vector2(-40, top - 5), shown_name(), HORIZONTAL_ALIGNMENT_CENTER, 80, 6, name_color())
 		if bool(data.get("prm", false)):
 			UiKit.draw_premium_star(self, f, Vector2(-40, top - 5), str(data.get("n", "")), 80, 6)
 		var gld := str(data.get("gld", ""))
@@ -673,9 +673,16 @@ static func label_hits(r: Rect2, placed: Array) -> bool:
 			return true
 	return false
 
+## The name shown over the head: an NPC's title goes through the catalog, so the tag and its
+## window say the same (first-hour review 2026-11-09: "The Herald" over "O Arauto"); players
+## and creatures keep their names.
+func shown_name() -> String:
+	var n := str(data.get("n", ""))
+	return Lang.t(n) if kind == "n" else n
+
 ## Box of the name (and guild) label in this view's parent space, before any lift.
 func name_rect(font: Font, fs: int) -> Rect2:
-	var n := str(data.get("n", ""))
+	var n := shown_name()
 	var w: float = font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (float(fs) if bool(data.get("prm", false)) else 0.0)
 	var h: float = fs + 1.0 + (float(fs) if str(data.get("gld", "")) != "" else 0.0)
 	var bottom := position.y + label_top() - 3.0

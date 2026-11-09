@@ -444,7 +444,7 @@ class NameOverlay extends Control:
 		var rects: Array = []
 		var keep: Array = []
 		for e in shown:
-			var n := str(e[0].data.get("n", ""))
+			var n: String = e[0].shown_name()
 			var tw: float = f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + (float(fsz) if bool(e[0].data.get("prm", false)) else 0.0)
 			var th: float = fsz + 1.0 + (fsz - 1.0 if str(e[0].data.get("gld", "")) != "" else 0.0)
 			var r := Rect2(e[1].x - tw / 2.0, e[1].y - th, tw, th)
@@ -460,7 +460,7 @@ class NameOverlay extends Control:
 		for i in shown.size():
 			var v = shown[i][0]
 			var p: Vector2 = shown[i][1] - Vector2(0, lifts[i])
-			var t := str(v.data.get("n", ""))
+			var t: String = v.shown_name()
 			var at := Vector2(roundf(p.x) - 80, roundf(p.y))
 			draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, 4, Color(0, 0, 0, 0.9))
 			draw_string(f, at, t, HORIZONTAL_ALIGNMENT_CENTER, 160, fsz, v.name_color() if v.show_name or bool(v.data.get("fury", false)) else Color(0.93, 0.86, 0.8))

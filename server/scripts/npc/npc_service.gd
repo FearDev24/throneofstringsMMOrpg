@@ -78,6 +78,13 @@ func talk(p: ServerPlayer, npc_id: int, topic: String, say := "") -> void:
 		"has_shop": not (d.sells.is_empty() and d.buys.is_empty()), "quests": gs.quests.npc_quest_list(p, d), "hunt": d.hunt_tasks, "bank": d.banker}
 	if t == "trade":
 		msg["shop"] = shop_dict(p, d)
+	# a story quest finished by talking to the one who takes it is handed in at once, the answer
+	# kept above the closing words (first-hour review 2026-11-09: The Awakening stuck at 3/8)
+	if t != "trade":
+		var qid := gs.quests.auto_turn_in(p, d.id)
+		if qid != "":
+			gs.quests.turn_in(p, npc_id, qid, text)
+			return
 	gs.send(p, msg)
 
 ## A topic's answer. A list of answers is a progressive hint (D-084): the first time a

@@ -139,7 +139,9 @@ func set_move_dir(p: ServerPlayer, d: int) -> void:
 ## Tap-to-walk: the server pathfinds; manual input or a new goal replaces it.
 func set_walk_to(p: ServerPlayer, goal: Vector2i, stop_range: int) -> void:
 	var m := get_map(p.map_id)
-	if m == null or not m.in_bounds(goal) or GridUtil.dist(goal, p.pos) > 30:
+	# a click as far as the edge of a wide screen (first-hour review 2026-11-09: the training yard,
+	# 45 tiles from the arrival, was ignored at the old 30)
+	if m == null or not m.in_bounds(goal) or GridUtil.dist(goal, p.pos) > 60:
 		p.walk_goal = Vector2i(-1, -1)
 		return
 	if p.follow_id != 0:
@@ -238,7 +240,7 @@ func step_toward(c: Creature, goal: Vector2i, stop_range: int, for_monster: bool
 			avoid = avoid + blocked                     # walk around the fields it may not enter
 		if c is ServerPlayer and not m.danger.is_empty():
 			avoid = avoid + m.danger.keys()              # around a boss's marks (D-087)
-		c.path = m.find_path(for_monster, c.pos, goal, 60, avoid)
+		c.path = m.find_path(for_monster, c.pos, goal, 120 if c is ServerPlayer else 60, avoid)
 		if c is ServerMonster:
 			c.no_path = c.path.is_empty()
 		c.path_goal = goal

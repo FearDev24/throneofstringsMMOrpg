@@ -114,7 +114,19 @@ func accept(p: ServerPlayer, npc_id: int, qid: String) -> void:
 	send_log(p)
 	gs.npcs.talk(p, npc_id, "quest", q.accept_text)
 
-func turn_in(p: ServerPlayer, npc_id: int, qid: String) -> void:
+## A story quest of only conversations, complete, whose turn-in NPC is `npc_def_id` (D-133).
+func auto_turn_in(p: ServerPlayer, npc_def_id: String) -> String:
+	for qid in p.quests.keys():
+		if state_of(p, qid) != "active":
+			continue
+		var q: Defs.QuestDefinition = gs.data.quests.get(qid)
+		if q == null or q.kind != "story" or q.ender() != npc_def_id or not is_complete(p, q):
+			continue
+		if q.objectives.all(func(o): return str(o.get("type", "")) == "talk"):
+			return str(qid)
+	return ""
+
+func turn_in(p: ServerPlayer, npc_id: int, qid: String, lead := "") -> void:
 	var q: Defs.QuestDefinition = gs.data.quests.get(qid)
 	if q == null or not _npc_ok(p, npc_id, q.ender()):
 		gs.notice(p, "You cannot do that here.", "error"); return
@@ -147,7 +159,7 @@ func turn_in(p: ServerPlayer, npc_id: int, qid: String) -> void:
 	gs.system_msg(p, "Quest completed: %s! Reward: %d XP, %d gold." % [q.name, int(q.rewards.get("xp", 0)), int(q.rewards.get("gold", 0))])
 	gs.fx(p.map_id, "quest", p.id, p.id)
 	send_log(p)
-	gs.npcs.talk(p, npc_id, "quest", q.complete_text)
+	gs.npcs.talk(p, npc_id, "quest", (lead + "\n\n" + q.complete_text) if lead != "" else q.complete_text)
 	gs.metrics.event("quest_done", p, {"quest": qid})
 	gs.player_sessions.save_player(p)
 

@@ -479,6 +479,7 @@ func tick(p_now_ms: int) -> void:
 	trade.tick()                     # safe trades: distance, leaving, expired invites
 	forge.tick()                     # furious creatures
 	achievements.tick()
+	events.tick()                    # event reminders (D-133)
 	stamina.tick(dt)
 	spawns.tick()
 	loot.tick()

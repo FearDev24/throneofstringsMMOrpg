@@ -48,7 +48,7 @@ func refresh() -> void:
 		var c := CenterContainer.new()
 		c.add_child(b)
 		body.add_child(c)
-		line += " " + Lang.tf("Come back tomorrow for day %d.", next_day)
+		line += " " + Lang.t("Open today's chest to start your streak.") if day <= 1 else " " + Lang.tf("Come back tomorrow for day %d.", next_day)
 	else:
 		line += " " + Lang.tf("Today's chest is open: come back tomorrow for day %d.", next_day)
 	text(line, 8, UiKit.C_TEXT)
