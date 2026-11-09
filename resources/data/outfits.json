@@ -26,6 +26,7 @@
     {"id": "kroyal", "name": "Royal Knight", "sprite": "outfit_kroyal", "test": true, "dye": {"primary": [], "secondary": []}},
     {"id": "kwitch", "name": "Starweave Sorceress", "sprite": "outfit_kwitch", "test": true, "dye": {"primary": [], "secondary": []}},
     {"id": "karcher", "name": "Greenwood Archer", "sprite": "outfit_karcher", "test": true, "dye": {"primary": [], "secondary": []}},
+    {"id": "kdruid", "name": "Grove Druid", "sprite": "outfit_kdruid", "test": true, "dye": {"primary": [], "secondary": []}},
     {"id": "huntsman", "name": "Huntsman", "sprite": "outfit_huntsman", "quest": "outfit_huntsman", "dye": {"primary": ["#6abe30", "#4b692f"], "secondary": ["#8f563b", "#663931"]}},
     {"id": "ranger", "name": "Ranger", "sprite": "outfit_ranger", "quest": "outfit_ranger", "dye": {"primary": ["#8f974a", "#4b692f", "#524b24"], "secondary": ["#d9a066", "#8f563b"]}},
     {"id": "warden", "name": "Warden", "sprite": "outfit_warden", "quest": "outfit_warden", "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": ["#d95763", "#ac3232"]}},

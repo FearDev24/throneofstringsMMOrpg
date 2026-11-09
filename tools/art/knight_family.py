@@ -271,12 +271,56 @@ HEADS["archer"] = {
     ],
 }
 
+HEADS["druid"] = {
+    # the owner's reference (a forest druid): a green hood with antler branches and leaves, the face
+    # lost in its shadow, a cream fur mantle with a wooden medallion
+    "side": [
+        "..Lb......bL....",
+        "...bb.KKKbb.....",
+        "....KbCCCCK.....",
+        "...KCCCcCCCK....",
+        "...KCcCCKKKKK...",
+        "..KCCCCKffffK...",
+        "..KCCCCKfSSfK...",
+        "..KCCCCCKffK....",
+        "...KCCCCCKK.....",
+    ],
+    "north": [
+        ".Lb.........bL..",
+        "..bb.KKKKKK.bb..",
+        "...bKCCCCCCKb...",
+        "...KCCCcCCCCK...",
+        "...KCcCCCcCCK...",
+        "...KCCCCCCCCK...",
+        "...KCCcCCCCCK...",
+        "...KKCCCCCCKK...",
+        "...KCCCCCCCCK...",
+    ],
+    "south": [
+        ".Lb.........bL..",
+        "..bb.KKKKKK.bb..",
+        "....bKCCCCKb....",
+        "...KCCCCCCCCK...",
+        "...KCcKKKKCCK...",
+        "...KCKffffKCK...",
+        "...KCKfSSfKCK...",
+        "...KCKffffKCK...",
+        "...KCCKffKCCK...",
+        "..KFFFFMMFFFFK..",
+    ],
+}
+for _v, _rows in HEADS["druid"].items():
+    assert all(len(r) == 16 for r in _rows), _v
+
 # body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
 PALETTES = {
     "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
                "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
     "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
              "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
+    "druid": {"A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
+              "C": "#4b692f", "c": "#8f974a", "L": "#6abe30", "b": "#8f563b", "f": "#45283c", "S": "#d9a066",
+              "F": "#eec39a", "M": "#8f563b", "W": "#eec39a", "P": "#663931", "B": "#8f563b", "g": "#323c39"},
     "archer": {"A": "#4b692f", "G": "#d9a066", "O": "#8f563b", "s": "#eec39a",
                "C": "#4b692f", "c": "#6abe30", "T": "#d9a066", "R": "#ac3232", "N": "#663931", "n": "#8f563b",
                "S": "#eec39a", "e": "#222034", "L": "#663931", "B": "#8f563b", "b": "#45283c"},
@@ -325,7 +369,68 @@ def compose(model, view_key, frame):
         _staff(g, head_view, b)
     if model == "archer":
         _archer_body(g, head_view, b)
+    if model == "druid":
+        _druid_body(g, head_view, b)
     return ["".join(r) for r in g]
+
+
+def _druid_body(g, view, b):
+    """The forest druid (the reference): a cream fur mantle with spiky edges and a wooden medallion
+    over the shoulders, a cream tabard down the front, brown trousers and boots, and a ragged green
+    cape behind (over the back, behind the body on the sides, at both edges from the front)."""
+    split = (9 if view != "south" else 10) + b
+    if split <= 15:                                               # the fur mantle
+        row = g[split]
+        body = [x for x in range(16) if row[x] != "."]
+        if body:
+            x0, x1 = min(body), max(body)
+            for x in range(x0, x1 + 1):
+                if row[x] != "K":
+                    row[x] = "F"
+            if view == "south":
+                row[7] = row[8] = "M"
+            if split - 1 >= 0:                                    # spikes of fur over the edge
+                for x in range(x0, x1 + 1, 2):
+                    if g[split - 1][x] == ".":
+                        g[split - 1][x] = "F"
+    if view == "south":                                           # the tabard
+        for y in range(split + 1, min(16, 14 + b)):
+            for x in (7, 8):
+                if g[y][x] not in ".K":
+                    g[y][x] = "W" if (y + x) % 3 else "s"
+    for y in range(13 + b, 16):                                   # trousers and boots
+        for x in range(16):
+            c = g[y][x]
+            if c == "A":
+                g[y][x] = "P"
+            elif c == "G":
+                g[y][x] = "B"
+    def behind(x, y, c):
+        if 0 <= x < 16 and 0 <= y < 16 and g[y][x] == ".":
+            g[y][x] = c
+    if view == "north":                                           # the ragged cape over the back
+        for y in range(split + 1, 16):
+            for x in range(3, 13):
+                ragged = y == 15 and x % 2 == 0
+                if ragged:
+                    continue
+                g[y][x] = "K" if x in (3, 12) else ("g" if x in (5, 9) else "C")
+    elif view in ("side", "west"):
+        back = 1 if view == "side" else -1
+        for y in range(split, 16):
+            body = [x for x in range(16) if g[y][x] != "."]
+            if not body:
+                continue
+            x0 = min(body) if view == "side" else max(body)
+            depth = 2 if y < 14 else (3 if y % 2 else 2)
+            for k in range(1, depth + 1):
+                behind(x0 - back * k, y, "C" if k < depth else "K")
+    elif view == "south":
+        for y in range(split, 16):
+            for x, edge in ((2, False), (1, True), (13, False), (14, True)):
+                if y == 15 and x in (1, 14):
+                    continue
+                behind(x, y, "K" if edge else "C")
 
 
 def _archer_body(g, view, b):
@@ -450,7 +555,7 @@ ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 0), ("west", 1), (
 
 def preview():
     sc, pad = 5, 6
-    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch", "archer")]
+    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch", "archer", "druid")]
     W = len(ORDER) * (16 * sc + pad) + 150
     H = len(names) * (16 * sc + pad) + pad
     out = Image.new("RGBA", (W, H), (58, 63, 74, 255))
@@ -480,12 +585,12 @@ LAYOUT = {
     "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
 }
 NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric", "royal": "Royal Knight",
-         "witch": "Starweave Sorceress", "archer": "Greenwood Archer"}
+         "witch": "Starweave Sorceress", "archer": "Greenwood Archer", "druid": "Grove Druid"}
 
 
 def sheets():
     written = []
-    for model in ("ranger", "mage", "cleric", "royal", "witch", "archer"):
+    for model in ("ranger", "mage", "cleric", "royal", "witch", "archer", "druid"):
         full = dict(BASE, **PALETTES[model])
         for suf, frames in LAYOUT.items():
             rows = [compose(model, vk, KNIGHT[vk][f]) for (vk, f) in frames]

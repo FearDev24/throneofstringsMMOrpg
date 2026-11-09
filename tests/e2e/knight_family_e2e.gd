@@ -16,7 +16,7 @@ func run() -> void:
 	await gm("/god on")
 	check("to an open field", await travel(30, 30, "greenwood"))
 	await gm("/kill 12")
-	for m in ["kranger", "kmage", "kcleric", "kroyal", "kwitch", "karcher"]:
+	for m in ["kranger", "kmage", "kcleric", "kroyal", "kwitch", "karcher", "kdruid"]:
 		await gm("/outfit " + m)
 		gc.send({"t": Proto.C_OUTFIT_SET, "o": m, "c": [0, 0]})
 		check("wearing " + m, await wait(func(): return _me_view() != null and _me_view().sprite.texture != null and _me_view().sprite.texture.resource_path.get_file().begins_with("outfit_" + m), 10, m))

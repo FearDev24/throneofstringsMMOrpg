@@ -2060,3 +2060,6 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Greenwood Archer (owner's reference image, same day):** `karcher`: a slanted green felt cap with
   a gold band and a red feather, brown hair, a green capelet with a gold-embroidered edge, brown
   trousers and tall boots. Unlocked on Adm Leo; `knight_family_e2e` 31/0.
+- **Grove Druid (owner's reference image, same day):** `kdruid`: a green hood with antler branches
+  and leaves and the face in its shadow, a cream fur mantle with a wooden medallion, a cream tabard,
+  brown trousers and boots, a ragged green cape. Unlocked on Adm Leo; `knight_family_e2e` 36/0.
