@@ -2057,3 +2057,6 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   pointed violet hat with a gold band, long silver hair, cyan eyes, a long violet robe with a gold
   hem over the legs (only the feet step under it), and a forked wooden staff with a glowing cyan
   stone in the hand in front. Unlocked on Adm Leo; `knight_family_e2e` 26/0.
+- **Greenwood Archer (owner's reference image, same day):** `karcher`: a slanted green felt cap with
+  a gold band and a red feather, brown hair, a green capelet with a gold-embroidered edge, brown
+  trousers and tall boots. Unlocked on Adm Leo; `knight_family_e2e` 31/0.

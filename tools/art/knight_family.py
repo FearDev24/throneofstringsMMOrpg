@@ -232,12 +232,54 @@ HEADS["witch"] = {
     ],
 }
 
+HEADS["archer"] = {
+    # the owner's reference (a woodland archer): a slanted green felt cap with a gold band and a red
+    # feather sweeping back, brown hair, the face showing
+    "side": [
+        "..RR............",
+        "...RRKKKKK......",
+        "....KCCCCCKK....",
+        "...KCcCCCCCCK...",
+        "...KCCTTTTTCCK..",
+        "...KNNKSSSSSK...",
+        "..KNNNKSSeSK....",
+        "..KNNNKSSSSK....",
+        "...KNNKKSSK.....",
+    ],
+    "north": [
+        ".......RR.......",
+        "....KKKKRK......",
+        "...KCCCCCCK.....",
+        "...KCcCCCCCK....",
+        "...KCCTTTTCCK...",
+        "...KCNnNNnNCK...",
+        "...KNNnNNnNNK...",
+        "...KCCNnnNCCK...",
+        "...KCCCCCCCCK...",
+    ],
+    "south": [
+        "...........RR...",
+        ".....KKKKKRK....",
+        "....KCCCCCCK....",
+        "...KCcCCCCCCK...",
+        "...KCTTTTTTCK...",
+        "...KNSSSSSSNK...",
+        "...KNSeSSeSNK...",
+        "...KNSSSSSSNK...",
+        "...KKSSnnSSKK...",
+        "...KCKSSSSKCK...",
+    ],
+}
+
 # body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
 PALETTES = {
     "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
                "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
     "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
              "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
+    "archer": {"A": "#4b692f", "G": "#d9a066", "O": "#8f563b", "s": "#eec39a",
+               "C": "#4b692f", "c": "#6abe30", "T": "#d9a066", "R": "#ac3232", "N": "#663931", "n": "#8f563b",
+               "S": "#eec39a", "e": "#222034", "L": "#663931", "B": "#8f563b", "b": "#45283c"},
     "witch": {"A": "#6b3f9a", "G": "#fbd23a", "O": "#f2c8a8", "s": "#8e63c4",
               "P": "#6b3f9a", "p": "#8e63c4", "T": "#fbd23a", "H": "#e6ecf5", "h": "#aab4c8",
               "S": "#f2c8a8", "e": "#5fcde4", "R": "#6b3f9a", "r": "#45285e", "q": "#45285e",
@@ -281,7 +323,36 @@ def compose(model, view_key, frame):
     if model == "witch":
         _robe(g, head_view, b)
         _staff(g, head_view, b)
+    if model == "archer":
+        _archer_body(g, head_view, b)
     return ["".join(r) for r in g]
+
+
+def _archer_body(g, view, b):
+    """The woodland archer (the reference): a green capelet with a gold-embroidered edge over the
+    shoulders, brown trousers and tall brown boots below the tunic."""
+    split = (9 if view != "south" else 10) + b
+    for y in (split, split + 1):                                  # the capelet
+        if y > 15:
+            continue
+        row = g[y]
+        body = [x for x in range(16) if row[x] != "."]
+        if not body:
+            continue
+        x0, x1 = min(body), max(body)
+        for x in range(x0, x1 + 1):
+            if row[x] in "K":
+                continue
+            row[x] = ("T" if x % 2 == 0 else "C") if y == split + 1 else "C"
+    for y in range(13 + b, 16):                                   # trousers and boots
+        for x in range(16):
+            c = g[y][x]
+            if c == "A":
+                g[y][x] = "L"
+            elif c == "O":
+                g[y][x] = "B"
+            elif c == "G":
+                g[y][x] = "b"
 
 
 def _robe(g, view, b):
@@ -379,7 +450,7 @@ ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 0), ("west", 1), (
 
 def preview():
     sc, pad = 5, 6
-    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch")]
+    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch", "archer")]
     W = len(ORDER) * (16 * sc + pad) + 150
     H = len(names) * (16 * sc + pad) + pad
     out = Image.new("RGBA", (W, H), (58, 63, 74, 255))
@@ -409,12 +480,12 @@ LAYOUT = {
     "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
 }
 NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric", "royal": "Royal Knight",
-         "witch": "Starweave Sorceress"}
+         "witch": "Starweave Sorceress", "archer": "Greenwood Archer"}
 
 
 def sheets():
     written = []
-    for model in ("ranger", "mage", "cleric", "royal", "witch"):
+    for model in ("ranger", "mage", "cleric", "royal", "witch", "archer"):
         full = dict(BASE, **PALETTES[model])
         for suf, frames in LAYOUT.items():
             rows = [compose(model, vk, KNIGHT[vk][f]) for (vk, f) in frames]
