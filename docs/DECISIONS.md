@@ -2034,3 +2034,10 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** outfit, animation and data tests; the real client `knight_e2e` (worn; right, left,
   back and front each on its own sheet, the left one not mirrored), screenshot
   `sprite test/knight_ingame.png`.
+- **The walk (owner, same day: "tem que ajustar o tempo entre as passadas ... os laterais são 2
+  frames somente"):** the classic side walk [1, 0, 2, 0] put the idle frame between the knight's
+  two steps (a hitch at every step) and the back/front walk skipped one of its four. A sprite may
+  now set `dir_walk_frames`, `dir_stride_px` and `dir_blink_frame` for its back and front sheets
+  (sprites.json). The knight: side [1, 2] at 8 px a frame, back/front [0, 1, 2, 3] at 4 px a
+  frame, no blink there: one cycle per tile in every direction. Seen in the real client:
+  side 1, 2, 1, 2...; back/front 1, 2, 3, 0... (`knight_e2e`).

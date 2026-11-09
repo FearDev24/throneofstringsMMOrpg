@@ -99,6 +99,11 @@ static func anim_for(sprite_id: String) -> Dictionary:
 		"attack_frames": s.get("attack_frames", def.get("attack_frames", [])),
 		"cast_frames": s.get("cast_frames", def.get("cast_frames", [])),
 		"pose_ms": int(s.get("pose_ms", def.get("pose_ms", 90))),
+		# the back and front sheets' own walk, when a sprite has one (the owner's knight, D-134:
+		# four steps in order there, two on the side): null keeps the classic [1, 0, 2, 0]
+		"dir_walk": s.get("dir_walk_frames", null),
+		"dir_stride_px": int(s.get("dir_stride_px", -1)),
+		"dir_blink_frame": int(s.get("dir_blink_frame", 3)),
 	}
 
 ## Frames in a sheet of square frames laid out in a row (48x16 = 3, 128x16 = 8).
@@ -191,7 +196,8 @@ func _load_sheet(sid: String) -> void:
 		attack_frames = _valid(a["attack_frames"])
 		cast_frames = _valid(a["cast_frames"])
 		pose_ms = maxi(40, int(a["pose_ms"]))
-	_side_lists = {"idle": idle_frames, "walk": walk_frames, "blink": blink_frame, "frames": frames}
+	_side_lists = {"idle": idle_frames, "walk": walk_frames, "blink": blink_frame, "frames": frames,
+		"stride": stride_px, "dir_walk": a["dir_walk"], "dir_stride": int(a["dir_stride_px"]), "dir_blink": int(a["dir_blink_frame"])}
 	var keep := _dir
 	_dir = "e"
 	_set_dir(keep)
@@ -209,7 +215,13 @@ func _set_dir(d: String) -> void:
 		frames = frame_count(tex)
 		idle_frames = [0]
 		walk_frames = [1, 0, 2, 0] if frames >= 3 else [0]
-		blink_frame = 3 if frames >= 4 and _dir == "s" else -1
+		var dw = _side_lists.get("dir_walk", null)
+		if dw is Array and not dw.is_empty():
+			walk_frames = _valid(dw)
+		if int(_side_lists.get("dir_stride", -1)) > 0:
+			stride_px = int(_side_lists["dir_stride"])
+		var db := int(_side_lists.get("dir_blink", 3))
+		blink_frame = db if db >= 0 and frames > db and _dir == "s" else -1
 		if frames < 8:
 			_pose = []                    # an older 4-frame sheet has no poses
 	else:
@@ -217,6 +229,7 @@ func _set_dir(d: String) -> void:
 		idle_frames = _side_lists.get("idle", [0])
 		walk_frames = _side_lists.get("walk", [1, 2])
 		blink_frame = int(_side_lists.get("blink", -1))
+		stride_px = int(_side_lists.get("stride", stride_px))
 	sprite.hframes = frames
 	sprite.frame = 0
 	sprite.flip_h = _face_left and not use_dir

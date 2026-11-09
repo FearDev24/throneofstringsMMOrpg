@@ -50,24 +50,6 @@
       "........aaa....."
     ],
     [
-      "................",
-      ".....aaaaaa.....",
-      "....bccddcca....",
-      "...bccdccdcca...",
-      "...bcdccccdca...",
-      "...adccccccda...",
-      "...acccccccca...",
-      "...addccccdda...",
-      "...accddddcca...",
-      "...accccccccaa..",
-      "...aaaccccaaaea.",
-      "..aeeaaaaacaeea.",
-      "..aeeaccccdaaa..",
-      "...aacddddca....",
-      "....aaaaaaaa....",
-      ".....aaa........"
-    ],
-    [
       ".....aaaaaa.....",
       "....bccddcca....",
       "...bccdccdcca...",
@@ -84,6 +66,24 @@
       "..aaaaaaaaaaaa..",
       "...accaaaacca...",
       "....aaa..aaa...."
+    ],
+    [
+      "................",
+      ".....aaaaaa.....",
+      "....bccddcca....",
+      "...bccdccdcca...",
+      "...bcdccccdca...",
+      "...adccccccda...",
+      "...acccccccca...",
+      "...addccccdda...",
+      "...accddddcca...",
+      "...accccccccaa..",
+      "...aaaccccaaaea.",
+      "..aeeaaaaacaeea.",
+      "..aeeaccccdaaa..",
+      "...aacddddca....",
+      "....aaaaaaaa....",
+      ".....aaa........"
     ],
     [
       "................",

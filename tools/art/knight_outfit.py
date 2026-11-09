@@ -8,7 +8,10 @@ outfit sheets, colours kept exactly as drawn. Each view is one 8-frame sheet
   outfit_knight_n    the back ("cavaleiro walk north", 4 steps)
   outfit_knight_s    the front ("cavaleiro_southwalk", 4 steps)
 
-The drawings have no attack or cast frames yet: those reuse the walk and idle frames.
+The drawings have no attack or cast frames yet: those reuse the walk and idle frames. The walk
+(sprites.json "outfit_knight"): on the side the two steps alone, half a tile each (stride 8 px);
+on the back and front the four steps in order, a quarter tile each (stride 4 px): both make one
+whole cycle per tile, and the idle frame never cuts into the walk.
 
   python tools/art/knight_outfit.py
   godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/characters/outfit_knight*.sprite.json
@@ -37,9 +40,10 @@ SHEETS = {
     # side, facing right: idle, the two steps, the second idle as the blink, then the poses
     "outfit_knight": [idle[0], east[0], east[1], idle[1], east[0], idle[0], idle[1], idle[0]],
     "outfit_knight_w": [west[0], west[0], west[1], west[0], west[1], west[0], west[0], west[0]],
-    # back and front: the client walks [1, 0, 2, 0], so the two stepping frames go to 1 and 2
-    "outfit_knight_n": [north[0], north[1], north[3], north[2], north[1], north[0], north[2], north[0]],
-    "outfit_knight_s": [south[0], south[1], south[3], south[0], south[1], south[0], south[2], south[0]],
+    # back and front: the owner's four steps in order (sprites.json walks them 0, 1, 2, 3 there:
+    # dir_walk_frames), so no step is skipped or repeated
+    "outfit_knight_n": [north[0], north[1], north[2], north[3], north[1], north[0], north[2], north[0]],
+    "outfit_knight_s": [south[0], south[1], south[2], south[3], south[1], south[0], south[2], south[0]],
 }
 
 KEYS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
