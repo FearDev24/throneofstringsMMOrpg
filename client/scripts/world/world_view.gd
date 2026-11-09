@@ -86,6 +86,56 @@ func shake(px: float, dur: float) -> void:
 		_shake_dur = dur
 		_shake_left = dur
 
+## Changing maps (D-132, after pixelfx's transitions): the old map's cut becomes a diamond wipe
+## that opens from the middle of the view in pixel steps (0.4 s), so a portal or a stair reads
+## as a passage, not a jump cut. Every step is a whole cell: no blur, no fade.
+var _wipe: MapWipe = null
+func _map_wipe() -> void:
+	if _wipe == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 4
+		add_child(cl)
+		_wipe = MapWipe.new()
+		_wipe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_wipe.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cl.add_child(_wipe)
+	_wipe.play()
+
+class MapWipe extends Control:
+	const CELL := 8.0
+	const COL := Color("222034")
+	var t := 0.0
+	var _tw: Tween = null
+	func play() -> void:
+		if _tw and _tw.is_valid():
+			_tw.kill()
+		t = 1.0
+		visible = true
+		queue_redraw()
+		_tw = create_tween()
+		_tw.tween_property(self, "t", 0.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_tw.tween_callback(func(): visible = false)
+	func _process(_d: float) -> void:
+		if visible:
+			queue_redraw()
+	func _draw() -> void:
+		if t <= 0.0:
+			return
+		var sz := get_viewport_rect().size
+		var c := sz / 2.0
+		var maxd := c.x / CELL + c.y / CELL
+		var open := (1.0 - t) * 1.25                  # how far the diamond has opened (0..1.25)
+		for gy in range(int(ceil(sz.y / CELL))):
+			for gx in range(int(ceil(sz.x / CELL))):
+				var cx := gx * CELL + CELL / 2.0
+				var cy := gy * CELL + CELL / 2.0
+				var d := (absf(cx - c.x) + absf(cy - c.y)) / CELL / maxd     # 0 middle .. 1 corners
+				var cover := clampf((d - open + 0.25) * 4.0, 0.0, 1.0)
+				if cover <= 0.0:
+					continue
+				var w := roundf(CELL * cover)
+				draw_rect(Rect2(cx - w / 2.0, cy - w / 2.0, w, w), COL)
+
 ## A short full-screen tint (a boss's phase change).
 func flash(col: Color, dur: float) -> void:
 	if _flash_rect == null:
@@ -568,6 +618,7 @@ static func _inside(piece: String, x: int, y: int, seed: int) -> bool:
 	return false
 
 func load_map(map_id: String) -> void:
+	_map_wipe()                          # the new map opens behind a pixel diamond wipe (D-132)
 	map_def = GameData.get_instance().maps.get(map_id)
 	tilemap.clear()
 	for v in views.values():

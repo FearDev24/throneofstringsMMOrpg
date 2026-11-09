@@ -46,3 +46,6 @@ It downloads the folder read-only and writes `build\metrics\<date>\report.md`, w
 ## Dashboard
 
 `tools/metrics_dashboard.py <metrics folder> <out folder>` writes small CSV tables of totals only (no hashes): daily activity, the level funnel, the new systems per day, pass missions completed, pets and deaths by map. `tools/collect_metrics.ps1` runs it after the report (`build/metrics/<date>/dashboard/`); the tables feed the private dashboard artifact.
+
+## Hunts per map (D-132)
+`hunt`: one line per stay on a map where the character killed something: `map`, `min`, `kills`, `xp` (what the kills really gave) and `events` (the world events running). The report lists them per map, with and without an event, as XP per hour per character.

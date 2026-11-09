@@ -5,6 +5,8 @@ extends Node2D
 ##   floor (under creatures): grass tufts swaying in wind gusts, water shimmer lines.
 ##   air (over the world):    chimney smoke on house roofs, torch embers, falling leaves
 ##                            near trees, fireflies near reeds/mushrooms (and at night).
+##   critters (D-132, after pixelfx's critters): butterflies over the grass, birds crossing the
+##   sky of open land, bats fluttering in caves (air); fish shadows gliding in the water (floor).
 ## Particles live in small fixed-size pools; nothing is spawned off screen.
 ## Nothing here moves a character or an object (no floating/bob: user rule).
 
@@ -41,6 +43,16 @@ const C_EMBER_LO := Color("df7126")
 const C_FLY := Color("99e550")
 const C_FLY_HI := Color("fbf236")
 const LEAF_COLS := [Color("6abe30"), Color("8f974a"), Color("df7126"), Color("d9a066")]
+# critters (D-132)
+const MAX_BUTTERFLIES := 4
+const MAX_BIRDS := 2
+const MAX_BATS := 3
+const MAX_FISH := 4
+const WING_COLS := [Color("fbf236"), Color("d77bba"), Color("ffffff"), Color("df7126"), Color("639bff")]
+const C_BIRD := Color("222034")
+const C_BAT := Color("847e87")          # mauve wings: a bat must read on a dark cave floor
+const C_BAT_HI := Color("cbdbfc")
+const C_FISH := Color(0.08, 0.1, 0.16, 0.32)
 
 var world: WorldView
 var air := false
@@ -68,6 +80,14 @@ var _acc_ember := 0.0
 var _acc_lava := 0.0
 var _acc_leaf := 0.0
 var _acc_fly := 0.0
+var meadow: Array = []                  # Vector2: grass cells where butterflies may come (air)
+var roost: Array = []                   # Vector2: cave wall feet where bats hang about (air)
+var pools: Array = []                   # Vector2: water cells with a fish (floor)
+var butterflies: Array = []             # [home, age, life, colour]
+var birds: Array = []                   # [start, velocity, age, life]
+var bats: Array = []                    # [home, age, life]
+var _acc_critter := 0.0
+var _acc_bird := 0.0
 
 func setup(p_world: WorldView, is_air: bool) -> void:
 	world = p_world
@@ -90,6 +110,12 @@ func scan() -> void:
 	lava_spots.clear()
 	spores.clear()
 	drips.clear()
+	meadow.clear()
+	roost.clear()
+	pools.clear()
+	butterflies.clear()
+	birds.clear()
+	bats.clear()
 	var md := world.map_def
 	if md == null:
 		return
@@ -109,12 +135,19 @@ func scan() -> void:
 					tufts[Vector2i(x, y)] = [2 + (h >> 3) % 11, 5 + (h >> 7) % 8, c[0], c[1]]
 				elif t.id in WATER and h % 3 == 0:
 					water[Vector2i(x, y)] = Vector2(1 + (h >> 4) % 9, 3 + (h >> 9) % 10)
+				if t.id in ["water", "shallows", "swamp_water"] and h % 11 == 0 and pools.size() < 400:
+					pools.append(Vector2(x * TS + 8, y * TS + 8))
 			else:
 				for d in raw.decor:
 					if str(d) in TREES:
 						trees.append(Vector2(x * TS + TS / 2, y * TS - 12))
 						break
 				var dec := "" if raw.decor.is_empty() else str(raw.decor[0])
+				if t.id in GRASS and raw.decor.is_empty() and h % 13 == 0 and meadow.size() < 600:
+					meadow.append(Vector2(x * TS + 8, y * TS + 6))
+				if raw.autoface and h % 9 == 0 and y + 1 < md.height and roost.size() < 400:
+					if data.tile_for_symbol(str(md.rows[y + 1])[x]).walkable:
+						roost.append(Vector2(x * TS + 8, (y + 1) * TS - 6))
 				if dec in FIREFLY_DECOR or t.id == "swamp_water":
 					if h % 2 == 0:
 						fly_spots.append(Vector2(x * TS + TS / 2, y * TS + 4))
@@ -169,12 +202,13 @@ func _process(delta: float) -> void:
 	_t += delta
 	if not air:
 		var st := int(_t * 8.0)
-		if st != _step:
+		if st != _step or not pools.is_empty():      # fish glide every frame (D-132); grass steps at 8 Hz
 			_step = st
 			queue_redraw()
 		return
 	var ct := _cam_tile()
 	_spawn(delta, ct)
+	_spawn_critters(delta, ct)
 	_age(delta)
 	queue_redraw()
 
@@ -242,7 +276,45 @@ func _spawn(delta: float, ct: Vector2i) -> void:
 				var home := sp + Vector2(randi_range(-6, 6), randi_range(-10, -2))
 				flies.append([home, home, 0.0, randf_range(2.5, 4.0)])
 
+## Critters (D-132): butterflies over open grass by day, birds now and then across open land,
+## bats about the walls of caves. Few at a time, only near the camera.
+func _spawn_critters(delta: float, ct: Vector2i) -> void:
+	var at: String = world.map_def.area_type
+	var dark: bool = at in WorldView.DARK_AREAS
+	_acc_critter += delta
+	if _acc_critter > 1.2:
+		_acc_critter = 0.0
+		if not dark and butterflies.size() < MAX_BUTTERFLIES and not meadow.is_empty():
+			var m: Vector2 = meadow[randi() % meadow.size()]
+			if _near(m, ct):
+				butterflies.append([m, 0.0, randf_range(6.0, 10.0), WING_COLS[randi() % WING_COLS.size()]])
+		if at == "cave" and bats.size() < MAX_BATS and not roost.is_empty():
+			var r: Vector2 = roost[randi() % roost.size()]
+			if _near(r, ct) and randf() < 0.5:
+				bats.append([r, 0.0, randf_range(3.0, 5.0)])
+	_acc_bird += delta
+	if _acc_bird > 9.0 and at in ["hunt", "town"]:
+		_acc_bird = 0.0
+		if birds.size() < MAX_BIRDS and randf() < 0.6:
+			var c: Vector2 = world.camera.position
+			var side := -1.0 if randf() < 0.5 else 1.0
+			var start := c + Vector2(-side * VIEW.x * TS, randf_range(-VIEW.y, 0) * TS)
+			birds.append([start, Vector2(side * randf_range(38, 52), randf_range(-6, 6)), 0.0, VIEW.x * 2.0 * TS / 45.0])
+
 func _age(delta: float) -> void:
+	for arr in [butterflies, bats]:
+		var k: Array = []
+		for c in arr:
+			c[1] += delta
+			if c[1] < c[2]:
+				k.append(c)
+		arr.assign(k)
+	var kb: Array = []
+	for b in birds:
+		b[2] += delta
+		if b[2] < b[3]:
+			kb.append(b)
+	birds = kb
 	var keep: Array = []
 	for p in puffs:
 		p[1] += delta
@@ -307,6 +379,18 @@ func _draw() -> void:
 				var dx: int = [0, 1, 2, 2, 2, 1, 0, 0][ph]
 				var a := 0.28 if ph in [2, 3, 4] else 0.16
 				draw_rect(Rect2(Vector2(x * TS, y * TS) + w + Vector2(dx, 0), Vector2(3, 1)), Color(1, 1, 1, a))
+	# fish (D-132): a dark shadow gliding round its pool cell, its tail flicking
+	var n := 0
+	for fp in pools:
+		if n >= MAX_FISH * 3 or not _near(fp, ct):
+			continue
+		n += 1
+		var ph: float = _t * 0.6 + fp.x * 0.13 + fp.y * 0.07
+		var q: Vector2 = (fp + Vector2(roundf(cos(ph) * 5.0), roundf(sin(ph * 1.3) * 3.0))).floor()
+		var tail := -1.0 if sin(ph) <= 0.0 else 3.0
+		draw_rect(Rect2(q, Vector2(3, 1)), C_FISH)
+		draw_rect(Rect2(q + Vector2(1, -1), Vector2(1, 1)), C_FISH)
+		draw_rect(Rect2(q + Vector2(tail, float(int(_t * 6.0) % 2) - 1.0), Vector2(1, 1)), C_FISH)
 
 func _draw_air() -> void:
 	for ch in chimneys:
@@ -363,6 +447,32 @@ func _draw_air() -> void:
 			var sa2 := 1.0 - (dt - 0.7) / 0.4
 			draw_rect(Rect2(Vector2(top.x - 1, d[2]), Vector2(1, 1)), Color(C_DRIP_HI, sa2))
 			draw_rect(Rect2(Vector2(top.x + 1, d[2]), Vector2(1, 1)), Color(C_DRIP_HI, sa2))
+	for b in butterflies:
+		# a butterfly flutters about its patch of grass, wings open and closed in turn
+		var bu: float = b[1]
+		var bp: Vector2 = ((b[0] as Vector2) + Vector2(roundf(sin(bu * 0.9 + b[0].x) * 9.0), roundf(cos(bu * 1.4) * 4.0) - 4.0 - roundf(absf(sin(bu * 3.0)) * 2.0))).floor()
+		var ba := minf(1.0, minf(bu, float(b[2]) - bu))
+		var wy := 0.0 if int(bu * 8.0) % 2 == 0 else -1.0
+		draw_rect(Rect2(bp + Vector2(-2, wy), Vector2(2, 2 + wy)), Color(b[3], ba))      # 2-px wings, folding up
+		draw_rect(Rect2(bp + Vector2(1, wy), Vector2(2, 2 + wy)), Color(b[3], ba))
+		draw_rect(Rect2(bp, Vector2(1, 1)), Color(C_OUTLINE, ba))
+	for bd in birds:
+		# a bird crosses the sky: a dark V whose wings beat
+		var bdp: Vector2 = ((bd[0] as Vector2) + (bd[1] as Vector2) * float(bd[2])).floor()
+		var wing := -1.0 if int(bd[2] * 6.0) % 2 == 0 else 0.0
+		draw_rect(Rect2(bdp, Vector2(1, 1)), C_BIRD)
+		draw_rect(Rect2(bdp + Vector2(-2, wing), Vector2(2, 1)), C_BIRD)
+		draw_rect(Rect2(bdp + Vector2(1, wing), Vector2(2, 1)), C_BIRD)
+	for bt in bats:
+		# a bat flutters off the wall in jerky pixel hops and back
+		var tu: float = bt[1]
+		var tp: Vector2 = ((bt[0] as Vector2) + Vector2(roundf(sin(tu * 4.1 + bt[0].x) * 7.0), roundf(sin(tu * 6.3) * 4.0) - 6.0)).floor()
+		var flap := -1.0 if int(tu * 10.0) % 2 == 0 else 1.0
+		draw_rect(Rect2(tp + Vector2(-1, -1), Vector2(3, 3)), C_OUTLINE)
+		draw_rect(Rect2(tp, Vector2(1, 2)), C_BAT)
+		draw_rect(Rect2(tp + Vector2(-3, flap), Vector2(3, 1)), C_BAT)
+		draw_rect(Rect2(tp + Vector2(1, flap), Vector2(3, 1)), C_BAT)
+		draw_rect(Rect2(tp, Vector2(1, 1)), C_BAT_HI)
 	for f in flies:
 		# fireflies wander in pixel steps around their spot and blink
 		var fu: float = f[2]

@@ -87,6 +87,11 @@ func distribute_monster_xp(m: ServerMonster) -> void:
 			units["p:%d" % p.id] = {"party": null, "player": p, "damage": dmg}
 	if total <= 0:
 		return
+	var before := {}                       # who took part, and their experience before (D-132 metrics)
+	for pid in m.damage_by_player:
+		var pp := gs.world.get_player(pid)
+		if pp:
+			before[pp] = pp.xp
 	for u in units.values():
 		var share := float(base) * float(u["damage"]) / float(total)
 		if u["party"] != null:
@@ -94,3 +99,6 @@ func distribute_monster_xp(m: ServerMonster) -> void:
 		else:
 			var p2: ServerPlayer = u["player"]
 			gain_xp(p2, int(round(share * gs.stamina.xp_multiplier(p2) * gs.charms.xp_multiplier(p2, m.def.id))))
+	for pp in before:
+		if is_instance_valid(pp) and pp.map_id == m.map_id:
+			gs.metrics.hunt_xp(pp, maxi(0, pp.xp - int(before[pp])))

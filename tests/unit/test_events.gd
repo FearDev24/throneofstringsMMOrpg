@@ -88,3 +88,45 @@ func test_the_forgelord_counts_for_the_lair_lords_and_the_marker_stands() -> voi
 		if str(o.props.get("key", "")) == "forge_marker":
 			found = str(o.props.get("text", "")).contains("Tamsin")
 	assert_true(found, "the hunters' marker by the crater points at Tamsin")
+
+# ---- metrics of a hunt (D-132) ---------------------------------------------------------------
+func test_a_stay_on_a_map_is_recorded_with_its_kills_xp_and_events() -> void:
+	tw.gs.events.forced["forge_awakens"] = true
+	var p := tw.spawn_player("Tracker", "warrior", "magma_depths", Vector2i(40, 7), 55)
+	tw.gs.metrics.memory.clear()
+	var gained := 0
+	for i in 2:
+		var m := tw.spawn_monster("magma_salamander", "magma_depths", Vector2i(41 + i, 7))
+		m.damage_by_player[p.id] = 100
+		var before := p.xp
+		tw.gs.experience.distribute_monster_xp(m)
+		gained += p.xp - before
+	assert_true(tw.gs.metrics.memory.filter(func(e): return e["ev"] == "hunt").is_empty(), "nothing written while it lasts")
+	tw.gs.world.change_map(p, "town", Vector2i(36, 32))
+	var h: Array = tw.gs.metrics.memory.filter(func(e): return e["ev"] == "hunt")
+	assert_eq(h.size(), 1, "one line for the stay")
+	assert_eq(str(h[0]["map"]), "magma_depths")
+	assert_eq(int(h[0]["kills"]), 2)
+	assert_eq(int(h[0]["xp"]), gained, "the experience it really gave")
+	assert_true((h[0]["events"] as Array).has("forge_awakens"), "tagged with the event running")
+	assert_true(str(h[0]["c"]) != "Tracker", "anonymous")
+	tw.gs.world.change_map(p, "greenwood", Vector2i(20, 20))
+	assert_eq(tw.gs.metrics.memory.filter(func(e): return e["ev"] == "hunt").size(), 1, "a stay without kills writes nothing")
+
+# ---- the calendar (D-132) ---------------------------------------------------------------------
+func test_every_scheduled_event_is_well_formed_and_none_overlap() -> void:
+	var spans: Array = []
+	for e in tw.gs.events.list:
+		var id := str(e["id"])
+		var s := int(Time.get_unix_time_from_datetime_string(str(e["start"])))
+		var en := int(Time.get_unix_time_from_datetime_string(str(e["end"])))
+		assert_true(s > 0 and en > s and en - s <= 4 * 86400, "%s: a valid weekend span" % id)
+		for m in e.get("maps", []):
+			assert_true(tw.gs.data.maps.has(str(m)), "%s: map %s exists" % [id, m])
+		for b in (e.get("boss_cooldown_mult", {}) as Dictionary):
+			assert_true(tw.gs.bosses.by_id.has(str(b)) and not bool(tw.gs.bosses.by_id[str(b)].get("closed", false)), "%s: boss %s is open" % [id, b])
+		assert_ne(str(e["text"]), "", "%s: tells the players" % id)
+		for sp in spans:
+			assert_true(en <= int(sp.x) or s >= int(sp.y), "%s does not overlap another event" % id)
+		spans.append(Vector2i(s, en))
+	assert_gt(spans.size(), 3, "a month of weekends is scheduled")

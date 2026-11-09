@@ -1963,3 +1963,23 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
 - **Tests:** `test_pixelfx_pack` (4: the state comes and clears), XP, monster, item, combat,
   swamp and Matriarch tests; the real client `conditions_e2e` 4/0 (real toads, spitters and a
   shambler), screenshot docs/art_review/2026-11-08_conditions.png.
+
+## D-132 — Event metrics, an event calendar, the map wipe and critters
+- **Owner, 2026-11-08:** "faça o sugerido" (2 metrics, 3 calendar, 4 map transition, 5 critters).
+- **Hunt metrics:** a `hunt` line per stay on a map where the character killed something (the
+  map, the minutes, the kills, the experience they really gave, the world events running),
+  written when it leaves the map or the world (MetricsService `hunt_xp`/`hunt_end`). The report
+  (`tools/metrics_report.py`) gains "Caçadas por mapa (com e sem evento)" with the real XP per
+  hour, and "Vitórias sobre chefes". Counted for the damage dealers of each kill.
+- **Calendar** (`resources/data/events.json`): The Forge Awakens (13-15 Nov), The Mire Tide (20-22
+  Nov, the swamp, the Matriarch at 10 h), The Orc Muster (27-29 Nov, the Bramble Hills to the
+  fortress, the Orc Chief at 10 h), Caravan Season (4-6 Dec, the desert and the northern
+  mountains): Friday 18:00 to Sunday 23:59 (Brasília), +50% XP, +25% loot. A test keeps them well
+  formed (maps and open bosses exist, no overlap). Announcement texts in docs/announcements.
+- **Map wipe:** on a map change the new map opens behind a pixel diamond wipe from the middle of
+  the view in 0.4 s (whole 8-px cells, no blur), instead of a jump cut.
+- **Critters** (AmbientFx): butterflies with 2-px wings over open grass by day, a bird crossing
+  the sky of open land now and then, bats with mauve wings fluttering off cave walls, fish
+  shadows gliding in water. Few at a time, near the camera only; none move a character.
+- **Tests:** `test_events` (9, with the hunt line and the calendar); the real client
+  `critters_e2e` 9/0 (the wipe, butterflies, a bird, fish, bats, none underground).

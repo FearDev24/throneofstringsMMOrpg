@@ -26,3 +26,15 @@ Forja Afundada, e a alavanca do Forgelord espera só 10 horas. Começa sexta às
 ## Lembrete no dia (Discord, sexta 17h)
 
 ⏰ Em **1 hora** começa **A Forja Desperta**: +50% XP, +25% saque no vulcão e na Forja, Forgelord a cada 10h. Até domingo às 23h59!
+
+# Calendário de eventos (resources/data/events.json)
+
+| Fim de semana | Evento | Onde | Chefe |
+|---|---|---|---|
+| 13–15 nov | A Forja Desperta | Ashfall Peaks, Magma Caverns e Depths, Forja Afundada | Forgelord a cada 10 h |
+| 20–22 nov | A Maré do Lodo | Pântano Corrompido inteiro, abadia afogada, Blighted Ruins, Santuário | Mire Matriarch a cada 10 h |
+| 27–29 nov | A Convocação Orc | Bramble Hills, Ashen Dungeon, Goblin Warren, Orc Fortress | Orc Chief a cada 10 h |
+| 4–6 dez | Temporada das Caravanas | Sunscar, Sand Burrows, High Mesas, Frayed Approach, montanhas do norte | - |
+
+Todos: sexta 18h até domingo 23h59 (Brasília), +50% de experiência e +25% de saque nos mapas listados.
+Modelo de anúncio: o da Forja acima, trocando nome, mapas e chefe.

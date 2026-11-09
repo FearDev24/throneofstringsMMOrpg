@@ -386,6 +386,7 @@ func change_map(p: ServerPlayer, map_id: String, pos: Vector2i) -> void:
 		gs.log.error("world", "teleport to unknown map %s" % map_id)
 		return
 	var old := get_map(p.map_id)
+	gs.metrics.hunt_end(p)                # the stay on the old map ends (D-132)
 	if old:
 		old.remove_creature(p)
 	gs.targets.clear(p, "map")
