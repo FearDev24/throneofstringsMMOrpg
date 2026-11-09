@@ -2048,3 +2048,8 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   beard, violet), Veiled Cleric (a white veil with folds and a gold circlet, pale steel and gold).
   Test outfits `kranger`, `kmage`, `kcleric` (GM /outfit), unlocked on Adm Leo (backup beside it);
   `knight_family_e2e` 16/0 (each worn, each view on its own sheet), boards in `sprite test/`.
+- **Royal Knight (owner's reference image, same day):** `kroyal` on the knight: a closed great
+  helm in polished steel (lit top-left, shaded right, a visor slit, breathing holes, a gold ridge
+  and gorget), silver plate with gold trim, pale gauntlets and greaves, and a red velvet cape with a
+  gold hem and gold shoulder clasps: over the back from behind, trailing behind the body on the
+  sides, draped from the shoulders from the front. Unlocked on Adm Leo; `knight_family_e2e` 21/0.

@@ -154,12 +154,53 @@ HEADS = {
         ],
     },
 }
+HEADS["royal"] = {
+    # a closed great helm: polished steel lit top-left and shaded right (D), a dark visor slit,
+    # breathing holes, a gold ridge over the crown and a gold gorget (the reference's etched helm)
+    "side": [
+        "......KKKKK.....",
+        "....KKssGsKK....",
+        "...KssSSGSSDK...",
+        "...KsSSSSSSDK...",
+        "...KsSSSKKKKK...",
+        "...KsSSSSSDDK...",
+        "...KsSSDKSKSK...",
+        "...KSSSDDDDDK...",
+        "....KKGGGGKK....",
+    ],
+    "north": [
+        ".....KKKKKK.....",
+        "....KsssGSDK....",
+        "...KsSSSGSSDK...",
+        "...KsSSSGSSDK...",
+        "...KsSSSGSSDK...",
+        "...KSSSSGSSDK...",
+        "...KSSSSGSDDK...",
+        "...KKSSSSDDKK...",
+        "...KCCCCCCCCK...",
+    ],
+    "south": [
+        ".....KKKKKK.....",
+        "....KssGGSDK....",
+        "...KsSSGGSSDK...",
+        "...KsSSGGSSDK...",
+        "...KKKKKKKKKK...",
+        "...KsSKSKSKDK...",
+        "...KsSKSKSKDK...",
+        "...KSSSSSSDDK...",
+        "...KKGGGGGGKK...",
+        "..KbKSSSSDDKbK..",
+    ],
+}
+
 # body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
 PALETTES = {
     "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
                "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
     "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
              "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
+    "royal": {"A": "#9badb7", "G": "#d9a066", "O": "#cbdbfc", "s": "#ffffff",
+              "S": "#9badb7", "D": "#696a6a", "C": "#ac3232", "c": "#663931", "b": "#d9a066"},
     "cleric": {"A": "#9badb7", "G": "#fbf236", "O": "#8a6f30", "s": "#ffffff",
                "W": "#cbdbfc", "w": "#ffffff", "v": "#9badb7", "T": "#fbf236", "t": "#8a6f30", "S": "#eec39a", "e": "#222034"},
 }
@@ -192,7 +233,45 @@ def compose(model, view_key, frame):
             for x, c in enumerate(r):
                 if c != ".":
                     g[y][x] = c
+    if model == "royal":
+        _cape(g, head_view, b)
     return ["".join(r) for r in g]
+
+
+def _cape(g, view, b):
+    """The Royal Knight's red velvet cape with a gold border (the reference image): over the whole
+    back seen from behind, behind the body on the sides (the far side of the walk), and showing on
+    both sides behind the arms from the front. Outlined black where it meets the air."""
+    def put_behind(x, y, c):
+        if 0 <= x < 16 and 0 <= y < 16 and g[y][x] == ".":
+            g[y][x] = c
+    if view == "north":
+        for y in range(9 + b, 15):
+            for x in range(3, 13):
+                edge = x in (3, 12)
+                c = "K" if edge else ("b" if y == 14 else ("c" if x in (4, 7, 11) else "C"))   # vertical folds
+                g[y][x] = c
+        g[9 + b][3] = g[9 + b][12] = "b"                       # the gold clasps at the shoulders
+    elif view in ("side", "west"):
+        # behind the body: the far side of the walk (left of a figure facing right)
+        back = 1 if view == "side" else -1
+        for y in range(9 + b, 16):
+            row = g[y]
+            body = [x for x in range(16) if row[x] not in "."]
+            if not body:
+                continue
+            x0 = min(body) if view == "side" else max(body)
+            for k in range(1, 3):
+                put_behind(x0 - back * k, y, "b" if y == 15 else ("C" if k == 1 else "c"))
+            put_behind(x0 - back * 3, y, "K")
+    elif view == "south":
+        # draped from the shoulders, wider toward the hem, showing on both sides behind the arms
+        for y in range(9 + b, 16):
+            spread = 0 if y < 11 + b else 1
+            for side, xs in ((-1, (2, 1, 0)), (1, (13, 14, 15))):
+                for k, x in enumerate(xs[:2 + spread]):
+                    last = k == 1 + spread
+                    put_behind(x, y, "K" if last else ("b" if y == 15 else ("c" if k == 1 else "C")))
 
 
 def render(rows, pal):
@@ -215,7 +294,7 @@ ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 0), ("west", 1), (
 
 def preview():
     sc, pad = 5, 6
-    names = [("Cavaleiro (âncora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric")]
+    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal")]
     W = len(ORDER) * (16 * sc + pad) + 150
     H = len(names) * (16 * sc + pad) + pad
     out = Image.new("RGBA", (W, H), (58, 63, 74, 255))
@@ -244,12 +323,12 @@ LAYOUT = {
     "_n": [("north", 0), ("north", 1), ("north", 2), ("north", 3), ("north", 1), ("north", 0), ("north", 2), ("north", 0)],
     "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
 }
-NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric"}
+NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric", "royal": "Royal Knight"}
 
 
 def sheets():
     written = []
-    for model in ("ranger", "mage", "cleric"):
+    for model in ("ranger", "mage", "cleric", "royal"):
         full = dict(BASE, **PALETTES[model])
         for suf, frames in LAYOUT.items():
             rows = [compose(model, vk, KNIGHT[vk][f]) for (vk, f) in frames]
