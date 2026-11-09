@@ -193,12 +193,55 @@ HEADS["royal"] = {
     ],
 }
 
+HEADS["witch"] = {
+    # the owner's reference (a sorceress): a wide-brimmed pointed hat curling at the tip with a gold
+    # band, long silver hair, cyan eyes
+    "side": [
+        "........KKK.....",
+        "......KKpPK.....",
+        ".....KPpPPK.....",
+        "....KPPTTTTK....",
+        ".KKPPPPPPPPPPKK.",
+        "...KHHKSSSSSK...",
+        "..KHhHKSSSeSK...",
+        "..KHhHHKSSSK....",
+        "..KHHHHHKKK.....",
+    ],
+    "north": [
+        ".......KK.......",
+        "......KpPK......",
+        ".....KpPPPK.....",
+        "....KPPTTTPK....",
+        ".KKPPPPPPPPPPKK.",
+        "...KHhHHHHHHK...",
+        "...KHhHHHHHHK...",
+        "...KHhHHHHHhK...",
+        "...KHHHHHHHHK...",
+    ],
+    "south": [
+        ".......KK.......",
+        "......KpPK......",
+        ".....KpPPPK.....",
+        "....KPTTTTPK....",
+        ".KKPPPPPPPPPPKK.",
+        "...KHSSSSSSHK...",
+        "...KHSeSSeSHK...",
+        "...KHSSSSSSHK...",
+        "...KHHSSSSHHK...",
+        "...KHHKKKKHHK...",
+    ],
+}
+
 # body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
 PALETTES = {
     "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
                "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
     "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
              "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
+    "witch": {"A": "#6b3f9a", "G": "#fbd23a", "O": "#f2c8a8", "s": "#8e63c4",
+              "P": "#6b3f9a", "p": "#8e63c4", "T": "#fbd23a", "H": "#e6ecf5", "h": "#aab4c8",
+              "S": "#f2c8a8", "e": "#5fcde4", "R": "#6b3f9a", "r": "#45285e", "q": "#45285e",
+              "F": "#3a2a40", "w": "#6a5444", "o": "#5fcde4", "Q": "#cbfbff"},
     "royal": {"A": "#9badb7", "G": "#d9a066", "O": "#cbdbfc", "s": "#ffffff",
               "S": "#9badb7", "D": "#696a6a", "C": "#ac3232", "c": "#663931", "b": "#d9a066"},
     "cleric": {"A": "#9badb7", "G": "#fbf236", "O": "#8a6f30", "s": "#ffffff",
@@ -235,7 +278,49 @@ def compose(model, view_key, frame):
                     g[y][x] = c
     if model == "royal":
         _cape(g, head_view, b)
+    if model == "witch":
+        _robe(g, head_view, b)
+        _staff(g, head_view, b)
     return ["".join(r) for r in g]
+
+
+def _robe(g, view, b):
+    """The sorceress's long robe (the reference): it falls over the legs to the ground, wider at the
+    hem, a gold trim along it; only the feet show under it, stepping with the knight's walk."""
+    top = 12 + b if view in ("side", "west") else 13 + b
+    for y in range(top, 15):
+        row = g[y]
+        body = [x for x in range(16) if row[x] != "."]
+        if not body:
+            continue
+        x0, x1 = min(body), max(body)
+        if view in ("north", "south"):
+            x0, x1 = min(x0, 3), max(x1, 12)
+        widen = y - top
+        x0, x1 = max(1, x0 - (1 if widen >= 1 else 0)), min(14, x1 + (1 if widen >= 1 else 0))
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1)
+            row[x] = "K" if edge else ("T" if y == 14 else ("q" if x in (x0 + 1, x1 - 1) else "A"))
+    for x in range(16):                                          # the feet under the hem
+        if g[15][x] not in ".":
+            g[15][x] = "K" if g[15][x] == "K" else "F"
+
+
+def _staff(g, view, b):
+    """A dark wooden staff with a forked top holding a cyan stone, in the hand in front."""
+    if view == "north":
+        return                                                   # held in front: hidden by the body
+    x = {"side": 13, "west": 2, "south": 14}[view]
+    for y in range(3 + b, 16):
+        if g[y][x] == "." or y >= 10 + b:
+            g[y][x] = "w"
+    for dx in (-1, 1):                                           # the fork
+        g[3 + b][x + dx] = "w"
+        g[2 + b][x + dx] = "K"
+    g[2 + b][x] = "Q"                                            # the stone, glowing
+    g[3 + b][x] = "o"
+    if 1 + b >= 0:
+        g[1 + b][x] = "o"
 
 
 def _cape(g, view, b):
@@ -294,7 +379,7 @@ ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 0), ("west", 1), (
 
 def preview():
     sc, pad = 5, 6
-    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal")]
+    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch")]
     W = len(ORDER) * (16 * sc + pad) + 150
     H = len(names) * (16 * sc + pad) + pad
     out = Image.new("RGBA", (W, H), (58, 63, 74, 255))
@@ -323,12 +408,13 @@ LAYOUT = {
     "_n": [("north", 0), ("north", 1), ("north", 2), ("north", 3), ("north", 1), ("north", 0), ("north", 2), ("north", 0)],
     "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
 }
-NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric", "royal": "Royal Knight"}
+NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric", "royal": "Royal Knight",
+         "witch": "Starweave Sorceress"}
 
 
 def sheets():
     written = []
-    for model in ("ranger", "mage", "cleric", "royal"):
+    for model in ("ranger", "mage", "cleric", "royal", "witch"):
         full = dict(BASE, **PALETTES[model])
         for suf, frames in LAYOUT.items():
             rows = [compose(model, vk, KNIGHT[vk][f]) for (vk, f) in frames]

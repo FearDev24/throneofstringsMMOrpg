@@ -2053,3 +2053,7 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   and gorget), silver plate with gold trim, pale gauntlets and greaves, and a red velvet cape with a
   gold hem and gold shoulder clasps: over the back from behind, trailing behind the body on the
   sides, draped from the shoulders from the front. Unlocked on Adm Leo; `knight_family_e2e` 21/0.
+- **Starweave Sorceress (owner's reference image, same day):** `kwitch` on the knight: a wide-brimmed
+  pointed violet hat with a gold band, long silver hair, cyan eyes, a long violet robe with a gold
+  hem over the legs (only the feet step under it), and a forked wooden staff with a glowing cyan
+  stone in the hand in front. Unlocked on Adm Leo; `knight_family_e2e` 26/0.
