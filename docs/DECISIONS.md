@@ -2020,3 +2020,17 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   *Cold Iron* (Tamsin, level 55, after The Sunken Forge: 5 Slag Ingots, 60,000 XP, 2,500 gold, every
   20 h). The two Tamsin quests of the first hour stay as they are: one talk and the same
   thornlings count for both, so they go together, not two ways.
+
+## D-134 — The owner's knight, to test in the game
+- **Owner, 2026-11-09:** "existe uma pasta chamada sprite test ... essa sprite q fiz para cavaleiro,
+  implemente no jogo para eu poder testar".
+- `tools/art/knight_outfit.py` turns the owner's 16x16 frames (`sprite test/`) into the outfit's
+  four 8-frame sheets, colours exactly as drawn: the side view facing right, the back, the front,
+  and a sheet facing left (`_w`), drawn by the owner with the plume on the near side. The client
+  now uses a `<sprite>_w` sheet, when one exists, instead of mirroring the side view. The drawings
+  have no attack or cast frames yet: those reuse the walk and idle frames.
+- Outfit `knight` ("test": true): no quest gives it and the data check lets it through; a GM
+  unlocks it with /outfit knight. Unlocked on Adm Leo in the local save (backup beside it).
+- **Tests:** outfit, animation and data tests; the real client `knight_e2e` (worn; right, left,
+  back and front each on its own sheet, the left one not mirrored), screenshot
+  `sprite test/knight_ingame.png`.

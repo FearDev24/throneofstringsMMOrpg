@@ -1,0 +1,72 @@
+"""The owner's knight (2026-11-09, `sprite test/`): their own 16x16 frames turned into the game's
+outfit sheets, colours kept exactly as drawn. Each view is one 8-frame sheet
+[IDLE, WALK_A, WALK_B, BLINK, ATTACK_A, ATTACK_B, CAST_A, CAST_B] (docs/OUTFITS.md):
+
+  outfit_knight      the side view, facing right ("idle de lado1" + "cavaleiro  dir walk")
+  outfit_knight_w    facing left, drawn by the owner (the plume shows): "cavaleiro  esq walk"
+                     (the client uses it instead of mirroring the side view when it exists)
+  outfit_knight_n    the back ("cavaleiro walk north", 4 steps)
+  outfit_knight_s    the front ("cavaleiro_southwalk", 4 steps)
+
+The drawings have no attack or cast frames yet: those reuse the walk and idle frames.
+
+  python tools/art/knight_outfit.py
+  godot --headless --path . --script res://tools/sprite_forge.gd -- art_src/characters/outfit_knight*.sprite.json
+"""
+import json
+import os
+
+from PIL import Image
+
+SRC = "sprite test"
+
+
+def frames(name, n):
+    im = Image.open(os.path.join(SRC, name)).convert("RGBA")
+    assert im.size == (16 * n, 16), (name, im.size)
+    return [im.crop((16 * i, 0, 16 * i + 16, 16)) for i in range(n)]
+
+
+idle = frames("idle de lado1.png", 2)
+east = frames("cavaleiro  dir walk.png", 2)
+west = frames("cavaleiro  esq walk.png", 2)
+north = frames("cavaleiro walk north.png", 4)
+south = frames("cavaleiro_southwalk.png", 4)
+
+SHEETS = {
+    # side, facing right: idle, the two steps, the second idle as the blink, then the poses
+    "outfit_knight": [idle[0], east[0], east[1], idle[1], east[0], idle[0], idle[1], idle[0]],
+    "outfit_knight_w": [west[0], west[0], west[1], west[0], west[1], west[0], west[0], west[0]],
+    # back and front: the client walks [1, 0, 2, 0], so the two stepping frames go to 1 and 2
+    "outfit_knight_n": [north[0], north[1], north[3], north[2], north[1], north[0], north[2], north[0]],
+    "outfit_knight_s": [south[0], south[1], south[3], south[0], south[1], south[0], south[2], south[0]],
+}
+
+KEYS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+for sid, fs in SHEETS.items():
+    pal = {".": "transparent"}
+    rev = {}
+    out = []
+    for im in fs:
+        rows = []
+        for y in range(16):
+            r = ""
+            for x in range(16):
+                p = im.getpixel((x, y))
+                if p[3] < 128:
+                    r += "."
+                    continue
+                hx = "#%02x%02x%02x" % p[:3]
+                if hx not in rev:
+                    rev[hx] = KEYS[len(rev)]
+                    pal[rev[hx]] = hx
+                r += rev[hx]
+            rows.append(r)
+        out.append(rows)
+    d = {"id": sid, "category": "characters", "size": 16, "outline": "none",
+         "notes": "The owner's knight (sprite test/, 2026-11-09), colours as drawn. (tools/art/knight_outfit.py)",
+         "palette": pal, "frames": out}
+    with open("art_src/characters/%s.sprite.json" % sid, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(d, fh, indent=2)
+        fh.write("\n")
+    print("art_src/characters/%s.sprite.json" % sid)

@@ -19,6 +19,7 @@
     {"id": "archer", "name": "Archer", "sprite": "archer", "base": true, "dye": {"primary": ["#99e550", "#6abe30", "#4b692f"], "secondary": []}},
     {"id": "mage", "name": "Mage", "sprite": "mage", "base": true, "dye": {"primary": ["#d95763", "#ac3232"], "secondary": ["#d77bba"]}},
     {"id": "cleric", "name": "Cleric", "sprite": "cleric", "base": true, "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": []}},
+    {"id": "knight", "name": "Knight", "sprite": "outfit_knight", "test": true, "dye": {"primary": [], "secondary": []}},
     {"id": "huntsman", "name": "Huntsman", "sprite": "outfit_huntsman", "quest": "outfit_huntsman", "dye": {"primary": ["#6abe30", "#4b692f"], "secondary": ["#8f563b", "#663931"]}},
     {"id": "ranger", "name": "Ranger", "sprite": "outfit_ranger", "quest": "outfit_ranger", "dye": {"primary": ["#8f974a", "#4b692f", "#524b24"], "secondary": ["#d9a066", "#8f563b"]}},
     {"id": "warden", "name": "Warden", "sprite": "outfit_warden", "quest": "outfit_warden", "dye": {"primary": ["#639bff", "#5b6ee1", "#3f3f74"], "secondary": ["#d95763", "#ac3232"]}},

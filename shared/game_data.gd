@@ -252,6 +252,8 @@ func validate() -> Array[String]:
 	for o in outfits_cfg.get("outfits", []):
 		if bool(o.get("hidden", false)):
 			continue      # not in the game yet; its quests are parked (docs/parked/)
+		if bool(o.get("test", false)):
+			continue      # an art test (the owner's knight, D-134): no quest gives it, a GM unlocks it
 		if not bool(o.get("base", false)) and not quests.has(str(o.get("quest", ""))):
 			errs.append("outfit %s: unknown quest %s" % [o.get("id", ""), o.get("quest", "")])
 		for a in o.get("addons", []):

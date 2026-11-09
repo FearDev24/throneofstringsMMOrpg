@@ -165,7 +165,7 @@ func _load_sheet(sid: String) -> void:
 	_side_tex = tex
 	_dir_tex.clear()
 	if kind in ["p", "n"]:
-		for d in ["s", "n"]:
+		for d in ["s", "n", "w"]:               # "w": an optional sheet drawn facing left (D-134)
 			if AssetRegistry.has_final(_cat, sid + "_" + d):
 				_dir_tex[d] = AssetRegistry.texture(_cat, sid + "_" + d)
 	frames = frame_count(tex)   # square frames: 3 (old), 7 (monsters), 8 (vocations with poses)
@@ -426,6 +426,13 @@ func _process(delta: float) -> void:
 			sprite.frame = f
 		if walking:
 			bob = walk_bob_px * (idx % 2)
+	# a side view drawn facing left (the owner's knight, D-134): used instead of mirroring
+	if _dir == "e" and _dir_tex.has("w"):
+		var want: Texture2D = _dir_tex["w"] if _face_left else _side_tex
+		if sprite.texture != want:
+			sprite.texture = want
+		if sprite.flip_h:
+			sprite.flip_h = false
 	if not walking and idle_bob_ms > 0:
 		bob = int((_anim_ms + _phase_ms) / idle_bob_ms) % 2
 	var oy := -float(_sprite_h) - bob - _lift
