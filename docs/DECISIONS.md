@@ -2075,3 +2075,9 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   hood: long curly brown hair framing the face, a crown of leaves on a twig band with a wooden
   medallion, green eyes; the same fur mantle, tabard and ragged cape. Unlocked on Adm Leo;
   `knight_family_e2e` 41/0.
+- **Polished heads (owner, 2026-11-10: "a cabeça está muito redonda parecendo um capacete"):** the
+  models' heads had the knight's helmet footprint (11 px, a near circle). Every model's head is
+  redrawn narrower (7-8 px), the top shaped by its hat, hood, veil or hair, the jaw tapering to the
+  chin over a neck, the skin shaded on the far side; the Royal Knight's great helm is a flat-topped
+  barrel. The owner's own knight keeps its helmet. `knight_family_e2e` 41/0; board
+  `sprite test/cabecas_ingame.png`.

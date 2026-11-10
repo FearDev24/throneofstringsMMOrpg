@@ -52,7 +52,7 @@ VIEW_OF = {"side_idle": "side", "side": "side", "west": "west", "north": "north"
 # ---- the heads (rows 0 .. SPLIT-1 of a frame without bob); letters: K outline, H/h main and lit,
 # S/s skin and shade, e eye, B beard, W/w veil, T trim (gold), t trim shade, P hat, p hat lit
 HEADS = {
-    "ranger": {
+    "ranger": { "x": "#d9a066",
         "side": [
             "......KKKKK.....",
             "....KKHHHHHK....",
@@ -88,7 +88,7 @@ HEADS = {
             "...KKHHHHHHKK...",
         ],
     },
-    "mage": {
+    "mage": { "x": "#d9a066",
         "side": [
             ".........KK.....",
             "......KKKPK.....",
@@ -124,7 +124,7 @@ HEADS = {
             "....KKBBBBKK....",
         ],
     },
-    "cleric": {
+    "cleric": { "x": "#d9a066",
         "side": [
             ".....KKKKKK.....",
             "....KWWTTTWK....",
@@ -360,29 +360,41 @@ HEADS["sylvan"] = {
 for _v, _rows in HEADS["sylvan"].items():
     assert all(len(r) == 16 for r in _rows), (_v, [len(r) for r in _rows])
 
+
+# ---- polished heads (owner, 2026-11-10: less round, less like a helmet) ----
+HEADS.update({'ranger': {'side': ['.....KK.........', '.....KHKKK......', '....KHhHHHK.....', '....KHhHHKKK....', '....KHHHKSSK....', '...KHHHKSeSK....', '...KHHHKSSSSK...', '...KHHHHKSxK....', '....KHHHHKK.....'], 'north': ['......KK........', '.....KHHKK......', '....KHhHHHK.....', '....KHhHHHHK....', '....KHHHHHHK....', '....KHHhHHHK....', '....KHHHHHHK....', '...KHHHHHHHHK...', '...KHHHHHHHHK...'], 'south': ['......KK........', '.....KHHKK......', '....KHhHHHK.....', '....KHKKKKHK....', '....KKSSSSKK....', '....KSeSSeSK....', '....KSSSSSSK....', '...KHKxSSxKHK...', '...KHHKKKKHHK...', '...KKHHHHHHKK...']},
+    'mage': {'side': ['........KK......', '.......KPK......', '......KPpK......', '.....KPpPPK.....', '...KKTTTTTTKK...', '....KBKSSeSK....', '....KBKSSSSK....', '....KBBBBSxK....', '.....KBBBBK.....'], 'north': ['.......KK.......', '......KPPK......', '......KPpK......', '.....KPpPPK.....', '...KKTTTTTTKK...', '....KBBBBBBK....', '....KBBBBBBK....', '.....KBBBBK.....', '......KKKK......'], 'south': ['.......KK.......', '......KPPK......', '......KPpK......', '.....KPpPPK.....', '...KKTTTTTTKK...', '....KSSSSSSK....', '....KSeSSeSK....', '....KBSSSSBK....', '....KBBBBBBK....', '.....KBBBBK.....']},
+    'cleric': {'side': ['................', '.....KKKKK......', '....KWTTTWK.....', '....KWwWKKK.....', '...KWwWKSSK.....', '...KWWWKSeSK....', '...KWWWKSSSK....', '...KWWvWKxK.....', '...KWWvWWKK.....'], 'north': ['................', '.....KKKKKK.....', '....KTTTTTTK....', '....KwWWWWvK....', '....KwWWWWvK....', '....KWwWWvWK....', '...KWWwWWvWWK...', '...KWWwWWvWWK...', '...KWWWWWWWWK...'], 'south': ['................', '.....KKKKKK.....', '....KWTTTTWK....', '....KWKKKKWK....', '....KKSSSSKK....', '....KSeSSeSK....', '....KSSSSSSK....', '...KWKxSSxKWK...', '...KWWKSSKWWK...', '...KWWWKKWWWK...']},
+    'royal': {'side': ['................', '.....KKKKKK.....', '....KssGSSDK....', '....KsSSSSDK....', '....KsSKKKKK....', '....KsSSSSDK....', '....KsSDKDKK....', '....KSSDDDDK....', '....KGGGGGGK....'], 'north': ['................', '.....KKKKKK.....', '....KssGSSDK....', '....KsSGSSDK....', '....KsSGSSDK....', '....KSSGSSDK....', '....KSSGSDDK....', '....KSSSSDDK....', '...KCCCCCCCCK...'], 'south': ['................', '.....KKKKKK.....', '....KsSGGSDK....', '....KsSGGSDK....', '....KKKKKKKK....', '....KsKSKSDK....', '....KsKSKSDK....', '....KSSSSSDK....', '....KGGGGGGK....', '..KbK.KKKK.KbK..']},
+    'witch': {'side': ['........KK......', '.......KpK......', '......KPpK......', '.....KPPTTK.....', '..KKPPPPPPPPKK..', '....KHKSSSK.....', '...KHHKSSeSK....', '...KHhHKSSxK....', '...KHHHHKKK.....'], 'north': ['.......KK.......', '......KpPK......', '......KpPK......', '.....KPTTPK.....', '..KKPPPPPPPPKK..', '....KHhHHHHK....', '....KHhHHHHK....', '....KHhHHHhK....', '....KHHHHHHK....'], 'south': ['.......KK.......', '......KpPK......', '......KpPK......', '.....KPTTPK.....', '..KKPPPPPPPPKK..', '....KHSSSSHK....', '....KHeSSeHK....', '....KHSSSSHK....', '....KHHxxHHK....', '....KHHKKHHK....']},
+    'archer': {'side': ['..RR............', '...RRKKKK.......', '....KCcCCKK.....', '....KCCTTTTK....', '....KNNKSSSK....', '....KNKSSeSK....', '....KNKSSSSSK...', '.....KKSSxK.....', '......KKKKK.....'], 'north': ['.........RR.....', '.....KKKKRK.....', '....KCcCCCCK....', '....KCTTTTCK....', '....KNNnNNNK....', '....KNnNNnNK....', '....KNNNNNNK....', '.....KNNNNK.....', '...KCCCCCCCCK...'], 'south': ['..........RR....', '.....KKKKKRK....', '....KCcCCCCK....', '....KCTTTTCK....', '....KNSSSSNK....', '....KSeSSeSK....', '....KSSSSSSK....', '....KxSnnSxK....', '.....KxSSxK.....', '...KCKKKKKKCK...']},
+    'druid': {'side': ['.Lb.......bL....', '..bb..KKKbb.....', '.....KCCCK......', '....KCcCCCK.....', '....KCCKKKK.....', '...KCCKfffK.....', '...KCCKfSfK.....', '...KCCCKffK.....', '....KCCCKK......'], 'north': ['.Lb.........bL..', '..bb..KKKK..bb..', '....bKCCCCKb....', '....KCcCCCCK....', '....KCCCcCCK....', '....KCcCCCCK....', '...KCCCCCCCCK...', '...KCCCcCCCCK...', '...KCCCCCCCCK...'], 'south': ['.Lb.........bL..', '..bb..KKKK..bb..', '....bKCCCCKb....', '....KCCCCCCK....', '....KCKKKKCK....', '....KKffffKK....', '....KKfSSfKK....', '...KCKffffKCK...', '...KCCKffKCCK...', '..KFFFFMMFFFFK..']},
+    'sylvan': {'side': ['....KLKKLK......', '...KLbbbMK......', '...KNnNNNNK.....', '..KNnNNKSSK.....', '..KNNNKSSeSK....', '..KNnNKSSSSK....', '..KNNNNKSxK.....', '...KNnNKKK......', '....KNNK........'], 'north': ['....KLKKKKLK....', '....KLbbbbLK....', '...KNNnNNnNNK...', '...KNnNNnNNNK...', '...KNNNnNNnNK...', '...KNnNNNNnNK...', '...KNNNnNNNNK...', '....KNNNNNNK....', '....KNnNNnNK....'], 'south': ['....KLKKKKLK....', '....KLbMMbLK....', '...KNnNNNNnNK...', '...KNSSSSSSNK...', '...KNSeSSeSNK...', '...KNSSSSSSNK...', '...KNxSSSSxNK...', '...KNNKSSKNNK...', '....KNNKKNNK....', '..KFFFFMMFFFFK..']}})
+# ==== end polished heads ====
+
 # body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
 PALETTES = {
-    "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
+    "ranger": { "x": "#d9a066","A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
                "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
-    "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
+    "mage": { "x": "#d9a066","A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
              "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
-    "sylvan": {"A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
+    "sylvan": { "x": "#d9a066","A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
                "C": "#4b692f", "L": "#6abe30", "b": "#d9a066", "M": "#8a6f30", "N": "#663931", "n": "#8f563b",
                "S": "#eec39a", "e": "#4b692f", "F": "#eec39a", "W": "#eec39a", "P": "#663931", "B": "#8f563b",
                "g": "#323c39"},
-    "druid": {"A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
+    "druid": { "x": "#d9a066","A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
               "C": "#4b692f", "c": "#8f974a", "L": "#6abe30", "b": "#8f563b", "f": "#45283c", "S": "#d9a066",
               "F": "#eec39a", "M": "#8f563b", "W": "#eec39a", "P": "#663931", "B": "#8f563b", "g": "#323c39"},
-    "archer": {"A": "#4b692f", "G": "#d9a066", "O": "#8f563b", "s": "#eec39a",
+    "archer": { "x": "#d9a066","A": "#4b692f", "G": "#d9a066", "O": "#8f563b", "s": "#eec39a",
                "C": "#4b692f", "c": "#6abe30", "T": "#d9a066", "R": "#ac3232", "N": "#663931", "n": "#8f563b",
                "S": "#eec39a", "e": "#222034", "L": "#663931", "B": "#8f563b", "b": "#45283c"},
-    "witch": {"A": "#6b3f9a", "G": "#fbd23a", "O": "#f2c8a8", "s": "#8e63c4",
+    "witch": { "x": "#d9a066","A": "#6b3f9a", "G": "#fbd23a", "O": "#f2c8a8", "s": "#8e63c4",
               "P": "#6b3f9a", "p": "#8e63c4", "T": "#fbd23a", "H": "#e6ecf5", "h": "#aab4c8",
               "S": "#f2c8a8", "e": "#5fcde4", "R": "#6b3f9a", "r": "#45285e", "q": "#45285e",
               "F": "#3a2a40", "w": "#6a5444", "o": "#5fcde4", "Q": "#cbfbff"},
-    "royal": {"A": "#9badb7", "G": "#d9a066", "O": "#cbdbfc", "s": "#ffffff",
+    "royal": { "x": "#d9a066","A": "#9badb7", "G": "#d9a066", "O": "#cbdbfc", "s": "#ffffff",
               "S": "#9badb7", "D": "#696a6a", "C": "#ac3232", "c": "#663931", "b": "#d9a066"},
-    "cleric": {"A": "#9badb7", "G": "#fbf236", "O": "#8a6f30", "s": "#ffffff",
+    "cleric": { "x": "#d9a066","A": "#9badb7", "G": "#fbf236", "O": "#8a6f30", "s": "#ffffff",
                "W": "#cbdbfc", "w": "#ffffff", "v": "#9badb7", "T": "#fbf236", "t": "#8a6f30", "S": "#eec39a", "e": "#222034"},
 }
 BASE = {"K": "#000000", "k": "#0b0b0a", "d": "#181717"}
