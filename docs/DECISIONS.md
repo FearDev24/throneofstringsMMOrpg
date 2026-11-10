@@ -2071,3 +2071,7 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   back and front, which are unchanged. Applied to the knight and the six models; the owner's
   drawings in `sprite test/` are untouched. Board `sprite test/passos_laterais.png`;
   `knight_e2e` (side 1, 0, 2, 0...) and `knight_family_e2e` 36/0.
+- **Wildgrove Druid (owner's reference image, 2026-11-10):** `ksylvan`, the Grove Druid without the
+  hood: long curly brown hair framing the face, a crown of leaves on a twig band with a wooden
+  medallion, green eyes; the same fur mantle, tabard and ragged cape. Unlocked on Adm Leo;
+  `knight_family_e2e` 41/0.

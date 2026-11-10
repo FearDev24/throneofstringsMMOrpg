@@ -319,12 +319,57 @@ HEADS["druid"] = {
 for _v, _rows in HEADS["druid"].items():
     assert all(len(r) == 16 for r in _rows), _v
 
+HEADS["sylvan"] = {
+    # the owner's second druid reference: no hood, long curly brown hair, a crown of leaves on a twig
+    # band with a wooden medallion over the brow, green eyes (the body is the Grove Druid's)
+    "side": [
+        "...KLLKKKLLK....",
+        "...KLbbbbMLK....",
+        "..KNNnNNNNNK....",
+        "..KNnNNKSSSSK...",
+        "..KNNNNKSSeSK...",
+        "..KNNnNKSSSSK...",
+        "..KNNNNNKSSK....",
+        "...KNNNNKKK.....",
+        "....KNNNK.......",
+    ],
+    "north": [
+        "...KLLKKKKLLK...",
+        "...KLbbbbbbLK...",
+        "..KNNnNNNnNNK...",
+        "..KNnNNNnNNNK...",
+        "..KNNNnNNNnNK...",
+        "..KNnNNNNNnNK...",
+        "..KNNNNnNNNNK...",
+        "...KNNNNNNNK....",
+        "...KNNNNNNNNK...",
+    ],
+    "south": [
+        "...KLLKKKKLLK...",
+        "...KLbbMMbbLK...",
+        "..KNNnNNNNnNNK..",
+        "..KNnNSSSSNnNK..",
+        "..KNNSeSSeSNNK..",
+        "..KNNSSSSSSNNK..",
+        "..KNnSSSSSSnNK..",
+        "..KNNNKSSKNNNK..",
+        "...KNNKKKKNNK...",
+        "..KFFFFMMFFFFK..",
+    ],
+}
+for _v, _rows in HEADS["sylvan"].items():
+    assert all(len(r) == 16 for r in _rows), (_v, [len(r) for r in _rows])
+
 # body materials: the knight's letters recoloured (A armour, G trim, O boots/gloves/knees, s steel)
 PALETTES = {
     "ranger": {"A": "#4b692f", "G": "#8f563b", "O": "#d9a066", "s": "#8f974a",
                "H": "#4b692f", "h": "#6abe30", "S": "#eec39a", "e": "#222034"},
     "mage": {"A": "#45283c", "G": "#fbf236", "O": "#8f563b", "s": "#d77bba",
              "P": "#76428a", "p": "#d77bba", "T": "#fbf236", "S": "#eec39a", "e": "#222034", "B": "#ffffff"},
+    "sylvan": {"A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
+               "C": "#4b692f", "L": "#6abe30", "b": "#d9a066", "M": "#8a6f30", "N": "#663931", "n": "#8f563b",
+               "S": "#eec39a", "e": "#4b692f", "F": "#eec39a", "W": "#eec39a", "P": "#663931", "B": "#8f563b",
+               "g": "#323c39"},
     "druid": {"A": "#4b692f", "G": "#d9c49a", "O": "#8f563b", "s": "#6abe30",
               "C": "#4b692f", "c": "#8f974a", "L": "#6abe30", "b": "#8f563b", "f": "#45283c", "S": "#d9a066",
               "F": "#eec39a", "M": "#8f563b", "W": "#eec39a", "P": "#663931", "B": "#8f563b", "g": "#323c39"},
@@ -376,7 +421,7 @@ def compose(model, view_key, frame):
         _staff(g, head_view, b)
     if model == "archer":
         _archer_body(g, head_view, b)
-    if model == "druid":
+    if model in ("druid", "sylvan"):
         _druid_body(g, head_view, b)
     return ["".join(r) for r in g]
 
@@ -562,7 +607,7 @@ ORDER = [("side_idle", 0), ("side", 0), ("side", 1), ("west", 1), ("west", 2), (
 
 def preview():
     sc, pad = 5, 6
-    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch", "archer", "druid")]
+    names = [("Cavaleiro (ancora)", None)] + [(n, n) for n in ("ranger", "mage", "cleric", "royal", "witch", "archer", "druid", "sylvan")]
     W = len(ORDER) * (16 * sc + pad) + 150
     H = len(names) * (16 * sc + pad) + pad
     out = Image.new("RGBA", (W, H), (58, 63, 74, 255))
@@ -592,12 +637,12 @@ LAYOUT = {
     "_s": [("south", 0), ("south", 1), ("south", 2), ("south", 3), ("south", 1), ("south", 0), ("south", 2), ("south", 0)],
 }
 NAMES = {"ranger": "Patrol Ranger", "mage": "Thread Mage", "cleric": "Veiled Cleric", "royal": "Royal Knight",
-         "witch": "Starweave Sorceress", "archer": "Greenwood Archer", "druid": "Grove Druid"}
+         "witch": "Starweave Sorceress", "archer": "Greenwood Archer", "druid": "Grove Druid", "sylvan": "Wildgrove Druid"}
 
 
 def sheets():
     written = []
-    for model in ("ranger", "mage", "cleric", "royal", "witch", "archer", "druid"):
+    for model in ("ranger", "mage", "cleric", "royal", "witch", "archer", "druid", "sylvan"):
         full = dict(BASE, **PALETTES[model])
         for suf, frames in LAYOUT.items():
             rows = [compose(model, vk, KNIGHT[vk][f]) for (vk, f) in frames]
