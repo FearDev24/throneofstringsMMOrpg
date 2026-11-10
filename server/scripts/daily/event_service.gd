@@ -58,8 +58,9 @@ func on_enter(p: ServerPlayer) -> void:
 		var s := _span(e)
 		if is_active(e):
 			if str(e.get("text", "")) != "":
+				# the notice is also the chat line (client_state adds every non-error notice to
+				# the chat): no second system line (mobile audit 2026-11-09)
 				gs.notice(p, str(e["text"]), "info")
-				gs.system_msg(p, str(e["text"]))
 			if not forced.has(str(e.get("id", ""))) and s.y > now:
 				gs.system_msg(p, "%s: %s left." % [str(e.get("name", "")), _hours(s.y - now)])
 		elif s.x > now and s.x - now <= 48 * 3600:
@@ -100,8 +101,7 @@ func _remind(e: Dictionary, lead: int) -> void:
 	else:
 		text = "%s has begun! %s" % [str(e.get("name", "")), str(e.get("text", ""))]
 	for pl in gs.world.players.values():
-		gs.notice(pl, text, "info")
-		gs.system_msg(pl, text)
+		gs.notice(pl, text, "info")          # the toast and its chat line
 
 ## GM /event: lists the events, or switches one by hand on a test server.
 func command(a: Array) -> String:

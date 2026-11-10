@@ -25,6 +25,8 @@ const SIZE_SECTION := "win_size"
 const SCREEN_MARGIN := 6.0
 ## Dialogue-like windows: the height follows the content (set by the window, D-080).
 var auto_height := false
+## the smallest height of a floating window (the phone tracker goes lower: mobile audit 2026-11-09)
+var min_height := 120.0
 var _user_sized := false
 const UI_PREFS_PATH := "user://ui_prefs.cfg"     # GameClient.UI_PREFS
 
@@ -210,7 +212,7 @@ func _set_window_size(v: Vector2) -> void:
 	var w := v.x if not docked else custom_minimum_size.x
 	# docked: tall enough for a window's first controls (tabs, a line, a button), even when an
 	# older saved height was smaller (UI audit 2026-10-21)
-	var smallest := Vector2(minf(_base_size.x, 200.0), minf(_base_size.y, 170.0 if docked else 120.0))
+	var smallest := Vector2(minf(_base_size.x, 200.0), minf(_base_size.y, 170.0 if docked else min_height))
 	var nv := Vector2(clampf(w, smallest.x, maxf(smallest.x, vs.x - 8)), clampf(v.y, smallest.y, maxf(smallest.y, vs.y - 30)))
 	custom_minimum_size = nv
 	scroll.custom_minimum_size = _scroll_for(nv)

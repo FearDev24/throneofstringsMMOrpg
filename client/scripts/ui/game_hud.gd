@@ -237,6 +237,9 @@ func setup(p_gc: Node) -> void:
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	toast.add_theme_constant_override("outline_size", 3)
+	# a long notice (an event) wraps to three lines instead of running off the screen (mobile audit 2026-11-09)
+	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast.max_lines_visible = 3
 	add_child(toast)
 	debug_label = UiKit.label("", 7, Color(0.7, 1, 0.7))
 	debug_label.visible = false
@@ -659,6 +662,7 @@ func _fit_dock(d: VBoxContainer, width: float) -> void:
 	d.reset_size()
 
 func _layout_pc() -> void:
+	battle_list.max_bottom = 0.0                 # PC: docked, no USE button to keep clear
 	# Tibia-like: HP/mana bars on top, the map (whole-number zoom, never stretched), window
 	# columns at its sides, the hotbar and chat under it. Every area is a filled panel.
 	var vs := get_viewport_rect().size
@@ -722,6 +726,7 @@ func _layout_pc() -> void:
 	party_list.position = wr.position + Vector2(4, 4)
 	training_bar.position = Vector2(wr.get_center().x - 70, wr.position.y + 4)
 	toast.position = Vector2(wr.get_center().x - 150, wr.position.y + 28)
+	toast.custom_minimum_size.x = 300
 	toast.size = Vector2(300, 12)
 	vignette.position = wr.position
 	vignette.size = wr.size
@@ -785,8 +790,11 @@ func _layout() -> void:
 	party_list.position = Vector2(4, 62)
 	target_frame.position = Vector2(W / 2 - 62, 4)
 	training_bar.position = Vector2(W / 2 - 70, 28)
-	toast.position = Vector2(W / 2 - 150, 48)
-	toast.size = Vector2(300, 12)
+	# between the vitals and the minimap / battle list, so it is never under them
+	var tw := clampf(W - 240.0, 200.0, 360.0)
+	toast.custom_minimum_size.x = tw
+	toast.size = Vector2(tw, 12)
+	toast.position = Vector2(roundf(W / 2 - tw / 2), 48)
 	minimap.position = Vector2(W - 76, 4)
 	btn_menu.position = Vector2(W - 102, 4)
 	btn_bl.position = Vector2(W - 102, 30)
@@ -810,6 +818,7 @@ func _layout() -> void:
 	btn_mp.position = Vector2(W - 150, H - 30)
 	btn_loot.position = Vector2(W - 150, H - 62)
 	btn_use.position = Vector2(W - 28, H - 138)
+	battle_list.max_bottom = btn_use.position.y - 4.0
 	debug_label.position = Vector2(W / 2 - 60, 60)
 	for w in windows.values():
 		_center(w)
@@ -835,6 +844,7 @@ func _center(w: Control) -> void:
 		# phone (D-083): the tracker ends above the joystick and its TURN button, so walking
 		# stays possible with it open (its list scrolls); a size the player set is kept
 		var limit := btn_turn.position.y - 4.0
+		w.min_height = 60.0
 		if not pc and not w._user_sized and w.position.y + w.size.y > limit and limit - w.position.y >= 60.0:
 			w._set_window_size(Vector2(w.size.x, limit - w.position.y))
 	w.position.y = maxf(2.0, w.position.y)
@@ -1173,8 +1183,9 @@ func _gm_reveal(t: String) -> bool:
 
 func notify(text: String, kind := "info") -> void:
 	toast.text = text
+	toast.reset_size()
 	toast.add_theme_color_override("font_color", UiKit.C_BAD if kind == "error" else Color(1, 0.95, 0.8))
-	_toast_left = 3.0
+	_toast_left = 3.0 + text.length() / 40.0     # time to read a long notice
 
 func toggle_debug() -> void:
 	debug_label.visible = not debug_label.visible

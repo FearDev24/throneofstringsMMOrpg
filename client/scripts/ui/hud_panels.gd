@@ -15,6 +15,9 @@ class BattleList extends PanelContainer:
 	var _filter_btns := {}
 	var sort_btn: Button
 	var empty_label: Label
+	var more_label: Label
+	## phones: the panel ends above this y (the USE button), 0 = no limit (mobile audit 2026-11-09)
+	var max_bottom := 0.0
 	const SORTS := ["dist", "age", "hp", "name"]
 
 	func _init(s: ClientState) -> void:
@@ -46,6 +49,10 @@ class BattleList extends PanelContainer:
 		empty_label = UiKit.label("Nothing nearby", 7, UiKit.C_MUTED)
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(empty_label)
+		more_label = UiKit.label("", 7, UiKit.C_MUTED)
+		more_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		more_label.visible = false
+		v.add_child(more_label)
 		_set_filter("m")
 
 	func _set_filter(f: String) -> void:
@@ -110,7 +117,19 @@ class BattleList extends PanelContainer:
 			row.visible = true
 			row.set_entry(list[i]["e"], int(list[i]["d"]), int(list[i]["e"]["id"]) == state.target_id)
 		empty_label.visible = list.is_empty()
-		sort_btn.visible = not list.is_empty()             # nothing to sort: the panel stays small
+		# nothing to sort: the panel stays small; phones have no room for it (the list is short there)
+		sort_btn.visible = not list.is_empty() and max_bottom <= 0.0
+		more_label.visible = false
+		reset_size()
+		if max_bottom > 0.0:
+			# phones: rows that would reach the USE button go, a "+N" says how many more
+			var shown := mini(list.size(), 9)
+			while shown > 1 and position.y + size.y > max_bottom:
+				shown -= 1
+				rows.get_child(shown).visible = false
+				more_label.text = "+%d" % (list.size() - shown)
+				more_label.visible = true
+				reset_size()
 
 ## One Battle List entry: creature icon, name, distance and HP bar (drawn, tappable).
 class BattleRow extends Control:

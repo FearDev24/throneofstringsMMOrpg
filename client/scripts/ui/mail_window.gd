@@ -11,6 +11,7 @@ var _pick := {}                       # message id -> the choice selected (not s
 
 func _init(p_gc: Node) -> void:
 	super(p_gc, "Mail", Vector2(340, 360) if UiKit.text_boost == 0 else Vector2(460, 470), "mail")
+	auto_height = true                   # an empty Mail is one line, not a full-height panel (mobile audit 2026-11-09)
 	send({"t": Proto.C_MAIL_GET})
 	refresh()
 
