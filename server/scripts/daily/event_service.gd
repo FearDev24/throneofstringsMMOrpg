@@ -110,6 +110,8 @@ func command(a: Array) -> String:
 		for e in list:
 			out.append("%s (%s .. %s)%s" % [e.get("id", ""), e.get("start", ""), e.get("end", ""), " ACTIVE" if is_active(e) else ""])
 		return "Events: " + ("none" if out.is_empty() else "; ".join(PackedStringArray(out)))
+	if str(a[0]) == "clock":
+		return _clock(a.slice(1))
 	var id := str(a[0])
 	if not list.any(func(e): return str(e.get("id", "")) == id):
 		return "Unknown event."
@@ -119,3 +121,82 @@ func command(a: Array) -> String:
 	else:
 		forced[id] = mode in ["on", "1", "true"]
 	return "Event %s: %s." % [id, mode]
+
+## GM /event clock <id> day|hour|start|inside|end, or /event clock reset: throw-away test servers
+## only (--gm-insecure-test). Moves the server clock to just after that moment of the event, so
+## the reminder due then is sent on the next check (the dress rehearsal, tests/e2e/event_e2e.gd).
+func _clock(a: Array) -> String:
+	if not gs.cfg.gm_insecure_test:
+		return "Only on a test server."
+	if a.is_empty():
+		return "Usage: /event clock <id> day|hour|start|inside|end, or /event clock reset"
+	if str(a[0]) == "reset":
+		gs.unix_offset = 0
+		_last_check = gs.unix_time()
+		return "Clock: real time."
+	var ev: Dictionary = {}
+	for e in list:
+		if str(e.get("id", "")) == str(a[0]):
+			ev = e
+	if ev.is_empty():
+		return "Unknown event."
+	forced.erase(str(a[0]))
+	var s := _span(ev)
+	var at := 0
+	var remind := true
+	match str(a[1]) if a.size() > 1 else "start":
+		"day": at = s.x - 24 * 3600
+		"hour": at = s.x - 3600
+		"start": at = s.x
+		"inside": at = s.x + 3600; remind = false
+		"end": at = s.y; remind = false
+		_: return "Moments: day, hour, start, inside, end."
+	gs.unix_offset = at + 1 - int(Time.get_unix_time_from_system())
+	# the next check covers (at - 59, at + 1]: only the reminder due at this moment
+	_last_check = at - 59 if remind else gs.unix_time()
+	return "Clock: %s (%s %s)." % [Time.get_datetime_string_from_unix_time(gs.unix_time()), str(a[0]), str(a[1]) if a.size() > 1 else "start"]
+
+# ---- the weekend scoreboard (GET /api/ranking "event", site ranking.html#event) ----------------
+func _stats(p: ServerPlayer, id: String) -> Dictionary:
+	if not p.event_stats.has(id):
+		p.event_stats[id] = {"xp": 0, "kills": 0, "boss": 0, "first_boss": 0}
+	return p.event_stats[id]
+
+## A kill on an active event's map: its experience and the kill count for that event.
+func record_hunt(p: ServerPlayer, xp: int, map_id: String) -> void:
+	for e in active():
+		if (e.get("maps", []) as Array).has(map_id):
+			var s := _stats(p, str(e.get("id", "")))
+			s["xp"] = int(s["xp"]) + maxi(0, xp)
+			s["kills"] = int(s["kills"]) + 1
+
+## A victory over the boss an active event names (its shorter lever wait): the count, and the
+## moment of the first one (the "first victories" list).
+func record_boss(p: ServerPlayer, boss_id: String) -> void:
+	for e in active():
+		if (e.get("boss_cooldown_mult", {}) as Dictionary).has(boss_id):
+			var s := _stats(p, str(e.get("id", "")))
+			s["boss"] = int(s["boss"]) + 1
+			if int(s["first_boss"]) <= 0:
+				s["first_boss"] = gs.unix_time()
+
+## The event the site shows: the one running, else the one that ended in the last 7 days, else
+## the next one within 14 days; {} when none.
+func scoreboard_event() -> Dictionary:
+	var now := gs.unix_time()
+	var running: Array = active()
+	if not running.is_empty():
+		return running[0]
+	var best: Dictionary = {}
+	for e in list:
+		var s := _span(e)
+		if s.y <= now and now - s.y <= 7 * 86400 and (best.is_empty() or s.y > _span(best).y):
+			best = e
+	if not best.is_empty():
+		return best
+	for e in list:
+		var s := _span(e)
+		if s.x > now and s.x - now <= 14 * 86400 and (best.is_empty() or s.x < _span(best).x):
+			best = e
+	return best
+

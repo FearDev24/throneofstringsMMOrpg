@@ -398,10 +398,21 @@ def md_inline(s: str) -> str:
 
 
 def markdown(text: str) -> str:
-    out, para, lst = [], [], None
+    out, para, lst, tbl = [], [], None, []
+
+    def cells(row):
+        return [c.strip() for c in row.strip().strip("|").split("|")]
 
     def flush():
-        nonlocal para, lst
+        nonlocal para, lst, tbl
+        if tbl:
+            # a pipe table (the guides' level and schedule tables): header, then a --- row, then rows
+            head = cells(tbl[0])
+            rows = [cells(r) for r in tbl[1:] if not re.match(r"^\|?\s*:?-{3,}", r.strip())]
+            th = "".join(f"<th>{md_inline(c)}</th>" for c in head)
+            body = "".join("<tr>" + "".join(f"<td>{md_inline(c)}</td>" for c in r) + "</tr>" for r in rows)
+            out.append(f'<div class="table-wrap"><table class="data"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>')
+            tbl = []
         if para:
             out.append("<p>" + md_inline(" ".join(para)) + "</p>")
             para = []
@@ -416,6 +427,13 @@ def markdown(text: str) -> str:
         if not st:
             flush()
             continue
+        if st.startswith("|") and st.endswith("|"):
+            if para or lst:
+                flush()
+            tbl.append(st)
+            continue
+        if tbl:
+            flush()
         m = re.match(r"^!\[([^\]]*)\]\(([a-z0-9_/.-]+\.(?:png|webp|jpg))\)$", st)
         if m:                                       # a guide picture (docs/guides/img/...): a captioned figure
             flush()

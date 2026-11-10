@@ -36,12 +36,15 @@
 
 <section class="frame rank">
   <div class="rk-tabs" role="tablist" aria-label="Categoria">
+    <button class="rk-tab" role="tab" data-cat="event" id="rk-tab-event" hidden>Evento</button>
     <button class="rk-tab" role="tab" data-cat="level">Nível</button>
     <button class="rk-tab" role="tab" data-cat="skills">Habilidades</button>
     <button class="rk-tab" role="tab" data-cat="bosses">Chefes</button>
     <button class="rk-tab" role="tab" data-cat="achievements">Conquistas</button>
   </div>
   <div class="rk-filters">
+    <div class="rk-event" id="rk-event" hidden></div>
+    <div class="rk-chips" id="rk-evview" aria-label="Placar do evento" hidden></div>
     <div class="rk-chips" id="rk-skills" aria-label="Habilidade" hidden></div>
     <div class="rk-chips" id="rk-vocs" aria-label="Vocação"></div>
   </div>

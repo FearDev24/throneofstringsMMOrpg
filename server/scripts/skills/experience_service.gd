@@ -102,3 +102,4 @@ func distribute_monster_xp(m: ServerMonster) -> void:
 	for pp in before:
 		if is_instance_valid(pp) and pp.map_id == m.map_id:
 			gs.metrics.hunt_xp(pp, maxi(0, pp.xp - int(before[pp])))
+			gs.events.record_hunt(pp, maxi(0, pp.xp - int(before[pp])), m.map_id)   # the event scoreboard

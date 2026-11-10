@@ -167,3 +167,67 @@ func test_reminders_come_a_day_and_an_hour_before_and_at_the_start() -> void:
 	assert_eq(Lang.t("In one hour: The Forge Awakens."), "Em uma hora: A Forja Desperta.", "in Portuguese too")
 	assert_eq(Lang.t("The Forge Awakens: 30h left."), "A Forja Desperta: faltam 30h.")
 	Lang.set_language("en")
+
+func test_the_test_clock_jumps_to_each_moment_only_on_a_test_server() -> void:
+	var p := tw.spawn_player("Rehearsal", "warrior", "town", Vector2i(36, 32), 55)
+	tw.gs.cfg.gm_insecure_test = false
+	assert_eq(tw.gs.events.command(["clock", "forge_awakens", "day"]), "Only on a test server.")
+	assert_eq(tw.gs.unix_offset, 0, "the clock did not move")
+	tw.gs.cfg.gm_insecure_test = true
+	for step in [["day", "Tomorrow: The Forge Awakens"], ["hour", "In one hour: The Forge Awakens."], ["start", "The Forge Awakens has begun!"]]:
+		tw.clear_msgs()
+		assert_true(tw.gs.events.command(["clock", "forge_awakens", step[0]]).begins_with("Clock:"))
+		tw.gs.events.tick()
+		var said := tw.msgs(p, Proto.S_NOTICE).map(func(n): return str(n["text"]))
+		assert_eq(said.size(), 1, "%s: one reminder: %s" % [step[0], said])
+		assert_true(said.size() == 1 and str(said[0]).begins_with(step[1]), "%s: %s" % [step[0], said])
+	assert_true(tw.gs.events.is_active(_forge_event()), "running from its start")
+	tw.clear_msgs()
+	tw.gs.events.command(["clock", "forge_awakens", "end"])
+	tw.gs.events.tick()
+	assert_false(tw.gs.events.is_active(_forge_event()), "over at its end")
+	assert_true(tw.msgs(p, Proto.S_NOTICE).is_empty(), "no reminder at the end")
+	assert_eq(tw.gs.events.command(["clock", "reset"]), "Clock: real time.")
+	assert_eq(tw.gs.unix_offset, 0)
+
+func test_the_scoreboard_counts_hunts_and_boss_wins_only_during_the_event() -> void:
+	var p := tw.spawn_player("Scorer", "warrior", "magma_depths", Vector2i(40, 7), 55)
+	var m := tw.spawn_monster("magma_salamander", "magma_depths", Vector2i(41, 7))
+	m.damage_by_player[p.id] = 100
+	tw.gs.experience.distribute_monster_xp(m)
+	assert_true(p.event_stats.is_empty(), "nothing before the event")
+	tw.gs.events.forced["forge_awakens"] = true
+	var before := p.xp
+	tw.gs.experience.distribute_monster_xp(m)
+	var s: Dictionary = p.event_stats.get("forge_awakens", {})
+	assert_eq(int(s.get("xp", 0)), p.xp - before, "the experience of the kill")
+	assert_eq(int(s.get("kills", 0)), 1)
+	var town := tw.spawn_player("Elsewhere", "warrior", "town", Vector2i(36, 32), 55)
+	var rat := tw.spawn_monster("rat", "town", Vector2i(37, 32)) if tw.gs.data.monsters.has("rat") else null
+	if rat:
+		rat.damage_by_player[town.id] = 10
+		tw.gs.experience.distribute_monster_xp(rat)
+		assert_true(town.event_stats.is_empty(), "a map outside the event does not count")
+	tw.gs.events.record_boss(p, "orc_chief")
+	assert_eq(int(p.event_stats["forge_awakens"]["boss"]), 0, "another event's boss")
+	tw.gs.events.record_boss(p, "forgelord")
+	var first := int(p.event_stats["forge_awakens"]["first_boss"])
+	assert_true(first > 0 and int(p.event_stats["forge_awakens"]["boss"]) == 1)
+	tw.gs.unix_offset += 3600
+	tw.gs.events.record_boss(p, "forgelord")
+	assert_eq(int(p.event_stats["forge_awakens"]["first_boss"]), first, "the first victory keeps its moment")
+	var back := ServerPlayer.from_record(p.to_record())
+	assert_eq(back.event_stats, p.event_stats, "saved with the character")
+
+func test_the_site_ranking_shows_the_event_board() -> void:
+	tw.gs.events.forced["forge_awakens"] = true
+	for row in [["Ana", 9000, 0], ["Bia", 12000, 1700000000], ["Caio", 500, 1690000000]]:
+		tw.gs.persistence.save_character(str(row[0]), {"name": row[0], "account": "acc_" + str(row[0]), "vocation": "warrior", "level": 60,
+			"events": {"forge_awakens": {"xp": row[1], "kills": 3, "boss": 1 if int(row[2]) > 0 else 0, "first_boss": row[2]}}})
+	var ev: Dictionary = Ranking.new(tw.gs).build()["event"]
+	assert_eq(str(ev.get("id", "")), "forge_awakens")
+	assert_eq(str(ev.get("name_pt", "")), "A Forja Desperta")
+	assert_true(bool(ev.get("active", false)))
+	assert_eq(str(ev.get("boss", "")), "Forgelord")
+	assert_eq((ev["xp"] as Array).map(func(r): return r["name"]), ["Bia", "Ana", "Caio"], "most experience first")
+	assert_eq((ev["first"] as Array).map(func(r): return r["name"]), ["Caio", "Bia"], "the earliest victory first")

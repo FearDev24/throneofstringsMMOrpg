@@ -47,10 +47,12 @@ func build() -> Dictionary:
 				if b is Dictionary:
 					boss_kills += int(b.get("kills", 0))
 		var ach = r.get("achievements", {})
+		var evs = r.get("events", {})
 		rows.append({"name": str(r.get("name", k)), "vocation": voc,
 			"vocation_name": gs.data.vocations[voc].name if gs.data.vocations.has(voc) else voc,
 			"level": int(r.get("level", 1)), "xp": int(r.get("xp", 0)),
-			"skills": skills, "bosses": boss_kills, "achievements": ach.size() if ach is Dictionary else 0})
+			"skills": skills, "bosses": boss_kills, "achievements": ach.size() if ach is Dictionary else 0,
+			"events": evs if evs is Dictionary else {}})
 	var out := {"ok": true, "updated_at": gs.unix_time(), "players": rows.size(), "next_in": CACHE_SEC}
 	out["level"] = _top(rows, func(r): return [r["level"], r["xp"]], func(r): return r["level"])
 	var by_skill := {}
@@ -60,7 +62,30 @@ func build() -> Dictionary:
 	out["skills"] = by_skill
 	out["bosses"] = _top(rows.filter(func(r): return r["bosses"] > 0), func(r): return [r["bosses"], r["level"]], func(r): return r["bosses"])
 	out["achievements"] = _top(rows.filter(func(r): return r["achievements"] > 0), func(r): return [r["achievements"], r["level"]], func(r): return r["achievements"])
+	out["event"] = event_board(rows)
 	return out
+
+## The weekend scoreboard: the event shown (running, just ended or next), who earned the most
+## experience on its maps, and who beat its boss first (the moment of each first victory).
+func event_board(rows: Array) -> Dictionary:
+	var e: Dictionary = gs.events.scoreboard_event()
+	if e.is_empty():
+		return {}
+	var id := str(e.get("id", ""))
+	var st := func(r): return (r["events"].get(id, {}) as Dictionary) if r["events"].get(id, {}) is Dictionary else {}
+	var span := Vector2i(int(Time.get_unix_time_from_datetime_string(str(e.get("start", "")))),
+		int(Time.get_unix_time_from_datetime_string(str(e.get("end", "")))))
+	var bosses: Array = (e.get("boss_cooldown_mult", {}) as Dictionary).keys()
+	var boss_name := ""
+	if not bosses.is_empty() and gs.data.monsters.has(str(bosses[0])):
+		boss_name = gs.data.monsters[str(bosses[0])].name
+	var hunters := rows.filter(func(r): return int(st.call(r).get("xp", 0)) > 0)
+	var winners := rows.filter(func(r): return int(st.call(r).get("first_boss", 0)) > 0)
+	return {"id": id, "name": str(e.get("name", "")), "name_pt": str(e.get("name_pt", e.get("name", ""))),
+		"start": span.x, "end": span.y, "active": gs.events.is_active(e), "boss": boss_name,
+		"xp": _top(hunters, func(r): return [int(st.call(r)["xp"]), r["level"]], func(r): return int(st.call(r)["xp"])),
+		# the earliest first: the key is negated so the shared sort (largest first) puts it on top
+		"first": _top(winners, func(r): return [-int(st.call(r)["first_boss"]), r["level"]], func(r): return int(st.call(r)["first_boss"]))}
 
 ## The TOP best rows by `key` (an array compared in order; the name breaks ties), as
 ## {rank, name, vocation, vocation_name, level, value}.

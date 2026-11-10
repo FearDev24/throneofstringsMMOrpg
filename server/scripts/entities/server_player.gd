@@ -66,6 +66,7 @@ var bestiary := {}                  # monster id -> kills (BestiaryService)
 var charm_points := 0
 var bosstiary := {}                 # boss id -> {seen, kills} (BossService)
 var boss_cooldowns := {}            # boss id -> unix time when its lever may be pulled again
+var event_stats := {}               # event id -> {xp, kills, boss, first_boss} on its maps (the site's event scoreboard)
 var hunting := {}                   # {points, active {task: kills}, done {task: times}} (HuntService)
 var daily := {}                     # {last_day, streak} daily chest (DailyService)
 var stats := {}                     # counters for achievements: max_tier, market_sold, furious_kills, daily_best...
@@ -193,6 +194,7 @@ func to_record() -> Dictionary:
 		"storage": storage.duplicate(true), "bank": bank, "quests": quests.duplicate(true),
 		"bestiary": bestiary.duplicate(true), "charm_points": charm_points,
 		"bosstiary": bosstiary.duplicate(true), "boss_cooldowns": boss_cooldowns.duplicate(),
+		"events": event_stats.duplicate(true),
 		"forge": forge.duplicate(), "hunting": hunting.duplicate(true),
 		"daily": daily.duplicate(), "stats": stats.duplicate(), "achievements": achievements.duplicate(),
 		"weekly": weekly.duplicate(true),
@@ -252,6 +254,12 @@ static func from_record(r: Dictionary) -> ServerPlayer:
 		for k in bt:
 			if bt[k] is Dictionary:
 				p.bosstiary[str(k)] = {"seen": bool(bt[k].get("seen", false)), "kills": int(bt[k].get("kills", 0))}
+	var evs = r.get("events", {})                    # the event scoreboard (absent in older saves)
+	if evs is Dictionary:
+		for k in evs:
+			if evs[k] is Dictionary:
+				p.event_stats[str(k)] = {"xp": maxi(0, int(evs[k].get("xp", 0))), "kills": maxi(0, int(evs[k].get("kills", 0))),
+					"boss": maxi(0, int(evs[k].get("boss", 0))), "first_boss": maxi(0, int(evs[k].get("first_boss", 0)))}
 	var bcd = r.get("boss_cooldowns", {})
 	if bcd is Dictionary:
 		for k in bcd:

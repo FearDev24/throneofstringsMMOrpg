@@ -2097,3 +2097,28 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   and Mail cover no HUD control, the event line once), board
   `docs/ui_polish/img/1110_mobile_correcoes.png`; full suite 790/0.
 
+## D-136 — The Forge Awakens: dress rehearsal, event guide, weekend scoreboard
+- **Owner, 2026-11-10:** "faça 3, 1, 2" (the rehearsal, the guide, the scoreboard), before the
+  event opens on 13/11 at 18:00 (Brasília).
+- **Rehearsal:** `/event clock <id> day|hour|start|inside|end` and `/event clock reset` move the
+  server clock to just after that moment of an event (the reminder due then is sent on the next
+  check); only on throw-away test servers (`--gm-insecure-test`), a live server answers "Only on a
+  test server". `tests/e2e/event_e2e.gd` in the real client: the reminders a day before, an hour
+  before and at the start, each once in the chat; with the event on, three ash hounds give 1,260
+  experience against 840 with it off (1.5x); a login mid-event is told once, with the time left.
+- **Guide:** `docs/guides/04_evento_forja_desperta.md` (wiki `guias/evento-forja-desperta.html`):
+  when (Brasília), the four maps with levels and how to get there, the experience per kill, the
+  Forgelord's 10-hour lever (the boss room is outside the event's maps: its loot is the usual),
+  tips, the next three events; pictures from the rehearsal. The wiki's Markdown now renders pipe
+  tables (the Start Here and Sanctum guides had them as plain text).
+- **Scoreboard:** each character keeps `events.<id> = {xp, kills, boss, first_boss}`: the
+  experience and kills on an active event's maps (`EventService.record_hunt`, from the XP
+  split) and the victories over the boss whose lever the event shortens (`record_boss`, the first
+  one's moment kept). `GET /api/ranking` gains `event` (docs/WEBSITE.md); `ranking.html` an
+  **Evento** tab: the event's name and state (starts / running, ends / ended), "Experiência" and
+  "Primeiras vitórias sobre o Forgelord", with the vocation filter; the page opens on it while an
+  event runs. GM characters are left out as everywhere in the ranking.
+- **Tests:** events (the test clock, the scoreboard, saved with the character, the ranking's
+  board) and ranking units; `event_e2e` in the real client; the site page against a scratch
+  server with sample characters (both views, the GM left out).
+

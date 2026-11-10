@@ -228,6 +228,10 @@ footer p { margin: 6px 0 0; }
 .rk-tab.on { color: var(--accent); border-bottom-color: var(--gold-lit); }
 .rk-filters { display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px; }
 .rk-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rk-event { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--gold-lit);
+  border-radius: 6px; background: linear-gradient(90deg, rgba(224, 164, 63, .16), rgba(224, 164, 63, 0)); }
+.rk-event strong { font: 600 1.15rem var(--font-pixel); color: var(--accent); }
+#rk-tab-event { color: var(--accent); }
 .rk-chip { font: 500 .9rem var(--font-pixel); color: var(--muted); background: var(--slot); border: 1px solid var(--steel-dk);
   border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .rk-chip:hover { color: var(--text); border-color: var(--steel); }

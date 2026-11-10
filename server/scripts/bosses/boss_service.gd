@@ -211,6 +211,7 @@ func on_kill(m: ServerMonster) -> void:
 		e["seen"] = true
 		e["kills"] = int(e.get("kills", 0)) + 1
 		p.bosstiary[m.def.id] = e
+		gs.events.record_boss(p, m.def.id)              # the event scoreboard
 		var before := bonus_for_kills(int(e["kills"]) - 1)
 		var now := bonus_for_kills(int(e["kills"]))
 		if now > before:
