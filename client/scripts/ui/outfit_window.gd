@@ -144,8 +144,9 @@ func _refresh_outfits() -> void:
 	row([UiKit.button("Apply", func(): send({"t": Proto.C_OUTFIT_SET, "o": sel, "c": picks}), 80, 18),
 		UiKit.button("Close", close, 60, 18)])
 	# the ones still to earn
-	# a "hidden" outfit (not released yet, outfits.json) is never advertised
-	var locked: Array = _all().filter(func(x): return not owned.has(str(x["id"])) and not bool(x.get("hidden", false)))
+	# a "hidden" outfit (not released yet, outfits.json) is never advertised, nor an art test
+	# (the knight's family, D-134: only a GM unlocks those)
+	var locked: Array = _all().filter(func(x): return not owned.has(str(x["id"])) and not bool(x.get("hidden", false)) and not bool(x.get("test", false)))
 	if not locked.is_empty():
 		text("To earn", 8, UiKit.C_ACCENT)
 		for x in locked:

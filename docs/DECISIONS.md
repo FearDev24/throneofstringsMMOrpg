@@ -2081,3 +2081,19 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   chin over a neck, the skin shaded on the far side; the Royal Knight's great helm is a flat-topped
   barrel. The owner's own knight keeps its helmet. `knight_family_e2e` 41/0; board
   `sprite test/cabecas_ingame.png`.
+
+## D-135 — Mobile audit fixes (and the knight's walk on the older outfits, tried and undone)
+- **Owner, 2026-11-10:** tried the knight's walk and empty hands on the 17 older outfits
+  (`tools/art/legacy_walk.py`, commit 1f216ce6) and did not like it: reverted the same day, the older
+  outfits are as they were.
+- **Mobile audit 2026-11-09 (`docs/ui_polish/2026-11-09_mobile_audit.md`), items 1, 2, 3, 4, 6, 9:**
+  the event notice wraps to three lines between the vitals and the minimap and stays 3 s + 1 s per
+  40 characters; the event text reaches the chat once (a non-error notice already is its chat
+  line); the phone Battle List ends above USE and shows "+N" for the rest (no sort button there);
+  the phone quest tracker may shrink to 60 px so it ends above TURN; the Mail is as tall as its
+  content; the Daily Chest on day 1 says only "open today's chest to start your streak".
+- Art-test outfits (`"test": true`, D-134) are never listed under "To earn".
+- **Tests:** events, hud, daily, mail, ui, outfits; the real client `mobile_ui_audit_e2e` (tracker
+  and Mail cover no HUD control, the event line once), board
+  `docs/ui_polish/img/1110_mobile_correcoes.png`; full suite 790/0.
+
