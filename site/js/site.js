@@ -108,9 +108,45 @@
       });
     }).then(function () { button.disabled = false; });
   });
+  // ---- the weekend event (D-137): a banner with a countdown, the guide and the scoreboard ----
+  var GUIDES = { forge_awakens: "guias/evento-forja-desperta.html" };
+  function span(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+    return d > 0 ? d + (d === 1 ? " dia " : " dias ") + h + " h" : h > 0 ? h + " h " + String(m).padStart(2, "0") + " min" : Math.max(1, m) + " min";
+  }
+  function eventBanner(ev) {
+    var box = $("#ev-banner");
+    if (!box || !ev || !ev.id) return;
+    var wikiBase = (cfg.wikiUrl || "wiki/index.html").replace(/index\.html$/, "");
+    function paint() {
+      var now = Date.now() / 1000;
+      var state = now < ev.start ? "Começa em " + span(ev.start - now)
+        : now < ev.end ? "Acontecendo agora · termina em " + span(ev.end - now) : "Encerrado · veja os campeões";
+      box.textContent = "";
+      var t = el("div", "ev-text");
+      t.appendChild(el("span", "ev-kicker", "Evento do fim de semana"));
+      t.appendChild(el("strong", "", ev.name_pt || ev.name));
+      t.appendChild(el("span", "ev-when", state));
+      box.appendChild(t);
+      var links = el("div", "ev-links");
+      var g = el("a", "btn", "Guia do evento");
+      g.href = wikiBase + (GUIDES[ev.id] || "guias/index.html");
+      var r = el("a", "btn primary", "Placar");
+      r.href = "ranking.html#event";
+      links.appendChild(g); links.appendChild(r);
+      box.appendChild(links);
+      box.classList.toggle("live", now >= ev.start && now < ev.end);
+      box.hidden = false;
+    }
+    paint();
+    setInterval(paint, 30000);
+  }
   // ---- ranking teaser: the top five by level (ranking.html has the rest) ----
   var top = $("#rank-top");
-  if (top) S.call("GET", "/ranking").then(function (r) {
+  S.call("GET", "/ranking").then(function (r) {
+    if (r.ok) eventBanner(r.event);
+    if (!top) return;
     if (!r.ok || !r.level || !r.level.length) { top.hidden = true; return; }
     r.level.slice(0, 5).forEach(function (c) {
       var li = el("li");

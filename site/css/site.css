@@ -341,3 +341,15 @@ footer p { margin: 6px 0 0; }
   .orders li { grid-template-columns: 1fr auto; }
   .orders .when { grid-column: 1 / -1; }
 }
+
+/* ---- the weekend event banner on the home page (js/site.js, D-137) ---- */
+.ev-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 14px 0 6px; padding: 12px 16px; border: 1px solid var(--gold-lit); border-radius: 8px;
+  background: linear-gradient(90deg, rgba(224, 164, 63, .22), rgba(20, 14, 10, .65)); }
+.ev-banner.live { box-shadow: 0 0 0 1px rgba(255, 224, 138, .35), 0 0 18px rgba(224, 120, 40, .35); }
+.ev-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ev-kicker { font: 500 .8rem var(--font-pixel); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.ev-text strong { font: 600 1.3rem var(--font-pixel); color: var(--accent); }
+.ev-when { color: var(--text); }
+.ev-links { display: flex; gap: 8px; flex-wrap: wrap; }
+

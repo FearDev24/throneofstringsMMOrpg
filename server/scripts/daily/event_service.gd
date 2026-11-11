@@ -83,6 +83,7 @@ func tick() -> void:
 		return
 	var prev := _last_check
 	_last_check = now
+	award_ended()
 	for e in list:
 		var start := _span(e).x
 		if start <= 0:
@@ -112,6 +113,14 @@ func command(a: Array) -> String:
 		return "Events: " + ("none" if out.is_empty() else "; ".join(PackedStringArray(out)))
 	if str(a[0]) == "clock":
 		return _clock(a.slice(1))
+	if str(a[0]) == "award":                 # test servers: award an event now (D-137)
+		if not gs.cfg.gm_insecure_test:
+			return "Only on a test server."
+		for e in list:
+			if a.size() > 1 and str(e.get("id", "")) == str(a[1]):
+				var res := award(e)
+				return "Awarded: %s; first %s." % [", ".join(PackedStringArray(res["champions"])), res["first"]]
+		return "Usage: /event award <id>"
 	var id := str(a[0])
 	if not list.any(func(e): return str(e.get("id", "")) == id):
 		return "Unknown event."
@@ -169,6 +178,9 @@ func record_hunt(p: ServerPlayer, xp: int, map_id: String) -> void:
 			var s := _stats(p, str(e.get("id", "")))
 			s["xp"] = int(s["xp"]) + maxi(0, xp)
 			s["kills"] = int(s["kills"]) + 1
+			var joined := "event.%s.joined" % str(e.get("id", ""))
+			if not p.flags.has(joined):
+				p.flags[joined] = gs.unix_time()      # the event's "took part" achievement (D-137)
 
 ## A victory over the boss an active event names (its shorter lever wait): the count, and the
 ## moment of the first one (the "first victories" list).
@@ -199,4 +211,96 @@ func scoreboard_event() -> Dictionary:
 		if s.x > now and s.x - now <= 14 * 86400 and (best.is_empty() or s.x < _span(best).x):
 			best = e
 	return best
+
+# ---- the prizes (D-137): when an event ends, its scoreboard's best get an achievement ----------
+const STATE_COL := "events_state"
+const TOP_CHAMPIONS := 3
+
+## Every event that ended in the last 7 days and was not awarded yet (a server down at the end
+## awards it when it comes back). Kept in the "events_state" document, so it is done once.
+func award_ended() -> void:
+	var now := gs.unix_time()
+	var st = gs.persistence.backend.load_doc(STATE_COL, "awards")
+	var done: Dictionary = st.get("awarded", {}) if st is Dictionary and st.get("awarded") is Dictionary else {}
+	for e in list:
+		var id := str(e.get("id", ""))
+		var end := _span(e).y
+		if end <= 0 or end > now or now - end > 7 * 86400 or done.has(id):
+			continue
+		var res := award(e)
+		done[id] = {"at": now, "champions": res["champions"], "first": res["first"]}
+		gs.persistence.backend.save_doc(STATE_COL, "awards", {"awarded": done})
+
+## The event's prizes: the TOP_CHAMPIONS characters with the most experience on its maps get the
+## flag "event.<id>.champion", the first to beat its boss "event.<id>.first" (achievements of
+## kind flag). Online characters and saved ones alike; GM characters are left out (as on the
+## site's scoreboard). Everyone online is told the names. Returns {champions, first}.
+func award(e: Dictionary) -> Dictionary:
+	var id := str(e.get("id", ""))
+	for p in gs.world.players.values():
+		gs.player_sessions.save_player(p)        # the saved records are now the latest
+	var rows: Array = []                          # {key, name, xp, first}
+	var gm := {}
+	for k in gs.persistence.character_keys():
+		var r = gs.persistence.load_character(str(k))
+		if not r is Dictionary:
+			continue
+		var acc := str(r.get("account", ""))
+		if not gm.has(acc):
+			gm[acc] = gs.security.is_gm_account(acc)
+		if gm[acc]:
+			continue
+		var evs = r.get("events", {})
+		var s = evs.get(id, {}) if evs is Dictionary else {}
+		if not s is Dictionary:
+			continue
+		rows.append({"key": str(k), "name": str(r.get("name", k)), "xp": int(s.get("xp", 0)), "first": int(s.get("first_boss", 0))})
+	var hunters := rows.filter(func(r): return int(r["xp"]) > 0)
+	hunters.sort_custom(func(a, b): return int(a["xp"]) > int(b["xp"]) if int(a["xp"]) != int(b["xp"]) else str(a["name"]) < str(b["name"]))
+	var champions: Array = hunters.slice(0, TOP_CHAMPIONS)
+	var winners := rows.filter(func(r): return int(r["first"]) > 0)
+	winners.sort_custom(func(a, b): return int(a["first"]) < int(b["first"]) if int(a["first"]) != int(b["first"]) else str(a["name"]) < str(b["name"]))
+	for r in champions:
+		_give_flag(r, "event.%s.champion" % id)
+	if not winners.is_empty():
+		_give_flag(winners[0], "event.%s.first" % id)
+	var names: Array = champions.map(func(r): return str(r["name"]))
+	var text := "%s is over. Champions: %s." % [str(e.get("name", "")), ", ".join(PackedStringArray(names)) if not names.is_empty() else "none"]
+	if not winners.is_empty():
+		text += " First to beat the %s: %s." % [_boss_name(e), str(winners[0]["name"])]
+	for pl in gs.world.players.values():
+		gs.notice(pl, text, "info")
+	gs.log.info("events", "%s awarded: %s" % [id, text])
+	return {"champions": names, "first": str(winners[0]["name"]) if not winners.is_empty() else ""}
+
+func _boss_name(e: Dictionary) -> String:
+	var bosses: Array = (e.get("boss_cooldown_mult", {}) as Dictionary).keys()
+	if bosses.is_empty() or not gs.data.monsters.has(str(bosses[0])):
+		return "boss"
+	return gs.data.monsters[str(bosses[0])].name
+
+## A prize flag to a character: on the live character when online (its achievement unlocks on
+## the next check), else in its saved record.
+func _give_flag(r: Dictionary, flag: String) -> void:
+	for p in gs.world.players.values():
+		if p.name == str(r["name"]):
+			if not p.flags.has(flag):
+				p.flags[flag] = gs.unix_time()
+				gs.player_sessions.save_player(p)
+			return
+	var rec = gs.persistence.load_character(str(r["key"]))
+	if rec is Dictionary:
+		var fl: Dictionary = rec.get("flags", {}) if rec.get("flags") is Dictionary else {}
+		if not fl.has(flag):
+			fl[flag] = gs.unix_time()
+			rec["flags"] = fl
+			gs.persistence.save_character(str(r["key"]), rec)
+
+## The message of the day (D-137): an active event's own ("motd" in events.json), else the
+## server's. The login line in the chat and GET /api/status use it.
+func motd() -> String:
+	for e in active():
+		if str(e.get("motd", "")) != "":
+			return str(e["motd"])
+	return gs.cfg.motd
 

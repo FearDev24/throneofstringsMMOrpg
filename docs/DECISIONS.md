@@ -2122,3 +2122,26 @@ Goal: a new player (phone or PC) understands the game in the first 10 minutes. F
   board) and ranking units; `event_e2e` in the real client; the site page against a scratch
   server with sample characters (both views, the GM left out).
 
+## D-137 — Event prizes, the event's message of the day, a countdown on the site
+- **Owner, 2026-11-11:** "faça 1, 2, 3" (the site banner and the announcement, the message of the
+  day, a prize for the scoreboard).
+- **Prizes, as achievements (no new art, nothing bought is given away):** hunting on an active
+  event's maps sets `event.<id>.joined`; when the event ends, `EventService.award_ended()`
+  (each minute) gives the 3 characters with the most experience on its maps
+  `event.<id>.champion` and the first to beat its boss `event.<id>.first`, online or saved,
+  GM characters left out, once (kept in the `events_state/awards` document, so a server down
+  at the end awards it when it is back, within 7 days). Everyone online is told the names.
+  Achievements of kind flag: The Forge Awakened (5), Forge Champion (30), First at the Forge
+  (30). `/event award <id>` on test servers only.
+- **Message of the day:** an event's own `motd` (events.json) while it runs: the login line in the
+  chat ("Welcome to Strings! The Forge Awakens is on until Sunday night: see the weekend
+  scoreboard and the event guide on the website.") and `GET /api/status`; the server's own
+  otherwise. In Portuguese in the client.
+- **Site:** a banner on the home page with the event, a countdown ("Começa em 2 dias 7 h",
+  "Acontecendo agora · termina em ...", "Encerrado · veja os campeões"), the guide and the
+  scoreboard; `docs/launch/2026-11-11_anuncio_forja_desperta.md` has the Discord, reminder,
+  short post and results texts.
+- **Tests:** events (awarded only after the end, top 3 and the earliest victory, online and saved,
+  GM left out, once; the took-part achievement; the message of the day; Portuguese), achievements,
+  ranking, lang; the home page against a scratch server, desktop and phone width.
+

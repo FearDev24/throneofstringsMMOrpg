@@ -24,7 +24,7 @@ func handle_hello(s: GameServer.Session, m: Dictionary) -> void:
 	s.proto = v
 	# "tick": the simulation step, so clients can time interpolation and prediction to it
 	# "build": the newest client release, so older clients can offer the download
-	gs.send_session(s.id, {"t": Proto.S_HELLO_OK, "server": gs.cfg.server_name, "motd": gs.cfg.motd, "v": v, "dev": gs.cfg.dev_mode,
+	gs.send_session(s.id, {"t": Proto.S_HELLO_OK, "server": gs.cfg.server_name, "motd": gs.events.motd(), "v": v, "dev": gs.cfg.dev_mode,
 		"tick": gs.cfg.tick_ms, "build": Fe4rConst.CLIENT_BUILD})
 
 func handle_enter(s: GameServer.Session, m: Dictionary) -> void:
@@ -158,7 +158,7 @@ func _send_enter(p: ServerPlayer, report: Dictionary) -> void:
 	gs.party.send_party_state_to(p)
 	gs.tutorial.send_state(p)
 	gs.dungeons.send_state(p)
-	gs.system_msg(p, gs.cfg.motd)
+	gs.system_msg(p, gs.events.motd())        # an event's own while it runs (D-137)
 	gs.events.on_enter(p)             # a world event running (D-130)
 	if gs.restart.active():
 		gs.restart.send(p)            # a restart is counting down: show it to who just arrived

@@ -210,7 +210,7 @@ func handle(method: String, path: String, headers: Dictionary, body: String, ip:
 			if method != "GET":
 				return _res(405, "method", "Use GET.")
 			return {"status": 200, "body": {"ok": true, "name": gs.cfg.server_name,
-				"online": gs.world.players.size(), "protocol": Proto.VERSION, "motd": gs.cfg.motd,
+				"online": gs.world.players.size(), "protocol": Proto.VERSION, "motd": gs.events.motd(),
 				"client_build": Fe4rConst.CLIENT_BUILD}}
 		"/api/ranking":
 			if method != "GET":

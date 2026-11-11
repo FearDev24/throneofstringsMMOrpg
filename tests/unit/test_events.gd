@@ -231,3 +231,66 @@ func test_the_site_ranking_shows_the_event_board() -> void:
 	assert_eq(str(ev.get("boss", "")), "Forgelord")
 	assert_eq((ev["xp"] as Array).map(func(r): return r["name"]), ["Bia", "Ana", "Caio"], "most experience first")
 	assert_eq((ev["first"] as Array).map(func(r): return r["name"]), ["Caio", "Bia"], "the earliest victory first")
+
+func _saved(name: String, acc: String, xp: int, first := 0) -> void:
+	tw.gs.persistence.save_character(name, {"name": name, "account": acc, "vocation": "warrior", "level": 60,
+		"events": {"forge_awakens": {"xp": xp, "kills": 5, "boss": 1 if first > 0 else 0, "first_boss": first}}})
+
+func _flags(name: String) -> Dictionary:
+	var r = tw.gs.persistence.load_character(name)
+	return r.get("flags", {}) if r is Dictionary and r.get("flags") is Dictionary else {}
+
+func test_the_event_awards_its_champions_and_first_victor_once_when_it_ends() -> void:
+	_saved("Ana", "a_ana", 9000)
+	_saved("Bia", "a_bia", 12000, 1700000500)
+	_saved("Caio", "a_caio", 500, 1700000100)
+	_saved("Duda", "a_duda", 100)
+	_saved("Overseer", "a_gm", 99999, 1600000000)
+	tw.gs.security.doc["accounts"]["a_gm"] = {}
+	var online := tw.spawn_player("Eli", "warrior", "magma_depths", Vector2i(40, 7), 60)
+	online.event_stats["forge_awakens"] = {"xp": 10000, "kills": 9, "boss": 0, "first_boss": 0}
+	var e := _forge_event()
+	var end := int(Time.get_unix_time_from_datetime_string(str(e["end"])))
+	tw.gs.unix_offset = end - 60 - int(Time.get_unix_time_from_system())
+	tw.gs.events.award_ended()
+	assert_false(_flags("Bia").has("event.forge_awakens.champion"), "nothing before the end")
+	tw.clear_msgs()
+	tw.gs.unix_offset = end + 30 - int(Time.get_unix_time_from_system())
+	tw.gs.events.award_ended()
+	for n in ["Bia", "Ana"]:
+		assert_true(_flags(n).has("event.forge_awakens.champion"), "%s is a champion (saved)" % n)
+	assert_true(online.flags.has("event.forge_awakens.champion"), "the online one too, on the live character")
+	assert_false(_flags("Caio").has("event.forge_awakens.champion"), "fourth: no")
+	assert_false(_flags("Overseer").has("event.forge_awakens.champion"), "a GM is left out")
+	assert_true(_flags("Caio").has("event.forge_awakens.first"), "the earliest victory (GM left out)")
+	assert_false(_flags("Bia").has("event.forge_awakens.first"))
+	var said := tw.msgs(online, Proto.S_NOTICE).map(func(n): return str(n["text"]))
+	assert_true(said.any(func(t): return t == "The Forge Awakens is over. Champions: Bia, Eli, Ana. First to beat the Forgelord: Caio."), "told: %s" % [said])
+	# once: a later check changes nothing
+	_saved("Late", "a_late", 999999)
+	tw.gs.events.award_ended()
+	assert_false(_flags("Late").has("event.forge_awakens.champion"), "awarded once")
+	# the achievements unlock from the flags
+	tw.gs.achievements.check(online)
+	assert_true(online.achievements.has("ev_forge_champion"))
+	Lang.setup()
+	Lang.set_language("pt_BR")
+	assert_eq(Lang.t("The Forge Awakens is over. Champions: Bia, Eli, Ana. First to beat the Forgelord: Caio."),
+		"A Forja Desperta terminou. Campeões: Bia, Eli, Ana. Primeiro a vencer o Forgelord: Caio.")
+	assert_eq(Lang.t("Forge Champion"), "Campeão da Forja")
+	Lang.set_language("en")
+
+func test_hunting_in_the_event_earns_the_took_part_achievement_and_the_motd_changes() -> void:
+	assert_eq(tw.gs.events.motd(), tw.gs.cfg.motd, "the server's own outside an event")
+	tw.gs.events.forced["forge_awakens"] = true
+	assert_true(tw.gs.events.motd().contains("The Forge Awakens is on"), tw.gs.events.motd())
+	var p := tw.spawn_player("Joiner", "warrior", "magma_depths", Vector2i(40, 7), 55)
+	var m := tw.spawn_monster("magma_salamander", "magma_depths", Vector2i(41, 7))
+	m.damage_by_player[p.id] = 100
+	tw.gs.experience.distribute_monster_xp(m)
+	tw.gs.achievements.check(p)
+	assert_true(p.achievements.has("ev_forge_joined"), "took part")
+	Lang.setup()
+	Lang.set_language("pt_BR")
+	assert_true(Lang.t(tw.gs.events.motd()).begins_with("Bem-vindo a Strings! A Forja Desperta"))
+	Lang.set_language("en")

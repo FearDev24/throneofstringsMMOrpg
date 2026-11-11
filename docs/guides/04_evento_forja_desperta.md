@@ -24,6 +24,15 @@ Com o bônus, um forge thrall da Forja dá 1.200 de experiência base (800 norma
 
 ![Caçando no Ashfall Peaks durante o evento.](img/evento_forja/02_cacada.png)
 
+## Placar e prêmios
+O [placar do site](https://stringsmmo.duckdns.org/ranking.html#event) mostra, ao vivo, quem mais ganhou experiência nas quatro áreas e quem venceu o Forgelord primeiro. Quando o evento acaba, os prêmios chegam sozinhos, mesmo para quem estiver offline:
+
+| Conquista | Para quem |
+|---|---|
+| **A Forja Despertou** | quem caçar nas áreas do evento |
+| **Campeão da Forja** | os 3 com mais experiência no fim de semana |
+| **Primeiro na Forja** | o primeiro a vencer o Forgelord durante o evento |
+
 ## O Forgelord
 - **A espera da alavanca cai pela metade:** quem entra na sala do Forgelord durante o evento pode puxar a alavanca de novo depois de **10 horas**. Dá para enfrentar o chefe até três vezes no fim de semana.
 - A sala do Forgelord fica fora das quatro áreas: o chefe dá a experiência e o saque de sempre (com o bônus do seu estágio no Bosstiary). O ganho do evento no chefe é poder enfrentá-lo mais vezes.
