@@ -14,7 +14,7 @@ var bytes_in := 0
 var bytes_out := 0
 var packets_in := 0
 var packets_out := 0
-const CH_RELIABLE := 1          # ENet channel of ENetMultiplayerPeer's reliable transfer channel 0
+const CH_RELIABLE := 0          # ENetMultiplayerPeer.put_packet uses reliable channel 0
 ## A kicked session is gone from the game at once, but its connection closes a moment later:
 ## ENet drops queued packets on disconnect, so the client would never see why it was kicked.
 const DROP_DELAY_MS := 150

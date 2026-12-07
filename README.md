@@ -1,9 +1,20 @@
 # Strings
 
+> **Original project developed with Vibe Coding.** The project has an online demonstrator at
+> **[stringsmmo.duckdns.org](https://stringsmmo.duckdns.org/)**, a [public wiki](https://github.com/FearDev24/throneofstringsMMOrpg/wiki),
+> and a documented [update history](CHANGELOG.md). It targets Android and Windows distribution.
+> The architecture is client-server with an authoritative server: clients send intents and the
+> server owns validation, combat, loot, party state and persistence. Development is assisted by
+> Claude Code, OpenAI Codex and ChatGPT.
+
 Mobile top-down MMORPG (Android, landscape) built with **Godot 4.7 / GDScript**.
 Target-based combat in rounds, continuous hunts, skills that grow by use, training dummies,
 offline training, stamina, parties with Shared Experience, a Hunt Analyzer, and an
 **authoritative server**. The client only sends intents.
+
+Public demo reference: [stringsmmo.duckdns.org](https://stringsmmo.duckdns.org/). The current
+portfolio audit records the link as a public reference; it does not claim a live infrastructure
+verification or production ownership.
 
 > Master spec: `Fe4r_Codex_Documento_Mestre_v1_2.md`. Progress: `docs/IMPLEMENTATION_STATUS.md`.
 
@@ -51,10 +62,17 @@ tips; see `docs/ONBOARDING.md`.
 
 ## Tests
 ```powershell
-.\tools\run_tests.ps1          # 93 unit tests (combat, skills, training, party, shared XP, RPG, auth, persistence, protocol)
-.\tools\run_integration.ps1    # real server process + 2 network clients, full vertical slice (~6 min)
+.\tools\run_tests.ps1          # 367 tests / 28,344 checks (7 network-harness failures)
+.\tools\run_integration.ps1    # real server process + 2 network clients (requires a working Godot/UDP runtime)
 ```
 See `docs/TESTING.md`.
+
+The completed audit run recorded **367 tests / 28,353 checks** and **64 two-client integration
+checks**, all passing in that controlled local run. A later constrained workspace rerun recorded
+28,344 checks with 7 failures isolated to the raw ENet robustness harness, and could not establish
+a stable two-process session. Both results are local evidence only; neither is a production, load,
+device or hosted-service test. The earlier shutdown also recorded 13 leaked ObjectDB objects and
+3 resources in use; resource cleanup remains a documented follow-up.
 
 ## Android
 ```powershell
@@ -71,4 +89,10 @@ resources/data/*.json   all content & balance      resources/maps/*.json   maps 
 assets/   art (final art in assets/<category>/, generated placeholders in assets/placeholders/)
 tests/    unit + integration        tools/   dev tools & scripts        docs/   documentation
 ```
-Docs: ARCHITECTURE · AUDIO · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS · ONBOARDING.
+Docs: ARCHITECTURE · SERVER_ARCHITECTURE · DEPLOYMENT · CLOUD_INFRASTRUCTURE · NETWORK_PROTOCOL · NETWORK_TEST_PROCEDURE · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS · ONBOARDING · PORTFOLIO_CASE_STUDY.
+
+## AI-assisted development — Vibe Coding
+
+This repository is an individualized agent-assisted engineering case. The workflow turns the master specification into small, testable slices while preserving the authoritative-server boundary: the client sends intents and the server owns validation, combat, loot, party state and persistence.
+
+The 2026-12-07 audit is recorded in `docs/AI_DEVELOPMENT.md`. The current workspace run executed 367 tests and 28,344 checks: 360 test cases passed and the 7 failures are isolated to the raw in-process ENet robustness harness, which remains `CONNECTING` under the available Godot 4.7.1 runtime. A separate two-process integration run was attempted but could not establish a stable client session in the current sandbox. These results do not claim device performance, production readiness or a published multiplayer service.
