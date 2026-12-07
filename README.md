@@ -51,8 +51,8 @@ tips; see `docs/ONBOARDING.md`.
 
 ## Tests
 ```powershell
-.\tools\run_tests.ps1          # 93 unit tests (combat, skills, training, party, shared XP, RPG, auth, persistence, protocol)
-.\tools\run_integration.ps1    # real server process + 2 network clients, full vertical slice (~6 min)
+.\tools\run_tests.ps1          # 367 tests / 28,353 checks (audit evidence: 0 failed)
+.\tools\run_integration.ps1    # real server process + 2 network clients, 64 checks / 0 failed
 ```
 See `docs/TESTING.md`.
 
@@ -72,3 +72,9 @@ assets/   art (final art in assets/<category>/, generated placeholders in assets
 tests/    unit + integration        tools/   dev tools & scripts        docs/   documentation
 ```
 Docs: ARCHITECTURE · AUDIO · NETWORK_PROTOCOL · DATA_FORMATS · CHARMS · MAP_EDITOR · TESTING · LOCAL_SERVER · ANDROID_BUILD · ART_STANDARD · ASSET_GUIDE · ASSET_TODO · DECISIONS · IMPLEMENTATION_STATUS · ONBOARDING.
+
+## AI-assisted development — Vibe Coding
+
+This repository is an individualized agent-assisted engineering case. The workflow turns the master specification into small, testable slices while preserving the authoritative-server boundary: the client sends intents and the server owns validation, combat, loot, party state and persistence.
+
+Audit evidence from 2026-12-07 is recorded in docs/AI_DEVELOPMENT.md: 367 tests / 28,353 checks and a real two-client integration run with 64 checks, both with zero failed checks. These numbers do not claim device performance, production readiness or a published multiplayer service.
