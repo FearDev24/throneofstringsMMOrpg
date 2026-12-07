@@ -1,4 +1,5 @@
 .godot/
+_validation/
 build/
 *.tmp
 export_credentials.cfg
